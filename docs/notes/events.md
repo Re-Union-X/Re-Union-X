@@ -2065,3 +2065,50 @@ none of them served in its own window. Plan: `docs/superpowers/plans/2026-11-28-
   - 20257 Colorful Copter Fleet, 21617 Paralysis Platoon, 21630 Gummi Adventurer (were 17).
   - Renders (every animation, assembled, private review folder) approved by the user on 28-11.
 - **Cards.** The four missing notice banners were fetched; 8 cards were built.
+
+## Unserved WW events, Part B: the pilot builder by census id (I-344, 28 November 2026)
+
+**Part B** serves 41 records: 36 census ids with quests and no record, plus five sibling records. Census types: CELEB, BOARD,
+MISSION, RANK, SPEC, COLLAB, CAMP-LOGIN and STORY. Totals: 341 quests on 88 cards (evStage 23103..23190), master rev 409,
+resources 206. All 4,662 event quests are served.
+
+- **Builder by id.** The private `build_challenge.py` takes `KHUX_CHALLENGE_IDS=<census ids>` and `KHUX_CHALLENGE_SKIP_ALL=1`
+  (every other record file counts as served). Both require `KHUX_CHALLENGE_OUT`. With the options off, the output is
+  byte-identical to before; this was checked again after each change of the pilot builder.
+- **Driver.** `tmp\events\i344uild_i344b.py` writes `celeb_2018_21.json` from a frozen table (`i344b_table.py`) and is
+  idempotent. It keeps the listed donor rows and moves each High Score row to `rowsMoved` (its record is in hsc.json). It also
+  checks that no kept row is served by another census id. This is a row test, not a stage test, so rerun stages are allowed.
+- **Run rows.** `add_i344b_rows.py` adds 112 rows to the private event enemy file, every model drawn.
+- **WW check.** The 341 quests split as follows:
+  - 295 agree, 2 confirmed, 4 targetOnly.
+  - 35 ruled A1 (page of another run): 24 of EV-1161 and 11 of EV-1093.
+  - 5 ruled R5 (user 28-11, JP map served as is):
+    - 732160 Incredibles 2 6/10;
+    - 714790 Find the Keyblade Wielders #9;
+    - 742104 Clarice 5/5;
+    - 725440 Agrabah Mission #2, with the existing swap;
+    - 734970 Dark-Winged Warrior 7/12, with the existing swap.
+  - The objective of 739912 Sweet Valentine 3/7 is the donor's (pilot `P4_OBJ_DECIDED`, group A).
+- **Page pins.** The three 2020 Screen Debut series have khuxwiki pages under other titles: Huey, Dewey & Louie; Alice «Event»;
+  Bambi «Event». The pins live in the pilot `P4_PAGE_PIN`, and all 15 quests agree.
+- **Reruns.** EV-1161 (June 2020) row 201936 and EV-1093 (FF7R campaign, April 2020) row 201225 rerun the quests of EV-0576 /
+  EV-0565. They are served through those stage rows (`sharedWith`, 22 quests), so their objectives are paid once.
+- **Sibling records (ruling R4).** EV-1040b, EV-1068b, EV-1101b, EV-1139b and EV-1222b are the non-High-Score half of a notice
+  whose HSC record is in hsc.json. They carry `splitFrom`, as EV-0988b, and are never of type HSC.
+- **Cumulative day rows (ruling R2 (a), make-events `cumulativeRows`).**
+  - EV-0728, the Org. XIII dailies of March 2019, has 14 day rows. Each lists the stages unlocked so far (2, 4 ... 28).
+  - Every row lists the quests of its `alsoInRows`. The calendar and the kept card show only the latest row of the Shop week.
+  - Tests: `cumulative_rows_list_earlier_quests`, `cumulative_one_card_per_week`, `kept_cumulative_last_row`.
+- **Map shared in either order (make-events `ownerShare`, test `bin_share_either_order`).**
+  - The EV-1180 Stitch 2020 quests load the maps of EV-1085's Chip & Dale quests (stageBinId 742170..742174).
+  - Stitch was built first and held the keys, so Chip & Dale waited (mapKeyUsed).
+  - The owner now shares the map with an earlier quest whose stage row loads it. The drops must still be equal.
+- **Boosters.** `build_boosters.py` then builds the 33 Boosters: 2004011..2004040 for the EV-1101b «Get Yourself a Booster»
+  quests, and 1808007..1808009 for EV-0532 Incredibles 2.
+- **Booster icon.** The Incredibles 2 Boosters use icon 41, which the JP 4.3.1 files have. It is now in originals.tsv section
+  55, which had listed only the icons of the Boosters served before (test `live_master_icons_imported`).
+- **Catalog chips (ruling R3).** MISSION «Monthly Missions», RANK «Damage Contests», CAMP-LOGIN «Campaign Quests».
+- **Rerun order after `build_challenge.py`.** add_ev1266, add_i343_records, add_i344a_records, build_i344b (its own file; it must
+  stay equal), patch_surprise, patch_seasonal. No Part B record falls inside a seasonal Deal window.
+- **Left for later parts.** Row 209002 (Chasm #1, September 2019, a monthly row of the served EV-1300) and row 200817 go to Part E.
+  The High Score row 266 of EV-1182 also goes to Part E.

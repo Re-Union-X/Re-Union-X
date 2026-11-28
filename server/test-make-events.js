@@ -2201,6 +2201,22 @@ const tests = {
     const own = record('E-H3', [quest(702820, 1, [501], { map: { key: 702800, stageBinId: 0, status: 'ok' } })], { start: '2019-06-01', end: '2019-06-07' });
     assert.strictEqual(entry(build([monthly, own]), 'E-H3').quests[0].reason, 'mapKeyUsed');
   },
+  // I-344 Part B (28-11): the same sharing whatever the processing order. EV-1180 Stitch Screen Debut 2020 (stageBinId 742170..)
+  // was built first and held the map key; EV-1085's Chip & Dale quests, whose own maps those are, then waited (mapKeyUsed)
+  bin_share_either_order() {
+    const owner = (extra = {}) => record('E-H1', [quest(702800, 1, [501], extra)]);
+    const user = record('E-H2', [quest(702810, 1, [501], { map: { key: 702800, stageBinId: 702800, status: 'ok' } })], { start: '2019-06-01', end: '2019-06-07' });
+    const out = build([user, owner()]);
+    const [u, o] = [entry(out, 'E-H2').quests[0], entry(out, 'E-H1').quests[0]];
+    assert.deepStrictEqual([u.served, o.served, u.stageId !== o.stageId], [true, true, true], JSON.stringify([u.why, o.why]));
+    assert.strictEqual(out.maps.filter((x) => x.key === 702800).length, 1, 'one map item');
+    // the drops must still be equal
+    const chest = { drops: { enemies: [], chests: [{ room: 'R_0001', reward: 170600, rows: [{ type: 3, id: 90011, num: 1, odds: 5000 }] }] } };
+    assert.strictEqual(entry(build([user, owner(chest)]), 'E-H1').quests[0].reason, 'mapKeyUsed');
+    // a quest on its own key after another quest that loads it without a stageBinId (no evidence): the Part 4 rule stays
+    const other = record('E-H3', [quest(702820, 1, [501], { map: { key: 702800, stageBinId: 0, status: 'ok' } })], { start: '2019-06-01', end: '2019-06-07' });
+    assert.strictEqual(entry(build([other, owner()]), 'E-H1').quests[0].reason, 'mapKeyUsed');
+  },
   // remaining-quests audit 23-11 (G6, EV-0529 / EV-1237 on EV-0783's maps): a drop row's annotation (inOurMaster: the builder's
   // note whether the enemy row was in our master when the record was built) is not a drop: two quests whose drops differ only there
   // share the map; a real difference (another odds) still holds the later one

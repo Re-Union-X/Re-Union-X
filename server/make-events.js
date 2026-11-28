@@ -1506,13 +1506,16 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       // map (its donor stage id is the key), not only in the data hole
       const binShare = !!(prior && !gen && !shifted && Number.isInteger(donorBin) && donorBin === mapKey && donorBin !== q0.stageId
         && (rec.dataHole || prior.ownKey === mapKey));
+      // the same evidence in the other processing order (I-344 Part B, 28-11): the holder quest's own map came first through a quest
+      // whose stage row loads it (EV-1180 Stitch 2020 on the maps of EV-1085's Chip & Dale quests); the drops must be equal
+      const ownerShare = !!(prior && !gen && !shifted && q0.stageId === mapKey && prior.binUser);
       // I-344 Part A (28-11-2026): runs of one quest (same name, other donor stages) whose original stage rows all load this map (the map's own stage, or a
       // stageBinId naming it, when the key is the own stage of a record quest: «Daily Event: Avatar Coins» 743680 / 743830 /
       // 744210) share it whatever the processing order; the
       // drops must be equal (the check below)
       const namesKey = !gen && !shifted && (q0.stageId === mapKey || (Number.isInteger(donorBin) && donorBin === mapKey));
       const rowShare = !!(prior && namesKey && prior.namesKey && ownStages.has(mapKey) && q0.stageId !== prior.ownKey && prior.mapItem.name === q.name);
-      if (prior && prior.censusId !== rec.censusId && !quizShare && !surpriseShare && !twinShare && !binShare && !rowShare) { item.reason = 'mapKeyUsed'; item.why = `map key ${mapKey} is the map of event stage ${prior.stageId} too`; continue; }
+      if (prior && prior.censusId !== rec.censusId && !quizShare && !surpriseShare && !twinShare && !binShare && !rowShare && !ownerShare) { item.reason = 'mapKeyUsed'; item.why = `map key ${mapKey} is the map of event stage ${prior.stageId} too`; continue; }
       if (prior && prior.dropsKey !== dropsKey) { item.reason = 'mapKeyUsed'; item.why = `map key ${mapKey} is shared with event stage ${prior.stageId} but the drops differ`; continue; }
       // every candidate goes into event_maps.json (the list import_event_stages.py imports), served or not
       const mapItem = prior ? prior.mapItem : { stageId, key: mapKey, mapStatus: item.mapStatus, censusId: rec.censusId, world: q.worldId, name: q.name, rooms: q.room || [], level: q.level, addLevel: q.addLevel || 0,
@@ -1521,7 +1524,8 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
         ...(lt ? { fromKey: lt.fromKey, enemySwaps: lt.swaps || [], layoutTwin: true } : {}),
         // map parts the JP dump dropped as dedup stubs, taken from their source part (recon/tools/import_event_stages.py partSources)
         ...((q.map || {}).partSources ? { partSources: q.map.partSources } : {}) };
-      if (!prior) { builtMaps.set(mapKey, { stageId, censusId: rec.censusId, dropsKey, mapItem, quiz, shortWindow: !!rec.shortWindow, jpTwin: srcMap === 'jpTwin', ownKey: q0.stageId, namesKey }); if (!gen) put(out.maps, mapItem); }
+      if (!prior) { builtMaps.set(mapKey, { stageId, censusId: rec.censusId, dropsKey, mapItem, quiz, shortWindow: !!rec.shortWindow, jpTwin: srcMap === 'jpTwin', ownKey: q0.stageId, namesKey,
+        binUser: !gen && !shifted && Number.isInteger(donorBin) && donorBin === mapKey && donorBin !== q0.stageId }); if (!gen) put(out.maps, mapItem); }
       const newRewards = [];
       if (maps && !gen) {
         // the original map file (recon/tools/import_event_stages.py report): not imported -> not served
