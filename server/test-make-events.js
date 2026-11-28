@@ -2160,7 +2160,19 @@ const tests = {
     // without the alias the type is unknown (never passed to the client)
     const raw = me.buildEvents([record('E-A', [ix])], { ...CONFIG, rewardTypeAliases: {} }, m);
     assert.strictEqual(entry(raw, 'E-A').quests[0].reason, 'rewardTypeUnknown');
-    assert.deepStrictEqual(REAL_CONFIG.rewardTypeAliases, { 18: 20, 19: 20 });
+    assert.deepStrictEqual(REAL_CONFIG.rewardTypeAliases, { 18: 20, 19: 20, 23: 20 });
+  },
+  // I-344 Part C (ruling 3, user 28-11): reward type 23 is an avatar set pair (Mango Prep 231 / Mango Sweetie 232, setKind 1 with
+  // setCloth, like type 18): served as 20 with the real config, the ♂ / ♀ ids as listed
+  reward_type_23_avatar_set() {
+    const m = { ...master(), avatarParts: [{ avatarPartsId: 231, name: 'Mango Prep', gender: 1 }, { avatarPartsId: 232, name: 'Mango Sweetie', gender: 2 }] };
+    const ix = quest(702410, 1, [501], { objectives: [objective(10, 'a', { type: 23, id: 231, num: 1 }), objective(10, 'b', { type: 23, id: 232, num: 1 }),
+      objective(10, 'c', { type: 2, id: 0, num: 5 })] });
+    const out = me.buildEvents([record('E-23', [ix])], CONFIG, m);
+    const q = entry(out, 'E-23').quests[0];
+    assert.ok(q.served, JSON.stringify(q));
+    const row = out.stage.find((s) => s.stageId === q.stageId);
+    assert.deepStrictEqual([row.submissionRewardType.slice(0, 2), row.submissionItemId.slice(0, 2)], [[20, 20], [231, 232]]);
   },
   // a second notice of an event (scheduleLineOf, EV-0648 beside EV-0647): no evStage row, no card, no catalogue row
   schedule_line_no_row() {
