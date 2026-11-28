@@ -542,3 +542,74 @@ Deal starts 12-07. If a later Part adds one, add the file to FILES.
 - **Audit blind spot (Task B0):** more rerun rows may surface. They go into a table (this Part or the next), not into ad-hoc
   fixes.
 
+
+---
+
+## Part C: JP models, reward type 23, the guest-ally rows (detailed, 28-11-2026)
+
+**Goal:** serve the ten Part C records: 2020-2021, 94 quests, 57 run rows plus 6 guest-ally rows. Import the six JP 4.3.1 enemy
+models after the user approves their renders.
+
+**Scratch run (28-11, `build_challenge.py` by id into `tmp\i344\partc\scratch1`):** every quest has wwCheck `agree`. No stage is
+already served, and no donor row is served by another id.
+
+| Record | Event | Rows | Q | Reward types to settle | Models |
+|---|---|---|---|---|---|
+| EV-1057 (STORY) | Tasty Treats + Wonderland scenario rerun (G41, G11 2020) | 200909, 200910 | 18 | 23 (231 / 232 Mango Prep / Sweetie) | **1036 Spiteful Sweets** |
+| EV-1065 (COIN) | Returning Avatar Parts #1 (G42) | 200914 (raid 10275 moved) | 8 | 23 (225 / 226 Disco) | drawn |
+| EV-1121 (BOARD) | Returning Avatar Parts / Reversed Appreciation (G42) | 201576, 201575 | 14 | 23 (227 / 228 Illusionist), 34 Boosters 2005011..2005022 | drawn |
+| EV-1157 (BOARD) | Returning Avatar Parts (6/3) (G42) | 201934 | 5 | 23 (69 / 70 Fire Samurai) | drawn |
+| EV-1187 (CELEB) | Dark Road Release «Event Coins Galore» (G50) | 201956 | 4 | - | **1599 Circus Crab** |
+| EV-1201 (BOARD) | Returning Avatar Parts (7/4) (G42) | 202296 | 5 | - | drawn |
+| EV-1211 (CELEB) | Summer Event «Keep the Beaches Safe! - n/10» (G51) | 202299 (raid 10290 moved) | 10 | - | drawn; guest allies 2005 / 2006 |
+| EV-1214 (BOARD) | Returning Spirit Part / Defeat Ferocious Fins (G42) | 202302, 202301 | 15 | - | drawn |
+| EV-1483 (CELEB) | Valentine's Event 2021 (G56) | 208955 (208956 -> EV-1477, raid 10321) | 10 | 41 inside the Moogle Point Deal | **1647 / 1648 / 1649 Wizards** |
+| EV-1498 (BOARD) | Get Avatar Parts! (Black Fungus) (G55b) | 208949 | 5 | inside the Moogle Point Deal | **1571 Black Fungus** |
+
+**Findings that settle the open items without a new ruling**
+- **Type 23 is an avatar set.** Each id is an avatarParts row with `setKind` 1 and `setCloth`, like type 18 (Organization XIII
+  Coat 331 / 332). Ruling 3 is therefore applied as the existing alias: `rewardTypeAliases` {"23": 20} beside 18 / 19.
+- **G51 needs no khuxwiki names.** `sEnm_2005` / `sEnm_2006` are guest allies: displayIds 2005 «Keyblade Wielder» and 2006
+  «Mog» in `recon/tools/ally_families.json`, both complete. The served EV-1167 already uses rows 2006002005 / 2006002006 with
+  the placeholder name, which the client never shows. They are uncounted rows, so the rows script must include uncounted ids that
+  are not in the master: 2007002005 / 6, 2007102005 / 6, 2007202005 / 6.
+- **G11 2018 (row 200616, 2018-10-15..17)** has no notice and no census row: census addition, Part F. Only the 2020 run is
+  served here, in EV-1057.
+- **EV-1208** (KHUX & KHDR Link Campaign) has no quest of its own: its row is EV-1211's. No record.
+
+### Task C1: the six JP models (ruling 6)
+- **Step 1.** In `recon/tools/event_enemy_families.json`, add 1036, 1571, 1599, 1647, 1648, 1649 with `model: new`,
+  `approved: false` and the review line «I-344 Part C, pending user review».
+- **Step 2.** Run `python recon/tools/make_jp_enemies.py --event-all --out D:/Progetto_Restauro_KH_UX/tmp/i344/partc/enemy_gen`
+  (scratch, never the live enemy_gen). Expected: the six families complete, or a list of the incomplete animations to report.
+- **Step 3.** Render with the Part A method (`tmp\i246\scripts\rend.py`, script `tmp\i344\scripts\r344.py`): the assembled
+  wait, move, atk1_o, atkSp, knockback and dead GIFs, the checks table and an INDEX.md in `tmp\i344\partc\renders`.
+  **Stop: the user approves or rejects each family.**
+- **Step 4.** After approval: `approved: true`, then the live `make_jp_enemies.py` run (the full run, never `--ids`).
+  Expected: complete = before + 6, nothing else changed (diff of report.json).
+
+### Task C2: reward type 23 (TDD)
+- **Test `reward_type_23_avatar_set`** (test-make-events.js): a quest objective of type 23 id 231 is built with type 20 and the
+  quest is served, not `rewardTypeUnknown`.
+- **Code:** event_config.json `rewardTypeAliases` gets "23": 20, plus one sentence in the note.
+
+### Task C3: records
+- `tmp\events\i344\i344c_table.py` and `build_i344c.py`: the Part B driver with its own table and its own file
+  `i344c_2020_21.json`.
+- `add_i344c_rows.py` writes 63 rows (57 run rows + 6 guest allies, frozen). The driver asserts every model is drawn. Run order:
+  scratch twice, then live.
+- `patch_seasonal.py`: add `i344c_2020_21.json` to FILES (EV-1483 / EV-1498 fall in the Moogle Point Deal, 2021-02-08..03-07).
+  Rerun and check the type 41 objectives of EV-1483.
+- Rerun recipe: add build_i344c after build_i344b.
+
+### Task C4: serve selection (TDD)
+- Test `i344_part_c`: a BOARD record listed by id is built; a type 23 objective is paid as an avatar part.
+- Add the ten census ids to `serve.censusIds` with a note sentence; `serve_selection` +10.
+
+### Task C5: regen, Boosters (EV-1121 2005011..2005022), music, maps (`--stage-dir`), cards, master 410, resources (-Append)
+
+### Task C6: bench
+- Kept EV-1057 (a Mango Prep objective pays the set; Spiteful Sweets in battle).
+- Kept EV-1483 (the three Wizards drawn; the Draw Ticket objective shows Moogle Points).
+- Kept EV-1211 (the guest allies join the fight).
+- Then HANDOFF, ISSUES, commit.
