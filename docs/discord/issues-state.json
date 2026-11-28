@@ -952,6 +952,13 @@
    "group": "OPEN",
    "hash": "8d6e44726da10e3d",
    "name": "I-348 · Non-event WW content found by the I-344 audit, not served"
+  },
+  "I-349": {
+   "thread": "1576353709674205255",
+   "msg": "1576353709674205255",
+   "group": "OPEN",
+   "hash": "4bcdfeaadb5e4e6c",
+   "name": "I-349 · Quest results: a 6★ Moogle drop shown with an empty name"
   }
  }
 }
