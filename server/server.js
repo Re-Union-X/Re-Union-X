@@ -1488,6 +1488,12 @@ function avatarDefaultIds() {
     ...rows.filter((r) => (r.partsType === 4 && r.status === 1) || r.partsType === 5 || r.partsType === 6).map((r) => r.avatarPartsId)];
 }
 
+// the moment a part is earned (real ms), once: userAvatarPartsData sends it as getDatetime
+function markPartTime(id) {
+  player.avatarPartAt = player.avatarPartAt || {};
+  if (!Number.isFinite(player.avatarPartAt[id])) player.avatarPartAt[id] = realNow();
+}
+
 // Parti possedute: quelle indossate (tipo dalla tabella avatarParts).
 function userAvatarPartsData() {
   const a = userAvatarData();
@@ -1496,12 +1502,18 @@ function userAvatarPartsData() {
     ...Object.values(player.avatarPatterns || {}).flatMap((p) => [p.hairPartsId, p.hairColorPartsId, p.facePartsId, p.bodyPartsId, p.skinPartsId, ...(p.accessoriesPartsIds || [])]),
     ...(player.avatarParts || []), ...avatarDefaultIds()].filter(Boolean);
   const rows = masterRows('avatarParts');
-  return [...new Set(ids)].map((id, i) => ({
-    userAvatarPartsId: i + 1, // uint64
-    partsType: rows.find((r) => r.avatarPartsId === id)?.partsType ?? 0,
-    avatarPartsId: id,
-    getDatetime: serverTime(),
-  }));
+  // the time each part was earned or first listed (real ms, player.avatarPartAt): stable from one response to the next
+  const at = player.avatarPartAt = player.avatarPartAt || {};
+  const now = realNow();
+  return [...new Set(ids)].map((id, i) => {
+    if (!Number.isFinite(at[id])) at[id] = now;
+    return {
+      userAvatarPartsId: i + 1, // uint64
+      partsType: rows.find((r) => r.avatarPartsId === id)?.partsType ?? 0,
+      avatarPartsId: id,
+      getDatetime: serverTimeAt(at[id]),
+    };
+  });
 }
 
 // Nuovo giocatore (tutorial dall'inizio) finche' non ha fatto /user/create.
@@ -2762,7 +2774,7 @@ function grantItem(type, id, num, ctx = {}) {
   else if (type === 42) player.drawPoints = (player.drawPoints || 0) + num;
   // 7 titolo (userTitles), 20 parte dell'avatar (accessorio, userAvatarParts)
   else if (type === 7 && id) { player.titles = [...new Set([...(player.titles || []), id])]; }
-  else if (type === 20 && id) { player.avatarParts = [...new Set([...(player.avatarParts || []), id])]; }
+  else if (type === 20 && id) { player.avatarParts = [...new Set([...(player.avatarParts || []), id])]; markPartTime(id); }
   // 33 parte dello Spirit (itemId = petPartsId; immagine img/petParts/pi%d). Recorded in player.pet also with the pet system off
   // (a Coliseum / avatar board cell, Coliseum Part 3): never lost, shown once the pet is on
   else if (type === 33 && id) { if (!pet().grantPart(id)) console.log(`  [inventario] parte dello Spirit ${id} gia' posseduta o assente`); }
@@ -3312,7 +3324,7 @@ function grantSphereReward(masu, i) {
     const before = (player.medals || []).length, skill = avatarBoardsMod.cellSkill(masu, i);
     grantItem(3, id, val);
     if (skill) giveSkill((player.medals || []).slice(before), skill);
-  } else if (sel === 19 || sel === 20 || sel === 23) player.avatarParts = [...new Set([...(player.avatarParts || []), id])];
+  } else if (sel === 19 || sel === 20 || sel === 23) { player.avatarParts = [...new Set([...(player.avatarParts || []), id])]; markPartTime(id); }
   else if (sel === 2) grantItem(2, 0, val);
   else if (sel === 5 || sel === 7 || sel === 33 || sel === 41) grantItem(sel, id, val);
   // a Booster cell (Event or Raid Board, Events Part 6): once per board cell, ever (boosters.js)

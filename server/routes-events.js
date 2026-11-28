@@ -307,11 +307,12 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
     if (e.timeWindows && !timeWindows.openNow(e.timeWindows, realMs)) return [];
     const wd = ptWeekday(realMs);
     const onDay = (ds) => !Array.isArray(ds) || !ds.length || ds.some((d) => weekdayOf(d) === wd);
-    // cumulative day rows (I-344 Part B, EV-0728): the last built row only, it lists every quest
-    return (e.cumulativeRows ? calendar.builtRows(e).slice(-1) : calendar.builtRows(e)).map((row) => {
+    const cards = calendar.builtRows(e).map((row) => {
       const ids = new Set(row.stageIds || []);
       return { row, quests: onDay(row.days) ? (e.quests || []).filter((q) => q.served && ids.has(q.stageId) && onDay(q.days)) : [] };
     }).filter((c) => c.quests.length);
+    // cumulative day rows (I-344 Part B, EV-0728): the last row open now only, it lists every quest of the rows before it
+    return e.cumulativeRows ? cards.slice(-1) : cards;
   }
   // an entry by its id or by the id of one of its rows (the Details and Keep buttons of a row card)
   const entryById = (id) => entries().find((x) => x.evStageId === id || (x.rows || []).some((r) => r.evStageId === id));

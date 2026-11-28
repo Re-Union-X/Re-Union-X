@@ -2217,6 +2217,22 @@ const tests = {
     const other = record('E-H3', [quest(702820, 1, [501], { map: { key: 702800, stageBinId: 0, status: 'ok' } })], { start: '2019-06-01', end: '2019-06-07' });
     assert.strictEqual(entry(build([other, owner()]), 'E-H1').quests[0].reason, 'mapKeyUsed');
   },
+  // final review M3: once the owner shares the map (ownerShare), a later quest that loads it by its stageBinId shares it too
+  bin_share_owner_then_second_user() {
+    const owner = record('E-H1', [quest(702800, 1, [501])]);
+    const user = (cid, sid) => record(cid, [quest(sid, 1, [501], { map: { key: 702800, stageBinId: 702800, status: 'ok' } })], { start: '2019-06-01', end: '2019-06-07' });
+    const out = build([user('E-H2', 702810), owner, user('E-H3', 702830)]);
+    assert.deepStrictEqual(['E-H2', 'E-H1', 'E-H3'].map((c) => entry(out, c).quests[0].served), [true, true, true],
+      JSON.stringify(['E-H2', 'E-H1', 'E-H3'].map((c) => entry(out, c).quests[0].why)));
+  },
+  // final review M2: the owner shares the map only when the holder's map item is the plain file (no part sources, no layout twin,
+  // no enemy swaps of its own): those would be applied to the owner's quest too
+  owner_share_plain_item_only() {
+    const owner = record('E-H1', [quest(702800, 1, [501])]);
+    const user = record('E-H2', [quest(702810, 1, [501], { map: { key: 702800, stageBinId: 702800, status: 'ok', partSources: { 1: 702799 } } })],
+      { start: '2019-06-01', end: '2019-06-07' });
+    assert.strictEqual(entry(build([user, owner]), 'E-H1').quests[0].reason, 'mapKeyUsed');
+  },
   // remaining-quests audit 23-11 (G6, EV-0529 / EV-1237 on EV-0783's maps): a drop row's annotation (inOurMaster: the builder's
   // note whether the enemy row was in our master when the record was built) is not a drop: two quests whose drops differ only there
   // share the map; a real difference (another odds) still holds the later one

@@ -150,6 +150,20 @@ const tests = {
     const kept = w.ev.events().filter((c) => [29900, 29921, 29922].includes(c.eventStageId));
     assert.deepStrictEqual(kept.map((c) => [c.eventStageId, c.stages.length]), [[29922, 6]]);
   },
+  // final review M1: the kept card of a cumulative entry is its last row OPEN now (a last row whose day is not today falls back to
+  // the row before it), as currentCards
+  kept_cumulative_last_open_row() {
+    const ix = INDEX();
+    const ids = [PAST, 4009921, 4009922, 4009923];
+    Object.assign(ix.entries[2], { stageIds: ids, quests: ids.map((id) => quest(id)), cumulativeRows: true, rows: [
+      { evStageId: 29900, start: '2019-03-01', end: '2019-03-01', stageIds: ids.slice(0, 2), available: true },
+      { evStageId: 29921, start: '2019-03-02', end: '2019-03-02', stageIds: ids, days: ['2019-03-04'], available: true }] });
+    const w = world({ index: ix });
+    assert.deepStrictEqual(w.ev.keep(29900), { code: 200, body: { ok: true } });
+    // TUE: 2019-03-04 is a Monday, so the last row is closed today
+    const kept = w.ev.events().filter((c) => [29900, 29921].includes(c.eventStageId));
+    assert.deepStrictEqual(kept.map((c) => [c.eventStageId, c.stages.length]), [[29900, 2]]);
+  },
   // crown: every listed quest with its objectives 1..min(3, validSubmission) done
   complete_crown() {
     const w = world();

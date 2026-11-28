@@ -25,6 +25,12 @@ check(ids.includes(206061), `clear response without the earned part 206061: ${JS
 check(JSON.stringify(b?.userAvatarParts) === JSON.stringify(t.userAvatarPartsData().map((x) => ({ ...x, getDatetime: b.userAvatarParts.find((y) => y.avatarPartsId === x.avatarPartsId)?.getDatetime }))),
   'clear response is not the full owned list (userAvatarPartsData)');
 
+// final review M4: each part keeps the time it was first listed or earned (player.avatarPartAt, real ms), not the time of the response
+const at1 = (t.userAvatarPartsData().find((x) => x.avatarPartsId === 206061) || {}).getDatetime;
+check(p.avatarPartAt && Number.isFinite(p.avatarPartAt[206061]), 'earned part time recorded');
+if (p.avatarPartAt) p.avatarPartAt[206061] -= 3 * 86400000;
+const at2 = (t.userAvatarPartsData().find((x) => x.avatarPartsId === 206061) || {}).getDatetime;
+check(at1 && at2 && at2 < at1, `getDatetime follows the recorded time: ${at1} -> ${at2}`);
 try { fs.unlinkSync(SAVE); } catch { /* gone */ }
 if (errors.length) { for (const e of errors) console.log('FAIL', e); process.exit(1); }
 console.log('test-stage-clear-avatar: OK');

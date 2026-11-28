@@ -1505,10 +1505,15 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       // census 23-11 (C1: EV-0529 on EV-0783's maps, EV-1119 on EV-1019's): on any record when the map is the holder quest's own
       // map (its donor stage id is the key), not only in the data hole
       const binShare = !!(prior && !gen && !shifted && Number.isInteger(donorBin) && donorBin === mapKey && donorBin !== q0.stageId
-        && (rec.dataHole || prior.ownKey === mapKey));
+        && (rec.dataHole || prior.ownKey === mapKey) && !(prior.shortWindow && !rec.shortWindow));
+      // (a Surprise map, held by a shortWindow record, is shared by shortWindow records only, whatever the processing order)
       // the same evidence in the other processing order (I-344 Part B, 28-11): the holder quest's own map came first through a quest
       // whose stage row loads it (EV-1180 Stitch 2020 on the maps of EV-1085's Chip & Dale quests); the drops must be equal
-      const ownerShare = !!(prior && !gen && !shifted && q0.stageId === mapKey && prior.binUser);
+      const ownerShare = !!(prior && !gen && !shifted && q0.stageId === mapKey && prior.binUser && !(prior.shortWindow && !rec.shortWindow)
+        // the holder's map item must be the plain file: its part sources / layout twin / swaps would apply to this quest too
+        && !prior.mapItem.partSources && !prior.mapItem.layoutTwin && !(prior.mapItem.enemySwaps || []).length);
+      // from now on the key is the owner's (a later quest whose stage row loads it shares it through binShare)
+      if (ownerShare) prior.ownKey = q0.stageId;
       // I-344 Part A (28-11-2026): runs of one quest (same name, other donor stages) whose original stage rows all load this map (the map's own stage, or a
       // stageBinId naming it, when the key is the own stage of a record quest: «Daily Event: Avatar Coins» 743680 / 743830 /
       // 744210) share it whatever the processing order; the
