@@ -1955,7 +1955,8 @@ function patch(masterDir, opts = {}) {
   const master = { stage: load('stage'), evStage: load('evStage'), reward: load('reward', []), enemy: readJson(path.join(masterDir, 'enemy.json')),
     medal: readJson(path.join(masterDir, 'medal.json'), null), material: readJson(path.join(masterDir, 'material.json'), null),
     ...Object.fromEntries([...Object.keys(BOARD_TABLES), ...Object.keys(HSC_TABLES)].map((t) => [t, load(t, [])])),
-    ...Object.fromEntries(['title', 'avatarParts', 'petParts'].map((t) => [t, readJson(path.join(masterDir, `${t}.json`), [])])) };
+    // skill: the skill medal cells of the event boards (event-boards.js cellMatch, the Radiant Rewards Board of EV-1187)
+    ...Object.fromEntries(['title', 'avatarParts', 'petParts', 'skill'].map((t) => [t, readJson(path.join(masterDir, `${t}.json`), [])])) };
   // the private board sets (KHUX_EVENT_BOARDS, or opts.boardSets in the tests): none -> no event board, every entry as before
   let boardSets = opts.boardSets !== undefined ? opts.boardSets : null;
   if (opts.boardSets === undefined && process.env.KHUX_EVENT_BOARDS) boardSets = readJson(process.env.KHUX_EVENT_BOARDS);

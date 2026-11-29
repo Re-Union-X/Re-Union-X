@@ -2116,7 +2116,7 @@ resources 206. All 4,662 event quests are served.
 ## Unserved WW events, Part C: JP models, reward type 23, guest allies (I-344, 29 November 2026)
 
 **Part C** serves ten 2020-2021 records: 94 quests on 13 cards (evStage 23191..23203), 63 enemy rows, 12 Boosters. Master rev
-410, resources 207. All 4,756 event quests are served.
+410, resources 208 (207 + the Radiant Rewards Board card). All 4,756 event quests are served.
 
 | Record | Event | Quests |
 |---|---|---|
@@ -2139,13 +2139,25 @@ resources 206. All 4,662 event quests are served.
   Moogle Points». They fall inside the Moogle Points Deal (2021-02-08..03-07), so the private `patch_seasonal.py` now also takes
   id 0 when the objective text names the currency: 50 Moogle Points in all, the total of notice 74163. Other id 0 objectives stay
   plain Draw Tickets.
-- **Event Coins with no board (EV-1187).** Its four «Event Coins Galore» quests pay Event Coins for the Radiant Rewards Board
-  (donor board 2310162), which is not served; no board set covers June-July 2020. The coins are logged, not paid (generated
-  label `noBoardSet`; the Event Catalog says «No board set named for them: logged, not paid»), like the other coin events with no board.
+- **Radiant Rewards Board (EV-1187, user 29-11: «cerchiamo il radiant rewards board»).** The four «Event Coins Galore» quests
+  pay Event Coins for the Event Board of the Dark Road Release Celebration, donor sphere 2310162. Three sources agree cell by cell:
+  the donor WW master, the khuxwiki page «Radiant Rewards Board (Event Board)» (17 cells, 9,900 Event Coins in all, completion
+  6★ Chip, June 22 - July 5, 2020) and notice 66853 (skills Second Chance IV, Defense Boost VI Max, ATK Boost XIII Max; Subslot
+  Medals; Sun and Moon Gem).
+  - Private `tmp\i344adiantdd_radiant_board.py` adds the set `darkroad-2020-06` (window = donor row 201956) to the board file.
+  - Served as board 4000125: 12 Spirit Kyroo SAB LV 7-10 medals (our ids by name), Sun / Moon Gem, three 6★ Scrooge cells with
+    their skill. EV-1187 gets the Event Boards button; no other entry changed.
+  - **Skill medal cells (`event-boards.js` cellMatch, tests `skill_medal_cell_keeps_its_skill`, `skill_not_in_master_skips_board`).**
+    The donor writes rewardExpand 3 / rewardExpandId / medalCategory, as on the avatar boards; the event boards dropped them
+    before. The donor skill ids are other skills in our master (donor 1167 Second Chance IV = our 1228; 1243 ATK Boost XIII Max =
+    1145; 1218 Defense Boost VI Max = 1156), so the board file gives our id, matched by name (`skillId`, `donorSkillId`).
+    make-events now loads skill.json for this check. No board served before had a skill cell.
+  - Card: the JP 4.3.1 card 2300258 (`boardArt`), identical to the khuxwiki card picture and to the card on the WW board screenshot.
 - **Boosters.** `build_boosters.py` adds 2005011..2005022 for the EV-1121 Reversed Appreciation quests.
 - **Rerun order after `build_challenge.py`.** add_ev1266, add_i343_records, add_i344a_records, build_i344b, build_i344c, then
   patch_surprise and patch_seasonal (build_i344c stops on EV-1483 after patch_seasonal, by design: rerun it on a fresh records
   folder).
 - **Regen.** 4,756 of 4,756 quests served; outside Part C no entry changed. Music +94 stages (none inferred), maps 2,680
-  imported (none left out), 13 cards from the original notice banners.
+  imported (none left out), 13 cards from the original notice banners. Second regen (Radiant Rewards Board): +1 sphere row
+  (4000125), evStage 23195 now the Event Boards type, nothing else changed.
 

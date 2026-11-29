@@ -56,6 +56,19 @@ function matchDonor(ix, c) {
   return { why: `no item type for rewardSelect ${sel}` };
 }
 
+// a cell of an event board: matchDonor plus the skill of a skill medal (I-344, 29-11: the Radiant Rewards Board of EV-1187). The donor
+// writes rewardExpand 3 / rewardExpandId = its skill / medalCategory on a 6★ Scrooge cell, as the avatar boards (avatar-boards.js
+// matchCell); the board study keeps them in donorRaw and gives `skillId` = OUR id of that skill (matched by name: the donor numbering
+// differs, donor 1167 Second Chance IV = our 1228) and `donorSkillId`. Without our id in the skill table the cell waits
+function cellMatch(ix, c) {
+  const m = matchDonor(ix, c);
+  const raw = c.donorRaw || {};
+  if (m.why || c.rewardSelect !== 3 || Number(raw.rewardExpand) !== 3) return m;
+  const sk = Number(c.skillId);
+  if (!ix.skill.has(sk)) return { why: `skill ${c.skillId || '?'} (donor ${raw.rewardExpandId || '?'}) not in the skill table` };
+  return { ...m, expand: 3, expandId: sk, category: Number(raw.medalCategory) || 0 };
+}
+
 function allocate(sets, ids) {
   const boards = { ...((ids || {}).boards || {}) };
   const seen = new Map();
@@ -76,7 +89,7 @@ function buildEventBoards({ sets, master, ids, boosters = null, art = {} }) {
   const idx = rb.itemIndex(master);
   const ix = { idx, material: new Set((master.material || []).map((r) => r.materialId)), title: new Set((master.title || []).map((r) => r.titleId)),
     avatar: new Set((master.avatarParts || []).map((r) => r.avatarPartsId)), pet: new Set((master.petParts || []).map((r) => r.petPartsId)),
-    boosters: boosters ? new Set([...boosters].map(Number)) : null };
+    boosters: boosters ? new Set([...boosters].map(Number)) : null, skill: new Set((master.skill || []).map((r) => r.skillId)) };
   const out = { sphereRows: [], arrayRows: [], masuRows: [], art: [], bySet: {}, chains: {}, ids: { ...(ids || {}), boards }, report: { unmatched: [], skipped: [] } };
   for (const s of sets) {
     const idOf = (donor) => ID_BASE + boards[`${s.setKey}/${donor}`];
@@ -86,7 +99,7 @@ function buildEventBoards({ sets, master, ids, boosters = null, art = {} }) {
       const nodes = new Set(GRID_KEYS.flatMap((k) => b.grid[k]).filter((v) => v > 0 && v < 1000));
       for (const c of b.cells || []) {
         // idx = masu index (node value - 1): it must be a node of the grid and not the completion slot
-        const m = Number.isInteger(c.idx) && c.idx >= 0 && c.idx < rb.COMPLETION && nodes.has(c.idx + 1) ? matchDonor(ix, c) : { why: 'bad index' };
+        const m = Number.isInteger(c.idx) && c.idx >= 0 && c.idx < rb.COMPLETION && nodes.has(c.idx + 1) ? cellMatch(ix, c) : { why: 'bad index' };
         if (m.why) { out.report.unmatched.push({ setKey: s.setKey, board: b.donorId, idx: c.idx, rewardSelect: c.rewardSelect, rewardId: c.rewardId, name: c.name, why: m.why }); miss.push(c.rewardSelect === 34 ? 'booster' : c.rewardSelect === 3 ? 'medal' : m.why); }
         else cells.push({ ...c, item: m });
       }
@@ -129,6 +142,7 @@ function buildEventBoards({ sets, master, ids, boosters = null, art = {} }) {
         masu.rewardSelect[c.idx] = c.item.sel;
         masu.rewardId[c.idx] = c.item.id;
         masu.rewardValue[c.idx] = c.item.value;
+        if (c.item.expand) { masu.rewardExpand[c.idx] = c.item.expand; masu.rewardExpandId[c.idx] = c.item.expandId; masu.medalCategory[c.idx] = c.item.category; }
       }
       masu.rewardSelect[rb.COMPLETION] = st.done.sel;
       masu.rewardId[rb.COMPLETION] = st.done.id;

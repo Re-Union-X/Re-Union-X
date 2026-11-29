@@ -46,6 +46,26 @@ test('chain_remapped', () => {
   assert.strictEqual(b2.openParam, 4000009);
   assert.deepStrictEqual(r.chains, { 4000005: 4000009 });
 });
+// I-344 (29-11, Radiant Rewards Board of EV-1187): a skill medal cell (donor rewardExpand 3, rewardExpandId = the skill, as the
+// 6★ Scrooge cells of the avatar boards) keeps its skill, so the board reward grant gives the medal with it (cellSkill)
+const skillCell = (s, skill) => {
+  const c = s[0].boards[0].cells.find((x) => x.idx === 2);
+  c.donorRaw = { rewardExpand: 3, rewardExpandId: 7167, medalCategory: 20 };
+  c.skillId = skill; // our id of the donor skill (the donor numbering differs)
+  return s;
+};
+test('skill_medal_cell_keeps_its_skill', () => {
+  const r = eb.buildEventBoards({ sets: skillCell(payable(sets()), 1167), master: { ...master, skill: [{ skillId: 1167, name: 'Fixture Skill' }] }, ids: {} });
+  const m = r.masuRows[0];
+  assert.deepStrictEqual([m.rewardSelect[2], m.rewardExpand[2], m.rewardExpandId[2], m.medalCategory[2]], [3, 3, 1167, 20]);
+  assert.deepStrictEqual([m.rewardExpand[3], m.rewardExpandId[3], m.medalCategory[3]], [0, 0, 0], 'a plain medal cell stays plain');
+  assert.strictEqual(require('./avatar-boards').cellSkill(m, 2), 1167);
+});
+test('skill_not_in_master_skips_board', () => {
+  const r = eb.buildEventBoards({ sets: skillCell(payable(sets()), 1167), master: { ...master, skill: [] }, ids: {} });
+  assert.ok(!r.sphereRows.some((x) => x.sphereBoardId === 4000001), 'the board with the unknown skill is not served');
+  assert.ok(r.report.unmatched.some((u) => u.board === 7001 && u.idx === 2 && /skill 1167/.test(u.why)), JSON.stringify(r.report.unmatched));
+});
 // user decision 08-11: every original cell had a reward and a cost; a board with any cell we cannot pay is not served
 // (no pass-through node any more). Board 2 of the fixture has a medal not found and a Booster
 test('unmatched_cell_skips_board', () => {
