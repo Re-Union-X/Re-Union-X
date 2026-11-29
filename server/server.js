@@ -2854,8 +2854,9 @@ function userDetailData() {
     // isGuilt: con 0 niente pulsante del Burst, ne'
     // sblocco/rilancio della guilt e Magic Mirror nel Level Up: Power Bangle,
     // Quest 34 (isGuiltUnlocked). Il pulsante resta nascosto finche' guiltBurstLv e' 0.
-    // isPet: 1 = pet sbloccato (6° slot, catena /pet/profile all'avvio): server/pet.js
-    isGuilt: isGuiltUnlocked(), isPet: petOn() ? 1 : 0, pvpClass: 0, pvpMvpCount: 0, // uint
+    // isPet: 1 = pet sbloccato (6° slot, catena /pet/profile all'avvio): server/pet.js. The Story state, not petOn: right
+    // after the Quest 14 clear the client asks /pet/profile by itself (I-329, user 29-11)
+    isGuilt: isGuiltUnlocked(), isPet: petUnlocked() ? 1 : 0, pvpClass: 0, pvpMvpCount: 0, // uint
   };
 }
 
@@ -6248,7 +6249,7 @@ function handler(scheme) {
       if (kind === 'passivepage') return kbEvo().respondPassivePage(res); // pagina passiveSettingList, I-065
       if (kind === 'passivelist') return kbEvo().respondPassiveList(res, entry.bodyDecoded); // PUT /passive/list (249), I-065
       // Pet (server/pet.js, solo con KHUX_PET=1): 170-175 e 236
-      if (kind === 'petprofile') return pet().respondProfile(res);
+      if (kind === 'petprofile') { notePetProfile(entry.bodyDecoded, req.url); return pet().respondProfile(res); }
       if (kind === 'petparts') return pet().respondParts(res);
       if (kind === 'petcoordall') return pet().respondCoordinateAll(res);
       if (kind === 'petcoordupdate') return pet().respondCoordinateUpdate(res, entry.bodyDecoded);
@@ -6519,15 +6520,23 @@ function pet() {
   });
 }
 // I-329: the Spirit unlocks after Story Quest 14 «The Mine Pt. 2» (reference/pet/NOTE.md §1), not from the tutorial.
-// The client creates its pet only from /pet/profile, asked in the startup chain when userDetail.isPet is 1: isPet and the
-// pet data the server sends (petSubslot, petSubslots, 6th slot, steal) follow the state at the login (player.sessionPet),
-// so a Quest 14 clear shows the Spirit from the next login, never a pet the client has not built (I-005 crash).
+// userDetail.isPet follows the Story at once (petUnlocked), so the /stage/clear of Quest 14 already says 1 and the Home shows
+// the Spirit (user 29-11: before, only after a relogin). The client creates its pet only from its own /pet/profile (170, no
+// userId): in the startup chain when isPet is 1, and later by itself when isPet is 1 and it has no pet yet (pre-battle deck /
+// Equipment, FUN_008f1468 of the WW 4.3.1 client). The pet data it copies into that pet without checking it (petSubslot,
+// petSubslots of 237, 6th slot, steal) follow petOn: the pet built this session (player.sessionPet, set at the login and by
+// notePetProfile), never a pet the client has not built (I-005 crash).
 const PET_UNLOCK_QUEST = 14;
 function petUnlocked() {
   return PET_ENABLED && stageNumber(lastStoryStageId()) >= PET_UNLOCK_QUEST; // the Story, not the Tour (lastClearStageId)
 }
 function petOn() {
   return player.sessionPet === undefined ? petUnlocked() : player.sessionPet === 1;
+}
+// own GET /pet/profile served (body or query without userId; with one it is a support's pet): the client has its pet now
+function notePetProfile(body, url = '') {
+  const other = Number(body?.userId || new URLSearchParams(String(url).split('?')[1] || '').get('userId') || 0);
+  if (!other && petUnlocked()) player.sessionPet = 1;
 }
 // petSubslot per le azioni 55/56: spento = il segnaposto di prima (tutto a 0)
 function petSubslotNow() {
@@ -6717,7 +6726,7 @@ module.exports._test = {
   checkCampaignGifts, respondUserPresent, respondPresentReceive, livePresents, // server/test-campaign-gifts.js (I-234)
   respondCoppa, // server/test-coppa.js (I-322)
   addBattleLux, luxRankFor, // server/test-level-coins.js (I-325)
-  userDetailData, petSubslotNow, // server/test-pet-unlock.js (I-329)
+  userDetailData, petSubslotNow, notePetProfile, // server/test-pet-unlock.js (I-329)
   respondMedalSell, drawPointsUnlocked, // server/test-draw-points.js
   userTitlesData, // server/test-title-popup.js (I-220)
   raid, respondRaidWeb, respondRaidPost, // server/test-raid-routes.js
