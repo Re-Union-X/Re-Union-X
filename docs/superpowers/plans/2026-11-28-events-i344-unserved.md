@@ -613,3 +613,264 @@ already served, and no donor row is served by another id.
 - Kept EV-1483 (the three Wizards drawn; the Draw Ticket objective shows Moogle Points).
 - Kept EV-1211 (the guest allies join the fight).
 - Then HANDOFF, ISSUES, commit.
+
+---
+
+## Part D: maps rebuilt from khuxwiki (detailed, 29-11-2026)
+
+**Goal.** Serve the ten Part D records of 2018-06..2020-01: 59 quests. The JP 4.3.1 maps of 16 of them are complete. One quest
+(741501) has its STG header but not its part 0. For the other 42 the map is lost in every source. These maps are rebuilt from the
+quest's own khuxwiki page with the Part 8 / 10b method (ruling 5: `genAreas`, label `wikiRoom` / `wikiAreas`, declared in the
+Notices). The enemy rows follow the 2018+ chain (I-251, rules 1-2 and research A/B of 23-11). An enemy is never substituted.
+
+**Scratch run (29-11, `build_challenge.py` by id into `tmp\i344\partd\scratch1`).** Settings: KHUX_CHALLENGE_IDS = the ten ids,
+SKIP_ALL=1, OUT=scratch1. Result: 10 records / 59 quests, unclear 0, board sets changed 0. The live board_sets.json was not
+written (mtime unchanged). Builder log: «events 10 quests 84 missing enemies 20» (84 counts the moved EV-0998 rows).
+
+The private analysis was read only. Its files are in `tmp\i344\partd\`:
+- `analyze_d.py` -> `analyze_d.txt`: per quest the page, the areas, the room codes, the thumbId room, the month rows and the
+  objectives.
+- `resolve_d.py` -> `resolve_d.txt` / `.json`: the name -> row chain below, on the live master and event file.
+- `fallback_d.py` -> `fallback_d.txt`: the rows held by rule 2, checked against the Part 10b fallback.
+- `rexcl_d.txt`: who else uses the tied month rows.
+- `g10_jul19.py` -> `g10_jul19.txt`: Hades Cup July 2019.
+- `verdict_d.txt`: one line per quest.
+
+Chain used by `resolve_d.py`, per name and role (target / member):
+1. the donor objective id (idType 1);
+2. rule 1 (one YYMM month row, or the one with the quest level in its baseLv steps);
+3. the ladder (research B, targets);
+4. genMapOf (one row, or rows of equal stats);
+5. rule 2: the research B window, 365 days, equal stats merged, with the id / level / leave-one-out guards;
+6. otherwise the name is held.
+
+**khuxwiki.** The local cache is `wiki/wiki_all.json` plus the pilot `wikipages.json`. **Every quest of Part D has its own page.**
+No page is missing, so nothing has to be fetched.
+
+| Record | Event | Row(s) | Q | JP map | Ready today (existing rules) | Held by | Run rows | Models |
+|---|---|---|---|---|---|---|---|---|
+| EV-0502 COLLAB (G04) | Toy Story Teamwork Pt. 1-7 (2018-06-29..07-31) | 200501 | 7 | 0/7 | 1 (Pt. 7) | rule 2 below 90 % (Bunch O' Balloons, Ratty Rat, Blue Rhapsody, Hammer Frame ...); Pt. 3 / Pt. 5 targets with fewer than 10 placements; Pt. 6 level 1000 above the base rows' baseLv (999) | 0 | all in master |
+| EV-0665 CELEB (G16) | New Year's Challenge 2019 #1-3 | 200679 | 3 | 2/3 | 1 (#3) | #1: Bag O' Jewels, Large Rice Cake, Bitter Macaron, Mighty Macaron (rule 2: too few placements / 79 %); #2 exact but wwCheck heldBack (khuxwiki Yellow Opera x2, JP map Violet Waltz) | 0 | in master |
+| EV-0689 CELEB (G17) | KH III Countdown (5 day rows) | 200688..692 | 5 | 0/5 | 2 (3 days, 1 day) | 5 days / 4 days / 2 days: generic Heartless below 90 % (Shadow 85 %, Blue Rhapsody 89 %, King Pretender 7 placements, Red Rose 74 %); 2 days: target Shadow (row 1 = 92, 10001 = 59 target placements); 4 days: «Collect all materials» | 1 (Fat Bandit 19010002) | drawn |
+| EV-0747 CELEB (G22) | Clarice Screen Debut 2019 1-7/7 | 200733 | 7 | 0/7 | 1 (1/7) | Emerald Sonata in 2/7..7/7: 4 month rows; 190311503 is used by JP maps 360901 / 361120 (R-EXCL); 3 rows left for 6 quests (research A R-PART: no general rule) | 7 (Ogre ladder 1903011530..1903611530) | drawn (d1530) |
+| EV-0865 BOARD (G29) | White Hedgestar «A Certain Kind n/5» (2019-07-08..17) | 200784 | 5 | 0/5 | 3 (2/5, 4/5, 5/5) | 1/5 Blue Rhapsody, 3/5 Wizard: several 1907 rows (research A) | 17 (9-digit 1907 rows) | drawn |
+| EV-0866 CELEB (G30) | 10M DLs «Draw Tickets» Pt. 1-4 (weekly rows) | 200786 / 789 / 792 / 795 | 4 | 1/4 | **4** after the page pins (finding 1) | - | 12 | drawn (Circus Crab d1599 since Part C) |
+| EV-0868 MISSION (G31) | A Heartless Mission 1-10/10 (2019-07-12..21) | 200787 | 10 | 0/10 | **10** | - | 8 (Thorned Snake / Possessors by objective id) | drawn |
+| EV-0986 CELEB (G36) | Winter Holiday Event 2019 1-10/10 | 200849 | 10 | 9/10 + 741501 STG only | **10** (finding 4) | - | 14 | drawn |
+| EV-0992 CELEB (G37) | Countdown Event 2019 (5 day rows) | 200861..865 | 5 | 4/5 | **5** (741550 in its thumbId room) | - | 0 | in master |
+| EV-0998 CELEB (G38) | New Year's Challenge 2020 Trial 1-3 | 200868 (the other rows moved, as the builder wrote) | 3 | 0/3 | 0 | Cloudy Sunrise / Lion Dancer / Round Rice Cake: no placement on any JP map within 365 days; Cloudy Sunrise has no 1xxxx target row | 0 | in master |
+
+**Totals.**
+- Ready today: **37 of 59** with the existing rules and findings 1-6. **38** if R-D4 is accepted.
+- Run rows: 59 donor rows. All are donor-only and every model is drawn (displayIds 2, 3, 4, 20, 38, 54, 55, 57, 59, 71, 76, 86,
+  93, 94, 97, 111, 117, 141, 147, 154, 156, 173, 1500, 1501, 1502, 1503, 1530, 1531, 1542, 1580, 1598, 1599, 1600, 2506, 2507,
+  2508, 2510).
+- No enemy needs to be found: no NO MODEL row and no name without a row.
+
+### Findings that settle items without a new ruling
+
+1. **Draw Tickets page pins.**
+   - The builder pinned all four EV-0866 quests to «Draw Tickets (Pt. 1)».
+   - The pages match the donor worlds one to one: Pt. 1 Agrabah = 740670, Pt. 2 Daybreak Town = 740740, Pt. 3 Wonderland = 740760,
+     Pt. 4 Castle of Dreams = 740820.
+   - With pins 740740 / 740760 / 740820 in the pilot `P4_PAGE_PIN` (the Part B Task B2 way), the objectiveMismatch of the three
+     quests goes away.
+   - The JP map of 740820 (room CD_0019_00_00) then holds exactly the Pt. 4 enemies: Bunch O' Balloons target 1907011500, Loudmouth
+     Parade 1907011598, Wild Shaman 1907112507 x2.
+   - Notice 54909 gives the four weekly windows (Jul 8 / 15 / 22 / 29, 2019), equal to the donor rows.
+2. **«Angry Adventurer» = Adventurer** (research D, 23-11: EV-0622 / EV-0737 / EV-0999). In 740670 the name resolves to the
+   month row 1907011531 (d1531).
+3. **I-251 objective.**
+   - The khuxwiki objective 2 of Toy Story Pt. 3 (535310) reads «Complete without 58 seconds». That is the Pt. 2 objective
+     copied; the donor objective is code 10 «Complete without having to continue».
+   - The donor stage is used by one run only, so the donor wins (I-251): `P4_OBJ_DECIDED` in the pilot, as 739912 in Part B.
+4. **741501 Winter Event 2/10 is a level-shifted JP twin of 741500, not a generated map.**
+   - The JP STG header of 741501 survives. Only part 0 is lost.
+   - The header equals 741500's in start (818, 676), parts 1, teams 1, enemies 2, chests 1 and target 1912000156.
+   - The khuxwiki page agrees: Raging Reindeer x2, Frozen Forest.
+   - 741500's part 0 is room BC_0012_01_00, which is also the thumbId room of 741501.
+   - Row 1912000156 has baseLv steps [1, 200, 400, 9999], so it was made for both quests.
+   - This is the existing user rule of 10-11-2026 (the same JP layout at another level, declared): `jpTwin` 741500 with
+     `levelShifted` 200 -> 400, labels jpTwinMap + levelShifted.
+5. **thumbId rooms** (patch_prefix_gen / rules12 rule: the donor stage row's thumbId, the only served room of the world).
+   - They resolve the two rooms the page names without a code:
+     - 740693 «Dwarf's Cottage: 2nd Floor» -> DW_0007_01_00 (areas.json gives DW_0007_??_00);
+     - 741550 «Raven Rocks» -> AG_0003_09_00 (areas.json: «codice ignoto»).
+   - On one-area pages they give the variant of the same room: 740104 ED_0002_02_00, 740105 ED_0001_04_00, 740106 ED_0000_01_00,
+     740670 AG_0010_02_00, 535300 / 535340 WL_0019_00_00.
+   - 741562 «Waterfront Park» is DB_0008_00_00 by thumbId. The name lookup gives DB_0007_00_00, which only one story stage uses.
+   - Rule for the driver: a one-area page takes the thumbId room. A multi-area page keeps the page room, except where the thumbId
+     code is a code of that area's name.
+6. **Exact maps only need run rows.**
+   - EV-0986 741500 / 502..509 (14 rows, wwCheck agree).
+   - EV-0992 741551..554 (wwCheck agree). These four maps are already served as the stageBinId of EV-1414 743970..973 (not a
+     shortWindow record), so make-events `ownerShare` must share them. Drops must be equal; checked in Task D7.
+7. **Reward type 19** (Clarice Beret 201054 / 201055, Clarice Snuggly 209005 / 209006): the ids are in our avatarParts. The
+   builder label rewardTypeUnknown is a RECORD_FLAG that make-events decides itself (alias 19 -> 20), so no change is needed.
+8. **Collect all materials** (739351 «4 days»). The infobox gives the unit totals (curativebulb 8, swampwater 3, springwater 5,
+   forestmushrooms 6, curativeleaf 4, ironore 4, copperore 3), so the approved patch-15 rule applies (ceil(n/2) spots, label
+   materialSpots). The quest is held only by its enemy rows (R-D2).
+9. **Heartless Mission (EV-0868).**
+   - 10 quests on 4 donor map keys (stageBinId 740730 / 740733 / 740736 / 740739, the R-PART 3/3/3/1 split).
+   - The objective ids give each quest its own rows: Thorned Snake 1907310020 / 1907410020 / 1907510020 / 1907610020, Possessors
+     1907010071 .. 1907310071.
+   - The pages name 4 rooms (OC_0002_00_00, OC_0004_00_00, OC_0007_02_00, OC_0007_03_00), equal to the thumbId rooms.
+   - Generated maps get their own stageBinId (make-events), so the shared donor key does not matter.
+
+### G10 2019-07 (Hades Cup, 36 row refs): Part F, not Part D (recommendation, R-D7)
+
+- **The data.** Donor rows 200785 (07-08..21, Round 1-15/15) and 200794 (07-22..31, the same 15 plus Paradox Cup 1-6/6) give 21
+  distinct stages, 740700..740720, with no JP map.
+- **khuxwiki has all 21 pages**: «No Continues: Hades Cup Round n/15 (July 2019)» and «No Continues: Hades Paradox Cup - n/6
+  (July 2019)». Each is one area, Coliseum OC_0001_00_00, and the page levels equal the donor addLevel + 1.
+- **The chain.** It makes 18 of the 21 ready (`g10_jul19.txt`). Held: Round 2/15 (Wizard target + Blue Rhapsody: several 1907
+  rows), 12/15 and Paradox 5/6 (Barrier Master: 6 rows), 13/15 (Sleep Archer: 4 rows). These are research A cases.
+- **Why Part F.** There is no census row (catalogue E54913, census OUT/Coliseum), so `build_challenge.py` by id cannot build it.
+  The record needs the census addition and the Hades Cup layout decisions shared by the six runs (phases, Paradox Cup, the
+  EV-0931 same-name rule). Part D supplies the generator; Part F adds the census row and the table lines and reuses it. Cost if
+  wrong: none (a later part).
+
+### Rulings needed from the user
+
+| # | Question | Recommendation | Effect / cost |
+|---|---|---|---|
+| R-D1 | Rule 2 (research B window): count only the rows of this period. Run and month rows of other periods (ids of 8 digits or more) leave the count, since the pick guard already refuses them. | Yes, served only if the leave-one-out re-measure with the change stays at least 90 %. | +5 Toy Story (Pt. 1, 2, 4 by the new count; Pt. 3 Assault Dragon 11547 6/6 and Pt. 5 Submarine Carp 11031 3/3 by the EV-0122 «only 1xxxx row placed as target» evidence pin). Base rows such as 5, 2501, 144 reach 94-100 %. Cost: the 95.8 % measure of 23-11 must be redone. |
+| R-D2 | Part 10b base-row fallback for 2018-20: a name with no month row and no rule-2 pick takes the HSC base row. Conditions: the base row is also the plurality row of the ±365-day JP placements (counted as in R-D1), and the quest level is inside its baseLv range. | Yes, with both conditions. Label: a new «period base rows» phrase. | +3: 739221 (#1), 739350 (5 days), 739351 (4 days, with materials). The 2 days quest stays held (R-D6). EV-0998 is better served by R-D3. Cost: the evidence is a plurality (74-89 % for Red Rose / Blue Rhapsody / Shadow), not 90 %; possibly another version than the original. |
+| R-D3 | EV-0998: the four New Year enemies have donor rows 2020000062 / 63 / 65 / 66. The prefix is the year, with baseLv [1, 100, 9999]: level 100 = all three Trials. They are in no other quest or map. | Yes (year rows, label «enemy version from the event year»). | +3 (Trial 1-3, including the target Cloudy Sunrise, which has no 1xxxx row). Cost: 4 run rows; the id pattern is inferred (no quest of any source uses them). Alternative: R-D2 serves Trials 2-3 on base rows, and Trial 1 stays held. |
+| R-D4 | 739222 New Year's Challenge #2: the JP map is complete; khuxwiki has Yellow Opera x2 where the map has Violet Waltz 141. | Serve the JP map as is (R5, as the five quests of 28-11). | +1. |
+| R-D5 | Toy Story Pt. 6 (lv 1000) needs 8 base rows whose baseLv ends at 999 (Bad Dog 110, Neoshadow 33 ...). | Hold, unless a check finds served quests with levels above the row's last baseLv step that play correctly. | 1 quest. |
+| R-D6 | 739353 «2 days»: target Shadow, row 1 (92 target placements) vs 10001 (59). | Hold (no 90 % evidence; a pick would be a guess). | 1 quest. |
+| R-D7 | G10 2019-07 in Part F (above). | Part F. | none now. |
+| R-D8 | Research A for the tied month rows: Emerald Sonata in Clarice 2/7..7/7 (3 rows for 6 quests, R-PART); Blue Rhapsody 740691; Wizard 740693; the 3 G10 names. | As on 23-11: serve high / medium-high picks only. 740691 / 740693 look like R-FAM (the quest's other rows are all 9-digit 1907 rows) + R-EXCL (1907000005 / 1907010011 / 1907210011 are used by other JP maps). | Up to +8 (Clarice 6 is likely medium or lower: R-PART). |
+
+With R-D1..R-D4 and R-D8 (only EV-0865) accepted, Part D serves **51 of 59** (37 + 1 + 5 + 3 + 3 + 2). Still held (8): Toy Story
+Pt. 6, «2 days», and Clarice 2/7..7/7 unless research A finds high picks. If R-D3 is refused, Trial 1 is held too.
+
+### Task D0: rulings (stop)
+- Ask R-D1..R-D8 with this table. Record the answers in the plan («Part D rulings») and in the ledger.
+
+### Task D1: pilot pins (no repo change)
+- **Step 1.** Back up the pilot `build.py` (`.bak_i344d`). Add `P4_PAGE_PIN` 740740 «Draw Tickets (Pt. 2)», 740760 «(Pt. 3)», 740820
+  «(Pt. 4)», and `P4_OBJ_DECIDED` 535310 objective 2 = donor (I-251, group A).
+- **Step 2.** Drift check with the hooks off: the whole `build_challenge.py` output is byte-identical to `drift0` (the B1 / B2
+  check). Then the hooks run into `scratch2`: 740820 wwCheck agree; 740740 / 740760 / 535310 without objectiveMismatch.
+
+### Task D2: resolver freeze `i344d_pins.py` (private)
+- **Step 1.** Turn `resolve_d.py` into `tmp\events\i344\i344d_resolve.py`. It applies the ruled chain: objective id, rule 1,
+  ladder, genMapOf, rule 2 (plus R-D1), research A picks (R-D8), R-D2 / R-D3 when accepted, the alias of finding 2 and the rooms of
+  finding 5. It writes the frozen table `i344d_pins.json`: per stage, per name and role, the id, the rule and the why. Like Part C,
+  nothing is recomputed from the served data after the regen.
+- **Step 2.** Research A for the R-D8 names: rerun the research3/A rules (R-EXCL, R-MONO, R-BIJ, R-FAM, R-FIRST) on the July 2019
+  / March 2019 observations. Write the picks with their confidence into `i344d_pins.json`; anything below the ruled confidence
+  stays held.
+- **Step 3.** If R-D1 is accepted, re-measure the leave-one-out of rule 2 with the changed count on all known quests. Report the
+  new figure (23-11: 95.8 %); below 90 %, stop.
+
+### Task D3: driver `build_i344d.py` + `i344d_table.py` (private, the Part C pattern)
+- **File.** Own records file `i344d_2018_20.json`: 10 records in census order, indent 1, idempotent («already present, equal», else
+  stop). Its table and the frozen `EXPECTED_ROWS` live in `i344d_table.py`.
+- **Asserts.** The kept stage ids equal the table's. No kept row is served by another census id (row test). No stage is already a
+  served `donorStageId` (checked 29-11: none). The four EV-1414 map keys are allowed only as shared keys.
+- **Generated quests** (`map.source 'generate'`):
+  - `genAreas` from the page: gen_areas.py `page_areas`, areas in page order, the target area last, chests per area, rooms from
+    finding 5;
+  - `wikiEnemies`, `wikiEnemyIds` and `targets[0].id` from `i344d_pins.json`, with the reason fields of the rule used
+    (rules12Why / researchBWhy / researchAWhy);
+  - `map.searched` (JP 4.3.1 stage, bundle2016, ww2018 index, dedup stubs) and `reconstructedWhy`;
+  - labels `wikiRoom` / `wikiAreas` plus the version phrase (prefixVersion / jpPeriodVersion / monthRowOrder / the new R-D2 / R-D3
+    phrases);
+  - materials for 739351 (finding 8, label materialSpots).
+- **741501.** `map.source 'jpTwin'`, `jpTwinOf` 741500, `levelShifted` {from 200, to 400}, label jpTwinMap; levelShifted, and the
+  STG evidence in `reconstructedWhy`.
+- **Held quests** (rulings refused) keep `map.source 'generateLater'` with `genHeld` = the reason, so make-events holds them as
+  `mapUnusable`.
+- **Run order.** Scratch twice (added x10, then equal x10), then live.
+
+### Task D4: run rows `add_i344d_rows.py`
+- Writes the frozen donor rows of the served quests into the private event enemy file (59 + R-D3's 4 if accepted), each with
+  `model: served` (every displayId drawn).
+- Scratch twice (added, then equal), then live; backup `event_enemies.before_d4.json`.
+
+### Task D5: repo code (TDD, only for what the rulings add)
+- **Labels.** If R-D2 / R-D3 are accepted, add two `labelPhrases` and their `reconstructedWhy` texts in event_config.json. Test
+  `label_phrases_part_d` in test-make-events.js: RED with the phrases unknown -> `labelUnknown`, GREEN after.
+  - R-D2 example: «enemy version: the base row the Japanese maps of the period place most».
+  - R-D3 example: «enemy version from the event year».
+- **Test `i344_part_d`.**
+  - A genAreas quest of a census CELEB record is built with its areas.
+  - The 741501 jpTwin + levelShifted item gets `fromKey` 741500 and delta 200.
+  - A held quest (`generateLater`) is not served.
+- **Test `owner_share_ev1414`.** The EV-0992 owner and the EV-1414 bin users share 741551..554 only with equal drops.
+- **Selection.** Add the census ids served to `serve.censusIds` with a note sentence; `serve_selection` + n.
+- Commit after the suite passes (`node server/test-make-events.js`, the full suite).
+
+### Task D6: rerun recipe
+- Order after `build_challenge.py`: add_ev1266, add_i343_records, add_i344a_records, build_i344b, build_i344c, **build_i344d**, then
+  patch_surprise and patch_seasonal.
+- No Part D record falls inside a seasonal Deal window (to be confirmed: patch_seasonal 0 changes on i344d).
+- Header note in build_i344d.py: «rerun after a regen: frozen pins, never `--build` on the live master» (the M3 note).
+
+### Task D7: regen, maps, resources (Part 10b order)
+- **Step 1.** Master regen 1 (recipe above; backup `tmp\i344\partd\backup_d7`). Expected: Part D served = the exact and twin quests;
+  the generated ones are listed in `event_gen_maps.json` but not served yet. Outside Part D: 0 entries changed. +evStage rows
+  (23204..), +run rows.
+- **Step 2.** `import_event_stages.py --stage-dir D:/Progetto_Restauro_KH_UX/stage_gen/files/stage`. It imports the 16 exact maps and
+  the 741501 shifted twin (report `levelShifted: true`), none left out.
+- **Step 3.** `make_event_bgm.py` (music, +59 stages expected, none inferred). Then `make_event_banners.py --fetch --ids <new evStage
+  ids>`; fetch the missing notice banners first (KHUX_NOTICE_IMG_BASE).
+- **Step 4.** `build-resources.ps1 -Append`. It runs `gen_story_maps.py` on `event_gen_maps.json` (build-resources.ps1 line 335):
+  the generated maps are written, plus `gen_report.json` with `event: true`. Check `validate_maps` 0 errors and every room with a
+  collision file.
+- **Step 5.** Master regen 2, which serves the generated quests listed in gen_report. Expected: served = all ruled quests; second
+  regen stable. New master revision in cycle / relogin / run-server / update-resources.
+- **Step 6.** Suite 149/149 files.
+
+### Task D8: bench (serial, the user's bench rules)
+- Kept EV-0868: Heartless Mission 1/10 generated in OC_0002_00_00; Thorned Snake 1907310020; objectives «Defeat the Possessors
+  within 2 turns» paid.
+- Kept EV-0502 Toy Story Pt. 1: three areas (Curious Room -> Corridor of Darkness -> Curious Room B), exits work, target Neoshadow.
+- EV-0986 Winter Event 2/10: the twin map at Lv 400, two Raging Reindeer.
+- EV-0992 SP Attack Bonus LV 9 (12/28): the shared map (EV-1414) loads; 741550 in AG_0003_09_00.
+- EV-0866 Draw Tickets Pt. 2: Circus Crab and Pester Jester drawn.
+- Then HANDOFF, ISSUES (I-344 row), commit + push.
+
+### Notices and docs
+- **Notices.** The Events notice lists every used label (wikiRoom, wikiAreas, jpTwinMap, levelShifted, prefixVersion,
+  jpPeriodVersion, monthRowOrder, materialSpots and the R-D2 / R-D3 phrases). Ruling 5 asks that the rebuilt maps of 2018-2020 be
+  declared.
+  - Check that the notice shows them for the Part D entries.
+  - If it groups by period, add one sentence: «maps of 2018-2020 rebuilt from the khuxwiki pages».
+  - Public wording «rebuilt», never «AI».
+- **docs/notes/events.md.** New section «Unserved WW events, Part D: maps rebuilt from khuxwiki (I-344)», like Part C: the table, the
+  findings, the rulings, the rerun order.
+- **README.** Phase D row only if I-344 closes.
+
+### Risks / uncertain
+- The chain in `resolve_d.py` was run against the live master (with the Part C rows). Two things were not re-run there: the
+  leave-one-out of the R-D1 count and the research A picks (Task D2).
+- **Room tie rule (finding 5).** It is new to genAreas. Before, genMapOf used the thumbId room first; Part 10b genAreas used the
+  page room. Task D5's test fixes it.
+- **ownerShare with EV-1414.** It works only if the drops are equal. If they differ, EV-0992's four exact quests wait
+  (mapKeyUsed), and the fix is a new map key (own copy).
+- **Same-event check, not run.** EV-0665's exact #3 places base rows 95 / 1508 / 1563 / 1503 / 56 beside month rows
+  190110057 / 190111509. This supports R-D2 for #1, but was not measured as a rule.
+
+### Part D rulings (user, 29-11-2026)
+
+R-D1..R-D8 accepted as recommended. The user asked to **resolve the held quests instead of holding them** (29-11). Resolutions:
+
+- **R-D5 resolved: Toy Story Pt. 6 (535340, lv 1000) is served.** Our base rows (110 Bad Dog, 2501 Ratty Rat, 116 Black Gummi
+  Copter, 144 Hammer Frame) stop at baseLv 999; the donor WW rows have a sixth point at 9999, and the client extrapolates linearly
+  above the last point (I-206). At lv 1000 the difference is about 1 % of HP (row 110: 253,453 on the donor curve, 250,280 by the
+  client's extrapolation). The Part D driver accepts a level above the row's last point by at most 1 % of that point
+  (`levelAbove999`), label phrase «level just above the enemy's last curve point (about 1 % of HP)». No master row changes (the
+  I-206 HP points stay as they are).
+- **R-D6 resolved: 739353 «2 days» target Shadow = row 10001.** Every other day of the same event takes the target version of
+  its enemy (1xxxx: Mega-Shadow 11020, Amber Opera 11563, Chill Ripper 11524; Fat Bandit by its objective id): the target row of
+  Shadow is 10001. Pin in the driver (`TARGET_PIN[739353] = 10001`), evidence «the event's own target convention».
+- **R-D8 resolved for Clarice 2/7..7/7: Emerald Sonata month rows.** The three March 2019 rows 1903011503 / 1903111503 /
+  1903211503 are identical except `urgencyValue` (special-attack countdown 1 / 2 / 3 turns), baseLv [1, 100, 500, 1000, 1800,
+  9999] (so lv 1400 / 1800 fit). The event's Ogre rows are indexed by quest (1903k11530 for quest k+1), so 2/7 takes 1903111503,
+  3/7 takes 1903211503, and 4/7..7/7 (no row of their own) take the last one, 1903211503. Label «enemy version by quest order
+  (special-attack countdown reconstructed)»; HP / ATK / DEF are exact either way. 190311503 (another skill 1503024) is not used.
+- With these, Part D serves **59 of 59** (Toy Story 7 / 7, KHIII Countdown 5 / 5, Clarice 7 / 7).
