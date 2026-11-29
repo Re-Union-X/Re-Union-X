@@ -2161,3 +2161,41 @@ resources 206. All 4,662 event quests are served.
   imported (none left out), 13 cards from the original notice banners. Second regen (Radiant Rewards Board): +1 sphere row
   (4000125), evStage 23195 now the Event Boards type, nothing else changed.
 
+## Unserved WW events, Part D: maps rebuilt from khuxwiki (I-344, 29 November 2026)
+
+**Part D** serves ten 2018-2020 records with 59 quests whose JP map is lost or incomplete: master rev 411, resources 210. All
+4,815 event quests are served. Plan «Part D» in docs/superpowers/plans/2026-11-28-events-i344-unserved.md (rulings R-D1..R-D8 and
+the user's resolutions of 29-11).
+
+| Record | Event | Quests | Maps |
+|---|---|---|---|
+| EV-0502 | Toy Story Teamwork Pt. 1-7 | 7 | rebuilt |
+| EV-0665 | New Year's Challenge 2019 #1-3 | 3 | 1 rebuilt, 2 JP (#2 served as the JP map, R-D4) |
+| EV-0689 | KINGDOM HEARTS III Countdown (5 days) | 5 | rebuilt |
+| EV-0747 | Clarice Screen Debut 2019 1-7/7 | 7 | rebuilt |
+| EV-0865 | White Hedgestar «A Certain Kind n/5» | 5 | rebuilt |
+| EV-0866 | 10M DLs weekly «Draw Tickets» | 4 | 3 rebuilt, 1 JP |
+| EV-0868 | A Heartless Mission 1-10/10 | 10 | rebuilt |
+| EV-0986 | Winter Holiday Event 2019 1-10/10 | 10 | 9 JP, 741501 the JP twin of 741500 |
+| EV-0992 | Countdown Event 2019 | 5 | 1 rebuilt, 4 JP shared with EV-1414 (equal drops) |
+| EV-0998 | New Year's Challenge 2020 | 3 | rebuilt |
+
+- **Enemy versions.** The rebuilt maps take each enemy's row by the existing chain (objective id, month rows, rule 2 of the JP 4.3.1
+  maps of ±365 days) plus the rulings: base rows when no version reaches 90 % (R-D2), the event-year rows of EV-0998 (R-D3), the
+  event's target convention (1xxxx target rows: 739353 «2 days» Shadow 10001, Toy Story Pt. 3 / 5), Clarice's Emerald Sonata month
+  rows by quest order (stats exact; only the special-attack countdown is reconstructed), and for Toy Story the «event type» rule:
+  month / run rows appear only in challenge-type records, collaboration and celebration events used the base rows. R-D1 (count only
+  the period's rows) re-measured at 89.7 %, below 90 %, so it is not used. Labels: periodBaseVersion, yearVersion,
+  questOrderVersion, eventTypeVersion, levelAbove999 (Toy Story Pt. 6, Lv 1000), levelAboveServed (Pt. 7, Lv 1200, as the other
+  908 served placements above a row's last curve point).
+- **741501.** Its JP map lost part 0; the JP map of 741500 places the enemies at Lv 1 and the stage row's addLevel gives the level,
+  so 741501 shares 741500's map file at its own addLevel (400); no level shift.
+- **genMapOf fix.** A «Defeat X within N turns» objective (code 12) no longer counts as N enemies on genAreas maps (test
+  genareas_turn_objective_counts_one); the flat maps already served keep the old count: I-350.
+- **Found on the way:** I-351 (enemy rows served as family clones while the WW donor has the originals, e.g. Silver Hammer Frame
+  11536, Bunch O' Balloons 1500 attribute).
+- **Bench (resources 210):** A Heartless Mission 1/10 on its rebuilt map (rooms, Possessors, Thorned Snake, clear); Toy Story Pt. 1
+  (Curious Room, Bunch O' Balloons Lv 600); Winter Event 2/10 (two Raging Reindeer Lv 400 on 741500's map, clear).
+- **Rerun order after `build_challenge.py`:** add_ev1266, add_i343_records, add_i344a_records, build_i344b, build_i344c,
+  build_i344d, then patch_surprise and patch_seasonal.
+
