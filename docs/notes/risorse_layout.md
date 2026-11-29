@@ -451,8 +451,10 @@ the client keeps the previous texture (wrong icon, no crash: case
 
 - The icons of `IncentiveIcon_40/41` in JP have several revisions (seasonal tickets; the extractor swaps
   some of them): the highest is taken (40 = platinum ticket, 41 = light blue ticket), as in `import_jp_coco.py`.
-- `tutorial_%d` with id >= 53: `popupFlag` is 2^53 - 1 when the tutorial is finished (`server.js`), so the windows
-  beyond bit 52, if the bit is the id, would still open; to be seen on the bench whether they appear (all without an English source).
+- `tutorial_%d` gating: the bit is (tutorialMisc row - 1), not the id (52 -> row 24 -> bit 23, 53 -> 24, 54 -> 25,
+  63 -> row 34 -> bit 33); after the tutorial `popupFlag` is 2^53 - 1 (`server.js`), so none of them opens. Spirit pages
+  52, 53, 54, 63 (29-11): REBUILT in English from the JP pictures (originals.tsv section 65, `--loc img/tutorial/`),
+  shown once when `SPIRIT_TUTORIAL_ENABLED` is set (off until the user approves the pictures; test-spirit-tutorial.js).
 - No line in the Notices: they are original graphics (2016, JP or WW under another path).
 
 ## Build speed and safety (4 Nov 2026)

@@ -22793,3 +22793,13 @@ cocostudio/publish/World_Ico8B.png	jp	cocostudio/publish/World_Ico10B.png
 #     «Clear» widget (red bow top left, sash bottom right, 326x324) in place of our drawn Sphere_Board_Clear (make_textures,
 #     removed); also imported by import_jp_coco with the JP layout, listed here so make_layouts' own card has it too
 cocostudio/publish/LB_Complete.png	jp
+
+# 65. Spirit tutorial pages (user 29-11, I-159): one-page popups tutorial_52 (Spirit slot unlocked), 53 (Spirit Rank),
+#     54 (Spirit Home entry), 63 (Spirit Training), gated by popupFlag bits 23-26 and 33 (server.js SPIRIT_TUTORIAL_ENABLED).
+#     No WW English copy exists (2016 package, OBB, IPA 4.3.1/4.4.0): REBUILT in English from the JP 4.3.1 pictures
+#     (title lettering cut from the WW tutorial titles, labels = the WW strings of the same text ids, EQUIPMENT = WW
+#     Deck_Logo), private files in --loc img/tutorial/ (made outside the repo, like the raid banners above)
+img/tutorial/tutorial_52.png	loc	=img/tutorial/tutorial_52.png	# REBUILT in English from JP tutorial_52 («Spirit Slot Unlocked»)
+img/tutorial/tutorial_53.png	loc	=img/tutorial/tutorial_53.png	# REBUILT in English from JP tutorial_53 («Ranking Up Spirits»)
+img/tutorial/tutorial_54.png	loc	=img/tutorial/tutorial_54.png	# REBUILT in English from JP tutorial_54 («Adventuring with Spirits»)
+img/tutorial/tutorial_63.png	loc	=img/tutorial/tutorial_63.png	# REBUILT in English from JP tutorial_63 («Spirit Training»)

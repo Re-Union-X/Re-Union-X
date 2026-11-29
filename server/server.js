@@ -1178,6 +1178,19 @@ const TUTORIAL_LAST_PHASE = Number(process.env.KHUX_TUTORIAL_LAST_PHASE || 995);
 // tutte in fila, compresa quella di Dark Road, che va in crash
 // (popup del party di Dark Road). KHUX_POPUP_FLAG la cambia.
 const POPUP_ALL_SEEN = Number(process.env.KHUX_POPUP_FLAG || Number.MAX_SAFE_INTEGER);
+// Spirit tutorial pages (user 29-11): tutorial_52 (Spirit slot unlocked), 53 (Spirit dialog), 54 (Spirit Home entry),
+// 63 (Spirit Training) are gated by bit (tutorialMisc row - 1): rows 24, 25, 26, 27, 34 -> bits 23-26 and 33. When
+// enabled, after the tutorial these five bits follow the player's own popupFlag (set by the PUT when a page is closed),
+// so each page shows once, also for saves already past Quest 14. On since 29-11 (the user approved the rebuilt English
+// pictures (the WW resources have none of them). Test: server/test-spirit-tutorial.js
+const SPIRIT_TUTORIAL_ENABLED = true; // user approved the rebuilt pictures 29-11-2026
+let spiritTutorialEnabled = SPIRIT_TUTORIAL_ENABLED;
+const SPIRIT_POPUP_BITS = [23, 24, 25, 26, 33].reduce((m, b) => m | (1n << BigInt(b)), 0n);
+
+function finishedPopupFlag() {
+  if (!spiritTutorialEnabled) return POPUP_ALL_SEEN;
+  return Number((BigInt(POPUP_ALL_SEEN) & ~SPIRIT_POPUP_BITS) | (BigInt(player.popupFlag || 0) & SPIRIT_POPUP_BITS));
+}
 
 function respondTutorialStatus(res, req) {
   // GET/PUT /tutorial/status (azioni 69/70), campi alla radice:
@@ -1197,7 +1210,7 @@ function respondTutorialStatus(res, req) {
   send(res, 200, {
     ret: ret(),
     phase: player.tutorialPhase,
-    popupFlag: finished ? POPUP_ALL_SEEN : player.popupFlag || 0,
+    popupFlag: finished ? finishedPopupFlag() : player.popupFlag || 0,
     isFinished: finished ? 1 : 0,
     acquireTutorialJewel: false,
   });
@@ -6725,6 +6738,7 @@ module.exports = { SESSION, parseBody, start, route, multi };
 module.exports._test = {
   checkCampaignGifts, respondUserPresent, respondPresentReceive, livePresents, // server/test-campaign-gifts.js (I-234)
   respondCoppa, // server/test-coppa.js (I-322)
+  respondTutorialStatus, SPIRIT_TUTORIAL_ENABLED, setSpiritTutorial: (on) => { spiritTutorialEnabled = !!on; }, // server/test-spirit-tutorial.js
   addBattleLux, luxRankFor, // server/test-level-coins.js (I-325)
   userDetailData, petSubslotNow, notePetProfile, // server/test-pet-unlock.js (I-329)
   respondMedalSell, drawPointsUnlocked, // server/test-draw-points.js
