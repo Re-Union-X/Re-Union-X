@@ -966,6 +966,13 @@
    "group": "OPEN",
    "hash": "ed9abc90e52e6293",
    "name": "I-350 · Generated flat event maps: a «Defeat X within N turns» objective counted as N enemies"
+  },
+  "I-351": {
+   "thread": "1576594967793500297",
+   "msg": "1576594967793500297",
+   "group": "OPEN",
+   "hash": "0dad171cc27a9483",
+   "name": "I-351 · Enemy rows served as family clones while the WW donor master has the original rows"
   }
  }
 }
