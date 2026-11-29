@@ -487,8 +487,8 @@ const tests = {
     // the 35 Org XIII / Keyblade War ids (Part 5), the High Score Challenges HSC (Part 8) and the 11 CELEB / SPEC / COLLAB quest events
     // of 2016-11..2018-03 (Part 10a), the 6 Booster Challenges of 2017-11..2018-03 (Part 10c), the CELEB row EV-1266 of the ten
     // «Genie Jafar - n/10» quests (I-248), the three CELEB rows EV-1305 / EV-1319 / EV-1414 of the 2020 Halloween, Coco and Year-End
-    // Countdown quests (I-343), the eight records of I-344 Part A, the 41 of I-344 Part B (36 census ids + 5 siblings)
-    assert.strictEqual(REAL_CONFIG.serve.censusIds.length, 13 + 35 + 11 + 6 + 1 + 3 + 8 + 41);
+    // Countdown quests (I-343), the eight records of I-344 Part A, the 41 of I-344 Part B (36 census ids + 5 siblings), the ten of I-344 Part C
+    assert.strictEqual(REAL_CONFIG.serve.censusIds.length, 13 + 35 + 11 + 6 + 1 + 3 + 8 + 41 + 10);
     for (const id of ['EV-0460', 'EV-0728', 'EV-1040b', 'EV-1093', 'EV-1161', 'EV-1222b', 'EV-1357']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
     for (const id of ['EV-1084', 'EV-1091', 'EV-1154', 'EV-1180', 'EV-1349', 'EV-1418', 'EV-1463', 'EV-1473']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
     assert.ok(REAL_CONFIG.serve.censusIds.includes('EV-1266'));
@@ -1440,6 +1440,26 @@ const tests = {
     assert.strictEqual(out.stage.filter((x) => x.stageBinId === 723110 || x.name === 'Quest 723110').length <= 1, true, 'no second stage row');
     for (const id of ['EV-0460', 'EV-0756']) assert.ok(entry(out, id) && entry(out, id).available, `${id} built when listed`);
     assert.deepStrictEqual(out.skipped, [{ censusId: 'EV-0459', reason: 'notSelected' }], 'a RANK record not listed is not built');
+  },
+  // I-344 Part C Task C4: the Part C records with the real serve selection; a type 23 objective (avatar set) is paid as a part
+  i344_part_c() {
+    const cfg = { ...CONFIG, serve: REAL_CONFIG.serve };
+    const m = { ...master(), avatarParts: [{ avatarPartsId: 227, name: 'Illusionist', gender: 1 }] };
+    const set = [objective(10, 'Complete without having to continue', { type: 23, id: 227, num: 1 })];
+    const ids = ['EV-1057', 'EV-1065', 'EV-1121', 'EV-1157', 'EV-1187', 'EV-1201', 'EV-1211', 'EV-1214', 'EV-1483', 'EV-1498'];
+    const types = ['STORY', 'COIN', 'BOARD', 'BOARD', 'CELEB', 'BOARD', 'CELEB', 'BOARD', 'CELEB', 'BOARD'];
+    const recs = ids.map((id, i) => record(id, [quest(744000 + 10 * i, 1, [501], i === 2 ? { objectives: set } : {})],
+      { type: types[i], evStage: [donorEv({ eventStageId: 201500 + i })] }));
+    const other = record('EV-1199', [quest(744990, 1, [501])], { type: 'BOARD', evStage: [donorEv({ eventStageId: 201599 })] });
+    const out = me.buildEvents([...recs, other], cfg, m);
+    for (const id of ids) {
+      const e = entry(out, id);
+      assert.ok(e && e.available, `${id} built when listed: ${JSON.stringify(e && e.quests.map((q) => q.why))}`);
+    }
+    const q = entry(out, 'EV-1121').quests[0];
+    const row = out.stage.find((x) => x.stageId === q.stageId);
+    assert.deepStrictEqual([row.submissionRewardType[0], row.submissionItemId[0]], [20, 227], 'type 23 paid as avatar part 227');
+    assert.deepStrictEqual(out.skipped, [{ censusId: 'EV-1199', reason: 'notSelected' }], 'a BOARD record not listed is not built');
   },
   // I-344 Part B Task B5 (ruling R2 (a), user 28-11): EV-0728-like day rows that list their stages cumulatively. The builder writes
   // each quest once, on its first row, with the later rows in alsoInRows; with cumulativeRows every row lists every quest it holds

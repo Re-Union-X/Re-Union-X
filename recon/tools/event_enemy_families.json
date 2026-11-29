@@ -571,38 +571,38 @@
   "1036": {
    "name": "Spiteful Sweets",
    "model": "new",
-   "approved": false,
-   "review": "I-344 Part C (28-11-2026), pending user review: JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1057 Wonderland scenario rerun 2020 (G11)"
+   "approved": true,
+   "review": "user-approved 29-11 (I-344 Part C, rendered animations wait/move/atk1_o/atkSp/knockback/dead): JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1057 Wonderland scenario rerun 2020 (G11)"
   },
   "1571": {
    "name": "Black Fungus",
    "model": "new",
-   "approved": false,
-   "review": "I-344 Part C (28-11-2026), pending user review: JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1498 Get Avatar Parts! Feb 2021 (G55b)"
+   "approved": true,
+   "review": "user-approved 29-11 (I-344 Part C, rendered animations wait/move/atk1_o/atkSp/knockback/dead): JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1498 Get Avatar Parts! Feb 2021 (G55b)"
   },
   "1599": {
    "name": "Circus Crab",
    "model": "new",
-   "approved": false,
-   "review": "I-344 Part C (28-11-2026), pending user review: JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1187 Dark Road Release Event Coins Galore (G50)"
+   "approved": true,
+   "review": "user-approved 29-11 (I-344 Part C, rendered animations wait/move/atk1_o/atkSp/knockback/dead): JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1187 Dark Road Release Event Coins Galore (G50)"
   },
   "1647": {
    "name": "Savage Wizard",
    "model": "new",
-   "approved": false,
-   "review": "I-344 Part C (28-11-2026), pending user review: JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1483 Valentine's Event 2021 (G56)"
+   "approved": true,
+   "review": "user-approved 29-11 (I-344 Part C, rendered animations wait/move/atk1_o/atkSp/knockback/dead): JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1483 Valentine's Event 2021 (G56)"
   },
   "1648": {
    "name": "Noble Wizard",
    "model": "new",
-   "approved": false,
-   "review": "I-344 Part C (28-11-2026), pending user review: JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1483 Valentine's Event 2021 (G56)"
+   "approved": true,
+   "review": "user-approved 29-11 (I-344 Part C, rendered animations wait/move/atk1_o/atkSp/knockback/dead): JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1483 Valentine's Event 2021 (G56)"
   },
   "1649": {
    "name": "Trick Wizard",
    "model": "new",
-   "approved": false,
-   "review": "I-344 Part C (28-11-2026), pending user review: JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1483 Valentine's Event 2021 (G56)"
+   "approved": true,
+   "review": "user-approved 29-11 (I-344 Part C, rendered animations wait/move/atk1_o/atkSp/knockback/dead): JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1483 Valentine's Event 2021 (G56)"
   }
  }
 }
