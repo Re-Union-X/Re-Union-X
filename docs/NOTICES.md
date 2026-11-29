@@ -149,6 +149,8 @@ Limited Missions rotate among the original campaigns: one monthly Lux campaign a
 
 The Coliseum **Select a mode.** window is the original one; only its two titles, **PVE** and **PVP**, are (rebuilt) in English, because the surviving files hold the Japanese ones.
 
+When your Spirit unlocks after Story Quest 14, its original tutorial pages appear once (**Adventuring with Spirits** and **Spirit Training** on the Home screen, **Spirit Slot Unlocked** in Equipment, **Ranking Up Spirits** on the Gear tab of the Spirit window): their pictures are (rebuilt) in English, because the surviving files hold only the Japanese ones; the text below each picture is the original.
+
 ### Medals — rebuilt effects, full artworks
 
 A few Spirit parts without original graphics are replaced by a similar part.
@@ -377,7 +379,7 @@ Rewards are given once, drops keep their original chances, and **Event Coins** n
 
 The **Event Catalog** lists every event; keep one past event at a time.
 
-556 events · 4,285 of 4,285 quests · 115 Event Boards
+612 events · 4,708 of 4,708 quests · 116 Event Boards
 
 ### Overview — past events following your Story week
 
@@ -385,7 +387,7 @@ The **Event Quests** are back: the limited-time events of the original game, wit
 
 Events follow your Story like the Shop: each week shows the events whose original dates fall in the matching week of the original game. An event that ran for three weeks is listed in each of those weeks.
 
-Today **556 events** are served, with **4285 of their 4285 quests** (587 events are in the data so far, from July 2016 to February 2021). The others follow in later updates: the **Event Catalog** lists every event and, for each quest not served yet, the reason (a map or an enemy whose original files are still missing). A quest whose enemy is missing is not served: no other enemy stands in for it.
+Today **612 events** are served, with **4708 of their 4708 quests** (643 events are in the data so far, from July 2016 to February 2021). The others follow in later updates: the **Event Catalog** lists every event and, for each quest not served yet, the reason (a map or an enemy whose original files are still missing). A quest whose enemy is missing is not served: no other enemy stands in for it.
 
 ### Opening hours — open for the whole original day
 
@@ -409,7 +411,7 @@ The story scenes before and after some event quests are not shown yet.
 
 ### Event coins and boards — coins never expire
 
-**Event Coins** are back, with the **Event Boards**: today **115 Event Boards** in **23 board sets**, for 51 events. The quest list of these events has the **Event Boards** button. Event Coins come from objectives (**once**) and from enemy drops (at every clear, also for a kept event).
+**Event Coins** are back, with the **Event Boards**: today **116 Event Boards** in **24 board sets**, for 56 events. The quest list of these events has the **Event Boards** button. Event Coins come from objectives (**once**) and from enemy drops (at every clear, also for a kept event).
 
 Each **board set** (the boards of a month, shared by its events) has **one balance**, and Event Coins **never expire** (not original) (the original game lost them when the event ended, as the board screen still says). Each cell and each finished board gives its reward **once**.
 
@@ -425,11 +427,11 @@ The **Riku & Moogle** 6★ Medal, a drop of the August and September 2019 coin e
 
 ### Boosters — rebuilt effects, timed from pickup
 
-The **Boosters** are back: **428 Boosters**, paid by 49 event quests, 267 Event Board cells, 3 Raid Board cells and 79 Avatar Board cells. As in the original game, a Booster raises the damage of the Medals it names, or the slot multipliers of the Keyblade it names, until it expires: you see it in your profile (**Boosters**, with its expiry), as the light-blue **+N%** plate on the Medal Details screen, and in battle. Different Boosters add up.
+The **Boosters** are back: **461 Boosters**, paid by 62 event quests, 267 Event Board cells, 3 Raid Board cells and 79 Avatar Board cells. As in the original game, a Booster raises the damage of the Medals it names, or the slot multipliers of the Keyblade it names, until it expires: you see it in your profile (**Boosters**, with its expiry), as the light-blue **+N%** plate on the Medal Details screen, and in battle. Different Boosters add up.
 
 No original Booster record with its effect values survives: each effect is **rebuilt from the Booster's original description** (the attribute, Upright or Reversed, the group of Medals or the Keyblade it names, and its value). The Medals of a group are the ones the original game data assigns to that Booster.
 
-In the original every Booster expired on a fixed date. Here a Booster lasts, **from the moment you get it**, as many days as it lasted in the original from the start of its event to its expiry (**8 to 32 days**) (not original) (in the original a Booster obtained late in its event lasted less). So a Booster from a past event, a kept event or an older board set works for its full time too. For 156 Boosters whose expiry notice did not survive, the end of their event or board is used as the expiry.
+In the original every Booster expired on a fixed date. Here a Booster lasts, **from the moment you get it**, as many days as it lasted in the original from the start of its event to its expiry (**8 to 32 days**) (not original) (in the original a Booster obtained late in its event lasted less). So a Booster from a past event, a kept event or an older board set works for its full time too. For 189 Boosters whose expiry notice did not survive, the end of their event or board is used as the expiry.
 
 Each quest objective and each board cell gives its Booster **once**, ever: a replay does not give it again, not even after it expired. The same Booster from another quest or cell extends the one you have.
 
@@ -439,11 +441,25 @@ A Booster reward recorded before the Boosters arrived (a quest you cleared earli
 
 Where a quest or event is not exactly as in the original game, the Event Catalog marks it with one of these notes:
 
+- AP from the khuxwiki page of this run: the surviving game data (a later snapshot) gives another AP.
+
+- A reward of this quest is a Booster. Its effect is rebuilt from its original description (the original Booster data lost its effect values): which Medals or keyblade slots it strengthens and by how much are those of the description. It lasts as many days as in the original, counted from when you obtain it.
+
+- The original scenes before or after this quest are not shown yet.
+
+- The Event Coin rewards of this event are paid into the balance of its event boards: one balance per board set, shared by the events of the set, and the coins never expire.
+
+- Some enemies of this quest only «can appear» in the original game (the notice, khuxwiki or the footage says so): the original server left them out of some runs. They appear at random here too, each with a chance of 1 in 2 (9 in 10 for the Fireworks of the 2016 Countdown & New Year's Event, whose objectives need almost all of them): that rate is ours, the original one is unknown. Objectives that count them may need more than one run, as in the original.
+
+- The enemies of this quest come from the original game data (the stage row and its Japanese map). The only khuxwiki page is of another run of the same quest; it lists the same enemies, so it is taken as their confirmation (ruling of 23-11-2026).
+
+- Map enemy changed to the WW enemy (khuxwiki): the Japanese map file of this quest places a different enemy than the worldwide quest had, so that one enemy was replaced by the worldwide one (same place, count, level and drops).
+
+- The room of this quest's map lacks 4 picture tiles in the surviving Japanese files, which kept only one copy of the tiles the game shared. They lie in a band that is fully transparent in every other tile of the room and of its twin room, so they were rebuilt as transparent tiles. The map itself is original. Rebuilt, not original.
+
 - One part of this quest's map (the empty lobby before the fight) is missing from the surviving Japanese files, which kept only one copy of the parts the game shared between quests. It was taken from another quest of the same event that starts the player at the same point in the same room; several nearly identical lobbies fit, and the nearest one was used. The fight itself is on the original map. Rebuilt, not original.
 
 - The map file of this quest is incomplete in the data we have: the missing parts are reported, never invented.
-
-- The original scenes before or after this quest are not shown yet.
 
 - The header of this quest's map (start point, target and the list of its parts) is missing from the surviving Japanese files, which kept only one copy of the data the game shared between quests. Five headers of the same event fit; they differ only in one running counter, so the first one was used. The map parts themselves are original. Rebuilt, not original.
 
@@ -453,29 +469,15 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - One file of this quest's map (a part or its header) is missing from the surviving Japanese files, which kept only one copy of the map data the game shared between quests. It was taken from that shared copy, byte for byte: the map is the original one.
 
-- The enemies of this quest come from the original game data (the stage row and its Japanese map). The only khuxwiki page is of another run of the same quest; it lists the same enemies, so it is taken as their confirmation (ruling of 23-11-2026).
-
 - Our game data holds several versions of an enemy of this quest, with different strength, no source says which one the worldwide quest used, and none carries the year and month of its event. The Japanese maps of the same period place one of them in that role (target or not) in at least 9 of every 10 cases: that version is used. Chosen by rule, not confirmed (ruling of 23-11-2026).
 
 - No khuxwiki page exists for this quest: its values come from the later game data only, without a second source.
 
 - The original question board of this quiz is not in the surviving game files: it was redrawn in the original style from the question text recorded on khuxwiki.
 
-- The room of this quest's map lacks 4 picture tiles in the surviving Japanese files, which kept only one copy of the tiles the game shared. They lie in a band that is fully transparent in every other tile of the room and of its twin room, so they were rebuilt as transparent tiles. The map itself is original. Rebuilt, not original.
-
-- AP from the khuxwiki page of this run: the surviving game data (a later snapshot) gives another AP.
-
-- Some enemies of this quest only «can appear» in the original game (the notice, khuxwiki or the footage says so): the original server left them out of some runs. They appear at random here too, each with a chance of 1 in 2 (9 in 10 for the Fireworks of the 2016 Countdown & New Year's Event, whose objectives need almost all of them): that rate is ours, the original one is unknown. Objectives that count them may need more than one run, as in the original.
-
 - The drop rates of this quest are lost with its map. Its enemies drop what the event's notice named, at the rates of the original drop rows of a quest of the same kind (the KH 3D medal quests of 2017 or the event's own surviving maps). Reconstructed, not original.
 
 - Our game data holds several versions of an enemy of this quest, with different strength, and no source says which one the worldwide quest used. From mid-2018 the worldwide event enemies carry the year and month of their event at the start of their id (88% of the event enemies on the Japanese maps follow it), and exactly one version of this enemy has the year and month of this event: that version is used. Chosen by rule, not confirmed (ruling of 23-11-2026).
-
-- A reward of this quest is a Booster. Its effect is rebuilt from its original description (the original Booster data lost its effect values): which Medals or keyblade slots it strengthens and by how much are those of the description. It lasts as many days as in the original, counted from when you obtain it.
-
-- Map enemy changed to the WW enemy (khuxwiki): the Japanese map file of this quest places a different enemy than the worldwide quest had, so that one enemy was replaced by the worldwide one (same place, count, level and drops).
-
-- The Event Coin rewards of this event are paid into the balance of its event boards: one balance per board set, shared by the events of the set, and the coins never expire.
 
 - A card picture of this event's boards is not in any game data we hold: it is the picture of the original card cut from a screenshot of the original board (or taken from the community wiki), not the original file.
 
@@ -527,6 +529,18 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - A Damage Contest («Test Your Might»): a High Score run whose score is the damage you deal to the target. Its rank brackets became score thresholds like those of the High Score Challenges (calibrated, not original). The July and October 2017 contests have no surviving map: they use the map of the December 2017 contest, the same quest (reconstructed).
 
+- Our game data holds several versions of an enemy of this quest, with different strength, and no source says which one the worldwide quest used. In the original game data the special versions (with the year and month of an event in their id) were used only by the challenge events (event quests, High Score Challenges, gem and coin events); collaboration and celebration events of the same years used the base versions. This quest belongs to such an event, so the base version is used. Chosen by rule, not confirmed (ruling of 29-11-2026).
+
+- This quest is one level above the last point of an enemy's growth curve in our game data (level 999); the game continues the curve in a straight line from its last points, which differs from the original worldwide curve by about 1 % of HP at this level. Not exactly original (ruling of 29-11-2026).
+
+- This quest is above the last point of an enemy's growth curve in our game data (level 999); the game continues the curve in a straight line from its last points, as in the other served quests above that point. The original worldwide curve went on with other values, so the strength at this level is not the original (ruling of 29-11-2026).
+
+- Our game data holds several versions of an enemy of this quest, with different strength, and no source says which one the worldwide quest used; none carries the year and month of its event and no version reaches 9 in 10 placements on the Japanese maps of the period. The version used is the base one: the version the Japanese High Score maps use for this enemy, and also the one the Japanese event maps of the same year place most often in this role (counting only the versions of that period). Chosen by rule, not confirmed (ruling of 29-11-2026).
+
+- The worldwide event enemies of this month come in three rows that differ only in the countdown of their special attack (1, 2 or 3 turns). The event's target rows go one per quest in order, so the quests take these rows in order too, and the later quests, with no row of their own, the last one. Strength (HP, attack, defense) is the original either way; the countdown is reconstructed (ruling of 29-11-2026).
+
+- The worldwide game data keeps one version of each enemy of this New Year event with the event year at the start of its id, made for the level of these quests and used by no other quest or map: that version is used for every enemy of the event, the target too. Chosen by rule, not confirmed (ruling of 29-11-2026).
+
 - In the original each Union had its own version of this quest; only one version survives in the game data. This Union's version was rebuilt from it (the same AP, level, restrictions and objectives, which khuxwiki gives identically for every Union) with the target of this Union's map file. You see only your own Union's version, and only it counts for the completion reward.
 
 - Some enemies of this quest could not be checked on the original footage (they were never hit, or fell to one special attack): their version was taken from the other quests of the same event, where it was measured. Inferred from the same run, not verified on footage.
@@ -551,7 +565,7 @@ Challenge, battle, quiz, Surprise and Time Missions events are back from 2016 to
 
 ### Challenge events — battle, quiz and Surprise events
 
-The **challenge and battle events** are back (Defeat events, Big Bonus Challenges, daily quests, time trials, **Keyblade Challenges** and **quizzes**): today **329 events** of 2016 to 2021 are served, with **2832 of their 2832 quests** (by year: 2016: 9 events, 89 quests; 2017: 39 events, 366 quests; 2018: 62 events, 732 quests; 2019: 64 events, 631 quests; 2020: 133 events, 915 quests; 2021: 22 events, 99 quests). The Event Catalog lists the others with the reason they are not here yet.
+The **challenge and battle events** are back (Defeat events, Big Bonus Challenges, daily quests, time trials, **Keyblade Challenges** and **quizzes**): today **332 events** of 2016 to 2021 are served, with **2865 of their 2865 quests** (by year: 2016: 9 events, 89 quests; 2017: 39 events, 366 quests; 2018: 62 events, 732 quests; 2019: 64 events, 631 quests; 2020: 136 events, 948 quests; 2021: 22 events, 99 quests). The Event Catalog lists the others with the reason they are not here yet.
 
 **Surprise events** and **Time Missions** are back: today 52 Surprise events and 6 Time Missions events (**175 quests**). As in the original game, each Surprise event is open for **one whole day** (12:00 a.m. to 11:59 p.m. Pacific time, on the real weekday of that day in your Story week) and is gone the next day. In the original game each target of a Time Missions event appeared only at four set hours a day; here every quest of a Time Missions event is open for its **whole original day** (not original), and the event lists all its quests on each of its days.
 
@@ -559,7 +573,7 @@ The **challenge and battle events** are back (Defeat events, Big Bonus Challenge
 
 The **quiz** events asked their question on a picture board before the quest, and no original board survives in the game files, so every board is (rebuilt): 65 are redrawn in the original style from the question text recorded on the community wiki (obvious typing errors of the wiki corrected), 5 come from screenshots of the original boards and 5 are redrawn from videos of the original game. Today **85 quiz quests** are served with their board; the others wait, mostly for a map file that is incomplete.
 
-**49** served quests pay a **Booster** among their rewards: see **Boosters** in the **Event Quests: how they work** notice.
+**62** served quests pay a **Booster** among their rewards: see **Boosters** in the **Event Quests: how they work** notice.
 
 A **Spirit part** reward earned while your Spirit cannot receive it is **kept**, once, and given at a later login.
 
