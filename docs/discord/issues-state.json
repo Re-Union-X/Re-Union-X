@@ -959,6 +959,13 @@
    "group": "CLOSED",
    "hash": "55ae106dd8c7d07a",
    "name": "I-349 · Quest results: a 6★ Moogle drop shown with an empty name"
+  },
+  "I-350": {
+   "thread": "1576579519500910594",
+   "msg": "1576579519500910594",
+   "group": "OPEN",
+   "hash": "ed9abc90e52e6293",
+   "name": "I-350 · Generated flat event maps: a «Defeat X within N turns» objective counted as N enemies"
   }
  }
 }
