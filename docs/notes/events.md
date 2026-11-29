@@ -2112,3 +2112,40 @@ resources 206. All 4,662 event quests are served.
   stay equal), patch_surprise, patch_seasonal. No Part B record falls inside a seasonal Deal window.
 - **Left for later parts.** Row 209002 (Chasm #1, September 2019, a monthly row of the served EV-1300) and row 200817 go to Part E.
   The High Score row 266 of EV-1182 also goes to Part E.
+
+## Unserved WW events, Part C: JP models, reward type 23, guest allies (I-344, 29 November 2026)
+
+**Part C** serves ten 2020-2021 records: 94 quests on 13 cards (evStage 23191..23203), 63 enemy rows, 12 Boosters. Master rev
+410, resources 207. All 4,756 event quests are served.
+
+| Record | Event | Quests |
+|---|---|---|
+| EV-1057 | Tasty Treats + Wonderland scenario rerun 2020 | 18 |
+| EV-1065 / EV-1121 / EV-1157 / EV-1201 | Returning Avatar Parts boards (EV-1121 also Reversed Appreciation) | 8 / 14 / 5 / 5 |
+| EV-1214 | Returning Spirit Part / Defeat Ferocious Fins | 15 |
+| EV-1187 | KINGDOM HEARTS Dark Road Release Celebration («Event Coins Galore») | 4 |
+| EV-1211 | Summer Event «Keep the Beaches Safe! - n/10» | 10 |
+| EV-1483 | Valentine's Event 2021 | 10 |
+| EV-1498 | Get Avatar Parts! (Black Fungus) | 5 |
+
+- **Six JP 4.3.1 models.** 1036 Spiteful Sweets, 1571 Black Fungus, 1599 Circus Crab, 1647 / 1648 / 1649 Savage / Noble / Trick
+  Wizard. The user approved the assembled renders on 29-11 (wait, move, atk1_o, atkSp, knockback, dead). After the full
+  `make_jp_enemies.py` run, 347 families are complete and none is incomplete. Black Fungus has no atkSp: the client uses wait.
+- **Reward type 23 is an avatar set.** It is paid as type 20 through `rewardTypeAliases` {"23": 20}, beside 18 / 19 (test
+  `reward_type_23_avatar_set`).
+- **Guest allies.** EV-1211 uses `sEnm_2005` / `sEnm_2006`: the allies «Keyblade Wielder» and «Mog», as in the served EV-1167.
+- **Selection.** The ten census ids are in `serve.censusIds` (test `i344_part_c`).
+- **Moogle Points (EV-1483).** The donor pays five objectives as type 41 id 0 (a plain Draw Ticket), but their texts say «for 10
+  Moogle Points». They fall inside the Moogle Points Deal (2021-02-08..03-07), so the private `patch_seasonal.py` now also takes
+  id 0 when the objective text names the currency: 50 Moogle Points in all, the total of notice 74163. Other id 0 objectives stay
+  plain Draw Tickets.
+- **Event Coins with no board (EV-1187).** Its four «Event Coins Galore» quests pay Event Coins for the Radiant Rewards Board
+  (donor board 2310162), which is not served; no board set covers June-July 2020. The coins are logged, not paid (generated
+  label `noBoardSet`; the Event Catalog says «No board set named for them: logged, not paid»), like the other coin events with no board.
+- **Boosters.** `build_boosters.py` adds 2005011..2005022 for the EV-1121 Reversed Appreciation quests.
+- **Rerun order after `build_challenge.py`.** add_ev1266, add_i343_records, add_i344a_records, build_i344b, build_i344c, then
+  patch_surprise and patch_seasonal (build_i344c stops on EV-1483 after patch_seasonal, by design: rerun it on a fresh records
+  folder).
+- **Regen.** 4,756 of 4,756 quests served; outside Part C no entry changed. Music +94 stages (none inferred), maps 2,680
+  imported (none left out), 13 cards from the original notice banners.
+
