@@ -1182,7 +1182,7 @@ const POPUP_ALL_SEEN = Number(process.env.KHUX_POPUP_FLAG || Number.MAX_SAFE_INT
 // 63 (Spirit Training) are gated by bit (tutorialMisc row - 1): rows 24, 25, 26, 27, 34 -> bits 23-26 and 33. When
 // enabled, after the tutorial these five bits follow the player's own popupFlag (set by the PUT when a page is closed),
 // so each page shows once, also for saves already past Quest 14. On since 29-11 (the user approved the rebuilt English
-// pictures (the WW resources have none of them). Test: server/test-spirit-tutorial.js
+// pictures; the WW resources have none of them). Test: server/test-spirit-tutorial.js
 const SPIRIT_TUTORIAL_ENABLED = true; // user approved the rebuilt pictures 29-11-2026
 let spiritTutorialEnabled = SPIRIT_TUTORIAL_ENABLED;
 const SPIRIT_POPUP_BITS = [23, 24, 25, 26, 33].reduce((m, b) => m | (1n << BigInt(b)), 0n);
