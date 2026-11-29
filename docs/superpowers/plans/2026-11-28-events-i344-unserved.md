@@ -874,3 +874,237 @@ R-D1..R-D8 accepted as recommended. The user asked to **resolve the held quests 
   3/7 takes 1903211503, and 4/7..7/7 (no row of their own) take the last one, 1903211503. Label «enemy version by quest order
   (special-attack countdown reconstructed)»; HP / ATK / DEF are exact either way. 190311503 (another skill 1503024) is not used.
 - With these, Part D serves **59 of 59** (Toy Story 7 / 7, KHIII Countdown 5 / 5, Clarice 7 / 7).
+
+---
+
+## Part E: special mechanics (detailed, 29-11-2026)
+
+**Goal.** Serve the six Part E items: G46 KHIII Pop Quiz (EV-1091, 10 quests), G32 the two 2019 Damage Contests (EV-0889 / EV-0980,
+1 quest each), G49 the June 2020 High Score Event (HSC #61, row 266, 1 quest), EV-0042 Welcome to the Jungle (2016, 2 quests, 241
+half-hour windows), and the two rows left by Part B: 209002 (Chasm of Challenges, September 2019) and 200817 (Swiftstrike Time Trial,
+Speedrun Ranking Event #4). That is **15 new served quests** and **2 row fixes** (one moves the served quest 741230 to its own card). Original values only;
+every enemy is found (no substitute); rebuilt things are declared in the Notices («rebuilt», never «AI»).
+
+**Scratch runs (29-11, read-only on live data).** All in `tmp\i344\parte\`.
+- `hsc_scratch\build_hsc_e.py` = `tmp\events\hsc\build_hsc.py` with WORK / REVIEW / OUT moved to the scratch folder and three entries
+  added to `DAMAGE_CONTESTS`: DC-WW-4 -> (EV-0889, 300570), DC-WW-5 -> (EV-0980, 300620), HSC-WW-61 -> (EV-1182, 300690). Run with
+  `KHUX_HSC_OUT=...\hsc_e.json`, exit 0, `run1.txt`. Result: 75 records (72 + 3). EV-1182 / HSC #61 builds clean. EV-0889 / EV-0980
+  build, but are held `hscRewardUnmapped`: only their 12 DMG title texts are missing from `reward_map.tsv`. The titles are in our master
+  (30053..30057, 30084..30090).
+- `hsc_scratch\calibrate_e.py` (calibrate.py with the scratch paths) -> `hsc_e_cal.json` + `THRESHOLDS_e.md`. The 70 existing
+  thresholds are **byte-equal** to the live `records/hsc.json`.
+- `hsc_scratch\calibrate_e2.py` + `scores_e.tsv` (scores.tsv plus the 13 DC 2019 observations of the private
+  `ranking_research/damage_contest`) -> `THRESHOLDS_e2.md`. Two findings:
+  - the Dec. 2019 brackets 1..1,500 collapse to 14,979,489..14,979,501;
+  - the DC rows leak into the C1 era pattern: 12 C1 HSC events change (EV-0729 .. EV-1040).
+  Ruling R-E4.
+- `records/hsc.json` (live) differs from a fresh build in the quests of 43 records. The later private patches (prefix ids, chance
+  squads, ...) were applied to it. So Part E **appends** the three HSC records and never replaces the file.
+- KHIII Pop Quiz: no builder rerun was needed. The 10 quests are in `tmp\events\challenge\work\built_all.json` under EV-1089 (donor row
+  201221 -> rowsMoved to EV-1091). The khuxwiki pages and the maps were checked by script (below).
+
+### Findings table
+
+| Item | Record (target file) | Donor row(s) | Q | Map | Run rows | Models | Text / evidence | Status today |
+|---|---|---|---|---|---|---|---|---|
+| G46 KHIII Pop Quiz - 1..10/10 | EV-1091 CELEB, **append** to the Part A record (challenge_2020.json) | 201221 (2020-04-07..30, notice 64990) | 10 | JP 740261 complete (4 quests); 740260 / 740262 part 2 absent (6 quests) = the **same map keys EV-0763 serves** with `partSources` dedupStub 720510 part 2 (map audit 10-11, user decision 6) | 0 (Darkside 19040198, Gift Shadow 53 / 10053 in master) | drawn | **10 / 10 khuxwiki pages with the question script**; each page's answer equals the exit of its WW answer map (740261 = ←, 740260 = ↑, 740262 = →): 10 independent checks agree. Q5 / Q8 show a KHIII picture (Crystal Snow, Fruit Gelée), Q6 a medal (SN - Angelic Amber 7★ = our 301838) | blocked by code: EV-1091 is CELEB, and make-events detects a quiz only by `quizTypes` (QUIZ). Today the 10 quests would be served **without their question board**, and the answer-map share (`quizShare`) would refuse 740260-62 (mapKeyUsed) |
+| G32 Damage Contest Returns! Aug. 2019 | EV-0889 (RANK) -> HSC record, **append** to hsc.json | 254 (rankingId 6054, medal list 190725, milestones 6400-6402) | 1 | JP 300570 complete | 5: Werewolf 1908011505, Bad Dog 1908010110, Wandering Spook 1908010233, Aerial Knocker 1908010016, Shadow 1908000001 | drawn (1505, 110, 233, 16, 1) | brackets / milestones donor = khuxwiki (research: identical); khuxwiki enemies = map | built; held only by the 5 title texts (reward_map.tsv); thresholds R-E4 |
+| G32 Damage Contest Returns! Dec. 2019 | EV-0980 (RANK) -> HSC, append | 259 (6059, 191128, 6900-6902) | 1 | JP 300620 complete | 2 new: Queen Bee Ω 1912001026, Gummi Hound 1912000266 (+ Shadow 1908000001 above) | drawn (1026, 266) | same; own borders r1..r1,500 3 days before the end (Border Rank screen) | as Aug.; thresholds R-E4 |
+| G49 High Score Event (June 2020), HSC #61 | **EV-1182b** HSC (sibling; EV-1182 CELEB already served and numbered since Part B), append to hsc.json | 266 (6066, 200622, 7600-7602) | 1 | JP 300690 complete | 0 (Gold Tricholoma 2003001501 / 101501 / 201501, Shadow 2003400001 in master) | drawn | era C2. The #58-#66 shared hard cap 59.22M (NOTES rule 5) gives sane thresholds: cap 30,000,000 = top milestone | ready after R-E3 |
+| EV-0042 Welcome to the Jungle | new record EV-0042 EQ (new file `i344e_2016_20.json`; EQ is served by type) | 241 rows of the 1.x master (thethiny `evStage` 1250..1490), 30 min each, 2016-08-22..09-05 | 2 (65510 Mowgli & Baloo, 65520 King Louie: stage rows with objectives / rewards / raidBoss 2010 / BGM in the 1.x `stage.json`) | **no map in any source** -> generated from the khuxwiki page (one area each: Morning Dew Grove: Upper Level / Dark Forest: Entrance) | 0. Every name has one base row (Candy Apple 92, Possessor 12, Poison Apple 93, Dark Plant 154, Aerial Knocker 16, Large Armor 22, Powerwild 161, Wyvern 137, Huge Shenaneggan 1022); Darkball \|m -> 59 (attribute 3, Magic) / target 10059; Powerwild target 10161 | drawn | notice 20317: «available for 30 minutes randomly»; the 241 windows follow a 3-day cycle, about 17 a day, 90 minutes apart | needs R-E5 / R-E6 / R-E7 |
+| Row 209002 | EV-1300, **append** row (challenge_2020.json) | 209002 (2019-09-05..10-02, notice 56947 «[Updated 09/05] Chasm of Challenges!», same banner 9FWHNrsaj as 209003) | 0 new (355200 Chasm #1 of Round 2, served) | - | 0 | - | the donor monthly rows are **cumulative** (209003 lists 355200-201, 209004 lists 355200-202, ...) | today September 2019 has no Chasm card. Today make-events also lists each quest only on its first row: in November 2019 the card shows only #3, not #1-#3 (R-E8) |
+| Row 200817 | EV-0931, **append** row (challenge_2019.json) | 200817 (2019-09-23..30, category 2, notice 58019 «Speedrun Ranking Event #4», banner 9FyXNlWz) | 0 new (741230 «Swiftstrike Time Trial», served since round 2 of 23-11) | - | 0 | - | notice 58019: event window, rewards per rank, and the **final** times: 1st 30''10, 5th 30''84, 10th 31''07, 100th 58''39, 1,000th 1'03''08, 5,000th 1'10''39; titles «Swiftstrike 4 ...» are in our master (12430-12436) | today 741230 sits on the card of row 200807 (09-03..19), **before** its original window (its `window` says 09-23..10-01) |
+
+**Totals.** 15 new quests (10 + 2 + 1 + 2), plus the moved Time Trial 741230. 7 run rows (all donor, every model drawn). No enemy to
+find, no NO MODEL row. New repo code: three small make-events / calendar rules (R-E1, R-E5, R-E8). Two user approvals: the 10 quiz
+boards and the three threshold tables.
+
+### Findings that settle items without a new ruling
+
+1. **Pop Quiz maps = EV-0763's maps.** 742341 / 742342 / 742348 use 740260 and 742343 / 742346 / 742347 use 740262. These are the map
+   files served for EV-0763 (3rd Anniversary Pop Quiz), with `partSources` {2: dedupStub 720510 part 2}.
+   - The drops live in the map POI (rewardId per enemy). The same key therefore gives the same drops by construction.
+   - The builder's `drops` for those 6 quests list only the part-0 Darkside, because part 2 was absent at build time. The driver takes
+     `map` + `enemies` + `targets` + `drops` from EV-0763's quest on the same key. Then `quizShare` (drops equal) applies.
+   - The 4 quests on 740261 already have drops equal to EV-0763's.
+   - Level 5: page `lvl=5`; the builder gave `None` on the incomplete maps.
+2. **Pop Quiz answers verified** (10 / 10 against the WW answer-map exits, as the `quiz_pages_pinned` rule of Part 4 Task 6).
+3. **The 2019 Damage Contests are 2019+ HSC rows** (eventCategory 4 / eventType 3, rankingId on the donor evStage row). This is
+   resolution path 1 of build_hsc.py, not the 2017 «Test Your Might in id order» rule. The record's `donorStage.how` text must say so;
+   the scratch run copied DC_HOW. The driver fixes the text, and so does the build_hsc.py change (E1).
+4. **HSC #61 needs no new mechanic.** It is a Tricholoma room like #58-#66 and takes the shared 59.22M hard cap. Its bonus medals
+   (+26 / 23 / 19 / 14 %) come from donor list 200622.
+5. **Appending is required.** A full rebuild of hsc.json would undo the later private patches on 43 records.
+6. **Row 200817 belongs to EV-0931's record, not to a new EV-0933 record.** The quest key EV-0931/+280 is numbered. Moving the quest to
+   another census id would drop a stored key, and `allocateIds` stops on that. With row 200817 in EV-0931's `evStage`, make-events
+   allocates 741230 to that row (its `stageId` list is [741230]). The quest keeps its stage id; only its card changes.
+7. **EV-0042 is not served without timeWindows either.** Each donor row is 30 min (< `shortWindowHours` 12). make-events would
+   therefore make each quest a one-day quest on its 14 original days (grouped by day: 14 cards). The «whole original day» fallback
+   needs no code; that is option (b) of R-E5.
+8. **Chasm 209002's quest list** is 355200 only. 355200's `alsoInRows` already lists 209004..209015, but not 209003, because 209003 is
+   its first row today. With 209002 added: first row 209002, `alsoInRows` += 209003, `window[0]` = 2019-09-05.
+
+### Rulings needed from the user
+
+| # | Question | Recommendation | Effect / cost |
+|---|---|---|---|
+| R-E1 | G46: how make-events knows a CELEB quest is a quiz | A quest-level flag `quiz: true` written by the driver. make-events: `quiz = (quizTypes.has(rec.type) \|\| q.quiz === true) && before drama`. quizShare then works as for EV-0763 | +10 quests. About 5 lines + test `quiz_flag_on_celeb_record`. Alternative: add CELEB to `quizTypes`. Rejected: every served CELEB quest with a before drama would become `quizTextMissing` |
+| R-E2 | G46 boards: source and pictures | First a footage search for the 2020 WW boards (`quizBoardFootage` if found, as Brainteaser). Else boards rebuilt from the khuxwiki text (`quizBoard`, as EV-0763). Q6 uses our medal art 301838. Q5 / Q8 use the two KHIII pictures of the khuxwiki pages (fetched into `tmp\events\quiz\wiki_images`, private). **Stop: the user approves the 10 boards** | 10 boards, dramas 1906179..1906188, pictures 39479..39488 (`make_quiz_dramas.py --assign`). Cost: one review round |
+| R-E3 | G49: census id of the HSC #61 record | `EV-1182b`, type HSC, `splitFrom: EV-1182`, name «High Score Event», notice 66626. The CELEB EV-1182 keeps its id and numbers. It is the reverse of R4 (Part B siblings were the non-HSC half), because here the CELEB half was served first | +1 quest. Renaming the CELEB instead would drop its stored keys (`allocateIds` stops) |
+| R-E4 | G32 thresholds: the 2019 contests had a **hard score ceiling** (Dec. top 500 within 0.001 %; Aug. top 200 within 1 %) | **Ceiling rule** for `hsc.damageContest` 2019 records in calibrate.py: (1) no mid-event correction: the field is saturated at the ceiling, and the era C k = 0.228 pushes every border onto the cap; (2) Dec. own borders as read (r1 14,980,569 .. r1,500 14,559,928); (3) Aug. own rows (r1 / r10 / r200) plus Dec.'s shares of the ceiling for r500 / 750 / 1,000 / 1,500 (99.99 / 99.07 / 98.1 / 97.2 %), same rules and stage format (notice 55889 = 60379); (4) under the lowest own border, the era pattern anchored there; (5) DC rows are excluded from the HSC era patterns, so the 70 existing tables stay byte-equal; (6) Part 8 rules unchanged: top 1,000 spread up to the rank-1,000 border, floor = half the lowest milestone. **Stop: the user approves the 3 tables** (+ #61) | +2 quests with original-shaped thresholds. Cost: about 20 lines in private calibrate.py plus 13 scores.tsv lines. Alternative «era pattern only» (as 2017): Dec. rank 1 = 17.5M, above the original 14.98M ceiling (unreachable top brackets), so rejected. Leaving the evidence in the pattern: 12 HSC tables change, rejected |
+| R-E5 | EV-0042: the 30-minute windows | (a) **original windows**: `timeWindows` items get an optional `date` (original Pacific date) and may sit on a quest. Inside = the Shop week's date of the real weekday (`weekDateAt`) is `date` and the PT minute is inside. 241 windows, exact. The card's «Ends in» is the end of the current window | (a) +2 quests on original windows. Cost: about 40 lines (event-time-windows.js `date`, event-calendar `openQuests` per-quest windows, routes-events endTime) + tests. (b) whole original day, no code (finding 7, the Surprise-event fallback), label «open all day (originally 30-minute windows)», not original. (c) hold until Part G |
+| R-E6 | EV-0042: build the record in Part E or wait for Part G (2016-04..10 rules) | **Part E.** Every name resolves without a period rule: one base row each, Darkball by the page's \|m mark = row 59 (attribute 3), targets 10059 / 10161. Generated maps by the Part 10b method (gen_areas, label wikiRoom), materials (patch 15: whiteflowerdew 4 -> 2 spots, nectar 3 -> 2; curativebulb 7 -> 4, springwater 4 -> 2), the {{chance}} Huge Shenaneggan as a chance group (p 1/2, «can appear» source = khuxwiki chance row), raid summon Behemoth 2010 -> label `raidSummonLater` (10c precedent) | +2 quests. Cost: a one-off driver (2 quests). Part G must reuse these rows (asserted in its driver) |
+| R-E7 | EV-0042: «Huge Shenaneggan ... Drops 5 Mowgli & Baloo / King Louie medals» (khuxwiki only; the notice names the medals but no drop) | Serve the drop: the 5★ event medal x5 at 100 % on the chance squad (`genDrops.byName`). New label `wikiDrop` «drop from the khuxwiki page». No other drops (10b rule) | The event's medal farm works as described. Cost: 1 label phrase. Alternative: no drop (medals only from the objective 5★ x1) |
+| R-E8 | 209002 + the Chasm months | Add row 209002 to EV-1300, and set `cumulativeRows` on EV-1300 with a refined calendar rule: a row is dropped only when its served quests are a **subset** of a later row listed the same week. Today the rule is `mine.slice(-1)`, which would hide Round 1's 8 quests in the week of 2019-09-02 (209001 ends Wed 09-04, 209002 starts Thu 09-05) | September 2019 gets its card; every Chasm month 10/2019..10/2020 lists all Round 2 quests to date, as the donor rows. EV-0728 behaviour unchanged (test). Cost: about 10 lines + tests |
+| R-E9 | 200817 Swiftstrike Time Trial: card fix, and its rank rewards | Card: append row 200817 to EV-0931 (finding 6). Rank rewards (titles + Jewels by **clear time**; final borders in notice 58019, also 46979 for #2): **a separate issue** for the five Swiftstriker runs (EV-0568, 0615, 0918, 0931 / 0933, 1109). It needs a time-ranking mechanic (best clear time per player, thresholds in time, Present Box at the end), the analog of the user's «rank rewards -> score thresholds» rule | Card now: the quest moves from 09-03..19 to its original 09-23..30. Cost: none. Time ranking: new issue (about M); not served by any run today |
+
+### Task E0: rulings (stop)
+- Ask R-E1..R-E9 with this table. Write the answers into the plan («Part E rulings») and the ledger.
+
+### Task E1: HSC builder and calibration (private)
+- **Step 1 (drift0).** Run the unchanged `build_hsc.py` into a scratch copy (`KHUX_HSC_OUT`, WORK / REVIEW moved as in
+  `hsc_scratch\build_hsc_e.py`). Keep the output as `drift0.json`.
+- **Step 2.** Back up `build_hsc.py` (`.bak_i344e`). Make three changes:
+  - extend `DAMAGE_CONTESTS` with DC-WW-4 / DC-WW-5;
+  - add a `SIBLINGS` map {HSC-WW-61: (EV-1182b, census EV-1182, stage 300690)}: the record takes the census dates / notice, censusId
+    EV-1182b, `splitFrom`, name «High Score Event», and no `damageContest`;
+  - per-run `donorStage.how`: «2019+: donor evStage row of eventCategory 4 with rankingId N».
+  Also extend `gen_reward_map.py` to the DC rows (12 title texts).
+- **Step 3.** Rerun into scratch. Expected: `drift0` records byte-equal, plus EV-0889 / EV-0980 / EV-1182b, 0 held among them. Private
+  test `test_build_hsc.py` passes, plus a new case: a SIBLINGS row builds under its sibling id.
+- **Step 4 (R-E4).** Edit `calibrate.py` (backup): the `damageContest` 2019 ceiling rule, DC evidence excluded from the era patterns,
+  and the 13 DC lines in `scores.tsv` (sources: research damage_contest 2.6 / 2.7). Private test `test_calibrate.py` gets two cases:
+  - a DC record's thresholds are not mid-corrected;
+  - the 70 HSC tables are equal with and without the DC lines.
+  Run into scratch. Expected: 70 tables byte-equal to live; EV-0889 / EV-0980 / EV-1182b tables written to `THRESHOLDS_e.md`.
+  **Stop: the user approves the three tables.**
+
+### Task E2: HSC records and run rows (private)
+- `tmp\events\i344\add_i344e_hsc.py`: appends the three calibrated records from the scratch output to `records/hsc.json`. It is
+  idempotent: «already present, equal» else stop. It keeps the file layout and asserts:
+  - no stage id already served in events.json (300570 / 300620 / 300690);
+  - rows 254 / 259 / 266 are held by no other record (EV-1182's `rowsMoved` names 266 -> Part E).
+  Run order: scratch twice (added x3, then equal x3), then live.
+- `add_i344e_rows.py`: 7 donor run rows (the 5 Aug. + 2 Dec. ids above) into the private event enemy file, `model: served`, with the
+  donor `score` curve (asserted non-zero: the HSC battle score needs it). Scratch twice, then live; backup
+  `event_enemies.before_e2.json`.
+
+### Task E3: Pop Quiz boards (private, then user approval)
+- **Step 1.** Footage search: «KHIII Pop Quiz» April 2020 on YouTube / reddit. Original boards found -> crops in
+  `tmp\events\quiz\originals\`, source footage_redraw.
+- **Step 2.** Add `quiz_texts.json` entries 742340..742349: question, choices with dir, answer, `answerCheck` «khuxwiki walkthrough
+  agrees with the WW master stageBinId», `mapKey`, `events: [EV-1091]`, images (Q5 / Q8 files, Q6 medal 301838).
+- **Step 3.** `make_final_boards.py` for the 10 boards (style of the approved 3rd Anniversary boards). Review sheet in
+  `tmp\events\quiz\review\`. **Stop: user approval.**
+- **Step 4.** `boards_final\manifest.json` + `make_quiz_dramas.py --assign` (plan `recon/tools/quiz_dramas.json`, append-only: dramas
+  1906179..1906188, pictures 39479..39488). `event_config.json` `quizDramas` keys `EV-1091/+100` .. `EV-1091/+109` (anchor 742240).
+  The key list is in E5.
+
+### Task E4: records driver `build_i344e.py` + `i344e_table.py` (private, the Part C / D pattern)
+- **EV-1091 (append).** Row 201221 (from built_all EV-1089 `evStage`) and the 10 quests 742340..49:
+  - `quiz: true`, level 5;
+  - the 6 incomplete-map quests take `map` / `enemies` / `targets` / `drops` from EV-0763's quest on the same key (finding 1);
+  - drama `inResources` / `jpCopies` = {} (as Part A);
+  - wwCheck `agree` with the answer check (finding 2).
+  Assert: the Part A quest 742240 is unchanged, and the record's census id is still EV-1091 (one record).
+- **EV-1300 (append).** Row 209002 (donor evStage as the record's other rows, `detailNoticeId` 56947). Quest 355200: `window[0]`
+  2019-09-05 07:00, `alsoInRows` + 209003. Record flag `cumulativeRows: true` (R-E8).
+- **EV-0931 (append).** Row 200817 (`detailNoticeId` 58019). Assert 741230 is in its stage list and in no other row.
+- **EV-0042 (new record, `i344e_2016_20.json`).**
+  - Census name, dates and notice 20317. `evStage` = the 241 1.x rows (source «thethiny 1.x master», eventCategory 2).
+  - Quests 65510 / 65520 from the 1.x stage rows: objectives, rewards 22225 / 22215 / 90036 / 30 Jewels, AP 5, BGM, raidBoss 2010
+    -> `raidSummonLater`. Level 30 from the page.
+  - `map.source 'generate'` with genAreas from the page (gen_areas.py `page_areas`): the rows of R-E6, materials, the chance group, and
+    `genDrops` (R-E7).
+  - R-E5 (a): quest-level `timeWindows` [{date, from, to, effect: 'open'}] from the 241 rows (PT); (b): none.
+- **Asserts (all).** The kept stage ids equal the table's. No new stage id is already served. Every enemy id is in the master or the
+  private file, with a drawn model. Run: scratch twice (added / equal), then live; backup `tmp\i344\parte\backup_e4`. Board sets
+  unchanged.
+
+### Task E5: repo code (TDD; only what the rulings add)
+- **`quiz_flag_on_celeb_record`** (test-make-events.js, R-E1).
+  - A CELEB record with a quest `quiz: true` and a before drama, without a quizDramas key -> `quizTextMissing`.
+  - With the key -> served, label quizBoard.
+  - A second quest of it on an EV-0763-like QUIZ record's answer map with equal drops -> served (quizShare); with other drops ->
+    mapKeyUsed.
+  RED, then the make-events change, then GREEN.
+- **`time_window_date`** (test-event-calendar.js / a new test-event-time-windows.js, R-E5 (a)).
+  - `check` accepts `date: 'YYYY-MM-DD'` and refuses a malformed one.
+  - A quest with [{date 2016-08-22, 00:00-00:29}] is listed at 00:15 PT on the real weekday that maps to 2016-08-22, and not at 00:31.
+  - It is not listed on the same weekday of another week.
+  - Two quests of one entry open on their own windows.
+  - routes-events: a listed quest's card `endTime` is the window end.
+- **`cumulative_rows_subset`** (test-event-calendar.js, R-E8).
+  - Week with 209001 (8 quests, ends Wed) and 209002 (355200): both cards listed.
+  - Week with 209003 and 209004 (cumulative): only 209004.
+  - EV-0728 fixtures unchanged.
+- **Labels** (event_config.json `labelPhrases` / `reconstructedWhy`): `wikiDrop` (R-E7), the date-window phrase (R-E5 (a)) or
+  «open all day» (R-E5 (b)). Test `label_phrases_part_e`: RED with the phrases unknown -> labelUnknown, GREEN after.
+- **`i344_part_e`.**
+  - An HSC sibling `EV-1182b` (splitFrom EV-1182) is built as HSC beside a CELEB `EV-1182` with no «given twice» error.
+  - An appended row on a record moves a served quest to its own card (the 200817 case).
+  - The `damageContest` 2019 record gets eventCategory 4 and its own ranking rows.
+- **Config.** `quizDramas` + 10 keys and one sentence in `quizDramasNote`. `serve.censusIds` needs nothing: HSC and EQ are served by
+  type, and EV-1091 / EV-1300 / EV-0931 are already selected. `censusIdsNote`: one sentence for Part E.
+- Full suite (`node server/test-make-events.js`, then every test file). Commit after the lead's review.
+
+### Task E6: rerun recipe
+- Order after `build_challenge.py`: add_ev1266, add_i343_records, add_i344a_records, build_i344b, build_i344c, build_i344d,
+  **build_i344e** (appends to EV-1091 / EV-1300 / EV-0931, writes i344e_2016_20.json), then patch_surprise, patch_seasonal.
+- After `build_hsc.py` + `calibrate.py`: the E1 changes keep the three records in a full rebuild. The live file still needs the later
+  patches, so the safe path stays `add_i344e_hsc.py`.
+- `patch_seasonal.py`: expected 0 changes (2016-08 / 2019 / 2020-04 / 2020-06 windows; check).
+
+### Task E7: regen, dramas, maps, resources (Part 10b order)
+- **Step 1.** Dry regen on copies (scratch records + scratch enemy file), with `KHUX_EVENT_DRAMAS` listing the new dramas. Expected:
+  - +15 quests served (10 + 2 + 1 + 2); 741230 moved to the new 200817 card;
+  - +evStage rows for 201221, 254, 259, 266, 209002, 200817, and the EV-0042 day groups;
+  - +3 rankings with their rankingReward / evScoreReward / evMedalList rows;
+  - +7 enemy rows;
+  - outside Part E 0 entries changed, except EV-1300's card lists (cumulative) and EV-0931's two cards (741230 moved): diff them.
+- **Step 2.** Live: `make_event_bgm.py` (+15 stages), `import_event_stages.py --stage-dir D:/Progetto_Restauro_KH_UX/stage_gen/files/stage`
+  (300570 / 300620 / 300690 and the quiz keys already imported: report), `make_event_banners.py --fetch --ids <new evStage ids>`.
+- **Step 3.** `build-resources.ps1 -Append`. It runs `make_quiz_dramas.py` (the new SEQ dramas + NPC boards) and `gen_story_maps.py`
+  for the two EV-0042 maps (validate_maps 0 errors). Then regen 2 for the generated quests. New master revision in cycle / relogin /
+  run-server / update-resources. Suite.
+
+### Task E8: bench (serial, the user's bench rules; SKIP on every dialogue except the quiz board)
+- Kept EV-1091 Pop Quiz 1/10: the board shows; the answer path ← leads to the target; Gift Shadow; clear. Then 2/10 on the shared
+  map 740260.
+- Kept EV-0980 Dec. 2019 contest: score panel, bonus medals, Queen Bee Ω drawn; Rankings «Current / Goal» bar with the approved
+  thresholds.
+- HSC #61 (EV-1182b): the card next to the Bianca & Bernard card; the Tricholoma room.
+- EV-0042: relogin with `-RealNow` inside a window -> listed; outside -> not listed (R-E5 (a)); generated map; Huge Shenaneggan when
+  it appears.
+- A Story week of September 2019: the Chasm card 209002 (#1 of Round 2); in November 2019, #1-#3 on one card. EV-0931: the Time Trial
+  on its own card 09-23..30.
+- Then HANDOFF, ISSUES (I-344 progress line + the new Swiftstriker time-ranking issue), commit + push.
+
+### Notices and docs
+- **Notices.**
+  - Events notice: the new labels (`wikiDrop`, the date-window phrase or «open all day», `raidSummonLater` already there, wikiRoom,
+    materialSpots, chanceSpawns).
+  - «High Score Challenges» line (`eventHscLines`): +2 Damage Contests and +1 HSC, thresholds «rebuilt from the original
+    leaderboard borders».
+  - The quiz boards declared as rebuilt (quizBoard) or redrawn from footage.
+- **docs/notes/events.md.** New section «Unserved WW events, Part E: special mechanics (I-344)»: the findings table, the rulings, the
+  rerun order, the counts.
+- **README.** Phase D row only if I-344 closes.
+
+### Risks / uncertain
+- **Quiz pictures (Q5 / Q8).** The KHIII images come from khuxwiki file pages (private use, not in the repo). If the footage search
+  finds the 2020 boards, those win.
+- **DC ceiling.** The client computes the battle score. The ceiling is reproduced only if the run rows carry the donor `score` curves
+  (E2 asserts it). Bench: a high run must not exceed the original ceiling by much (a check, not a rule).
+- **R-E5 (a) and the client card.** The client lists the card until its endTime (window end). Starting the quest after the window
+  closes is not refused today, for Classic Donald either. Keep the same behaviour (no stage-start guard); note it.
+- **EV-0042 enemy rows** are frozen here. Part G must reuse them (its driver asserts equality) so 2016 stays consistent.
+- **EV-1300 cumulative lists** change what 13 served Chasm cards show (more quests per card, original). Diff in E7 step 1.
+
+### Part E rulings (user, 29-11-2026)
+
+R-E1..R-E9 accepted as recommended: quest-level `quiz` flag (R-E1); question boards from footage first, else rebuilt from the
+khuxwiki text, the user approves the 10 boards (R-E2); sibling id EV-1182b type HSC (R-E3); own ceiling rule for the 2019 Damage
+Contests, their evidence kept out of the HSC era patterns, the user approves the three tables (R-E4); exact per-date windows (R-E5);
+EV-0042 built in Part E (R-E6); the Huge Shenaneggan drop from the khuxwiki page with a `wikiDrop` label (R-E7); EV-1300 cumulative
+rows with the subset rule (R-E8); 200817 card fix only, time-based rank rewards to a separate issue (R-E9).
