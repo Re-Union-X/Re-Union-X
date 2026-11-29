@@ -2232,7 +2232,7 @@ in docs/superpowers/plans/2026-11-28-events-i344-unserved.md (rulings R-E1..R-E9
 ## Unserved WW events, Part F: Hades Cups, Moon Gem Cups, Proud Leviathan, Daily Draw Tickets (I-344, 29 November 2026)
 
 **Part F** serves 112 new quests (128 quest entries: EV-1537 lists EV-1536's 15 again). One quest is held. This takes the event
-quests to 4,957 of 4,958, on master rev 413 and resources 212. The rulings are R-F1..R-F6 and R-F20..R-F26 (user 29-11) in the
+quests to 4,957 of 4,958, on master rev 413 and resources 212 (4,958 of 4,958 since the footage reading of 740249, below). The rulings are R-F1..R-F6 and R-F20..R-F26 (user 29-11) in the
 plan's «Part F» section, docs/superpowers/plans/2026-11-28-events-i344-unserved.md. The records are private
 (`tmp/events/i344/build_i344f.py`, file `i344f_2018_20.json`). All are served by type (EQ / GEM), so no census id was added to
 `serve.censusIds`.
@@ -2263,8 +2263,20 @@ Such rows are served as the master has them.
 - **Round 12/15:** Barrier Master 1907211534. It is the only July cup row of that enemy, reused by 2020-09 Round 11 at knot 3000.
   The four «unused» rows are not cup rows (6-knot curves).
 
-**Held: April 2019 Round 10/15 (740249).** Its Fluttering x2, 1904111521, has no stats row in any source. It was never reused and
-had gone from the master before 2021. Online sources give no HP (khuxwiki lists only enemies and counters).
+**April 2019 Round 10/15 (740249): HP read from the original footage (29-11, served).** Its Fluttering x2, 1904111521, has no
+stats row in any source. It was never reused and had gone from the master before 2021; online sources give no HP. The 2019 videos
+of the round solve it: the game draws a number below each enemy's HP bar that equals **HP / 20,000** (minus 5 at full HP).
+Calibrated in the same video on April rows that the donor master still holds unchanged: Eliminator 1904010249 (5e9 at Lv 3000)
+shows +249995, Volcanic / Blizzard Lord 1904011540/41 (12e9 at Lv 3500) show +599995. The hits of the first medal confirm it:
+each of the three numbers drops by exactly 6 x the hit's damage / 20,000. Round 10 (Lv 2500) shows +49995 on each Fluttering
+(**1,000,000,000 HP**) and +59995 on the target (**1,200,000,000 HP**: the donor row 1904011527 holds the Sept. 2019 retune,
+5.5e9 at Lv 2000 with a 15-attack counter; April had a 3-attack counter). User rulings 29-11: ATK/DEF of both = the target row at
+Lv 2500 (21,250,000 / 312,500); the target at its April value as a row of its own, 1904211527, served on map 740249 by
+`mapEnemySwaps` (Sept. 2019 keeps the donor row). The Fluttering row takes the kit of the 2019-04 Fluttering 1904011521 (model,
+counter, poison and counterattack skills) with cup growth. A swap can now carry its own label (make-events.js); label
+**hpCupFootage**. All 4,958 event quests are served. Rows: private `add_i344f_footage_rows.py`; build_i344f.py FOOTAGE (it ran
+with `--replace EV-1538` once). The same reading also shows that the donor holds retuned values for other reused cup rows (Dual
+Durandal 1904010271: 3.6e9 at Lv 3000 in April, 19e9 at Lv 2000 now).
 
 **Rows 200615 / 200616** (2018-10-15..17) are test rows, dropped (R-F24). They have a test banner host, no notice, no mypage
 banner and no census row, so they appear nowhere. Their stages are served by the 2020 runs.

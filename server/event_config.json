@@ -190,6 +190,7 @@
   "unionTwin": "unionTwin",
   "enemiesInferred": "enemiesInferred",
   "hpFromFootage": "hpFromFootage",
+  "enemy HP from the original footage": "hpCupFootage",
   "enemyRowRebuilt": "enemyRowRebuilt",
   "hsc base enemy rows": "hscBaseRows",
   "enemy version from the base rows of the period": "periodBaseVersion",
@@ -217,6 +218,7 @@
   "hscThresholds": "In the original game the ranking rewards of a High Score Challenge went to the players by leaderboard position. This server has one player, so each original rank bracket became a score threshold: reach it with your best run and you receive that bracket's original rewards (only the highest bracket reached is paid; a better run later pays the difference, once per event). The thresholds are calibrated on the original scores where known, scaled from them or interpolated, as each one is marked. The rank shown is the best rank of the bracket you reached. The point milestones are the original ones.",
   "wikiRoom": "No original map of this quest survives in any source we hold (the Japanese and worldwide game files, the donated data, the rooms rebuilt so far): its map was generated in the quest's original room (the room of its surviving stage data, else the room the khuxwiki page names), with the enemies and the target of the page at the quest's level. Not original.",
   "enemiesInferred": "Some enemies of this quest could not be checked on the original footage (they were never hit, or fell to one special attack): their version was taken from the other quests of the same event, where it was measured. Inferred from the same run, not verified on footage.",
+  "hpCupFootage": "One enemy of this quest survives in no game data, and the target's surviving row is the version of a later cup. Their HP was read from the original 2019 footage of this round: the game draws below each enemy's HP bar a number equal to its HP divided by 20,000, checked on enemies of the same cup whose original rows survive and on the damage of the hits shown. Attack and defense, which the footage does not show, are the target's original values. HP from the original footage; the rest of the missing enemy from the same enemy of the same month (ruling of 29-11-2026).",
   "hpFromFootage": "In the surviving game data the enemies «with little HP» of this event have 10 HP, which the original footage contradicts (they survive hits of several thousand). Their HP was estimated from the footage (the smallest value that fits the damage and the HP bar seen there) and scaled across levels like the normal version of the same enemy. HP estimated from footage, not original data.",
   "enemyRowRebuilt": "One enemy of this quest (a Shadow shown with CAUTION in the original footage) is a version our game data lacked: no Shadow row we hold matches it. Its row was rebuilt from donated worldwide game data (its strength, Lux, attacks and countdown at every level), under a new id of its own because the donated id belongs to another enemy here, and it shows the Shadow model. The original footage confirms it (HP gauges and Lux per hit). Rebuilt from donated data, verified on footage.",
   "openWindowsReconstructed": "In the original game this event's quests opened only for 12-hour periods, at times the notices never published. Here they open every day at the hours given in the Events notice (Pacific time), which are reconstructed, not original; outside them the event is not listed.",
@@ -301,11 +303,12 @@
   "740929": "EV-0941 The Keyblade War, The Ultimate Test Pt. 4 (Union version of 740926): donor stage row 740926 worldId 13, thumbId 100 (= KG_0000_01_00); donor world table 13 = KG (bg_KG1): the original quest stood in world 13 on the KG room, roomWorlds KG 15 is our numbering; donor kept (user decision 3, 10-11-2026)",
   "740930": "EV-0941 The Keyblade War, The Ultimate Test Pt. 4 (Union version of 740926): donor stage row 740926 worldId 13, thumbId 100 (= KG_0000_01_00); donor world table 13 = KG (bg_KG1): the original quest stood in world 13 on the KG room, roomWorlds KG 15 is our numbering; donor kept (user decision 3, 10-11-2026)"
  },
- "mapEnemySwapsNote": "User ruling 06-11: where the JP map file names another enemy than the WW quest (khuxwiki), the WW enemy. Keyed by map key (the stage row's stageBinId); from/to are enemy ids of our master (story rows). Read by make-events.js (quest enemies, label wwEnemy) and recon/tools/import_event_stages.py (patches the same ids in the copied map file).",
+ "mapEnemySwapsNote": "User ruling 06-11: where the JP map file names another enemy than the WW quest (khuxwiki), the WW enemy. Keyed by map key (the stage row's stageBinId); from/to are enemy ids of our master (story rows); an optional `label` replaces wwEnemy (29-11: 740249, the target's April row read from footage). Read by make-events.js (quest enemies, label wwEnemy) and recon/tools/import_event_stages.py (patches the same ids in the copied map file).",
  "mapEnemySwaps": {
   "734970": [{ "from": 126, "to": 99, "names": "Gummi Hammer -> Morning Star (Dark-Winged Warrior - 7/12)" }],
   "725440": [{ "from": 32, "to": 23, "names": "Bag O' Coal -> Bag O' Jewels (Agrabah Mission #2)" }],
-  "715070": [{ "from": 126, "to": 99, "names": "Gummi Hammer -> Morning Star (Flower Snuggly #7, EV-0324, Events Part 10a)" }]
+  "715070": [{ "from": 126, "to": 99, "names": "Gummi Hammer -> Morning Star (Flower Snuggly #7, EV-0324, Events Part 10a)" }],
+  "740249": [{ "from": 1904011527, "to": 1904211527, "label": "hpCupFootage", "names": "Flutterings (Sept. 2019 cup row) -> Flutterings (April 2019, HP read from footage), Hades Cup Round 10/15 (April 2019), EV-1538, I-344 Part F 29-11" }]
  },
  "keptTabNote": "Where the KEPT EVENT tab of make_special_banners.py --section event goes on a card: left (default) or right, by evStageId (user 10-11: all at the left, the Quiz card 20004 too).",
  "keptTab": {},

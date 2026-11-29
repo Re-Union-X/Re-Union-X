@@ -210,7 +210,8 @@ quest by quest (private `tmp\i344
   - 732160 Incredibles 2 Challenge 6/10: served on the JP map as it is (Armored Knight x2). The khuxwiki «Armored Archer» line
     contradicts the page's own enemy list. The user OK overrules it.
   - 714790 Find the Keyblade Wielders #9 and 742104 Clarice Screen Debut 5/5 (2020): **served as the JP map** (user, 28-11, after
-    the check in private `tmp\i3445\R5_VERIFY_EXTRA.md`). The extra team is in the original file: one copy, no revision, no
+    the check in private `tmp\i344
+5\R5_VERIFY_EXTRA.md`). The extra team is in the original file: one copy, no revision, no
     reconstruction, counts agree. It is a normal team: Great Pretender 1002 (in our master) / Pretender 2003001001 (run row, Task
     B4). khuxwiki likely missed a chance squad, and no source settles it. The driver drops the builder's «(no WW enemy)» hold marker
     and keeps the map counts.
@@ -1168,6 +1169,6 @@ verificale e ricerca»).
 |---|---|
 | 740701, July 2019 R2 | Pair 1907110011 + 1907010005 confirmed. khuxwiki gives the same composition as April R2. Only this pair is cup-family: validGrowth 3, knot 200, cup score [1,1,1,5000,500,5000], the April flavor / suppress values. The other pair is a «squad» row (battlePattern 1, 9,999,999,999 caps). |
 | 740711, July 2019 R12 | **Barrier Master 1907211534**. It is the only July-family cup Barrier Master. 2020-09 R11 reused it at Lv 3000, knot retuned to 3000, as July R9's pair was reused. The four «unused» rows 1907011534 / 1111534 / 1311534 / 1411534 are validGrowth 6, not cup rows. Label: reused row. |
-| 740249, April 2019 R10 | **Still held.** Fluttering x2 1904111521 was never reused and is absent from every source (deleted before 2021). Footage check 29-11: the three 2019 videos of this round are one-turn kills with stacked multi-hit numbers; the HP bars cannot be read reliably (factor 3-5 uncertainty), so the HP is not measurable. |
+| 740249, April 2019 R10 | **Served 29-11 (HP from footage).** Fluttering x2 1904111521 is in no source. The first footage check (bars) failed; calibrated on known enemies of the same video (the number below each bar = HP / 20000: Eliminator 5e9, Volcanic/Blizzard Lord 12e9), Round 10 gives Fluttering 1e9 and the April target 1.2e9 at Lv 2500. User rulings: ATK/DEF = target at Lv 2500; target at its April value (row 1904211527, mapEnemySwaps). Label hpCupFootage. |
 
 **Part F serves 109 of 110.**

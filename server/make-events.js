@@ -454,7 +454,8 @@ function firstClearOf(q) {
 
 // Map enemy swaps (event_config.json mapEnemySwaps {mapKey: [{from, to}]}, user ruling 06-11: the WW enemy where the JP map
 // differs from the WW quest): a copy of the quest with the enemy id replaced in its enemies, targets, objectives on an enemy id
-// and drops, the name from the master; recon/tools/import_event_stages.py patches the same ids in the map file. Label wwEnemy.
+// and drops, the name from the master; recon/tools/import_event_stages.py patches the same ids in the map file. Label wwEnemy, or the
+// swap's own `label`.
 function swapEnemies(q, swaps, names) {
   if (!swaps || !swaps.length) return null;
   const to = new Map(swaps.map((w) => [w.from, w.to]));
@@ -1327,8 +1328,10 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       // enemySwaps). Layout reconstructed, enemy row original: label seriesLayoutTwin; served only once the import marks it layoutTwin
       const lt = (q0.map || {}).layoutTwin || null;
       if (lt) ensure(lt.label || 'seriesLayoutTwin'); // jpReplayLayoutTwin: the JP replay map of the same stage (Org XIII 2016-17)
-      const swapped = swapEnemies(q0, (config.mapEnemySwaps || {})[String(fromKey || mapKey)], names);
-      if (swapped) qLabels.push('wwEnemy');
+      const swaps = (config.mapEnemySwaps || {})[String(fromKey || mapKey)];
+      const swapped = swapEnemies(q0, swaps, names);
+      // a swap may name its own label (I-344 Part F 29-11: 740249, the target swapped to its April row read from footage, hpCupFootage)
+      if (swapped) for (const w of swaps) ensure(w.label || 'wwEnemy');
       // AP of the khuxwiki page of this run over the surviving stage row (private builder rule, conflict recorded in the record)
       if ((q0.conflicts || []).some((c) => c.kind === 'ap' && c.resolution === 'khuxwiki')) qLabels.push('wikiAp');
       // Events Part 10c Task 4: the original clear could summon a raid boss (record raidSummon {boss, why}); no served raid row of that

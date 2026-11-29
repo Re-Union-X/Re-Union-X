@@ -408,6 +408,19 @@ const tests = {
     const out2 = me.buildEvents(recs2, CONFIG, { ...master(), reward: [{ rewardId: 1 }] }, undefined, undefined, maps2);
     assert.deepStrictEqual(out2.index.entries.flatMap((e) => e.quests).map((x) => x.served), [true, true, false]);
   },
+  enemy_swap_own_label() {
+    // I-344 Part F (29-11): a swap with its own label (740249: the target swapped to its April row read from footage) gives that label,
+    // not wwEnemy
+    const config = { ...CONFIG, mapEnemySwaps: { 700002: [{ from: 502, to: 503, label: 'hpCupFootage' }] } };
+    const m = { ...master(), enemy: [...master().enemy, { enemyId: 503, name: 'Foe April' }] };
+    const out = me.buildEvents(records(), config, m);
+    const q = entry(out, 'E-1').quests[1];
+    assert.ok(q.served && q.labels.includes('hpCupFootage') && !q.labels.includes('wwEnemy'), JSON.stringify(q.labels));
+    assert.deepStrictEqual(out.maps.find((x) => x.key === 700002).enemies.map((e) => e.enemyId), [501, 503]);
+    assert.strictEqual(REAL_CONFIG.mapEnemySwaps['740249'][0].label, 'hpCupFootage');
+    assert.deepStrictEqual(me.labelIds('original; enemy HP from the original footage', REAL_CONFIG.labelPhrases), ['hpCupFootage']);
+    assert.ok(/footage/.test(REAL_CONFIG.reconstructedWhy.hpCupFootage || ''), 'hpCupFootage has its reason text');
+  },
   enemy_swap_ww() {
     const config = { ...CONFIG, mapEnemySwaps: { 700002: [{ from: 502, to: 503 }] } };
     const m = { ...master(), enemy: [...master().enemy, { enemyId: 503, name: 'Foe WW' }] };
