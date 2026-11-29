@@ -2798,6 +2798,13 @@ const tests = {
     const c = entry(run('E-DC', 702361, 'original, map incomplete; wikiRoom'), 'E-DC');
     assert.ok(c.labels.includes('dropsCalibrated') && !c.labels.includes('wikiDrop'), JSON.stringify(c.labels));
   },
+  // I-344 Part F (29-11-2026): the Hades Cup of July 2019 (no map: rebuilt from khuxwiki) picks its enemy rows among the cup rows
+  // of the run (Round 2 pair, Round 12 Barrier Master reused by the 2020-09 run): a label of its own, with its reason text
+  label_phrases_part_f() {
+    assert.deepStrictEqual(me.labelIds('original, map incomplete; enemy version from the id month; enemy version from the cup rows of the run',
+      REAL_CONFIG.labelPhrases).sort(), ['cupRowVersion', 'mapIncomplete', 'prefixVersion'].sort());
+    assert.ok(/cup/.test(REAL_CONFIG.reconstructedWhy.cupRowVersion || ''), 'cupRowVersion has its reason text');
+  },
   // R-E3 / R-E9 / R-E4 records: the HSC sibling EV-1182b beside its CELEB EV-1182; a row appended to a record puts a quest of that
   // row on its own card (EV-0931 row 200817); a 2019 Damage Contest is an HSC record with its own ranking rows; R-E1 key list
   i344_part_e() {

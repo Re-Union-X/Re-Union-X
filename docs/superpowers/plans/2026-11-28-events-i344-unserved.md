@@ -1108,3 +1108,66 @@ khuxwiki text, the user approves the 10 boards (R-E2); sibling id EV-1182b type 
 Contests, their evidence kept out of the HSC era patterns, the user approves the three tables (R-E4); exact per-date windows (R-E5);
 EV-0042 built in Part E (R-E6); the Huge Shenaneggan drop from the khuxwiki page with a `wikiDrop` label (R-E7); EV-1300 cumulative
 rows with the subset rule (R-E8); 200817 card fix only, time-based rank rewards to a separate issue (R-E9).
+
+---
+
+## Part F: Hades Cups, Moon Gem Cups, Proud Leviathan, Daily Draw Tickets (29-11-2026)
+
+**Scope.** The census-excluded quest events of ruling 2 left after Parts A-E:
+- the six unserved WW Hades Cup runs (2018-09, 2018-10 + Paradox Cup, 2019-04, 2019-07 + Paradox Cup, 2020-04, 2020-09: 96
+  quests, 7 donor rows);
+- the Moon Gem Cups of June / October 2018 (6);
+- Proud Event VS Leviathan (10);
+- the Daily Draw Ticket Event of May 2020 (1).
+
+Darkgnaw waits for PvP. 2019-07 has no JP map: it uses the Part D generator from the khuxwiki pages. All the other runs have
+exact JP maps.
+
+### Part F rulings (user, 29-11-2026)
+
+The user approved R-F1..R-F6 and R-F20..R-F26 and asked to verify and research the held quests again («approvo, ma quelle bloccate
+verificale e ricerca»).
+
+**Census ids.**
+
+| Run | Census id |
+|---|---|
+| Hades 2018-09 | EV-1536 |
+| Hades 2018-10 | EV-1537 |
+| Hades 2019-04 | EV-1538 |
+| Hades 2019-07 | EV-1539 |
+| Hades 2020-04 | sibling EV-1091b |
+| Hades 2020-09 | sibling EV-1268b |
+| Moon Gem June 2018 | EV-1533 |
+| Moon Gem Oct. 2018 | EV-1534 (feeder of board set 2018-10) |
+| Daily Draw Ticket May 2020 | EV-1535 (one-time, as EV-0737) |
+| Proud Leviathan | sibling EV-1532b (row 201583) |
+
+**Other rulings.**
+- Cards follow the donor rows.
+- The 2018 maps are served as is.
+- Rows 200615 / 200616 are dropped as test rows (reasonText).
+- The records go to a new private file `i344f_2018_20.json`.
+- The 6 Moon Gem khuxwiki pages are pinned.
+
+### Verification of the held quests
+
+**Sources.**
+- **Web:** khuxwiki has only enemy lists and attack counters, one revision per page. Nothing in the JP wikis, Reddit or Wayback.
+  The game shows no HP numbers.
+- **Local finding: WW reran cup rounds by reusing earlier cup rows and retuning the curve knot in place to the new level.**
+  - 2020-09 R8 (Lv 1800) is July 2019 R9's pair, 1907011549 + 1907010029, with knot 1800 (July: 1700).
+  - 2020-09 R5 (Lv 900) is April 2019 R2's pair, 1904010011 + 1904110005, with knot 900 (April: 200).
+  - 2019-09 R10 reuses 1904011527 alone, with knot 2000 (April: 2500).
+- **So the donor master holds the last tuning of a reused row.** The served EV-0931 and 2020-04 already show it. Those rows are
+  served as the master has them (no label).
+
+**Held-quest results.**
+
+| Quest | Result |
+|---|---|
+| 740701, July 2019 R2 | Pair 1907110011 + 1907010005 confirmed. khuxwiki gives the same composition as April R2. Only this pair is cup-family: validGrowth 3, knot 200, cup score [1,1,1,5000,500,5000], the April flavor / suppress values. The other pair is a «squad» row (battlePattern 1, 9,999,999,999 caps). |
+| 740711, July 2019 R12 | **Barrier Master 1907211534**. It is the only July-family cup Barrier Master. 2020-09 R11 reused it at Lv 3000, knot retuned to 3000, as July R9's pair was reused. The four «unused» rows 1907011534 / 1111534 / 1311534 / 1411534 are validGrowth 6, not cup rows. Label: reused row. |
+| 740249, April 2019 R10 | **Still held.** Fluttering x2 1904111521 was never reused and is absent from every source (deleted before 2021). |
+
+**Part F serves 109 of 110.**
