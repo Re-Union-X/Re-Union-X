@@ -2199,3 +2199,32 @@ the user's resolutions of 29-11).
 - **Rerun order after `build_challenge.py`:** add_ev1266, add_i343_records, add_i344a_records, build_i344b, build_i344c,
   build_i344d, then patch_surprise and patch_seasonal.
 
+
+## Unserved WW events, Part E: quiz, contests, Jungle Book, Chasm months (I-344, 29 November 2026)
+
+**Part E** serves 15 new quests and fixes 2 rows: master rev 412, resources 211. All 4,830 event quests are served. Plan «Part E»
+in docs/superpowers/plans/2026-11-28-events-i344-unserved.md (rulings R-E1..R-E9, user 29-11; R-E5 changed by the user).
+
+| Record | Event | Quests | Notes |
+|---|---|---|---|
+| EV-1091 | KHIII Pop Quiz 1-10/10 (4th Anniversary, April 2020) | 10 | quest flag `quiz` (R-E1); the 10 boards redrawn from WW footage (approved 29-11) |
+| EV-0889 | Damage Contest Returns! (August 2019) | 1 | HSC record, 2019 ceiling rule for the thresholds (R-E4) |
+| EV-0980 | Damage Contest Returns! (December 2019) | 1 | as EV-0889 |
+| EV-1182b | High Score Event (June 2020), HSC #61 | 1 | sibling of the CELEB EV-1182 (R-E3) |
+| EV-0042 | Welcome to the Jungle (Jungle Book, 2016) | 2 | maps generated from khuxwiki; open all day (R-E5, user) |
+| EV-1300 | Chasm of Challenges, row 209002 (September 2019) | 0 | `cumulativeRows` with the subset rule (R-E8) |
+| EV-0931 | Swiftstrike Time Trial, row 200817 | 0 | own card for 741230; time rank rewards in I-352 (R-E9) |
+
+- **EV-0042.** The original ran in 241 half-hour windows; like the other windowed missions it is open all day (user 29-11), one card
+  per original day group. The {{chance}} Huge Shenaneggan drops the 5★ event medal x5 (khuxwiki only, label `wikiDrop`, R-E7).
+- **Quiz boards.** The board scene plays before the quest (do not SKIP it on the bench); the answer is picked by walking into a portal.
+- **Fix found on the bench: records with no end.** A record with `end: null` (EV-1300, EV-1089, EV-1093, EV-0941, EV-0956, EV-0998)
+  was never «past» in calendar-util.js rowState (`null < shopFrom` is false), so it could not be kept and a saved keep stayed inert.
+  Its end is now the last end of its rows, else its start day (as event-calendar.js currentCards); test row_state_no_end.
+- **Cards made after the day groups.** make_event_banners.py must run after the last regen: EV-0042's 13 day-group cards
+  (23248..23455) were numbered by regen 3, after the banner step, and showed the empty card until rerun with `--ids`.
+- **Bench (resources 211):** EV-1091 Pop Quiz 1/10 (board, answer, Gift Shadow, 3/3); EV-1182b HSC #61 (thresholds as approved,
+  3/3); EV-0889 contest on its Olympus map (3/3) and EV-0980's card; EV-0042 Mowgli & Baloo on the generated map (Jewels x30 and the
+  medal paid); kept EV-1300 shows two cards (the first group and the last cumulative row) after the rowState fix.
+- **Rerun order after `build_challenge.py`:** add_ev1266, add_i343_records, add_i344a_records, build_i344b, build_i344c,
+  build_i344d, build_i344e, then patch_surprise and patch_seasonal.

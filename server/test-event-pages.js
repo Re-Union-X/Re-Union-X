@@ -140,6 +140,17 @@ const tests = {
     assert.ok(rowOf(kept, 29900).includes('Remove from Events'));
     assert.ok(html.includes('Event Catalog') && html.includes('/web/event/event/29900?from=catalog'));
   },
+  // I-344 Part E bench (29-11): a record with no end (EV-1300 Chasm, EV-1089, EV-0941 ...) ends with its last row, else on its start
+  // day (as event-calendar.js currentCards); before, `null < shopFrom` was false and such an event could never be kept
+  row_state_no_end() {
+    const base = { available: true, censusId: 'E-X', start: '2019-01-24', end: null };
+    assert.strictEqual(rowState(base, ctx()), 'can', 'no end, no rows: its start day');
+    assert.strictEqual(rowState(base, ctx({ kept: 'E-X' })), 'kept');
+    const rows = { ...base, rows: [{ start: '2019-01-24', end: '2019-09-04' }, { start: '2019-03-02', end: '2019-04-10' }] };
+    assert.strictEqual(rowState(rows, ctx()), 'other', 'its last row ends inside the Shop week: not past yet');
+    const past = { ...base, rows: [{ start: '2019-01-24', end: '2019-03-01' }, { start: '2019-03-02', end: null }] };
+    assert.strictEqual(rowState(past, ctx()), 'can', 'a row with no end counts on its start day');
+  },
   // only a past event can be kept: the page offers Keep only there, and the route refuses the others
   keep_past_only() {
     const html = catalog(INDEX(), ctx());

@@ -34,11 +34,15 @@ function weekDateAt({ shopFrom, shopTo } = {}, nowMs) {
 // the week to another, the Weekend-only and Daily rows of Task 10 off their day): reached by the Story, so never «later»;
 // later: starts after the Shop week (also every row before the Story has a Shop week). A kept row counts as kept only while
 // it is a past week (a save kept from a later Story stays inert).
+// A row with no end (a record with end null: EV-1300 Chasm, EV-1089 ...) ends with the last end of its rows, else on its start day
+// (as event-calendar.js currentCards); I-344 Part E bench 29-11: `null < shopFrom` was false, so such an event was never past.
+const lastDay = (x) => x.end || x.start || null;
+const endOf = (row) => row.end || (Array.isArray(row.rows) ? row.rows.map(lastDay).filter(Boolean).sort().pop() : null) || row.start;
 function rowState(row, { shopFrom, shopTo, current, kept } = {}) {
   if (!row.available) return 'removed';
   const cur = current instanceof Set ? current : new Set(current || []);
   if (cur.has(row.censusId)) return 'now';
-  if (shopFrom && row.end < shopFrom) return kept && kept === row.censusId ? 'kept' : 'can';
+  if (shopFrom && endOf(row) < shopFrom) return kept && kept === row.censusId ? 'kept' : 'can';
   return shopFrom && row.start <= weekTo({ shopFrom, shopTo }) ? 'other' : 'later';
 }
 
