@@ -739,6 +739,10 @@ function genMapOf(q, stageId, look) {
   if (target && counts.has(target)) counts.set(target, Math.max(0, counts.get(target) - 1));
   const tPin0 = ((q.targets || [])[0] || {}).id;
   // objective enemies: name -> {id, n}
+  // I-344 Part D (29-11-2026): «Defeat the X within N turns» (code 12) counts turns in its num, not enemies: on a genAreas map
+  // (whose per-name counts are the page's, checked in genAreasOf) it names the row of one member. The flat maps keep the old count
+  // (served maps; their review is a separate issue)
+  const TURN_CODES = new Set([12]);
   const objOf = new Map();
   for (const o of q.objectives || []) {
     if (o.idType !== 1 || !Number.isInteger(o.id)) continue;
@@ -746,7 +750,8 @@ function genMapOf(q, stageId, look) {
     if (!name) continue; // not in the master: enemyIdsOf lists it (enemyMissing)
     const k = [...counts.keys()].find((n) => n.toLowerCase() === name.toLowerCase()) || name;
     const prev = objOf.get(k);
-    objOf.set(k, { id: o.id, n: Math.max(prev ? prev.n : 0, Math.max(1, Number(o.num) || 1)) });
+    const num = q.genAreas && TURN_CODES.has(o.code) ? 1 : Math.max(1, Number(o.num) || 1);
+    objOf.set(k, { id: o.id, n: Math.max(prev ? prev.n : 0, num) });
     if (!counts.has(k)) counts.set(k, 0);
   }
   // chance squads (genAreas groups chance: true, plan 2026-11-23-chance-spawns-materials): a name placed only in chance groups is

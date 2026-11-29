@@ -487,8 +487,11 @@ const tests = {
     // the 35 Org XIII / Keyblade War ids (Part 5), the High Score Challenges HSC (Part 8) and the 11 CELEB / SPEC / COLLAB quest events
     // of 2016-11..2018-03 (Part 10a), the 6 Booster Challenges of 2017-11..2018-03 (Part 10c), the CELEB row EV-1266 of the ten
     // «Genie Jafar - n/10» quests (I-248), the three CELEB rows EV-1305 / EV-1319 / EV-1414 of the 2020 Halloween, Coco and Year-End
-    // Countdown quests (I-343), the eight records of I-344 Part A, the 41 of I-344 Part B (36 census ids + 5 siblings), the ten of I-344 Part C
-    assert.strictEqual(REAL_CONFIG.serve.censusIds.length, 13 + 35 + 11 + 6 + 1 + 3 + 8 + 41 + 10);
+    // Countdown quests (I-343), the eight records of I-344 Part A, the 41 of I-344 Part B (36 census ids + 5 siblings), the ten of I-344 Part C,
+    // the nine of I-344 Part D with a served quest (EV-0502 waits for the R-D1 decision, 29-11)
+    assert.strictEqual(REAL_CONFIG.serve.censusIds.length, 13 + 35 + 11 + 6 + 1 + 3 + 8 + 41 + 10 + 9);
+    for (const id of ['EV-0665', 'EV-0689', 'EV-0747', 'EV-0865', 'EV-0866', 'EV-0868', 'EV-0986', 'EV-0992', 'EV-0998']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
+    assert.ok(!REAL_CONFIG.serve.censusIds.includes('EV-0502'), 'EV-0502 not listed yet');
     for (const id of ['EV-0460', 'EV-0728', 'EV-1040b', 'EV-1093', 'EV-1161', 'EV-1222b', 'EV-1357']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
     for (const id of ['EV-1084', 'EV-1091', 'EV-1154', 'EV-1180', 'EV-1349', 'EV-1418', 'EV-1463', 'EV-1473']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
     assert.ok(REAL_CONFIG.serve.censusIds.includes('EV-1266'));
@@ -1460,6 +1463,100 @@ const tests = {
     const row = out.stage.find((x) => x.stageId === q.stageId);
     assert.deepStrictEqual([row.submissionRewardType[0], row.submissionItemId[0]], [20, 227], 'type 23 paid as avatar part 227');
     assert.deepStrictEqual(out.skipped, [{ censusId: 'EV-1199', reason: 'notSelected' }], 'a BOARD record not listed is not built');
+  },
+  // I-344 Part D Task D5 (user rulings R-D2 / R-D3 / R-D5 / R-D8 of 29-11-2026): the four new version phrases of the private Part D
+  // records are label phrases with a Notices text; unknown, they stop the run
+  label_phrases_part_d() {
+    const phrases = { 'enemy version from the base rows of the period': 'periodBaseVersion', 'enemy version from the event year': 'yearVersion',
+      "level just above the enemy's last curve point (about 1 % of HP)": 'levelAbove999',
+      'enemy version by quest order (special-attack countdown reconstructed)': 'questOrderVersion' };
+    for (const [p, id] of Object.entries(phrases)) {
+      assert.deepStrictEqual(me.labelIds(`original, map incomplete; ${p}`, REAL_CONFIG.labelPhrases).sort(), ['mapIncomplete', id].sort(), p);
+      assert.ok(REAL_CONFIG.reconstructedWhy[id], `reconstructedWhy.${id}`);
+    }
+    // the old phrases are not swallowed by the new ones (labelIds matches the longest phrase first)
+    assert.deepStrictEqual(me.labelIds('original; enemy version from the JP maps of the period; enemy version from the base rows of the period',
+      REAL_CONFIG.labelPhrases).sort(), ['jpPeriodVersion', 'periodBaseVersion']);
+  },
+  // I-344 Part D finding (29-11-2026): «Defeat the X within N turns» (code 12) names the enemy's row, and its num is the number of
+  // turns, not of enemies. On a genAreas map (the page counts rule, they are checked) such an objective puts its row on the one
+  // member of that name, the target counted as before; a count objective (code 4) above the page count still holds the quest
+  genareas_turn_objective_counts_one() {
+    const ga = { areas: [{ label: 'Room', room: 'OC_0002_00_00', groups: [{ members: [{ name: 'Foe B', n: 1 }] }, { target: true, members: [{ name: 'Foe A', n: 1 }] }],
+      chests: 1 }], backExits: false, source: null, why: 'w' };
+    const turns = [{ code: 12, dataType: 4, idType: 1, id: 501, num: 2, text: 'Defeat the Foe A within 2 turns' },
+      { code: 12, dataType: 4, idType: 1, id: 502, num: 2, text: 'Defeat the Foe B within 2 turns' }];
+    const run = (cid, sid, obj) => me.buildEvents([record(cid, [genQuest(sid, { genAreas: ga, objectives: obj, wikiEnemies: { 'Foe B': 1, 'Foe A': 1 },
+      targets: [{ id: 501, name: 'Foe A', source: 'khuxwiki' }] })])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+    const ok = run('E-T1', 702350, turns);
+    const q = entry(ok, 'E-T1').quests[0];
+    assert.ok(q.served, JSON.stringify(q));
+    const e = ok.genMaps[0];
+    assert.deepStrictEqual([e.enemies.map((g) => g.map((x) => [x.enemyId, x.n])), e.targetId, e.targetWith], [[[[502, 1]]], 501, []], 'one Foe B, the target alone');
+    const count = run('E-T2', 702351, [{ code: 4, dataType: 4, idType: 1, id: 502, num: 3, text: 'Defeat Foe B x 3' }]);
+    const h = entry(count, 'E-T2').quests[0];
+    assert.deepStrictEqual([h.served, h.reason], [false, 'enemyMissing']);
+    assert.match(h.why, /genAreas: Foe B 1 in the areas, 3 on the page/);
+  },
+  // I-344 Part D Task D5: the Part D records with the real serve selection. A generated multi-area quest (genAreas from the
+  // khuxwiki page) of a census CELEB record is built with its areas; the 741501 twin of 741500 at Lv 400 (jpTwin + levelShifted)
+  // gets its own key with fromKey 741500 and delta 200; a held quest (map.source generateLater) is not served; EV-0502 (Toy Story,
+  // held by the R-D1 re-measure, 29-11) is not selected
+  i344_part_d() {
+    const cfg = { ...CONFIG, serve: REAL_CONFIG.serve };
+    const ids = ['EV-0665', 'EV-0689', 'EV-0747', 'EV-0865', 'EV-0866', 'EV-0868', 'EV-0986', 'EV-0992', 'EV-0998'];
+    const ga = { areas: [
+      { label: 'Market', room: 'DB_0005_00_00', groups: [{ members: [{ name: 'Foe B', n: 2 }], level: 150 }], chests: 1, chestCodes: ['a1'] },
+      { label: 'Fountain Square', room: 'DB_0000_00_00', groups: [{ target: true, members: [{ name: 'Foe A', n: 1 }] }], chests: 0 }],
+    backExits: false, source: 'khuxwiki page «x» (areas, enemy rows with their levels, treasures)', why: 'w' };
+    const gen = genQuest(739350, { genAreas: ga, wikiEnemies: { 'Foe B': 2, 'Foe A': 1 }, targets: [{ id: 501, name: 'Foe A', source: 'khuxwiki' }],
+      label: 'original, map incomplete; enemy version from the base rows of the period' });
+    const held = genQuest(739353, { map: { key: 739353, stageBinId: 0, status: 'incomplete: STG header absent', source: 'generateLater' }, genHeld: 'x',
+      label: 'original, map incomplete' });
+    const twin = quest(741501, 1, [501], { level: 400, map: { key: 741500, stageBinId: 0, status: 'ok', source: 'jpTwin', jpTwinOf: 741501,
+      levelShifted: { from: 200, to: 400, delta: 200, alternatives: [], why: 'x' } }, label: 'original; jpTwinMap; levelShifted' });
+    const types = ['CELEB', 'CELEB', 'CELEB', 'BOARD', 'CELEB', 'MISSION', 'CELEB', 'CELEB', 'CELEB'];
+    const recs = ids.map((id, i) => {
+      const qs = id === 'EV-0689' ? [gen, held] : id === 'EV-0986' ? [quest(741500, 1, [501], { level: 200 }), twin] : [quest(745000 + 10 * i, 1, [501])];
+      return record(id, qs, { type: types[i], evStage: [donorEv({ eventStageId: 200700 + i })] });
+    });
+    const toy = record('EV-0502', [genQuest(535290, { map: { key: 535290, stageBinId: 0, status: 'incomplete: STG header absent', source: 'generateLater' }, genHeld: 'x',
+      label: 'original, map incomplete' })], { type: 'COLLAB', evStage: [donorEv({ eventStageId: 200501 })] });
+    const out = me.buildEvents([...recs, toy], cfg, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+    for (const id of ids) {
+      const e = entry(out, id);
+      assert.ok(e && e.available, `${id} built when listed: ${JSON.stringify(e && e.quests.map((q) => q.why))}`);
+    }
+    const [g, h] = entry(out, 'EV-0689').quests;
+    assert.ok(g.served, JSON.stringify(g));
+    assert.ok(['wikiRoom', 'wikiAreas', 'periodBaseVersion'].every((l) => g.labels.includes(l)) && !g.labels.includes('mapIncomplete'), JSON.stringify(g.labels));
+    const gm = out.genMaps.find((x) => x.stageId === g.stageId);
+    assert.deepStrictEqual([gm.rooms, gm.areas.map((a) => a.roomCodes[0]), gm.areas[0].chestCodes, gm.areas[0].enemies[0][0].level, gm.targetArea],
+      [2, ['DB_0005_00_00', 'DB_0000_00_00'], ['a1'], 150, 1]);
+    assert.deepStrictEqual([h.served, h.reason], [false, 'mapUnusable']);
+    const t = entry(out, 'EV-0986').quests[1];
+    assert.ok(t.served && t.labels.includes('jpTwinMap') && t.labels.includes('levelShifted'), JSON.stringify(t));
+    const mi = out.maps.find((x) => x.key === t.stageId);
+    assert.deepStrictEqual([mi.fromKey, mi.levelShift], [741500, { from: 200, to: 400, delta: 200 }]);
+    assert.deepStrictEqual(out.skipped, [{ censusId: 'EV-0502', reason: 'notSelected' }], 'EV-0502 waits for the R-D1 decision');
+  },
+  // I-344 Part D finding 6: the EV-0992 Countdown quests own maps 741551..741554, which the served EV-1414 quests 743970..743973
+  // load as their stageBinId: they share them only with equal drops, whatever the order (make-events ownerShare / binShare)
+  owner_share_ev1414() {
+    const owner = (extra = {}) => record('EV-0992', [quest(741551, 1, [501], extra)], { type: 'CELEB', start: '2019-12-27', end: '2020-01-01' });
+    const user = record('EV-1414', [quest(743970, 1, [501], { map: { key: 741551, stageBinId: 741551, status: 'ok' } })],
+      { type: 'CELEB', start: '2020-12-27', end: '2021-01-01', evStage: [donorEv({ eventStageId: 208900 })] });
+    for (const order of [[owner(), user], [user, owner()]]) {
+      const out = build(order);
+      const [o, u] = [entry(out, 'EV-0992').quests[0], entry(out, 'EV-1414').quests[0]];
+      assert.deepStrictEqual([o.served, u.served, o.stageId !== u.stageId], [true, true, true], JSON.stringify([o.why, u.why]));
+      assert.strictEqual(out.maps.filter((x) => x.key === 741551).length, 1, 'one map item');
+    }
+    const chest = { drops: { enemies: [], chests: [{ room: 'R_0001', reward: 170600, rows: [{ type: 3, id: 90011, num: 1, odds: 5000 }] }] } };
+    for (const order of [[owner(chest), user], [user, owner(chest)]]) {
+      const out = build(order);
+      assert.deepStrictEqual([entry(out, 'EV-0992').quests[0].served, entry(out, 'EV-1414').quests[0].served].filter(Boolean).length, 1, 'drops differ: one waits');
+    }
   },
   // I-344 Part B Task B5 (ruling R2 (a), user 28-11): EV-0728-like day rows that list their stages cumulatively. The builder writes
   // each quest once, on its first row, with the later rows in alsoInRows; with cumulativeRows every row lists every quest it holds
