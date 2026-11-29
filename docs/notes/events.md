@@ -2228,3 +2228,61 @@ in docs/superpowers/plans/2026-11-28-events-i344-unserved.md (rulings R-E1..R-E9
   medal paid); kept EV-1300 shows two cards (the first group and the last cumulative row) after the rowState fix.
 - **Rerun order after `build_challenge.py`:** add_ev1266, add_i343_records, add_i344a_records, build_i344b, build_i344c,
   build_i344d, build_i344e, then patch_surprise and patch_seasonal.
+
+## Unserved WW events, Part F: Hades Cups, Moon Gem Cups, Proud Leviathan, Daily Draw Tickets (I-344, 29 November 2026)
+
+**Part F** serves 112 new quests (128 quest entries: EV-1537 lists EV-1536's 15 again). One quest is held. This takes the event
+quests to 4,957 of 4,958, on master rev 413 and resources 212. The rulings are R-F1..R-F6 and R-F20..R-F26 (user 29-11) in the
+plan's «Part F» section, docs/superpowers/plans/2026-11-28-events-i344-unserved.md. The records are private
+(`tmp/events/i344/build_i344f.py`, file `i344f_2018_20.json`). All are served by type (EQ / GEM), so no census id was added to
+`serve.censusIds`.
+
+| Record | Event | Quests | Notes |
+|---|---|---|---|
+| EV-1536 | Hades Cup (September 2018) | 15 | JP maps, enemies at Lv 100 + addLevel (= the khuxwiki levels) |
+| EV-1537 | Hades Cup Extended + Hades Paradox Cup (October 2018) | 30 | one card (donor row); shares the 15 maps of EV-1536 (equal drops) |
+| EV-1538 | 3rd Anniversary: Hades Cup Returns! (April 2019) | 14 + 1 held | Event Coins feeder of board set 2019-04; Round 10/15 held |
+| EV-1539 | Hades Cup + Paradox Cup (July 2019, 10M DLs) | 21 | no map survives: rebuilt from khuxwiki (Part D generator); two cards |
+| EV-1091b | Hades Cup (April 2020, 4th Anniversary) | 15 | sibling of EV-1091 |
+| EV-1268b | Hades Cup (September 2020, JP 5th Anniversary) | 15 | sibling of EV-1268 |
+| EV-1533 / EV-1534 | Moon Gem Cup (June / October 2018) | 3 + 3 | GEM; EV-1534 is an Event Coins feeder of board set 2018-10 |
+| EV-1532b | Proud Event VS Leviathan (May 2020) | 10 | sibling of EV-1532; the «special attacks of n or more gauges» rule |
+| EV-1535 | Daily Draw Ticket Event (May 2020) | 1 | one-time objectives, as EV-0737 (R-F22) |
+
+**Reused cup rows.** WW reran cup rounds by reusing the cup rows of an earlier run and retuning their curve knot in place to the new
+level. The donated master (2021) therefore holds the last tuning of a reused row; the served EV-0931 and 2020-04 already show it.
+Examples:
+- 2020-09 Round 8 is July 2019 Round 9's pair at knot 1800;
+- 2020-09 Round 5 is April 2019 Round 2's pair at knot 900.
+
+Such rows are served as the master has them.
+
+**The July 2019 pins** (label `cupRowVersion`):
+- **Round 2/15:** the July cup pair 1907110011 Wizard + 1907010005 Blue Rhapsody, knot 200. It has the same composition as April's
+  Round 2; the other candidate pair is a «squad» row.
+- **Round 12/15:** Barrier Master 1907211534. It is the only July cup row of that enemy, reused by 2020-09 Round 11 at knot 3000.
+  The four «unused» rows are not cup rows (6-knot curves).
+
+**Held: April 2019 Round 10/15 (740249).** Its Fluttering x2, 1904111521, has no stats row in any source. It was never reused and
+had gone from the master before 2021. Online sources give no HP (khuxwiki lists only enemies and counters).
+
+**Rows 200615 / 200616** (2018-10-15..17) are test rows, dropped (R-F24). They have a test banner host, no notice, no mypage
+banner and no census row, so they appear nowhere. Their stages are served by the 2020 runs.
+
+**Lesson: KEPT copies after the cards.** Run `make_special_banners.py --section event` after `make_event_banners.py`, before any
+login. The server answers a missing `<id>-kept.png` with the plain card, and the client caches it under the kept URL. On the bench,
+the July 2019 cards then showed no KEPT tab until a card was loaded for the first time after the copies were made.
+
+**Bench (resources 212):**
+- Kept EV-1539: two cards. Round 2/15 (Wizard + 2 Blue Rhapsody, Lv 200, generated Coliseum map) and Round 12/15 (Ferry
+  Reaper + Barrier Master, Lv 2800, the dusk Coliseum room) were each cleared 3/3.
+- Kept EV-1537: the KEPT EVENT tab shows; Round 1/15 (Armored Archer, JP map) cleared 3/3.
+- Kept EV-1532b: the rule «Only special attacks requiring 1 or more gauges allowed» is shown, the JP map loads and Leviathan
+  Lv 500 is fought. The quest was given up: Leviathan absorbs magic damage and the bench deck is magic.
+
+**Rerun order after `build_challenge.py`:** add_ev1266, add_i343_records, add_i344a_records, build_i344b, build_i344c, build_i344d,
+build_i344e, build_i344f, then patch_surprise and patch_seasonal. Before `build_i344f.py`, run:
+- `add_i344f_census.py`;
+- `add_i344f_rows.py`.
+
+`build_challenge.py` keeps the sibling rows 201224 / 202668 / 201583 in their parent only with `KHUX_CHALLENGE_KEEP_ROWS`.
