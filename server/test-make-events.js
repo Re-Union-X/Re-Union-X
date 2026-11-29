@@ -2755,6 +2755,80 @@ const tests = {
     assert.strictEqual(me.questSig(q, 'm1', [{ objective: 1, emblemName: 'Speed Booster' }]), one, 'same Booster: still twins');
     assert.notStrictEqual(me.questSig(q, 'm1', [{ objective: 1, emblemName: 'Power Booster' }]), one);
   },
+  // ---- I-344 Part E (user rulings R-E1..R-E9, 29-11-2026) ----
+  // R-E1: a quest flagged quiz (the KHIII Pop Quiz of the CELEB record EV-1091) is a quiz quest whatever its record type: its board
+  // drama is needed (quizTextMissing without its quizDramas key, served with label quizBoard with it), and it shares the answer map
+  // of a QUIZ record (EV-0763) when the drops are equal (quizShare); a CELEB quest with a before drama and no flag stays a plain quest
+  quiz_flag_on_celeb_record() {
+    const dr = { drama: { before: 1, after: 0, beforeIds: [1900501], afterIds: [] } };
+    const k = { map: { key: 740260, stageBinId: 740260, status: 'ok' } };
+    const rec = () => record('E-CQ', [quest(700710, 1, [501], { quiz: true, ...dr, ...k }), quest(700711, 1, [501], { ...dr })], { type: 'CELEB' });
+    const out = build([rec()]);
+    assert.deepStrictEqual(entry(out, 'E-CQ').quests.map((x) => x.reason || null), ['quizTextMissing', null]);
+    assert.ok(entry(out, 'E-CQ').labels.includes('dramaOff'), 'the plain CELEB quest: scenes off, as before');
+    const cfg = { ...CONFIG, quizDramas: { 'E-CQ/+0': { ids: [1990003], reconstructed: true }, 'E-QZ/+0': { ids: [1990004], reconstructed: true } } };
+    const run = (recs) => me.buildEvents(recs, cfg, master(), undefined, {}, null, null, { dramas: [1990003, 1990004] });
+    const o2 = run([rec()]);
+    const q = entry(o2, 'E-CQ').quests[0];
+    assert.ok(q.served && q.labels.includes('quizBoard'), JSON.stringify(q));
+    const row = o2.stage.find((x) => x.stageId === q.stageId);
+    assert.deepStrictEqual([row.validBeforeDrama, row.beforeDramaId], [1, [1990003]]);
+    // the QUIZ record (EV-0763-like) holds the answer map first: equal drops -> shared, other drops -> mapKeyUsed
+    const quizRec = (drops) => record('E-QZ', [quest(700720, 1, [501], { ...dr, ...k, drops })], { type: 'QUIZ' });
+    const late = () => Object.assign(rec(), { start: '2020-04-07', end: '2020-04-30' });
+    const same = run([quizRec({ enemies: [], chests: [] }), late()]);
+    assert.ok(entry(same, 'E-QZ').quests[0].served && entry(same, 'E-CQ').quests[0].served, 'quizShare');
+    const other = run([quizRec({ enemies: [{ enemy: 501, rewardId: 1, rows: [{ type: 3, id: 90011, num: 1, odds: 5000 }] }], chests: [] }), late()]);
+    assert.ok(entry(other, 'E-QZ').quests[0].served, 'the QUIZ record keeps its map');
+    assert.strictEqual(entry(other, 'E-CQ').quests[0].reason, 'mapKeyUsed');
+  },
+  // R-E7: a drop named only by the khuxwiki page («Drops 5 ... medals») is labelled wikiDrop, not dropsCalibrated
+  label_phrases_part_e() {
+    assert.deepStrictEqual(me.labelIds('original, map incomplete; wikiRoom; drop from the khuxwiki page', REAL_CONFIG.labelPhrases).sort(),
+      ['mapIncomplete', 'wikiDrop', 'wikiRoom']);
+    assert.ok(/khuxwiki/.test(REAL_CONFIG.reconstructedWhy.wikiDrop || ''), 'wikiDrop has its reason text');
+    const ga = { areas: [{ label: 'Room', room: 'OC_0002_00_00', groups: [{ members: [{ name: 'Foe B', n: 1 }] }, { target: true, members: [{ name: 'Foe A', n: 1 }] }],
+      chests: 0 }], backExits: false, source: null, why: 'w' };
+    const gd = { byName: { 'Foe B': 2399001 }, rows: { 2399001: [{ type: 2, id: 0, num: 5, name: 'Jewel', odds: 10000 }] }, why: 'w' };
+    const run = (cid, sid, label) => me.buildEvents([record(cid, [genQuest(sid, { genAreas: ga, genDrops: gd, wikiEnemies: { 'Foe B': 1, 'Foe A': 1 },
+      targets: [{ id: 501, name: 'Foe A', source: 'khuxwiki' }], label })])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+    const w = entry(run('E-WD', 702360, 'original, map incomplete; wikiRoom; drop from the khuxwiki page'), 'E-WD');
+    assert.ok(w.quests[0].served, JSON.stringify(w.quests[0]));
+    assert.ok(w.labels.includes('wikiDrop') && !w.labels.includes('dropsCalibrated'), JSON.stringify(w.labels));
+    const c = entry(run('E-DC', 702361, 'original, map incomplete; wikiRoom'), 'E-DC');
+    assert.ok(c.labels.includes('dropsCalibrated') && !c.labels.includes('wikiDrop'), JSON.stringify(c.labels));
+  },
+  // R-E3 / R-E9 / R-E4 records: the HSC sibling EV-1182b beside its CELEB EV-1182; a row appended to a record puts a quest of that
+  // row on its own card (EV-0931 row 200817); a 2019 Damage Contest is an HSC record with its own ranking rows; R-E1 key list
+  i344_part_e() {
+    for (const id of ['EV-1091', 'EV-1300', 'EV-0931']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id) || REAL_CONFIG.serve.types.includes('EQ'), id);
+    assert.ok(REAL_CONFIG.serve.types.includes('HSC') && REAL_CONFIG.serve.types.includes('EQ'), 'HSC / EQ served by type (EV-0889 / EV-0980 / EV-1182b / EV-0042)');
+    for (let n = 0; n < 10; n++) assert.deepStrictEqual(REAL_CONFIG.quizDramas[`EV-1091/+${100 + n}`], { ids: [1906179 + n], reconstructed: true, label: 'quizBoardFootage' }, `+${100 + n}`);
+    const celeb = record('EV-1182', [quest(745100, 1, [501])], { type: 'CELEB', evStage: [donorEv({ eventStageId: 201950 })] });
+    const sib = { ...hscRecord('EV-1182b', {}, 300690), splitFrom: 'EV-1182', name: 'High Score Event' };
+    const dc = hscRecord('EV-0980', { era: 'C', damageContest: 'DC-WW-5' }, 300620);
+    Object.assign(dc, { start: '2019-12-05', end: '2019-12-12', evStage: [donorEv({ eventStageId: 259, eventCategory: 4, eventType: 3 })] });
+    const out = me.buildEvents([celeb, sib, dc], { ...CONFIG, serve: { censusIds: ['EV-1182'], types: ['HSC'] } }, master());
+    assert.ok(entry(out, 'EV-1182').available && entry(out, 'EV-1182').type === 'CELEB');
+    for (const id of ['EV-1182b', 'EV-0980']) {
+      const e = entry(out, id);
+      assert.ok(e.available && e.type === 'HSC' && e.hsc, id);
+      const rows = out.evStage.filter((x) => e.rows.some((r) => r.evStageId === x.eventStageId));
+      assert.ok(rows.length && rows.every((x) => x.eventCategory === CONFIG.hsc.eventCategory), id);
+    }
+    assert.strictEqual(out.ranking.length, 2, 'one ranking per HSC record');
+    // EV-0931: quest 741230 names row 200817 (evStageId) but the record lacked the row: it sat on the card of row 200807
+    const r1 = donorEv({ eventStageId: 200807, startTime: '2019-09-03 07:00:00', endTime: '2019-09-20 06:59:59', eventType: 3,
+      stageRange: { validStageId: 0, stageId: [], validStageWidthId: 1, stageStartId: 740950, stageEndId: 740951 } });
+    const r2 = donorEv({ eventStageId: 200817, startTime: '2019-09-23 07:00:00', endTime: '2019-10-01 06:59:59', eventType: 3,
+      stageRange: { validStageId: 1, stageId: [741230], validStageWidthId: 0, stageStartId: 0, stageEndId: 0 } });
+    const swift = (rows) => record('EV-0931', [quest(740950, 1, [501], { evStageId: 200807 }), quest(740951, 1, [501], { evStageId: 200807 }),
+      quest(741230, 1, [501], { evStageId: 200817, window: ['2019-09-23 07:00:00', '2019-10-01 06:59:59'] })], { start: '2019-09-03', end: '2019-09-30', evStage: rows });
+    const before = entry(build([swift([r1])]), 'EV-0931');
+    assert.deepStrictEqual(before.rows.map((r) => r.stageIds.length), [3], 'one card with the Time Trial');
+    const after = entry(build([swift([r1, r2])]), 'EV-0931');
+    assert.deepStrictEqual(after.rows.map((r) => [r.donorEvStageId, r.stageIds.length, r.start]), [[200807, 2, '2019-09-03'], [200817, 1, '2019-09-23']]);
+  },
 };
 
 // three 24 h day rows A (stages s1 s2), B (s1..s4), C (s1..s6, 10 days); quests deduped as build_challenge.py writes them

@@ -311,8 +311,8 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
       const ids = new Set(row.stageIds || []);
       return { row, quests: onDay(row.days) ? (e.quests || []).filter((q) => q.served && ids.has(q.stageId) && onDay(q.days)) : [] };
     }).filter((c) => c.quests.length);
-    // cumulative day rows (I-344 Part B, EV-0728): the last row open now only, it lists every quest of the rows before it
-    return e.cumulativeRows ? cards.slice(-1) : cards;
+    // cumulative day rows (I-344 Part B, EV-0728): the rows open now that no later open row covers (I-344 Part E ruling R-E8)
+    return e.cumulativeRows ? calendar.cumulativeCards(cards) : cards;
   }
   // an entry by its id or by the id of one of its rows (the Details and Keep buttons of a row card)
   const entryById = (id) => entries().find((x) => x.evStageId === id || (x.rows || []).some((r) => r.evStageId === id));

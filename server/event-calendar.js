@@ -60,10 +60,18 @@ function currentCards(index, week = {}, nowMs) {
       const quests = rowQuests(e, row, week, nowMs);
       if (quests.length) mine.push({ entry: e, row, quests });
     }
-    // cumulative day rows (I-344 Part B, EV-0728): only the latest row of the week, whose quests include the earlier rows'
-    out.push(...(e.cumulativeRows ? mine.slice(-1) : mine));
+    // cumulative day rows (I-344 Part B, EV-0728): a row whose quests a later row of the week also lists is left out
+    out.push(...(e.cumulativeRows ? cumulativeCards(mine) : mine));
   }
   return out;
+}
+
+// The cards of a cumulativeRows entry (in row order) that no later card covers: a card is dropped only when its quests are a subset
+// of a later card's (I-344 Part E ruling R-E8). EV-0728's day rows (each lists every quest of the rows before it) keep the last one;
+// EV-1300's Round 1 row and the first Round 2 row of the same week (other quests) are both kept.
+function cumulativeCards(cards) {
+  const ids = (c) => (c.quests || []).map((q) => q.stageId);
+  return cards.filter((c, i) => !cards.slice(i + 1).some((d) => { const later = new Set(ids(d)); return ids(c).every((s) => later.has(s)); }));
 }
 
 // The entries listed in the Shop week {shopFrom, shopTo} at the real moment nowMs (one card or more), in index order
@@ -72,4 +80,4 @@ function currentEntries(index, week = {}, nowMs) {
   return currentCards(index, week, nowMs).map((c) => c.entry).filter((e) => !seen.has(e) && seen.add(e));
 }
 
-module.exports = { currentEntries, currentCards, openQuests, rowQuests, builtRows, listable };
+module.exports = { currentEntries, currentCards, cumulativeCards, openQuests, rowQuests, builtRows, listable };

@@ -118,6 +118,23 @@ const tests = {
     assert.deepStrictEqual(cards(mk(true), week('2019-03-01', '2019-03-01')), [[20081, 2]], 'day 1: A');
     assert.deepStrictEqual(cards(mk(false), week('2019-03-01', '2019-03-07')), [[20081, 2], [20082, 4], [20083, 6]], 'no flag: every row');
   },
+  // I-344 Part E ruling R-E8 (EV-1300 Chasm of Challenges): a cumulative row is dropped only when its quests are a subset of a later
+  // row listed the same week: Round 1's row (8 quests, ends Wed) and the first Round 2 row (#1) of the same week are both cards
+  cumulative_rows_subset() {
+    const r1 = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => 4000100 + n), r2 = [4000201, 4000202, 4000203];
+    const qs = [...r1, ...r2].map((id) => quest(id));
+    const rows = [{ evStageId: 20091, start: '2019-01-24', end: '2019-09-04', stageIds: r1, available: true },
+      { evStageId: 20092, start: '2019-09-05', end: '2019-10-02', stageIds: r2.slice(0, 1), available: true },
+      { evStageId: 20093, start: '2019-10-03', end: '2019-11-03', stageIds: r2.slice(0, 2), available: true },
+      { evStageId: 20094, start: '2019-11-04', end: '2019-12-02', stageIds: r2, available: true }];
+    const e = entry('E-9', '2019-01-24', '2019-12-02', { stageIds: qs.map((q) => q.stageId), quests: qs, rows, cumulativeRows: true });
+    const cards = (w) => cal.currentCards({ entries: [e] }, w, WED).map((x) => [x.row.evStageId, x.quests.length]);
+    assert.deepStrictEqual(cards(week('2019-08-29', '2019-09-04')), [[20091, 8]], 'Round 1 only');
+    assert.deepStrictEqual(cards(week('2019-09-04', '2019-09-10')), [[20091, 8], [20092, 1]], 'Round 1 ends Wed, Round 2 #1 starts Thu: both');
+    assert.deepStrictEqual(cards(week('2019-10-31', '2019-11-06')), [[20094, 3]], 'cumulative rows: the later one only');
+    assert.deepStrictEqual(cal.cumulativeCards([{ row: { evStageId: 1 }, quests: [quest(1), quest(2)] }, { row: { evStageId: 2 }, quests: [quest(2), quest(1), quest(3)] }])
+      .map((x) => x.row.evStageId), [2], 'subset of a later card: dropped');
+  },
   // Events Part 10c Task 5: an entry with «open» time windows (entry.timeWindows, Pacific HH:MM, both minutes inside) lists its quests
   // only inside one of them; a window across midnight (from > to) is open on both sides of it, never closed early
   time_window_open() {

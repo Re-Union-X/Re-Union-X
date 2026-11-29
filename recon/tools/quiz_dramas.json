@@ -1000,6 +1000,136 @@
      "file": "740879_4.png"
     }
    ]
+  },
+  "742340": {
+   "records": [
+    "EV-1091"
+   ],
+   "source": "footage_redraw",
+   "boards": [
+    {
+     "drama": 1906179,
+     "picture": 39479,
+     "file": "742340.png"
+    }
+   ]
+  },
+  "742341": {
+   "records": [
+    "EV-1091"
+   ],
+   "source": "footage_redraw",
+   "boards": [
+    {
+     "drama": 1906180,
+     "picture": 39480,
+     "file": "742341.png"
+    }
+   ]
+  },
+  "742342": {
+   "records": [
+    "EV-1091"
+   ],
+   "source": "footage_redraw",
+   "boards": [
+    {
+     "drama": 1906181,
+     "picture": 39481,
+     "file": "742342.png"
+    }
+   ]
+  },
+  "742343": {
+   "records": [
+    "EV-1091"
+   ],
+   "source": "footage_redraw",
+   "boards": [
+    {
+     "drama": 1906182,
+     "picture": 39482,
+     "file": "742343.png"
+    }
+   ]
+  },
+  "742344": {
+   "records": [
+    "EV-1091"
+   ],
+   "source": "footage_redraw",
+   "boards": [
+    {
+     "drama": 1906183,
+     "picture": 39483,
+     "file": "742344.png"
+    }
+   ]
+  },
+  "742345": {
+   "records": [
+    "EV-1091"
+   ],
+   "source": "footage_redraw",
+   "boards": [
+    {
+     "drama": 1906184,
+     "picture": 39484,
+     "file": "742345.png"
+    }
+   ]
+  },
+  "742346": {
+   "records": [
+    "EV-1091"
+   ],
+   "source": "footage_redraw",
+   "boards": [
+    {
+     "drama": 1906185,
+     "picture": 39485,
+     "file": "742346.png"
+    }
+   ]
+  },
+  "742347": {
+   "records": [
+    "EV-1091"
+   ],
+   "source": "footage_redraw",
+   "boards": [
+    {
+     "drama": 1906186,
+     "picture": 39486,
+     "file": "742347.png"
+    }
+   ]
+  },
+  "742348": {
+   "records": [
+    "EV-1091"
+   ],
+   "source": "footage_redraw",
+   "boards": [
+    {
+     "drama": 1906187,
+     "picture": 39487,
+     "file": "742348.png"
+    }
+   ]
+  },
+  "742349": {
+   "records": [
+    "EV-1091"
+   ],
+   "source": "footage_redraw",
+   "boards": [
+    {
+     "drama": 1906188,
+     "picture": 39488,
+     "file": "742349.png"
+    }
+   ]
   }
  }
 }

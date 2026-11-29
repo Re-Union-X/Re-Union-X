@@ -164,6 +164,20 @@ const tests = {
     const kept = w.ev.events().filter((c) => [29900, 29921].includes(c.eventStageId));
     assert.deepStrictEqual(kept.map((c) => [c.eventStageId, c.stages.length]), [[29900, 2]]);
   },
+  // I-344 Part E ruling R-E8: a kept cumulative entry keeps every open card that is not a subset of a later one (EV-1300: Round 1 and
+  // Round 2 are two cards)
+  kept_cumulative_subset() {
+    const ix = INDEX();
+    const ids = [PAST, 4009921, 4009922, 4009923];
+    Object.assign(ix.entries[2], { stageIds: ids, quests: ids.map((id) => quest(id)), cumulativeRows: true, rows: [
+      { evStageId: 29900, start: '2019-03-01', end: '2019-03-01', stageIds: ids.slice(0, 2), available: true },
+      { evStageId: 29921, start: '2019-03-02', end: '2019-03-02', stageIds: ids.slice(2, 3), available: true },
+      { evStageId: 29922, start: '2019-03-03', end: '2019-03-07', stageIds: ids.slice(2), available: true }] });
+    const w = world({ index: ix });
+    assert.deepStrictEqual(w.ev.keep(29900), { code: 200, body: { ok: true } });
+    const kept = w.ev.events().filter((c) => [29900, 29921, 29922].includes(c.eventStageId));
+    assert.deepStrictEqual(kept.map((c) => [c.eventStageId, c.stages.length]), [[29900, 2], [29922, 2]]);
+  },
   // crown: every listed quest with its objectives 1..min(3, validSubmission) done
   complete_crown() {
     const w = world();

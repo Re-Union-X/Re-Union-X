@@ -1402,8 +1402,9 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
             if (Object.keys(crw).length) ar.chestRewards = crw;
           }
           // rows paying Event Coins (type 15) are rebuilt coin drops (I-297, user 25-11), not a drop the notice named
+          // a drop the khuxwiki page names (label wikiDrop, I-344 Part E ruling R-E7) is not a calibrated one
           const dl = Object.values(gd.rows || {}).some((rows) => rows.some((x) => x.type === 15)) ? 'coinDropsRebuilt' : 'dropsCalibrated';
-          if (!qLabels.includes(dl)) { qLabels.push(dl); item.labels = qLabels; }
+          if (!qLabels.includes(dl) && !(dl === 'dropsCalibrated' && qLabels.includes('wikiDrop'))) { qLabels.push(dl); item.labels = qLabels; }
         }
         q = { ...q, enemies: g.enemies, targets: g.targets };
       }
@@ -1430,7 +1431,8 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       if (paid.boosters.length && !otherRewards) { item.reason = 'boosterOnly'; item.why = textOf('boosterOnly'); continue; }
       // a quiz quest asks its question on a board shown in its before drama: served only with that drama (config quizDramas)
       const dr = q.drama || {};
-      const quiz = quizTypes.has(rec.type) && !!(dr.before || (dr.beforeIds || []).length);
+      // a quest of another record type flagged `quiz` (I-344 Part E ruling R-E1: the KHIII Pop Quiz of the CELEB EV-1091) too
+      const quiz = (quizTypes.has(rec.type) || q0.quiz === true) && !!(dr.before || (dr.beforeIds || []).length);
       const quizDrama = quiz ? quizDramaOf(config, key, dramas) : null;
       // the bookkeeping of a served quest (its own stage row, or the row of the same quest in an earlier record)
       const coins = [...(q.objectives || []).map((o) => o.reward || {}), ...(q.firstClear || []), ...((q.drops || {}).enemies || []).flatMap((e) => e.rows || []),
