@@ -1204,6 +1204,12 @@ require('./make-campaigns').patch(OUT);
     }
   }
 }
+// Coliseum PvP (PvP Part 1, make-pvp.js): pvp, pvpScoreReward, rankingPvp, the PvP rankingReward brackets and stage 78610 / 78620
+// from the private PvP week record (KHUX_PVP_SRC; without it nothing is written, and the PVP card stays as before). KHUX_PVP=0: off
+if (process.env.KHUX_PVP !== '0') {
+  const pvp = require('./make-pvp').patch(OUT, { src: process.env.KHUX_PVP_SRC });
+  if (!pvp.weeks) console.warn('[pvp] KHUX_PVP_SRC not set: no PvP week written (the PVP card crashes after GET /pvp)');
+}
 // Game Catalog banner (user 26-11, make-game-catalog.js): evStage 5000, the one catalogue banner of the Events tab (Training Grounds
 // of make-special, Details -> /web/catalog, the hub of the Coliseum / Raid / Event / Avatar Board / Special Catalogs); its picture
 // game_data/catalog_img/5000.png is written by make_special_banners.py --section game (build-resources.ps1). KHUX_GAME_CATALOG=0: off
