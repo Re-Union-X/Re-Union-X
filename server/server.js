@@ -5984,13 +5984,16 @@ function pvp() {
     seriesOf: (id) => keybladeSeries(id),
     // PvP setups (Part 2): owned Keyblades, medals with their master attack, the normal active deck (read only), slot count, pet slot
     ownedKeyblades,
+    // combat medals only (type 1, not stackable validPack): no Trait Medal or Moogle, no stack copy the client does not know
+    // (final review I2)
     deckMedals: () => {
-      const attack = new Map(masterRows('medal').map((r) => [r.medalId, r.attack || 0]));
-      return userMedalList().map((m) => ({ userMedalId: m.userMedalId, attack: attack.get(m.medalId) || 0 }));
+      const rows = new Map(masterRows('medal').map((r) => [r.medalId, r]));
+      return userMedalList().filter((m) => { const r = rows.get(m.medalId); return r && r.type === 1 && !r.validPack; })
+        .map((m) => ({ userMedalId: m.userMedalId, attack: rows.get(m.medalId).attack || 0 }));
     },
     normalDeck: (kb) => sentKeybladeDeck(kb),
     slots: (kb) => keybladeSlotCount(kb),
-    petBaseSlot: (kb) => (!petOn() ? 0 : petBaseSlotMedal(player, deckIdOf(kb, 1), new Set(userMedalList().map((m) => m.userMedalId)))),
+    petBaseSlot: (kb) => (!petOn() ? 0 : petBaseSlotMedal(player, deckIdOf(kb, activeDeck(kb)), new Set(userMedalList().map((m) => m.userMedalId)))),
     fakeWeek: (realMs) => {
       const w = clock.weekIndex(realMs), off = clock.twinOffset(realMs);
       return { start: clock.fakeString(clock.weekStartOf(w), off), end: clock.fakeString(clock.weekStartOf(w + 1) - 1000, off) };
@@ -6518,7 +6521,7 @@ function pet() {
     ret, send, serverTime, masterRows, player, savePlayer, userMedalList, userMedalElement, schemaResponse,
     realNow, outTime, monthIndex: clock.monthIndex, weekEnd: clock.weekEnd, monthEnd: clock.monthEnd,
     medalResumption: medalResumptionData, vipUntil, monthlyUntil,
-    pvpRemovals: (ids) => { try { return require('./pvp-rules').removalsOf(player.pvp || { decks: {} }, ids); } catch (e) { return []; } },
+    pvpRemovals: (ids) => { try { return pvp().removals(ids); } catch (e) { return []; } },
   });
 }
 // I-329: the Spirit unlocks after Story Quest 14 «The Mine Pt. 2» (reference/pet/NOTE.md §1), not from the tutorial.

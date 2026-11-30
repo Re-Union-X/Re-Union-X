@@ -24,7 +24,7 @@ function server({ owned = [301], storyDate = '2019-01-01' } = {}) {
 }
 // Part 2 fixture: a week requiring Lady Luck (3000, series 301) and Sleeping Lion (8000, series 1101); owned kbs [userKeybladeId,
 // keybladeId]; medals 11..15; normal decks recorded as read-only (writes stays empty)
-function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01' } = {}) {
+function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pet = () => 0, medalsThrow = false } = {}) {
   const player = {};
   const rows = [row(2018070, '2018-07-03', [3000, 8000])];
   const cat = { 3000: 301, 3010: 301, 8000: 1101 };
@@ -34,8 +34,8 @@ function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01' } =
     serverTime: () => '2018-07-03 10:00:00', ret: () => ({ code: 0 }), storyDate: () => storyDate,
     ownedSeries: () => new Set(kbs.map(([, k]) => cat[k])), seriesOf: (id) => cat[id], fakeWeek: () => ({ start: 'W-START', end: 'W-END' }),
     ownedKeyblades: () => kbs.map(([userKeybladeId, keybladeId]) => ({ userKeybladeId, keybladeId })),
-    deckMedals: () => [[11, 500], [12, 400], [13, 700], [14, 800], [15, 900]].map(([userMedalId, attack]) => ({ userMedalId, attack })),
-    normalDeck: (kb) => ({ 5: [11, 12, 0], 7: [13, 0, 0] }[kb] || [0, 0, 0]), slots: () => 3, petBaseSlot: () => 0,
+    deckMedals: () => { if (medalsThrow) throw new Error('boom'); return [[11, 500], [12, 400], [13, 700], [14, 800], [15, 900]].map(([userMedalId, attack]) => ({ userMedalId, attack })); },
+    normalDeck: (kb) => ({ 5: [11, 12, 0], 7: [13, 0, 0] }[kb] || [0, 0, 0]), slots: () => 3, petBaseSlot: pet,
   });
   return { r, player, normalCalls };
 }
@@ -158,6 +158,19 @@ const tests = {
     assert.deepStrictEqual(pvp.keybladeIds, []);
     assert.strictEqual(pvp.userDecks.length, 1);
     assert.ok(pvp.userDecks[0].deckMedals.some((x) => x > 0));
+  },
+  pet_slot_not_duplicated() {
+    // I3: a pet 6th-slot medal already in a PvP setup is sent as 0
+    const { r } = deckServer({ pet: (kb) => (kb === 7 ? 11 : 0) });
+    const decks = r.respond('/pvp/keyblade', 'GET', null).body.pvp.userDecks;
+    assert.ok(decks[0].deckMedals.includes(11));
+    assert.strictEqual(decks.find((d) => d.userKeybladeId === 7).petBaseSlotMedal, 0);
+  },
+  keyblade_answer_never_empty_on_error() {
+    // I5: the login-time fetch must always get pvp.userDecks
+    const { r } = deckServer({ medalsThrow: true });
+    const pvp = r.respond('/pvp/keyblade', 'GET', null).body.pvp;
+    assert.ok(Array.isArray(pvp.userDecks) && pvp.userDecks.length >= 1);
   },
   keyblade_post_keeps_ids() {
     const { r, player } = deckServer();

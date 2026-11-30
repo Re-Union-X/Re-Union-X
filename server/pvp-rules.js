@@ -68,8 +68,10 @@ function deckSetups(state, kbIds, { medals, normalDeck, slots }) {
   const out = {};
   for (const kb of kbIds) {
     const n = Math.max(1, slots(kb));
-    const fresh = !Array.isArray(state.decks[kb]);
-    const base = (fresh ? normalDeck(kb) : state.decks[kb]).slice(0, n).map(Number);
+    const stored = Array.isArray(state.decks[kb]) ? state.decks[kb] : null;
+    const fresh = !stored;
+    const playerSaved = !!(state.saved && state.saved[kb]); // a 0 the player posted, not one the server filled (final review I1)
+    const base = (fresh ? normalDeck(kb) : stored).slice(0, n).map(Number);
     const deck = Array.from({ length: n }, (_, i) => {
       const id = base[i] || 0;
       return id > 0 && owned.has(id) && !used.has(id) ? id : 0;
@@ -79,7 +81,7 @@ function deckSetups(state, kbIds, { medals, normalDeck, slots }) {
     // stored empty slots the player left empty stay empty only when the slot was 0 in the stored setup and is not the first
     for (let i = 0; i < n; i++) {
       if (deck[i]) continue;
-      const wasEmpty = !fresh && !(base[i] > 0);
+      const wasEmpty = playerSaved && i < stored.length && !(base[i] > 0); // slots added by an evolve are filled
       if (wasEmpty && deck.some((x) => x)) continue;
       const pick = ranked.find((id) => !used.has(id));
       if (pick === undefined) break;
@@ -93,14 +95,16 @@ function deckSetups(state, kbIds, { medals, normalDeck, slots }) {
   return out;
 }
 
-function saveSetups(state, posted, { medals, kbIds }) {
+function saveSetups(state, posted, { medals, kbIds, slots }) {
   const owned = new Set(medals.map((m) => m.userMedalId));
+  // only the Keyblades in play (final review I4); at most the Keyblade's slots (M1)
+  posted = posted.filter((p) => !kbIds || kbIds.includes(Number(p.kbId)));
   const postedKb = new Set(posted.map((p) => Number(p.kbId)));
   const others = (kbIds || Object.keys(state.decks).map(Number)).filter((kb) => !postedKb.has(kb));
   const seen = new Set(others.flatMap((kb) => (state.decks[kb] || []).filter((x) => x > 0)));
   const next = {};
   for (const p of posted) {
-    const ids = (p.medals || []).map(Number).slice(0, 5);
+    const ids = (p.medals || []).map(Number).slice(0, slots ? Math.max(1, slots(Number(p.kbId))) : 5);
     for (const id of ids) {
       if (!(id > 0)) continue;
       if (!owned.has(id)) return { ok: false, error: `medal ${id} not owned` };
@@ -110,13 +114,16 @@ function saveSetups(state, posted, { medals, kbIds }) {
     next[Number(p.kbId)] = ids.map((id) => (id > 0 ? id : 0));
   }
   Object.assign(state.decks, next);
+  state.saved ||= {};
+  for (const kb of Object.keys(next)) state.saved[kb] = true;
   return { ok: true };
 }
 
-function removalsOf(state, userMedalIds) {
+// kbIds: the setups the client was sent (final review I4); omitted = every stored setup
+function removalsOf(state, userMedalIds, kbIds) {
   const gone = new Set(userMedalIds.map(Number));
   const out = [];
-  for (const kb of Object.keys(state.decks).map(Number).sort((a, b) => a - b)) {
+  for (const kb of Object.keys(state.decks).map(Number).filter((k) => !kbIds || kbIds.includes(k)).sort((a, b) => a - b)) {
     (state.decks[kb] || []).forEach((id, i) => { if (gone.has(id)) out.push({ userKeybladeId: kb, slotNumber: i + 1, isRemovePetBaseSlot: 0 }); });
   }
   return out;

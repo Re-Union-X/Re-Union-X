@@ -60,12 +60,34 @@ function routesPvp(deps) {
 
   // pvp {keybladeIds, userDecks}: userDecks never empty (an empty list crashes the deck-edit scene); with no live week one setup of
   // the first owned Keyblade answers the login-time fetch
-  function keybladeAnswer() {
+  // the Keyblades whose setups the client is sent: the week's, or (no live week) the first owned one
+  function answeredKeyblades() {
     const ids = selectedKeyblades();
-    const kbs = ids.length ? ids : deps.ownedKeyblades().slice(0, 1).map((k) => k.userKeybladeId);
-    const setups = rules.deckSetups(state(), kbs, { medals: deps.deckMedals(), normalDeck: deps.normalDeck, slots: deps.slots });
-    return { keybladeIds: ids, userDecks: kbs.map((kb) => ({ userDeckId: rules.pvpDeckId(kb), userKeybladeId: kb,
-      deckMedals: setups[kb], petBaseSlotMedal: deps.petBaseSlot(kb) })) };
+    return { ids, kbs: ids.length ? ids : deps.ownedKeyblades().slice(0, 1).map((k) => k.userKeybladeId) };
+  }
+  function keybladeAnswer() {
+    try {
+      const { ids, kbs } = answeredKeyblades();
+      const setups = rules.deckSetups(state(), kbs, { medals: deps.deckMedals(), normalDeck: deps.normalDeck, slots: deps.slots });
+      // the pet 6th slot never repeats a medal of a setup, nor another setup's pet slot (final review I3)
+      const used = new Set(kbs.flatMap((kb) => setups[kb]).filter((x) => x > 0));
+      return { keybladeIds: ids, userDecks: kbs.map((kb) => {
+        const pet = Number(deps.petBaseSlot(kb)) || 0;
+        const petSlot = pet > 0 && !used.has(pet) ? pet : 0;
+        if (petSlot) used.add(petSlot);
+        return { userDeckId: rules.pvpDeckId(kb), userKeybladeId: kb, deckMedals: setups[kb], petBaseSlotMedal: petSlot };
+      }) };
+    } catch (e) {
+      // the client fetches /pvp/keyblade at login: never an answer without pvp.userDecks (final review I5)
+      console.log(`[pvp] /pvp/keyblade: ${e.message}`);
+      const kb = (deps.ownedKeyblades()[0] || { userKeybladeId: 1 }).userKeybladeId;
+      return { keybladeIds: [], userDecks: [{ userDeckId: rules.pvpDeckId(kb), userKeybladeId: kb, deckMedals: [0], petBaseSlotMedal: 0 }] };
+    }
+  }
+
+  // GET /user/medal/preremove: the PvP slots of the medals, among the setups the client was sent (final review I4)
+  function removals(userMedalIds) {
+    return rules.removalsOf(state(), userMedalIds, answeredKeyblades().kbs);
   }
 
   function season() {
@@ -94,7 +116,7 @@ function routesPvp(deps) {
         if (Array.isArray(body?.userDecks)) {
           const posted = body.userDecks.map((d) => ({ kbId: Number(d.userDeckId) - rules.PVP_DECK_BASE, medals: d.medals }))
             .filter((d) => d.kbId > 0);
-          const res = rules.saveSetups(s, posted, { medals: deps.deckMedals(), kbIds: selectedKeyblades() });
+          const res = rules.saveSetups(s, posted, { medals: deps.deckMedals(), kbIds: selectedKeyblades(), slots: deps.slots });
           if (!res.ok) console.log(`[pvp] setups not saved: ${res.error}`);
         }
         savePlayer();
@@ -134,7 +156,7 @@ function routesPvp(deps) {
     return { rankingStatus: w ? STATUS_LIVE : STATUS_NO_EVENT, userPvpRanking: { rank: 0, class: 0, point: 0 } };
   }
 
-  return { respond, liveWeek, servedRows, achievementsRanking };
+  return { respond, liveWeek, servedRows, achievementsRanking, removals };
 }
 const PAST = ['2015-01-01 00:00:00', '2015-01-07 23:59:59'];
 const STATUS_LIVE = 2, STATUS_NO_EVENT = 5;

@@ -115,6 +115,42 @@ const tests = {
       { userKeybladeId: 1, slotNumber: 2, isRemovePetBaseSlot: 0 }, { userKeybladeId: 2, slotNumber: 1, isRemovePetBaseSlot: 0 }]);
     assert.strictEqual(rules.pvpDeckId(5), 9000005);
   },
+  // ---- Part 2 final review ----
+  zeros_refilled_when_medals_arrive() {
+    // I1: a server-filled 0 is not a slot the player chose empty: it is refilled once medals exist
+    const s = rules.newState();
+    const few = { medals: [{ userMedalId: 1, attack: 5 }], normalDeck: () => [], slots: () => 3 };
+    assert.deepStrictEqual(rules.deckSetups(s, [10], few)[10], [1, 0, 0]);
+    const more = { medals: [1, 2, 3, 4].map((id) => ({ userMedalId: id, attack: id })), normalDeck: () => [], slots: () => 3 };
+    assert.deepStrictEqual(rules.deckSetups(s, [10], more)[10], [1, 4, 3]);
+  },
+  player_empty_slot_kept_after_save() {
+    const s = rules.newState();
+    const ctx = deckCtx({});
+    assert.strictEqual(rules.saveSetups(s, [{ kbId: 1, medals: [11, 0, 0] }], { ...ctx, kbIds: [1] }).ok, true);
+    assert.deepStrictEqual(rules.deckSetups(s, [1], ctx)[1], [11, 0, 0]);
+  },
+  new_slots_after_evolve_are_filled() {
+    const s = rules.newState();
+    assert.strictEqual(rules.saveSetups(s, [{ kbId: 1, medals: [11, 0, 0] }], { ...deckCtx({}), kbIds: [1] }).ok, true);
+    assert.deepStrictEqual(rules.deckSetups(s, [1], deckCtx({}, { 1: 5 }))[1], [11, 15, 14, 0, 0]);
+  },
+  save_ignores_kb_not_in_play() {
+    // I4: a posted setup of a Keyblade not in play is not stored
+    const s = rules.newState();
+    assert.strictEqual(rules.saveSetups(s, [{ kbId: 1, medals: [11] }, { kbId: 99, medals: [12] }], { ...deckCtx({}), kbIds: [1] }).ok, true);
+    assert.deepStrictEqual(Object.keys(s.decks), ['1']);
+  },
+  save_caps_at_slots() {
+    const s = rules.newState();
+    assert.strictEqual(rules.saveSetups(s, [{ kbId: 1, medals: [11, 12, 13, 14, 15] }], { ...deckCtx({}), kbIds: [1], slots: () => 3 }).ok, true);
+    assert.deepStrictEqual(s.decks[1], [11, 12, 13]);
+  },
+  removals_only_in_play() {
+    const s = rules.newState();
+    s.decks = { 1: [11], 2: [11] };
+    assert.deepStrictEqual(rules.removalsOf(s, [11], [2]), [{ userKeybladeId: 2, slotNumber: 1, isRemovePetBaseSlot: 0 }]);
+  },
   tries_reset_per_day() {
     const s = rules.newState();
     assert.strictEqual(rules.TRIES_PER_DAY, 5);
