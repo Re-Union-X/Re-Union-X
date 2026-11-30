@@ -6151,7 +6151,9 @@ function respondStageAchievements(res) {
       multiNumerator: ACHIEVEMENT_EMPTY.numerator, multiDenominator: ACHIEVEMENT_EMPTY.denominator,
       // the Quests tile «PVE <rank>» (0 = «---»): the live Coliseum season's shown rank, as in the 124 response
       colosseumRank: (() => { try { return colosseum().shownRankNow(); } catch (e) { return 0; } })(),
-      pvpRanking: { rankingStatus: 0, userPvpRanking: { rank: 0, class: 0, point: 0 } },
+      // the «Select a mode.» PVP card: rankingStatus 5 = disabled with «No event is being held.» when no PvP week can be played
+      // (routes-pvp.js achievementsRanking; client research 30-11), 2 = a week is live
+      pvpRanking: (() => { try { return pvp().achievementsRanking(sessionRealMs()); } catch (e) { return { rankingStatus: 0, userPvpRanking: { rank: 0, class: 0, point: 0 } }; } })(),
     },
   });
 }

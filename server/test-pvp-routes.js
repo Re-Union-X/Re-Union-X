@@ -75,6 +75,14 @@ const tests = {
     const { r } = server({ owned: [] });
     for (const x of r.servedRows('pvp', ROWS, NOW)) assert.ok(x.endTime < '2016-01-01');
   },
+  achievements_status_follows_live_week() {
+    // client FUN_00db133c (PvP_SelectWindow): rankingStatus 5 -> PVP card disabled, «No event is being held.»; any other value
+    // (with a Spirit) -> card enabled
+    assert.strictEqual(server().r.achievementsRanking(NOW).rankingStatus, 2);
+    const off = server({ owned: [] }).r.achievementsRanking(NOW);
+    assert.strictEqual(off.rankingStatus, 5);
+    assert.deepStrictEqual(Object.keys(off.userPvpRanking).sort(), ['class', 'point', 'rank']);
+  },
   keyblade_post_keeps_ids() {
     const { r, player } = server();
     r.respond('/pvp/keyblade', 'POST', { keybladeIds: [5, 'x', 7] });

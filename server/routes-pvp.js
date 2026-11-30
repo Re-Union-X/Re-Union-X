@@ -85,9 +85,18 @@ function routesPvp(deps) {
     });
   }
 
-  return { respond, liveWeek, servedRows };
+  // /stage/achievements (action 169) pvpRanking: the «Select a mode.» popup (client FUN_00db133c, research 30-11, docs/notes/pvp.md)
+  // reads only the last rankingStatus received and userDetail.isPet: 5 = PVP card disabled with «No event is being held.»
+  // (106140105), 3 = disabled with «Gathering ranking data...», else (with a Spirit) enabled. 2 = a week is live.
+  function achievementsRanking(realMs = realNow()) {
+    const w = liveWeek(realMs);
+    return { rankingStatus: w ? STATUS_LIVE : STATUS_NO_EVENT, userPvpRanking: { rank: 0, class: 0, point: 0 } };
+  }
+
+  return { respond, liveWeek, servedRows, achievementsRanking };
 }
 const PAST = ['2015-01-01 00:00:00', '2015-01-07 23:59:59'];
+const STATUS_LIVE = 2, STATUS_NO_EVENT = 5;
 
 module.exports = routesPvp;
 module.exports.offAnswer = offAnswer;
