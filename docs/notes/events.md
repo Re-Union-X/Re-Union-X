@@ -2350,3 +2350,7 @@ sets of EV-0074 / 0090 / 0099 / 0153 / 0240 are still handed out. EV-0015's unre
 be chest rows: unused.
 - **Private record patch #24**, after #23: `tmp\events\unbuilt\patch_original_drops.py` (+ frozen
   `patch_original_drops_rebuilt.json`); then `tmp\events\i344\build_i344e.py` (EV-0042) and the Part G drivers.
+
+## Catalog status fixes (30 November 2026)
+
+- **Special Catalog, later weeks of the current period** (user 30-11): a VIP campaign week after this Shop week and a quest of the current period whose `from` is after this week said only «Coming in June 2019» / «This period, not this week»; they now say «Coming in <month> · Story Quest N» (or «· not reached in this version») from the same `unlockQuestOf` as the later periods (`special-pages.js comingStatus`).

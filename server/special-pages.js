@@ -277,7 +277,9 @@ function statusOf(en, ctx, data) {
       why: "Daily Challenge: Cid lists only today's variant, as in the original game." };
   }
   if (!current.has(en)) {
-    // current period, but not listed this Shop week: a campaign of another week, or an entry outside its from / to
+    // current period, but not listed this Shop week: an entry whose `from` comes after this week names the Story quest
+    // that opens it (user 30-11, as the later periods), else an entry outside its from / to
+    if (en.from && en.from > (ctx.shopTo || '')) return comingStatus(en, monthYear(en.from), ctx);
     return { show: 'other', cls: 'other', pill: pill('other', '', en.campaign ? `Week of ${niceDay(en.campaign.start)}` : 'This period, not this week'), button: null,
       why: 'It belongs to the current period but is not listed in Special this week.' };
   }
@@ -297,6 +299,14 @@ function statusOf(en, ctx, data) {
       why: `It is in Special with a padlock today: it opens on ${esc(daysText(en))}, or every day with the VIP benefit of the Weekly Missions.` };
   }
   return { show: 'now', cls: 'now', pill: pill('now', 'now', `Open today${Array.isArray(en.days) && ctx.weekday ? ` (${ctx.weekday})` : ''}`), button: null, why: 'It is in Special now.' };
+}
+
+// a later week of the current period (campaign, or a quest whose `from` is after this Shop week): «Coming in June 2019 ·
+// Story Quest N» with the same ctx.unlockQuestOf as the later periods (user 30-11: the Story quest was missing here)
+function comingStatus(en, my, ctx) {
+  const q = ctx.unlockQuestOf ? ctx.unlockQuestOf(en) : undefined;
+  return { show: 'other', cls: 'other', pill: pill('other', '', `Coming in ${my}${q ? ` · Story Quest ${q}` : q === null ? ' · not reached in this version' : ''}`), button: null,
+    why: q ? `A later week of the current period: it opens when you reach Story Quest ${q}.` : q === null ? 'A later week of the current period, after the last Story quest of this version.' : 'A later week of the current period.' };
 }
 
 // a VIP campaign week (round 14): «This week · VIP» / «This week · VIP only — locked», «Kept in Special», «June 2017 ·
@@ -319,7 +329,7 @@ function campaignStatus(en, ctx, { pinned, current }) {
       : { show: 'now', cls: 'locked', pill: pill('locked', 'lock', 'This week · VIP only — locked'), button: null, why: 'It is in Special this week, locked: it needs the VIP benefit of the Weekly Missions.' };
   }
   return en.campaign.start > (ctx.shopTo || '')
-    ? { show: 'other', cls: 'other', pill: pill('other', '', `Coming in ${my}`), button: null, why: 'A later week of the current period.' }
+    ? comingStatus(en, my, ctx)
     : { show: 'other', cls: 'other', pill: pill('other', '', `${my} · not in Special now`), button: null, why: 'An earlier week of the current period: it can be kept once the period is over.' };
 }
 

@@ -89,7 +89,7 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   const r = (id) => itemOf(h, id);
   const sh = (id) => (/data-show="([^"]*)"/.exec(r(id)) || [])[1];
   check(r(7201).includes('Open today') && sh(7201) === 'now', 'current entry: open now');
-  check(r(7202).includes('This period, not this week') && !r(7202).includes('Open today') && sh(7202) !== 'now', `entry outside its from/to: ${sh(7202)}`);
+  check(r(7202).includes('>Coming in March 2016<') && !r(7202).includes('Open today') && sh(7202) !== 'now', `entry outside its from/to: ${sh(7202)}`);
   check(r(7203).includes('This week · VIP only — locked') && sh(7203) === 'now', 'campaign of this week: in the tab (VIP)');
   check(r(7204).includes('Coming in February 2016') && !r(7204).includes('This week') && sh(7204) !== 'now', `campaign of another week: ${sh(7204)}`);
   // the locked VIP banner is still in the Special tab (isLock 1): it stays under «In Special now»
@@ -591,6 +591,26 @@ var p=document.createElement('pre');p.id='probe';p.textContent=JSON.stringify(R)
   check(!itemOf(h0, 7201).includes(crown), 'no lookup: no crown');
   check(!/data-done="1"/.test(h0), 'no lookup: nothing completed');
   check(pages.SPECIAL_ICON_KEYS.includes('done') && pages.SPECIAL_ICON_KEYS.includes('todo'), 'icon keys done / todo served');
+}
+// user 30-11: a later week of the CURRENT period (campaign) and a quest of the current period whose `from` is after this
+// Shop week also name the Story quest that unlocks them (the same ctx.unlockQuestOf as the later periods)
+{
+  const ix = { catalog: { evStageId: 7000 }, entries: [
+    e('wk', 7601, { name: 'Later Week Campaign', periods: [4], vip: true, family: 'SQ21', campaign: { start: '2019-06-03', end: '2019-06-09' }, banner: 'w.png' }),
+    e('fq', 7602, { name: 'Later From Quest', periods: [4], from: '2019-05-06' }),
+    e('wn', 7603, { name: 'Unreached Week', periods: [4], vip: true, family: 'SQ21', campaign: { start: '2019-09-02', end: '2019-09-08' }, banner: 'u.png' }),
+  ] };
+  const q = (en) => ({ wk: 951, fq: 941, wn: null })[en.key];
+  const c = { period: 4, pinnedKey: '', periods: PERIODS, shopFrom: '2019-03-04', shopTo: '2019-03-10', weekday: 'Tue', vip: false, unlockQuestOf: q };
+  const h = pages.catalogPage(ix, c);
+  const line = (id) => (/<span class="s s-[a-z]+">(?:<img[^>]*>)?([^<]*)<\/span>/.exec(itemOf(h, id)) || [])[1];
+  check(line(7601) === 'Coming in June 2019 · Story Quest 951', `later week of the period: ${line(7601)}`);
+  check(line(7602) === 'Coming in May 2019 · Story Quest 941', `later quest of the period: ${line(7602)}`);
+  check(line(7603) === 'Coming in September 2019 · not reached in this version', `unreached week: ${line(7603)}`);
+  const d = pages.detailPage(ix, 7601, { ...c, fromCatalog: true });
+  check(d.includes('it opens when you reach Story Quest 951'), 'details: the why names the Story quest');
+  const h0 = pages.catalogPage(ix, { ...c, unlockQuestOf: undefined });
+  check(/>Coming in June 2019<\/span>/.test(h0), 'no lookup: month only');
 }
 if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); }
 console.log('test-special-pages: OK');
