@@ -37,6 +37,37 @@ function routesPvp(deps) {
     return w;
   }
 
+  // the week's Keyblades in play: per required series (holdKeyblade order) the player's choice (POST keybladeIds, kept in order, one
+  // per series, owned) else the first owned Keyblade of that series; no live week: none
+  function selectedKeyblades() {
+    const w = liveWeek();
+    if (!w) return [];
+    const owned = deps.ownedKeyblades();
+    const series = (kb) => seriesOf(owned.find((k) => k.userKeybladeId === kb)?.keybladeId);
+    const need = w.pvp.holdKeyblade.slice(0, w.pvp.validHoldKeyblade).map(seriesOf);
+    const picked = [];
+    for (const kb of state().keybladeIds || []) {
+      const c = series(kb);
+      if (c !== undefined && need.includes(c) && !picked.some((x) => series(x) === c)) picked.push(kb);
+    }
+    for (const c of need) {
+      if (picked.some((x) => series(x) === c)) continue;
+      const k = owned.slice().sort((a, b) => a.userKeybladeId - b.userKeybladeId).find((x) => seriesOf(x.keybladeId) === c);
+      if (k) picked.push(k.userKeybladeId);
+    }
+    return picked;
+  }
+
+  // pvp {keybladeIds, userDecks}: userDecks never empty (an empty list crashes the deck-edit scene); with no live week one setup of
+  // the first owned Keyblade answers the login-time fetch
+  function keybladeAnswer() {
+    const ids = selectedKeyblades();
+    const kbs = ids.length ? ids : deps.ownedKeyblades().slice(0, 1).map((k) => k.userKeybladeId);
+    const setups = rules.deckSetups(state(), kbs, { medals: deps.deckMedals(), normalDeck: deps.normalDeck, slots: deps.slots });
+    return { keybladeIds: ids, userDecks: kbs.map((kb) => ({ userDeckId: rules.pvpDeckId(kb), userKeybladeId: kb,
+      deckMedals: setups[kb], petBaseSlotMedal: deps.petBaseSlot(kb) })) };
+  }
+
   function season() {
     const [y, m] = serverTime().slice(0, 7).split('-').map(Number);
     const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -57,11 +88,18 @@ function routesPvp(deps) {
         pvpRank: NUM_PARTICIPANT, openRankingId: w.pvp.rankingId, numParticipant: NUM_PARTICIPANT } });
     }
     if (p === '/pvp/keyblade') {
-      if (method === 'POST' && Array.isArray(body?.keybladeIds)) {
-        player.pvpKeybladeIds = body.keybladeIds.map(Number).filter((n) => Number.isSafeInteger(n) && n >= 0);
+      if (method === 'POST') {
+        const s = state();
+        if (Array.isArray(body?.keybladeIds)) s.keybladeIds = body.keybladeIds.map(Number).filter((n) => Number.isSafeInteger(n) && n >= 0);
+        if (Array.isArray(body?.userDecks)) {
+          const posted = body.userDecks.map((d) => ({ kbId: Number(d.userDeckId) - rules.PVP_DECK_BASE, medals: d.medals }))
+            .filter((d) => d.kbId > 0);
+          const res = rules.saveSetups(s, posted, { medals: deps.deckMedals(), kbIds: selectedKeyblades() });
+          if (!res.ok) console.log(`[pvp] setups not saved: ${res.error}`);
+        }
         savePlayer();
       }
-      return ok();
+      return ok({ pvp: keybladeAnswer() });
     }
     if (p === '/pvp/vs_list') return ok({ vsUsers: [] });
     if (p === '/ranking/pvpParade') return ok({ pvpParade: { pvpClass: 1, rankingPvpTopRanker: [] } });

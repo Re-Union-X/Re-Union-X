@@ -22,6 +22,23 @@ function server({ owned = [301], storyDate = '2019-01-01' } = {}) {
   });
   return { r, player };
 }
+// Part 2 fixture: a week requiring Lady Luck (3000, series 301) and Sleeping Lion (8000, series 1101); owned kbs [userKeybladeId,
+// keybladeId]; medals 11..15; normal decks recorded as read-only (writes stays empty)
+function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01' } = {}) {
+  const player = {};
+  const rows = [row(2018070, '2018-07-03', [3000, 8000])];
+  const cat = { 3000: 301, 3010: 301, 8000: 1101 };
+  const normalCalls = { writes: [] };
+  const r = routesPvp({
+    player, savePlayer: () => {}, masterRows: (n) => (n === 'pvp' ? rows : []), realNow: () => NOW, clock,
+    serverTime: () => '2018-07-03 10:00:00', ret: () => ({ code: 0 }), storyDate: () => storyDate,
+    ownedSeries: () => new Set(kbs.map(([, k]) => cat[k])), seriesOf: (id) => cat[id], fakeWeek: () => ({ start: 'W-START', end: 'W-END' }),
+    ownedKeyblades: () => kbs.map(([userKeybladeId, keybladeId]) => ({ userKeybladeId, keybladeId })),
+    deckMedals: () => [[11, 500], [12, 400], [13, 700], [14, 800], [15, 900]].map(([userMedalId, attack]) => ({ userMedalId, attack })),
+    normalDeck: (kb) => ({ 5: [11, 12, 0], 7: [13, 0, 0] }[kb] || [0, 0, 0]), slots: () => 3, petBaseSlot: () => 0,
+  });
+  return { r, player, normalCalls };
+}
 const KEYS = ['pvpId', 'playNumber', 'pvpPoint', 'pvpClass', 'pvpRank', 'openRankingId', 'numParticipant'];
 
 const tests = {
@@ -49,7 +66,6 @@ const tests = {
   },
   other_actions_unchanged() {
     const { r } = server();
-    assert.deepStrictEqual(r.respond('/pvp/keyblade', 'GET', null).body, { ret: { code: 0 } });
     assert.deepStrictEqual(r.respond('/pvp/vs_list', 'GET', null).body, { ret: { code: 0 }, vsUsers: [] });
     assert.deepStrictEqual(r.respond('/pvp/rewardlist', 'GET', null).body, { ret: { code: 0 }, pvpPoint: 0, scoreRewardId: [] });
     const rk = r.respond('/ranking/pvp/own', 'GET', null).body.pvpRankingOwn;
@@ -96,10 +112,57 @@ const tests = {
     const atLogin = r.servedRows('pvp', ROWS, login).find((x) => x.endTime === 'W-END').pvpId;
     assert.strictEqual(r.respond('/pvp', 'GET', null).body.pvp.pvpId, atLogin);
   },
+  // ---- Part 2: /pvp/keyblade ----
+  keyblade_get_returns_setups() {
+    const { r } = deckServer();
+    const pvp = r.respond('/pvp/keyblade', 'GET', null).body.pvp;
+    assert.deepStrictEqual(pvp.keybladeIds, [5, 7]);
+    assert.deepStrictEqual(pvp.userDecks.map((d) => d.userDeckId), [9000005, 9000007]);
+    for (const d of pvp.userDecks) {
+      assert.deepStrictEqual(Object.keys(d).sort(), ['deckMedals', 'petBaseSlotMedal', 'userDeckId', 'userKeybladeId']);
+      assert.strictEqual(d.deckMedals.length, 3);
+      assert.ok(d.deckMedals.some((x) => x > 0));
+    }
+  },
+  selected_one_per_series() {
+    const { r } = deckServer({ kbs: [[5, 3000], [6, 3010], [7, 8000]] });
+    assert.deepStrictEqual(r.respond('/pvp/keyblade', 'GET', null).body.pvp.keybladeIds, [5, 7]);
+  },
+  stale_keyblade_ids_ignored() {
+    const { r } = deckServer();
+    r.respond('/pvp/keyblade', 'POST', { keybladeIds: [99, 5, 5] });
+    assert.deepStrictEqual(r.respond('/pvp/keyblade', 'GET', null).body.pvp.keybladeIds, [5, 7]);
+  },
+  keyblade_post_saves_order_and_decks() {
+    const { r } = deckServer();
+    const out = r.respond('/pvp/keyblade', 'POST', { keybladeIds: [7, 5], userDecks: [{ userDeckId: 9000007, medals: [14, 0, 0] }] }).body.pvp;
+    assert.deepStrictEqual(out.keybladeIds, [7, 5]);
+    assert.deepStrictEqual(out.userDecks.find((d) => d.userKeybladeId === 7).deckMedals, [14, 0, 0]);
+    assert.deepStrictEqual(r.respond('/pvp/keyblade', 'GET', null).body.pvp.keybladeIds, [7, 5]);
+  },
+  keyblade_post_shared_medal_refused() {
+    const { r } = deckServer();
+    const before = r.respond('/pvp/keyblade', 'GET', null).body.pvp.userDecks;
+    const used = before[0].deckMedals[0];
+    const out = r.respond('/pvp/keyblade', 'POST', { userDecks: [{ userDeckId: 9000007, medals: [used] }] }).body.pvp;
+    assert.deepStrictEqual(out.userDecks, before);
+  },
+  normal_decks_untouched() {
+    const { r, normalCalls } = deckServer();
+    r.respond('/pvp/keyblade', 'POST', { keybladeIds: [5, 7], userDecks: [{ userDeckId: 9000005, medals: [13, 0, 0] }] });
+    assert.deepStrictEqual(normalCalls.writes, []);
+  },
+  no_live_week_keyblade() {
+    const { r } = deckServer({ storyDate: '2017-01-01' });
+    const pvp = r.respond('/pvp/keyblade', 'GET', null).body.pvp;
+    assert.deepStrictEqual(pvp.keybladeIds, []);
+    assert.strictEqual(pvp.userDecks.length, 1);
+    assert.ok(pvp.userDecks[0].deckMedals.some((x) => x > 0));
+  },
   keyblade_post_keeps_ids() {
-    const { r, player } = server();
+    const { r, player } = deckServer();
     r.respond('/pvp/keyblade', 'POST', { keybladeIds: [5, 'x', 7] });
-    assert.deepStrictEqual(player.pvpKeybladeIds, [5, 7]);
+    assert.deepStrictEqual(player.pvp.keybladeIds, [5, 7]);
   },
 };
 

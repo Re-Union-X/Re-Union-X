@@ -292,9 +292,9 @@ function route(url) {
   if (routePartyRanking(p)) return routePartyRanking(p);
   if (chatRoutes.routeChat(p)) return chatRoutes.routeChat(p);
   // Coliseum PvP (azioni 194-205): respondPvp
-  // /pvp/keyblade resta alla risposta generica (com'era prima del 14-10): con la risposta completa di pvp
-  // (userDecks) ogni battaglia andava in crash creando l'HUD, con solo ret «200 ERROR :196»
-  if (p !== '/pvp/keyblade' && (p === '/pvp' || p.startsWith('/pvp/') || p.startsWith('/ranking/pvp'))) return 'pvp'; // anche pvpparade
+  // /pvp/keyblade too (PvP Part 2): its userDecks use their own ids (9000000 + userKeybladeId), so they no longer replace the normal
+  // decks as the 14-10 answer did (normal deck ids: every battle crashed building the HUD)
+  if (p === '/pvp' || p.startsWith('/pvp/') || p.startsWith('/ranking/pvp')) return 'pvp'; // anche pvpparade
   if (p.startsWith('/multi/')) return routeMulti(p); // Union Cross: server/multi.js
   if (p.startsWith('/raid/list')) return 'raidlist';
   if (p.startsWith('/raid/reward')) return 'raidreward';
@@ -5982,6 +5982,15 @@ function pvp() {
     storyDate: () => String(storyCtx().shopFrom).slice(0, 10),
     ownedSeries: () => new Set(ownedKeyblades().map((k) => keybladeSeries(k.keybladeId)).filter((c) => c !== undefined)),
     seriesOf: (id) => keybladeSeries(id),
+    // PvP setups (Part 2): owned Keyblades, medals with their master attack, the normal active deck (read only), slot count, pet slot
+    ownedKeyblades,
+    deckMedals: () => {
+      const attack = new Map(masterRows('medal').map((r) => [r.medalId, r.attack || 0]));
+      return userMedalList().map((m) => ({ userMedalId: m.userMedalId, attack: attack.get(m.medalId) || 0 }));
+    },
+    normalDeck: (kb) => sentKeybladeDeck(kb),
+    slots: (kb) => keybladeSlotCount(kb),
+    petBaseSlot: (kb) => (!petOn() ? 0 : petBaseSlotMedal(player, deckIdOf(kb, 1), new Set(userMedalList().map((m) => m.userMedalId)))),
     fakeWeek: (realMs) => {
       const w = clock.weekIndex(realMs), off = clock.twinOffset(realMs);
       return { start: clock.fakeString(clock.weekStartOf(w), off), end: clock.fakeString(clock.weekStartOf(w + 1) - 1000, off) };
@@ -6509,6 +6518,7 @@ function pet() {
     ret, send, serverTime, masterRows, player, savePlayer, userMedalList, userMedalElement, schemaResponse,
     realNow, outTime, monthIndex: clock.monthIndex, weekEnd: clock.weekEnd, monthEnd: clock.monthEnd,
     medalResumption: medalResumptionData, vipUntil, monthlyUntil,
+    pvpRemovals: (ids) => { try { return require('./pvp-rules').removalsOf(player.pvp || { decks: {} }, ids); } catch (e) { return []; } },
   });
 }
 // I-329: the Spirit unlocks after Story Quest 14 «The Mine Pt. 2» (reference/pet/NOTE.md §1), not from the tutorial.
