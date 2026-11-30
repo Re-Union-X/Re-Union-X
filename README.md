@@ -49,10 +49,10 @@ these models we could never have come this far in so little time, however much w
 | A | Static analysis of the client: hosts and endpoints | ✅ done |
 | B | Minimal REST server → the client reaches the home screen | ✅ **unmodified original** APK 4.3.1 on LDPlayer 9 (Android 9): new player, Prologue, home |
 | C | Field schema of the 54 master tables | ✅ done — 106 tables, 1,739 fields |
-| D | Master data, quests and single-player combat | 🔄 from new player to home; story quests **1–979** with the original maps and rooms (from the JP 4.3.1 data), cutscenes, per-quest music, original enemy stats and levels, objectives, chests and Trophies; Special Attacks with variable damage and enemy attacks; Medal List, selling, Level Up (Special Attack dots and Bonus, Skills, traits, Trait Medals), Evolve, Moogle Shop, Shop with the original banners (807 deals with their guarantees, pity, weekly rotation, seasonal banners, a kept banner and a filterable catalog), Profile, Missions and Limited campaigns, Avatar Boards, pet, Lux levels up to 999, Special tab with its catalog, **Raids** (solo), complete for the worldwide game (6 November): all **194** worldwide raids of 2016-2021 (424 tiers, 501 Raid Boards), every boss restored (45 models, some reconstructed and approved), the original banners and a Details page per raid with the original notice, weekly raids following the Story, story raid bosses in quests 4-825, Raid Coins and a Raid Catalog (every past raid by game year, filters, one past raid kept in Events); one raid rule, not original (Monday-Friday the original AP, Saturday-Sunday 0 AP, Lux x2 and Bonus Time all day); values lost in the original data rebuilt and declared on each page; Raid Board cells follow one path (original grid layout not restored); Japan-only raids not served (worldwide content only); later additions with the events (I-227 with I-166), in-game Notices explaining every deviation from the original. **Event quests** (non-raid events), complete (30 November): all **5,152** event quests of 666 events (every worldwide event); events follow the Story like the Shop, an Event Catalog (every event with its quests, one past event kept), original maps, enemies, objectives, rewards and drop chances, short events open their whole original day, no Raid Boss from event quests (the original rule from January 2019); served: the April 2019 events, the Gem Quests of 2017-2021 (weekly, monthly, gem drop and daily gem events) and the Event Coin events of 2018-2020 and the challenge and battle events of 2018-04..2021 (Defeat events, Big Bonus Challenges, Keyblade Challenges, quizzes with their boards rebuilt from the original screenshots, videos and wiki texts, the 2020 Surprise events on their whole original day, Time Missions, community-goal and completion bonuses paid once), the Organization XIII events of 2016-2020 (the monthly XIII Events of 2016-17 rebuilt from the community wiki and the Japanese stage tables on original or reconstructed maps, the NEW XIII Events of 2018-19, Challenge Organization XIII) and The Keyblade War part 3 per Union, the **High Score Challenges** of 2016-2021 (67, leaderboard brackets turned into score thresholds from the original scores, lost maps rebuilt from the community wiki); the 38 event enemies of parts 2-3 and 15 more of part 4 rebuilt with their special attacks; the **Boosters** (428, from event quests, Event Boards, Raid Boards and Avatar Boards; effects rebuilt from their descriptions, each lasting its original span from when it is obtained); Event Coins that never expire (one balance per board set) and 139 Event Boards in 32 sets with their original cards; the limited **Avatar Boards** (343 on sale for Jewels, 118 free, following the Story week; the Start-Up Boost Board always on sale) with their cards, and an Avatar Board Catalog in the Special tab (every past board, one entry kept, shown as KEPT BOARD twins that share purchase and progress with the original); the original **Bonus Times** (0 AP, Lux, Medal Fusion and Sp. Atk Bonus days), the special login bonuses and Lux boosts of parts 9a-9c, the events of November 2016 to March 2018 (part 10: original or rebuilt maps, Damage Contests, Booster Challenges, Classic Donald and Goofy), the events of April to October 2016 and the 1st Anniversary «Colossal Creatures» (I-344: original 2016 drop tables where they survive, the 2016 Event Coin boards), the Hades and Moon Gem Cups and the prizes of the social-network goals the players reached, paid once in the Presents; every rebuilt part is labelled in the game. The **Coliseum** (PvE) is back from Story Quest 130 (25-26 November): **63 monthly seasons, April 2016 – June 2021**, with their tiers, rounds, Coliseum Coins, Tier Rewards, Coliseum Boards and ranking prizes as score thresholds, and a Coliseum Catalog to keep one past season (original maps, the Japanese maps the worldwide game most likely reused, generated maps for August – November 2016, June – December 2017 and July 2019, and whole copies of other months' maps for January and October 2020; a Game Catalog in the Events tab gathers every catalog); the PvP Coliseum is still to come. Enemy graphics: all **245** enemy families of quests 1–979 complete (27 October; final in-game check open, I-194): **209** fully original (123 from the original JP 4.3.1 files, 86 original files recovered elsewhere in the game data), **36** restored by reconstruction (25 mostly original with a few pieces rescaled or rebuilt, 11 recoloured from a twin) |
+| D | Master data, quests and single-player combat | 🔄 Story, Raids, Events and the Coliseum (PvE) complete; Coliseum PvP in progress — [details below](#phase-d-in-detail) |
 | E | Self-hosted Photon for Union Cross / raids / PvP | ⬜ |
 
-Status as of 27 November 2026. Screens that the 4.3.1 client can no longer find in its
+Status as of 30 November 2026. Screens that the 4.3.1 client can no longer find in its
 resources (CocoStudio layouts, texts, animations) are **rebuilt**: from nearby originals,
 from the widget names the client looks up, and from reference images of the time.
 
@@ -63,6 +63,35 @@ from the widget names the client looks up, and from reference images of the time
 [docs/journal/](docs/journal/).
 **[REPORT.md](REPORT.md)** — reconnaissance results. **[PHASE-A.md](PHASE-A.md)** — static analysis.
 **[PHASE-C.md](PHASE-C.md)** — the fields of the master tables.
+
+### Phase D in detail
+
+- **Story:** quests **1–979** with the original maps and rooms (from the JP 4.3.1 data), cutscenes, per-quest music, original
+  enemy stats and levels, objectives, chests and Trophies.
+- **Combat and medals:** Special Attacks with variable damage and enemy attacks; Medal List, selling, Level Up (Special Attack
+  dots and Bonus, Skills, traits, Trait Medals), Evolve.
+- **Shop and progression:** Moogle Shop; the Shop with the original banners (807 deals with their guarantees, pity, weekly
+  rotation, seasonal banners, a kept banner and a filterable catalog); Profile, Missions and Limited campaigns, pet, Lux levels
+  up to 999, the Special tab with its catalog.
+- **Raids** (solo), complete since 6 November: all **194** worldwide raids of 2016–2021 (424 tiers, 501 Raid Boards), every boss
+  restored (45 models, some reconstructed and approved), the original banners and a Details page per raid, weekly raids
+  following the Story, story raid bosses in quests 4–825, Raid Coins and a Raid Catalog. One raid rule is not original
+  (Monday–Friday the original AP, Saturday–Sunday 0 AP, Lux x2 and Bonus Time all day).
+- **Event quests**, complete since 30 November: all **5,152** event quests of 666 events (every worldwide event), following the
+  Story like the Shop, with an Event Catalog (one past event kept), the original maps, enemies, objectives, rewards and drop
+  chances. This includes the Gem Quests, Event Coin events, challenge and battle events, the Organization XIII events, The Keyblade
+  War, the **High Score Challenges** (67), the Hades and Moon Gem Cups, Damage Contests and the 2016 events with the 1st
+  Anniversary «Colossal Creatures».
+- **Boards and boosters:** 139 Event Boards in 32 sets (Event Coins never expire), the limited **Avatar Boards** (343 for Jewels,
+  118 free) with an Avatar Board Catalog, the **Boosters** (428) and the original **Bonus Times**, special login bonuses and Lux
+  boosts.
+- **Coliseum** (PvE), back from Story Quest 130: **63 monthly seasons, April 2016 – June 2021**, with tiers, rounds, Coliseum
+  Coins, Tier Rewards, Coliseum Boards, ranking prizes as score thresholds and a Coliseum Catalog; a Game Catalog in the Events
+  tab gathers every catalog.
+- **Coliseum PvP**, in progress: the weekly PvP seasons and the PVP panel are served; decks, opponents and prizes are next.
+- **Enemy graphics:** all **245** enemy families of quests 1–979: **209** fully original, **36** restored by reconstruction.
+- Values lost in the original data are rebuilt and declared in the game: the in-game **Notices** explain every difference from
+  the original. Japan-only content is not served.
 
 ## What we are looking for
 
