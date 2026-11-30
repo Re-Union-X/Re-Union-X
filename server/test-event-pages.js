@@ -976,7 +976,8 @@ const tests = {
     const raw = pages.boardCatalogPage(ix, ctx({ boardImgVersion: 159770767, boardOwned: (id) => id % 3 === 0, boardProgress: (id) => ['none', 'part', 'done'][id % 3] }));
     const kb = Buffer.byteLength(raw, 'utf8') / 1024;
     // 125: +3 KB for the «How it works» section card CSS of the header (detail-cards.js HEAD_CSS, user 26-11)
-    assert.ok(kb < 125, `Avatar Board Catalog ${kb.toFixed(1)} KB packed (budget 125 KB)`);
+    // 130: +3.2 KB for the PROGRESS icon of every row (In progress / Not started beside the crown, user 30-11)
+    assert.ok(kb < 130, `Avatar Board Catalog ${kb.toFixed(1)} KB packed (budget 130 KB)`);
   },
   // each board line of the Avatar Board page carries its card (a held board or a plain card: the neutral box)
   board_page_cards() {
@@ -993,6 +994,41 @@ const tests = {
     const ev = pages.boardDetailPage(ix, 29900, ctx());
     assert.ok(ev.includes('/web/event/img/v1/29900.png') && !/No card in the original/.test(ev));
     assert.ok(/src="\/web\/avatar\/img\/v1\/5000012\.png"/.test(ev));
+  },
+  // user 30-11: every row with served boards shows its PROGRESS state as the icon of its PROGRESS filter chip, after the name:
+  // Completed the gold crown (done.png), In progress the unlocked mark (unlocked.png), Not started the grey crown (todo.png);
+  // an entry with no served board has none
+  board_row_progress_icon() {
+    const sp = require('./special-pages');
+    const ix = BOARD_INDEX(), prog = { 5000001: 'done', 5000003: 'part' };
+    const raw = pages.boardCatalogPage(ix, ctx({ current: new Set(['B-1']), boardProgress: (id) => prog[id] || 'none' }));
+    const html = pages.expandCatalog(raw);
+    const nm = (id) => { const r = rowOf(html, id); return r.slice(r.indexOf('class="nm"'), r.indexOf('</a>', r.indexOf('class="nm"'))); };
+    const chip = (v) => { const m = new RegExp(`data-v="${v}">(<img[^>]*>)`).exec(raw.slice(raw.indexOf('data-g="prog"'))); return m && m[1]; };
+    const src = (s) => (/src="([^"]*)"/.exec(s || '') || [])[1];
+    assert.ok(nm(29920).includes(sp.CROWN) && src(sp.CROWN) === src(chip('done')), 'Completed: the crown of the Completed chip');
+    assert.ok(nm(29921).includes(`src="${src(chip('part'))}"`) && /class="ic cw"[^>]*alt="In progress" title="In progress"/.test(nm(29921)) && !nm(29921).includes(sp.CROWN), 'In progress: the In progress chip icon');
+    assert.ok(nm(29922).includes(`src="${src(chip('none'))}"`) && /class="ic cw"[^>]*alt="Not started" title="Not started"/.test(nm(29922)), 'Not started: the Not started chip icon');
+    assert.ok(!/class="ic cw"/.test(nm(29929)), 'no served board: no progress icon');
+    assert.strictEqual((nm(29921).match(/class="ic cw"/g) || []).length, 1, 'one progress icon per row');
+    // the Event Catalog keeps its crown-only rows
+    assert.ok(!/alt="In progress"|alt="Not started"/.test(catalog(INDEX(), ctx())), 'Event Catalog: no board progress icons');
+  },
+  // user 30-11: the TYPE chip «drawTicket» was the bare group key with no icon: every board group of the records has its label and a
+  // served icon key, the Draw Ticket Boards the original Draw Ticket icon (the Shop's Draw Ticket currency icon)
+  board_type_chips() {
+    const { SPECIAL_ICON_KEYS } = require('./special-pages');
+    const live = (() => { try { return Object.values(require('./game_data/avatar_boards.json').index).map((b) => b.group).filter((g) => g !== 'level'); } catch (e) { return []; } })();
+    for (const g of new Set(['outfit', 'gem', 'skill', 'medal', 'avatarCoin', 'avatarCoinBooster', 'jewelBooster', 'drawTicket', ...live])) {
+      const o = pages.BOARD_TYPE_OPTS.find((x) => x[0] === g);
+      assert.ok(o && o[1] && o[1] !== g, `group ${g}: a label`);
+      assert.ok(o[2] && SPECIAL_ICON_KEYS.includes(o[2]), `group ${g}: an icon key served (${o && o[2]})`);
+    }
+    assert.deepStrictEqual(pages.BOARD_TYPE_OPTS.find((x) => x[0] === 'drawTicket').slice(1), ['Draw Ticket Boards', 'ticket']);
+    const ix = BOARD_INDEX();
+    ix.entries.find((e) => e.censusId === 'B-1').avatarBoards[0].group = 'drawTicket';
+    const raw = pages.boardCatalogPage(ix, ctx());
+    assert.ok(/data-v="drawTicket"><img class="ic" src="\/web\/special\/icon\/ticket\.png" alt="">Draw Ticket Boards</.test(raw), 'Draw Ticket chip: icon and label');
   },
   // Task 5c filters: SHOW Bought / Not bought (ctx.boardOwned), PROGRESS on the boards' nodes (ctx.boardProgress), TYPE by board
   // group, FIND without event wording

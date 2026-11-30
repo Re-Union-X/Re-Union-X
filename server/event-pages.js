@@ -362,7 +362,10 @@ render();if(h&&h.scrollIntoView)h.scrollIntoView();})();`;
 // avatar boards, its own keep). A mode holds what differs: routes, words, entries, status, the count and TYPE of a row.
 // TYPE of an entry in the Avatar Board Catalog: the group of its boards (the first window's), as the records name it
 const BOARD_TYPE_OPTS = [['all', 'All'], ['outfit', 'Outfit Boards', 'avatar'], ['gem', 'Gem Boards', 'jewel'], ['skill', 'Skill Boards', 'skill'],
-  ['medal', 'Medal Boards', 'medal'], ['avatarCoin', 'Avatar Coin Boards', 'camp'], ['avatarCoinBooster', 'Avatar Coin Booster Boards', 'camp'], ['jewelBooster', 'Jewel Booster Boards', 'jewel']];
+  ['medal', 'Medal Boards', 'medal'], ['avatarCoin', 'Avatar Coin Boards', 'camp'], ['avatarCoinBooster', 'Avatar Coin Booster Boards', 'camp'], ['jewelBooster', 'Jewel Booster Boards', 'jewel'],
+  // the five free «Draw Ticket» boards of spring 2019 (user 30-11: the chip showed the bare key «drawTicket»): make-events.js
+  // BOARD_GROUP_TITLE's label and the original Draw Ticket icon, the Shop's Draw Ticket currency icon
+  ['drawTicket', 'Draw Ticket Boards', 'ticket']];
 const boardTypeOf = (e) => String(((e.avatarBoards || [])[0] || boardsOf(e)[0] || {}).group || 'BOARD');
 // SHOW (Task 5c, user 15-11): Bought / Not bought (boardMarks, a partly bought entry is under both) beside the states, each of
 // which a board entry can have (boardStatusOf: now, kept, can, later, removed; «other» only under All entries)
@@ -372,6 +375,10 @@ const BOARD_SHOW_HINT = 'Bought: you own at least one of its boards. A board on 
   + 'handed out to you in Avatar Boards or once you unlocked one of its nodes. Not bought: at least one of its boards is not yours yet.';
 // PROGRESS on the boards' nodes (not the quests' crowns): Completed = every board of the entry complete
 const BOARD_PROG_OPTS = [['all', 'All'], ['done', 'Completed', 'done'], ['part', 'In progress', 'unlocked'], ['none', 'Not started', 'todo']];
+// the PROGRESS state on the row (user 30-11), after the name: the icon of its PROGRESS chip (Completed: the crown CROWN, the
+// Event Catalog's), the chip's label as its alt / title; an entry with no served board ('' progress) has none
+const BOARD_PROG_MARK = Object.fromEntries(BOARD_PROG_OPTS.slice(1).map(([v, l, k]) => [v, v === 'done' ? CROWN
+  : `<img class="ic cw" src="/web/special/icon/${k}.png" alt="${l}" title="${l}">`]));
 const BOARD_PROG_HINT = 'Counted on the nodes of its boards: Completed when every board is complete, In progress when a node is unlocked.';
 // FIND of a board entry: its names, its board group and its boards' names
 const boardSearchOf = (e) => {
@@ -396,7 +403,7 @@ const MODES = {
   board: { base: BOARD_BASE, title: 'Avatar Board Catalog', noun: 'entry', entries: boardEntriesOf, status: boardStatusOf, pills: BOARD_PILLS, keepJs: BOARD_KEEP_JS,
     href: boardDetailHref, button: boardKeepButton, typeOf: boardTypeOf, typeOpts: BOARD_TYPE_OPTS, showOpts: BOARD_SHOW_OPTS, placeholder: 'Board, character or outfit name',
     hint: 'Matches the start of words in board names and entry names (e.g. Nick Wilde, Gem, Booster).',
-    progOpts: BOARD_PROG_OPTS, showHint: BOARD_SHOW_HINT, progHint: BOARD_PROG_HINT, search: boardSearchOf, cards: rowCards, marks: boardMarks,
+    progOpts: BOARD_PROG_OPTS, showHint: BOARD_SHOW_HINT, progHint: BOARD_PROG_HINT, search: boardSearchOf, cards: rowCards, marks: boardMarks, progMark: BOARD_PROG_MARK,
     css: NO_CARD_CSS + BOARD_ROW_CSS, ncJs: BOARD_NC_JS,
     count: boardCount,
     icon: 'avatar',
@@ -437,7 +444,7 @@ function catalogOf(index, ctx, m) {
       html: `<div class="row ${st.cls}" id="q${e.evStageId}" data-eid="${e.evStageId}" data-show="${st.show}" data-y="${y}" data-p="${gameYearOf(e.start)}"`
       + ` data-type="${t}" data-done="${done ? 1 : 0}"${marks} data-search="${search}">`
       + card
-      + `<div class="info"><a class="nm" href="${href}">${name}${done ? CROWN : ''}${boardMark(bd)}</a><div class="d">${line}</div>${st.pill}`
+      + `<div class="info"><a class="nm" href="${href}">${name}${mk && m.progMark ? m.progMark[mk.prog] || '' : done ? CROWN : ''}${boardMark(bd)}</a><div class="d">${line}</div>${st.pill}`
       + `${replacesLine(st, kept)}${st.button === null ? '' : `<div>${m.button(e.evStageId, st.button, ' onclick="return kxK(this)"')}</div>`}`
       + '<div class="mt"></div></div><span class="go">›</span></div>\n' });
   }
@@ -851,5 +858,5 @@ function boardDetailPage(index, evStageId, ctx = {}) {
     + `<p class="n">The Avatar Board Catalog is an addition of this server: in the original game a board was sold only in its own dates.</p>${back}<script>${BOARD_KEEP_JS}</script></body></html>`;
 }
 
-module.exports = { catalogPage, catalogFacts, TYPE_OPTS, detailPage, noticePage, statusOf, boardCatalogPage, boardDetailPage, boardStatusOf, whyPlain, boardWhyPlain, entriesOf, eventEntriesOf, boardEntriesOf,
+module.exports = { catalogPage, catalogFacts, TYPE_OPTS, BOARD_TYPE_OPTS, detailPage, noticePage, statusOf, boardCatalogPage, boardDetailPage, boardStatusOf, whyPlain, boardWhyPlain, entriesOf, eventEntriesOf, boardEntriesOf,
   boardOnly, expandCatalog, informative, EVENT_SHORT };

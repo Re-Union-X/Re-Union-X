@@ -39,7 +39,9 @@ const SPECIAL_ICON_KEYS = ['weekday', 'daily', 'vip', 'mog', 'skill', 'camp', 'l
   // Raid Catalog (raid-pages.js, 06-11): TYPE «Japan only», the TIER chips, the raid rule callout (AP, Lux, Bonus Time, Raid Coin)
   'jp', 'tbeg', 'tint', 'tadv', 'tleg', 'tepic', 'tone', 'ap', 'lux', 'bonus', 'raid',
   // Event Catalog TYPE «Booster Challenges» (user 24-11): the original P Booster icon
-  'booster'];
+  'booster',
+  // Avatar Board Catalog TYPE «Draw Ticket Boards» (user 30-11): the original Draw Ticket icon
+  'ticket'];
 const icon = (k) => `<img class="ic" src="/web/special/icon/${k}.png" alt="">`;
 // the crown of a completed row (PROGRESS filter, user 03-11): the client's gold crown of a completed event banner, after the name
 const CROWN = '<img class="ic cw" src="/web/special/icon/done.png" alt="Completed" title="Completed">';
