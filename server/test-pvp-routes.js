@@ -202,7 +202,7 @@ const tests = {
     assert.strictEqual(v.length, 3);
     for (const o of v) {
       assert.ok(o.supportUser.supportUserId >= 100001 && o.supportUser.supportUserId <= 100003);
-      assert.strictEqual(o.pointRatio, 100);
+      assert.strictEqual(o.pointRatio, 10000); // «Points x1.0» (client divides by 10000)
       assert.strictEqual(o.userPetCoordinate, 0);
       assert.strictEqual(typeof o.attackAverage, 'number');
       assert.strictEqual(typeof o.defenceAverage, 'number');

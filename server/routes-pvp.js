@@ -8,7 +8,7 @@
 // - GET/POST /pvp/keyblade (196/197): only ret until Part 2 (a pvp.userDecks with the normal deck ids replaced the normal decks
 //   and crashed every battle, bench 14-10); the POSTed keybladeIds are kept in player.pvpKeybladeIds.
 // - GET /pvp/vs_list (198) vsUsers [{supportUser (player element), attackAverage, defenceAverage, pvpRank, pointRatio 100,
-//   userPetCoordinate 0}]: three opponents (pvp-opponents.js; Part 3 = mirror of the player's PvP setups), a new list every call.
+//   userPetCoordinate 0}]; pointRatio / 10000 = the «Points x» shown; three opponents (pvp-opponents.js; Part 3 = mirror of the player's PvP setups), a new list every call.
 // - POST /pvp/start (193) {vsUserId}: pvp {keybladeIds, guiltBurstLv, memberCount, userData {user, userPoint, userDetail,
 //   stageResumption, medalResumption}, userKeyblades, userDecks, userAvatar, emblemIds, userMedals, userSkills, [pet]}. NO statusMsg
 //   (a string there is shown as a server error). Uses a try; refused (bare ret) without a live week, a listed vsUserId or a try.
@@ -24,6 +24,9 @@ const rules = require('./pvp-rules');
 const opponents = require('./pvp-opponents');
 
 const NUM_PARTICIPANT = 100;
+// «Points x%01.1f» on the opponent card = pointRatio / 10000 (client FUN_0097df14, constant DAT_01763f00 = 10000.0; bench
+// 01-12: 100, 10 and 1 all read x0.0): 10000 = x1.0, the spec's fixed multiplier
+const POINT_RATIO = 10000;
 const RANKING_KEYS = { '/ranking/pvp': 'pvpRanking', '/ranking/pvp/own': 'pvpRankingOwn', '/ranking/pvp/border': 'pvpRankingBorder' };
 
 // GET /pvp when no week qualifies: a served row (the client reads it without a check), no tries, no ranking
@@ -121,7 +124,7 @@ function routesPvp(deps) {
     return list.map((o) => {
       const m = opponents.mirrorOpponent(snap, o);
       return { supportUser: m.element, attackAverage: m.attackAverage, defenceAverage: m.defenceAverage,
-        pvpRank: rules.rankOf(s.wins[wi]), pointRatio: 100, userPetCoordinate: 0 };
+        pvpRank: rules.rankOf(s.wins[wi]), pointRatio: POINT_RATIO, userPetCoordinate: 0 };
     });
   }
 
