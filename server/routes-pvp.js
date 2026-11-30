@@ -26,9 +26,10 @@ function offAnswer(rows) {
 function routesPvp(deps) {
   const { player, savePlayer, masterRows, realNow, clock, serverTime, ret, storyDate, ownedSeries, seriesOf } = deps;
   const state = () => (player.pvp ||= rules.newState());
+  const sessionMs = () => (deps.sessionRealMs ? deps.sessionRealMs() : realNow());
   const weeks = () => masterRows('pvp').map((pvp) => ({ pvp }));
 
-  function liveWeek(realMs = realNow()) {
+  function liveWeek(realMs = sessionMs()) {
     const s = state();
     const before = JSON.stringify(s.weeks);
     const w = rules.pickWeek(weeks(), s, { weekIndex: clock.weekIndex(realMs), ownedSeries: ownedSeries(), storyDate: storyDate(), seriesOf });
@@ -46,11 +47,13 @@ function routesPvp(deps) {
   function respond(p, method, body) {
     const ok = (extra = {}) => ({ status: 200, body: { ret: ret(), ...extra } });
     if (p === '/pvp') {
-      const now = realNow();
-      const w = liveWeek(now);
+      // the week of the session (the served masters are cut at login: a fake Monday passing with the game open must not switch
+      // pvpId), the tries of the real day
+      const weekMs = sessionMs();
+      const w = liveWeek(weekMs);
       if (!w) return ok({ pvp: offAnswer(masterRows('pvp')) });
-      const s = state(), wi = clock.weekIndex(now);
-      return ok({ pvp: { pvpId: w.pvp.pvpId, playNumber: rules.triesLeft(s, clock.dayIndex(now)), pvpPoint: s.points[wi] || 0, pvpClass: 1,
+      const s = state(), wi = clock.weekIndex(weekMs);
+      return ok({ pvp: { pvpId: w.pvp.pvpId, playNumber: rules.triesLeft(s, clock.dayIndex(realNow())), pvpPoint: s.points[wi] || 0, pvpClass: 1,
         pvpRank: NUM_PARTICIPANT, openRankingId: w.pvp.rankingId, numParticipant: NUM_PARTICIPANT } });
     }
     if (p === '/pvp/keyblade') {
@@ -73,7 +76,7 @@ function routesPvp(deps) {
   // served master rows (server.js servedMasterRows): the live week's pvp / rankingPvp row runs over the current game week in fake
   // time (deps.fakeWeek: {start, end} strings); every other row is moved to PAST, so a stale original date never shows («Ends in
   // 0 minutes», bench 30-11) and no other week can look open
-  function servedRows(name, rows, realMs = realNow()) {
+  function servedRows(name, rows, realMs = sessionMs()) {
     if (name !== 'pvp' && name !== 'rankingPvp') return rows;
     const w = liveWeek(realMs);
     const wk = w ? deps.fakeWeek(realMs) : null;
@@ -88,7 +91,7 @@ function routesPvp(deps) {
   // /stage/achievements (action 169) pvpRanking: the «Select a mode.» popup (client FUN_00db133c, research 30-11, docs/notes/pvp.md)
   // reads only the last rankingStatus received and userDetail.isPet: 5 = PVP card disabled with «No event is being held.»
   // (106140105), 3 = disabled with «Gathering ranking data...», else (with a Spirit) enabled. 2 = a week is live.
-  function achievementsRanking(realMs = realNow()) {
+  function achievementsRanking(realMs = sessionMs()) {
     const w = liveWeek(realMs);
     return { rankingStatus: w ? STATUS_LIVE : STATUS_NO_EVENT, userPvpRanking: { rank: 0, class: 0, point: 0 } };
   }

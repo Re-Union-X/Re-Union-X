@@ -44,13 +44,20 @@ const tests = {
     const s = rules.newState();
     assert.strictEqual(rules.pickWeek(ALL, s, { weekIndex: 7, ownedSeries: new Set(), storyDate: '2019-01-01' }), null);
     assert.strictEqual(rules.pickWeek(ALL, s, { weekIndex: 7, ownedSeries: owned, storyDate: '2018-01-01' }), null);
-    assert.strictEqual(s.weeks[7], undefined);
+    assert.strictEqual(s.weeks[7], 0); // stored as «no week» (final review I1)
   },
   week_is_stable_inside_game_week() {
     const s = rules.newState();
     const first = rules.pickWeek(ALL, s, { weekIndex: 20, ownedSeries: new Set([3000]), storyDate: '2018-06-05' }).pvp.pvpId;
     const again = rules.pickWeek(ALL, s, { weekIndex: 20, ownedSeries: new Set([3000, 8000, 99000]), storyDate: '2021-12-31' }).pvp.pvpId;
     assert.strictEqual(again, first);
+  },
+  no_week_then_keyblade_stays_off_until_next_week() {
+    // the client reads the pvp masters once per revision: an «off» game week must stay off even if a Keyblade arrives mid-week
+    const s = rules.newState();
+    assert.strictEqual(rules.pickWeek(ALL, s, { weekIndex: 30, ownedSeries: new Set(), storyDate: '2019-01-01' }), null);
+    assert.strictEqual(rules.pickWeek(ALL, s, { weekIndex: 30, ownedSeries: owned, storyDate: '2019-01-01' }), null);
+    assert.strictEqual(rules.pickWeek(ALL, s, { weekIndex: 31, ownedSeries: owned, storyDate: '2019-01-01' }).pvp.pvpId, 1);
   },
   tries_reset_per_day() {
     const s = rules.newState();

@@ -107,8 +107,7 @@ Notices and the docs, as for the rest of their donations.
 
     This is declared in a Notice.
 11. **Rotation also follows the story.** Only weeks whose original date is not later than the content version of the player's
-    story progress can be picked. If none can be picked, the card shows «You cannot participate yet.», as the original did before
-    PvP opened.
+    story progress can be picked. If none can be picked, the PVP card is greyed out with «No event is being held.» (user 30-11).
 
 ## The design
 
@@ -130,8 +129,8 @@ Notices and the docs, as for the rest of their donations.
   It cycles round when it reaches the end.
   - The choice is stored in the save, so the week does not change if the player gets a Keyblade mid-week.
   - Owning a Keyblade is checked by series, as ReLux does.
-- If no week qualifies, GET /pvp answers so that the card shows `Txt_PvP_off` with 106140107
-  «You cannot participate yet.», and nothing crashes. The exact switch must be found on the bench.
+- If no week qualifies, the card is greyed out with `Txt_PvP_off` 106140105 «No event is being held.» (user 30-11): the client
+  reads `/stage/achievements` `pvpRanking.rankingStatus` 5 (client research 30-11, docs/notes/pvp.md). Nothing crashes.
 - Master rows `pvp`, `pvpScoreReward`, `rankingPvp`, the PvP `rankingReward` brackets and stage rows 78610 / 78620 are generated
   by `make-game-tables.js` from the record, with the revision bump.
 

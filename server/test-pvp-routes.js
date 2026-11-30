@@ -83,6 +83,19 @@ const tests = {
     assert.strictEqual(off.rankingStatus, 5);
     assert.deepStrictEqual(Object.keys(off.userPvpRanking).sort(), ['class', 'point', 'rank']);
   },
+  pvp_week_follows_session_week() {
+    // the served masters are cut at login (session week); GET /pvp must answer the same week even after the fake Monday 08:00
+    // passes with the game open, while the tries follow the real day
+    const player = {};
+    const WEEK = 7 * DAY, login = NOW, later = NOW + WEEK;
+    const r = routesPvp({
+      player, savePlayer: () => {}, masterRows: (n) => (n === 'pvp' ? ROWS : []), realNow: () => later, sessionRealMs: () => login, clock,
+      serverTime: () => '2018-06-05 10:00:00', ret: () => ({ code: 0 }), storyDate: () => '2019-01-01',
+      ownedSeries: () => new Set([301, 1101]), seriesOf: (id) => CATEGORY[id], fakeWeek: () => ({ start: 'W-START', end: 'W-END' }),
+    });
+    const atLogin = r.servedRows('pvp', ROWS, login).find((x) => x.endTime === 'W-END').pvpId;
+    assert.strictEqual(r.respond('/pvp', 'GET', null).body.pvp.pvpId, atLogin);
+  },
   keyblade_post_keeps_ids() {
     const { r, player } = server();
     r.respond('/pvp/keyblade', 'POST', { keybladeIds: [5, 'x', 7] });

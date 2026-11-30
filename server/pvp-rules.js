@@ -9,6 +9,7 @@
 
 const TRIES_PER_DAY = 5;
 const KEEP = 8; // game weeks / days kept in the state
+const NO_WEEK = 0; // state.weeks value of a game week with no playable week
 
 const newState = () => ({ weeks: {}, lastPvpId: 0, days: {}, wins: {}, points: {}, decks: {} });
 
@@ -24,12 +25,17 @@ function prune(map, from) {
 function pickWeek(weeks, state, { weekIndex, ownedSeries, storyDate, seriesOf = (id) => id }) {
   const sorted = weeks.slice().sort(byStart);
   const stored = state.weeks[weekIndex];
+  if (stored === NO_WEEK) return null;                 // an «off» game week stays off (the client caches the masters per revision)
   if (stored !== undefined) {
     const w = sorted.find((x) => x.pvp.pvpId === stored);
     if (w) return w;
   }
   const ok = sorted.filter((w) => qualifies(w, ownedSeries, storyDate, seriesOf));
-  if (!ok.length) return null;
+  if (!ok.length) {
+    state.weeks[weekIndex] = NO_WEEK;
+    prune(state.weeks, weekIndex - KEEP + 1);
+    return null;
+  }
   const lastPos = sorted.findIndex((w) => w.pvp.pvpId === state.lastPvpId);
   const next = ok.find((w) => sorted.indexOf(w) > lastPos) || ok[0];
   state.weeks[weekIndex] = next.pvp.pvpId;

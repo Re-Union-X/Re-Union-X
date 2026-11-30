@@ -5978,7 +5978,7 @@ function respondRaidPost(res, url) {
 var pvpMemo = null;
 function pvp() {
   return pvpMemo ??= routesPvp({
-    player, savePlayer, masterRows, realNow, clock, serverTime, ret,
+    player, savePlayer, masterRows, realNow, sessionRealMs, clock, serverTime, ret,
     storyDate: () => String(storyCtx().shopFrom).slice(0, 10),
     ownedSeries: () => new Set(ownedKeyblades().map((k) => keybladeSeries(k.keybladeId)).filter((c) => c !== undefined)),
     seriesOf: (id) => keybladeSeries(id),
@@ -6153,7 +6153,7 @@ function respondStageAchievements(res) {
       colosseumRank: (() => { try { return colosseum().shownRankNow(); } catch (e) { return 0; } })(),
       // the «Select a mode.» PVP card: rankingStatus 5 = disabled with «No event is being held.» when no PvP week can be played
       // (routes-pvp.js achievementsRanking; client research 30-11), 2 = a week is live
-      pvpRanking: (() => { try { return pvp().achievementsRanking(sessionRealMs()); } catch (e) { return { rankingStatus: 0, userPvpRanking: { rank: 0, class: 0, point: 0 } }; } })(),
+      pvpRanking: (() => { try { return pvp().achievementsRanking(sessionRealMs()); } catch (e) { console.log(`[pvp] achievements: ${e.message}`); return { rankingStatus: 5, userPvpRanking: { rank: 0, class: 0, point: 0 } }; } })(), // error: card off
     },
   });
 }
