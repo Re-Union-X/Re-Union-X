@@ -256,8 +256,13 @@ try:
         rc = ics.main(['--master', master, '--b2016', os.path.join(t, 'none'), '--jp', JP, '--gen', os.path.join(t, 'none'),
                        '--copy-from-make', '--out', os.path.join(t, 'ow'), '--report', os.path.join(t, 'w.json')])
     rw = json.load(open(os.path.join(t, 'w.json')))
-    check(rc == 0 and len(rw['stages']) == 18 and all(s['status'] == 'imported' and s.get('copiedFrom') for s in rw['stages']),
+    col = [s for s in rw['stages'] if s['season'] != 'pvp']
+    check(rc == 0 and len(col) == 18 and all(s['status'] == 'imported' and s.get('copiedFrom') for s in col),
           '--copy-from-make: the 18 copies of make-colosseum.js: rc %s' % rc)
+    # PvP Part 3: the two PvP stages (78610 regular, 78620 Deluxe) are always imported from JP 4.3.1
+    pvp = sorted((s['stageId'], s['status']) for s in rw['stages'] if s['season'] == 'pvp')
+    check(pvp == [(78610, 'imported'), (78620, 'imported')] and os.path.exists(os.path.join(t, 'ow', 'cl_stg00078610_00.bin')),
+          'PvP stages 78610 / 78620 imported: %s' % pvp)
 finally:
     shutil.rmtree(t)
 

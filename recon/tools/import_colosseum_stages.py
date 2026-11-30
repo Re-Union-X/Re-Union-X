@@ -89,6 +89,9 @@ def client_names(sid, nparts):
     return ['cl_stg%08d.bin' % sid] + ['cl_stg%08d_%02d.bin' % (sid, k) for k in range(nparts)]
 
 
+PVP_STAGES = (78610, 78620)
+
+
 def season_stage_ids(rows):
     """[(colosseumStageId, stageId)] of the served seasons, in master order, first validStage ids of each."""
     out = []
@@ -241,6 +244,10 @@ def main(argv=None):
             ap.error('--copy wants SERVED=JP (two stage ids): %r' % c)
         copies[k] = v
     seasons = season_stage_ids(rows('colosseumStage'))
+    # Coliseum PvP (I-120, PvP Part 3): /pvp/start plays stage 78610 (regular weeks) or 78620 (Deluxe), master rows by
+    # server/make-pvp.js. The client loads their cl_stg files (one empty part in room OC_0001_00_00) at the battle start and
+    # crashed without them (SIGSEGV 0x8, bench 01-12: stage/cl_stg00078610.bin on the ARM stack). JP 4.3.1 originals.
+    seasons += [('pvp', sid) for sid in PVP_STAGES]
     sources = [('bundle2016', iter_cl_files(a.b2016)), ('jp431', iter_cl_files(a.jp, plain=PLAIN_REVISION_STAGES)), ('colosseumGen', iter_cl_files(a.gen))]
     from import_event_stages import served_rooms
     rep = run(seasons, sources, served_rooms(), {r['enemyId'] for r in rows('enemy')}, a.out, copies)
