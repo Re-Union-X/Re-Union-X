@@ -498,6 +498,7 @@ const EVENT_SHORT = {
   noWikiPage: ['values', 'No wiki page', 'Later game data only, no second source', 'replaced'],
   otherRunWiki: ['values', 'Wiki of another run', 'Original enemies, confirmed by the khuxwiki page of another run', 'replaced'],
   prefixVersion: ['values', 'Enemy version', 'Chosen by the year and month in its id, not confirmed', 'replaced'],
+  laterRunVersion: ['values', 'Enemy version', 'From a later run of the same event (Oct. 2017), not confirmed', 'replaced'],
   jpPeriodVersion: ['values', 'Enemy version', 'Chosen by the Japanese maps of the same period, not confirmed', 'replaced'],
   monthRowOrder: ['values', 'Enemy version', 'Chosen by the order of the event difficulty rows, not confirmed', 'replaced'],
   targetBandVersion: ['values', 'Target version', 'The row the original maps use for this target, not confirmed', 'replaced'],
@@ -547,6 +548,7 @@ const EVENT_SHORT = {
   levelAboveServed: ['values', 'Enemy strength', 'Above level 999: the curve goes on in a straight line, not the original', 'replaced'],
   dropsCalibrated: ['rewards', 'Drops', 'The medals of the notice, at the rates of a quest of the same kind', 'replaced'],
   coinDropsRebuilt: ['rewards', 'Event Coin drops', 'Rebuilt on the quest\'s own coin objectives: the map drops are lost', 'replaced'],
+  originalDrops: ['rewards', 'Drops', 'The quest\'s original drop rows, given to the enemies of its rebuilt map', 'replaced'],
   wikiDrop: ['rewards', 'Drops', 'The rare enemy drops the medals the khuxwiki page names', 'replaced'],
   boosterEffect: ['rewards', 'Booster', 'Its effect rebuilt from the original description', 'replaced'],
   boardArt: ['rewards', 'Board card', 'A card picture cut from a screenshot of the original board', 'replaced'],
@@ -563,7 +565,7 @@ const EVENT_SHORT = {
   boosterExpiryWindow: ['rewards', 'Booster', 'Lasts until the end of the original event (no notice gives its expiry)', 'replaced'],
   boosterIdByName: ['rewards', 'Booster', 'Each cell pays its own copy, so they add up as in the original', 'replaced'],
 };
-const EVENT_LABEL = { wikiAp: 'AP', donorKept: 'later game data', wikiLowConfidence: 'a wiki value', noWikiPage: 'no wiki page', otherRunWiki: 'wiki of another run', prefixVersion: 'enemy version', jpPeriodVersion: 'enemy version', monthRowOrder: 'enemy version', mapIncomplete: 'map', eventCoins: 'Event Coins',
+const EVENT_LABEL = { wikiAp: 'AP', donorKept: 'later game data', wikiLowConfidence: 'a wiki value', noWikiPage: 'no wiki page', otherRunWiki: 'wiki of another run', prefixVersion: 'enemy version', laterRunVersion: 'enemy version', jpPeriodVersion: 'enemy version', monthRowOrder: 'enemy version', mapIncomplete: 'map', eventCoins: 'Event Coins',
   wholeDay: 'opening time', dramaOff: 'scenes', boardsLater: 'event boards', noCoinSource: 'event boards', boosterLater: 'Boosters', noBoardSet: 'Event Coins', quizBoard: 'quiz board',
   communityBonus: 'community goal', completionReward: 'completion reward', hscThresholds: 'score thresholds', chanceSpawns: 'rare enemies', materialSpots: 'material spots', targetBandVersion: 'target version', pluralityVersion: 'enemy version', donorRowImported: 'enemy data' };
 const EVENT_GROUPS = [['values', 'Quest data', 'tleg', ''], ['rewards', 'Rewards', 'camp', ' rw'], ['rules', 'Rules', 'weekday', ' ru'], ['other', 'Other', 'replaced', ' ot']];

@@ -81,7 +81,7 @@ const RAID_SPECIAL = [970000, 989999], EGGCOGNITO = 100;
 const NOT_SERVED = 'not served yet';
 // labels this generator sets (the record labels come through labelPhrases)
 const GENERATED_LABELS = ['boardArt', 'boosterEffect', 'wholeDay', 'communityBonus', 'completionReward', 'dramaOff', 'eventCoins', 'wwEnemy', 'wikiAp', 'boardsLater', 'noCoinSource', 'boosterLater', 'noBoardSet', 'quizBoard',
-  'quizBoardFootage', 'quizBoardScreenshot', 'wikiRoom', 'dropsCalibrated', 'coinDropsRebuilt', 'jpTwinMap', 'levelShifted', 'mapPartShared', 'mapHeaderRebuilt', 'roomTilesRebuilt', 'mapPartRebuilt', 'seriesLayoutTwin', 'jpReplayLayoutTwin', 'wikiAreas',
+  'quizBoardFootage', 'quizBoardScreenshot', 'wikiRoom', 'dropsCalibrated', 'coinDropsRebuilt', 'originalDrops', 'jpTwinMap', 'levelShifted', 'mapPartShared', 'mapHeaderRebuilt', 'roomTilesRebuilt', 'mapPartRebuilt', 'seriesLayoutTwin', 'jpReplayLayoutTwin', 'wikiAreas',
   'hscThresholds', 'damageContest', 'chanceSpawns', 'materialSpots', 'raidSummonLater', 'openWindowsReconstructed', 'openAllDay', 'bonusHoursFactor', 'bonusHoursLater'];
 // the labels a quizDramas entry may give its board (Part 4 Task 6): rebuilt from the khuxwiki text (quizBoard, the default of
 // reconstructed true), redrawn from footage of the original (quizBoardFootage), taken from a screenshot of the original
@@ -1409,7 +1409,10 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
           }
           // rows paying Event Coins (type 15) are rebuilt coin drops (I-297, user 25-11), not a drop the notice named
           // a drop the khuxwiki page names (label wikiDrop, I-344 Part E ruling R-E7) is not a calibrated one
-          const dl = Object.values(gd.rows || {}).some((rows) => rows.some((x) => x.type === 15)) ? 'coinDropsRebuilt' : 'dropsCalibrated';
+          // I-344 Part G batch G3 (user 30-11-2026): the quest's own original drop rows (the 1.x reward table of 2016, genDrops.original)
+          // given to the enemies of its rebuilt map: label originalDrops, whatever they pay (medals or Event Coins)
+          const dl = gd.original ? 'originalDrops'
+            : Object.values(gd.rows || {}).some((rows) => rows.some((x) => x.type === 15)) ? 'coinDropsRebuilt' : 'dropsCalibrated';
           if (!qLabels.includes(dl) && !(dl === 'dropsCalibrated' && qLabels.includes('wikiDrop'))) { qLabels.push(dl); item.labels = qLabels; }
         }
         q = { ...q, enemies: g.enemies, targets: g.targets };
@@ -1626,7 +1629,14 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
     // Events Part 10b: a data-hole record has no donor evStage row (its event type is lost): its board set makes it a board event,
     // only when a served quest of it pays Event Coins (review 22-11: EV-0153, whose coins were drops, would show boards it cannot fill)
     const holeBoard = !!rec.dataHole && !(rec.evStage || []).length;
-    if (entry.boardSetKey && !raidish && entry.stageIds.length && builtBoards(entry.boardSetKey).length && (!holeBoard || labels.has('eventCoins'))) {
+    // 30-11 (user report, Moana EV-0090; also EV-0074, EV-0153): the rebuilt coin drops (coinDropsRebuilt, I-297 25-11, later than the
+    // 22-11 review) pay Event Coins into the set, so a served quest with them fills the boards as an eventCoins objective does
+    // the original drop rows of a quest (originalDrops) pay Event Coins into the set when a row of them is type 15
+    const origCoins = new Set((rec.quests || []).filter((q) => q.genDrops && q.genDrops.original
+      && Object.values(q.genDrops.rows || {}).some((rows) => rows.some((x) => x.type === 15))).map((q) => q.stageId));
+    const paysCoins = labels.has('eventCoins') || entry.quests.some((x) => x.served && ((x.labels || []).includes('coinDropsRebuilt')
+      || ((x.labels || []).includes('originalDrops') && origCoins.has(x.donorStageId))));
+    if (entry.boardSetKey && !raidish && entry.stageIds.length && builtBoards(entry.boardSetKey).length && (!holeBoard || paysCoins)) {
       entry.boardSet = entry.boardSetKey;
       const boardType = [].concat(entry.origEventType).includes(config.boardEventType) || holeBoard;
       entry.eventType = servedType(boardType ? config.boardEventType : null, entry.boardSet);

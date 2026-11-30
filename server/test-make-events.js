@@ -502,8 +502,10 @@ const tests = {
     // «Genie Jafar - n/10» quests (I-248), the three CELEB rows EV-1305 / EV-1319 / EV-1414 of the 2020 Halloween, Coco and Year-End
     // Countdown quests (I-343), the eight records of I-344 Part A, the 41 of I-344 Part B (36 census ids + 5 siblings), the ten of I-344 Part C,
     // the ten of I-344 Part D (EV-0502 Toy Story by the user rulings of 29-11), the four 2016 records of I-344 Part G batch G1 whose census
-    // type is not served by type (BOARD EV-0002, CELEB EV-0018, CAMP-LOGIN EV-0007 / EV-0020); batch G2: the CELEB EV-0178
-    assert.strictEqual(REAL_CONFIG.serve.censusIds.length, 13 + 35 + 11 + 6 + 1 + 3 + 8 + 41 + 10 + 10 + 4 + 1);
+    // type is not served by type (BOARD EV-0002, CELEB EV-0018, CAMP-LOGIN EV-0007 / EV-0020); batch G2: the CELEB EV-0178; batch G3: the
+    // BOARD EV-0053 (the other G3 records are EQ)
+    // batch G4: CELEB EV-0058 / EV-0059 / EV-0071 and BOARD EV-0066
+    assert.strictEqual(REAL_CONFIG.serve.censusIds.length, 13 + 35 + 11 + 6 + 1 + 3 + 8 + 41 + 10 + 10 + 4 + 1 + 1 + 4);
     for (const id of ['EV-0002', 'EV-0007', 'EV-0018', 'EV-0020']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
     for (const id of ['EV-0502', 'EV-0665', 'EV-0689', 'EV-0747', 'EV-0865', 'EV-0866', 'EV-0868', 'EV-0986', 'EV-0992', 'EV-0998']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
     for (const id of ['EV-0460', 'EV-0728', 'EV-1040b', 'EV-1093', 'EV-1161', 'EV-1222b', 'EV-1357']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
@@ -1749,6 +1751,44 @@ const tests = {
     const q = entry(out, 'E-C').quests[0];
     assert.ok(q.served && q.labels.includes('coinDropsRebuilt') && !q.labels.includes('dropsCalibrated'), JSON.stringify(q));
     assert.deepStrictEqual(out.reward.find((r) => r.rewardId === 69321).odds, [10000, 5000]);
+    // 30-11 (Moana EV-0090, EV-0074, EV-0153): a data-hole member whose served quest pays Event Coins by rebuilt drops hands out its boards
+    const m = { ...master(), ...BOARD_MASTER() };
+    const sets = boardSets();
+    sets.sets = [{ setKey: 'hole-2016-12', censusIds: ['E-C2'], boards: [JSON.parse(JSON.stringify(boardSets().sets[0].boards[0]))] }];
+    const out3 = me.buildEvents([record('E-C2', [genQuest(702321, { genDrops: { byName: { 'Foe B': 69322 }, target: 69323,
+      rows: { 69322: [{ type: 15, id: 0, num: 5, odds: 3300 }], 69323: [{ type: 15, id: 0, num: 10, odds: 10000 }] } },
+      objectives: [objective(10, 'Complete without having to continue', { type: 2, id: 0, num: 1 })] })],
+    { evStage: [], dataHole: 'no donor evStage row' })], CONFIG, m, undefined, {}, null, sets, { eventEnemyIds: [] });
+    const c2 = entry(out3, 'E-C2');
+    assert.ok(!c2.labels.includes('eventCoins'), 'only the drops pay coins');
+    assert.deepStrictEqual([c2.boardSet, c2.eventType, c2.labels.includes('noCoinSource')], ['hole-2016-12', 1, false], JSON.stringify({ boardSet: c2.boardSet, eventType: c2.eventType, labels: c2.labels }));
+  },
+  // I-344 Part G batch G3 (user 30-11-2026): the quest's own original drop rows (genDrops.original, the 1.x reward table of 2016)
+  // on its rebuilt map: label originalDrops (not dropsCalibrated / coinDropsRebuilt), the rows written under their original ids, a
+  // byName list given in turn to the squads of that name; original type-15 rows of a data-hole member fill its boards
+  gen_drops_original_rows() {
+    const ga = { areas: [{ label: 'Market', room: 'DB_0005_00_00', groups: [{ members: [{ name: 'Foe B', n: 1 }], level: 100 }, { members: [{ name: 'Foe B', n: 1 }], level: 150 },
+      { target: true, members: [{ name: 'Foe A', n: 1 }] }], chests: 0 }], backExits: false, source: 's', why: 'w' };
+    const g = genQuest(702330, { wikiEnemies: { 'Foe B': 2, 'Foe A': 1 }, targets: [{ id: 501, name: 'Foe A', source: 'khuxwiki' }], genAreas: ga,
+      genDrops: { original: true, byName: { 'Foe B': [702333, 702334] }, target: 702331, why: 'original rows',
+        rows: { 702331: [{ type: 3, id: 90011, num: 1, odds: 10000 }], 702333: [{ type: 3, id: 90011, num: 1, odds: 2500 }], 702334: [{ type: 3, id: 90011, num: 1, odds: 5000 }] } } });
+    const out = me.buildEvents([record('E-O', [g])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+    const q = entry(out, 'E-O').quests[0];
+    assert.ok(q.served && q.labels.includes('originalDrops') && !q.labels.includes('dropsCalibrated') && !q.labels.includes('coinDropsRebuilt'), JSON.stringify(q.labels));
+    assert.ok(REAL_CONFIG.reconstructedWhy.originalDrops && require('./event-pages').EVENT_SHORT.originalDrops, 'reason and short line');
+    const gm = out.genMaps.find((x) => x.stageId === q.stageId);
+    assert.deepStrictEqual([gm.enemies.flat().map((m) => m.reward), gm.targetReward], [[702333, 702334], 702331], 'the squads in turn, the target its row');
+    assert.deepStrictEqual(out.reward.find((r) => r.rewardId === 702334).odds, [5000]);
+    const m = { ...master(), ...BOARD_MASTER() };
+    const sets = boardSets();
+    sets.sets = [{ setKey: 'hole-2016-09', censusIds: ['E-O2'], boards: [JSON.parse(JSON.stringify(boardSets().sets[0].boards[0]))] }];
+    const coin = (sid) => genQuest(sid, { genDrops: { original: true, byName: { 'Foe B': sid }, target: sid + 1,
+      rows: { [sid]: [{ type: 15, id: 0, num: 1, odds: 10000 }], [sid + 1]: [{ type: 15, id: 0, num: 2, odds: 10000 }] } },
+    objectives: [objective(10, 'Complete without having to continue', { type: 2, id: 0, num: 1 })] });
+    const out2 = me.buildEvents([record('E-O2', [coin(702340)], { evStage: [], dataHole: 'no donor evStage row' })], CONFIG, m, undefined, {}, null, sets, { eventEnemyIds: [] });
+    const o2 = entry(out2, 'E-O2');
+    assert.ok(o2.quests[0].labels.includes('originalDrops') && !o2.labels.includes('eventCoins'), JSON.stringify(o2.labels));
+    assert.strictEqual(o2.boardSet, 'hole-2016-09', 'original coin drops fill the boards');
   },
   // Events Part 10c Task 4: a quest whose original clear could summon a raid boss (record raidSummon {boss, why}): no served raid row
   // of that boss has the HP of the period, so the quest is served without the summon and labelled raidSummonLater
@@ -2909,6 +2949,77 @@ const tests = {
     const open = (from, to) => cal.currentCards(o2.index, { shopFrom: from, shopTo: to }).flatMap((c) => c.quests.map((q) => q.donorStageId));
     assert.deepStrictEqual(open('2017-04-03', '2017-04-09'), [66510, 66670], 'first half only before 04-20');
     assert.deepStrictEqual(open('2017-04-17', '2017-04-23'), [66510, 66660, 66670], 'the week of 04-20: both halves');
+    // batch G3: the 2016-06..10-03 events on maps generated from their khuxwiki pages (1.x stage + evStage rows). EV-0053 Wicked
+    // Watermelon Woes is a BOARD census row with one quest paying Event Coins (listed by id; its coin board comes in batch G4: noBoardSet):
+    // an event card, keepable, never board-only while it has quests. EV-0029 (EQ) holds the Zootopia record (R-G4), not EV-0031
+    assert.ok(REAL_CONFIG.serve.censusIds.includes('EV-0053') && /batch G3/.test(REAL_CONFIG.serve.censusIdsNote));
+    assert.ok(!REAL_CONFIG.serve.censusIds.includes('EV-0031') && REAL_CONFIG.serve.types.includes('EQ'), 'EV-0029 EQ by type; EV-0031 not listed');
+    const g3area = (target, extra = {}) => ({ areas: [
+      { label: 'Market', room: 'DB_0005_00_00', groups: [{ members: [{ name: 'Foe B', n: 3 }], level: 75 },
+        { chance: true, members: [{ name: 'Foe B', n: 1, enemyId: 502 }], from: 'khuxwiki {{chance}} row' }], chests: 2, chestCodes: ['a1', 'i1'],
+      materials: [{ materialId: 20, n: 13 }] },
+      { label: 'Fountain Square', room: 'DB_0000_00_00', groups: [{ target: true, members: [{ name: target, n: 1 }, { name: 'Foe B', n: 1 }] }], chests: 0 }],
+    backExits: false, source: 'khuxwiki page «x»', why: 'w', ...extra });
+    const g3q = (sid, extra = {}) => genQuest(sid, { wikiEnemies: { 'Foe B': 4, 'Foe A': 1 }, wikiEnemyIds: { 'Foe B': 502 }, targets: [{ id: 501, name: 'Foe A', source: 'khuxwiki' }],
+      genAreas: g3area('Foe A'), raidSummon: { boss: 'Behemoth', why: 'raidBoss 2010' }, window: ['2016-09-23 07:00:00', '2016-10-07 06:59:59'], ...extra });
+    const g3coins = [objective(3, 'Defeat 15 or more enemies', { type: 15, id: 0, num: 20 }), objective(5, 'Use 10 or more special attacks', { type: 15, id: 0, num: 20 })];
+    const melon = record('EV-0053', [g3q(500700, { objectives: g3coins, evStageId: 54 })], { type: 'BOARD', start: '2016-09-23', end: '2016-10-07',
+      evStage: [donorEv({ eventStageId: 54, startTime: '2016-09-23 07:00:00', endTime: '2016-10-07 06:59:59', eventCategory: 2, eventType: 1,
+        stageRange: { validStageId: 1, stageId: [500700], validStageWidthId: 0, stageStartId: 0, stageEndId: 0 } })] });
+    const g3day = (id, d, sid) => donorEv({ eventStageId: id, startTime: `2016-07-${d} 07:00:00`, endTime: `2016-07-${d + 1} 06:59:59`, eventCategory: 2,
+      eventType: 3, stageRange: { validStageId: 1, stageId: [sid], validStageWidthId: 0, stageStartId: 0, stageEndId: 0 } });
+    const daily = record('EV-0027', [g3q(500310, { evStageId: 17, window: ['2016-07-11 07:00:00', '2016-07-12 06:59:59'] }),
+      g3q(500320, { evStageId: 18, window: ['2016-07-12 07:00:00', '2016-07-13 06:59:59'] })], { start: '2016-07-11', end: '2016-07-18',
+      evStage: [g3day(17, 11, 500310), g3day(18, 12, 500320)] });
+    const zoo = record('EV-0029', [g3q(580010, { evStageId: 25 })], { start: '2016-07-22', end: '2016-08-06', evStage: [donorEv({ eventStageId: 25,
+      eventCategory: 3, eventType: 3, stageRange: { validStageId: 0, stageId: [], validStageWidthId: 1, stageStartId: 580010, stageEndId: 580010 } })] });
+    const zooStory = record('EV-0031', [g3q(580011)], { type: 'STORY', evStage: [donorEv({ eventStageId: 26 })] });
+    const o3 = me.buildEvents([melon, daily, zoo, zooStory], cfg, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+    for (const id of ['EV-0053', 'EV-0027', 'EV-0029']) {
+      const e = entry(o3, id);
+      assert.ok(e && e.available && e.quests.every((q) => q.served), `${id}: ${JSON.stringify(e && e.quests.map((q) => q.why))}`);
+      assert.ok(e.quests.every((q) => ['wikiRoom', 'wikiAreas', 'chanceSpawns', 'raidSummonLater'].every((l) => q.labels.includes(l))), JSON.stringify(e.quests[0].labels));
+    }
+    assert.deepStrictEqual(o3.skipped, [{ censusId: 'EV-0031', reason: 'notSelected' }], 'the STORY row of the same event is not built (R-G4)');
+    const wm = entry(o3, 'EV-0053');
+    assert.ok(wm.labels.includes('noBoardSet') && !wm.boardSet && wm.quests.length === 1, JSON.stringify(wm.labels));
+    const pagesG3 = require('./event-pages');
+    const ie = o3.index.entries.find((x) => x.censusId === 'EV-0053');
+    assert.ok(ie && !pagesG3.boardOnly(ie) && !pagesG3.boardOnly({ ...ie, boards: [{ served: true, sphereBoardId: 1 }] }), 'a BOARD row with quests is not board-only');
+    assert.ok(pagesG3.eventEntriesOf(o3.index).some((x) => x.censusId === 'EV-0053'), 'listed as an event card (keepable from the Event Catalog)');
+    const gm3 = o3.genMaps.find((x) => x.stageId === wm.quests[0].stageId);
+    assert.deepStrictEqual([gm3.rooms, gm3.areas.map((a) => a.roomCodes[0]), gm3.areas[0].chance, gm3.areas[0].materials, gm3.areas[0].chestCodes,
+      gm3.areas[0].enemies[0][0].level, gm3.targetArea, gm3.targetWith.map((m) => [m.enemyId, m.n])],
+    [2, ['DB_0005_00_00', 'DB_0000_00_00'], [1], [{ materialId: 20, n: 13 }], ['a1', 'i1'], 75, 1, [[502, 1]]]);
+    const dc = entry(o3, 'EV-0027');
+    assert.deepStrictEqual(dc.rows.map((r) => [r.donorEvStageId, r.stageIds]), [[17, [dc.quests[0].stageId]], [18, [dc.quests[1].stageId]]], 'one quest a day');
+    // batch G4: the October 2016 events (donated WW stage rows only: no evStage row, data hole, census window). CELEB EV-0058 / 0059 /
+    // 0071 and BOARD EV-0066 are listed by id (EQ EV-0060 / 0068 / 0072 by type). A page that marks one name with two attributes gives
+    // each member its own row (genAreas member enemyId); EV-0068's later difficulties open from the notice's day (openFrom); the
+    // original drop rows paying Event Coins (EV-0059 / EV-0066) fill the 2016 board set of a data-hole record (eventType 1)
+    for (const id of ['EV-0058', 'EV-0059', 'EV-0066', 'EV-0071']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
+    for (const id of ['EV-0060', 'EV-0068', 'EV-0072', 'EV-0063', 'EV-0064']) assert.ok(!REAL_CONFIG.serve.censusIds.includes(id), id);
+    assert.ok(/batch G4/.test(REAL_CONFIG.serve.censusIdsNote));
+    const g4area = { areas: [{ label: 'Dungeon', room: 'DB_0005_00_00', groups: [{ members: [{ name: 'Foe B', n: 1, enemyId: 502 }], level: 10 },
+      { members: [{ name: 'Foe B', n: 1, enemyId: 504 }], level: 20 }, { target: true, members: [{ name: 'Foe A', n: 1 }] }], chests: 0 }],
+    backExits: false, source: 'khuxwiki page «x»', why: 'w' };
+    const g4master = master();
+    g4master.enemy = g4master.enemy.concat([{ ...g4master.enemy.find((e) => e.enemyId === 502), enemyId: 504, attribute: 3 }]);
+    const g4q = (sid, extra = {}) => genQuest(sid, { wikiEnemies: { 'Foe B': 2, 'Foe A': 1 }, wikiEnemyIds: { 'Foe B': 502 }, targets: [{ id: 501, name: 'Foe A', source: 'khuxwiki' }],
+      genAreas: g4area, window: ['2016-10-21 07:00:00', '2016-11-04 06:59:59'], evStageId: null, ...extra });
+    const g4drops = (sid) => ({ original: true, byName: { 'Foe B': sid }, target: sid + 1, why: 'original rows (stage id + k)',
+      rows: { [sid]: [{ type: 15, id: 0, num: 4, odds: 10000 }], [sid + 1]: [{ type: 15, id: 0, num: 5, odds: 10000 }] } });
+    const fashion = record('EV-0066', [g4q(501010, { genDrops: g4drops(501010) }), g4q(501020, { genDrops: g4drops(501020), openFrom: '2016-10-25' })],
+      { type: 'BOARD', start: '2016-10-21', end: '2016-11-04', evStage: [], window: ['2016-10-21 07:00:00', '2016-11-04 06:59:59'], dataHole: 'no evStage row' });
+    const g4sets = boardSets();
+    g4sets.sets = [{ setKey: '2016-10-halloween', censusIds: ['EV-0066'], boards: [JSON.parse(JSON.stringify(boardSets().sets[0].boards[0]))] }];
+    const o4 = me.buildEvents([fashion], cfg, { ...g4master, ...BOARD_MASTER() }, undefined, {}, null, g4sets, { eventEnemyIds: [] });
+    const ff = entry(o4, 'EV-0066');
+    assert.ok(ff && ff.available && ff.quests.every((q) => q.served && q.labels.includes('originalDrops')), JSON.stringify(ff && ff.quests.map((q) => [q.why, q.labels])));
+    assert.deepStrictEqual([ff.boardSet, ff.eventType, ff.labels.includes('noCoinSource')], ['2016-10-halloween', 1, false], JSON.stringify(ff.labels));
+    assert.deepStrictEqual(ff.quests.map((q) => q.openFrom || null), [null, '2016-10-25'], 'the later difficulty opens on the notice day');
+    const gm4 = o4.genMaps.find((x) => x.stageId === ff.quests[0].stageId);
+    assert.deepStrictEqual(gm4.areas[0].enemies.map((g) => g.map((m) => m.enemyId)), [[502], [504]], 'one row per attribute mark');
   },
 };
 
