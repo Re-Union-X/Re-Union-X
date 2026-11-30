@@ -354,7 +354,9 @@ ALT = {}                                              # texture -> percorso fuor
 # (PvP_PlayerInfo Panel_Title, 160x20, I-120 PvP Part 1, 30-11): absent in the whole JP 4.3.1 dump; its family holds titil
 # «VS PLAYER DECK» 240x20, titil2 rev 00348690 «VS PLAYER» 160x20, titil2 rev 0 «DECK» 80x20, titil4 160x20 (blank): the opponent
 # card title is the 160x20 «VS PLAYER» (latest titil2 revision).
-JP_TWIN = {'PvP_vsPlay_titil3.png': 'PvP_vsPlay_titil2.png'}
+# PvP_Prize02 (score prize icon of ActionMapPvP_PlayerScore, PvP Part 3) is absent from the JP dump: its twin is the
+# score-mode prize star ScorePrize02 (64x64, no text)
+JP_TWIN = {'PvP_vsPlay_titil3.png': 'PvP_vsPlay_titil2.png', 'PvP_Prize02.png': 'ScorePrize02.png'}
 
 
 def jp_tex(name):
@@ -614,7 +616,9 @@ JP_ARM = {'Cursor_Anim_Ranking': ('MyPageAnime0', 'Cursor_Anim_Ranking0'),
           'Cursor_Anim_Chat': ('ActMapTreasureBoxAnim0', 'Cursor_Anim_Chat0'),
           # full artwork «Inspect» of the Medal detail (I-237): the binary creates MedalArtAnim (bone Art_Dummy, frame
           # Art_Dummy00.png) and puts img/art/Art_<artId>.png on it; absent from WW, its own plist would not load
-          'MedalArtAnim': ('ActMapTreasureBoxAnim0', 'MedalArtAnim0')}
+          'MedalArtAnim': ('ActMapTreasureBoxAnim0', 'MedalArtAnim0'),
+          # PvP battle HUD armature (PvP Part 3): created by the ActionMapPvP_* layouts, absent from WW
+          'ActionMapPvPAnimation': ('ActMapTreasureBoxAnim0', 'ActionMapPvPAnimation0')}
 
 results, writes = [], {}            # writes: nome publish -> ('jp', percorso, dati|None) | ('delete')
 for root, opts in roots:
@@ -828,6 +832,13 @@ JP_LWF += ['lwf/battle/KakuseiAttack_Again_%s' % s for s in ('A', 'B', 'pvp_A', 
 # (finora se ne prendevano solo le texture, in LWF_FILL). Delle sue 6 texture manca solo Medal_L_31306.png, il
 # segnaposto della medaglia (nessuna copia nell'estrazione JP): resta assente, come per le Again si vede la medaglia vera
 JP_LWF += ['lwf/battle/Burst_Medal_Change']
+# PvP battle (PvP Part 3, I-120): avatar motions and turn / result headings the WW client loads by path, absent from WW
+JP_LWF += ['lwf/avatar/motion/%s' % m for m in ('pvp_start', 'pvp_turn_win', 'pvp_turn_lose', 'pvp_total_win', 'pvp_total_lose',
+                                                 'pvp_total_draw', 'pvp_player_win', 'pvp_player_lose')]
+JP_LWF += ['lwf/heading/%s' % h for h in ('battle_pvp_win', 'battle_pvp_lose', 'battle_pvp_draw', 'battle_pvp_win2_60f',
+                                         'battle_pvp_lose2_60f', 'battle_pvp_draw2_60f', 'pvp_1-6turn', 'pvp_1-6turn_60f',
+                                         'pvp_last_turn', 'pvp_last_turn_60f', 'pvp_1st', 'pvp_2nd', 'pvp_3rd', 'pvp_4th',
+                                         'pvp_5th', 'pvp_6th')]
 # Meccaniche speciali dei nemici (I-207): assorbimento (absorbAttribute: lwf/battle/Absorb_<Power|Speed|Magic|Uplight|
 # Reverse>, il client salta una LWF assente) e riflesso dei danni (enemyAttack reflection*: Reflection e le icone
 # ActMapReflectionAnim/RIcon_*), assenti dalle risorse WW
@@ -935,6 +946,15 @@ for d in JP_IMG:
             name = d + '/' + rel
             if rel.endswith('.png') and name not in _served_all:
                 writes.setdefault(name, ('jp', p, None))
+# PvP (Part 3, I-120): the deck medal count plates of the PvP battle (img/carouselDeck/DeckMedalNumUI_pvp_%03d.png) and
+# the rank result art (img/result/Result_PvPRank_*), absent from WW. Only these files: the rest of the two JP folders is
+# not needed and may carry drawn Japanese
+for _d, _pre in (('img/carouselDeck', 'DeckMedalNumUI_pvp_'), ('img/result', 'Result_PvPRank_')):
+    _sd = os.path.join(JP_ROOT, *_d.split('/'))
+    if os.path.isdir(_sd):
+        for _rel, _p in latest(_sd).items():
+            if _rel.startswith(_pre) and _rel.endswith('.png') and _d + '/' + _rel not in _served_all:
+                writes.setdefault(_d + '/' + _rel, ('jp', _p, None))
 # fumetto dei propri messaggi della chat (I-210): il client chiede img/chat/Chat_Balloon_A1.png, il JP lo tiene in publish
 if 'img/chat/Chat_Balloon_A1.png' not in _served_all and jp_path('Chat_Balloon_A1.png'):
     writes.setdefault('img/chat/Chat_Balloon_A1.png', ('jp', jp_path('Chat_Balloon_A1.png'), None))

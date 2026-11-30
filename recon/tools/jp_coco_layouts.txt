@@ -152,6 +152,19 @@ PvP_KeyBladeBut_Base.json
 DeckEdit_KeyBladeButton_PvP.json
 BattleResultPvPWinScene.json
 BattleResultPvPLoseScene.json
+# PvP battle HUD (PvP Part 3, 01-12): the WW client loads these by name at /pvp/start (SIGSEGV 0x8 in GLThread without them,
+# bench 30-11); armature ActionMapPvPAnimation on a JP_ARM slot
+ActionMapPvP_AbilityInfo.json
+ActionMapPvP_BaseBuff_Enemy.json
+ActionMapPvP_BaseBuff_Enemy_eff.json
+ActionMapPvP_BaseBuff_Player.json
+ActionMapPvP_BaseBuff_Player_eff.json
+ActionMapPvP_CountTurnUI.json
+ActionMapPvP_EnemyScore.json
+ActionMapPvP_EnemyStatusField.json
+ActionMapPvP_KeyBladeDeck.json
+ActionMapPvP_PlayerScore.json
+ActionMapPvP_PlayerStatusField.json
 ? AdventureTop2_EV_Button.json          # World_Ico7A/7B assenti ovunque: pulsante senza icona (il nostro usa World_Ico10)
 ? AdventureTop2_Raid_Button.json        # Button_Last_Member cercato dal client e assente nell'originale; Raid non provabile offline
 
