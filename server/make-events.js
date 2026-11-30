@@ -1346,6 +1346,9 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       if (unionOfStage.has(q0.stageId)) item.union = unionOfStage.get(q0.stageId);
       // a quest of a datesOf target that the line does not name opens on its own original day (applyDatesOf)
       if (rec.datesOfQuests && !rec.datesOfQuests.includes(q0.stageId)) item.openFrom = rec.origStart;
+      // a quest the original notice opened later than its event (record quest openFrom, a Pacific day; I-344 Part G2: EV-0178 Pt. 16-30
+      // «available starting from Apr. 20, 2017», notice 27133): listed from the Shop week that reaches that day, as above
+      else if (typeof q0.openFrom === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(q0.openFrom) && (!rec.start || q0.openFrom > rec.start)) item.openFrom = q0.openFrom;
       if ((q0.map || {}).levelShifted) { const ls = q0.map.levelShifted; item.levelShift = { from: ls.from, to: ls.to, delta: ls.delta }; }
       entry.quests.push(item);
       srcOf.set(item, q0);

@@ -502,8 +502,8 @@ const tests = {
     // «Genie Jafar - n/10» quests (I-248), the three CELEB rows EV-1305 / EV-1319 / EV-1414 of the 2020 Halloween, Coco and Year-End
     // Countdown quests (I-343), the eight records of I-344 Part A, the 41 of I-344 Part B (36 census ids + 5 siblings), the ten of I-344 Part C,
     // the ten of I-344 Part D (EV-0502 Toy Story by the user rulings of 29-11), the four 2016 records of I-344 Part G batch G1 whose census
-    // type is not served by type (BOARD EV-0002, CELEB EV-0018, CAMP-LOGIN EV-0007 / EV-0020)
-    assert.strictEqual(REAL_CONFIG.serve.censusIds.length, 13 + 35 + 11 + 6 + 1 + 3 + 8 + 41 + 10 + 10 + 4);
+    // type is not served by type (BOARD EV-0002, CELEB EV-0018, CAMP-LOGIN EV-0007 / EV-0020); batch G2: the CELEB EV-0178
+    assert.strictEqual(REAL_CONFIG.serve.censusIds.length, 13 + 35 + 11 + 6 + 1 + 3 + 8 + 41 + 10 + 10 + 4 + 1);
     for (const id of ['EV-0002', 'EV-0007', 'EV-0018', 'EV-0020']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
     for (const id of ['EV-0502', 'EV-0665', 'EV-0689', 'EV-0747', 'EV-0865', 'EV-0866', 'EV-0868', 'EV-0986', 'EV-0992', 'EV-0998']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
     for (const id of ['EV-0460', 'EV-0728', 'EV-1040b', 'EV-1093', 'EV-1161', 'EV-1222b', 'EV-1357']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
@@ -2890,6 +2890,25 @@ const tests = {
     const t = entry(out, 'EV-0051').quests;
     assert.ok(t[1].labels.includes('jpTwinMap') && t[1].mapKey === 63830 && t[0].mapKey === 63830 && t[0].stageId !== t[1].stageId, JSON.stringify(t));
     assert.strictEqual(out.maps.filter((x) => x.key === 63830).length, 1, 'one map item for the round and its twin');
+    // batch G2: EV-0178 (census CELEB, listed by id), no evStage row and no stage row: khuxwiki quests on their JP maps (wikiQuest),
+    // «Complete within N turns» = code 7 / dataType 2 / num N (WW row 742580), Pt. 16-30 open from 2017-04-20 (quest openFrom)
+    assert.ok(REAL_CONFIG.serve.censusIds.includes('EV-0178') && /batch G2/.test(REAL_CONFIG.serve.censusIdsNote));
+    const turns = { code: 7, text: 'Complete within 3 turns', dataType: 2, idType: 0, id: 0, num: 3, reward: { type: 3, id: 90011, num: 1, name: 'Quest Medal 6★' } };
+    const win = (from) => [`2017-04-${from} 07:00:00`, '2017-05-04 06:59:59'];
+    const cc = (sid, extra = {}) => quest(sid, 1, [501], { label: 'wikiQuest', evStageId: null, objectives: [turns, ...jewels], window: win('06'), ...extra });
+    const anniv = record('EV-0178', [cc(66510), cc(66660, { window: win('20'), openFrom: '2017-04-20' }), cc(66670, { openFrom: 'Apr. 20' })],
+      { type: 'CELEB', start: '2017-04-06', end: '2017-05-04', evStage: [] });
+    const o2 = me.buildEvents([anniv], cfg, master());
+    const g2 = entry(o2, 'EV-0178');
+    assert.ok(g2.available && g2.quests.every((q) => q.served && q.labels.includes('wikiQuest')), JSON.stringify(g2.quests.map((q) => q.why)));
+    assert.deepStrictEqual(g2.quests.map((q) => q.openFrom), [undefined, '2017-04-20', undefined], 'only a Pacific day after the start is kept');
+    assert.strictEqual(g2.rows.length, 1, 'no donor row: one row of the record');
+    const st = o2.stage.find((s) => s.stageId === g2.quests[0].stageId);
+    assert.deepStrictEqual([st.submissionRequire[0], st.submissionDataType[0], st.submissionNum[0], st.submissionName[0]], [7, 2, 3, 'Complete within 3 turns']);
+    const cal = require('./event-calendar');
+    const open = (from, to) => cal.currentCards(o2.index, { shopFrom: from, shopTo: to }).flatMap((c) => c.quests.map((q) => q.donorStageId));
+    assert.deepStrictEqual(open('2017-04-03', '2017-04-09'), [66510, 66670], 'first half only before 04-20');
+    assert.deepStrictEqual(open('2017-04-17', '2017-04-23'), [66510, 66660, 66670], 'the week of 04-20: both halves');
   },
 };
 

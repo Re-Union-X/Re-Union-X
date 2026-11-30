@@ -2313,3 +2313,9 @@ EV-0701 as EV-0705 / EV-0790, EV-0265 as EV-0268); EV-0391 is not a worldwide ev
 
 **Raid summon rows** of 2016-05..10 («Lure a ...», «Raid Level: Legendary! Don't Go Alone!», 12 quests) are raid content, not
 event quests (R-G8): they go to the raid census check.
+
+**Batch G2 (EV-0178 «Colossal Creatures Pt. 1-30», rulings R-G2 / R-G3).** No stage row of these quests survives, so the record
+quests carry the khuxwiki values (label `wikiQuest`) on their JP 4.3.1 maps 66510..66800. «Complete within N turns» is objective
+code 7 (dataType 2, num N), as the WW stage rows that say it (e.g. 742580, Proud Event VS Leviathan). The second half
+(Pt. 16-30) opened two weeks after the event: a record quest may carry `openFrom` (a Pacific day after the record start), which
+make-events.js copies to the index quest and event-calendar.js reads, as the `datesOf` quests.
