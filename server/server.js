@@ -39,6 +39,7 @@ const routesRaid = require('./routes-raid'); // raid routes (docs/notes/raid.md)
 const routesEvents = require('./routes-events'); // event quest routes (docs/notes/events.md)
 const routesHsc = require('./routes-hsc'); // High Score Challenges (Events Part 8 Task 5)
 const routesColosseum = require('./routes-colosseum'); // PvE Coliseum (Coliseum Part 1 Task 3)
+const routesPvp = require('./routes-pvp'); // Coliseum PvP (PvP Part 1 Task 3)
 const { eventsTabOrder } = require('./events-tab-order'); // Events tab order (user 10-11)
 const eventBoardRoutes = require('./routes-event-boards'); // Event Coins and Event Boards (type 4)
 const colosseumBoardRoutes = require('./routes-colosseum-boards'); // Coliseum boards (type 3, Coliseum Part 1 Task 5)
@@ -5965,58 +5966,24 @@ function respondRaidPost(res, url) {
 // GET /user/notice (azione 241): raidNotice {isSelfRaid, isOthersRaid} uint,
 // obbligatori. Il client lo chiede scegliendo «Coliseum» nel popup PvP_SelectWindow.
 // GET /colosseum (action 124) and the other PvE Coliseum actions: routes-colosseum.js (colosseum())
-// Coliseum PvP, stato «vuoto» ma valido (nessun avversario, nessuna classifica). Risposte
-// (un campo obbligatorio mancante = «200 ERROR :<id>»):
-// - GET /pvp (195): pvp {pvpId, playNumber, pvpPoint, pvpClass,
-//   pvpRank uint; openRankingId uint64; numParticipant uint}, tutti obbligatori. pvpId = riga
-//   della tabella master pvp, che il client usa senza controllo (riga assente = crash).
-//   pvpClass 1..8 (con la riga rankingPvp presente).
-// - GET/POST /pvp/keyblade (196/197): pvp.keybladeIds [uint64] e
-//   pvp.userDecks (elementi come /user/deck). Corpo del POST:
-//   userDecks [{userDeckId, medals, petBaseSlotMedal}], keybladeIds [uint64].
-// - GET /pvp/vs_list (198): vsUsers [].
-// - GET /ranking/pvpParade (199): pvpParade {pvpClass uint,
-//   rankingPvpTopRanker []}.
-// - GET /ranking/pvp, /own, /border (200/201/202,
-//   con chiave pvpRanking/pvpRankingOwn/pvpRankingBorder): {rankingDatas [] (elemento:
-//   userData, userDetail... per giocatore), rankingStatus int, rankingTermStart e
-//   rankingTermEnd "YYYY-MM-DD HH:MM:SS"}. rankingStatus 2 = elenco, 1/3 = messaggi.
-// - GET /pvp/rewardlist (203): pvpPoint uint64, scoreRewardId [uint].
-// - POST /pvp/entry (204), DELETE /pvp/lock (205): solo ret.
-// Sequenza del pannello PvP: DELETE /pvp/lock -> /pvp -> /pvp/keyblade -> /pvp/vs_list.
-const PVP_ID = Number(process.env.KHUX_PVP_ID || 1);
-function pvpSeason() {
-  // stagione segnaposto: il mese corrente dell'ora del server
-  const [y, m] = serverTime().slice(0, 7).split('-').map(Number);
-  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const mm = String(m).padStart(2, '0');
-  return { start: `${y}-${mm}-01 00:00:00`, end: `${y}-${mm}-${last} 23:59:59` };
+// Coliseum PvP (actions 193-205): routes-pvp.js (PvP Part 1), formats in its header comment. The live week comes from the master
+// pvp rows (make-pvp.js, KHUX_PVP_SRC) through pvp-rules.js pickWeek: owned Keyblades by series (keyblade.category) and the story
+// content date (the shown Shop week, storyCtx().shopFrom).
+var pvpMemo = null;
+function pvp() {
+  return pvpMemo ??= routesPvp({
+    player, savePlayer, masterRows, realNow, clock, serverTime, ret,
+    storyDate: () => String(storyCtx().shopFrom).slice(0, 10),
+    ownedSeries: () => new Set(ownedKeyblades().map((k) => keybladeSeries(k.keybladeId)).filter((c) => c !== undefined)),
+    seriesOf: (id) => keybladeSeries(id),
+  });
+}
+function keybladeSeries(keybladeId) {
+  return masterRows('keyblade').find((r) => r.keybladeId === Number(keybladeId))?.category;
 }
 function respondPvp(res, p, method, body) {
-  if (p === '/pvp') {
-    return send(res, 200, { ret: ret(), pvp: {
-      pvpId: PVP_ID, playNumber: 0, pvpPoint: 0, pvpClass: 1, pvpRank: 0, openRankingId: 0, numParticipant: 0 } });
-  }
-  if (p === '/pvp/keyblade') {
-    if (method === 'POST' && Array.isArray(body?.keybladeIds)) {
-      player.pvpKeybladeIds = body.keybladeIds.map(Number).filter((n) => Number.isSafeInteger(n) && n >= 0);
-      savePlayer();
-    }
-    // solo ret, come prima del 14-10: con pvp.userDecks il client
-      // sostituiva i deck all'avvio e ogni battaglia andava in crash creando l'HUD del giocatore
-      // (banco 14-10, risorse 35). Il Coliseo PvP resta comunque bloccato (I-120)
-      return send(res, 200, { ret: ret() });
-  }
-  if (p === '/pvp/vs_list') return send(res, 200, { ret: ret(), vsUsers: [] });
-  if (p === '/ranking/pvpParade') return send(res, 200, { ret: ret(), pvpParade: { pvpClass: 1, rankingPvpTopRanker: [] } });
-  const rankingKey = { '/ranking/pvp': 'pvpRanking', '/ranking/pvp/own': 'pvpRankingOwn', '/ranking/pvp/border': 'pvpRankingBorder' }[p];
-  if (rankingKey) {
-    const s = pvpSeason();
-    return send(res, 200, { ret: ret(), [rankingKey]: { rankingDatas: [], rankingStatus: 2, rankingTermStart: s.start, rankingTermEnd: s.end } });
-  }
-  if (p === '/pvp/rewardlist') return send(res, 200, { ret: ret(), pvpPoint: 0, scoreRewardId: [] });
-  // /pvp/entry, /pvp/lock, /pvp/clear (194, non analizzata) e altro: il solo involucro
-  return send(res, 200, { ret: ret() });
+  const out = pvp().respond(p, method, body);
+  return send(res, out.status, out.body);
 }
 // playStatus di un elemento di stories[] (verificato sul client, I-201): 0 = mai completata (badge «NEW» nell'elenco
 // Story), 2 = completata (timbro «COMPLETE» sul riquadro TARGET della Story). Il timbro dipende solo dal completamento,
