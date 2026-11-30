@@ -24,6 +24,22 @@ Union χ was removed from the app, which was reduced to a theater mode.
 > All the working documentation (HANDOFF, ISSUES, technical notes, journal) is in English since 22 October 2026;
 > this README is also available [in Italian](README.it.md). Feel free to open an issue.
 
+## How this project is made
+
+The server is the result of human work. Every decision about what it does, how lost content is rebuilt and what the players
+see is taken by the team, often after weeks of design work: the catalogs, the progression systems and the other features that
+exist only on this server came out of those discussions.
+
+We use AI models (Claude) as a tool. They do most of the reverse-engineering and the reconstruction of lost assets, always
+following a design the team has approved. Nothing goes in unchecked: every feature is
+played and tested by people on real devices, and every rebuilt asset, from the boards and enemy textures to the 2016–2017 maps
+missing from the files available to us, is reviewed and approved by a person before it ships. When the results are wrong, they
+are sent back.
+
+If this project is still alive, it is thanks to the community and to the people who paved the way before us. Everyone who
+helped, in any way, is listed in the [credits](#credits), and that matters a lot to us. Each of us has a life and a job: without
+these models we could never have come this far in so little time, however much we love the game.
+
 ## Status
 
 | Phase | Description | Status |

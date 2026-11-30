@@ -24,6 +24,22 @@ Progetto di preservazione: ripristinare **Kingdom Hearts Union χ[Cross] · Dark
 come esperienza giocabile in locale, dopo la chiusura dei server (maggio 2021) e la
 rimozione dall'app di quasi tutte le funzionalità di Union χ, ridotta a theater mode.
 
+## Come è fatto questo progetto
+
+Il server è il risultato di lavoro umano. Ogni decisione su cosa fa, su come si ricostruiscono i contenuti perduti e su cosa
+vedono i giocatori la prende il team, spesso dopo settimane di progettazione: i cataloghi, i sistemi di progressione e le altre
+funzioni che esistono solo su questo server sono nati da quelle discussioni.
+
+Usiamo i modelli di IA (Claude) come strumento. Svolgono quasi tutto il reverse-engineering e la ricostruzione degli asset
+perduti, sempre seguendo un progetto approvato dal team. Niente entra senza
+controllo: ogni funzione viene giocata e provata da persone su dispositivi reali, e ogni asset ricostruito, dalle board e dalle
+texture dei nemici alle mappe del 2016–2017 assenti dai file a nostra disposizione, viene controllato e approvato da una persona
+prima di essere pubblicato. Quando i risultati sono sbagliati, vengono rimandati indietro.
+
+Se questo progetto è ancora vivo, è grazie alla community e alle persone che ci hanno aperto la strada. Chiunque abbia aiutato,
+in qualsiasi modo, è elencato nei [ringraziamenti](#ringraziamenti), e per noi conta molto. Ognuno di noi ha una vita e un
+lavoro: senza questi modelli non saremmo mai arrivati fin qui in così poco tempo, per quanto amiamo il gioco.
+
 ## Stato
 
 | Fase | Descrizione | Stato |
