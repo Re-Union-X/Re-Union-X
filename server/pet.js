@@ -477,6 +477,8 @@ function makePet(ctx) {
     body.isPetSlot = ids.includes(id) ? 1 : 0;
     body.petRank = petSubslotData(ids).rank;
     body.updatePetRank = petSubslotData(ids.filter((x) => x !== id)).rank;
+    // the PvP setups holding the medal (PvP Part 2, routes-pvp.js pvpRemovals; element {userKeybladeId, slotNumber, isRemovePetBaseSlot})
+    if (ctx.pvpRemovals && id > 0) body.removePvpDecks = ctx.pvpRemovals([id]);
     ctx.send(res, 200, body);
   }
 
