@@ -1,6 +1,6 @@
 # Coliseum PvP (I-120): design
 
-Status: draft for the user's approval, 30-11-2026.
+Status: **approved by the user, 30-11-2026.**
 Research: private `tmp\pvp\PVP_RESEARCH.md` (client requests and formats, ReLux's implementation, original rules from the Notices).
 
 ## Intent
@@ -140,7 +140,14 @@ Notices and the docs, as for the rest of their donations.
 - Order of the requests: `DELETE /pvp/lock`, `/pvp`, `/pvp/keyblade`, `/pvp/vs_list`, panel. Then `/pvp/start {vsUserId}`,
   the battle (run by the client), and `/pvp/clear {resultType, maximumDamage, guiltBurstMaximumDamage}`.
 - **PvP decks** have their own ids: one deck per required Keyblade, with ids apart from the normal decks.
-  - They are stored in the save and are never empty. They start as a copy of the player's current setup on that Keyblade.
+  - They are stored in the save and are never empty (the client crashes on an empty one).
+  - **First use of a Keyblade (user OK 30-11):** the PvP deck is filled with the medals the player has on that Keyblade in
+    the normal deck.
+    - If a medal would end up in two PvP setups, it stays in the first, and the other setup gets the best free medal that fits.
+    - If the Keyblade has no normal deck, the PvP deck is filled like the client's «Optimize Medals»: the player's best medals
+      that fit the Keyblade.
+  - **Later weeks:** a Keyblade already used in PvP keeps its saved PvP setup; it is not copied again.
+  - The player edits PvP decks freely («Equipment» / «Optimize Medals»). Normal decks are never touched.
   - A medal can't be in two PvP setups (original rule). This is checked on POST `/pvp/keyblade`.
   - `removePvpDecks` in preremove (I-038) is filled with the known element format.
 - **Tries:** `playNumber` counts down on `/pvp/start` and is reset at the day boundary of the fake clock.
@@ -243,8 +250,8 @@ Notices and the docs, as for the rest of their donations.
 - The top prize bracket needs almost every battle of the week won.
 - Weekly prize paid to the Present Box at the week change, or on the first login after it.
 - Class and rank derived from wins (100 virtual players). The ranking screens list the generated opponents.
-- PvP decks: own ids, never empty, starting from a copy of the player's current setup. The one-medal-per-setup rule is
-  checked on save.
+- PvP decks: own ids. The one-medal-per-setup rule is checked on save. The starting content was confirmed by the user (see
+  Battle loop).
 - The opponent's pet is copied from the player's pet, with a random pet outfit when one is available.
 - Random gender for the opponents, with matching avatar parts.
 - The +5 tries pack is left out. The Darkgnaw Challenge is left out (separate event).
