@@ -1173,7 +1173,7 @@ verificale e ricerca»).
 
 **Part F serves 109 of 110.**
 
-## Part G: 2016-04..10 and the wiki-only rows (research 30-11-2026, rulings pending)
+## Part G: 2016-04..10 and the wiki-only rows (research 30-11-2026; rulings R-G1..R-G9 approved as recommended by the user 30-11)
 
 **Scope.** Ruling 1 (last part). Private research: `D:\Progetto_Restauro_KH_UX\tmp\i344\partg\PARTG_RESEARCH.md` (scripts and
 outputs in the same folder). Part G would add **194 quests** (4,958 -> 5,152): 58 exact, 30 for EV-0178 (1st Anniversary), 106 on
