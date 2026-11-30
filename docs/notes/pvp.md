@@ -31,3 +31,28 @@ Spec `docs/superpowers/specs/2026-11-30-pvp-design.md`, plan `docs/superpowers/p
 
 Open for Part 2+: the yellow tag «3,000 Jewel pack = +5 tries» under Daily tries (the pack is not sold here: Notice or hide),
 «Goal» reads the rank brackets (Part 5 maps them to wins), Begin / decks / opponents (Parts 2-4).
+
+## Part 2 (30-11): PvP decks
+
+- **`/pvp/keyblade`** (196/197) is routed to `routes-pvp.js` (until Part 1 it went to the generic answer). Answer
+  `pvp {keybladeIds: userKeybladeId[], userDecks: [{userDeckId: 9000000 + userKeybladeId, userKeybladeId, deckMedals, petBaseSlotMedal}]}`,
+  never empty. The POST (on «Confirm» of the deck screen) carries `{userDecks [{userDeckId, medals, petBaseSlotMedal}], keybladeIds}`.
+- **Setups** (`pvp-rules.js deckSetups / saveSetups`): first use copies the normal active deck; a medal already in an earlier
+  setup is replaced by the best free one; no normal deck = strongest free medals; saved setups are kept; unowned medals are dropped
+  and refilled; one medal per setup is checked among the Keyblades in play. Preremove (236) lists the PvP slots in `removePvpDecks`.
+- **Begin crash (SIGSEGV 0x2c, client research 30-11):** the deck screen loads `img/ui/PvP_Keybtn_on/_off/_Disable.png` by path
+  into the 9-slice `KB_Button`; none was served. Now served from JP 4.3.1 (`import_jp_coco.py` PATCHES `pvp_keybtn`), with
+  `img/ui/PvP_PlayerISelect_Panel2/2b/2c.png` for the opponent cards (`pvp_select`). Resources 221.
+
+### Bench 30-11 (resources 221, save pvp1c)
+
+| Step | Result |
+|---|---|
+| Login (the client fetches `/pvp/keyblade` at login) | home loads |
+| PVP → Begin | «Select Keyblade order.»: Three Wishes +15, Sleeping Lion +35.1, Darkgnaw +35 (the week's Keyblades), medals, Daily tries 5 |
+| Equipment → Swap Medals → one medal swapped | STR 352026 → 346385 on the PvP setup |
+| Confirm | `POST /pvp/keyblade` with the three setups (ids 9000005/7/11), saved; «Select an opponent and begin the battle.» opens (empty until Part 3) |
+| Story quest 16 with the normal deck | normal Three Wishes deck unchanged (Mickey, STR 352026), battle starts (the 14-10 check) |
+
+Not benched: the preremove list (sell confirmation). The posted `petBaseSlotMedal` is not stored (the 6th slot follows the
+normal deck); to revisit with the opponents (Part 3/4).
