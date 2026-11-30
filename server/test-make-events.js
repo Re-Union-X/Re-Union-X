@@ -1789,6 +1789,13 @@ const tests = {
     const o2 = entry(out2, 'E-O2');
     assert.ok(o2.quests[0].labels.includes('originalDrops') && !o2.labels.includes('eventCoins'), JSON.stringify(o2.labels));
     assert.strictEqual(o2.boardSet, 'hole-2016-09', 'original coin drops fill the boards');
+    // patch #24 (user 30-11-2026): a member with no pinnable original row keeps its earlier rebuilt row: both labels
+    const mixed = genQuest(702350, { genDrops: { original: true, byName: { 'Foe B': 702350 }, target: 702351,
+      rows: { 702350: [{ type: 3, id: 90011, num: 1, odds: 2500 }], 702351: [{ type: 3, id: 90011, num: 1, odds: 5000 }], 2316299: [{ type: 15, id: 0, num: 20, odds: 10000 }] },
+      rebuilt: { names: ['Foe B'], chests: false, rows: [2316299], why: 'kept' } } });
+    mixed.genDrops.byName['Foe B'] = 2316299;
+    const q3 = entry(me.buildEvents([record('E-O3', [mixed])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] }), 'E-O3').quests[0];
+    assert.ok(q3.served && q3.labels.includes('originalDrops') && q3.labels.includes('coinDropsRebuilt') && !q3.labels.includes('dropsCalibrated'), JSON.stringify(q3.labels));
   },
   // Events Part 10c Task 4: a quest whose original clear could summon a raid boss (record raidSummon {boss, why}): no served raid row
   // of that boss has the HP of the period, so the quest is served without the summon and labelled raidSummonLater

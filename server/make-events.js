@@ -1414,6 +1414,12 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
           const dl = gd.original ? 'originalDrops'
             : Object.values(gd.rows || {}).some((rows) => rows.some((x) => x.type === 15)) ? 'coinDropsRebuilt' : 'dropsCalibrated';
           if (!qLabels.includes(dl) && !(dl === 'dropsCalibrated' && qLabels.includes('wikiDrop'))) { qLabels.push(dl); item.labels = qLabels; }
+          // original rows with some members (or chests) kept on their earlier rebuilt row (genDrops.rebuilt {names, chests, rows}, patch #24,
+          // user 30-11-2026): both labels, the rebuilt one by what those rows pay
+          if (gd.original && gd.rebuilt) {
+            const rl = (gd.rebuilt.rows || []).some((r0) => ((gd.rows || {})[String(r0)] || []).some((x) => x.type === 15)) ? 'coinDropsRebuilt' : 'dropsCalibrated';
+            if (!qLabels.includes(rl)) { qLabels.push(rl); item.labels = qLabels; }
+          }
         }
         q = { ...q, enemies: g.enemies, targets: g.targets };
       }

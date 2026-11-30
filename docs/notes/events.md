@@ -2337,3 +2337,16 @@ Coin boards (5 sets, 14 boards). Private drivers `tmp/events/i344/build_i344g.py
 - **Board card art** (user approved 30-11 in game): 23 blank boards got pictures, 11 JP 4.3.1 cards (2300001..04, 2300007/08,
   2300014, 2300038/39, 2200040) and 12 khuxwiki card pictures (Special Bonus #1/#2, Bonus Chip / Dale, Moana, Maui; label
   boardArt), sources in reference/board_art_2016, loc files in raid_loc/img/sphere_incentive_ev.
+
+**Original drop rows, round 2 (30 November 2026, master rev 420, resources 219).** 31 Part 10b generated quests of
+`hole_2016_18.json` (EV-0074, 0080, 0090, 0094, 0095, 0099, 0123, 0153, 0240) and EV-0042 now drop from their original
+2016-17 reward rows (`stageId + k`, label originalDrops) instead of the rebuilt rows. Rows +2 and up only where pinned with
+evidence (coin rows rising with member level: EV-0074 Mega-Shadow / Gigas Shadow / Gold Tricholoma +2..+5, EV-0094 Strange Tree
++2..+6, EV-0123 +2/+3, EV-0240 +2..+4; EV-0099 +2 the Gold Tricholoma; EV-0153 Advanced +2 the Huge Shenaneggan; EV-0080 +4 the
+Gold Tricholoma; EV-0042 +4 the Huge Shenaneggan, which replaces the R-E7 wikiDrop row of the same contents). A special member no
+original row can be pinned to keeps its earlier rebuilt row (EV-0080 I-307 5★ and chest medals, EV-0153 Shenaneggan coins):
+those quests carry both labels. Left out: EV-0116 / EV-0125 (their rows pay reward type 32, in no row of our master). The board
+sets of EV-0074 / 0090 / 0099 / 0153 / 0240 are still handed out. EV-0015's unreferenced rows 1500100..1500190 are not proven to
+be chest rows: unused.
+- **Private record patch #24**, after #23: `tmp\events\unbuilt\patch_original_drops.py` (+ frozen
+  `patch_original_drops_rebuilt.json`); then `tmp\events\i344\build_i344e.py` (EV-0042) and the Part G drivers.

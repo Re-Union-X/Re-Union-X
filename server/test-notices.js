@@ -567,6 +567,7 @@ for (const web of [false, true]) {
   check(/Classic Donald/.test(l3) && /reconstructed|\{rebuilt\}/.test(l3) && /Classic Goofy/.test(l3) && /Bonus Time/.test(l3), 'hole 10c hours');
   check(/raid boss/.test(l3) && /\*\*10 quests\*\*/.test(l3), 'hole 10c summons');
   check(!/restored/i.test(l3), 'hole 10c: no «restored» (project rule)');
+  check(/For \*\*31 quests\*\* the original drop tables/.test(n.eventHoleLines({ hole: { events: 3, served: 10, quests: 10, generated: 40, originalDrops: 31 } }).join(' ')), 'hole section: original drop rows line');
   // I-344 Part G (30-11): the April-October 2016 paragraph, from the early facts
   const lG = n.eventHoleLines({ hole: { events: 3, served: 10, quests: 10 }, early: { events: 26, served: 131, quests: 131, generated: 72, originalDrops: 49, boards: 5, laterRunVersion: 2, summonsLater: 90 } }).join(' ');
   check(/April to October 2016/.test(lG) && /26 events/.test(lG) && /131 of their 131 quests/.test(lG) && /\*\*49\*\*/.test(lG) && /5 sets of Event Boards/.test(lG)
