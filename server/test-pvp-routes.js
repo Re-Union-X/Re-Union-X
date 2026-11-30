@@ -18,6 +18,7 @@ function server({ owned = [301], storyDate = '2019-01-01' } = {}) {
     player, savePlayer: () => {}, masterRows: (n) => (n === 'pvp' ? ROWS : []), realNow: () => NOW, clock,
     serverTime: () => '2018-06-05 10:00:00', ret: () => ({ code: 0 }),
     storyDate: () => storyDate, ownedSeries: () => new Set(owned), seriesOf: (id) => CATEGORY[id],
+    fakeWeek: () => ({ start: 'W-START', end: 'W-END' }),
   });
   return { r, player };
 }
@@ -55,6 +56,24 @@ const tests = {
     assert.strictEqual(rk.rankingStatus, 2);
     assert.deepStrictEqual(rk.rankingDatas, []);
     assert.deepStrictEqual(r.respond('/pvp/lock', 'DELETE', null).body, { ret: { code: 0 } });
+  },
+  served_rows_dates() {
+    // the live week's row runs over the current game week (fake time); every other row lies in the past, so no stale original date
+    // («Ends in 0 minutes») and no other week can look open
+    const { r } = server();
+    const pvpRows = r.servedRows('pvp', ROWS, NOW);
+    const live = pvpRows.find((x) => x.pvpId === 2018061), other = pvpRows.find((x) => x.pvpId === 2018062);
+    assert.strictEqual(live.startTime, 'W-START');
+    assert.strictEqual(live.endTime, 'W-END');
+    assert.ok(other.endTime < '2016-01-01', other.endTime);
+    const rk = r.servedRows('rankingPvp', ROWS.map((x) => ({ rankingId: x.rankingId, startDatetime: x.startTime, endDatetime: x.endTime })), NOW);
+    assert.strictEqual(rk.find((x) => x.rankingId === 2018061).endDatetime, 'W-END');
+    assert.ok(rk.find((x) => x.rankingId === 2018062).endDatetime < '2016-01-01');
+    assert.deepStrictEqual(r.servedRows('stage', [{ a: 1 }], NOW), [{ a: 1 }]);
+  },
+  served_rows_without_live_week() {
+    const { r } = server({ owned: [] });
+    for (const x of r.servedRows('pvp', ROWS, NOW)) assert.ok(x.endTime < '2016-01-01');
   },
   keyblade_post_keeps_ids() {
     const { r, player } = server();

@@ -70,8 +70,24 @@ function routesPvp(deps) {
     return ok();
   }
 
-  return { respond, liveWeek };
+  // served master rows (server.js servedMasterRows): the live week's pvp / rankingPvp row runs over the current game week in fake
+  // time (deps.fakeWeek: {start, end} strings); every other row is moved to PAST, so a stale original date never shows («Ends in
+  // 0 minutes», bench 30-11) and no other week can look open
+  function servedRows(name, rows, realMs = realNow()) {
+    if (name !== 'pvp' && name !== 'rankingPvp') return rows;
+    const w = liveWeek(realMs);
+    const wk = w ? deps.fakeWeek(realMs) : null;
+    const liveId = w ? (name === 'pvp' ? w.pvp.pvpId : w.pvp.rankingId) : null;
+    return rows.map((r) => {
+      const id = name === 'pvp' ? r.pvpId : r.rankingId;
+      const [s, e] = id === liveId ? [wk.start, wk.end] : PAST;
+      return name === 'pvp' ? { ...r, startTime: s, endTime: e } : { ...r, startDatetime: s, endDatetime: e };
+    });
+  }
+
+  return { respond, liveWeek, servedRows };
 }
+const PAST = ['2015-01-01 00:00:00', '2015-01-07 23:59:59'];
 
 module.exports = routesPvp;
 module.exports.offAnswer = offAnswer;

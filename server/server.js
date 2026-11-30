@@ -772,6 +772,10 @@ function servedMasterRows(name, realMs) {
       });
     } catch (e) { console.log(`[colosseum] served rows: ${e.message}`); return rows; }
   }
+  // pvp / rankingPvp: the live PvP week runs over this game week in fake time, every other row in the past (routes-pvp.js servedRows)
+  if (name === 'pvp' || name === 'rankingPvp') {
+    try { return pvp().servedRows(name, rows, realMs); } catch (e) { console.log(`[pvp] served rows: ${e.message}`); return rows; }
+  }
   if (name === 'moogleshop') {
     const end = clock.fakeString(clock.weekStartOf(clock.weekIndex(realMs) + 1), clock.twinOffset(realMs));
     return rows.map((r) => (r.display ? { ...r, endDate: end } : r));
@@ -841,6 +845,8 @@ function masterBody(name) {
   if (name === 'sphere') key += `:${sphereServedKey()}`;
   // colosseumStage: the live season and its end (a keep can change mid-session)
   if (name === 'colosseumStage') { try { const c = colosseum().closeDate(sessionRealMs()); key += `:col${c ? `${c.colosseumStageId}@${c.date}` : '-'}:${colosseum().weekCloseDate(sessionRealMs())}`; } catch (e) { key += `:err${Date.now()}`; } }
+  // pvp / rankingPvp: the live week (the player's Keyblades and story can change it at the next game week)
+  if (name === 'pvp' || name === 'rankingPvp') { try { const w = pvp().liveWeek(sessionRealMs()); key += `:pvp${w ? w.pvp.pvpId : '-'}@${clock.weekIndex(sessionRealMs())}`; } catch (e) { key += `:err${Date.now()}`; } }
   // evStage: the HSC rows served open follow the listed cards (a keep can change mid-session)
   // evMedalList: the phantom's merged list follows the same listed cards (I-287)
   if (name === 'evStage' || name === 'evMedalList') { const ids = hscListedIds(sessionRealMs()); key += `:hsc${ids ? [...ids].sort((a, b) => a - b).join(',') : 'all'}`; }
@@ -5976,6 +5982,10 @@ function pvp() {
     storyDate: () => String(storyCtx().shopFrom).slice(0, 10),
     ownedSeries: () => new Set(ownedKeyblades().map((k) => keybladeSeries(k.keybladeId)).filter((c) => c !== undefined)),
     seriesOf: (id) => keybladeSeries(id),
+    fakeWeek: (realMs) => {
+      const w = clock.weekIndex(realMs), off = clock.twinOffset(realMs);
+      return { start: clock.fakeString(clock.weekStartOf(w), off), end: clock.fakeString(clock.weekStartOf(w + 1) - 1000, off) };
+    },
   });
 }
 function keybladeSeries(keybladeId) {
