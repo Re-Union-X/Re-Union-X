@@ -81,6 +81,12 @@ PATCHES = {
     'moogle_tabs': {'img': {'img/ui/Mogshop_tab_%s.png' % s: 'Mogshop_tab_%s.png' % s.lower() for s in ('Off', 'On')}},
     'moogle_traits': {'img': {'img/ui/%s_%s.png' % (b, s): '%s_%s.png' % (b, s) for b in ('But29', 'But31')
                               for s in ('Off', 'On')}},
+    # pvp_keybtn (PvP_KeyBladeButton, I-120 Part 2, 30-11): on Begin the client loads img/ui/PvP_Keybtn_on/_off/_Disable.png into
+    # the 9-slice ImageView KB_Button of each PvP Keyblade button; none is in the WW resources: SIGSEGV 0x2c on Begin (bench 30-11,
+    # the I-049 pattern). _off survives only under cocostudio/publish/ in the JP dump (jp_tex finds it by name).
+    'pvp_keybtn': {'img': {'img/ui/PvP_Keybtn_%s.png' % s: 'PvP_Keybtn_%s.png' % s for s in ('on', 'off', 'Disable')}},
+    # pvp_select (PvP_PlayerInfo): the opponent card loads img/ui/PvP_PlayerISelect_Panel2/2b/2c.png into VSPlaye_Ranking (not 9-slice)
+    'pvp_select': {'img': {'img/ui/PvP_PlayerISelect_Panel2%s.png' % s: 'PvP_PlayerISelect_Panel2%s.png' % s for s in ('', 'b', 'c')}},
 }
 
 ap = argparse.ArgumentParser()

@@ -146,8 +146,8 @@ PvP_SelectWindow.json                   need=Colosseum_But,PvP_But,Txt_PvP_off,T
 AdventureTop2_PvP_Button.json
 AdventureTop2_PvPInfo_ver260.json
 StartDeckPvPScene.json
-PvP_PlayerInfo.json
-PvP_KeyBladeButton.json
+PvP_PlayerInfo.json                     patch=pvp_select
+PvP_KeyBladeButton.json                 patch=pvp_keybtn
 PvP_KeyBladeBut_Base.json
 DeckEdit_KeyBladeButton_PvP.json
 BattleResultPvPWinScene.json
