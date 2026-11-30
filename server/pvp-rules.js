@@ -4,14 +4,21 @@
 //   holdKeyblade[0 .. validHoldKeyblade-1] and its startTime date is not later than the story content date (spec decisions 1 and
 //   11). The next qualifying week after the last one picked, in startTime order, cycling round; stored per game week, so it never
 //   changes inside one (a Keyblade gained or a story step mid-week counts from the next game week).
-// - Tries: TRIES_PER_DAY per fake-clock day (clock.dayIndex); no +5 pack (spec non-goal).
+// - Tries: TRIES_PER_DAY per fake-clock day (clock.dayIndex), +VIP_TRIES_BONUS while the VIP benefit is active (spec decision 12:
+//   the VIP benefit stands for the Weekly Jewels Extravaganza pass, which gave +5 tries). VIP is read at each call.
+// - Battle (Part 3, plan docs/superpowers/plans/2026-11-30-pvp-part3.md): startBattle uses a try and records state.battle;
+//   clearBattle closes it once (a second clear, or one with no battle, counts nothing and answers state.lastClear). Points
+//   (WIN_POINTS / OTHER_POINTS) and wins count to the game week the battle STARTED in. scoreRowsDue pays each point row once per
+//   game week (state.paid).
 'use strict';
 
 const TRIES_PER_DAY = 5;
 const KEEP = 8; // game weeks / days kept in the state
-const NO_WEEK = 0; // state.weeks value of a game week with no playable week
+const NO_WEEK = 0;
+const VIP_TRIES_BONUS = 5;
+const WIN_POINTS = 30, OTHER_POINTS = 10; // state.weeks value of a game week with no playable week
 
-const newState = () => ({ weeks: {}, lastPvpId: 0, days: {}, wins: {}, points: {}, decks: {} });
+const newState = () => ({ weeks: {}, lastPvpId: 0, days: {}, wins: {}, points: {}, decks: {}, played: {}, paid: {}, battle: null, battleSeq: 0, lastClear: null });
 
 const byStart = (a, b) => a.pvp.startTime.localeCompare(b.pvp.startTime) || a.pvp.pvpId - b.pvp.pvpId;
 const required = (w) => w.pvp.holdKeyblade.slice(0, w.pvp.validHoldKeyblade);
@@ -44,14 +51,56 @@ function pickWeek(weeks, state, { weekIndex, ownedSeries, storyDate, seriesOf = 
   return next;
 }
 
-const triesLeft = (state, dayIndex) => Math.max(0, TRIES_PER_DAY - (state.days[dayIndex] || 0));
+const triesPerDay = (vip) => TRIES_PER_DAY + (vip ? VIP_TRIES_BONUS : 0);
+const triesLeft = (state, dayIndex, vip = false) => Math.max(0, triesPerDay(vip) - (state.days[dayIndex] || 0));
 
-function useTry(state, dayIndex) {
-  if (triesLeft(state, dayIndex) <= 0) return false;
+function useTry(state, dayIndex, vip = false) {
+  if (triesLeft(state, dayIndex, vip) <= 0) return false;
   state.days[dayIndex] = (state.days[dayIndex] || 0) + 1;
   prune(state.days, dayIndex - KEEP + 1);
   return true;
 }
+
+// ---- Battle (Part 3) ----
+function startBattle(state, { dayIndex, weekIndex, vsUserId, pvpId, vip = false }) {
+  if (!useTry(state, dayIndex, vip)) return { ok: false, why: `no tries left on day ${dayIndex}` };
+  // a pending battle never cleared is replaced: its try stays used (leaving a battle costs the try, as in the original)
+  state.battleSeq = (state.battleSeq || 0) + 1;
+  state.battle = { weekIndex, pvpId, vsUserId, n: state.battleSeq };
+  return { ok: true };
+}
+
+const NO_CLEAR = Object.freeze({ counted: false, status: 2, weekIndex: -1, points: 0, wins: 0, gained: 0 });
+function clearBattle(state, resultType) {
+  const b = state.battle;
+  if (!b) return { ...(state.lastClear || NO_CLEAR), counted: false };
+  const rt = Number(resultType);
+  const status = rt === 1 ? 1 : rt === 2 ? 2 : 3;
+  const gained = status === 1 ? WIN_POINTS : OTHER_POINTS;
+  const w = b.weekIndex;
+  for (const k of ['points', 'wins', 'played']) state[k] ||= {};
+  state.points[w] = (state.points[w] || 0) + gained;
+  if (status === 1) state.wins[w] = (state.wins[w] || 0) + 1;
+  state.played[w] = (state.played[w] || 0) + 1;
+  for (const k of ['points', 'wins', 'played']) prune(state[k], w - KEEP + 1);
+  const out = { counted: true, status, weekIndex: w, points: state.points[w], wins: state.wins[w] || 0, gained };
+  state.lastClear = out;
+  state.battle = null;
+  return { ...out };
+}
+
+// rows: the week's pvpScoreReward rows; returns the newly reached ones (score order) and records them as paid
+function scoreRowsDue(state, weekIndex, rows) {
+  state.paid ||= {};
+  const paid = (state.paid[weekIndex] ||= []);
+  const pts = (state.points || {})[weekIndex] || 0;
+  const due = rows.filter((r) => r.score <= pts && !paid.includes(r.scoreRewardId)).sort((a, b) => a.score - b.score);
+  for (const r of due) paid.push(r.scoreRewardId);
+  prune(state.paid, weekIndex - KEEP + 1);
+  return due;
+}
+
+const rankOf = (wins) => Math.max(1, 100 - 3 * (wins || 0));
 
 // ---- PvP setups (Part 2; spec «Battle loop», start rule user OK 30-11) ----
 // state.decks[userKeybladeId] = userMedalId[] (0 = empty slot), separate from the normal decks. One medal per setup counts among the
@@ -129,4 +178,5 @@ function removalsOf(state, userMedalIds, kbIds) {
   return out;
 }
 
-module.exports = { TRIES_PER_DAY, newState, pickWeek, triesLeft, useTry, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };
+module.exports = { TRIES_PER_DAY, VIP_TRIES_BONUS, WIN_POINTS, OTHER_POINTS, newState, pickWeek, triesPerDay, triesLeft, useTry,
+  startBattle, clearBattle, scoreRowsDue, rankOf, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };

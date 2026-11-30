@@ -167,6 +167,98 @@ const tests = {
     assert.ok(Object.keys(s.days).length <= 8, `days ${Object.keys(s.days).length}`);
     assert.ok(Object.keys(s.weeks).length <= 8, `weeks ${Object.keys(s.weeks).length}`);
   },
+  // ---- Part 3: battle bookkeeping ----
+  start_uses_a_try() {
+    const s = rules.newState();
+    assert.deepStrictEqual(rules.startBattle(s, { dayIndex: 3, weekIndex: 0, vsUserId: 100001, pvpId: 7 }), { ok: true });
+    assert.strictEqual(rules.triesLeft(s, 3), 4);
+    assert.strictEqual(s.battle.vsUserId, 100001);
+  },
+  start_without_tries_refused() {
+    const s = rules.newState();
+    for (let i = 1; i <= 5; i++) assert.strictEqual(rules.startBattle(s, { dayIndex: 3, weekIndex: 0, vsUserId: 100000 + i, pvpId: 7 }).ok, true);
+    const r = rules.startBattle(s, { dayIndex: 3, weekIndex: 0, vsUserId: 100009, pvpId: 7 });
+    assert.strictEqual(r.ok, false);
+    assert.ok(r.why);
+    assert.strictEqual(rules.triesLeft(s, 3), 0);
+    assert.strictEqual(s.battle.vsUserId, 100005);
+  },
+  status_matches_result() {
+    for (const [rt, status, gained] of [[1, 1, 30], [2, 2, 10], [0, 3, 10], [3, 3, 10]]) {
+      const s = rules.newState();
+      rules.startBattle(s, { dayIndex: 0, weekIndex: 0, vsUserId: 100001, pvpId: 7 });
+      const c = rules.clearBattle(s, rt);
+      assert.strictEqual(c.counted, true);
+      assert.strictEqual(c.status, status, `rt ${rt}`);
+      assert.strictEqual(c.gained, gained, `rt ${rt}`);
+    }
+    assert.strictEqual(rules.WIN_POINTS, 30);
+    assert.strictEqual(rules.OTHER_POINTS, 10);
+  },
+  clear_is_idempotent() {
+    const s = rules.newState();
+    rules.startBattle(s, { dayIndex: 0, weekIndex: 0, vsUserId: 100001, pvpId: 7 });
+    const a = rules.clearBattle(s, 1), b = rules.clearBattle(s, 1);
+    assert.strictEqual(a.counted, true);
+    assert.strictEqual(b.counted, false);
+    assert.strictEqual(b.status, a.status);
+    assert.strictEqual(b.points, a.points);
+    assert.strictEqual(s.points[0], 30);
+    assert.strictEqual(s.wins[0], 1);
+  },
+  clear_without_start_ignored() {
+    const s = rules.newState();
+    const c = rules.clearBattle(s, 1);
+    assert.deepStrictEqual(c, { counted: false, status: 2, weekIndex: -1, points: 0, wins: 0, gained: 0 });
+    assert.deepStrictEqual(s.points, {});
+  },
+  clear_counts_to_battle_week() {
+    const s = rules.newState();
+    rules.startBattle(s, { dayIndex: 30, weekIndex: 4, vsUserId: 100001, pvpId: 7 });
+    const c = rules.clearBattle(s, 1);
+    assert.strictEqual(c.weekIndex, 4);
+    assert.strictEqual(s.points[4], 30);
+    assert.strictEqual(s.points[5], undefined);
+  },
+  score_rows_paid_once() {
+    const s = rules.newState();
+    const rows = [{ scoreRewardId: 2, score: 500 }, { scoreRewardId: 1, score: 300 }];
+    s.points[0] = 310;
+    assert.deepStrictEqual(rules.scoreRowsDue(s, 0, rows).map((r) => r.scoreRewardId), [1]);
+    assert.deepStrictEqual(rules.scoreRowsDue(s, 0, rows), []);
+    s.points[0] = 520;
+    assert.deepStrictEqual(rules.scoreRowsDue(s, 0, rows).map((r) => r.scoreRewardId), [2]);
+  },
+  vip_gives_ten_tries() {
+    const s = rules.newState();
+    assert.strictEqual(rules.VIP_TRIES_BONUS, 5);
+    assert.strictEqual(rules.triesPerDay(true), 10);
+    assert.strictEqual(rules.triesLeft(s, 3, true), 10);
+    for (let i = 0; i < 7; i++) assert.strictEqual(rules.useTry(s, 3, true), true);
+    assert.strictEqual(rules.triesLeft(s, 3, false), 0);
+    assert.strictEqual(rules.triesLeft(s, 3, true), 3);
+    for (let i = 0; i < 3; i++) assert.strictEqual(rules.useTry(s, 3, true), true);
+    assert.strictEqual(rules.useTry(s, 3, true), false);
+    assert.strictEqual(rules.startBattle(rules.newState(), { dayIndex: 1, weekIndex: 0, vsUserId: 1, pvpId: 1, vip: true }).ok, true);
+  },
+  rank_from_wins() {
+    assert.strictEqual(rules.rankOf(0), 100);
+    assert.strictEqual(rules.rankOf(10), 70);
+    assert.strictEqual(rules.rankOf(40), 1);
+  },
+  old_state_without_battle_keys() {
+    const s = { weeks: {}, lastPvpId: 0, days: {}, wins: {}, points: {}, decks: {} };
+    assert.strictEqual(rules.startBattle(s, { dayIndex: 0, weekIndex: 0, vsUserId: 100001, pvpId: 7 }).ok, true);
+    const c = rules.clearBattle(s, 2);
+    assert.strictEqual(c.counted, true);
+    assert.strictEqual(s.points[0], 10);
+    assert.deepStrictEqual(rules.scoreRowsDue(s, 0, [{ scoreRewardId: 1, score: 10 }]).length, 1);
+  },
+  battle_maps_pruned() {
+    const s = rules.newState();
+    for (let w = 0; w < 30; w++) { rules.startBattle(s, { dayIndex: w * 7, weekIndex: w, vsUserId: 1, pvpId: 1 }); rules.clearBattle(s, 1); rules.scoreRowsDue(s, w, [{ scoreRewardId: 1, score: 1 }]); }
+    for (const k of ['points', 'wins', 'played', 'paid']) assert.ok(Object.keys(s[k]).length <= 8, `${k} ${Object.keys(s[k]).length}`);
+  },
 };
 
 let failed = 0;
