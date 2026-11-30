@@ -20,7 +20,7 @@ const week = (pvpId, stageId, start, scores, brackets) => ({
 });
 const REG = week(2019083, 78610, '2019-08-20', [score(201901, 300), score(201902, 500)], [bracket(185001, 1, 1000, 30), bracket(185002, 1001, 2000, 25)]);
 const DLX = week(2018105, 78620, '2018-10-30', [300, 500, 1000, 1500, 2000].map((s, i) => score(201801 + i, s)), [bracket(184001, 1, 100, 50)]);
-const TEMPLATE = JSON.parse(JSON.stringify(require('./master_data/stage.json').find((r) => r.stageKind === 3)));
+const TEMPLATE = JSON.parse(JSON.stringify(require('./master_data/stage.json').find((r) => r.stageKind === 3 && r.stageId !== 78610 && r.stageId !== 78620)));
 
 const tests = {
   week_rows() {
