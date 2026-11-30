@@ -24,19 +24,38 @@ function server({ owned = [301], storyDate = '2019-01-01' } = {}) {
 }
 // Part 2 fixture: a week requiring Lady Luck (3000, series 301) and Sleeping Lion (8000, series 1101); owned kbs [userKeybladeId,
 // keybladeId]; medals 11..15; normal decks recorded as read-only (writes stays empty)
-function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pet = () => 0, medalsThrow = false } = {}) {
+function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pet = () => 0, medalsThrow = false, vip = false, petProfile = null,
+  presentThrows = false } = {}) {
   const player = {};
-  const rows = [row(2018070, '2018-07-03', [3000, 8000])];
+  const rows = [{ ...row(2018070, '2018-07-03', [3000, 8000]), scoreStartReward: 1, scoreEndReward: 2 }];
+  const scoreRows = [{ scoreRewardId: 1, score: 30, validReward: 1, type: [3, 0], id: [90206, 0], num: [2, 0], skillId: [0, 0], skillLv: [0, 0] },
+    { scoreRewardId: 2, score: 500, validReward: 1, type: [5, 0], id: [48, 0], num: [1, 0], skillId: [0, 0], skillLv: [0, 0] },
+    { scoreRewardId: 3, score: 10, validReward: 1, type: [5, 0], id: [49, 0], num: [1, 0], skillId: [0, 0], skillLv: [0, 0] }];
+  const calls = { presents: [], missions: [] };
+  const snapshot = () => ({
+    element: { supportUserId: 1, userName: 'Me', partyId: 0, isParty: 0 },
+    userData: { user: { userName: 'Me' }, userPoint: {}, userDetail: { isPet: petProfile ? 1 : 0 }, stageResumption: {}, medalResumption: [] },
+    userKeyblades: kbs.map(([userKeybladeId, keybladeId]) => ({ userKeybladeId, keybladeId, userDeckId: userKeybladeId * 10, deckMedals: [] })),
+    userMedals: [11, 12, 13, 14, 15].map((userMedalId) => ({ userMedalId, medalId: 900 + userMedalId, userSkills: [], userShuffleSkills: [] })),
+    userSkills: [], power: { 11: { attack: 10, defense: 5 } }, userAvatar: { gender: 1 }, emblemIds: [1], guiltBurstLv: 2, pet: petProfile,
+  });
   const cat = { 3000: 301, 3010: 301, 8000: 1101 };
   const normalCalls = { writes: [] };
   const r = routesPvp({
-    player, savePlayer: () => {}, masterRows: (n) => (n === 'pvp' ? rows : []), realNow: () => NOW, clock,
+    player, savePlayer: () => {}, masterRows: (n) => (n === 'pvp' ? rows : n === 'pvpScoreReward' ? scoreRows : []), realNow: () => NOW, clock,
     serverTime: () => '2018-07-03 10:00:00', ret: () => ({ code: 0 }), storyDate: () => storyDate,
     ownedSeries: () => new Set(kbs.map(([, k]) => cat[k])), seriesOf: (id) => cat[id], fakeWeek: () => ({ start: 'W-START', end: 'W-END' }),
     ownedKeyblades: () => kbs.map(([userKeybladeId, keybladeId]) => ({ userKeybladeId, keybladeId })),
     deckMedals: () => { if (medalsThrow) throw new Error('boom'); return [[11, 500], [12, 400], [13, 700], [14, 800], [15, 900]].map(([userMedalId, attack]) => ({ userMedalId, attack })); },
     normalDeck: (kb) => ({ 5: [11, 12, 0], 7: [13, 0, 0] }[kb] || [0, 0, 0]), slots: () => 3, petBaseSlot: pet,
+    playerSnapshot: snapshot, vipActive: () => vip,
+    // the /stage/clear body in its key order (userPvpRanking / status / getLux sit mid-body)
+    clearBody: () => ({ userData: {}, stageRewardUserMedalIds: [], userPvpRanking: { rank: 0, class: 0, point: 0 }, status: 0,
+      userMaterials: [], getLux: 7, userMedals: [] }),
+    addPresent: (...a) => { if (presentThrows) throw new Error('present boom'); calls.presents.push(a); },
+    missionCount: (...a) => calls.missions.push(a),
   });
+  r.calls = calls;
   return { r, player, normalCalls };
 }
 const KEYS = ['pvpId', 'playNumber', 'pvpPoint', 'pvpClass', 'pvpRank', 'openRankingId', 'numParticipant'];
@@ -66,7 +85,6 @@ const tests = {
   },
   other_actions_unchanged() {
     const { r } = server();
-    assert.deepStrictEqual(r.respond('/pvp/vs_list', 'GET', null).body, { ret: { code: 0 }, vsUsers: [] });
     assert.deepStrictEqual(r.respond('/pvp/rewardlist', 'GET', null).body, { ret: { code: 0 }, pvpPoint: 0, scoreRewardId: [] });
     const rk = r.respond('/ranking/pvp/own', 'GET', null).body.pvpRankingOwn;
     assert.strictEqual(rk.rankingStatus, 2);
@@ -176,6 +194,120 @@ const tests = {
     const { r, player } = deckServer();
     r.respond('/pvp/keyblade', 'POST', { keybladeIds: [5, 'x', 7] });
     assert.deepStrictEqual(player.pvp.keybladeIds, [5, 7]);
+  },
+  // ---- Part 3: battle loop ----
+  vs_list_three_opponents() {
+    const { r } = deckServer();
+    const v = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers;
+    assert.strictEqual(v.length, 3);
+    for (const o of v) {
+      assert.ok(o.supportUser.supportUserId >= 100001 && o.supportUser.supportUserId <= 100003);
+      assert.strictEqual(o.pointRatio, 100);
+      assert.strictEqual(o.userPetCoordinate, 0);
+      assert.strictEqual(typeof o.attackAverage, 'number');
+      assert.strictEqual(typeof o.defenceAverage, 'number');
+      assert.strictEqual(o.pvpRank, 100);
+    }
+  },
+  vs_list_empty_without_week() {
+    const { r } = deckServer({ storyDate: '2017-05-01' });
+    assert.deepStrictEqual(r.respond('/pvp/vs_list', 'GET', null).body.vsUsers, []);
+  },
+  start_answers_snapshot() {
+    const { r } = deckServer();
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser;
+    const out = r.respond('/pvp/start', 'POST', { vsUserId: vs.supportUserId }).body;
+    assert.ok(out.pvp, 'no pvp');
+    assert.ok(!('statusMsg' in out) && !('statusMsg' in out.pvp), 'statusMsg present');
+    assert.deepStrictEqual(Object.keys(out.pvp.userData).sort(), ['medalResumption', 'stageResumption', 'user', 'userDetail', 'userPoint']);
+    assert.strictEqual(out.pvp.userData.user.userName, vs.userName);
+    assert.ok(out.pvp.userDecks.length && out.pvp.userDecks.every((d) => d.userDeckId >= 9000000));
+    assert.ok(out.pvp.userMedals.length && out.pvp.userMedals.every((m) => m.userMedalId >= 8000001));
+    assert.strictEqual(out.pvp.memberCount, out.pvp.keybladeIds.length);
+    assert.strictEqual(out.pvp.guiltBurstLv, 2);
+    assert.deepStrictEqual(out.pvp.emblemIds, [1]);
+    assert.strictEqual(r.respond('/pvp', 'GET', null).body.pvp.playNumber, 4);
+  },
+  start_without_tries_refused() {
+    const { r, player } = deckServer();
+    for (let i = 0; i < 5; i++) {
+      const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+      assert.ok(r.respond('/pvp/start', 'POST', { vsUserId: vs }).body.pvp);
+    }
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    const before = JSON.stringify(player.pvp.battle);
+    assert.deepStrictEqual(r.respond('/pvp/start', 'POST', { vsUserId: vs }).body, { ret: { code: 0 } });
+    assert.strictEqual(r.respond('/pvp', 'GET', null).body.pvp.playNumber, 0);
+    assert.strictEqual(JSON.stringify(player.pvp.battle), before);
+  },
+  start_unknown_opponent_refused() {
+    const { r } = deckServer();
+    r.respond('/pvp/vs_list', 'GET', null);
+    assert.deepStrictEqual(r.respond('/pvp/start', 'POST', { vsUserId: 123 }).body, { ret: { code: 0 } });
+    assert.strictEqual(r.respond('/pvp', 'GET', null).body.pvp.playNumber, 5);
+  },
+  vip_play_number_ten() {
+    const { r } = deckServer({ vip: true });
+    assert.strictEqual(r.respond('/pvp', 'GET', null).body.pvp.playNumber, 10);
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    r.respond('/pvp/start', 'POST', { vsUserId: vs });
+    assert.strictEqual(r.respond('/pvp', 'GET', null).body.pvp.playNumber, 9);
+  },
+  start_pet_only_when_unlocked() {
+    const a = deckServer();
+    const va = a.r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    assert.ok(!('pet' in a.r.respond('/pvp/start', 'POST', { vsUserId: va }).body.pvp));
+    const PET = { petSubslot: {}, userPetCoordinate: [], petName: 'X', userSkills: [], userMedals: [], initCoordinate: 1 };
+    const b = deckServer({ petProfile: PET });
+    const vb = b.r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    assert.deepStrictEqual(b.r.respond('/pvp/start', 'POST', { vsUserId: vb }).body.pvp.pet, PET);
+  },
+  clear_route_pays_and_counts() {
+    const { r } = deckServer();
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    r.respond('/pvp/start', 'POST', { vsUserId: vs });
+    const out = r.respond('/pvp/clear', 'POST', { resultType: 1, maximumDamage: 5, guiltBurstMaximumDamage: 0 }).body;
+    assert.strictEqual(out.status, 1);
+    assert.deepStrictEqual(out.userPvpRanking, { rank: 97, class: 1, point: 30 });
+    assert.strictEqual(out.getLux, 0);
+    assert.deepStrictEqual(out.stageRewardUserMedalIds, []);
+    // rows 1..2 of the week only (row 3 is outside scoreStartReward..scoreEndReward)
+    assert.deepStrictEqual(r.calls.presents.map((a) => [a[0], a[1], a[2], a[3]]), [[3, 90206, 2, 'PvP: 30 points']]);
+    assert.deepStrictEqual(r.calls.missions, [['pvp', 1]]);
+    assert.deepStrictEqual(r.respond('/pvp/rewardlist', 'GET', null).body.scoreRewardId, [1]);
+    assert.strictEqual(r.respond('/pvp/rewardlist', 'GET', null).body.pvpPoint, 30);
+    const p = r.respond('/pvp', 'GET', null).body.pvp;
+    assert.strictEqual(p.pvpPoint, 30);
+    assert.strictEqual(p.pvpRank, 97);
+  },
+  clear_route_twice() {
+    const { r } = deckServer();
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    r.respond('/pvp/start', 'POST', { vsUserId: vs });
+    const a = r.respond('/pvp/clear', 'POST', { resultType: 1 }).body;
+    const b = r.respond('/pvp/clear', 'POST', { resultType: 1 }).body;
+    assert.strictEqual(r.calls.presents.length, 1);
+    assert.strictEqual(r.calls.missions.length, 1);
+    assert.strictEqual(b.status, a.status);
+    assert.deepStrictEqual(b.userPvpRanking, a.userPvpRanking);
+  },
+  clear_route_without_start() {
+    const { r } = deckServer();
+    const out = r.respond('/pvp/clear', 'POST', { resultType: 1 }).body;
+    assert.strictEqual(out.status, 2);
+    for (const k of ['userData', 'stageRewardUserMedalIds', 'userMedals', 'userPvpRanking', 'getLux']) assert.ok(k in out, `missing ${k}`);
+    assert.strictEqual(r.calls.presents.length + r.calls.missions.length, 0);
+  },
+  clear_survives_present_error() {
+    const { r } = deckServer({ presentThrows: true });
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    r.respond('/pvp/start', 'POST', { vsUserId: vs });
+    assert.strictEqual(r.respond('/pvp/clear', 'POST', { resultType: 1 }).body.status, 1);
+  },
+  clear_key_order() {
+    const { r } = deckServer();
+    const keys = Object.keys(r.respond('/pvp/clear', 'POST', { resultType: 2 }).body);
+    assert.deepStrictEqual(keys, ['ret', 'userData', 'stageRewardUserMedalIds', 'userPvpRanking', 'status', 'userMaterials', 'getLux', 'userMedals']);
   },
 };
 

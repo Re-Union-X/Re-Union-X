@@ -3123,8 +3123,13 @@ function respondStageClear(res, req) {
   const skillUps = training ? [] : grantDeckSkillExp(Number(req?.getPoint?.exp));
   if (skillUps.length) console.log(`[skill] salite di livello: userSkillId ${skillUps.join(', ')}`);
   savePlayer();
-  send(res, 200, {
-    ret: ret(),
+  send(res, 200, { ret: ret(), ...stageClearInventory(now, { cleared, first, highScoreReward, lux, titlesBefore }) });
+}
+
+// The /stage/clear answer without ret, in the client's key order (all mandatory, «200 ERROR :116» without one). Shared with
+// /pvp/clear (action 194, routes-pvp.js), which overwrites userPvpRanking / status / getLux in place.
+function stageClearInventory(now, { cleared = [], first = false, highScoreReward = [], lux = 0, titlesBefore = new Set(player.titles || []) } = {}) {
+  return {
     userData: { userPoint: userPointData(now), userDetail: userDetailData(), stageResumption: stageResumptionData() },
     stageRewardUserMedalIds: [],
     highScoreReward, clearTimeMissionIds: [], pvpPointReward: [],
@@ -3154,7 +3159,7 @@ function respondStageClear(res, req) {
     subslotMaxNum: kbEvo().subslotMaxNum(),
     userKeybladeSubslots: userKeybladeSubslotsData(),
     ...guiltBurst().lists(), // guiltBurstFirst/MaxUserMedalIds
-  });
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -5994,6 +5999,26 @@ function pvp() {
     normalDeck: (kb) => sentKeybladeDeck(kb),
     slots: (kb) => keybladeSlotCount(kb),
     petBaseSlot: (kb) => (!petOn() ? 0 : petBaseSlotMedal(player, deckIdOf(kb, activeDeck(kb)), new Set(userMedalList().map((m) => m.userMedalId)))),
+    // battle loop (Part 3): the player's snapshot for the mirror opponent, the /stage/clear body, prizes, mission counter, VIP
+    playerSnapshot: () => {
+      const now = serverTime();
+      const rows = new Map(masterRows('medal').map((r) => [r.medalId, r]));
+      const medals = userMedalList();
+      const power = Object.fromEntries(medals.map((m) => { const r = rows.get(m.medalId); return [m.userMedalId, { attack: r?.attack || 0, defense: r?.defense || 0 }]; }));
+      return {
+        element: selfPlayerElement(now, sharedMedalData(now)),
+        userData: { user: userObject(now), userPoint: userPointData(now), userDetail: userDetailData(), stageResumption: stageResumptionData(),
+          medalResumption: medalResumptionData() },
+        userKeyblades: userKeybladesData(), userMedals: userMedalsData(now), userSkills: userSkillsData(now), power,
+        userAvatar: userAvatarData(), emblemIds: activeEmblemIds(), guiltBurstLv: guiltBurst().level(),
+        pet: PET_ENABLED && petUnlocked() ? pet().profileData() : null,
+      };
+    },
+    clearBody: () => stageClearInventory(serverTime()),
+    // addPresent(type, id, num, comment, skillId, dots, skillLv): the PvP rows carry no dots
+    addPresent: (type, id, num, text, skillId, skillLv) => addPresent(type, id, num, text, skillId, undefined, skillLv),
+    missionCount: (counter, n) => missionCount(counter, n),
+    vipActive: () => vipActive(realNow()),
     fakeWeek: (realMs) => {
       const w = clock.weekIndex(realMs), off = clock.twinOffset(realMs);
       return { start: clock.fakeString(clock.weekStartOf(w), off), end: clock.fakeString(clock.weekStartOf(w + 1) - 1000, off) };

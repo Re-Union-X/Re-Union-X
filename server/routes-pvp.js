@@ -7,12 +7,21 @@
 //   No week qualifies: offAnswer (the «You cannot participate yet.» state; exact form settled on the bench, docs/notes/pvp.md).
 // - GET/POST /pvp/keyblade (196/197): only ret until Part 2 (a pvp.userDecks with the normal deck ids replaced the normal decks
 //   and crashed every battle, bench 14-10); the POSTed keybladeIds are kept in player.pvpKeybladeIds.
-// - GET /pvp/vs_list (198) vsUsers []; GET /ranking/pvpParade (199); GET /ranking/pvp, /own, /border (200-202) {rankingDatas [],
-//   rankingStatus 2, rankingTermStart, rankingTermEnd}; GET /pvp/rewardlist (203) {pvpPoint, scoreRewardId []};
-//   POST /pvp/entry (204), DELETE /pvp/lock (205), POST /pvp/clear (194): only ret. Parts 3-5 replace these.
+// - GET /pvp/vs_list (198) vsUsers [{supportUser (player element), attackAverage, defenceAverage, pvpRank, pointRatio 100,
+//   userPetCoordinate 0}]: three opponents (pvp-opponents.js; Part 3 = mirror of the player's PvP setups), a new list every call.
+// - POST /pvp/start (193) {vsUserId}: pvp {keybladeIds, guiltBurstLv, memberCount, userData {user, userPoint, userDetail,
+//   stageResumption, medalResumption}, userKeyblades, userDecks, userAvatar, emblemIds, userMedals, userSkills, [pet]}. NO statusMsg
+//   (a string there is shown as a server error). Uses a try; refused (bare ret) without a live week, a listed vsUserId or a try.
+// - POST /pvp/clear (194) {resultType 1 win / 2 loss / other draw}: the /stage/clear body (deps.clearBody, same key order) with
+//   userPvpRanking {rank, class, point}, status 1/2/3 (drives the result scene) and getLux 0. Counted once per started battle;
+//   the week's newly reached pvpScoreReward rows go to the Presents, mission counter 28 (pvp) +1.
+// - GET /pvp/rewardlist (203) {pvpPoint, scoreRewardId [] paid this week}.
+// - GET /ranking/pvpParade (199); GET /ranking/pvp, /own, /border (200-202) {rankingDatas [], rankingStatus 2, rankingTermStart,
+//   rankingTermEnd}; POST /pvp/entry (204), DELETE /pvp/lock (205): only ret (Part 5 fills the rankings).
 // Panel sequence: DELETE /pvp/lock -> /pvp -> /pvp/keyblade -> /pvp/vs_list.
 'use strict';
 const rules = require('./pvp-rules');
+const opponents = require('./pvp-opponents');
 
 const NUM_PARTICIPANT = 100;
 const RANKING_KEYS = { '/ranking/pvp': 'pvpRanking', '/ranking/pvp/own': 'pvpRankingOwn', '/ranking/pvp/border': 'pvpRankingBorder' };
@@ -28,6 +37,8 @@ function routesPvp(deps) {
   const state = () => (player.pvp ||= rules.newState());
   const sessionMs = () => (deps.sessionRealMs ? deps.sessionRealMs() : realNow());
   const weeks = () => masterRows('pvp').map((pvp) => ({ pvp }));
+  const vip = () => !!(deps.vipActive && deps.vipActive());
+  const today = () => clock.dayIndex(realNow());
 
   function liveWeek(realMs = sessionMs()) {
     const s = state();
@@ -90,6 +101,83 @@ function routesPvp(deps) {
     return rules.removalsOf(state(), userMedalIds, answeredKeyblades().kbs);
   }
 
+  // ---- battle loop (Part 3) ----
+  // the player's snapshot with the setups in play (the ones /pvp/keyblade answers)
+  function snapshot() {
+    const snap = deps.playerSnapshot();
+    const decks = keybladeAnswer();
+    const setups = Object.fromEntries(decks.userDecks.map((d) => [d.userKeybladeId, d.deckMedals]));
+    return { ...snap, kbIds: decks.keybladeIds, setups };
+  }
+
+  function vsUsers() {
+    if (!liveWeek()) return [];
+    const s = state(), wi = clock.weekIndex(sessionMs());
+    const snap = snapshot();
+    const seed = (s.battleSeq || 0) * 7919 + wi;
+    const list = opponents.vsList(snap, { seed });
+    s.vs = { weekIndex: wi, seed, list };
+    savePlayer();
+    return list.map((o) => {
+      const m = opponents.mirrorOpponent(snap, o);
+      return { supportUser: m.element, attackAverage: m.attackAverage, defenceAverage: m.defenceAverage,
+        pvpRank: rules.rankOf(s.wins[wi]), pointRatio: 100, userPetCoordinate: 0 };
+    });
+  }
+
+  function start(body, ok) {
+    const refuse = (why) => { console.log(`[pvp] refused: ${why}`); return { status: 200, body: { ret: ret() } }; };
+    const w = liveWeek();
+    if (!w) return refuse('no live week');
+    const s = state();
+    const o = (s.vs?.list || []).find((x) => x.vsUserId === Number(body?.vsUserId));
+    if (!o) return refuse(`vsUserId ${body?.vsUserId} not in the last list`);
+    const snap = snapshot();
+    const m = opponents.mirrorOpponent(snap, o);
+    const res = rules.startBattle(s, { dayIndex: today(), weekIndex: clock.weekIndex(sessionMs()), vsUserId: o.vsUserId, pvpId: w.pvp.pvpId, vip: vip() });
+    if (!res.ok) return refuse(res.why);
+    savePlayer();
+    const pvp = {
+      keybladeIds: m.keybladeIds, guiltBurstLv: snap.guiltBurstLv, memberCount: m.keybladeIds.length,
+      userData: { ...snap.userData, user: { ...snap.userData.user, userName: o.name } },
+      userKeyblades: m.userKeyblades, userDecks: m.userDecks, userAvatar: m.userAvatar, emblemIds: snap.emblemIds,
+      userMedals: m.userMedals, userSkills: m.userSkills,
+    };
+    if (snap.pet) pvp.pet = snap.pet;
+    return ok({ pvp });
+  }
+
+  // the battle week's pvpScoreReward rows (scoreStartReward..scoreEndReward of its pvp row)
+  function scoreRowsOf(pvpId) {
+    const w = masterRows('pvp').find((r) => r.pvpId === pvpId);
+    if (!w) return [];
+    return masterRows('pvpScoreReward').filter((r) => r.scoreRewardId >= w.scoreStartReward && r.scoreRewardId <= w.scoreEndReward);
+  }
+
+  function clear(body) {
+    const s = state();
+    const pvpId = s.battle?.pvpId;
+    const c = rules.clearBattle(s, body?.resultType);
+    if (c.counted) {
+      try {
+        for (const r of rules.scoreRowsDue(s, c.weekIndex, scoreRowsOf(pvpId))) {
+          for (let k = 0; k < (r.validReward || 0); k++) {
+            deps.addPresent(r.type[k], r.id[k] || 0, r.num[k], `PvP: ${r.score} points`, r.skillId?.[k] || undefined, r.skillLv?.[k] || undefined);
+          }
+        }
+      } catch (e) { console.log(`[pvp] point prizes: ${e.message}`); }
+      try { deps.missionCount('pvp', 1); } catch (e) { console.log(`[pvp] mission count: ${e.message}`); }
+      console.log(`[pvp] clear resultType ${body?.resultType}: status ${c.status}, +${c.gained} (week ${c.weekIndex}: ${c.points} points, ${c.wins} wins)`);
+      savePlayer();
+    } else console.log(`[pvp] clear not counted (no battle started), status ${c.status}`);
+    // assigning existing keys keeps their place: the client reads the /stage/clear keys in order
+    const out = { ret: ret(), ...deps.clearBody() };
+    out.userPvpRanking = { rank: rules.rankOf(c.wins), class: 1, point: c.points };
+    out.status = c.status;
+    out.getLux = 0;
+    return { status: 200, body: out };
+  }
+
   function season() {
     const [y, m] = serverTime().slice(0, 7).split('-').map(Number);
     const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -106,8 +194,8 @@ function routesPvp(deps) {
       const w = liveWeek(weekMs);
       if (!w) return ok({ pvp: offAnswer(masterRows('pvp')) });
       const s = state(), wi = clock.weekIndex(weekMs);
-      return ok({ pvp: { pvpId: w.pvp.pvpId, playNumber: rules.triesLeft(s, clock.dayIndex(realNow())), pvpPoint: s.points[wi] || 0, pvpClass: 1,
-        pvpRank: NUM_PARTICIPANT, openRankingId: w.pvp.rankingId, numParticipant: NUM_PARTICIPANT } });
+      return ok({ pvp: { pvpId: w.pvp.pvpId, playNumber: rules.triesLeft(s, today(), vip()), pvpPoint: s.points[wi] || 0, pvpClass: 1,
+        pvpRank: rules.rankOf(s.wins[wi]), openRankingId: w.pvp.rankingId, numParticipant: NUM_PARTICIPANT } });
     }
     if (p === '/pvp/keyblade') {
       if (method === 'POST') {
@@ -123,13 +211,18 @@ function routesPvp(deps) {
       }
       return ok({ pvp: keybladeAnswer() });
     }
-    if (p === '/pvp/vs_list') return ok({ vsUsers: [] });
+    if (p === '/pvp/vs_list') return ok({ vsUsers: vsUsers() });
+    if (p === '/pvp/start') return start(body, ok);
+    if (p === '/pvp/clear') return clear(body);
     if (p === '/ranking/pvpParade') return ok({ pvpParade: { pvpClass: 1, rankingPvpTopRanker: [] } });
     if (RANKING_KEYS[p]) {
       const s = season();
       return ok({ [RANKING_KEYS[p]]: { rankingDatas: [], rankingStatus: 2, rankingTermStart: s.start, rankingTermEnd: s.end } });
     }
-    if (p === '/pvp/rewardlist') return ok({ pvpPoint: 0, scoreRewardId: [] });
+    if (p === '/pvp/rewardlist') {
+      const s = state(), wi = clock.weekIndex(sessionMs());
+      return ok({ pvpPoint: s.points[wi] || 0, scoreRewardId: ((s.paid || {})[wi] || []).slice() });
+    }
     return ok();
   }
 

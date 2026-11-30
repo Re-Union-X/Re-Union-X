@@ -267,22 +267,28 @@ function makePet(ctx) {
     return t.draws?.openUntil > nowMs ? rule.need : rule.need - (t.draws?.count || 0);
   }
 
-  // GET /pet/profile (170)
-  function respondProfile(res) {
+  // the /pet/profile pet object; also the opponent's pet of /pvp/start (routes-pvp.js, PvP Part 3)
+  function profileData() {
     const now = ctx.serverTime();
     const ids = gearIds();
     const medals = ctx.userMedalList().filter((m) => ids.includes(m.userMedalId));
+    return {
+      petSubslot: petSubslotData(ids),
+      userPetCoordinate: coordinate(state().coordinateNo || 1),
+      petName: state().name || PET_NAME,
+      userSkills: [],
+      userMedals: medals.map((m) => ctx.userMedalElement(m, now)),
+      initCoordinate: 1, // 0 = Tutorial_Pet01 (assente) nella scena PetEdit
+    };
+  }
+
+  // GET /pet/profile (170)
+  function respondProfile(res) {
+    const now = ctx.serverTime();
     const t = training();
     ctx.send(res, 200, {
       ret: ctx.ret(),
-      pet: {
-        petSubslot: petSubslotData(ids),
-        userPetCoordinate: coordinate(state().coordinateNo || 1),
-        petName: state().name || PET_NAME,
-        userSkills: [],
-        userMedals: medals.map((m) => ctx.userMedalElement(m, now)),
-        initCoordinate: 1, // 0 = Tutorial_Pet01 (assente) nella scena PetEdit
-      },
+      pet: profileData(),
       // recoverDatetime = quando il prossimo allenamento e' pronto (passato =
       // «Train», futuro = «Train Now» + «Training Ready in»), contatori del dialog SPIRIT
       recoverDatetime: t.readyAt > ctx.realNow() ? ctx.outTime(t.readyAt) : now, recoverStoneNum: TRAIN_STONES,
@@ -491,7 +497,7 @@ function makePet(ctx) {
   return {
     respondProfile, respondParts, respondCoordinateAll, respondCoordinateUpdate, respondName,
     respondSubslot, respondPreremove, onMedalRemoved, petSubslotData, respondExpedition,
-    ownedParts, grantPart, noteDraw, trainSlotsOpen: (nowMs = ctx.realNow()) => trainSlotsOpen(training(), nowMs),
+    ownedParts, grantPart, profileData, noteDraw, trainSlotsOpen: (nowMs = ctx.realNow()) => trainSlotsOpen(training(), nowMs),
   };
 }
 
