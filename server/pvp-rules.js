@@ -14,20 +14,21 @@ const newState = () => ({ weeks: {}, lastPvpId: 0, days: {}, wins: {}, points: {
 
 const byStart = (a, b) => a.pvp.startTime.localeCompare(b.pvp.startTime) || a.pvp.pvpId - b.pvp.pvpId;
 const required = (w) => w.pvp.holdKeyblade.slice(0, w.pvp.validHoldKeyblade);
-const qualifies = (w, ownedSeries, storyDate) => w.pvp.startTime.slice(0, 10) <= storyDate && required(w).every((s) => ownedSeries.has(s));
+const qualifies = (w, ownedSeries, storyDate, seriesOf) => w.pvp.startTime.slice(0, 10) <= storyDate && required(w).every((id) => ownedSeries.has(seriesOf(id)));
 
 function prune(map, from) {
   for (const k of Object.keys(map)) if (Number(k) < from) delete map[k];
 }
 
-function pickWeek(weeks, state, { weekIndex, ownedSeries, storyDate }) {
+// seriesOf: holdKeyblade keybladeId -> series (keyblade.category); ownedSeries holds the series of the player's Keyblades
+function pickWeek(weeks, state, { weekIndex, ownedSeries, storyDate, seriesOf = (id) => id }) {
   const sorted = weeks.slice().sort(byStart);
   const stored = state.weeks[weekIndex];
   if (stored !== undefined) {
     const w = sorted.find((x) => x.pvp.pvpId === stored);
     if (w) return w;
   }
-  const ok = sorted.filter((w) => qualifies(w, ownedSeries, storyDate));
+  const ok = sorted.filter((w) => qualifies(w, ownedSeries, storyDate, seriesOf));
   if (!ok.length) return null;
   const lastPos = sorted.findIndex((w) => w.pvp.pvpId === state.lastPvpId);
   const next = ok.find((w) => sorted.indexOf(w) > lastPos) || ok[0];

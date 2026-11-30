@@ -26,6 +26,14 @@ const tests = {
     const w = { pvp: { pvpId: 9, startTime: '2018-06-05 07:00:00', validHoldKeyblade: 1, holdKeyblade: [3000, 99000, 99000] } };
     assert.strictEqual(rules.pickWeek([w], s, { weekIndex: 1, ownedSeries: owned, storyDate: '2019-01-01' }).pvp.pvpId, 9);
   },
+  hold_ids_compared_by_series() {
+    // holdKeyblade holds keybladeIds (3000 Lady Luck); ownership is by series (keyblade.category: 3010 Lady Luck +1 is 301 too)
+    const s = rules.newState();
+    const seriesOf = (id) => ({ 3000: 301, 3010: 301, 8000: 1101 }[id]);
+    const w = rules.pickWeek([A], s, { weekIndex: 1, ownedSeries: new Set([301]), storyDate: '2019-01-01', seriesOf });
+    assert.strictEqual(w && w.pvp.pvpId, 1);
+    assert.strictEqual(rules.pickWeek([C], rules.newState(), { weekIndex: 1, ownedSeries: new Set([301]), storyDate: '2019-01-01', seriesOf }), null);
+  },
   story_date_filter() {
     const s = rules.newState();
     for (let i = 0; i < 8; i++) assert.notStrictEqual(rules.pickWeek(ALL, s, { weekIndex: i, ownedSeries: owned, storyDate: '2019-01-01' }).pvp.pvpId, 5);
