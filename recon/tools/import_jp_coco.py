@@ -838,6 +838,9 @@ JP_LWF += ['lwf/avatar/motion/%s' % m for m in ('pvp_start', 'pvp_turn_win', 'pv
 # the avatar leaving / coming back between the PvP rounds (one Keyblade per round): bwait_lost(2) / bwait_emerge(2), absent
 # from WW; the client loads them by path mid-battle and crashed on the null node (SIGSEGV 0x8 in FUN_00ad0aa8, bench 01-12)
 JP_LWF += ['lwf/avatar/motion/%s' % m for m in ('bwait_lost', 'bwait_lost2', 'bwait_emerge', 'bwait_emerge2')]
+# PvP result scenes: lwf/battleresult/%s/%s.lwf with Result_lose (the RESULT after a lost / drawn match; SIGSEGV 0x0 after
+# «Obtained points!» without it, bench 01-12), CO_RankUp («Rank Up!») and Rank_Result_Rewards; absent from WW, English art
+JP_LWF += ['lwf/battleresult/%s' % m for m in ('Result_lose', 'CO_RankUp', 'Rank_Result_Rewards')]
 JP_LWF += ['lwf/heading/%s' % h for h in ('battle_pvp_win', 'battle_pvp_lose', 'battle_pvp_draw', 'battle_pvp_win2_60f',
                                          'battle_pvp_lose2_60f', 'battle_pvp_draw2_60f', 'pvp_1-6turn', 'pvp_1-6turn_60f',
                                          'pvp_last_turn', 'pvp_last_turn_60f', 'pvp_1st', 'pvp_2nd', 'pvp_3rd', 'pvp_4th',
