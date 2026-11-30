@@ -586,6 +586,21 @@ try {
     if (e.targetReward >= 2316000) eventRewardIds.add(e.targetReward);
   }
 } catch { /* no generated event maps */ }
+// I-344 Part G (30-11): a generated event map's POI (written into stage_poi.json by gen_story_maps.py at the resources build) can name
+// ORIGINAL drop rows (genDrops.original, below the calibrated band) before make-events.js serves the quest: a row named only by
+// event stage keys (event_config.json stageBase and up) is make-events.js's, never a generic row here (a generic row there made the
+// next run hold the October 2016 quests: «reward rows missing, held by other contents»)
+try {
+  const base = JSON.parse(fs.readFileSync(path.join(__dirname, 'event_config.json'), 'utf8')).stageBase;
+  if (Number.isInteger(base)) {
+    const byEvent = new Set(), byOther = new Set();
+    for (const [k, s] of Object.entries(poi)) {
+      const ids = [...(s.enemies || []).map((e) => e.reward), ...(s.chests || []).map((c) => c.reward)];
+      for (const r of ids) (Number(k) >= base ? byEvent : byOther).add(r);
+    }
+    for (const r of byEvent) if (r !== 1 && !byOther.has(r)) eventRewardIds.add(r);
+  }
+} catch { /* no event config */ }
 // rows 970000-979999 are the drops of the Special quests (enemies and the CP chests of the training map):
 // make-special.js writes them (at the end), not here; the event rows (eventRewardIds) are make-events.js's
 const specialRow = (r) => (r >= 970000 && r <= 979999) || eventRewardIds.has(r);

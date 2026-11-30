@@ -283,7 +283,24 @@ function eventHoleFacts(file = process.env.KHUX_EVENT_INDEX || path.join(__dirna
     bonusHours: live.filter((e) => hasLabel(e, 'bonusHoursFactor')).length,
     summonsLater: live.flatMap((e) => e.quests || []).filter((q) => q.served && hasLabel(q, 'raidSummonLater')).length,
     // review I4: the events that hold those quests, by name
-    summonNames: live.filter((e) => (e.quests || []).some((q) => q.served && hasLabel(q, 'raidSummonLater'))).map((e) => e.name).filter(Boolean) } };
+    summonNames: live.filter((e) => (e.quests || []).some((q) => q.served && hasLabel(q, 'raidSummonLater'))).map((e) => e.name).filter(Boolean),
+    // I-344 Part G: quests with no surviving stage row, on their original Japanese map, values from the community wiki (EV-0178)
+    wikiQuests: qs.filter((q) => q.served && (q.labels || []).includes('wikiQuest')).length },
+  early: earlyFacts(x) };
+}
+// I-344 Part G (30-11-2026): the events of April to October 2016, from the 2016 server data (1.x stage and event rows; October from the
+// donated stage rows only), on original Japanese maps or maps generated from the community wiki
+function earlyFacts(x) {
+  const inEarly = (e) => e.start >= '2016-04-01' && e.start <= '2016-10-31' && e.available;
+  const es = (x.entries || []).filter(inEarly);
+  const qs = es.flatMap((e) => e.quests || []);
+  const has = (q, l) => (q.labels || []).includes(l);
+  return { events: es.length, served: qs.filter((q) => q.served).length, quests: qs.length,
+    generated: qs.filter((q) => q.served && (has(q, 'wikiRoom') || has(q, 'wikiAreas'))).length,
+    originalDrops: qs.filter((q) => q.served && has(q, 'originalDrops')).length,
+    boards: Object.keys(x.boardSets || {}).filter((k) => /^2016-(0[4-9]|10)-/.test(k)).length,
+    laterRunVersion: qs.filter((q) => q.served && has(q, 'laterRunVersion')).length,
+    summonsLater: qs.filter((q) => q.served && has(q, 'raidSummonLater')).length };
 }
 function eventHoleLines(f) {
   const h = f && f.hole;
@@ -293,15 +310,23 @@ function eventHoleLines(f) {
     out.push(`The events of **November 2016 to March 2018** are back. No event record of that period survives, but the donated game data of 2021 still holds their quests (objectives, rewards, levels and worlds): today **${h.events} events** are served, with **${h.served} of the ${h.quests} quests of that period**, on the dates of the original notices. Quests that came from the Japanese version are played on the **original Japanese maps** (a few on the map of their Japanese twin quest).`);
     if (h.later) out.push(`For ${h.later} of the other quests, made for the worldwide version only, no map survives in any source we hold: they wait in the **Event Catalog** until their maps are rebuilt from the community wiki and videos of the time {not original}.`);
     if (h.generated) out.push(`**${h.generated} quests** are played on generated maps: their map files survive nowhere, so each map was rebuilt from the community wiki page of the quest (its areas in order, the enemies of each area with their levels, the target last), in the original rooms {not original}.${h.calibrated ? ` Their drop rates are lost too: where the event's notice names a drop (Christmas Sora, the Nova medals of the day, the Meow Wow / Flowbermeow / Meowjesty, Classic Goofy and Classic Donald medals, also from the item chests where the notice names them; a Gold Tricholoma drops the event's 6★ medal), **${h.calibrated} quests** drop it at the rates of the original KH 3D event quests of 2017 {not original}.` : ''}${h.coinRebuilt ? ` Most **Event Coins** of the board events came from enemy drops, so in **${h.coinRebuilt} quests** of those events the enemies drop Event Coins again: rare enemies (Gold Tricholoma, Shenaneggan) many, the powerful enemies of the Daily Challenges a sure amount, the others a few now and then, scaled on each quest's coin objectives {not original}.` : ''}${h.calibrated || h.coinRebuilt ? ' The other quests drop nothing.' : ''}`);
-    if (h.boards) out.push(`The **Event Coins** of the coin events go to **${h.boards} sets of Event Boards** of the original game data (the event boards, the Gem Boards and the daily Jewel boards of the period); all boards of a set are open for the whole event {not original} (some opened later). Where the coins came only from enemy drops, the boards wait until those drops are rebuilt.`);
+    if (h.boards) out.push(`The **Event Coins** of the coin events go to **${h.boards} sets of Event Boards** of the original game data (the event boards, the Gem Boards and the daily Jewel boards of the period); all boards of a set are open for the whole event {not original} (some opened later). Where the coins came from enemy drops, the boards are filled by those drops.`);
     if (h.boosterEvents) out.push(`**${h.boosterEvents} Booster Challenge${h.boosterEvents === 1 ? '' : 's'}** of the period ${h.boosterEvents === 1 ? 'is' : 'are'} back: their objectives pay the original **Boosters** of the donated game data (see **Boosters** below).`);
     if (h.damageContests) out.push(`**${h.damageContests} Damage Contest${h.damageContests === 1 ? '' : 's'}** («Test Your Might») ${h.damageContests === 1 ? 'is' : 'are'} back as High Score runs: the score is the damage you deal. As for the High Score Challenges, the original rank brackets became **score thresholds** (calibrated, {not original}). The July and October 2017 contests use the map of the December 2017 one, the same quest (no other map survives: {not original}).`);
     if (h.openHours) out.push(`**Classic Donald**: the original quests opened only for 12-hour periods at times never published; here they open every day${(h.openHoursText || []).length ? ` from **${h.openHoursText.join(' and ')}** (Pacific time)` : ''}, hours that are {rebuilt} {not original}; outside them the event is not listed.`);
     if (h.openAllDay) out.push('**Classic Donald**: the original quests opened only for 12-hour periods at times never published; here they stay **open all day** {not original}.');
     if (h.bonusHours) out.push('**Classic Goofy**: in the **Bonus Time** hours of the original notice (12:00 p.m. to 1:59 p.m. and 8:00 p.m. to 9:59 p.m., Pacific time) rare Medals drop more often; the notice gave no rate, so the drop rates are **doubled** in those hours {not original}.');
     if (h.summonsLater) out.push(`In the original game **${h.summonsLater} quests** of the period could make a **raid boss** appear${(h.summonNames || []).length ? ` (${h.summonNames.map((x) => `«${x}»`).join(', ')})` : ''}; no raid of those bosses with their strength of the time is served yet, so here they summon none.`);
+    if (h.wikiQuests) out.push(`The **1st Anniversary** quests («Colossal Creatures», ${h.wikiQuests} quests) are played on their **original Japanese maps**, but no record of their objectives and rewards survives: AP, objectives and rewards come from the community wiki {rebuilt} {not original}; parts 16-30 open from April 20, 2017, as in the original notice.`);
     const rest = h.quests - h.served - (h.later || 0);
     if (rest > 0) out.push(`The other ${rest} quests are held for a missing piece (a map file, an enemy or a level check): the **Event Catalog** gives the reason of each one.`);
+  }
+  const g = f && f.early;
+  if (g && g.served) {
+    out.push(`The events of **April to October 2016** are back too: today **${g.events} events** with **${g.served} of their ${g.quests} quests**, from the original 2016 game data (October from the donated game data only, whose event dates are taken from the original notices). Quests whose map survives are played on the **original Japanese map** (a few on the map of the same round of another trial, at the same level).${g.generated ? ` **${g.generated} quests** are played on maps generated from the community wiki page of the quest, in the original rooms {not original}.` : ''}${g.originalDrops ? ` The original drop tables of the 2016 game data survive for **${g.originalDrops}** of them: every enemy of the page drops from them, the target from its own row {rebuilt} (on the original maps only some enemies of a group carried the drop, so these quests drop a little more often than the original); the other generated quests drop only what their notice or community wiki page names, or nothing.` : ''}`);
+    if (g.boards) out.push(`Their **Event Coins** go to **${g.boards} sets of Event Boards** of the original 2016 game data (the King Mickey, Sweetheart Beast, Arabian Scout, Event Support and Halloween boards); all boards of a set are open for the whole event {not original}.`);
+    if (g.summonsLater) out.push(`In the original game **${g.summonsLater} of these quests** could make a **raid boss** appear; no raid of those bosses with their strength of the time is served yet, so here they summon none.`);
+    if (g.laterRunVersion) out.push('**Last Halloween Challenge**: two of its enemies survive only in the version of the October 2017 event, used here {not original}.');
   }
   out.push('The daily quests, the Gauntlet tiers and the quests that opened day by day are all open for the **whole event** {not original} (the original released them day by day).');
   out.push('The **daily and weekly missions** are shown before November 9, 2017, the day they started in the original game {not original}.');

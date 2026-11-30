@@ -379,7 +379,7 @@ Rewards are given once, drops keep their original chances, and **Event Coins** n
 
 The **Event Catalog** lists every event; keep one past event at a time.
 
-612 events · 4,708 of 4,708 quests · 116 Event Boards
+649 events · 5,037 of 5,037 quests · 139 Event Boards
 
 ### Overview — past events following your Story week
 
@@ -387,7 +387,7 @@ The **Event Quests** are back: the limited-time events of the original game, wit
 
 Events follow your Story like the Shop: each week shows the events whose original dates fall in the matching week of the original game. An event that ran for three weeks is listed in each of those weeks.
 
-Today **612 events** are served, with **4708 of their 4708 quests** (643 events are in the data so far, from July 2016 to February 2021). The others follow in later updates: the **Event Catalog** lists every event and, for each quest not served yet, the reason (a map or an enemy whose original files are still missing). A quest whose enemy is missing is not served: no other enemy stands in for it.
+Today **649 events** are served, with **5037 of their 5037 quests** (680 events are in the data so far, from May 2016 to February 2021). The others follow in later updates: the **Event Catalog** lists every event and, for each quest not served yet, the reason (a map or an enemy whose original files are still missing). A quest whose enemy is missing is not served: no other enemy stands in for it.
 
 ### Opening hours — open for the whole original day
 
@@ -411,13 +411,13 @@ The story scenes before and after some event quests are not shown yet.
 
 ### Event coins and boards — coins never expire
 
-**Event Coins** are back, with the **Event Boards**: today **116 Event Boards** in **24 board sets**, for 56 events. The quest list of these events has the **Event Boards** button. Event Coins come from objectives (**once**) and from enemy drops (at every clear, also for a kept event).
+**Event Coins** are back, with the **Event Boards**: today **139 Event Boards** in **32 board sets**, for 63 events. The quest list of these events has the **Event Boards** button. Event Coins come from objectives (**once**) and from enemy drops (at every clear, also for a kept event).
 
 Each **board set** (the boards of a month, shared by its events) has **one balance**, and Event Coins **never expire** (not original) (the original game lost them when the event ended, as the board screen still says). Each cell and each finished board gives its reward **once**.
 
 One board set is listed at a time: the set of the **last event quest you started** (only a quest of an event whose Event Boards are available counts), otherwise the newest set of your Story week, otherwise the set of your **kept event**. The Event Coins shown on the boards are that set's balance; the other sets keep theirs.
 
-In the original game every cell of an Event Board paid a reward, and here every served board pays them all, the **Booster** cells included (see **Boosters** below). A board with a cell that cannot be paid here is **not served**, nor is a board that opens after it. The sets of **November 2016 and March 2017** are not served yet (3 events): those events are served **without Event Boards**, and the Event Coins they pay are **kept** in the balance of their set, which is not shown until its boards arrive.
+In the original game every cell of an Event Board paid a reward, and here every served board pays them all, the **Booster** cells included (see **Boosters** below). A board with a cell that cannot be paid here is **not served**, nor is a board that opens after it.
 
 **Raid Coins** are unchanged: raids pay and spend them as before.
 
@@ -505,8 +505,6 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - The map of this quest spanned several areas (khuxwiki lists them, with the enemies and chests of each area). Its map file is lost, so the areas were rebuilt in that order, in the rooms of the quest's surviving stage data and of the khuxwiki pictures, joined by exits; start points, exits and enemy spots were taken from original maps of the same rooms where they survive, otherwise placed by the generator. The warp portals inside the areas (Xigbar's maze) are not rebuilt. Rebuilt, not original.
 
-- The event boards of this event are not handed out yet: none of the quests that paid their Event Coins can be served yet, so the boards could not be filled.
-
 - The map of this quest is a Japanese map with the same layout used at another level in the original; here its enemies fight at this quest's own level (khuxwiki), every enemy shifted by the same amount. The original map of this level is lost.
 
 - The material spots of this quest's map are lost with the map. They were rebuilt along the way: the totals of each material match the original results (khuxwiki, checked on footage of the original), the number of spots follows the footage (about one spot for every two units), their positions are not the original ones. Rebuilt, not original.
@@ -541,6 +539,20 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - The worldwide game data keeps one version of each enemy of this New Year event with the event year at the start of its id, made for the level of these quests and used by no other quest or map: that version is used for every enemy of the event, the target too. Chosen by rule, not confirmed (ruling of 29-11-2026).
 
+- In the original this event was open for a short window (minutes to hours); here it is open for its whole original day.
+
+- The drops of this quest are lost with its map. The khuxwiki page of the quest says that its rare enemy (one that only can appear) drops five of the event's medals: here it does, every time it appears. Taken from the khuxwiki page, not from original game data (ruling of 29-11-2026).
+
+- One enemy of this quest survives in no game data, and the target's surviving row is the version of a later cup. Their HP was read from the original 2019 footage of this round: the game draws below each enemy's HP bar a number equal to its HP divided by 20,000, checked on enemies of the same cup whose original rows survive and on the damage of the hits shown. Attack and defense, which the footage does not show, are the target's original values. HP from the original footage; the rest of the missing enemy from the same enemy of the same month (ruling of 29-11-2026).
+
+- This Hades Cup has no surviving map, and our game data holds several versions of one of its enemies. The cup rounds of the worldwide game took their enemies from rows made for the cups, which later cups reused with their level adjusted (the same pair of enemies appears again in a later cup). The quest takes the cup row of its run: strength (HP, attack, defense) is the original of that row, as tuned by its last cup (ruling of 29-11-2026).
+
+- Quest rebuilt from the khuxwiki page: no master row of the original is known
+
+- The map of this quest is lost, but its original drop rows survive in the game data of 2016. The enemies of the rebuilt map drop them by the convention of the original maps of that year: the normal enemies the first row, the target the second, the one special enemy (the one an objective names, or the strongest of a kind) its own row. Which original enemy carried each row is not known exactly, so a drop may come from more enemies than in the original.
+
+- Our game data holds no version of an enemy of this quest made for its own run: the enemy at the strength of that run is lost. The quest uses the version made for a later run of the same event, a year later (October 2017 for the Last Halloween Challenge of October 2016), with the attribute the khuxwiki page gives it. Its strength may differ from the original. Chosen by the ruling of 30-11-2026, not confirmed.
+
 - In the original each Union had its own version of this quest; only one version survives in the game data. This Union's version was rebuilt from it (the same AP, level, restrictions and objectives, which khuxwiki gives identically for every Union) with the target of this Union's map file. You see only your own Union's version, and only it counts for the completion reward.
 
 - Some enemies of this quest could not be checked on the original footage (they were never hit, or fell to one special attack): their version was taken from the other quests of the same event, where it was measured. Inferred from the same run, not verified on footage.
@@ -553,8 +565,6 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - One value of this quest comes from the khuxwiki page and could not be confirmed by a second source.
 
-- In the original this event was open for a short window (minutes to hours); here it is open for its whole original day.
-
 ## Event Challenges & High Scores
 
 **IMPORTANT** · 11/16
@@ -565,13 +575,13 @@ Challenge, battle, quiz, Surprise and Time Missions events are back from 2016 to
 
 ### Challenge events — battle, quiz and Surprise events
 
-The **challenge and battle events** are back (Defeat events, Big Bonus Challenges, daily quests, time trials, **Keyblade Challenges** and **quizzes**): today **332 events** of 2016 to 2021 are served, with **2865 of their 2865 quests** (by year: 2016: 9 events, 89 quests; 2017: 39 events, 366 quests; 2018: 62 events, 732 quests; 2019: 64 events, 631 quests; 2020: 136 events, 948 quests; 2021: 22 events, 99 quests). The Event Catalog lists the others with the reason they are not here yet.
+The **challenge and battle events** are back (Defeat events, Big Bonus Challenges, daily quests, time trials, **Keyblade Challenges** and **quizzes**): today **356 events** of 2016 to 2021 are served, with **3119 of their 3119 quests** (by year: 2016: 25 events, 221 quests; 2017: 39 events, 366 quests; 2018: 64 events, 777 quests; 2019: 66 events, 667 quests; 2020: 140 events, 989 quests; 2021: 22 events, 99 quests). The Event Catalog lists the others with the reason they are not here yet.
 
 **Surprise events** and **Time Missions** are back: today 52 Surprise events and 6 Time Missions events (**175 quests**). As in the original game, each Surprise event is open for **one whole day** (12:00 a.m. to 11:59 p.m. Pacific time, on the real weekday of that day in your Story week) and is gone the next day. In the original game each target of a Time Missions event appeared only at four set hours a day; here every quest of a Time Missions event is open for its **whole original day** (not original), and the event lists all its quests on each of its days.
 
 **Community goals.** Some events of 2020 gave every player who cleared **all their objectives** a bonus whose size depended on how many players around the world did it, announced afterwards in a result notice. Here, when you clear every objective of such an event (a kept event of the Event Catalog too), you get **once** the bonus the original event reached, in your **Presents**: the count was of all the players of the time and is not redone for you alone (not original). The original results: Summon Rush! (732 players: 740 Jewels), Defeat Savage Vanguard (7,237 players: Power Gem x30, Speed Gem x30, Magic Gem x30), Defeat Sephiroth! (8,529 players: Power Gem x30, Speed Gem x30, Magic Gem x30), Dragon Maleficent Battle Event (7,701 players: Draw Ticket x10, Power Gem x30, Speed Gem x30, Magic Gem x30), Mean Maiden Battle Event (its «Defeat the Mean Maiden» quests; 3,931 players: Power Gem x30, Speed Gem x30, Magic Gem x30), Defeat Flame Core Battle Event (4,370 players: Power Gem x30, Speed Gem x30, Magic Gem x30) and Heartless Battle Event (4,026 players: Power Gem x30, Speed Gem x30, Magic Gem x30). Other events gave a **fixed reward** to every player who completed all their challenges, whatever the number of players: as in the original, clearing every objective gives you that reward **once**, in your **Presents** (a kept event of the Event Catalog too): The Keyblade War Challenge Campaign (Spirit Lord Kyroo [SAB LV 10] x1, Spirit Chef Kyroo [SAB LV 10] x1, Spirit Sir Kyroo [SAB LV 10] x1, NM Lord Kyroo [SAB LV 10] x1, NM Chef Kyroo [SAB LV 10] x1, NM Sir Kyroo [SAB LV 10] x1) and Japanese ver. 5th Anniversary KHUX & KHDR Campaign (3,000 Jewels, Draw Ticket x50, Spirit Sir Kyroo [SAB LV 7] x10, NM Sir Kyroo [SAB LV 7] x10, Spirit Sir Kyroo [SAB LV 8] x6, NM Sir Kyroo [SAB LV 8] x6, Spirit Sir Kyroo [SAB LV 9] x3, NM Sir Kyroo [SAB LV 9] x3, Spirit Sir Kyroo [SAB LV 10] x1, NM Sir Kyroo [SAB LV 10] x1, Power Gem x10, Speed Gem x10, Magic Gem x10, Sun Gem x1, Moon Gem x1).
 
-The **quiz** events asked their question on a picture board before the quest, and no original board survives in the game files, so every board is (rebuilt): 65 are redrawn in the original style from the question text recorded on the community wiki (obvious typing errors of the wiki corrected), 5 come from screenshots of the original boards and 5 are redrawn from videos of the original game. Today **85 quiz quests** are served with their board; the others wait, mostly for a map file that is incomplete.
+The **quiz** events asked their question on a picture board before the quest, and no original board survives in the game files, so every board is (rebuilt): 65 are redrawn in the original style from the question text recorded on the community wiki (obvious typing errors of the wiki corrected), 5 come from screenshots of the original boards and 15 are redrawn from videos of the original game. Today **95 quiz quests** are served with their board; the others wait, mostly for a map file that is incomplete.
 
 **62** served quests pay a **Booster** among their rewards: see **Boosters** in the **Event Quests: how they work** notice.
 
@@ -579,11 +589,11 @@ A **Spirit part** reward earned while your Spirit cannot receive it is **kept**,
 
 ### High Score Challenges — rank brackets became score goals
 
-The **High Score Challenges** are back: **70 High Score Challenges** of 2016 to 2021, with their target, their **Score Bonus Medals** and their original point milestones. As in the original game, your score in battle is multiplied by the score bonus of the Medals in your Keyblade (the red **SCORE +N%** plate of the Keyblade screen), and your best run counts.
+The **High Score Challenges** are back: **74 High Score Challenges** of 2016 to 2021, with their target, their **Score Bonus Medals** and their original point milestones. As in the original game, your score in battle is multiplied by the score bonus of the Medals in your Keyblade (the red **SCORE +N%** plate of the Keyblade screen), and your best run counts.
 
 In the original game the ranking rewards went to the players by **leaderboard position**. This server has one player, so each rank bracket became a **score threshold** (not original): reach it with your best run and you receive the original rewards of that bracket, **once** per event. Only the highest bracket you reach is paid; a better run later pays only the **difference**. The rank shown on the Rankings screen is the best rank of the bracket you reached.
 
-The thresholds are the **original scores** of each bracket, from the players' results of the time (leaderboard screens in videos, posts of the community), or estimated from the other events of the same years where an event left none. The brackets above **rank 1,000** were reached only by the best players in the world, so they are lowered to the score of rank 1,000 (not original): the rank 1 rewards need that score. The event's **Details** show each threshold, with the original score beside a lowered one («Original:»). This applies to **70** events. No threshold is lower than half of the event's first point milestone.
+The thresholds are the **original scores** of each bracket, from the players' results of the time (leaderboard screens in videos, posts of the community), or estimated from the other events of the same years where an event left none. The brackets above **rank 1,000** were reached only by the best players in the world, so they are lowered to the score of rank 1,000 (not original): the rank 1 rewards need that score. The event's **Details** show each threshold, with the original score beside a lowered one («Original:»). This applies to **74** events. No threshold is lower than half of the event's first point milestone.
 
 When a run reaches a new bracket, the original **Score Ranking Results** popup opens at your next visit to the Home screen, and the rewards are in your **Presents**.
 
@@ -591,7 +601,7 @@ In the original game one High Score Challenge ran at a time. Here the week's Hig
 
 The **Supernova** forms of a 7★ Score Bonus Medal (Supernova, Supernova+ and Supernova++) count as that Medal, as in the original game. The Score Bonus Medal panel of the Keyblade screen uses the **Japanese version** of its logo, which reads **SCORE BONUS MEDAL** (not original) (the worldwide one, ASSIST MEDALS, is not in the surviving game data).
 
-The original maps of some High Score Challenges did not survive. 27 of them are (rebuilt) from the community wiki, in the original rooms and with the original enemies, their levels and their paths (rebuilt). 5 use the map of the **Japanese** High Score Challenge with the same target, level and world. The Event Catalog marks each one.
+The original maps of some High Score Challenges did not survive. 28 of them are (rebuilt) from the community wiki, in the original rooms and with the original enemies, their levels and their paths (rebuilt). 5 use the map of the **Japanese** High Score Challenge with the same target, level and world. The Event Catalog marks each one.
 
 ## Bonus Times & login bonuses
 
@@ -605,7 +615,7 @@ The **Lux Boost** button gives 5% more Lux for 60 minutes, once a day.
 
 ### Bonus Times — original boosts, open all day
 
-The original **Bonus Times** are back on the days of your Story week: **0 AP**, **1 AP**, **Sp. Atk Bonus («Limited-time bonus boost!»)**, **Lux x 3**, **Medal Fusion: EXP x 2**, **Medal Fusion: Half Munny Cost**, **Rare items drop rate up** (the Medal Fusion and Sp. Atk Bonus ones on the Level Up screen; during a Sp. Atk Bonus campaign the Special Attack Bonus never rolls below the campaign minimum). Today they fall on **680 original days** (2016-05-19 to 2019-09-16). The quest top and the Level Up screen show the yellow balloon of each one, as in the original game.
+The original **Bonus Times** are back on the days of your Story week: **0 AP**, **1 AP**, **Double Medal Drop Rate**, **Half AP**, **Sp. Atk Bonus («Limited-time bonus boost!»)**, **Lux x 3**, **Medal Fusion: EXP x 2**, **Medal Fusion: Half Munny Cost**, **Rare items drop rate up** (the Medal Fusion and Sp. Atk Bonus ones on the Level Up screen; during a Sp. Atk Bonus campaign the Special Attack Bonus never rolls below the campaign minimum). Today they fall on **716 original days** (2016-04-18 to 2019-09-16). The quest top and the Level Up screen show the yellow balloon of each one, as in the original game.
 
 Each Bonus Time is open for its **whole original day** (12:00 a.m. to 11:59 p.m. Pacific time, on the real weekday of that day in your Story week), where the original one often ran for an hour or two (not original).
 
@@ -643,11 +653,11 @@ Gem Quests and the **Organization XIII** events are back too.
 
 ### Events of 2016-2018 — old events on original or rebuilt maps
 
-The events of **November 2016 to March 2018** are back. No event record of that period survives, but the donated game data of 2021 still holds their quests (objectives, rewards, levels and worlds): today **66 events** are served, with **565 of the 565 quests of that period**, on the dates of the original notices. Quests that came from the Japanese version are played on the **original Japanese maps** (a few on the map of their Japanese twin quest).
+The events of **November 2016 to March 2018** are back. No event record of that period survives, but the donated game data of 2021 still holds their quests (objectives, rewards, levels and worlds): today **67 events** are served, with **595 of the 595 quests of that period**, on the dates of the original notices. Quests that came from the Japanese version are played on the **original Japanese maps** (a few on the map of their Japanese twin quest).
 
 **377 quests** are played on generated maps: their map files survive nowhere, so each map was rebuilt from the community wiki page of the quest (its areas in order, the enemies of each area with their levels, the target last), in the original rooms (not original). Their drop rates are lost too: where the event's notice names a drop (Christmas Sora, the Nova medals of the day, the Meow Wow / Flowbermeow / Meowjesty, Classic Goofy and Classic Donald medals, also from the item chests where the notice names them; a Gold Tricholoma drops the event's 6★ medal), **19 quests** drop it at the rates of the original KH 3D event quests of 2017 (not original). Most **Event Coins** of the board events came from enemy drops, so in **53 quests** of those events the enemies drop Event Coins again: rare enemies (Gold Tricholoma, Shenaneggan) many, the powerful enemies of the Daily Challenges a sure amount, the others a few now and then, scaled on each quest's coin objectives (not original). The other quests drop nothing.
 
-The **Event Coins** of the coin events go to **9 sets of Event Boards** of the original game data (the event boards, the Gem Boards and the daily Jewel boards of the period); all boards of a set are open for the whole event (not original) (some opened later). Where the coins came only from enemy drops, the boards wait until those drops are rebuilt.
+The **Event Coins** of the coin events go to **12 sets of Event Boards** of the original game data (the event boards, the Gem Boards and the daily Jewel boards of the period); all boards of a set are open for the whole event (not original) (some opened later). Where the coins came from enemy drops, the boards are filled by those drops.
 
 **6 Booster Challenges** of the period are back: their objectives pay the original **Boosters** of the donated game data (see **Boosters** in the **Event Quests: how they work** notice).
 
@@ -657,7 +667,17 @@ The **Event Coins** of the coin events go to **9 sets of Event Boards** of the o
 
 **Classic Goofy**: in the **Bonus Time** hours of the original notice (12:00 p.m. to 1:59 p.m. and 8:00 p.m. to 9:59 p.m., Pacific time) rare Medals drop more often; the notice gave no rate, so the drop rates are **doubled** in those hours (not original).
 
-In the original game **10 quests** of the period could make a **raid boss** appear («A Hard-Boiled Daily Challenge Event!», «WORLD OF FINAL FANTASY Event!»); no raid of those bosses with their strength of the time is served yet, so here they summon none.
+In the original game **40 quests** of the period could make a **raid boss** appear («A Hard-Boiled Daily Challenge Event!», «WORLD OF FINAL FANTASY Event!», «[Updated Apr. 20] 1st Anniversary Event Quests!»); no raid of those bosses with their strength of the time is served yet, so here they summon none.
+
+The **1st Anniversary** quests («Colossal Creatures», 30 quests) are played on their **original Japanese maps**, but no record of their objectives and rewards survives: AP, objectives and rewards come from the community wiki (rebuilt) (not original); parts 16-30 open from April 20, 2017, as in the original notice.
+
+The events of **April to October 2016** are back too: today **33 events** with **173 of their 173 quests**, from the original 2016 game data (October from the donated game data only, whose event dates are taken from the original notices). Quests whose map survives are played on the **original Japanese map** (a few on the map of the same round of another trial, at the same level). **114 quests** are played on maps generated from the community wiki page of the quest, in the original rooms (not original). The original drop tables of the 2016 game data survive for **56** of them: every enemy of the page drops from them, the target from its own row (rebuilt) (on the original maps only some enemies of a group carried the drop, so these quests drop a little more often than the original); the other generated quests drop only what their notice or community wiki page names, or nothing.
+
+Their **Event Coins** go to **5 sets of Event Boards** of the original 2016 game data (the King Mickey, Sweetheart Beast, Arabian Scout, Event Support and Halloween boards); all boards of a set are open for the whole event (not original).
+
+In the original game **165 of these quests** could make a **raid boss** appear; no raid of those bosses with their strength of the time is served yet, so here they summon none.
+
+**Last Halloween Challenge**: two of its enemies survive only in the version of the October 2017 event, used here (not original).
 
 The daily quests, the Gauntlet tiers and the quests that opened day by day are all open for the **whole event** (not original) (the original released them day by day).
 
