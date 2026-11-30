@@ -980,6 +980,55 @@
    "group": "OPEN",
    "hash": "87b26fa4be49d33c",
    "name": "I-352 · Swiftstriker Championship time-based rank rewards"
+  },
+  "I-353": {
+   "thread": "1576957002532520034",
+   "msg": "1576957002532520034",
+   "group": "OPEN",
+   "hash": "b41b31e1980fe12d",
+   "name": "I-353 · Special tab: the weekday quests never open"
+  },
+  "I-354": {
+   "thread": "1576957008425525289",
+   "msg": "1576957008425525289",
+   "group": "TO VERIFY",
+   "hash": "c90434d52031aca1",
+   "name": "I-354 · Proud Mode button shown before story Quest 525"
+  },
+  "I-355": {
+   "thread": "1576957010950234246",
+   "msg": "1576957010950234246",
+   "group": "OPEN",
+   "hash": "632caa16423e15b7",
+   "name": "I-355 · High Score Challenge #1 (7/8-7/14) differs from the original worldwide one"
+  },
+  "I-356": {
+   "thread": "1576957013491982428",
+   "msg": "1576957013491982428",
+   "group": "OPEN",
+   "hash": "9a4f2ceba165d0a5",
+   "name": "I-356 · Prize Egg enemies have inconsistent HP across story quests"
+  },
+  "I-357": {
+   "thread": "1576957015714963469",
+   "msg": "1576957015714963469",
+   "group": "TO VERIFY",
+   "hash": "b9fc888837805359",
+   "name": "I-357 · Red Trident Tail (Halloween raid event, year 1) gives no Raid Coins"
+  },
+  "I-358": {
+   "thread": "1576957018697113694",
+   "msg": "1576957018697113694",
+   "group": "OPEN",
+   "hash": "5170acb30eb64ae8",
+   "name": "I-358 · Quest 200 plays the cutscene of Quest 34 instead of the Snow White scene"
+  },
+  "I-359": {
+   "thread": "1576957021226270854",
+   "msg": "1576957021226270854",
+   "group": "OPEN",
+   "hash": "88ad548191522cec",
+   "name": "I-359 · Event Catalog: finer filters by kind of event"
   }
  }
 }
