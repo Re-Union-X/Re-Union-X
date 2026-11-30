@@ -2319,3 +2319,21 @@ quests carry the khuxwiki values (label `wikiQuest`) on their JP 4.3.1 maps 6651
 code 7 (dataType 2, num N), as the WW stage rows that say it (e.g. 742580, Proud Event VS Leviathan). The second half
 (Pt. 16-30) opened two weeks after the event: a record quest may carry `openFrom` (a Pacific day after the record start), which
 make-events.js copies to the index quest and event-calendar.js reads, as the `datesOf` quests.
+
+**Part G summary (30 November 2026).** 5,152 of 5,152 event quests served (master rev 419, resources 218). Batches: G1 the 2016
+exact events + HSC #2 (59 quests: EV-0002, EV-0009, EV-0018, the four Daily Challenge: Jewels runs EV-0007 / 0020 / 0033 / 0044,
+EV-0051 with 8 rounds on same-level JP twins, EV-0030), G2 EV-0178 1st Anniversary (30, JP maps 66510..66800, AP / objectives /
+rewards from khuxwiki: `wikiQuest`; «within N turns» = code 7 as donor row 742580, «within 1 turn» = code 28; Pt. 16-30
+`openFrom` 2017-04-20), G3 2016-06..10-03 on generated maps (63), G4 the October 2016 data-hole events (42) and the 2016 Event
+Coin boards (5 sets, 14 boards). Private drivers `tmp/events/i344/build_i344g.py`, `build_i344g2.py`, `build_i344g3.py`,
+`build_i344g4.py`, `add_i344g_hsc.py`, `add_i344g4_boards.py` (rerun order: after build_i344f).
+- **Original drop rows** (user 30-11): the 2016 reward tables keep the map drop rows at `stageId + k` (+0 page enemies, +1 target,
+  +2.. a member named by an objective, coin rows by level); label `originalDrops`. EV-0048 / EV-0054 have no row anywhere (no
+  drops). Every page member takes +0 (the original maps gave it to some members of a squad only: declared).
+- **EV-0071**: Speed members on the Oct. 2017 row 171029172 (`laterRunVersion`, user 30-11), the rest on 16102172.
+- **Fixes:** a data-hole entry whose served quests pay Event Coins by drops (coinDropsRebuilt or original coin rows) hands out
+  its board set (EV-0074, EV-0090 Moana, EV-0153 had read noCoinSource; user report 30-11); make-game-tables.js leaves to
+  make-events.js every reward row named only by event stage POI keys (generic rows had held 7 October quests).
+- **Board card art** (user approved 30-11 in game): 23 blank boards got pictures, 11 JP 4.3.1 cards (2300001..04, 2300007/08,
+  2300014, 2300038/39, 2200040) and 12 khuxwiki card pictures (Special Bonus #1/#2, Bonus Chip / Dale, Moana, Maui; label
+  boardArt), sources in reference/board_art_2016, loc files in raid_loc/img/sphere_incentive_ev.
