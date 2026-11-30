@@ -1172,3 +1172,43 @@ verificale e ricerca»).
 | 740249, April 2019 R10 | **Served 29-11 (HP from footage).** Fluttering x2 1904111521 is in no source. The first footage check (bars) failed; calibrated on known enemies of the same video (the number below each bar = HP / 20000: Eliminator 5e9, Volcanic/Blizzard Lord 12e9), Round 10 gives Fluttering 1e9 and the April target 1.2e9 at Lv 2500. User rulings: ATK/DEF = target at Lv 2500; target at its April value (row 1904211527, mapEnemySwaps). Label hpCupFootage. |
 
 **Part F serves 109 of 110.**
+
+## Part G: 2016-04..10 and the wiki-only rows (research 30-11-2026, rulings pending)
+
+**Scope.** Ruling 1 (last part). Private research: `D:\Progetto_Restauro_KH_UX\tmp\i344\partg\PARTG_RESEARCH.md` (scripts and
+outputs in the same folder). Part G would add **194 quests** (4,958 -> 5,152): 58 exact, 30 for EV-0178 (1st Anniversary), 106 on
+generated maps (64 of 2016-06..10-03 with the HSC #2 quest, 42 of October 2016).
+
+### Findings that settle items without a new ruling
+
+- **October 2016 is a data hole, not wiki-only:** the donor stage table holds the rows of the seven October events (stages
+  500800..501360), with no evStage row and no map (the Part 10a case). By notice text and series dates the quests belong to
+  EV-0058 (4), 0059 (3), 0060 (7), 0066 (4), 0068 (16), 0071 (1), 0072 (7): 42 quests.
+- **EV-0178 has its JP maps:** 66510..66800 are the 30 «Colossal Creatures» quests (28 exact on enemies, target and level). No
+  stage row exists anywhere: AP, objectives and rewards come from khuxwiki (`wikiQuest`, supported and tested, not yet used).
+- **EV-0051:** its 8 rounds with no map are twins of rounds of another Trial at the same level (63830 / 63850 / 63860): the
+  Part 10a rule, 20 of 20 on original maps.
+- **The 2016 Event Coin boards are complete in the donor data:** 13 boards (EV-0002, 0047, 0053, 0059, 0066), unmapped in
+  `board_sets.json`.
+- **BOARD rows with khuxwiki quests add nothing:** EV-0126 = EV-0131, 0962 = 0966, 0839/0840 = 0847, 0707 = 0712, 0096 = 0099,
+  0149 = 0153 (all served); EV-0391 is not a WW event (dropped in Part 10a).
+- **Drops (ruling 7):** row 200565, the 91000xx rows and EV-1514..1528 have no record, so the Event Catalog does not show them
+  today; a reasonText line would be dead config.
+- **Ruling 8:** done, I-348 in docs/ISSUES.md.
+
+### Rulings needed from the user (recommendation first)
+
+- **R-G1:** Daily Jewels as four entries EV-0007 / 0020 / 0033 / 0044 (+28 quests, same 7 JP maps), not only 0033 / 0044 (+14).
+- **R-G2:** EV-0178 on the JP maps with the khuxwiki values (`wikiQuest`); «within 1 turn» = code 28 (as EV-0042); the 8 «within
+  N turns» objectives get a code after a client check, else those quests are held.
+- **R-G3:** EV-0178 Pt. 7 (Lv 55 on the map, 50 on the page) and Pt. 26 (18 enemies, 17 on the page): the JP map as is.
+- **R-G4:** the Zootopia record (16 quests) under EV-0029 (own notice), not EV-0031.
+- **R-G5:** build the 2016 coin boards in Part G (Part 10b script pattern); Bonus Chip / Dale 2310022..25 after an attribution
+  check.
+- **R-G6:** EV-0030 (HSC #2, no census link today) with `build_hsc.py` and calibrated thresholds, as EV-0026.
+- **R-G7:** the drops recorded in docs/notes only, no config line.
+- **R-G8:** the 12 raid-summon rows (Lure / Raid Level: Legendary) stay out of Part G and go to the raid census check.
+- **R-G9:** batches G1 exact + HSC, G2 EV-0178, G3 the 2016-06..09 generated maps, G4 October + boards; bench after G2 and G4.
+
+**Uncertain:** the WW stage ids and two-part windows of EV-0178; raidBoss 50000000 on four 2016 rows; the enemy version per name
+on the generated maps (not measured yet).
