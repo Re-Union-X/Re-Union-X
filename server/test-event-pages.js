@@ -1241,6 +1241,16 @@ try {
   }
 } catch (e) { failed++; console.error(`FAIL type_chips_part_b: ${e.stack}`); }
 
+// 30-11 (bench of I-344 Part F): every label with a reason has its short line, so no Details page shows a raw label code
+try {
+  const missing = Object.keys(REASONS).filter((c) => !pages.EVENT_SHORT[c]);
+  assert.deepStrictEqual(missing, [], `labels with no short line: ${missing.join(', ')}`);
+  const html = pages.detailPage({ ...INDEX(), entries: [{ ...INDEX().entries[0], labels: ['hpCupFootage', 'wikiRoom'] }] }, 29900, ctx());
+  const page = String(html.body || html);
+  assert.ok(!/<b>(hpCupFootage|wikiRoom)<\/b>/.test(page), 'no raw code in the page');
+  assert.ok(page.includes('Enemy HP') && page.includes('Generated in the original room'), 'the short lines are shown');
+} catch (e) { failed++; console.error(`FAIL every_label_short: ${e.stack}`); }
+
 if (failed) { console.error(`test-event-pages: ${failed} FAIL`); process.exit(1); }
 console.log('test-event-pages: OK');
 process.exit(0);

@@ -25,6 +25,11 @@ const tests = {
       [70120000, 70140000, 11000200, 100]);
     assert.deepStrictEqual([...pick.copies].sort(), [['1_70120000', '7_120000'], ['1_70140000', '7_140000'], ['4_11000200', '1_1000200']]);
   },
+  // 30-11: a DG room under 100 is not the Daybreak Town room of the same number (Proud Leviathan 9-10/10 showed the Avenue)
+  dg_room_under_100_is_not_a_daybreak_room() {
+    const pick = qt.picker(new Set(['1_60000', '1_1060000']));
+    assert.deepStrictEqual([pick('DG_0006_00_00', 1), pick('DB_0006_00_00', 1)], [1060000, 60000]);
+  },
   closest_variant_of_the_same_room() {
     const pick = qt.picker(new Set(['1_220000', '1_80000', '1_80100', '4_160100', '4_100000', '1_230100']));
     // sub-variant -> its _00; a variant with no icon -> _00_00; no _00_00 -> the lowest served variant of the room

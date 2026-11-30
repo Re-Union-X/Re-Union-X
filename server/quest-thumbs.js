@@ -48,8 +48,11 @@ function picker(thumbs) {
   const worlds = roomWorlds();
   const copies = new Map();
   const pick = (room, worldId) => {
-    const t = thumbForRoom(room);
+    let t = thumbForRoom(room);
     if (t === null || !thumbs || !Number.isInteger(worldId)) return null;
+    // a DG room numbered under 100 has its icon at room 100 + N (30-11: DG_0006, the Corridor of Darkness sea of Proud
+    // Leviathan 9-10/10, is stage_select_ico_1_1060000 in JP 4.3.1; 1_60000 is the Daybreak Town room DB_0006)
+    if (String(room).startsWith('DG_') && t < 1000000) t += 1000000;
     const w = worlds[String(room).slice(0, 2)] || worldId;
     const num = Math.floor(t / 10000);
     const cands = [t, t - (t % 100), num * 10000];
