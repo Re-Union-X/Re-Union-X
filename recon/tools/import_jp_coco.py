@@ -344,6 +344,11 @@ for _k, _p in jp.items():                              # = latest(args.jp), list
 for _k, _p in sorted(latest(os.path.join(os.path.dirname(args.jp), 'img')).items()):
     jp_any.setdefault(_k.split('/')[-1], _p)
 ALT = {}                                              # texture -> percorso fuori da publish/
+# Twins: a texture the extraction dropped everywhere (identical to another file) whose twin is known. PvP_vsPlay_titil3.png
+# (PvP_PlayerInfo Panel_Title, 160x20, I-120 PvP Part 1, 30-11): absent in the whole JP 4.3.1 dump; its family holds titil
+# «VS PLAYER DECK» 240x20, titil2 rev 00348690 «VS PLAYER» 160x20, titil2 rev 0 «DECK» 80x20, titil4 160x20 (blank): the opponent
+# card title is the 160x20 «VS PLAYER» (latest titil2 revision).
+JP_TWIN = {'PvP_vsPlay_titil3.png': 'PvP_vsPlay_titil2.png'}
 
 
 def jp_tex(name):
@@ -352,6 +357,8 @@ def jp_tex(name):
     p = jp_path(name)
     if p is None and '/' not in name and name in jp_any:
         p = ALT[name] = jp_any[name]
+    if p is None and name in JP_TWIN:
+        p = ALT[name] = jp_path(JP_TWIN[name])
     return p
 
 

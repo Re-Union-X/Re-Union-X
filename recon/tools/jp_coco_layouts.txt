@@ -142,6 +142,16 @@ AdventureTop2_EV_Banner_ver220.json     need=Image_3
 ? Sphere_Popup_Get_ver240.json          # l'originale JP non ha Button_Ok/Txt_Ok, che il client usa senza controllo (crash al nodo sbloccato)
 ? Sphere_Popup_Comp_ver310.json         # SphereMap_Complete assente ovunque; cornice diversa dal riferimento WW (ab_ref_title_popup_01)
 PvP_SelectWindow.json                   need=Colosseum_But,PvP_But,Txt_PvP_off,Title2,Panel,Txt,Close_Button  # I-345 (28-11): JP original; QuestBut6/7_Title redrawn in English (make_textures.py)
+# --- Coliseum PvP (I-120, PvP Part 1 Task 4, 30-11): the client loads these by name (catalog missing_layouts.txt); JP originals ---
+AdventureTop2_PvP_Button.json
+AdventureTop2_PvPInfo_ver260.json
+StartDeckPvPScene.json
+PvP_PlayerInfo.json
+PvP_KeyBladeButton.json
+PvP_KeyBladeBut_Base.json
+DeckEdit_KeyBladeButton_PvP.json
+BattleResultPvPWinScene.json
+BattleResultPvPLoseScene.json
 ? AdventureTop2_EV_Button.json          # World_Ico7A/7B assenti ovunque: pulsante senza icona (il nostro usa World_Ico10)
 ? AdventureTop2_Raid_Button.json        # Button_Last_Member cercato dal client e assente nell'originale; Raid non provabile offline
 
