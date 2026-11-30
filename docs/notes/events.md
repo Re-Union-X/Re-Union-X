@@ -2298,3 +2298,18 @@ build_i344e, build_i344f, then patch_surprise and patch_seasonal. Before `build_
 - `add_i344f_rows.py`.
 
 `build_challenge.py` keeps the sibling rows 201224 / 202668 / 201583 in their parent only with `KHUX_CHALLENGE_KEEP_ROWS`.
+
+## Unserved WW events, Part G: 2016-04..10 (I-344, from 30 November 2026)
+
+Rulings R-G1..R-G9 (user 30-11) are in the plan's «Part G» section, docs/superpowers/plans/2026-11-28-events-i344-unserved.md.
+
+**Drops (ruling 7, R-G7).** Row 200565 «Map AG1» (test row), the template rows 9100001..9100078 and the undated census rows
+EV-1514..1528 have no record, so neither the Event Catalog nor any other page lists them: they are dropped with this note only,
+no `reasonText` line (precedent: rows 200615 / 200616 of Part F).
+
+**BOARD rows with khuxwiki quests add nothing:** EV-0126 is served as EV-0131, EV-0962 as EV-0966, EV-0839 / 0840 as EV-0847,
+EV-0707 as EV-0712, EV-0096 as EV-0099, EV-0149 as EV-0153 (also EV-0087 as EV-0090, EV-0997 as EV-0998, EV-0870 as EV-0866,
+EV-0701 as EV-0705 / EV-0790, EV-0265 as EV-0268); EV-0391 is not a worldwide event.
+
+**Raid summon rows** of 2016-05..10 («Lure a ...», «Raid Level: Legendary! Don't Go Alone!», 12 quests) are raid content, not
+event quests (R-G8): they go to the raid census check.
