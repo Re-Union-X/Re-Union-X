@@ -10,6 +10,9 @@ const X = wk(4, '2018-06-26', [99000]); // series nobody owns
 const LATE = wk(5, '2021-01-05', [3000]);
 const ALL = [A, B, C, X, LATE];
 const owned = new Set([3000, 8000]);
+// medals 11..15 with attack 100..900 rising by id except 11 (owned by the player); normal decks by kb, slots by kb (default 3)
+const MEDALS = [[11, 500], [12, 400], [13, 700], [14, 800], [15, 900]].map(([userMedalId, attack]) => ({ userMedalId, attack }));
+const deckCtx = (normal, slots = {}) => ({ medals: MEDALS.slice(), normalDeck: (kb) => normal[kb] || [], slots: (kb) => slots[kb] || 3 });
 
 const tests = {
   picks_in_date_order_and_cycles() {
@@ -58,6 +61,59 @@ const tests = {
     assert.strictEqual(rules.pickWeek(ALL, s, { weekIndex: 30, ownedSeries: new Set(), storyDate: '2019-01-01' }), null);
     assert.strictEqual(rules.pickWeek(ALL, s, { weekIndex: 30, ownedSeries: owned, storyDate: '2019-01-01' }), null);
     assert.strictEqual(rules.pickWeek(ALL, s, { weekIndex: 31, ownedSeries: owned, storyDate: '2019-01-01' }).pvp.pvpId, 1);
+  },
+  // ---- Part 2: PvP setups ----
+  seed_copies_normal_deck() {
+    const s = rules.newState();
+    const out = rules.deckSetups(s, [1], deckCtx({ 1: [11, 12, 0] }));
+    assert.deepStrictEqual(out[1], [11, 12, 15]); // 15 = strongest free (attack 900)
+  },
+  seed_resolves_shared_medal() {
+    const s = rules.newState();
+    const out = rules.deckSetups(s, [1, 2], deckCtx({ 1: [11, 12], 2: [12, 13] }, { 1: 2, 2: 2 }));
+    assert.deepStrictEqual(out[1], [11, 12]);
+    assert.deepStrictEqual(out[2], [15, 13]);
+  },
+  seed_optimizes_without_normal_deck() {
+    const s = rules.newState();
+    assert.deepStrictEqual(rules.deckSetups(s, [1], deckCtx({ 1: [0, 0, 0] }))[1], [15, 14, 13]);
+  },
+  seed_with_few_medals() {
+    const s = rules.newState();
+    const ctx = { medals: [{ userMedalId: 21, attack: 5 }, { userMedalId: 22, attack: 9 }], normalDeck: () => [], slots: () => 3 };
+    assert.deepStrictEqual(rules.deckSetups(s, [1], ctx)[1], [22, 21, 0]);
+  },
+  saved_setup_kept() {
+    const s = rules.newState();
+    rules.deckSetups(s, [1], deckCtx({ 1: [11, 12, 0] }));
+    assert.deepStrictEqual(rules.deckSetups(s, [1], deckCtx({ 1: [13, 14, 15] }))[1], [11, 12, 15]);
+  },
+  deck_drops_unowned_and_refills() {
+    const s = rules.newState();
+    s.decks[1] = [11, 12, 13];
+    const ctx = deckCtx({}); ctx.medals = ctx.medals.filter((m) => m.userMedalId !== 12);
+    assert.deepStrictEqual(rules.deckSetups(s, [1], ctx)[1], [11, 15, 13]);
+  },
+  save_refuses_shared_medal() {
+    const s = rules.newState();
+    s.decks = { 1: [11], 2: [13] };
+    const r = rules.saveSetups(s, [{ kbId: 1, medals: [11] }, { kbId: 2, medals: [11] }], deckCtx({}));
+    assert.strictEqual(r.ok, false);
+    assert.deepStrictEqual(s.decks, { 1: [11], 2: [13] });
+    assert.strictEqual(rules.saveSetups(s, [{ kbId: 2, medals: [11] }], deckCtx({})).ok, false); // 11 is in kb 1's stored setup
+    assert.strictEqual(rules.saveSetups(s, [{ kbId: 2, medals: [14, 0] }], deckCtx({})).ok, true);
+    assert.deepStrictEqual(s.decks[2], [14, 0]);
+  },
+  save_refuses_unowned() {
+    const s = rules.newState();
+    assert.strictEqual(rules.saveSetups(s, [{ kbId: 1, medals: [99] }], deckCtx({})).ok, false);
+  },
+  removals_list_slots() {
+    const s = rules.newState();
+    s.decks = { 1: [11, 12], 2: [13] };
+    assert.deepStrictEqual(rules.removalsOf(s, [12, 13]), [
+      { userKeybladeId: 1, slotNumber: 2, isRemovePetBaseSlot: 0 }, { userKeybladeId: 2, slotNumber: 1, isRemovePetBaseSlot: 0 }]);
+    assert.strictEqual(rules.pvpDeckId(5), 9000005);
   },
   tries_reset_per_day() {
     const s = rules.newState();

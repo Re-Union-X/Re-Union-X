@@ -53,4 +53,73 @@ function useTry(state, dayIndex) {
   return true;
 }
 
-module.exports = { TRIES_PER_DAY, newState, pickWeek, triesLeft, useTry };
+// ---- PvP setups (Part 2; spec «Battle loop», start rule user OK 30-11) ----
+// state.decks[userKeybladeId] = userMedalId[] (0 = empty slot), separate from the normal decks. One medal per setup counts among the
+// setups in play (kbIds: the week's selected Keyblades): an old week's setup of another Keyblade never locks a medal.
+const PVP_DECK_BASE = 9000000;
+const pvpDeckId = (userKeybladeId) => PVP_DECK_BASE + userKeybladeId;
+// strongest first (attack), ties to the lower userMedalId
+const byStrength = (medals) => medals.slice().sort((a, b) => b.attack - a.attack || a.userMedalId - b.userMedalId).map((m) => m.userMedalId);
+
+function deckSetups(state, kbIds, { medals, normalDeck, slots }) {
+  const owned = new Set(medals.map((m) => m.userMedalId));
+  const ranked = byStrength(medals);
+  const used = new Set();
+  const out = {};
+  for (const kb of kbIds) {
+    const n = Math.max(1, slots(kb));
+    const fresh = !Array.isArray(state.decks[kb]);
+    const base = (fresh ? normalDeck(kb) : state.decks[kb]).slice(0, n).map(Number);
+    const deck = Array.from({ length: n }, (_, i) => {
+      const id = base[i] || 0;
+      return id > 0 && owned.has(id) && !used.has(id) ? id : 0;
+    });
+    deck.forEach((id) => id && used.add(id));
+    // refill: every dead or empty slot of a stored setup (a medal sold or used elsewhere), every slot of a fresh copy;
+    // stored empty slots the player left empty stay empty only when the slot was 0 in the stored setup and is not the first
+    for (let i = 0; i < n; i++) {
+      if (deck[i]) continue;
+      const wasEmpty = !fresh && !(base[i] > 0);
+      if (wasEmpty && deck.some((x) => x)) continue;
+      const pick = ranked.find((id) => !used.has(id));
+      if (pick === undefined) break;
+      deck[i] = pick; used.add(pick);
+    }
+    // filled slots first, zeros trailing (the client plays one turn per entry and never skips)
+    const filled = deck.filter((x) => x);
+    out[kb] = [...filled, ...Array(n - filled.length).fill(0)];
+    state.decks[kb] = out[kb];
+  }
+  return out;
+}
+
+function saveSetups(state, posted, { medals, kbIds }) {
+  const owned = new Set(medals.map((m) => m.userMedalId));
+  const postedKb = new Set(posted.map((p) => Number(p.kbId)));
+  const others = (kbIds || Object.keys(state.decks).map(Number)).filter((kb) => !postedKb.has(kb));
+  const seen = new Set(others.flatMap((kb) => (state.decks[kb] || []).filter((x) => x > 0)));
+  const next = {};
+  for (const p of posted) {
+    const ids = (p.medals || []).map(Number).slice(0, 5);
+    for (const id of ids) {
+      if (!(id > 0)) continue;
+      if (!owned.has(id)) return { ok: false, error: `medal ${id} not owned` };
+      if (seen.has(id)) return { ok: false, error: `medal ${id} in two PvP setups` };
+      seen.add(id);
+    }
+    next[Number(p.kbId)] = ids.map((id) => (id > 0 ? id : 0));
+  }
+  Object.assign(state.decks, next);
+  return { ok: true };
+}
+
+function removalsOf(state, userMedalIds) {
+  const gone = new Set(userMedalIds.map(Number));
+  const out = [];
+  for (const kb of Object.keys(state.decks).map(Number).sort((a, b) => a - b)) {
+    (state.decks[kb] || []).forEach((id, i) => { if (gone.has(id)) out.push({ userKeybladeId: kb, slotNumber: i + 1, isRemovePetBaseSlot: 0 }); });
+  }
+  return out;
+}
+
+module.exports = { TRIES_PER_DAY, newState, pickWeek, triesLeft, useTry, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };
