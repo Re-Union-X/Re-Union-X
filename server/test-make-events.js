@@ -501,8 +501,10 @@ const tests = {
     // of 2016-11..2018-03 (Part 10a), the 6 Booster Challenges of 2017-11..2018-03 (Part 10c), the CELEB row EV-1266 of the ten
     // «Genie Jafar - n/10» quests (I-248), the three CELEB rows EV-1305 / EV-1319 / EV-1414 of the 2020 Halloween, Coco and Year-End
     // Countdown quests (I-343), the eight records of I-344 Part A, the 41 of I-344 Part B (36 census ids + 5 siblings), the ten of I-344 Part C,
-    // the ten of I-344 Part D (EV-0502 Toy Story by the user rulings of 29-11)
-    assert.strictEqual(REAL_CONFIG.serve.censusIds.length, 13 + 35 + 11 + 6 + 1 + 3 + 8 + 41 + 10 + 10);
+    // the ten of I-344 Part D (EV-0502 Toy Story by the user rulings of 29-11), the four 2016 records of I-344 Part G batch G1 whose census
+    // type is not served by type (BOARD EV-0002, CELEB EV-0018, CAMP-LOGIN EV-0007 / EV-0020)
+    assert.strictEqual(REAL_CONFIG.serve.censusIds.length, 13 + 35 + 11 + 6 + 1 + 3 + 8 + 41 + 10 + 10 + 4);
+    for (const id of ['EV-0002', 'EV-0007', 'EV-0018', 'EV-0020']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
     for (const id of ['EV-0502', 'EV-0665', 'EV-0689', 'EV-0747', 'EV-0865', 'EV-0866', 'EV-0868', 'EV-0986', 'EV-0992', 'EV-0998']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
     for (const id of ['EV-0460', 'EV-0728', 'EV-1040b', 'EV-1093', 'EV-1161', 'EV-1222b', 'EV-1357']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
     for (const id of ['EV-1084', 'EV-1091', 'EV-1154', 'EV-1180', 'EV-1349', 'EV-1418', 'EV-1463', 'EV-1473']) assert.ok(REAL_CONFIG.serve.censusIds.includes(id), id);
@@ -2848,6 +2850,46 @@ const tests = {
     assert.deepStrictEqual(before.rows.map((r) => r.stageIds.length), [3], 'one card with the Time Trial');
     const after = entry(build([swift([r1, r2])]), 'EV-0931');
     assert.deepStrictEqual(after.rows.map((r) => [r.donorEvStageId, r.stageIds.length, r.start]), [[200807, 2, '2019-09-03'], [200817, 1, '2019-09-23']]);
+  },
+  // I-344 Part G batch G1 (rulings R-G1..R-G9, user 30-11-2026): the 2016 exact records with the real serve selection. EV-0002 (a BOARD
+  // census row with quests paying Event Coins, no board set yet: an event card, coins logged, noBoardSet), EV-0018 (CELEB), EV-0007 /
+  // EV-0020 (CAMP-LOGIN) are selected by id; the second Daily Jewels run is served by the first run's stage rows (sharedWith, R-G1);
+  // its day rows that open a stage again list that quest (alsoInRows + cumulativeRows); a same-level JP twin of another round of the
+  // same record shares that round's map key (equal drops, label jpTwinMap); the WW enemy of Daily Challenge: Jewels (4)
+  i344_part_g() {
+    const cfg = { ...CONFIG, serve: REAL_CONFIG.serve };
+    assert.deepStrictEqual(REAL_CONFIG.mapEnemySwaps['170330'].map((w) => [w.from, w.to]), [[15, 35]], 'Gargoyle Knight -> Defender');
+    const jewels = [objective(10, 'Complete without having to continue', { type: 2, id: 0, num: 40 })];
+    const coins = [objective(12, 'Defeat the target enemy within 1 turn', { type: 15, id: 0, num: 15 })];
+    const day = (id, d, sid) => donorEv({ eventStageId: id, startTime: `2016-06-${d} 07:00:00`, endTime: `2016-06-${d + 1} 06:59:59`, eventCategory: 2,
+      eventType: 3, stageRange: { validStageId: 1, stageId: [sid], validStageWidthId: 0, stageStartId: 0, stageEndId: 0 } });
+    const jq = (sid, row, extra = {}) => quest(sid, 2, [501], { objectives: jewels, evStageId: row, ...extra });
+    const run1 = record('EV-0007', [jq(170300, 980), jq(170310, 981)], { type: 'CAMP-LOGIN', start: '2016-06-10', end: '2016-06-12',
+      evStage: [day(980, 10, 170300), day(981, 11, 170310)] });
+    const run2 = record('EV-0020', [jq(170300, 987, { alsoInRows: [989] }), jq(170310, 988)], { type: 'CAMP-LOGIN', start: '2016-06-20', end: '2016-06-23',
+      cumulativeRows: true, evStage: [day(987, 20, 170300), day(988, 21, 170310), day(989, 22, 170300)] });
+    const mickey = record('EV-0002', [quest(60210, 1, [501], { objectives: coins })], { type: 'BOARD', evStage: [donorEv({ eventStageId: 102, eventCategory: 2 })] });
+    const celeb = record('EV-0018', [quest(60010, 1, [501], { objectives: jewels })], { type: 'CELEB', evStage: [donorEv({ eventStageId: 100, eventCategory: 2, eventType: 3 })] });
+    const trials = record('EV-0051', [quest(63830, 1, [501], { objectives: jewels }), quest(63880, 1, [501], { objectives: jewels, label: 'original; jpTwinMap',
+      map: { key: 63830, stageBinId: 0, status: 'ok', source: 'jpTwin', jpTwinOf: 63880 } })], { evStage: [donorEv({ eventStageId: 50, eventCategory: 3, eventType: 3 })] });
+    const other = record('EV-0021', [quest(170400, 1, [501], { objectives: jewels })], { type: 'CAMP-LOGIN', evStage: [donorEv({ eventStageId: 990 })] });
+    const out = me.buildEvents([run1, run2, mickey, celeb, trials, other], cfg, master());
+    for (const id of ['EV-0002', 'EV-0007', 'EV-0018', 'EV-0020', 'EV-0051']) {
+      const e = entry(out, id);
+      assert.ok(e && e.available && e.quests.every((q) => q.served), `${id}: ${JSON.stringify(e && e.quests.map((q) => q.why))}`);
+    }
+    assert.deepStrictEqual(out.skipped, [{ censusId: 'EV-0021', reason: 'notSelected' }], 'a CAMP-LOGIN record not listed is not built');
+    const m = entry(out, 'EV-0002');
+    assert.ok(m.labels.includes('noBoardSet') && m.quests.length === 1 && !m.boardSet, 'coins logged, an event card (not board-only)');
+    const [a, b] = [entry(out, 'EV-0007'), entry(out, 'EV-0020')];
+    assert.deepStrictEqual(b.quests.map((q) => q.sharedWith), ['EV-0007', 'EV-0007'], 'the rerun is served by the stage rows of the first run');
+    assert.deepStrictEqual(b.quests.map((q) => q.stageId), a.quests.map((q) => q.stageId));
+    assert.deepStrictEqual(b.rows.map((r) => [r.donorEvStageId, r.stageIds]), [[987, [a.quests[0].stageId]], [988, [a.quests[1].stageId]],
+      [989, [a.quests[0].stageId]]], 'day row 989 opens 170300 again');
+    assert.ok(b.cumulativeRows && b.rows.every((r) => !r.days) && b.quests.every((q) => !q.days), 'daily rule: no days');
+    const t = entry(out, 'EV-0051').quests;
+    assert.ok(t[1].labels.includes('jpTwinMap') && t[1].mapKey === 63830 && t[0].mapKey === 63830 && t[0].stageId !== t[1].stageId, JSON.stringify(t));
+    assert.strictEqual(out.maps.filter((x) => x.key === 63830).length, 1, 'one map item for the round and its twin');
   },
 };
 
