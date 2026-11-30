@@ -52,7 +52,7 @@ lavoro: senza questi modelli non saremmo mai arrivati fin qui in così poco temp
 | D | Popolamento master data, quest e combattimento single-player | 🔄 Storia, Raid, Eventi e Coliseum (PvE) completi; Coliseum PvP in corso — [dettagli sotto](#fase-d-in-dettaglio) |
 | E | Photon self-hosted per Union Cross / raid / PvP | ⬜ |
 
-Stato aggiornato al 27 novembre 2026. Le schermate che il client 4.3.1 non trova più nelle
+Stato aggiornato al 30 novembre 2026. Le schermate che il client 4.3.1 non trova più nelle
 risorse (layout CocoStudio, testi, animazioni) vengono **ricostruite**: dagli originali
 vicini, dai nomi dei widget cercati dal client e da immagini di riferimento dell'epoca.
 
