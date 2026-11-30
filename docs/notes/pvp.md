@@ -56,3 +56,44 @@ Open for Part 2+: the yellow tag «3,000 Jewel pack = +5 tries» under Daily tri
 
 Not benched: the preremove list (sell confirmation). The posted `petBaseSlotMedal` is not stored (the 6th slot follows the
 normal deck); to revisit with the opponents (Part 3/4).
+
+## Part 3 (01-12): battle loop (mirror opponent)
+
+Plan `docs/superpowers/plans/2026-11-30-pvp-part3.md`, ledger `.superpowers/sdd/2026-11-30-pvp-part3/progress.md`.
+
+- **Rules** (`pvp-rules.js`): `startBattle` uses a try (5 a day, 10 with the VIP benefit: spec decision 12), `clearBattle` counts
+  once per started battle (a second clear, or one with no battle, changes nothing), points 30 win / 10 loss or draw and wins
+  count to the game week the battle started in, `scoreRowsDue` pays each `pvpScoreReward` row once per week (Presents, text
+  «PvP: N points»), mission counter 28 +1 per clear.
+- **Opponent** (`pvp-opponents.js`): three opponents (invented names, vsUserId 100001..100003), each a mirror of the player's PvP
+  setups under synthetic ids (medals / skills / traits 8000000+, decks 9000000 + userKeybladeId). Part 4 adds the generator.
+- **Formats verified on the bench:**
+  - `vs_list` element `{supportUser, attackAverage, defenceAverage, pvpRank, pointRatio, userPetCoordinate}` (int, int, uint64,
+    int, object or absent). **«Points x%01.1f» = pointRatio / 10000** (client FUN_0097df14, constant 10000.0): 10000 = x1.0.
+    100 (ReLux's value) reads x0.0. `userPetCoordinate` is an object (type 3) when present.
+  - `/pvp/start` answered as in the plan (no statusMsg, full userData, userMedals / userSkills, `pet` with isPet); the opponent's
+    `pet.userSkills` carries its Gear medals' skills (trick names of the opponent's Spirit; to confirm on the bench).
+  - `/pvp/clear` = the `/stage/clear` body (`stageClearInventory`, same key order: userPvpRanking / status / getLux sit mid-body)
+    with status 1 / 2 / 3.
+  - Request order: `POST /pvp/entry` (204) right after the PVP card tap, then `DELETE /pvp/lock`, `GET /pvp`.
+- **Assets the battle loads by path, none served by WW** (each one a SIGSEGV until served; found with armtrace, ARM stack
+  strings and Ghidra):
+  - `stage/cl_stg00078610.bin` + `_00` (and 78620): JP originals via `import_colosseum_stages.py` (room OC_0001_00_00);
+  - `ActionMapPvP_*` (11 layouts) + armature `ActionMapPvPAnimation` (JP_ARM slot ActMapTreasureBoxAnim0), `PvP_Prize02` twin
+    `ScorePrize02`;
+  - avatar motions `pvp_*` and `bwait_lost(2)` / `bwait_emerge(2)` (round change), headings `battle_pvp_*` / `pvp_*`;
+  - `lwf/battleresult/Result_lose` (+ `CO_RankUp`, `Rank_Result_Rewards`), `DeckMedalNumUI_pvp_*`, `Result_PvPRank_*`.
+- **armtrace** (private) works again: the adb shell is no longer root, the scripts now go through `ShRoot`.
+
+### Bench 01-12 (save pvp1c, resources 225)
+
+| Step | Result |
+|---|---|
+| PVP → Begin → Confirm | 3 opponent cards, AVERAGE, «Points x1.0», rank 100th |
+| Begin | PvP arena, HUD (ABILITY, SCORE, turn emblem, round marks), both Spirits, power badges |
+| AUTO to the end | rounds change (Three Wishes → Sleeping Lion → Darkgnaw), no crash; `/pvp/clear` resultType 2 → status 2, +10 |
+| Result | «RESULT», «10 Obtained points!», back to the panel: Daily tries 4, Points 20 |
+
+Open (user 01-12, next parts): the PvP battle music is wrong; the opponent's appear / disappear between rounds should look like
+the Data Organization XIII bosses'; the last letter of «RESULT» shows as a «p» (a Result_lose texture); the opponent Spirit's
+trick panels showed empty (fix to bench); a win and the rank result scene not seen yet (the mirror opponent wins on AUTO).
