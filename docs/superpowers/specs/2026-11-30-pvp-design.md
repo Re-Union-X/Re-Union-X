@@ -28,7 +28,7 @@ PvP also unblocks two items that wait for it:
 - The PVP card opens the PvP screens. The player can set up a PvP deck, pick one of three opponents, fight, and see the
   win or lose result and the rank result scene, all on the unmodified WW 4.3.1 client.
 - One original PvP week per game week, chosen among the weeks the player can play (see Rotation).
-- 5 tries a day, counted down.
+- 5 tries a day, counted down; 10 while the VIP benefit is active (decision 12).
 - Points per battle and the week's original point prizes.
 - Weekly prizes by number of wins, mapped onto the original prize brackets of that week.
 - Generated opponents that are sensible and scale with the week's wins (see Opponents).
@@ -39,7 +39,6 @@ PvP also unblocks two items that wait for it:
 - Online play against other people, or uploading the player's setup anywhere.
 - A real ranking among players. Rank numbers are shown only because the screens need them.
 - The «Darkgnaw Challenge» PvE event (I-344 G02). It is a separate event-quest build and can be served on its own later.
-- The +5 tries from the Weekly Jewels Extravaganza pack. That pack is not sold on this server.
 
 ## Anti-goals (a failure even if it technically works)
 
@@ -90,7 +89,7 @@ Notices and the docs, as for the rest of their donations.
 4. **Opponents have random Keyblades and random avatar board outfits.** They are drawn only from Keyblades and parts whose art
    is in the served pack. Outfits come from all avatar board parts, not only the parts the player owns. ReLux reused the player's
    own Keyblades and owned parts.
-5. **5 tries a day**, as in the original. ReLux never counts them down.
+5. **5 tries a day**, as in the original (10 with VIP, decision 12). ReLux never counts them down.
 6. **Approach B.**
 7. **Ticket Draw for 7★ Evolve Medals in scope**, as a part of its own. It is made payable with the Bronze / Silver / Gold Tickets
    of the 2018 weeks. It stays open for good, with no 31-03-2019 expiry, because the rotation comes back to the 2018 weeks.
@@ -108,6 +107,9 @@ Notices and the docs, as for the rest of their donations.
     This is declared in a Notice.
 11. **Rotation also follows the story.** Only weeks whose original date is not later than the content version of the player's
     story progress can be picked. If none can be picked, the PVP card is greyed out with «No event is being held.» (user 30-11).
+12. **VIP gives +5 tries a day (user 30-11).** In the original, the Weekly Jewels Extravaganza pass gave +5 PvP tries a day
+    (text 106140124 «3,000 Jewel pack = +%d tries»). On this server that pass is the VIP benefit earned with the weekly missions
+    (I-134, `vip-benefit.js`), so while VIP is active the player has 10 tries a day. This is declared in a Notice.
 
 ## The design
 
@@ -227,7 +229,8 @@ Notices and the docs, as for the rest of their donations.
   - the points per battle are ours;
   - the opponents' outfits are random;
   - the Deluxe thresholds are rescaled;
-  - the Ticket Draw has no expiry.
+  - the Ticket Draw has no expiry;
+  - VIP gives +5 tries a day (decision 12).
 - Entries in Differences in detail. Credit to ReLux Team.
 - `docs/notes/pvp.md` (new) holds the formats verified on the bench. Also update I-120, I-126, I-142, I-038, README, the site and HANDOFF.
 
@@ -253,4 +256,4 @@ Notices and the docs, as for the rest of their donations.
   Battle loop).
 - The opponent's pet is copied from the player's pet, with a random pet outfit when one is available.
 - Random gender for the opponents, with matching avatar parts.
-- The +5 tries pack is left out. The Darkgnaw Challenge is left out (separate event).
+- The Darkgnaw Challenge is left out (separate event).
