@@ -146,7 +146,12 @@ function routesPvp(deps) {
       userKeyblades: m.userKeyblades, userDecks: m.userDecks, userAvatar: m.userAvatar, emblemIds: snap.emblemIds,
       userMedals: m.userMedals, userSkills: m.userSkills,
     };
-    if (snap.pet) pvp.pet = snap.pet;
+    // the opponent's pet: its Gear medals' skills travel in pet.userSkills (the client resolves the opponent's ids there, not in
+    // the player's global list: the opponent's Spirit trick panels showed empty, bench 01-12)
+    if (snap.pet) {
+      const gear = new Set((snap.pet.userMedals || []).map((x) => x.userMedalId));
+      pvp.pet = { ...snap.pet, userSkills: (snap.userSkills || []).filter((x) => gear.has(x.userMedalId)) };
+    }
     return ok({ pvp });
   }
 

@@ -37,7 +37,8 @@ function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pe
     userData: { user: { userName: 'Me' }, userPoint: {}, userDetail: { isPet: petProfile ? 1 : 0 }, stageResumption: {}, medalResumption: [] },
     userKeyblades: kbs.map(([userKeybladeId, keybladeId]) => ({ userKeybladeId, keybladeId, userDeckId: userKeybladeId * 10, deckMedals: [] })),
     userMedals: [11, 12, 13, 14, 15].map((userMedalId) => ({ userMedalId, medalId: 900 + userMedalId, userSkills: [], userShuffleSkills: [] })),
-    userSkills: [], power: { 11: { attack: 10, defense: 5 } }, userAvatar: { gender: 1 }, emblemIds: [1], guiltBurstLv: 2, pet: petProfile,
+    userSkills: [{ userSkillId: 901, skillId: 7, userMedalId: 14 }, { userSkillId: 902, skillId: 8, userMedalId: 11 }],
+    power: { 11: { attack: 10, defense: 5 } }, userAvatar: { gender: 1 }, emblemIds: [1], guiltBurstLv: 2, pet: petProfile,
   });
   const cat = { 3000: 301, 3010: 301, 8000: 1101 };
   const normalCalls = { writes: [] };
@@ -260,7 +261,18 @@ const tests = {
     const PET = { petSubslot: {}, userPetCoordinate: [], petName: 'X', userSkills: [], userMedals: [], initCoordinate: 1 };
     const b = deckServer({ petProfile: PET });
     const vb = b.r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
-    assert.deepStrictEqual(b.r.respond('/pvp/start', 'POST', { vsUserId: vb }).body.pvp.pet, PET);
+    assert.deepStrictEqual(b.r.respond('/pvp/start', 'POST', { vsUserId: vb }).body.pvp.pet, { ...PET, userSkills: [] });
+  },
+  // the opponent's pet carries the skills of its Gear medals in pet.userSkills (the global list is the player's): the trick
+  // panels of the opponent's Spirit showed empty (bench 01-12)
+  start_pet_skills_of_gear() {
+    const PET = { petSubslot: { subslotUserMedalIds: [14] }, userPetCoordinate: [], petName: 'X', userSkills: [],
+      userMedals: [{ userMedalId: 14, userSkills: [901] }], initCoordinate: 1 };
+    const { r } = deckServer({ petProfile: PET });
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    const pet = r.respond('/pvp/start', 'POST', { vsUserId: vs }).body.pvp.pet;
+    assert.deepStrictEqual(pet.userSkills.map((x) => x.userSkillId), [901]);
+    assert.deepStrictEqual(PET.userSkills, [], 'snapshot pet mutated');
   },
   clear_route_pays_and_counts() {
     const { r } = deckServer();
