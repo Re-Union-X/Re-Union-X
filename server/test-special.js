@@ -83,6 +83,13 @@ check(wkAt(2, '2017-02-23', '2017-03-01') === 'C1,C2', 'a Shop week across two c
 check(wkAt(3, '2018-09-03', '2018-09-09') === 'C3' && wkAt(2, '2018-09-03', '2018-09-09') === '', 'campaign only in its own period');
 check(!sp.pinnable(wk.entries[0], 2).ok && sp.pinnable(wk.entries[0], 2).why === 'not-past' && sp.pinnable(wk.entries[0], 3).ok, 'campaign pinnable from a later period');
 check(sp.lockOf(wk.entries[0], { weekday: 'Wed', vip: false, pinned: true }) === 1 && sp.lockOf(wk.entries[0], { weekday: 'Wed', vip: true, pinned: true }) === 0, 'pinned campaign: VIP only');
+// user 01-12: a campaign week is keepable once ITS week is over in the Story (campaign end < the Shop week start), even in
+// the same period; the current week is not (it is in Special now); fixed quests keep the period rule
+check(sp.pinnable(wk.entries[0], 2, { shopFrom: '2017-02-27' }).ok, 'past campaign week in the same period: keepable');
+check(sp.pinnable(wk.entries[1], 2, { shopFrom: '2017-03-06' }).why === 'not-past', 'current campaign week: not keepable');
+check(sp.pinnable(wk.entries[1], 2, { shopFrom: '2017-02-20' }).why === 'not-past', 'later campaign week: not keepable');
+check(sp.pinnable(by('cur'), 4, { shopFrom: '2099-01-01' }).why === 'not-past', 'fixed quest in the current period: period rule');
+check(sp.pinnable(wk.entries[0], 3, { shopFrom: '2018-06-01' }).ok, 'campaign of a past period: still keepable');
 {
   const kp = sp.specialEvents(wk, { period: 4, weekday: 'Wed', vip: false, pinnedKey: 'C1', shopFrom: '2020-06-01', shopTo: '2020-06-07',
     dayEndStr: 'D', weekEndStr: 'W', imgBase: '' });
@@ -118,7 +125,7 @@ check(ev.every((x) => x.stages.every((s) => ST.every((k) => k in s))), 'every st
 check(ev[1].stages[1].useAp === 8 && ev[1].stages[0].score === 71030, 'useAp and stageState used');
 check(ev[1].isLock === 1 && ev[2].isLock === 1, 'closed entries isLock 1 (Wed, no vip)');
 check(ev[1].bannerUrl === 'http://h/web/special/img/v' + sp.SPECIAL_IMG_VERSION + '/7103.png', 'bannerUrl');
-check(sp.SPECIAL_IMG_VERSION === 11, `SPECIAL_IMG_VERSION ${sp.SPECIAL_IMG_VERSION} (11: VIP art on the period 1-2 VIP-only entries, I-353; 10: catalogue banner without TRAINING, 26-11)`);
+check(sp.SPECIAL_IMG_VERSION === 12, `SPECIAL_IMG_VERSION ${sp.SPECIAL_IMG_VERSION} (11: VIP art on the period 1-2 VIP-only entries, I-353; 10: catalogue banner without TRAINING, 26-11)`);
 const kept = sp.specialEvents(index, ctx({ pinnedKey: 'old' }));
 check(kept[1].eventStageId === 7101 && kept[1].bannerUrl.endsWith('/v' + sp.SPECIAL_IMG_VERSION + '/7101-kept.png'), 'kept element second, -kept banner');
 check(kept[1].isLock === 2 && kept[1].endTime === 'WEEKEND', 'pinned Tue-only entry on Wed: isLock 2');

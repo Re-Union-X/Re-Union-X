@@ -57,18 +57,27 @@ try:
     vout = os.path.join(tmp, 'vout')
     vix = {'catalog': {}, 'entries': [
         {'key': 'bv', 'evStageId': 7301, 'name': 'Beta', 'family': 'SQ13', 'banner': 'Special - Beta banner KHUX.png', 'removed': '', 'vip': True, 'vipTab': True},
-        {'key': 'b', 'evStageId': 7302, 'name': 'Beta', 'family': 'SQ13', 'banner': 'Special - Beta banner KHUX.png', 'removed': ''}]}
+        {'key': 'b', 'evStageId': 7302, 'name': 'Beta', 'family': 'SQ13', 'banner': 'Special - Beta banner KHUX.png', 'removed': ''},
+        {'key': 'cv', 'evStageId': 7303, 'name': 'Beta', 'family': 'SQ13', 'banner': 'Special - Beta banner KHUX.png', 'removed': '', 'vip': True}]}
     m.build_all(vix, src, vout, 'full')
     _d = lambda p, q: max(abs(a - b) for a, b in zip(p, q))
     vb, pb = (Image.open(os.path.join(vout, '%d.png' % i)).convert('RGB') for i in (7301, 7302))
     tr, tg, tb = vb.getpixel((4, 20))
-    check(tr > 180 and tg < 90 and tb < 90, 'I-353: vipTab -> red VIP tab at the top left (%s)' % ((tr, tg, tb),))
+    tr, tg, tb = vb.getpixel((150, 30))
+    check(tb > tg + 50 and tr > tg + 20, 'vipTab -> purple VIP tab (Special Catalog colour) at the top left (%s)' % ((tr, tg, tb),))
+    # user 01-12: the VIP tab carries the VIP crown icon at its left end (the KEPT tab has none): gold pixels there
+    gold = lambda p: p[0] > 190 and p[1] > 140 and p[2] < 120  # noqa: E731
+    check(sum(gold(vb.getpixel((x, y))) for x in range(6, 38) for y in range(6, 34)) > 20, 'VIP tab has the crown icon')
     kv = Image.open(os.path.join(vout, '7301-kept.png')).convert('RGB')
-    check(all(_d(kv.getpixel((x, 20)), vb.getpixel((x, 20))) > 40 for x in (4, 60, 110)),
-          'I-353: the KEPT tab of the -kept copy covers the whole VIP tab')
+    # the -kept copy: the purple KEPT tab replaces the VIP one (no crown left)
+    check(all(_d(kv.getpixel((x, 20)), vb.getpixel((x, 20))) > 40 for x in (14, 20, 26)),
+          'I-353: the KEPT tab of the -kept copy covers the whole VIP tab (no crown)')
     under = _d(vb.getpixel((320, 100)), (30, 30, 200))
     check(under < 6, 'I-353: art under the tab untouched (%d)' % under)
     check(pb.getpixel((4, 20)) == (30, 30, 200), 'I-353: no tab without vipTab %s' % (pb.getpixel((4, 20)),))
+    # user 01-12: every VIP entry of the index (VIP campaign weeks too, vip without vipTab) wears the VIP tab
+    cv = Image.open(os.path.join(vout, '7303.png')).convert('RGB')
+    check(_d(cv.getpixel((150, 30)), vb.getpixel((150, 30))) < 12, 'VIP campaign week (vip) gets the VIP tab too')
     # round 2: notice images (any size) are fitted to 640x140 with the centre kept: a 640x300 image whose title band is
     # in the middle (rows 110-190, white) keeps the whole band; the dark top and bottom margins are cut
     nt = Image.new('RGB', (640, 300), (10, 10, 10))
@@ -105,8 +114,9 @@ try:
     bb = diffbox(a, k)
     # Task 14: a gold «KEPT QUEST» tab at the TOP-LEFT, the size of the red «VIP Quest» tab of the originals
     check(bb is not None and bb[0] <= 2 and bb[1] >= 3 and bb[2] <= 175 and bb[3] <= 40, 'KEPT tab top left only (diff box %s)' % (bb,))
-    gold = lambda p: p[0] > 190 and 120 < p[1] < 245 and p[2] < 140  # noqa: E731
-    check(sum(gold(k.getpixel((x, y))) for x in range(0, 140, 2) for y in range(8, 32, 2)) > 150, 'KEPT tab is gold')
+    # user 01-12: the KEPT tab of the Special quests is in the Special Catalog purple (KEPT_STYLES 'special')
+    purple = lambda p: p[2] > p[1] + 50 and p[0] > p[1] + 20  # noqa: E731
+    check(sum(purple(k.getpixel((x, y))) for x in range(0, 140, 2) for y in range(8, 32, 2)) > 150, 'KEPT tab is purple')
     # a banner that already carries a VIP tab (red band 0..230): the KEPT tab replaces it, no red left
     v = Image.open(os.path.join(src, 'Special - VIP Tab banner KHUX.png')).convert('RGB')
     check(220 <= m.vip_tab_end(v) <= 232 and m.vip_tab_end(Image.new('RGB', (640, 140), (30, 30, 200))) == 0

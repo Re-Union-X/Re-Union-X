@@ -5,7 +5,7 @@ const clock = require('./clock');
 
 // Version segment of every Special banner URL (/web/special/img/v<N>/<id>.png): the client caches banner images by URL, so
 // bump SPECIAL_IMG_VERSION whenever recon/tools/make_special_banners.py output changes, then bump the master revision.
-const SPECIAL_IMG_VERSION = 11; // 11: VIP art on the period 1-2 VIP-only Daily Cid / Skill / Upgrade entries (I-353); 10: Special Catalog banner with a role subtitle, no TRAINING sticker (user 26-11); 9: catalogue card saved in full colour, clean lighting (user 06-11); 8: Special Catalog art kept inside the gold frame (user 06-11); 7: Special Catalog banner option B of the gold catalogue family (user 06-11); 6: square gold frame on the Special Catalog banner (user 04-11); 3: VIP Materials, spirit part, Limited VIP Board art (31-10); 4: C44151 / C48395 rebuilt; 5: own art for every weekly VIP version (bench rev 223 fix)
+const SPECIAL_IMG_VERSION = 12; // 12: purple Special Catalog KEPT tab («KEPT SPECIAL») and purple VIP Quest tab with the crown on every VIP entry (user 01-12); 11: VIP art on the period 1-2 VIP-only Daily Cid / Skill / Upgrade entries (I-353); 10: Special Catalog banner with a role subtitle, no TRAINING sticker (user 26-11); 9: catalogue card saved in full colour, clean lighting (user 06-11); 8: Special Catalog art kept inside the gold frame (user 06-11); 7: Special Catalog banner option B of the gold catalogue family (user 06-11); 6: square gold frame on the Special Catalog banner (user 04-11); 3: VIP Materials, spirit part, Limited VIP Board art (31-10); 4: C44151 / C48395 rebuilt; 5: own art for every weekly VIP version (bench rev 223 fix)
 const imgPath = (name) => `/web/special/img/v${SPECIAL_IMG_VERSION}/${name}.png`;
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -82,7 +82,7 @@ const currentEntries = (index, { period, shopFrom, shopTo, weekday }) => {
     .flatMap((en) => (weekly.has(en.key) ? list.filter((v) => v.weekOf === en.key) : [en]));
 };
 
-// a quest can be pinned only when its period is already past (campaigns use their own period)
+// a quest can be pinned only when its period is already past, a campaign week also once its week is over (pinnable)
 // Story quest that unlocks an entry (catalogue «later» rows, round 5): story = the Shop catalogue's rows
 // [qFrom, qTo, date] (the tranche dates that also move the Shop week); the first tranche whose date is on or after the
 // entry's start: a campaign's start, else the from of its first period or its own `from` when later. null = no tranche
@@ -95,11 +95,15 @@ const unlockQuest = (story, entry, periods = loadPeriods()) => {
   return Math.min(...story.filter((r) => r[2] === day).map((r) => r[0]));
 };
 
-const pinnable = (entry, period) => {
+// opts.shopFrom (the start of the Story's Shop week, storyCtx): a campaign week (entry.campaign, VIP campaigns and week
+// versions) is keepable as soon as its own week is over (campaign end < shopFrom), also inside its period (user 01-12);
+// the current week is not (it is in Special now). Fixed quests, and every caller without shopFrom, keep the period rule.
+const pinnable = (entry, period, { shopFrom } = {}) => {
   if (isCatalog(entry)) return { ok: false, why: 'training' };
   if (entry.removed) return { ok: false, why: 'removed' };
   if (entry.replacedBy) return { ok: false, why: 'replaced' };
-  if (!(Math.max(...entry.periods) < period)) return { ok: false, why: 'not-past' };
+  const weekOver = !!(entry.campaign && shopFrom && entry.campaign.end < shopFrom);
+  if (!(Math.max(...entry.periods) < period) && !weekOver) return { ok: false, why: 'not-past' };
   return { ok: true, why: '' };
 };
 
@@ -143,12 +147,12 @@ const specialEvents = (index, ctx) => {
   const out = [build(index.catalog, index.catalog.evStageId, { isLock: 0, endTime: dayEndStr, kept: false })];
   const current = currentEntries(index, ctx);
   const pin = pinnedKey && index.entries.find((en) => en.key === pinnedKey);
-  if (pin && pinnable(pin, period).ok && !current.includes(pin)) {
+  if (pin && pinnable(pin, period, ctx).ok && !current.includes(pin)) {
     const isLock = lockOf(pin, { weekday, vip, pinned: true });
     out.push(build(pin, pin.evStageId, { isLock, endTime: endOf(pin, isLock), kept: true }));
   }
   for (const en of current) {
-    const isLock = lockOf(en, { weekday, vip, pinned: en.key === pinnedKey && pinnable(en, period).ok });
+    const isLock = lockOf(en, { weekday, vip, pinned: en.key === pinnedKey && pinnable(en, period, ctx).ok });
     out.push(build(en, en.evStageId, { isLock, endTime: endOf(en, isLock), kept: false }));
   }
   return out;

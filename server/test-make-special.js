@@ -296,7 +296,11 @@ check(index.catalog.dummyEnemyId === ms.DUMMY_ENEMY_ID && (index.catalog.rewardI
   const listed = (k, period, shopFrom, shopTo) => sp.currentEntries(o.index, { period, shopFrom, shopTo }).some((x) => x.key === k);
   check(listed('C100', 1, '2016-05-02', '2016-05-08') && !listed('C100', 1, '2016-05-09', '2016-05-15') && !listed('C100', 1, '2016-04-25', '2016-05-01'), 'C100 only in its week');
   check(listed('C102', 4, '2020-06-08', '2020-06-14') && !listed('C102', 4, '2020-06-15', '2020-06-21'), 'C102 in both weeks, not after');
-  check(!sp.pinnable(C('C100'), 1).ok && sp.pinnable(C('C100'), 2).ok && !sp.pinnable(C('C102'), 4).ok && sp.pinnable(C('C102'), 5).ok, 'campaign pinnable from a later period only');
+  // user 01-12: with the Story's Shop week (shopFrom) a campaign is keepable once its own week is over, in the same period
+  // too; without it (old callers) the period rule
+  check(!sp.pinnable(C('C100'), 1).ok && sp.pinnable(C('C100'), 2).ok && !sp.pinnable(C('C102'), 4).ok && sp.pinnable(C('C102'), 5).ok, 'campaign without shopFrom: pinnable from a later period');
+  check(!sp.pinnable(C('C100'), 1, { shopFrom: '2016-05-02' }).ok && sp.pinnable(C('C100'), 1, { shopFrom: '2016-05-09' }).ok, 'C100: keepable the week after its window, same period');
+  check(!sp.pinnable(C('C102'), 4, { shopFrom: '2020-06-08' }).ok && sp.pinnable(C('C102'), 4, { shopFrom: '2020-06-15' }).ok, 'C102: not in its own week, keepable the week after');
   check(sp.lockOf(C('C100'), { weekday: 'Mon', vip: false, pinned: true }) === 1 && sp.lockOf(C('C100'), { weekday: 'Mon', vip: true, pinned: true }) === 0, 'campaign playable only with VIP');
   // errors: a catalogue row without content, content for an unknown row, more than 5 quests, missing window
   const badC = (c, why, cat = cat2) => { let t = false; try { ms.build({ ...rules2, campaigns: c }, cat, master2); } catch { t = true; } check(t, why); };
@@ -544,6 +548,9 @@ check(real.entries.filter((e) => e.removed === 'no-use').length === 2, 'Mythril 
 // «VIP Quest» tab drawn by recon/tools/make_special_banners.py); campaigns have their own VIP art (rules.campaigns)
 const vipArt = (e) => /^Special - VIP /.test(e.banner || '') || e.vipTab === true;
 const noVipArt = real.entries.filter((e) => e.vip && !vipArt(e)).map((e) => e.key);
+// user 01-12: every VIP entry wears the same purple «VIP Quest» tab (the Special Catalog colour), originals with VIP art too
+const noTab = real.entries.filter((e) => e.vip && e.vipTab !== true).map((e) => e.key);
+check(!noTab.length, `VIP entries without the VIP Quest tab: ${noTab.join(', ')}`);
 check(!noVipArt.length, `I-353: VIP entries without VIP art: ${noVipArt.join(', ')}`);
 check(['cid-vip-mon', 'cid-vip-sun'].every((k) => real.entries.find((e) => e.key === k).banner === 'Special - VIP Daily Cid Medal Challenge banner KHUX.png')
   && real.entries.find((e) => e.key === 'skill-vip').banner === 'Special - VIP Skill Quests banner KHUX.png', 'I-353: VIP Daily Cid / Skill Quests on their original VIP banners');
@@ -580,7 +587,8 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
     check(e.periods.join() === String(p), `${e.key}: period ${e.periods} (start ${e.campaign.start})`);
     check(has(e.campaign.start, addD(e.campaign.start, 6)), `${e.key}: not listed in its first week`);
     check(!has(addD(e.campaign.end, 1), addD(e.campaign.end, 7)) && !has(addD(e.campaign.start, -7), addD(e.campaign.start, -1)), `${e.key}: listed outside its window`);
-    check(!sp.pinnable(e, p).ok && (p === 5 || sp.pinnable(e, p + 1).ok), `${e.key}: pinnable only from a later period`);
+    check(!sp.pinnable(e, p).ok && (p === 5 || sp.pinnable(e, p + 1).ok), `${e.key}: without shopFrom pinnable only from a later period`);
+    check(!sp.pinnable(e, p, { shopFrom: e.campaign.start }).ok && sp.pinnable(e, p, { shopFrom: addD(e.campaign.end, 1) }).ok, `${e.key}: keepable once its week is over`);
     check(sp.lockOf(e, { weekday: 'Mon', vip: false, pinned: true }) === 1 && sp.lockOf(e, { weekday: 'Mon', vip: true, pinned: false }) === 0, `${e.key}: VIP only`);
   }
   check(new Set(all.stageRows.map((r) => r.stageId)).size === all.stageRows.length, 'real build: campaign stage ids unique');

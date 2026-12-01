@@ -241,15 +241,7 @@ function statusOf(en, ctx, data) {
   if (en.campaign) return campaignStatus(en, ctx, data);
   const { byKey, pinned, current } = data;
   const cur = ctx.period, isPinned = en.key === (ctx.pinnedKey || '');
-  if (Math.min(...en.periods) > cur) {
-    // ctx.unlockQuestOf(en) (server.js, special.unlockQuest on the Shop catalogue's story rows): the Story quest that
-    // unlocks it, null when no quest of this version reaches it; without the lookup the generic text
-    const q = ctx.unlockQuestOf ? ctx.unlockQuestOf(en) : undefined;
-    const text = q === undefined ? 'Reached later in the Story' : q === null ? 'Not reached in this version of the Story' : `Unlocks at Story Quest ${q}`;
-    const why = q === undefined ? 'Its period comes later in the Story: it opens when your Story reaches it.'
-      : q === null ? 'Its period comes after the last Story quest of this version.' : `Its period comes later in the Story: it opens when you reach Story Quest ${q}.`;
-    return { show: 'later', cls: 'off', pill: pill('off', 'later', text), button: null, why };
-  }
+  if (Math.min(...en.periods) > cur) return laterStatus(en, ctx, 'Its period');
   if (en.removed) {
     return { show: 'removed', cls: 'off', pill: pill('off', 'removed', 'Not built'), button: null,
       why: 'This quest is not built: the materials it gave have no use in this version.' };
@@ -268,8 +260,9 @@ function statusOf(en, ctx, data) {
       why: `In the original game this quest was replaced by ${esc(by)}, which is the one you can play.` };
   }
   if (isPinned) return { show: 'kept', cls: 'pinned', pill: pill(...PILLS.kept), button: 0, why: 'You keep this quest in Special.' };
-  if (special.pinnable(en, cur).ok) {
-    return { show: 'can', cls: 'can', pill: pill(...PILLS.can), button: 1,
+  if (special.pinnable(en, cur, ctx).ok) {
+    // a VIP quest is kept without the VIP benefit too (user 01-12): the pill says that playing it needs VIP
+    return { show: 'can', cls: 'can', pill: en.vip ? pill('can', 'pin', `${PILLS.can[2]} · needs VIP to play`) : pill(...PILLS.can), button: 1,
       rp: pinned ? `<div class="rp">Replaces: ${esc(pinned.name)}</div>` : '', why: 'Its period is over: you can keep it in Special (one quest at a time).' };
   }
   if (!current.has(en) && ctx.weekday && special.isDailyCid(en) && Array.isArray(en.days) && !en.days.includes(ctx.weekday)
@@ -281,7 +274,7 @@ function statusOf(en, ctx, data) {
   if (!current.has(en)) {
     // current period, but not listed this Shop week: an entry whose `from` comes after this week names the Story quest
     // that opens it (user 30-11, as the later periods), else an entry outside its from / to
-    if (en.from && en.from > (ctx.shopTo || '')) return comingStatus(en, monthYear(en.from), ctx);
+    if (en.from && en.from > (ctx.shopTo || '')) return laterStatus(en, ctx, 'Its week');
     return { show: 'other', cls: 'other', pill: pill('other', '', en.campaign ? `Week of ${niceDay(en.campaign.start)}` : 'This period, not this week'), button: null,
       why: 'It belongs to the current period but is not listed in Special this week.' };
   }
@@ -303,27 +296,28 @@ function statusOf(en, ctx, data) {
   return { show: 'now', cls: 'now', pill: pill('now', 'now', `Open today${Array.isArray(en.days) && ctx.weekday ? ` (${ctx.weekday})` : ''}`), button: null, why: 'It is in Special now.' };
 }
 
-// a later week of the current period (campaign, or a quest whose `from` is after this Shop week): «Coming in June 2019 ·
-// Story Quest N» with the same ctx.unlockQuestOf as the later periods (user 30-11: the Story quest was missing here)
-function comingStatus(en, my, ctx) {
+// not reached by the Story yet: a later period, or a later week of the current period (campaign, or a quest whose `from` is
+// after this Shop week). ctx.unlockQuestOf(en) (server.js, special.unlockQuest on the Shop catalogue's story rows): the
+// Story quest that unlocks it, null when no quest of this version reaches it; without the lookup the generic text. The
+// wording, pill and SHOW value of the Event / Raid Catalogs' later rows (event-pages.js laterStatus, user 01-12).
+function laterStatus(en, ctx, what) {
   const q = ctx.unlockQuestOf ? ctx.unlockQuestOf(en) : undefined;
-  return { show: 'other', cls: 'other', pill: pill('other', '', `Coming in ${my}${q ? ` · Story Quest ${q}` : q === null ? ' · not reached in this version' : ''}`), button: null,
-    why: q ? `A later week of the current period: it opens when you reach Story Quest ${q}.` : q === null ? 'A later week of the current period, after the last Story quest of this version.' : 'A later week of the current period.' };
+  const text = q === undefined ? 'Reached later in the Story' : q === null ? 'Not reached in this version of the Story' : `Unlocks at Story Quest ${q}`;
+  const why = q === undefined ? `${what} comes later in the Story: it opens when your Story reaches it.`
+    : q === null ? `${what} comes after the last Story quest of this version.` : `${what} comes later in the Story: it opens when you reach Story Quest ${q}.`;
+  return { show: 'later', cls: 'off', pill: pill('off', 'later', text), button: null, why };
 }
 
 // a VIP campaign week (round 14): «This week · VIP» / «This week · VIP only — locked», «Kept in Special», «June 2017 ·
-// can be kept with VIP» (kept campaigns need VIP), «Coming in June 2017 · Story Quest N», another week of the period
+// can be kept · needs VIP to play» (kept without VIP, played with it: user 01-12), «Unlocks at Story Quest N», another week
+// of the period
 function campaignStatus(en, ctx, { pinned, current }) {
   const cur = ctx.period, my = monthYear(en.campaign.start);
-  if (Math.min(...en.periods) > cur) {
-    const q = ctx.unlockQuestOf ? ctx.unlockQuestOf(en) : undefined;
-    return { show: 'later', cls: 'off', pill: pill('off', 'later', `Coming in ${my}${q ? ` · Story Quest ${q}` : q === null ? ' · not reached in this version' : ''}`), button: null,
-      why: q ? `It comes with your Story: it opens when you reach Story Quest ${q}.` : 'It comes later in the Story.' };
-  }
+  if (Math.min(...en.periods) > cur) return laterStatus(en, ctx, 'Its week');
   const what = en.weekOf ? 'week' : 'campaign';
   if (en.key === (ctx.pinnedKey || '')) return { show: 'kept', cls: 'pinned', pill: pill(...PILLS.kept), button: 0, why: `You keep this ${what} in Special (it needs the VIP benefit).` };
-  if (special.pinnable(en, cur).ok) {
-    return { show: 'can', cls: 'can', pill: pill('can', 'pin', `${my} · can be kept with VIP`), button: 1,
+  if (special.pinnable(en, cur, ctx).ok) {
+    return { show: 'can', cls: 'can', pill: pill('can', 'pin', `${my} · can be kept · needs VIP to play`), button: 1,
       rp: pinned ? `<div class="rp">Replaces: ${esc(pinned.name)}</div>` : '', why: `Its week is over: you can keep it in Special; like every VIP ${en.weekOf ? 'quest' : 'campaign'} it needs the VIP benefit.` };
   }
   if (current.has(en)) {
@@ -331,8 +325,8 @@ function campaignStatus(en, ctx, { pinned, current }) {
       : { show: 'now', cls: 'locked', pill: pill('locked', 'lock', 'This week · VIP only — locked'), button: null, why: 'It is in Special this week, locked: it needs the VIP benefit of the Weekly Missions.' };
   }
   return en.campaign.start > (ctx.shopTo || '')
-    ? comingStatus(en, my, ctx)
-    : { show: 'other', cls: 'other', pill: pill('other', '', `${my} · not in Special now`), button: null, why: 'An earlier week of the current period: it can be kept once the period is over.' };
+    ? laterStatus(en, ctx, 'Its week')
+    : { show: 'other', cls: 'other', pill: pill('other', '', `${my} · not in Special now`), button: null, why: 'A week of the current period not listed in Special now: it can be kept once its week is over.' };
 }
 
 // shared by catalogue and details: entries of the catalogue, keys, the pinned entry and the quests of this Shop week
@@ -603,8 +597,9 @@ function catalogPage(index, ctx = {}) {
       + ` data-show="${list.map((en) => statusFor(en).show).join(' ')}" data-mcls="${list.map((en) => statusFor(en).cls).join(' ')}" data-mpill="${esc(JSON.stringify(list.map((en) => inner(statusFor(en)))))}"`
       + ` data-periods="${gameYearOf(start)}" data-type="${uniq(list.map(typesOf))}" data-reward="${uniq(list.map(rewards))}" data-search="${esc(searchOf(list))}" data-nv="${f.campaign ? list.length : 1}" data-done="${done ? 1 : 0}">`
       + `${img}<div class="info"><a class="nm" href="${href}">${esc(f.title)}${done ? CROWN : ''}</a>${anchors}<div class="d">${esc(dateLine)}</div>${best.pill}`
-      // campaigns: no Keep button in the list (keeping is on the details page)
-      + `${f.campaign ? '' : keepFor(list, ' onclick="return khuxClick(this)"')}<div class="mt"></div></div><a class="go" href="${href}" aria-label="Details">›</a></div>
+      // campaigns too (user 01-12: the list showed no Keep at all in period 2, whose only keepable entries are the period-1
+      // VIP campaigns); a card with several keepable weeks has none, the details page has one per week
+      + `${keepFor(list, ' onclick="return khuxClick(this)"')}<div class="mt"></div></div><a class="go" href="${href}" aria-label="Details">›</a></div>
 `;
   };
   const fams = familiesOf(data.entries), cards = [];

@@ -61,7 +61,9 @@ import make_shop_art  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 ROOT = os.path.dirname(os.path.dirname(REPO))
-KEPT_TEXT = 'KEPT QUEST'
+# the game's VIP crown (the Banner Catalog icon made by shop_icons.py, git-ignored), drawn on the VIP Quest tab
+VIP_CROWN = os.path.join(REPO, 'server', 'game_data', 'shop_icons', 'vip.png')
+KEPT_TEXT = 'KEPT SPECIAL'   # user 01-12: as KEPT RAID / KEPT EVENT / KEPT BOARD (was «KEPT QUEST»)
 CATALOG_TITLE, CATALOG_SUB = 'SPECIAL CATALOG', 'Every Special quest and VIP campaign'
 # Raid Catalog (raids Part 2, Task 9): banner evStage 8000 in game_data/raid_img, kept raid cards <evStageId>-kept.png
 RAID_CATALOG_EV, RAID_CATALOG_TITLE, RAID_CATALOG_SUB = 8000, 'RAID CATALOG', 'Every raid boss, tier and Raid Board'
@@ -167,6 +169,8 @@ KEPT_STYLES = {
     # Avatar Board Catalog (Events Part 7 Task 6c, user 15-11, variant A of screenshots/av_kept_tab_preview.png): the brown /
     # amber of the catalogue banner, on the KEPT twin board cards (avatar_kept_tab)
     'avatar': ((150, 78, 18), (70, 30, 6), (30, 12, 2, 140)),
+    # Special Catalog (user 01-12): the purple of the catalogue banner (7000.png), on the KEPT and VIP tabs of the Special quests
+    'special': ((150, 81, 198), (62, 20, 93), (28, 6, 44, 140)),
 }
 CATALOG_FRAME_GOLD = (236, 196, 84, 255)
 TITLE_GOLD = ((255, 250, 200), (232, 150, 20))           # gold_text of the catalogue titles
@@ -509,13 +513,19 @@ def reconstructed_banner(spec, src_dir):
     return _tab(im, spec.get('tab', 'VIP Quest'), VIP_RED[0], VIP_RED[1], VIP_RED[2], 100)
 
 
-def vip_tab(im, text='VIP Quest'):
-    """copy of a banner with the red «VIP Quest» tab of the original VIP banners at the top left (I-353: VIP-only entries
-    whose original VIP banner is lost wear the free weekday art plus this tab, index entry vipTab)"""
+def vip_tab(im, text='VIP Quest', crown=None):
+    """copy of a banner with the «VIP Quest» tab at the top left (I-353; user 01-12: every VIP entry, index vipTab): the
+    Special Catalog purple of the KEPT tab plus the game's VIP crown icon (shop_icons/vip.png, crown) at its left end, so
+    the two tabs are one family and the crown tells them apart; it covers the original VIP marks (printed «VIP», blue tab)"""
     im = im.convert('RGBA')
     if im.size != (640, 140):
         im = im.resize((640, 140), Image.LANCZOS)
-    return _tab(im, text, VIP_RED[0], VIP_RED[1], VIP_RED[2], 100)
+    hi, lo, dk = KEPT_STYLES['special']
+    out = _tab(im, text, hi, lo, dk, max(TAB_SOLID, vip_tab_end(im) + 4), catalog=True, text_x=40)
+    path = crown or VIP_CROWN
+    if path and os.path.exists(path):
+        out.alpha_composite(Image.open(path).convert('RGBA').resize((30, 30), Image.LANCZOS), (7, 5))
+    return out
 
 
 def source_counts(rules, src_dir):
@@ -558,10 +568,10 @@ def build_all(index, src_dir, out_dir, mode, enemies=None, rules=None):
         else:
             im = plate(e['name'], e.get('family', '')).convert('RGBA')
             n['plate'] += 1
-        if e.get('vipTab'):
+        if e.get('vipTab') or e.get('vip'):   # user 01-12: every VIP entry, VIP campaign weeks too
             im = vip_tab(im)
         mbi.save_png(im, os.path.join(out_dir, '%d.png' % e['evStageId']), mode)
-        mbi.save_png(kept_tab(im), os.path.join(out_dir, '%d-kept.png' % e['evStageId']), mode)
+        mbi.save_png(kept_tab(im, style='special'), os.path.join(out_dir, '%d-kept.png' % e['evStageId']), mode)
     return n
 
 

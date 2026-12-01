@@ -5268,7 +5268,7 @@ function respondSpecialWeb(res, url) {
 }
 
 // POST /web/special/pin/<eventStageId> e /web/special/unpin (spec Special 6), dai pulsanti del catalogo. Fissa solo le
-// quest di periodi passati (special.pinnable); una alla volta (player.special.pinned = chiave). Risposta JSON {ok, why?}.
+// quest di periodi passati, o settimane di campagna gia' finite nella storia (special.pinnable con shopFrom); una alla volta (player.special.pinned = chiave). Risposta JSON {ok, why?}.
 function respondSpecialPost(res, url) {
   const p = url.split('?')[0];
   const json = (code, o) => { const b = Buffer.from(JSON.stringify(o), 'utf8'); res.writeHead(code, { 'Content-Type': 'application/json', 'Content-Length': b.length }); res.end(b); };
@@ -5281,7 +5281,7 @@ function respondSpecialPost(res, url) {
   if (!m) return json(404, { ok: false, why: 'unknown route' });
   const en = specialIndex().entries.find((x) => x.evStageId === Number(m[1]));
   if (!en) return json(404, { ok: false, why: 'unknown quest' });
-  const can = special.pinnable(en, special.periodOf(storyCtx().shopFrom));
+  const sc = storyCtx(), can = special.pinnable(en, special.periodOf(sc.shopFrom), { shopFrom: sc.shopFrom });
   if (!can.ok) return json(409, { ok: false, why: can.why });
   (player.special ||= {}).pinned = en.key;
   savePlayer();

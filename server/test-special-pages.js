@@ -89,9 +89,10 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   const r = (id) => itemOf(h, id);
   const sh = (id) => (/data-show="([^"]*)"/.exec(r(id)) || [])[1];
   check(r(7201).includes('Open today') && sh(7201) === 'now', 'current entry: open now');
-  check(r(7202).includes('>Coming in March 2016<') && !r(7202).includes('Open today') && sh(7202) !== 'now', `entry outside its from/to: ${sh(7202)}`);
+  // user 01-12: a later week of the current period reads as the later periods and the other catalogues (no month)
+  check(r(7202).includes('>Reached later in the Story<') && !r(7202).includes('Coming in') && sh(7202) === 'later', `entry outside its from/to: ${sh(7202)}`);
   check(r(7203).includes('This week · VIP only — locked') && sh(7203) === 'now', 'campaign of this week: in the tab (VIP)');
-  check(r(7204).includes('Coming in February 2016') && !r(7204).includes('This week') && sh(7204) !== 'now', `campaign of another week: ${sh(7204)}`);
+  check(r(7204).includes('>Reached later in the Story<') && !r(7204).includes('This week') && sh(7204) === 'later', `campaign of another week: ${sh(7204)}`);
   // the locked VIP banner is still in the Special tab (isLock 1): it stays under «In Special now»
   check(r(7205).includes('VIP only — locked') && !r(7205).includes('Open today') && sh(7205) === 'now', 'current VIP entry without VIP: locked');
   const hv = pages.catalogPage(ix, { ...ctx, vip: true });
@@ -203,7 +204,7 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   check(rowOf('EXP &amp; Evolve Medals: Power').length === 2 && rowOf('Daily Challenge: Cid').length === 2 && rowOf('Daily Challenge: Cid')[1].includes('data-eid="7321 7322 7323 7324 7325 7326 7327"'), 'one card per version (24-11), the days of a version inside');
   const ver = (t, i) => rowOf(t)[i] || '';
   // status lines (best version)
-  check(line(ver('EXP &amp; Evolve Medals: Power', 1)) === 'Open today (Tue)' && line(ver('EXP &amp; Evolve Medals: Power', 0)) === 'Old quest — can be kept', `Power: ${line(ver('EXP &amp; Evolve Medals: Power', 1))}`);
+  check(line(ver('EXP &amp; Evolve Medals: Power', 1)) === 'Open today (Tue)' && line(ver('EXP &amp; Evolve Medals: Power', 0)) === 'Old quest — can be kept · needs VIP to play', `Power: ${line(ver('EXP &amp; Evolve Medals: Power', 1))}`);
   check(ver('EXP &amp; Evolve Medals: Power', 0).includes('<div class="d">Launch year → Year 2 · VIP</div>') && ver('EXP &amp; Evolve Medals: Power', 1).includes('<div class="d">Tuesdays · Year 2 → Year 5 · Free</div>')
     && ver('EXP &amp; Evolve Medals: Power', 1).includes('data-periods="1"'), 'version cards: their days, game years and Free / VIP, in the year they started');
   check(line(ver('Daily Challenge: Cid', 1)) === 'Open today (Tue)' && line(ver('Daily Challenge: Cid', 0)).startsWith('Replaced by'), 'Cid: the free version open today, the VIP one replaced');
@@ -225,7 +226,10 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   const ids = (h.match(/ id="[^"]+"/g) || []); check(ids.length === new Set(ids).size, 'unique element ids');
   // campaigns: the same minimal cards in the one grid, by date
   const crs = rows.filter((x) => x.startsWith(' cr '));
-  check(crs.length === 2 && crs.every((x) => x.includes('width="320" height="70"') && !x.includes('class="pk"')), 'campaign cards: like the quest cards, no Keep');
+  // user 01-12: a past campaign week is kept from its card too (the Special Catalog showed no Keep button at all: the
+  // only keepable entries of period 2, the period-1 VIP campaigns, had their button dropped in the list)
+  check(crs.length === 2 && crs.every((x) => x.includes('width="320" height="70"')), 'campaign cards: like the quest cards');
+  check(crs[0].includes('data-pin="/web/special/pin/7351"') && !crs[1].includes('class="pk"'), 'past campaign card: Keep (without VIP); the campaign of this week: none');
   check(crs[0].includes('<div class="d">Jun 12, 2017 – Jun 18, 2017</div>') && crs[0].includes('data-periods="1"') && rows.indexOf(crs[0]) === rows.findIndex((x) => x.includes('id="q7302"')) - 1, 'campaign dates, between the versions by start date');
   // tabs / summary
   check(h.includes('<span class="n1">11 quests</span> · 2 campaigns · all years, no filters') && h.includes('id="tcall">13<') && h.includes('id="tc2">3<') && !h.includes('id="tc4"'), `summary and tabs: ${(/<div class="sum"[^>]*>(.*?)<\/div>/.exec(h) || [])[1]} ${(h.match(/id="tc[^"]+">\d+</g) || []).join(' ')}`);
@@ -385,14 +389,18 @@ function h0() { return html; }
   const rows = camps.split('<div class="row cr').slice(1).map((x) => x.slice(0, x.indexOf('</div>' + String.fromCharCode(10))));
   const line = (x) => (/<span class="s s-[a-z]+">(?:<img[^>]*>)?([^<]*)<\/span>/.exec(x || '') || [])[1];
   const rowOf = (t, list = rows) => list.find((x) => x.includes(`>${t}</a>`)) || '';
-  check(rows.length === 5 && !camps.includes('class="pk"'), `campaign rows: ${rows.length}, no Keep buttons in the list`);
+  check(rows.length === 5, `campaign rows: ${rows.length}`);
   check(rows.every((x) => x.includes('width="320" height="70"') && x.includes('class="go"') && (x.match(/<span class="s s-/g) || []).length === 1), 'same row as the quests: half-size banner, one status line, «›»');
   const ka = rowOf('Key Art #9 VIP Quests');
   check(ka && ka.includes('2 weeks · Jun 12, 2017 – Jun 25, 2017') && ka.includes('data-eid="7401 7402"') && ka.includes('data-nv="2"'), `merged Key Art #9 row: ${ka.slice(0, 160)}`);
-  check(line(ka) === 'June 2017 · can be kept with VIP' && /^ can"/.test(ka), `past: ${line(ka)}`);
+  check(line(ka) === 'June 2017 · can be kept · needs VIP to play' && /^ can"/.test(ka), `past: ${line(ka)}`);
+  // Keep on the card of a past week without VIP (user 01-12); none where several weeks of the card can be kept (the details
+  // page has one per week); Remove on the kept one
+  check(rowOf('VIP Magic Broom Quests!').includes('data-pin="/web/special/pin/7403"') && rowOf('VIP Magic Broom Quests!').includes('Keep in Special'), 'past VIP campaign week without VIP: Keep');
+  check(!ka.includes('class="pk"') && rowOf('Kept Campaign').includes('Remove from Special') && !rowOf('This Week Campaign').includes('class="pk"') && !rowOf('Future Campaign').includes('class="pk"'), 'Keep only on the single keepable week, Remove on the kept one');
   check(line(rowOf('Kept Campaign')) === 'Kept in Special', 'kept');
   check(line(rowOf('This Week Campaign')) === 'This week · VIP only — locked' && line(rowOf('This Week Campaign', hv.slice(hv.indexOf('id="quests"')).split('<div class="row cr').slice(1))) === 'This week · VIP', 'this week, without and with VIP');
-  check(line(rowOf('Future Campaign')) === 'Coming in March 2020 · Story Quest 951' && /^ off"/.test(rowOf('Future Campaign')), `future: ${line(rowOf('Future Campaign'))}`);
+  check(line(rowOf('Future Campaign')) === 'Unlocks at Story Quest 951' && /^ off"/.test(rowOf('Future Campaign')), `future: ${line(rowOf('Future Campaign'))}`);
   // 24-11: no year selector or month labels; by date in the one grid, each in the game year of its start
   check(!h.includes('class="yc') && !h.includes('class="ml"') && !h.includes('id="camps"') && !camps.includes('<details'), 'no year chips, month labels, section');
   check(rows.map((x) => /class="nm"[^>]*>([^<]*)/.exec(x)[1]).join('|') === 'Kept Campaign|Key Art #9 VIP Quests|VIP Magic Broom Quests!|This Week Campaign|Future Campaign'
@@ -436,6 +444,13 @@ function h0() { return html; }
   check(d.includes('SN++ - KH III Cid') && d.includes('Get one 7★ KH III Sora!'), 'details: the original week titles');
   const dp = pages.detailPage(ix, 7703, { ...c, period: 5, shopFrom: '2020-11-16', shopTo: '2020-11-22' });
   check(['7700', '7703', '7724'].every((id) => dp.includes(`data-pin="/web/special/pin/${id}"`)), 'details: a Keep button per past week version');
+  // user 01-12: a week version of the CURRENT period is keepable once its week is over in the Story (same period); the
+  // current week is not; the set's own (fixed) entry keeps the period rule
+  const lateWk = { ...c, period: 4, shopFrom: '2020-06-08', shopTo: '2020-06-14' };
+  const wPast = itemOf(pages.catalogPage(ix, lateWk), 7724);
+  check(wPast.includes('data-pin="/web/special/pin/7724"') && wPast.includes('can be kept'), `past week of the current period: Keep (${wPast.slice(wPast.indexOf('<span class="s'), wPast.indexOf('<span class="s') + 120)})`);
+  check(!w2.includes('data-pin="/web/special/pin/7724"'), 'the current week: no Keep');
+  check(!pages.detailPage(ix, 7021, lateWk).includes('data-pin="/web/special/pin/7021"'), 'fixed entry of the current period: no Keep');
 }
 // round 15 (user 31-10): «In Special now» = exactly the banners of the Special tab (special.specialEvents for the same
 // ctx, the KEPT one included); new «Unlocked, not in Special now» = reached by the Story (not later, not removed) and not
@@ -472,7 +487,8 @@ function h0() { return html; }
     const c = { period: 4, pinnedKey: 'kept', periods: PERIODS, shopFrom: '2019-03-04', shopTo: '2019-03-10', weekday: 'Tue', vip };
     const s = sets(pages.catalogPage(fx, c));
     check(s.now.join() === tabIds(fx, c).join(), `fixture vip=${vip}: «In Special now» ${s.now} = tab ${tabIds(fx, c)}`);
-    check(s.unl.join() === '7605,7607,7609,7610,7613', `fixture vip=${vip}: «Unlocked, not in Special now» ${s.unl}`);
+    // user 01-12: the later weeks of the period (7607, 7613) are «later» rows, not reached by the Story
+    check(s.unl.join() === '7605,7609,7610', `fixture vip=${vip}: «Unlocked, not in Special now» ${s.unl}`);
     check(s.st.get(7611) === 'later' && s.st.get(7612) === 'removed', 'later and removed in neither');
   }
   // real local index, story in period 4, Tuesday, without and with VIP
@@ -558,7 +574,7 @@ var p=document.createElement('pre');p.id='probe';p.textContent=JSON.stringify(R)
       check(R.start.q === '7803,7802,7801,7804' && R.start.c === '7812,7813,7811,7814', `start: every card by date ${JSON.stringify(R.start)}`);
       check(R.now.q === '7802,7801' && R.now.c === '7811' && /^2 quests · 1 campaign /.test(R.now.sum), `«In Special now»: only tab cards displayed ${JSON.stringify(R.now)}`);
       check(R.now3.q === '' && R.now3.c === '7811' && R.now3.tc3 === '1', `«In Special now» in Year 4: ${JSON.stringify(R.now3)}`);
-      check(R.unl.q === '7803' && R.unl.c === '7812,7813,7814', `«Unlocked, not in Special now»: ${JSON.stringify(R.unl)}`);
+      check(R.unl.q === '7803' && R.unl.c === '7812,7813', `«Unlocked, not in Special now»: ${JSON.stringify(R.unl)}`);
     }
   }
 }
@@ -604,13 +620,37 @@ var p=document.createElement('pre');p.id='probe';p.textContent=JSON.stringify(R)
   const c = { period: 4, pinnedKey: '', periods: PERIODS, shopFrom: '2019-03-04', shopTo: '2019-03-10', weekday: 'Tue', vip: false, unlockQuestOf: q };
   const h = pages.catalogPage(ix, c);
   const line = (id) => (/<span class="s s-[a-z]+">(?:<img[^>]*>)?([^<]*)<\/span>/.exec(itemOf(h, id)) || [])[1];
-  check(line(7601) === 'Coming in June 2019 · Story Quest 951', `later week of the period: ${line(7601)}`);
-  check(line(7602) === 'Coming in May 2019 · Story Quest 941', `later quest of the period: ${line(7602)}`);
-  check(line(7603) === 'Coming in September 2019 · not reached in this version', `unreached week: ${line(7603)}`);
+  // user 01-12: the wording, pill and filter of the Event / Raid Catalogs' later rows (event-pages.js laterStatus)
+  check(line(7601) === 'Unlocks at Story Quest 951', `later week of the period: ${line(7601)}`);
+  check(line(7602) === 'Unlocks at Story Quest 941', `later quest of the period: ${line(7602)}`);
+  check(line(7603) === 'Not reached in this version of the Story', `unreached week: ${line(7603)}`);
+  check([7601, 7602, 7603].every((id) => /^<div class="row( cr)? off"/.test(itemOf(h, id)) && itemOf(h, id).includes('data-show="later"') && itemOf(h, id).includes('<span class="s s-off"><img')), 'later pill (off, later icon), SHOW later');
   const d = pages.detailPage(ix, 7601, { ...c, fromCatalog: true });
   check(d.includes('it opens when you reach Story Quest 951'), 'details: the why names the Story quest');
   const h0 = pages.catalogPage(ix, { ...c, unlockQuestOf: undefined });
-  check(/>Coming in June 2019<\/span>/.test(h0), 'no lookup: month only');
+  check(/>Reached later in the Story<\/span>/.test(h0) && !h0.includes('Coming in'), 'no lookup: the generic text');
+}
+// user 01-12: a past VIP quest (not a campaign) can be kept without the VIP benefit; its pill says it needs VIP to play
+{
+  const ix = { catalog: { evStageId: 7000 }, entries: [e('oldvip', 7701, { name: 'Old VIP Quest', periods: [2], vip: true, family: 'SQ22', days: [] })] };
+  const h = pages.catalogPage(ix, { period: 4, pinnedKey: '', periods: PERIODS, shopFrom: '2019-03-04', shopTo: '2019-03-10', weekday: 'Tue', vip: false });
+  const r = itemOf(h, 7701);
+  check(r.includes('data-pin="/web/special/pin/7701"') && r.includes('Old quest — can be kept · needs VIP to play'), `past VIP quest without VIP: Keep + VIP pill: ${r.slice(0, 200)}`);
+}
+// user 01-12 («why no Keep buttons?»): the real index with the Story in period 2 (b429: Shop week 2017-06-15) lists the
+// period-1 VIP campaigns as keepable, with their Keep button on the card
+{
+  let real = null; try { real = require('./game_data/special.json'); } catch { /* no local index */ }
+  if (real) {
+    const h = pages.catalogPage(real, { period: 2, pinnedKey: '', periods: special.PERIODS, shopFrom: '2017-06-15', shopTo: '2017-06-21', weekday: 'Thu', vip: false });
+    const can = h.split('<div class="row').slice(1).filter((x) => /data-show="[^"]*\bcan\b/.test(x));
+    // since the weeks of the current period are keepable too (user 01-12), merged cards of several past weeks (data-nv > 1)
+    // appear: as round 14 they carry no button, their details page has one Keep per week
+    const multi = (x) => Number((/data-nv="(\d+)"/.exec(x) || [, 1])[1]) > 1;
+    check(can.length > 0 && can.every((x) => x.includes('class="pk"') || multi(x)), `real period 2: ${can.length} keepable cards, ${can.filter((x) => x.includes('class="pk"')).length} with Keep`);
+    const ctx2 = { period: 2, pinnedKey: '', periods: special.PERIODS, shopFrom: '2017-06-15', shopTo: '2017-06-21', weekday: 'Thu', vip: false };
+    check(can.filter(multi).every((x) => { const ids = /data-eid="([^"]*)"/.exec(x)[1].split(' '); const d = pages.detailPage(real, Number(ids[0]), ctx2); return ids.every((id) => d.includes(`data-pin="/web/special/pin/${id}"`)); }), 'real period 2: merged keepable cards, a Keep per week on the details page');
+  }
 }
 if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); }
 console.log('test-special-pages: OK');

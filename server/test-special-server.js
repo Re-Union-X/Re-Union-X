@@ -299,6 +299,28 @@ if (vipPast) {
   check(k.eventStageId === vipPast.evStageId && k.bannerUrl.includes('-kept') && k.isLock === 1, `VIP fissata senza VIP: ${k.eventStageId} isLock ${k.isLock}`);
 } else errors.push('nessuna quest VIP passata nell\'indice per il test');
 delete p.special.pinned;
+// user 01-12: a campaign week of the Story's current period is keepable once its week is over (campaign end < shopFrom);
+// the current week is not (409); the page shows the Keep button the route accepts
+{
+  const sc = t.storyCtx(), per = require('./special').periodOf(sc.shopFrom);
+  const camps = t.specialIndex().entries.filter((en) => en.campaign && en.periods.includes(per) && !en.removed && !en.replacedBy);
+  const past = camps.filter((en) => en.campaign.end < sc.shopFrom).pop();
+  const now = camps.find((en) => en.campaign.start <= sc.shopTo && en.campaign.end >= sc.shopFrom);
+  if (past) {
+    const dh = raw(t.respondSpecialWeb, `/web/special/quest/${past.evStageId}`).body.toString('utf8');
+    check(dh.includes(`data-pin="/web/special/pin/${past.evStageId}"`), `past campaign week ${past.key} (period ${per}, Shop week ${sc.shopFrom}): no Keep on its page`);
+    r = post(`/web/special/pin/${past.evStageId}`);
+    check(r.code === 200 && p.special.pinned === past.key, `pin past campaign week ${past.key}: ${r.code} ${r.body.why || ''}`);
+  } else errors.push(`no past campaign week in period ${per} before ${sc.shopFrom} for the test`);
+  if (now) {
+    delete p.special.pinned;
+    r = post(`/web/special/pin/${now.evStageId}`);
+    check(r.code === 409 && !p.special.pinned, `pin current campaign week ${now.key}: ${r.code}`);
+  }
+  const fixedNow = t.specialIndex().entries.find((en) => !en.campaign && en.periods && en.periods.includes(per) && Math.max(...en.periods) === per && !en.removed && !en.replacedBy && en.key !== 'catalog' && !en.training);
+  if (fixedNow) check(post(`/web/special/pin/${fixedNow.evStageId}`).code === 409, `fixed quest of the current period ${fixedNow.key}: not keepable`);
+  delete p.special.pinned;
+}
 
 // 7. quest di allenamento 970000 (Task 11): niente gauge, Lux, munny della partita, materiali, drop, EXP; obiettivi: Munny x100 una volta;
 // restano punteggio e obiettivi. Anche il Give Up non tocca la gauge
