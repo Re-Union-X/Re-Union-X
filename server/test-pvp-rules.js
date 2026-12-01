@@ -225,6 +225,11 @@ const tests = {
     const rows = [{ scoreRewardId: 2, score: 500 }, { scoreRewardId: 1, score: 300 }];
     s.points[0] = 310;
     assert.deepStrictEqual(rules.scoreRowsDue(s, 0, rows).map((r) => r.scoreRewardId), [1]);
+    // final review I2: a row counts as paid only once markPaid records it (after its presents were delivered)
+    assert.deepStrictEqual(rules.scoreRowsDue(s, 0, rows).map((r) => r.scoreRewardId), [1], 'not paid before markPaid');
+    rules.markPaid(s, 0, 1);
+    rules.markPaid(s, 0, 1);
+    assert.deepStrictEqual(s.paid[0], [1]);
     assert.deepStrictEqual(rules.scoreRowsDue(s, 0, rows), []);
     s.points[0] = 520;
     assert.deepStrictEqual(rules.scoreRowsDue(s, 0, rows).map((r) => r.scoreRewardId), [2]);
@@ -256,7 +261,7 @@ const tests = {
   },
   battle_maps_pruned() {
     const s = rules.newState();
-    for (let w = 0; w < 30; w++) { rules.startBattle(s, { dayIndex: w * 7, weekIndex: w, vsUserId: 1, pvpId: 1 }); rules.clearBattle(s, 1); rules.scoreRowsDue(s, w, [{ scoreRewardId: 1, score: 1 }]); }
+    for (let w = 0; w < 30; w++) { rules.startBattle(s, { dayIndex: w * 7, weekIndex: w, vsUserId: 1, pvpId: 1 }); rules.clearBattle(s, 1); rules.markPaid(s, w, 1); }
     for (const k of ['points', 'wins', 'played', 'paid']) assert.ok(Object.keys(s[k]).length <= 8, `${k} ${Object.keys(s[k]).length}`);
   },
 };

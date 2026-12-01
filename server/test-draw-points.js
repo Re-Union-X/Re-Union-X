@@ -107,5 +107,15 @@ if (RM) {
     `two Riku & Moogle sold: +1000 Jewels (${(p.freeStone || 0) - st0}), Munny +${p.money - mo0}`);
 } else console.log('  (Riku & Moogle 90296 not in this master: Sell Jewel check skipped)');
 
+// Bronze / Silver / Gold Tickets (types 37/38/39, the 2018 PvP point prizes; PvP Part 3 final review I1): kept as
+// userPoint.drawTicket1-3 (payType 4/5/6) for the Ticket Draw of PvP Part 6, never lost
+quiet(() => { t.grantItem(37, 0, 2); t.grantItem(38, 0, 1); t.grantItem(39, 0, 3); t.grantItem(37, 0, 1); });
+{
+  const up = t.userPointData(t.serverTime());
+  check(p.drawTicket1 === 3 && p.drawTicket2 === 1 && p.drawTicket3 === 3, `tickets 37-39 kept (${p.drawTicket1}/${p.drawTicket2}/${p.drawTicket3})`);
+  check(up.drawTicket1 === 3 && up.drawTicket2 === 1 && up.drawTicket3 === 3, `userPoint drawTicket1-3 (${up.drawTicket1}/${up.drawTicket2}/${up.drawTicket3})`);
+  check(!logs.some((l) => /tipo 3[789] .*non gestito/.test(l)), 'tickets 37-39 not «non gestito»');
+}
+
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ${errors.join('\n  ')}`); process.exit(1); }
 console.log('OK: draw points');

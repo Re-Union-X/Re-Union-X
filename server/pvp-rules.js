@@ -14,9 +14,9 @@
 
 const TRIES_PER_DAY = 5;
 const KEEP = 8; // game weeks / days kept in the state
-const NO_WEEK = 0;
+const NO_WEEK = 0; // state.weeks value of a game week with no playable week
 const VIP_TRIES_BONUS = 5;
-const WIN_POINTS = 30, OTHER_POINTS = 10; // state.weeks value of a game week with no playable week
+const WIN_POINTS = 30, OTHER_POINTS = 10;
 
 const newState = () => ({ weeks: {}, lastPvpId: 0, days: {}, wins: {}, points: {}, decks: {}, played: {}, paid: {}, battle: null, battleSeq: 0, lastClear: null });
 
@@ -89,15 +89,18 @@ function clearBattle(state, resultType) {
   return { ...out };
 }
 
-// rows: the week's pvpScoreReward rows; returns the newly reached ones (score order) and records them as paid
+// rows: the week's pvpScoreReward rows; returns the reached ones not paid yet (score order). The caller records each row with
+// markPaid once its presents are delivered (final review I2: a failed delivery is retried at the next clear, never lost)
 function scoreRowsDue(state, weekIndex, rows) {
+  const paid = (state.paid || {})[weekIndex] || [];
+  const pts = (state.points || {})[weekIndex] || 0;
+  return rows.filter((r) => r.score <= pts && !paid.includes(r.scoreRewardId)).sort((a, b) => a.score - b.score);
+}
+function markPaid(state, weekIndex, scoreRewardId) {
   state.paid ||= {};
   const paid = (state.paid[weekIndex] ||= []);
-  const pts = (state.points || {})[weekIndex] || 0;
-  const due = rows.filter((r) => r.score <= pts && !paid.includes(r.scoreRewardId)).sort((a, b) => a.score - b.score);
-  for (const r of due) paid.push(r.scoreRewardId);
+  if (!paid.includes(scoreRewardId)) paid.push(scoreRewardId);
   prune(state.paid, weekIndex - KEEP + 1);
-  return due;
 }
 
 const rankOf = (wins) => Math.max(1, 100 - 3 * (wins || 0));
@@ -179,4 +182,4 @@ function removalsOf(state, userMedalIds, kbIds) {
 }
 
 module.exports = { TRIES_PER_DAY, VIP_TRIES_BONUS, WIN_POINTS, OTHER_POINTS, newState, pickWeek, triesPerDay, triesLeft, useTry,
-  startBattle, clearBattle, scoreRowsDue, rankOf, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };
+  startBattle, clearBattle, scoreRowsDue, markPaid, rankOf, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };

@@ -53,7 +53,8 @@ function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pe
     // the /stage/clear body in its key order (userPvpRanking / status / getLux sit mid-body)
     clearBody: () => ({ userData: {}, stageRewardUserMedalIds: [], userPvpRanking: { rank: 0, class: 0, point: 0 }, status: 0,
       userMaterials: [], getLux: 7, userMedals: [] }),
-    addPresent: (...a) => { if (presentThrows) throw new Error('present boom'); calls.presents.push(a); },
+    // presentThrows: true, or an object whose .fail switches the failure off later
+    addPresent: (...a) => { if (presentThrows === true || presentThrows?.fail) throw new Error('present boom'); calls.presents.push(a); },
     missionCount: (...a) => calls.missions.push(a),
   });
   r.calls = calls;
@@ -261,7 +262,7 @@ const tests = {
     const PET = { petSubslot: {}, userPetCoordinate: [], petName: 'X', userSkills: [], userMedals: [], initCoordinate: 1 };
     const b = deckServer({ petProfile: PET });
     const vb = b.r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
-    assert.deepStrictEqual(b.r.respond('/pvp/start', 'POST', { vsUserId: vb }).body.pvp.pet, { ...PET, userSkills: [] });
+    assert.deepStrictEqual(b.r.respond('/pvp/start', 'POST', { vsUserId: vb }).body.pvp.pet, { ...PET, petSubslot: { subslotUserMedalIds: [] }, userSkills: [] });
   },
   // the opponent's pet carries the skills of its Gear medals in pet.userSkills (the global list is the player's): the trick
   // panels of the opponent's Spirit showed empty (bench 01-12)
@@ -271,7 +272,12 @@ const tests = {
     const { r } = deckServer({ petProfile: PET });
     const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
     const pet = r.respond('/pvp/start', 'POST', { vsUserId: vs }).body.pvp.pet;
-    assert.deepStrictEqual(pet.userSkills.map((x) => x.userSkillId), [901]);
+    // the Gear skill travels re-pointed (final review I3: never the player's own ids)
+    assert.deepStrictEqual(pet.userSkills.map((x) => x.skillId), [7]);
+    assert.ok(pet.userSkills[0].userSkillId >= 8000001, `skill id ${pet.userSkills[0].userSkillId}`);
+    assert.strictEqual(pet.userSkills[0].userMedalId, pet.userMedals[0].userMedalId);
+    assert.deepStrictEqual(pet.petSubslot.subslotUserMedalIds, [pet.userMedals[0].userMedalId]);
+    assert.ok(pet.userMedals[0].userMedalId >= 8000001);
     assert.deepStrictEqual(PET.userSkills, [], 'snapshot pet mutated');
   },
   clear_route_pays_and_counts() {
@@ -315,6 +321,22 @@ const tests = {
     const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
     r.respond('/pvp/start', 'POST', { vsUserId: vs });
     assert.strictEqual(r.respond('/pvp/clear', 'POST', { resultType: 1 }).body.status, 1);
+    // final review I2: an undelivered row is not paid; the next counted clear delivers it
+    assert.deepStrictEqual(r.respond('/pvp/rewardlist', 'GET', null).body.scoreRewardId, []);
+    assert.deepStrictEqual(r.calls.missions, [['pvp', 1]], 'mission counted despite the present error');
+  },
+  clear_retries_undelivered_row() {
+    const box = { fail: true };
+    const { r } = deckServer({ presentThrows: box });
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    r.respond('/pvp/start', 'POST', { vsUserId: vs });
+    r.respond('/pvp/clear', 'POST', { resultType: 1 });
+    box.fail = false;
+    const vs2 = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    r.respond('/pvp/start', 'POST', { vsUserId: vs2 });
+    r.respond('/pvp/clear', 'POST', { resultType: 2 });
+    assert.deepStrictEqual(r.calls.presents.map((a) => [a[0], a[1], a[2]]), [[3, 90206, 2]]);
+    assert.deepStrictEqual(r.respond('/pvp/rewardlist', 'GET', null).body.scoreRewardId, [1]);
   },
   clear_key_order() {
     const { r } = deckServer();

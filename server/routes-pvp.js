@@ -7,7 +7,7 @@
 //   No week qualifies: offAnswer (the «You cannot participate yet.» state; exact form settled on the bench, docs/notes/pvp.md).
 // - GET/POST /pvp/keyblade (196/197): only ret until Part 2 (a pvp.userDecks with the normal deck ids replaced the normal decks
 //   and crashed every battle, bench 14-10); the POSTed keybladeIds are kept in player.pvpKeybladeIds.
-// - GET /pvp/vs_list (198) vsUsers [{supportUser (player element), attackAverage, defenceAverage, pvpRank, pointRatio 100,
+// - GET /pvp/vs_list (198) vsUsers [{supportUser (player element), attackAverage, defenceAverage, pvpRank, pointRatio 10000,
 //   userPetCoordinate 0}]; pointRatio / 10000 = the «Points x» shown; three opponents (pvp-opponents.js; Part 3 = mirror of the player's PvP setups), a new list every call.
 // - POST /pvp/start (193) {vsUserId}: pvp {keybladeIds, guiltBurstLv, memberCount, userData {user, userPoint, userDetail,
 //   stageResumption, medalResumption}, userKeyblades, userDecks, userAvatar, emblemIds, userMedals, userSkills, [pet]}. NO statusMsg
@@ -117,7 +117,9 @@ function routesPvp(deps) {
     if (!liveWeek()) return [];
     const s = state(), wi = clock.weekIndex(sessionMs());
     const snap = snapshot();
-    const seed = (s.battleSeq || 0) * 7919 + wi;
+    // a new list at every open (plan: «after every battle and every reopen»; final review m5)
+    s.vsSeq = (s.vsSeq || 0) + 1;
+    const seed = s.vsSeq * 7919 + wi;
     const list = opponents.vsList(snap, { seed });
     s.vs = { weekIndex: wi, seed, list };
     savePlayer();
@@ -146,12 +148,9 @@ function routesPvp(deps) {
       userKeyblades: m.userKeyblades, userDecks: m.userDecks, userAvatar: m.userAvatar, emblemIds: snap.emblemIds,
       userMedals: m.userMedals, userSkills: m.userSkills,
     };
-    // the opponent's pet: its Gear medals' skills travel in pet.userSkills (the client resolves the opponent's ids there, not in
-    // the player's global list: the opponent's Spirit trick panels showed empty, bench 01-12)
-    if (snap.pet) {
-      const gear = new Set((snap.pet.userMedals || []).map((x) => x.userMedalId));
-      pvp.pet = { ...snap.pet, userSkills: (snap.userSkills || []).filter((x) => gear.has(x.userMedalId)) };
-    }
+    // the opponent's pet (mirrorOpponent): Gear medals under synthetic ids, their skills in pet.userSkills (the client resolves the
+    // opponent's ids there: the Spirit trick panels showed empty, bench 01-12)
+    if (m.pet) pvp.pet = m.pet;
     return ok({ pvp });
   }
 
@@ -167,13 +166,16 @@ function routesPvp(deps) {
     const pvpId = s.battle?.pvpId;
     const c = rules.clearBattle(s, body?.resultType);
     if (c.counted) {
-      try {
-        for (const r of rules.scoreRowsDue(s, c.weekIndex, scoreRowsOf(pvpId))) {
+      // each reached row is marked paid only once all its presents went out; a row that fails is retried at the next counted
+      // clear and never stops the rows after it (final review I2)
+      for (const r of rules.scoreRowsDue(s, c.weekIndex, scoreRowsOf(pvpId))) {
+        try {
           for (let k = 0; k < (r.validReward || 0); k++) {
             deps.addPresent(r.type[k], r.id[k] || 0, r.num[k], `PvP: ${r.score} points`, r.skillId?.[k] || undefined, r.skillLv?.[k] || undefined);
           }
-        }
-      } catch (e) { console.log(`[pvp] point prizes: ${e.message}`); }
+          rules.markPaid(s, c.weekIndex, r.scoreRewardId);
+        } catch (e) { console.log(`[pvp] point prize row ${r.scoreRewardId}: ${e.message}`); }
+      }
       try { deps.missionCount('pvp', 1); } catch (e) { console.log(`[pvp] mission count: ${e.message}`); }
       console.log(`[pvp] clear resultType ${body?.resultType}: status ${c.status}, +${c.gained} (week ${c.weekIndex}: ${c.points} points, ${c.wins} wins)`);
       savePlayer();

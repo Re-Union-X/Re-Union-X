@@ -42,6 +42,20 @@ function mirrorOpponent(snapshot, opponent) {
   const firstFull = kbIds.map(filled).find((l) => l.length) || [];
   let n = 0;
   const next = () => MEDAL_BASE + ++n;
+  // a medal element (and its skills / traits) under new synthetic ids, pushed onto medalsOut / skillsOut; returns its new id
+  function copyMedal(m, medalsOut, skillsOut) {
+    const id = next();
+    const skills = (m.userSkills || []).map((sid) => {
+      const s = skillsById.get(sid);
+      if (!s) return null;
+      const nid = next();
+      skillsOut.push({ ...s, userSkillId: nid, userMedalId: id });
+      return nid;
+    }).filter(Boolean);
+    const traits = (m.userShuffleSkills || []).map((t) => ({ ...t, userShuffleSkillId: next(), userMedalId: id }));
+    medalsOut.push({ ...m, userMedalId: id, userSkills: skills, userShuffleSkills: traits, lock: 0 });
+    return id;
+  }
   const userMedals = [], userSkills = [], userDecks = [], userKeyblades = [];
   const totals = [];
   for (const kb of kbIds) {
@@ -49,17 +63,7 @@ function mirrorOpponent(snapshot, opponent) {
     const src = (filled(kb).length ? filled(kb) : firstFull).slice(0, len);
     let attack = 0, defense = 0;
     const ids = src.map((oldId) => {
-      const m = medalsById.get(oldId);
-      const id = next();
-      const skills = (m.userSkills || []).map((sid) => {
-        const s = skillsById.get(sid);
-        if (!s) return null;
-        const nid = next();
-        userSkills.push({ ...s, userSkillId: nid, userMedalId: id });
-        return nid;
-      }).filter(Boolean);
-      const traits = (m.userShuffleSkills || []).map((t) => ({ ...t, userShuffleSkillId: next(), userMedalId: id }));
-      userMedals.push({ ...m, userMedalId: id, userSkills: skills, userShuffleSkills: traits, lock: 0 });
+      const id = copyMedal(medalsById.get(oldId), userMedals, userSkills);
       const p = (snapshot.power || {})[oldId] || {};
       attack += p.attack || 0; defense += p.defense || 0;
       return id;
@@ -71,11 +75,21 @@ function mirrorOpponent(snapshot, opponent) {
     totals.push({ attack, defense });
   }
   const avg = (k) => Math.round(totals.reduce((a, t) => a + t[k], 0) / Math.max(1, totals.length));
-  return {
+  const out = {
     element: { ...snapshot.element, supportUserId: opponent.vsUserId, userName: opponent.name, partyId: 0, isParty: 0 },
     keybladeIds: kbIds, userKeyblades, userDecks, userMedals, userSkills,
     userAvatar: snapshot.userAvatar, attackAverage: avg('attack'), defenceAverage: avg('defense'),
   };
+  // the pet (snapshot.pet = the /pet/profile object): its Gear medals under their own synthetic ids, their skills in
+  // pet.userSkills (the client resolves the opponent's pet skills there, bench 01-12), the subslot list re-pointed (final review I3)
+  if (snapshot.pet) {
+    const p = snapshot.pet, petMedals = [], petSkills = [], map = new Map();
+    for (const m of p.userMedals || []) map.set(m.userMedalId, copyMedal(m, petMedals, petSkills));
+    const sub = p.petSubslot || {};
+    out.pet = { ...p, userMedals: petMedals, userSkills: petSkills,
+      petSubslot: { ...sub, subslotUserMedalIds: (sub.subslotUserMedalIds || []).map((id) => map.get(id)).filter(Boolean) } };
+  }
+  return out;
 }
 
 module.exports = { VS_BASE, MEDAL_BASE, NAMES, vsList, mirrorOpponent };

@@ -73,6 +73,27 @@ const tests = {
     assert.deepStrictEqual(opp.vsList(snapshot(), { seed: 42 }), a);
     assert.ok(opp.NAMES.length >= 12);
   },
+  // final review I3: the opponent's pet never carries the player's ids (its Gear medals, their skills and traits, the subslot list)
+  pet_ids_repointed() {
+    const s = snapshot();
+    s.pet = { petSubslot: { subslotUserMedalIds: [12, 14], openSkillIds: [3], rank: 2, pt: 10, magnification: 100 }, petName: 'Chirithy',
+      userPetCoordinate: { a: 1 }, initCoordinate: 1, userSkills: [], userMedals: [medal(12), medal(14)] };
+    const before = JSON.stringify(s);
+    const m = opp.mirrorOpponent(s, OPP);
+    assert.ok(m.pet, 'no pet');
+    const ids = [...m.pet.petSubslot.subslotUserMedalIds, ...m.pet.userMedals.map((x) => x.userMedalId), ...m.pet.userSkills.map((x) => x.userSkillId)];
+    for (const id of ids) assert.ok(!PLAYER_IDS.has(id) && id >= 8000001, `pet clash ${id}`);
+    const all = [...m.userMedals.map((x) => x.userMedalId), ...m.userSkills.map((x) => x.userSkillId)];
+    for (const id of new Set([...m.pet.userMedals.map((x) => x.userMedalId), ...m.pet.userSkills.map((x) => x.userSkillId)])) assert.ok(!all.includes(id), `pet id ${id} reused by the decks`);
+    assert.deepStrictEqual(m.pet.petSubslot.subslotUserMedalIds, m.pet.userMedals.map((x) => x.userMedalId), 'subslot follows the medals');
+    const p12 = m.pet.userMedals.find((x) => x.medalId === 912);
+    assert.strictEqual(m.pet.userSkills.length, 1, 'Gear skills travel with the pet');
+    assert.strictEqual(m.pet.userSkills[0].userMedalId, p12.userMedalId);
+    assert.deepStrictEqual(p12.userSkills, [m.pet.userSkills[0].userSkillId]);
+    assert.deepStrictEqual([m.pet.petName, m.pet.petSubslot.rank, m.pet.petSubslot.openSkillIds], ['Chirithy', 2, [3]]);
+    assert.strictEqual(JSON.stringify(s), before, 'snapshot mutated');
+    assert.strictEqual(opp.mirrorOpponent(snapshot(), OPP).pet, undefined, 'no pet without one');
+  },
   element_is_renamed() {
     const s = snapshot();
     const before = JSON.stringify(s);

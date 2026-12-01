@@ -2466,7 +2466,8 @@ function userPointData(now) {
     // livello del Burst (pulsante rosso in battaglia, una volta per missione; il client non
     // lo crea a 0): +1 alla prima guilt di ogni medaglia, +5 alla prima guilt massima
     guiltBurstLv: guiltBurst().level(), multiPoint: 0, missionPoint: 0, limitedVipPoint: 0,
-    drawTicket1: 0, drawTicket2: 0, drawTicket3: 0,
+    // Bronze / Silver / Gold Tickets (prize types 37/38/39, grantItem; spent by the Ticket Draw, PvP Part 6)
+    drawTicket1: player.drawTicket1 || 0, drawTicket2: player.drawTicket2 || 0, drawTicket3: player.drawTicket3 || 0,
     // biglietti dei banner a tempo (Shop, payType 7/8/9 -> limitedDrawTicket1-3); payType 8:
     // la valuta stagionale elencata nello Shop (player.drawTickets, server/gacha.js ticketsOf; spec 9.7).
     // premi 40 Platinum Ticket e 41 Draw Ticket (anche Holiday Draw Ticket, Moogle Point, Spooky
@@ -2787,6 +2788,9 @@ function grantItem(type, id, num, ctx = {}) {
   // 40 Platinum Ticket, 41 Draw Ticket (tipi 37-42: Bronze, Silver, Gold,
   // Platinum, Draw, Premium Ticket); si spendono nei banner dello Shop (rotte /gacha/*)
   else if (type === 40) player.limitedDrawTicket1 = (player.limitedDrawTicket1 || 0) + num;
+  // 37/38/39 Bronze / Silver / Gold Ticket (payType 4/5/6 = userPoint.drawTicket1-3, docs/notes/shop.md#gold-ticket): the 2018 PvP
+  // point prizes, kept for the Ticket Draw of PvP Part 6 (PvP Part 3 final review I1: they were logged and lost)
+  else if (type >= 37 && type <= 39) { const k = `drawTicket${type - 36}`; player[k] = (player[k] || 0) + num; }
   // 41: Draw Ticket; id 1/2/3 = Holiday Draw Ticket, Spooky Cookie, Moogle Point (gacha.ticketCurrency, ours)
   else if (type === 41) { const t = gacha.ticketsOf(player), c = gacha.ticketCurrency(id); t[c] = (t[c] || 0) + num; }
   // 42: Draw Points (4.4.0 texts «Premium Ticket»; the client draws icon 42 for payType 9 = limitedDrawTicket3), e.g. the
