@@ -118,7 +118,7 @@ check(ev.every((x) => x.stages.every((s) => ST.every((k) => k in s))), 'every st
 check(ev[1].stages[1].useAp === 8 && ev[1].stages[0].score === 71030, 'useAp and stageState used');
 check(ev[1].isLock === 1 && ev[2].isLock === 1, 'closed entries isLock 1 (Wed, no vip)');
 check(ev[1].bannerUrl === 'http://h/web/special/img/v' + sp.SPECIAL_IMG_VERSION + '/7103.png', 'bannerUrl');
-check(sp.SPECIAL_IMG_VERSION === 10, `SPECIAL_IMG_VERSION ${sp.SPECIAL_IMG_VERSION} (10: catalogue banner without TRAINING, 26-11; 9: catalogue card in full colour, 06-11)`);
+check(sp.SPECIAL_IMG_VERSION === 11, `SPECIAL_IMG_VERSION ${sp.SPECIAL_IMG_VERSION} (11: VIP art on the period 1-2 VIP-only entries, I-353; 10: catalogue banner without TRAINING, 26-11)`);
 const kept = sp.specialEvents(index, ctx({ pinnedKey: 'old' }));
 check(kept[1].eventStageId === 7101 && kept[1].bannerUrl.endsWith('/v' + sp.SPECIAL_IMG_VERSION + '/7101-kept.png'), 'kept element second, -kept banner');
 check(kept[1].isLock === 2 && kept[1].endTime === 'WEEKEND', 'pinned Tue-only entry on Wed: isLock 2');
@@ -252,6 +252,13 @@ check(!sp.resetDue(e('x', 9, {}), full, 10, 11, g1), 'resetDue no group false');
   check(at('2020-06-04', '2020-06-10') === 'ja,md@2020-06-01,md@2020-06-01#2', `two original banners running together stay two; the next week's version is left out (${at('2020-06-04', '2020-06-10')})`);
   check(at('2020-06-11', '2020-06-17') === 'ja,md@2020-06-01,md@2020-06-08', 'both containing shopFrom: both');
   check(at('2020-01-02', '2020-01-08') === 'ja,tie@2020-01-06', `no version contains shopFrom, equal overlap: the later one (${at('2020-01-02', '2020-01-08')})`);
+}
+// I-353: the real VIP Daily Cid (period 1-2, before 2017-04-20) is VIP-only on its own day too
+{
+  const cv = require('./special_periods.json').entries.find((x) => x.key === 'cid-vip-mon');
+  check(cv && cv.vip === true && cv.days.includes('Mon'), 'I-353: cid-vip-mon is the VIP Monday entry');
+  check(sp.lockOf(cv, { weekday: 'Mon', vip: false, pinned: false }) === 1, 'I-353: cid-vip-mon locked on Monday without VIP');
+  check(sp.lockOf(cv, { weekday: 'Mon', vip: true, pinned: false }) === 0, 'I-353: cid-vip-mon open on Monday with VIP');
 }
 if (errors.length) { console.error(`test-special: FAIL\n- ${errors.join('\n- ')}`); process.exit(1); }
 console.log('test-special: OK');

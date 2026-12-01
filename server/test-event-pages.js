@@ -1287,6 +1287,15 @@ try {
   assert.ok(page.includes('Enemy HP') && page.includes('Generated in the original room'), 'the short lines are shown');
 } catch (e) { failed++; console.error(`FAIL every_label_short: ${e.stack}`); }
 
+// I-362 (user ruling 01-12-2026): original drop rows given to the enemies by level (label dropsByLevel): its own Drops line
+try {
+  const text = 'The original drop rows, given to the enemies by level: which enemy carried which row is not recorded';
+  assert.deepStrictEqual(pages.EVENT_SHORT.dropsByLevel, ['rewards', 'Drops', text, 'replaced']);
+  const html = pages.detailPage({ ...INDEX(), entries: [{ ...INDEX().entries[0], labels: ['originalDrops', 'dropsByLevel'] }] }, 29900, ctx());
+  const page = String(html.body || html);
+  assert.ok(page.includes(text) && !/<b>dropsByLevel<\/b>/.test(page), 'the by-level line is shown');
+} catch (e) { failed++; console.error(`FAIL drops_by_level_short: ${e.stack}`); }
+
 if (failed) { console.error(`test-event-pages: ${failed} FAIL`); process.exit(1); }
 console.log('test-event-pages: OK');
 process.exit(0);

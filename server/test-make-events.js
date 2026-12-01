@@ -1797,6 +1797,21 @@ const tests = {
     const q3 = entry(me.buildEvents([record('E-O3', [mixed])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] }), 'E-O3').quests[0];
     assert.ok(q3.served && q3.labels.includes('originalDrops') && q3.labels.includes('coinDropsRebuilt') && !q3.labels.includes('dropsCalibrated'), JSON.stringify(q3.labels));
   },
+  // I-362 (user ruling 01-12-2026, EV-0059 Happy Halloween): the original drop rows no source pins to an enemy are given to the
+  // squads by level (higher level, higher row): record phrase «drop rows by enemy level» -> label dropsByLevel, beside originalDrops
+  gen_drops_by_level_label() {
+    const phrase = 'original, map incomplete; wikiRoom; drop rows by enemy level';
+    assert.deepStrictEqual(me.labelIds(phrase, REAL_CONFIG.labelPhrases).sort(), ['dropsByLevel', 'mapIncomplete', 'wikiRoom']);
+    assert.ok(/level/.test(REAL_CONFIG.reconstructedWhy.dropsByLevel || ''), 'dropsByLevel has its reason text');
+    const ga = { areas: [{ label: 'Ballroom', room: 'BC_0003_00_00', groups: [{ members: [{ name: 'Foe B', n: 1 }], level: 100 }, { members: [{ name: 'Foe B', n: 3 }], level: 200 },
+      { target: true, members: [{ name: 'Foe A', n: 1 }] }], chests: 0 }], backExits: false, source: 's', why: 'w' };
+    const r = (odds) => [{ type: 3, id: 90011, num: 1, odds }];
+    const g = genQuest(702360, { wikiEnemies: { 'Foe B': 4, 'Foe A': 1 }, targets: [{ id: 501, name: 'Foe A', source: 'khuxwiki' }], genAreas: ga, label: phrase,
+      genDrops: { original: true, byName: { 'Foe B': [702362, 702363] }, target: 702361, why: 'original rows by level',
+        rows: { 702361: r(200), 702362: r(750), 702363: r(5000) } } });
+    const q = entry(me.buildEvents([record('E-L', [g])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] }), 'E-L').quests[0];
+    assert.ok(q.served && q.labels.includes('originalDrops') && q.labels.includes('dropsByLevel'), JSON.stringify(q.labels));
+  },
   // Events Part 10c Task 4: a quest whose original clear could summon a raid boss (record raidSummon {boss, why}): no served raid row
   // of that boss has the HP of the period, so the quest is served without the summon and labelled raidSummonLater
   quest_raid_summon_later() {

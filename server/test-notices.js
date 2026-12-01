@@ -161,6 +161,8 @@ check(n.NOTICES.some((x) => x.title === 'Differences in detail' && /maximum LV i
   check(/closest/.test(t) && /left out/.test(t), 'Special: premi inesistenti sostituiti o tolti');
   check(!/VIP! Skill\*\* quest is not available/.test(t) && !/VIP! Skill[^.]*not available/.test(t), 'Special: VIP! Skill no longer «not available» (round 18)');
   check(/VIP! Skill/.test(t) && /Scrooge 6★/.test(t) && /maximum level/.test(t) && /as in the original/.test(t) && /none is replaced/.test(t) && /only in its original weeks/.test(t), 'Special: VIP! Skill gives its skills as in the original (Scrooge 6★, max level), no substitution (round 18)');
+  check(/before \*\*20 April 2017\*\*/.test(t) && /Daily Challenge: Cid/.test(t) && /Skill Quests/.test(t) && /VIP-only/.test(t) && /as in the original/.test(t) && /VIP Quest/.test(t),
+    'Special: Daily Cid / Skill / Upgrade quests VIP-only in the early periods, VIP art (I-353)');
   check(/Anniversary Extravaganza: Limited VIP Boards!/.test(t) && /Limited VIP Coin Skill Board!/.test(t) && /original banners are lost/.test(t), 'Special: two campaign banners reconstructed (round 3, 30-10)');
 }
 n.NOTICES.push({ date: '1', tag: 'X', title: 'a<b>"&', body: ['<script>'] });

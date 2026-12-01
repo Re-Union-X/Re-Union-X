@@ -74,6 +74,12 @@ const { stageRows, evStageRows, rewardRows, index } = out;
 
 // evStage rows: catalogue banner 7000 + the two entries that are not removed
 check(evStageRows.length === 3, `evStage rows ${evStageRows.length} (expected 3)`);
+// I-353: vipTab (VIP entry on free art) is copied into the index for the banner maker; absent elsewhere
+{
+  const ot = ms.build({ ...rules, entries: rules.entries.map((x) => (x.key === 'beta' ? { ...x, vipTab: true } : x)) }, catalogue, master);
+  check(ot.index.entries.find((x) => x.key === 'beta').vipTab === true, 'I-353: vipTab copied into the index');
+  check(!('vipTab' in index.entries.find((x) => x.key === 'alpha')), 'I-353: no vipTab on an entry without it');
+}
 check(evStageRows.every((r) => JSON.stringify(Object.keys(r)) === JSON.stringify(EV_FIELDS)), 'evStage rows have the 38 fields in order');
 check(evStageRows.every((r) => r.validStageId === r.stageId.length && r.validStageId >= 1 && r.validStageId <= 5), 'validStageId = stageId count, 1..5');
 check(evStageRows.every((r) => ['startTime', 'endTime', 'endDispTime', 'boardEndTime'].every((k) => DATE.test(r[k]))), 'evStage dates');
@@ -534,6 +540,13 @@ const p4 = real.entries.filter((e) => e.periods.includes(4) && !e.weeklyOnly);
 check(p4.filter((e) => e.resetGroup === 'cid').length === 7, '7 Daily Cid entries');
 check(p4.filter((e) => e.vip).length === 9, '9 VIP entries (6 + VIP! Materials 1-2 and VIP! Jewels & Spirit Part, Task 12; VIP! Skill is weeklyOnly)');
 check(real.entries.filter((e) => e.removed === 'no-use').length === 2, 'Mythril Madness and Adamantite removed');
+// I-353: a VIP entry wears VIP art: an original «Special - VIP ...» banner, or the free weekday art with vipTab (the red
+// «VIP Quest» tab drawn by recon/tools/make_special_banners.py); campaigns have their own VIP art (rules.campaigns)
+const vipArt = (e) => /^Special - VIP /.test(e.banner || '') || e.vipTab === true;
+const noVipArt = real.entries.filter((e) => e.vip && !vipArt(e)).map((e) => e.key);
+check(!noVipArt.length, `I-353: VIP entries without VIP art: ${noVipArt.join(', ')}`);
+check(['cid-vip-mon', 'cid-vip-sun'].every((k) => real.entries.find((e) => e.key === k).banner === 'Special - VIP Daily Cid Medal Challenge banner KHUX.png')
+  && real.entries.find((e) => e.key === 'skill-vip').banner === 'Special - VIP Skill Quests banner KHUX.png', 'I-353: VIP Daily Cid / Skill Quests on their original VIP banners');
 check(new Set(real.entries.map((e) => e.evStageId)).size === real.entries.length && new Set(real.entries.map((e) => e.key)).size === real.entries.length, 'unique keys and evStageIds');
 const MASTER = path.join(__dirname, 'master_data');
 const SRC = process.env.KHUX_SPECIAL_SRC || 'D:\\Progetto_Restauro_KH_UX\\private\\events\\special\\special_quests.json';

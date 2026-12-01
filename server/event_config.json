@@ -205,10 +205,12 @@
   "enemy version from the cup rows of the run": "cupRowVersion",
   "enemy version: the base row, as the event's type used": "eventTypeVersion",
   "level above the enemy's last curve point, as other served quests": "levelAboveServed",
-  "drop from the khuxwiki page": "wikiDrop"
+  "drop from the khuxwiki page": "wikiDrop",
+  "drop rows by enemy level": "dropsByLevel"
  },
  "reconstructedWhy": {
   "eventTypeVersion": "Our game data holds several versions of an enemy of this quest, with different strength, and no source says which one the worldwide quest used. In the original game data the special versions (with the year and month of an event in their id) were used only by the challenge events (event quests, High Score Challenges, gem and coin events); collaboration and celebration events of the same years used the base versions. This quest belongs to such an event, so the base version is used. Chosen by rule, not confirmed (ruling of 29-11-2026).",
+  "dropsByLevel": "The original drop rows of this quest survive in the game data of 2016, more rows than enemy kinds, but which enemy of the lost map carried which row is not recorded. They are given to the enemies by level: the weakest enemies the first row, the target its own row, and the other rows, which pay more coins and medals, in turn to the stronger squads, the higher the level the higher the row. Our inference, not original data (ruling of 01-12-2026).",
   "wikiDrop": "The drops of this quest are lost with its map. The khuxwiki page of the quest says that its rare enemy (one that only can appear) drops five of the event's medals: here it does, every time it appears. Taken from the khuxwiki page, not from original game data (ruling of 29-11-2026).",
   "levelAboveServed": "This quest is above the last point of an enemy's growth curve in our game data (level 999); the game continues the curve in a straight line from its last points, as in the other served quests above that point. The original worldwide curve went on with other values, so the strength at this level is not the original (ruling of 29-11-2026).",
   "periodBaseVersion": "Our game data holds several versions of an enemy of this quest, with different strength, and no source says which one the worldwide quest used; none carries the year and month of its event and no version reaches 9 in 10 placements on the Japanese maps of the period. The version used is the base one: the version the Japanese High Score maps use for this enemy, and also the one the Japanese event maps of the same year place most often in this role (counting only the versions of that period). Chosen by rule, not confirmed (ruling of 29-11-2026).",

@@ -578,6 +578,9 @@ function build(rules, catalogue, masterRows, look = {}) {
     if (en.questObjs && !en.weekOf) Object.assign(base, { generic: en.generic, notice: en.notice });
     if (en.weekOf) Object.assign(base, { weekOf: en.weekOf, weekTitle: en.weekTitle }, en.clippedFrom ? { clippedFrom: en.clippedFrom } : {});
     // optional days that split a period (special.currentEntries checks them against the Shop week)
+    // I-353: a VIP entry whose original VIP banner is lost wears the free art plus the red «VIP Quest» tab
+    // (recon/tools/make_special_banners.py reads vipTab from the index)
+    if (en.vipTab) base.vipTab = true;
     if (en.from) base.from = en.from;
     if (en.to) base.to = en.to;
     // removed (no use in the 4.3.1 client, spec 6): listed in the catalogue page only, no rows

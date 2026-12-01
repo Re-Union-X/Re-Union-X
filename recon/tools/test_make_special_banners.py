@@ -52,6 +52,23 @@ try:
         {'key': 'viptab', 'evStageId': 7005, 'name': 'Tab', 'family': 'SQ22', 'banner': 'Special - VIP Tab banner KHUX.png', 'removed': ''},
     ]}
     r = m.build_all(index, src, out, 'palette')
+    # I-353: a VIP entry on free weekday art (index vipTab) gets the red «VIP Quest» tab of the originals at the top left;
+    # the rest of the art and the entries without vipTab are untouched
+    vout = os.path.join(tmp, 'vout')
+    vix = {'catalog': {}, 'entries': [
+        {'key': 'bv', 'evStageId': 7301, 'name': 'Beta', 'family': 'SQ13', 'banner': 'Special - Beta banner KHUX.png', 'removed': '', 'vip': True, 'vipTab': True},
+        {'key': 'b', 'evStageId': 7302, 'name': 'Beta', 'family': 'SQ13', 'banner': 'Special - Beta banner KHUX.png', 'removed': ''}]}
+    m.build_all(vix, src, vout, 'full')
+    _d = lambda p, q: max(abs(a - b) for a, b in zip(p, q))
+    vb, pb = (Image.open(os.path.join(vout, '%d.png' % i)).convert('RGB') for i in (7301, 7302))
+    tr, tg, tb = vb.getpixel((4, 20))
+    check(tr > 180 and tg < 90 and tb < 90, 'I-353: vipTab -> red VIP tab at the top left (%s)' % ((tr, tg, tb),))
+    kv = Image.open(os.path.join(vout, '7301-kept.png')).convert('RGB')
+    check(all(_d(kv.getpixel((x, 20)), vb.getpixel((x, 20))) > 40 for x in (4, 60, 110)),
+          'I-353: the KEPT tab of the -kept copy covers the whole VIP tab')
+    under = _d(vb.getpixel((320, 100)), (30, 30, 200))
+    check(under < 6, 'I-353: art under the tab untouched (%d)' % under)
+    check(pb.getpixel((4, 20)) == (30, 30, 200), 'I-353: no tab without vipTab %s' % (pb.getpixel((4, 20)),))
     # round 2: notice images (any size) are fitted to 640x140 with the centre kept: a 640x300 image whose title band is
     # in the middle (rows 110-190, white) keeps the whole band; the dark top and bottom margins are cut
     nt = Image.new('RGB', (640, 300), (10, 10, 10))

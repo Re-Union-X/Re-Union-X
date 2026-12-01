@@ -556,6 +556,8 @@ const EVENT_SHORT = {
   dropsCalibrated: ['rewards', 'Drops', 'The medals of the notice, at the rates of a quest of the same kind', 'replaced'],
   coinDropsRebuilt: ['rewards', 'Event Coin drops', 'Rebuilt on the quest\'s own coin objectives: the map drops are lost', 'replaced'],
   originalDrops: ['rewards', 'Drops', 'The quest\'s original drop rows, given to the enemies of its rebuilt map', 'replaced'],
+  // I-362 (user ruling 01-12-2026): the rows no source pins to an enemy, given to the squads by level (our inference)
+  dropsByLevel: ['rewards', 'Drops', 'The original drop rows, given to the enemies by level: which enemy carried which row is not recorded', 'replaced'],
   wikiDrop: ['rewards', 'Drops', 'The rare enemy drops the medals the khuxwiki page names', 'replaced'],
   boosterEffect: ['rewards', 'Booster', 'Its effect rebuilt from the original description', 'replaced'],
   boardArt: ['rewards', 'Board card', 'A card picture cut from a screenshot of the original board', 'replaced'],

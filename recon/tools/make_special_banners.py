@@ -509,6 +509,15 @@ def reconstructed_banner(spec, src_dir):
     return _tab(im, spec.get('tab', 'VIP Quest'), VIP_RED[0], VIP_RED[1], VIP_RED[2], 100)
 
 
+def vip_tab(im, text='VIP Quest'):
+    """copy of a banner with the red «VIP Quest» tab of the original VIP banners at the top left (I-353: VIP-only entries
+    whose original VIP banner is lost wear the free weekday art plus this tab, index entry vipTab)"""
+    im = im.convert('RGBA')
+    if im.size != (640, 140):
+        im = im.resize((640, 140), Image.LANCZOS)
+    return _tab(im, text, VIP_RED[0], VIP_RED[1], VIP_RED[2], 100)
+
+
 def source_counts(rules, src_dir):
     """banners of the rules (entries + campaigns): {'original': n, 'plate': n, 'reconstructed': n, 'missing': [names
     not in src_dir]}"""
@@ -549,6 +558,8 @@ def build_all(index, src_dir, out_dir, mode, enemies=None, rules=None):
         else:
             im = plate(e['name'], e.get('family', '')).convert('RGBA')
             n['plate'] += 1
+        if e.get('vipTab'):
+            im = vip_tab(im)
         mbi.save_png(im, os.path.join(out_dir, '%d.png' % e['evStageId']), mode)
         mbi.save_png(kept_tab(im), os.path.join(out_dir, '%d-kept.png' % e['evStageId']), mode)
     return n

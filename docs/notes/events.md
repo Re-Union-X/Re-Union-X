@@ -2351,6 +2351,15 @@ be chest rows: unused.
 - **Private record patch #24**, after #23: `tmp\events\unbuilt\patch_original_drops.py` (+ frozen
   `patch_original_drops_rebuilt.json`); then `tmp\events\i344\build_i344e.py` (EV-0042) and the Part G drivers.
 
+**Drop rows by enemy level (I-362, user ruling 01-12-2026).** EV-0059 «Happy Halloween (Power / Speed / Magic): Halloween Sora»
+had only rows +0 / +1 served (Halloween Sora 1 % / 2 %); its rows +2..+5 (3 / 4 / 5 / 10 Event Coins, Halloween Sora 7.5 / 12.5 /
+25 / 50 %) went to no enemy. They now go to the squads by level, higher level higher row (our inference, no source records which
+enemy carried which row): the six page levels (Jack O' Lantern 25 / 50, Pumpkin Soldier 100 / 120 / 150 / 200) for four rows give
+the four Pumpkin Soldier squads +2 / +3 / +4 / +5, the Jack O' Lantern squads keep +0 and the Jack O' Lantern target +1 (between
++0 and +2). Record phrase «drop rows by enemy level» -> label `dropsByLevel` (Details page line «The original drop rows, given to
+the enemies by level: which enemy carried which row is not recorded»), beside `originalDrops`. Private table
+`i344g4_table.LEVEL_ROWS`; rebuild with `build_i344g4.py --replace=EV-0059` (the other G4 records must stay equal).
+
 ## Catalog status fixes (30 November 2026)
 
 - **Special Catalog, later weeks of the current period** (user 30-11): a VIP campaign week after this Shop week and a quest of the current period whose `from` is after this week said only «Coming in June 2019» / «This period, not this week»; they now say «Coming in <month> · Story Quest N» (or «· not reached in this version») from the same `unlockQuestOf` as the later periods (`special-pages.js comingStatus`).
