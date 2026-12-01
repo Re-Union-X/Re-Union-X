@@ -167,3 +167,45 @@ Save pvp1c now: week 465 at 380 points and 28 wins (reset `pvp.wins` for low tie
 - Appear / vanish (open): original = a «data» effect (cubes, wireframe cage, digits, beam) at the battle start and the match end,
   only the Keyblade streak at a round change; motions `pvp_start`, `pvp_total_*`, `bwait_*`, all textures missing from the JP dump
   (research tmp\pvp	ask6). Original win = «100 Obtained points!» (ours 30): Part 5.
+
+## Part 5 (01-12): points, prizes by wins, rank, rankings, Limited missions
+
+Plan `docs/superpowers/plans/2026-12-01-pvp-part5.md` (ledger `.superpowers/sdd/2026-12-01-pvp-part5/progress.md`, rulings there).
+Research (private): `tmp\pvp\part5\RESEARCH.md` (client shapes from the decompile), `NOTICES_RESEARCH.md` (original notices).
+
+- **Points:** win 100 (original «100 Obtained points!», user 01-12), loss / draw 10 (ours). Every week keeps its original point
+  thresholds (300 / 500, Deluxe also 1,000 / 1,500 / 2,000; the 600 / 750 / 900 rescale is gone).
+- **Prize medal ids:** the week record's 2019+ medal prizes used the original server's ids (Blue Fairy 90206.., Dual Meow Wow
+  90316.., Sora & Moogle B 90616), absent from our medal table: `make-pvp.js` PRIZE_MEDAL remaps them (an unknown id stops the run).
+- **One class.** WW ran a single ladder of absolute ranks: rules notice N40727 (2019-03-01, JP 40706) describes only rank swaps
+  («When you defeat your opponent, you and your opponent will swap ranks»); no notice mentions classes; the client's «Rank S..G»
+  texts, `validRank` 8 and `rankUpPer` / `rankDownPer` were never switched on. `pvpClass` stays 1.
+- **Rank from wins** (`pvp-rules.js` rankOf): geometric from 100,000th at 0 wins to the end of the week's top bracket at 33 wins of
+  35 battles (per week: the 2021 top bracket «1-1,000» would otherwise be reached with 14 wins). `numParticipant` 100,000. The same
+  number on /pvp, the cards, the clear and for the prize. Examples (fewest wins): 2018-07-10 1,001-3,000 = 17, 1-100 = 33;
+  2019-04-02 501-1,000 = 14, 2-50 = 22, 1st = 33; 2021-03-09 7,001-10,000 = 17, 1-1,000 = 33.
+- **Week-end prize:** every finished week with battles pays its bracket to the Present Box once, on the first request after the
+  week change (offline weeks included; `pvp.settledBefore`; a battle cleared after the change counts to its start week, never
+  paid twice). Benched: week 465 (28 wins) → rank 41, bracket 11th-100th, Gold ×3, Silver ×2, Bronze ×3 Tickets.
+- **Result popup** (/ranking/reward/check {type: 6}, `lastRankingResults`): shown in PvP → Rankings («Coliseum (PVP) Ranking
+  Results», Your Rank, bracket, prizes; OK fine). **Not from the home:** the OK of Ranking_Result_PvP builds the PvP top scene,
+  whose session context (session+0x930) exists only after entering Coliseum → PvP; at the home it is null and the client crashes
+  (captured: pc G0x739718). So `/mypage rankingRewards.rankingPvp` stays 0.
+- **Ranking screens 199-202:** generated players of the week (Top 10, one per bracket end, the player between the ranks just
+  above and below; «You did not participate» without battles). A row is the full PvP player record (FUN_00787d54); its `pvp`
+  object is read by the /pvp/keyblade parser, which needs `pvp.userDecks` (without it «200 ERROR :200»). The term is the live
+  week (`fakeWeek(sessionMs)`). The Parade (199) keeps 3 rows: 10 crashed once at login (libtcb.so, not captured).
+- **Missions by period** (`pvp-rules.js` pvpMissionIds, rows from `make-pvp.js` missionRows): Daily 1 / 2 / 3 times = 30 Jewels
+  each until 2020-10-12, then 1 time = 100 Jewels (N70277, id 2901); weekly Limited 15 / 30 times = Silver Ticket ×1 each from
+  2018-09-18 (N44735 + the WW Limited tab), Blue Fairy [SA Bonus LV 8] / Platinum Ticket from 2019-03-12 (N51102, ids 4903 /
+  4904), deleted 2020-10-13 (N70278). They reset with the game week, count down to its end, the weekly Blue Fairy repeats.
+
+### Bench 01-12 evening (master rev 426, resources 228, saves pvp1c / pvp5a)
+
+| Check | Result |
+|---|---|
+| Fake clock one week later (pvp5a) | week 465 settled: rank 41, Gold ×3 / Silver ×2 / Bronze ×3 in Presents |
+| Home after the settle | no popup, no crash (the home path crashed before the fix) |
+| PvP → Rankings | results popup, Top 10 (crowns, avatars, View Equipment), Border, Me 3053rd-3055th |
+| Limited tab, 2019-04 week | «Participate in the Coliseum (PVP) 15 times», Blue Fairy [SA Bonus LV 8], «5 days left» |
+| A win at +100 | not benched (unit tests; AUTO loses most matches) |
