@@ -3746,6 +3746,7 @@ function missionCount(counter, n) {
   if (!n) return;
   const nowMs = realNow();
   for (const row of masterRows('mission')) {
+    if (weeklyParty(row) && !inParty()) continue; // I-365: Weekly party missions count only inside a party
     if (MISSION_COUNTER[row.conditionId] === counter && missionActive(row, nowMs)) missionState(row, nowMs).count += n;
   }
   vipRefresh(nowMs);
@@ -3794,6 +3795,30 @@ function monthlyUntil(realMs = realNow()) {
   return Number.isInteger(m) && now >= m && now <= m + 1 ? clock.monthEndOf(m + 1) : 0;
 }
 
+// deps of routes-party-ranking.js; onPartyChange (create/leave) restarts the Weekly party total (I-365)
+function partyDeps() {
+  return { send, ret, serverTime, serverTimeAt, clock, realNow, outTime, player, chatUrl: chatRoutes.CHAT_URL({ publicUrl: PUBLIC_URL }), userObject, userDetailData, userAvatarData, savePlayer, addPresent,
+    selfElement: (now, partyId) => selfPlayerElement(now, sharedMedalData(now), partyId),
+    keyblade: () => userKeybladeData(favoriteKeyblade()), lastStoryQuest: () => stageNumber(lastStoryStageId()), weeklyLux: () => weeklyLux(),
+    onPartyChange: weeklyPartyReset };
+}
+
+// I-365, Weekly missions (missionType 3) are PARTY missions as in the original WW (progress = party total; players
+// without a party cannot collect them; each account collects each row once per week). The party is always a solo party
+// here (user ruling 01-12): the party total is the player's own progress counted from when they create/join the party in
+// that week. Without a party the rows are still sent (status 0, numUpper 0: the tab exists under the client's «Join a
+// party» mask), nothing counts and /user/mission/receive skips them. The received flags stay per account per week, so
+// leaving and re-creating the party cannot pay a row twice. The Weekly VIP (vipRefresh) still needs all 10 rows.
+const inParty = () => Boolean(player.party);
+const weeklyParty = (row) => row.missionType === 3;
+// party create/join/leave: the week's party counters restart from zero (received flags kept)
+function weeklyPartyReset() {
+  for (const row of masterRows('mission')) {
+    const s = weeklyParty(row) && player.missions?.[row.id];
+    if (s) s.count = 0;
+  }
+}
+
 // missions[] di /user/mission/list e /user/mission/receive: solo id del master (altrimenti il
 // client va in crash), status 0 in corso, 1 da riscuotere, 2 riscossa
 function missionsData() {
@@ -3801,6 +3826,7 @@ function missionsData() {
   return masterRows('mission').filter((r) => missionActive(r, nowMs)).map((r) => {
     const s = missionState(r, nowMs);
     const goal = r.targetNum?.[0] || 1;
+    if (weeklyParty(r) && !inParty()) return { id: r.id, status: 0, numUpper: 0, numLower: goal }; // I-365: under the mask
     const count = missionProgress(r, s);
     const done = count >= goal;
     return { id: r.id, status: s.received ? 2 : done ? 1 : 0, numUpper: Math.min(count, goal), numLower: goal };
@@ -3817,6 +3843,7 @@ function respondMissionReceive(res, req) {
   for (const id of req?.receiveMissionIds || []) {
     const r = rows.get(id);
     if (!r || !missionActive(r, nowMs)) continue;
+    if (weeklyParty(r) && !inParty()) continue; // I-365: party missions, no party no reward (Receive All too)
     const s = missionState(r, nowMs);
     if (s.received || missionProgress(r, s) < (r.targetNum?.[0] || 1)) continue;
     s.received = true;
@@ -3845,6 +3872,7 @@ function settleClock(realMs = realNow()) {
     for (const row of masterRows('mission')) {
       const s = (player.missions || {})[row.id];
       if (!s || s.received || !SETTLE_COMMENT[row.missionType] || s.period === missionPeriod(row, realMs)) continue;
+      if (weeklyParty(row) && !inParty()) continue; // I-365: no party, no Weekly reward at the week's end either
       if (s.count >= (row.targetNum?.[0] || 1) || (MISSION_DERIVED[row.conditionId] && missionProgress(row, s) >= (row.targetNum?.[0] || 1))) {
         s.received = true;
         if (limitedUnique(row)) markLimitedOnce(row.id);
@@ -6445,10 +6473,7 @@ function handler(scheme) {
       }
       // Party (82, 87) e classifiche (129-140, 178-184): server/routes-party-ranking.js
       if (['partylogin', 'partysearch', 'rankinglist', 'partycreate', 'party', 'partymembers', 'partydetail', 'partyupdate', 'partyleave', 'partyemptylist'].includes(kind)) {
-        return respondPartyRanking({ send, ret, serverTime, serverTimeAt, clock, realNow, outTime, player, chatUrl: chatRoutes.CHAT_URL({ publicUrl: PUBLIC_URL }), userObject, userDetailData, userAvatarData, savePlayer, addPresent,
-          selfElement: (now, partyId) => selfPlayerElement(now, sharedMedalData(now), partyId),
-          keyblade: () => userKeybladeData(favoriteKeyblade()), lastStoryQuest: () => stageNumber(lastStoryStageId()), weeklyLux: () => weeklyLux() },
-          res, kind, req.url.split('?')[0].toLowerCase(), entry.bodyDecoded);
+        return respondPartyRanking(partyDeps(), res, kind, req.url.split('?')[0].toLowerCase(), entry.bodyDecoded);
       }
       // Avatar Boards: GET /user/sphere (azione 10, sostituisce l'elenco), POST /user/sphere/check e
       // /check/170119 (azioni 60/61: userSphere in merge, closeEventSphereBoardIds se checkTypes ha 3)
@@ -6892,7 +6917,8 @@ module.exports._test = {
   // server/test-pet-tricks.js
   applySteal, stealMultiplier, stageRandomEnemies, respondStageStart, respondStageClear, STAGE_POI, rewardRowById, ENEMY_DROP_TYPE,
   // server/test-limited.js
-  missionsData, missionCount, respondMissionReceive, limitedActive, LIMITED_ROTATION, pet, limitedGroupQuest, forceStoryQuest: (q) => { storyQuestForced = q; },
+  missionsData, missionCount, respondMissionReceive, // server/test-mission-settle.js (I-365: respondParty)
+  respondParty: (res, kind, body) => respondPartyRanking(partyDeps(), res, kind, `/party/${kind.replace(/^party/, '')}`, body), limitedActive, LIMITED_ROTATION, pet, limitedGroupQuest, forceStoryQuest: (q) => { storyQuestForced = q; },
   monthlySlot, limitedStoryMonth, forceLimitedStoryDay: (d) => { limitedStoryDayForced = d; },
   missionPeriod, limitedUnique, forcePvpWeekStart: (d) => { pvpWeekStartForced = d; pvpWeekMemo = { minute: null, start: null }; },
   pvpWeekLookups: () => pvpWeekLookupCount,

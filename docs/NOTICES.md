@@ -1530,6 +1530,8 @@ Open the **scroll** under your avatar on the home screen to see your Beginner, D
 
 Daily Missions reset every day, Weekly Missions every Monday and Limited Missions with their campaign: the time left is shown on each tab.
 
+**Weekly Missions are party missions**, as in the original: create or join a party (**Other › Party**) to take them on. Here you are your party's only member, so the party total is your own progress from when you create or join the party. Each pays 100 Jewels once per week (reset every Monday at 08:00 UTC). The Weekly VIP needs all of them, including the Union Cross ones, which open when Union Cross comes back.
+
 Limited campaigns come back in turn. A campaign that gives a Medal joins the rotation only once your Story reaches the date it ran in the original game (for example the "Defeat 100 enemies!" campaign with SN++ - FF7R Aerith, April 2020).
 
 Rewards that you can own only once (Medals, titles, Spirit parts) are given once: when their campaign comes back, the missions you already collected are not shown again. Missions you did not finish in time come back, and finished rewards you did not collect go to your Presents.

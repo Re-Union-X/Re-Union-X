@@ -53,6 +53,65 @@ check(!wk.some((id) => wk2.includes(id)), 'serie A/B non alternate');
 const evenWk = require('./clock').weekIndex(Date.parse('2026-10-14T12:00:00Z')) % 2 === 0 ? wk : wk2;
 check(evenWk.every((id) => id <= 3010), `serie A non attiva nella settimana pari: ${evenWk}`);
 
+// I-365: Weekly missions are party missions (user ruling 01-12). Without a party they count nothing, show
+// status 0 / numUpper 0 and /user/mission/receive (Receive All too) skips them; the party total is the player's
+// own progress from party create/join in that week; received flags stay per account per week.
+{
+  const clk = require('./clock');
+  const ws = clk.weekStartOf(clk.weekIndex(Date.parse('2026-11-04T12:00:00Z')));
+  const atMs = (ms) => { Date.now = () => ms; };
+  atMs(ws + 3600000);
+  quiet(() => t.settleClock());
+  delete t.player.party;
+  const listed = (id) => quiet(() => t.missionsData()).find((m) => m.id === id);
+  const activeIds = new Set(quiet(() => t.missionsData()).map((m) => m.id));
+  const weekly = t.masterRows('mission').filter((r) => r.missionType === 3 && activeIds.has(r.id));
+  const raidW = weekly.filter((r) => t.MISSION_COUNTER[r.conditionId] === 'raid').sort((a, b) => a.targetNum[0] - b.targetNum[0])[0];
+  const raidD = t.masterRows('mission').find((r) => r.missionType === 2 && t.MISSION_COUNTER[r.conditionId] === 'raid' && activeIds.has(r.id));
+  check(weekly.length === 10 && raidW && raidD, `righe Weekly/Daily raid: ${weekly.length} ${raidW?.id} ${raidD?.id}`);
+  const jewels = () => t.player.freeStone || 0;
+  const pay = (r) => (r.rewardType === 2 ? r.itemNum : 0);
+  // no party: weekly counters do not move, the daily does
+  quiet(() => t.missionCount('raid', raidW.targetNum[0]));
+  check((t.player.missions?.[raidW.id]?.count || 0) === 0, `no party: weekly counted ${t.player.missions?.[raidW.id]?.count}`);
+  check(listed(raidD.id).status === 1, 'no party: daily raid counted');
+  check(weekly.every((r) => { const m = listed(r.id); return m && m.status === 0 && m.numUpper === 0; }), 'no party: weekly rows sent with status 0 / numUpper 0');
+  // no party: a completed weekly (old save) is refused, the daily pays (Receive All = every id)
+  t.player.missions[raidW.id].count = raidW.targetNum[0];
+  let before = jewels();
+  call(t.respondMissionReceive, { receiveMissionIds: [...weekly.map((r) => r.id), raidD.id] });
+  check(!t.player.missions[raidW.id].received, 'no party: weekly received');
+  check(t.player.missions[raidD.id].received && jewels() - before === pay(raidD), `no party: Receive All paid ${jewels() - before}, daily only ${pay(raidD)}`);
+  // party created mid-week: counts only from the creation
+  atMs(ws + 2 * 3600000);
+  call(t.respondParty, 'partycreate', { name: 'Solo' });
+  check(listed(raidW.id).numUpper === 0, `party created: counter from zero (${listed(raidW.id).numUpper})`);
+  quiet(() => t.missionCount('raid', raidW.targetNum[0] - 1));
+  check(listed(raidW.id).status === 0, 'party: weekly not complete yet');
+  quiet(() => t.missionCount('raid', 1));
+  check(listed(raidW.id).status === 1, 'party: weekly complete');
+  before = jewels();
+  call(t.respondMissionReceive, { receiveMissionIds: [raidW.id] });
+  check(t.player.missions[raidW.id].received && jewels() - before === pay(raidW) && pay(raidW) === 100, `party: weekly paid ${jewels() - before}`);
+  // leave and re-create in the same week: progress restarts, the received row does not pay again
+  call(t.respondParty, 'partyleave', {});
+  check(listed(raidW.id).numUpper === 0 && listed(raidW.id).status === 0, 'left: weekly row status 0');
+  call(t.respondParty, 'partycreate', { name: 'Solo 2' });
+  quiet(() => t.missionCount('raid', raidW.targetNum[0]));
+  before = jewels();
+  call(t.respondMissionReceive, { receiveMissionIds: weekly.map((r) => r.id) });
+  check(jewels() === before, `re-created party: received weekly paid again (${jewels() - before})`);
+  check(listed(raidW.id).status === 2, 're-created party: row stays received');
+  // another weekly counted before leaving is zeroed by the leave
+  const raidW2 = weekly.filter((r) => t.MISSION_COUNTER[r.conditionId] === 'raid' && r.id !== raidW.id)[0];
+  const c2 = listed(raidW2.id).numUpper;
+  check(c2 > 0, `party: second raid weekly counted (${c2})`);
+  call(t.respondParty, 'partyleave', {});
+  call(t.respondParty, 'partycreate', { name: 'Solo 3' });
+  check(listed(raidW2.id).numUpper === 0, `re-created party: counter zeroed (${listed(raidW2.id).numUpper})`);
+  call(t.respondParty, 'partyleave', {});
+}
+
 Date.now = realNowFn;
 try { fs.unlinkSync(SAVE); } catch { /* tolto */ }
 if (errors.length) { log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }

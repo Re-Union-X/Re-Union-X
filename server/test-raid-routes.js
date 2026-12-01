@@ -1556,6 +1556,7 @@ function wiring() {
   const money = p.money || 0, luxBefore = p.lux;
   // raid_missions_count: the counts of every mission row before the defeat (conditions 3 and 6 must rise by 1)
   const missionRows = t.masterRows('mission');
+  p.party = { name: 'Solo', message: '', playStyle: 0, agreeType: 0, createDate: Date.now() }; // I-365: Weeklies count only in a party
   const countBefore = new Map(missionRows.map((r) => [r.id, p.missions?.[r.id]?.count || 0]));
   const cleared = call(t.raid().clear, { parts: [{ raidEnemyId: bossRow.raidEnemyId, partsId: 1, hp: 0, damage: 1000 }], getPoint: { exp: 0, money: 5, lux: 7 }, burst: 1000 });
   assert.strictEqual(cleared.raidTimeStatus, 3);

@@ -95,6 +95,7 @@ function respondPartyRanking(deps, res, kind, p, body) {
       name: String(body?.name || `${player.name}'s Party`), message: String(body?.message || ''),
       playStyle: Number(body?.playStyle) || 0, agreeType: Number(body?.agreeType) || 0, createDate: deps.realNow(),
     };
+    deps.onPartyChange?.(); // I-365: the Weekly party total starts from the creation
     // «Receive 100 Jewels for joining your first party!» (PartyTop_Initial): una sola volta per giocatore, nei
     // Presents (resourceType 2 = jewel): il client non rilegge i jewel dopo la 79
     firstReward = player.partyFirstRewardDone ? 0 : 1;
@@ -113,6 +114,7 @@ function respondPartyRanking(deps, res, kind, p, body) {
   if (kind === 'partyleave' && player.party) {
     console.log(`  [party] sciolto «${player.party.name}»`);
     delete player.party;
+    deps.onPartyChange?.(); // I-365: leaving drops the Weekly party total
     deps.savePlayer();
   }
   const pt = player.party;
