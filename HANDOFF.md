@@ -60,7 +60,12 @@ D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ld.exe -s 0 "sh /mnt/shared/Misc/p
   when the band is out of reach; cards sorted by power; random Spirit outfits). Facts docs/notes/pvp.md «Part 4». Save pvp1c: 28 wins,
   380 points in week 465. Final review done (fixes 0d0ed037). Cards: sorted easiest -> hardest, rank near / middle / far above the player (user 01-12;
   «AVERAGE» and «Points x1.0» are original, research tmp\pvp\card_labels). Music: original oc_bgm_000002 in all three bgm fields,
-  **master revision 423** (user confirmed 01-12). **Left in Part 4:** the opponent's appear / vanish (user: wrong, graphic problems):
+  **master revision 423** (user confirmed 01-12). **State 01-12 ~12:00 (resume here):** avatar appear / vanish textures APPROVED by the user and wired (db791e23: private\pvp_appear_recon,
+  LWF_RECON roots in import_jp_coco.py, Notices line); **resources 227 build (-Append) running** (log tmp\pvpuild_227.log) -> then
+  update-resources.ps1, relogin -Save pvp1c (rev 423), bench a full PvP match: battle start / round change / match end. **Spirit (user
+  asked to fix it too):** an agent builds the pet pvp motions' textures and checks avatar pvp_turn_* / pvp_player_* into
+  tmp\pvpppear_pet (MAPPING.md, renders) -> show the user -> copy to private\pvp_pet_appear_recon + third LWF_RECON root -> build 228.
+  **Earlier note:** the opponent's appear / vanish (user: wrong, graphic problems):
   all textures of pvp_start / pvp_total_* / bwait_* are missing from the JP dump; an agent rebuilds them from Xigbar's death
   (1607/dead), show_effect109 and battle_start into tmp\pvpppear (MAPPING.md, rendered GIFs vs original frames) -> user review ->
   serve via import_jp_coco.py -> resources -> bench. Then Part 5 (prizes incl. original win = 100 points vs our 30, rank, rankings).
