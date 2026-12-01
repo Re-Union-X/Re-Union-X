@@ -526,6 +526,7 @@ const DIFFERENCES_BODY = [
   'The maximum LV is **999**, as in the original game from January 2021. The Lux needed for each level up to LV 304 is original; from LV 305 it is {rebuilt} from players’ videos of 2018-2021, because the original values are lost.',
   'Limited Missions rotate among the original campaigns: one monthly Lux campaign and one short campaign each week.',
   'The Coliseum **Select a mode.** window is the original one; only its two titles, **PVE** and **PVP**, are {rebuilt} in English, because the surviving files hold the Japanese ones.',
+  'After a lost PvP match the title **RESULT** is the original one, except its **E** and **T**: they are {rebuilt} in the same style, because the surviving files lost those two letters.',
   'When your Spirit unlocks after Story Quest 14, its original tutorial pages appear once (**Adventuring with Spirits** and **Spirit Training** on the Home screen, **Spirit Slot Unlocked** in Equipment, **Ranking Up Spirits** on the Gear tab of the Spirit window): their pictures are {rebuilt} in English, because the surviving files hold only the Japanese ones; the text below each picture is the original.',
   '## Medals',
   'A few Spirit parts without original graphics are replaced by a similar part.',

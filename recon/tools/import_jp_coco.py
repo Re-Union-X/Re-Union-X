@@ -886,6 +886,10 @@ for _grp in ('ActMapBuffDeBuffAnim', 'ActMapReflectionAnim'):
 # nomi solo numerici (lettere della scritta) non si cercano altrove: «8» e' la seconda E di COMPLETE
 LWF_ALIAS = {'lwf/sphere/SphereMap_Complete/SphereMap_Complete_382e706e67.png':
              'lwf/sphere/SphereMap_Complete/SphereMap_Complete_362e706e67.png'}
+# LWF textures lost from every dump and rebuilt (user approval 01-12), kept privately with their record (README.md), same
+# served name: the «E» and «T» of the PvP loss title Result_lose (only R S U L exist; the fill below gave the E and the «D»
+# of Result_Reward, «RESULp»). Used before LWF_FILL, only where no original file exists
+LWF_RECON = os.path.join(private_tools.root(), 'result_lose_recon', 'files')
 fill_idx = {}
 for fd in LWF_FILL:
     if os.path.isdir(fd):
@@ -917,6 +921,8 @@ for d in JP_LWF:
                 continue
             if name in LWF_ALIAS and LWF_ALIAS[name] in have:
                 have[name] = have[LWF_ALIAS[name]]
+            elif os.path.isfile(os.path.join(LWF_RECON, *name.split('/'))):
+                have[name] = os.path.join(LWF_RECON, *name.split('/'))
             elif t.decode() in fill_idx:
                 have[name] = fill_idx[t.decode()]
             else:
@@ -1167,6 +1173,11 @@ if os.path.isdir(os.path.join(JP_ROOT, 'lwf', 'pet', 'part')):
 # Il plist dello slot e' l'atlante servito CON i fotogrammi JP aggiunti (atlas_merge.py, I-222): sovrascriverlo
 # toglieva i fotogrammi originali (MyPageAnime0 = Home_Warning_*: la barra rossa WARNING della home spariva).
 import atlas_merge  # noqa: E402
+# PvP name panels (PvP Part 3, I-120): the opponent's trick / ability name label (a Node set as display 0 of these bones,
+# client FUN_00b2cac8) is already placed at x -128 for the opponent side; the bones' scaleX -1 mirrored it a second time,
+# out of the screen (empty orange bars on the right, bench 01-12; research tmp\pvp\trick_research). Bone scale +1 here;
+# their own art (SkillPanel01/04) is replaced by the label node, the bar and the cat icon live on the other bones
+ARM_BONE_SCALE = {'ActionMapPvPAnimation': {'PetSkillPanel3': 1.0, 'SkillPanel03': 1.0}}
 _slot_src = {}
 for _arm, (_slot, _src) in sorted(JP_ARM.items()):
     _ej = os.path.join(_jp_pub, _arm + '.ExportJson')
@@ -1175,6 +1186,11 @@ for _arm, (_slot, _src) in sorted(JP_ARM.items()):
     _data = load_json(_ej)
     _data['config_file_path'] = [_slot + '.plist']
     _data['config_png_path'] = [_slot + '.png']
+    if _arm in ARM_BONE_SCALE:
+        for _a in _data.get('armature_data', []):
+            for _b in _a.get('bone_data', []):
+                if _b.get('name') in ARM_BONE_SCALE[_arm]:
+                    _b['cX'] = ARM_BONE_SCALE[_arm][_b['name']]
     writes[_arm + '.ExportJson'] = ('jp', _ej, _data)
     _slot_src.setdefault(_slot, [])
     if _src not in _slot_src[_slot]:
