@@ -22,6 +22,11 @@ const SUMMARY = {
     'The season follows your **Story week**; each season keeps its own progress and coins {not original}.',
     'Ranking brackets became **score thresholds**; keep one past season from the **Coliseum Catalog**.',
   ],
+  'PvP': [
+    'The **PvP Coliseum** is back: one of the 158 original weeks per game week, against **generated opponents** {not original}.',
+    'A win gives **100 points**; the week’s ranking prizes are paid by your **wins** {not original}, in your Presents.',
+    'Ticket Draws stay in the Shop; a few lost pictures are {rebuilt}. Thanks to the **ReLux Team**.',
+  ],
   'Event Quests: how they work': [
     'The original **Event Quests** are back in Quests > Events, following your Story week.',
     'Rewards are given once, drops keep their original chances, and **Event Coins** never expire.',
@@ -110,7 +115,17 @@ const ONELINER = {
     'Maps': 'original, Japanese and generated maps',
     'Enemies': 'original rows, a few by the rule',
     'Graphics': 'board cards, one button icon stands in',
-    'Not here yet': 'later seasons and PvP',
+    'PvP': 'back, see the PvP notice',
+  },
+  'PvP': {
+    'Overview': '158 original weeks, generated opponents',
+    'The week': 'follows your Keyblades and Story',
+    'Opponents': 'generated, stronger as you win',
+    'Points and prizes': '100 a win, prizes by wins',
+    'Missions': 'Daily and Limited by the week date',
+    'Tickets': 'every ticket can be spent',
+    'Graphics': 'a few lost pictures rebuilt',
+    'Thanks': 'ReLux Team',
   },
   'Event Quests: how they work': {
     'Overview': 'past events following your Story week',

@@ -49,10 +49,10 @@ these models we could never have come this far in so little time, however much w
 | A | Static analysis of the client: hosts and endpoints | ✅ done |
 | B | Minimal REST server → the client reaches the home screen | ✅ **unmodified original** APK 4.3.1 on LDPlayer 9 (Android 9): new player, Prologue, home |
 | C | Field schema of the 54 master tables | ✅ done — 106 tables, 1,739 fields |
-| D | Master data, quests and single-player combat | 🔄 Story, Raids, Events and the Coliseum (PvE) complete; Coliseum PvP in progress — [details below](#phase-d-in-detail) |
+| D | Master data, quests and single-player combat | 🔄 Story, Raids, Events, the Coliseum (PvE) and Coliseum PvP complete — [details below](#phase-d-in-detail) |
 | E | Self-hosted Photon for Union Cross / raids / PvP | ⬜ |
 
-Status as of 30 November 2026. Screens that the 4.3.1 client can no longer find in its
+Status as of 1 December 2026. Screens that the 4.3.1 client can no longer find in its
 resources (CocoStudio layouts, texts, animations) are **rebuilt**: from nearby originals,
 from the widget names the client looks up, and from reference images of the time.
 
@@ -88,7 +88,7 @@ from the widget names the client looks up, and from reference images of the time
 - **Coliseum** (PvE), back from Story Quest 130: **63 monthly seasons, April 2016 – June 2021**, with tiers, rounds, Coliseum
   Coins, Tier Rewards, Coliseum Boards, ranking prizes as score thresholds and a Coliseum Catalog; a Game Catalog in the Events
   tab gathers every catalog.
-- **Coliseum PvP**, in progress: the weekly PvP seasons and the PVP panel are served; decks, opponents and prizes are next.
+- **Coliseum PvP**, complete (December 1, 2026): all 158 original weeks, single player against generated opponents, point and ranking prizes by wins, rankings, the weekly parade, PvP missions and the Ticket Draws (the PvP notice lists every difference).
 - **Enemy graphics:** all **245** enemy families of quests 1–979: **209** fully original, **36** restored by reconstruction.
 - Values lost in the original data are rebuilt and declared in the game: the in-game **Notices** explain every difference from
   the original. Japan-only content is not served.

@@ -49,10 +49,10 @@ lavoro: senza questi modelli non saremmo mai arrivati fin qui in così poco temp
 | A | Analisi statica del client: host ed endpoint | ✅ completata |
 | B | Server REST minimo → il client raggiunge la home screen | ✅ APK 4.3.1 **originale** su LDPlayer 9 (Android 9): nuovo giocatore, Prologue, home |
 | C | Schema dei campi delle 54 tabelle master | ✅ completata — 106 tabelle, 1.739 campi |
-| D | Popolamento master data, quest e combattimento single-player | 🔄 Storia, Raid, Eventi e Coliseum (PvE) completi; Coliseum PvP in corso — [dettagli sotto](#fase-d-in-dettaglio) |
+| D | Popolamento master data, quest e combattimento single-player | 🔄 Storia, Raid, Eventi, Coliseum (PvE) e Coliseum PvP completi — [dettagli sotto](#fase-d-in-dettaglio) |
 | E | Photon self-hosted per Union Cross / raid / PvP | ⬜ |
 
-Stato aggiornato al 30 novembre 2026. Le schermate che il client 4.3.1 non trova più nelle
+Stato aggiornato al 1 dicembre 2026. Le schermate che il client 4.3.1 non trova più nelle
 risorse (layout CocoStudio, testi, animazioni) vengono **ricostruite**: dagli originali
 vicini, dai nomi dei widget cercati dal client e da immagini di riferimento dell'epoca.
 
@@ -88,7 +88,7 @@ vicini, dai nomi dei widget cercati dal client e da immagini di riferimento dell
 - **Coliseum** (PvE), dalla missione Story 130: **63 stagioni mensili, aprile 2016 – giugno 2021**, con tier, round, Coliseum
   Coin, Tier Reward, Coliseum Board, premi di classifica come soglie di punteggio e un Coliseum Catalog; un Game Catalog nella
   scheda Events raccoglie tutti i catalog.
-- **Coliseum PvP**, in corso: le stagioni PvP settimanali e il pannello PVP sono serviti; mazzi, avversari e premi arrivano dopo.
+- **Coliseum PvP**, completo (1 dicembre 2026): tutte le 158 settimane originali, in single player contro avversari generati, premi a punti e di classifica per vittorie, classifiche, la parata settimanale, missioni PvP e i Ticket Draw (la notice PvP elenca ogni differenza).
 - **Grafiche dei nemici:** tutte le **245** famiglie di nemici delle missioni 1–979: **209** del tutto originali, **36**
   restaurate con lavoro di ricostruzione.
 - I valori persi nei dati originali sono ricostruiti e dichiarati nel gioco: le **Notices** in gioco spiegano ogni differenza

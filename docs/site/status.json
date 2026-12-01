@@ -1,6 +1,6 @@
 {
-  "updated": "30 November 2026",
-  "summary": "Single player works from a new player to the end of the story (quest 979). Every worldwide raid of 2016-2021 is back (solo), and so are all 5,152 worldwide event quests and all 63 PvE Coliseum seasons (2016-2021). Multiplayer and PvP do not exist yet.",
+  "updated": "2026-12-01",
+  "summary": "Single player works from a new player to the end of the story (quest 979). Every worldwide raid of 2016-2021 is back (solo), and so are all 5,152 worldwide event quests and all 63 PvE Coliseum seasons (2016-2021). PvP is back with all 158 original weeks against generated opponents. Multiplayer does not exist yet.",
   "areas": [
     {
       "name": "Startup and home screen",
@@ -309,7 +309,15 @@
       "unit": "seasons"
     },
     {
-      "name": "Union Cross and PvP",
+      "name": "Coliseum PvP",
+      "state": "done",
+      "detail": "All 158 original PvP weeks (May 2018 to May 2021), single player against generated opponents, with point and ranking prizes by wins, rankings, the weekly parade, PvP missions and the Ticket Draws.",
+      "done": 158,
+      "total": 158,
+      "unit": "weeks"
+    },
+    {
+      "name": "Union Cross",
       "state": "missing",
       "detail": "Realtime multiplayer: needs a self-hosted Photon server (phase E).",
       "done": 0,
