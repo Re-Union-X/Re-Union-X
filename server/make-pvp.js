@@ -28,6 +28,21 @@ const MEDAL = 3;
 const SCORE_REWARD = ['type', 'id', 'skillType', 'skillId', 'skillLv', 'num'];
 const RANK_REWARD = ['type', 'id', 'skillType', 'skillId', 'skillLv', 'burstUpperNumber', 'num'];
 const validFor = (fields, n) => Object.fromEntries(fields.map((f) => [f, n || 0]));
+// PvP Part 6: the ticket prizes in the currency of their week (notices N70063, N70390, N70581, N70912-13, N71415-18, N72012,
+// N73121, N73482, N74463): type 41 id 41 was one currency the original renamed per event -> our gacha.js TICKET_CURRENCIES id
+// (0 Draw Ticket, 1 Holiday Draw Ticket, 2 Spooky Cookie, 3 Moogle Point); type 40 id 40 was the Platinum Ticket until its
+// draw ended (2020-10-20), then the Draw Ticket (type 41 id 0)
+const DRAW_TICKET = 41, PLATINUM = 40;
+const RENAMED = [['2020-10-13', '2020-10-26', 2], ['2020-12-08', '2021-01-04', 1], ['2021-02-09', '2021-03-01', 3]];
+function ourCurrencies(row, start) {
+  const d = String(start).slice(0, 10);
+  const type = row.type.slice(), id = row.id.slice();
+  for (let i = 0; i < row.validReward; i++) {
+    if (type[i] === DRAW_TICKET && id[i] === DRAW_TICKET) id[i] = (RENAMED.find(([a, b]) => d >= a && d <= b) || [0, 0, 0])[2];
+    else if (type[i] === PLATINUM && d > '2020-10-20') { type[i] = DRAW_TICKET; id[i] = 0; }
+  }
+  return { ...row, type, id };
+}
 function ourMedals(row) {
   const id = row.id.map((v, i) => {
     if (i >= row.validReward || row.type[i] !== MEDAL) return v;
@@ -58,10 +73,10 @@ function weekRows(weeks, { stageTemplate }) {
   for (const w of weeks) {
     const p = w.pvp;
     out.pvp.push(schemaRow('pvp', p, { holdKeyblade: p.validHoldKeyblade }));
-    for (const s of w.scoreRewards) out.pvpScoreReward.push(schemaRow('pvpScoreReward', ourMedals(s), validFor(SCORE_REWARD, s.validReward)));
+    for (const s of w.scoreRewards) out.pvpScoreReward.push(schemaRow('pvpScoreReward', ourCurrencies(ourMedals(s), p.startTime), validFor(SCORE_REWARD, s.validReward)));
     const rp = w.rankingPvp;
     out.rankingPvp.push(schemaRow('rankingPvp', { ...rp, pvpStartRank: Array(8).fill(rp.pvpStartRank[0]), pvpEndRank: Array(8).fill(rp.pvpEndRank[0]) }));
-    for (const b of w.rankBrackets) out.rankingReward.push(schemaRow('rankingReward', ourMedals(b), validFor(RANK_REWARD, b.validReward)));
+    for (const b of w.rankBrackets) out.rankingReward.push(schemaRow('rankingReward', ourCurrencies(ourMedals(b), p.startTime), validFor(RANK_REWARD, b.validReward)));
   }
   out.stage = [REGULAR_STAGE, DELUXE_STAGE].map((id) => stageRow(stageTemplate, id));
   return out;
@@ -95,7 +110,9 @@ function mergeRows(file, key, rows) {
     // a row written by an earlier run with the original medal ids (before PRIZE_MEDAL) is ours too: replaced
     const mapped = old && Array.isArray(old.id) && Array.isArray(old.type)
       ? { ...old, id: old.id.map((v, i) => (old.type[i] === MEDAL && PRIZE_MEDAL.has(v) ? PRIZE_MEDAL.get(v) : v)) } : old;
-    if (old && JSON.stringify(mapped) !== JSON.stringify(r)) throw new Error(`make-pvp: ${path.basename(file)} id ${r[key]} already taken by another row`);
+    // (or one that differs only in its reward types / ids: the currency remap of Part 6)
+    const bare = (x) => JSON.stringify({ ...x, type: null, id: null });
+    if (old && JSON.stringify(mapped) !== JSON.stringify(r) && !(Array.isArray(old.type) && bare(old) === bare(r))) throw new Error(`make-pvp: ${path.basename(file)} id ${r[key]} already taken by another row`);
   }
   writeJson(file, [...have.filter((r) => !mine.has(r[key])), ...rows].sort((a, b) => a[key] - b[key]));
 }

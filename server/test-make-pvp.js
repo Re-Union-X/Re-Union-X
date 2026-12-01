@@ -54,6 +54,22 @@ const tests = {
     assert.deepStrictEqual(out.pvpScoreReward.map((r) => r.id[0]), [301495, 301502, 301682, 301683]);
     assert.deepStrictEqual(out.rankingReward.map((r) => r.id[0]), [301684, 302016, 301499]);
   },
+  // Part 6: type 41 id 41 is one currency the original renamed per event; type 40 = Platinum until 2020-10-20, then Draw Ticket
+  prize_currency_by_week() {
+    const r = (id, type, rid) => ({ ...bracket(id, 1, 1, 1), type: [type, 99], id: [rid, 99] });
+    const cases = [['2020-09-08', 41, 41, 41, 0], ['2020-10-13', 41, 41, 41, 2], ['2020-12-22', 41, 41, 41, 1],
+      ['2021-02-09', 41, 41, 41, 3], ['2020-11-03', 40, 40, 41, 0], ['2021-01-19', 40, 40, 41, 0]];
+    cases.forEach(([d, type, rid, wantType, wantId], i) => {
+      const w = week(2020200 + i, 78610, d, [score(202001 + i * 10, 300)], [r(187001 + i, type, rid)]);
+      const out = pvp.weekRows([w], { stageTemplate: TEMPLATE }).rankingReward[0];
+      assert.deepStrictEqual([out.type[0], out.id[0]], [wantType, wantId], d);
+    });
+  },
+  platinum_kept_before_2020_10_20() {
+    const w = week(2020099, 78610, '2020-10-06', [score(202099, 300)], [{ ...bracket(187099, 1, 1, 1), type: [40, 99], id: [40, 99] }]);
+    const out = pvp.weekRows([w], { stageTemplate: TEMPLATE }).rankingReward[0];
+    assert.deepStrictEqual([out.type[0], out.id[0]], [40, 40]);
+  },
   unknown_prize_medal_stops() {
     const w = week(2019102, 78610, '2019-04-09', [{ ...score(201921, 300), id: [90999, 0] }], [bracket(186101, 1, 1, 1)]);
     assert.throws(() => pvp.weekRows([w], { stageTemplate: TEMPLATE }), /90999/);
