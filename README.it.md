@@ -194,6 +194,8 @@ Questo restauro si regge sul lavoro di chi ha conservato e documentato il gioco 
 - **SmellyOctopus** ([YouTube](https://www.youtube.com/@SmellyOctopus)) — grazie per aver insegnato a tanti di noi a
   essere giocatori F2P consapevoli e per averci tenuto compagnia all'epoca con video pieni di gioia. Quei video di
   KHUX oggi ci aiutano moltissimo come riferimento e fonte di informazioni per il restauro.
+- **Tester** (il ruolo Trusted del nostro Discord) — aryna, Bepporn, Chunchunmaru, Cynical, D3ADLY, Drybomber, emestus, JCastro, LuxHollow, Luxe, Maria, Mufi (Mufyaki), NanoCupcakes, numnums, O_Rob_IV, Pizzino Ossicino-Cristian, Richard(GUSTU), sjorakh14, Vincent Morietti (Sean), WizardOfCerne, Yozora Leonstrife: provano per primi ogni nuova build e
+  segnalano cosa si rompe.
 
 ## Regole del repository
 

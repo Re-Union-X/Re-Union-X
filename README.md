@@ -193,6 +193,8 @@ This restoration stands on the work of people who preserved and documented the g
 - **SmellyOctopus** ([YouTube](https://www.youtube.com/@SmellyOctopus)) — thank you for teaching so many of us to
   play free-to-play wisely, and for keeping us company back then with videos full of joy. Those KHUX videos are now
   a huge help as references and information for the restoration.
+- **Testers** (the Trusted role on our Discord) — aryna, Bepporn, Chunchunmaru, Cynical, D3ADLY, Drybomber, emestus, JCastro, LuxHollow, Luxe, Maria, Mufi (Mufyaki), NanoCupcakes, numnums, O_Rob_IV, Pizzino Ossicino-Cristian, Richard(GUSTU), sjorakh14, Vincent Morietti (Sean), WizardOfCerne, Yozora Leonstrife: they play every new build first and report
+  what breaks.
 
 ## Repository rules
 
