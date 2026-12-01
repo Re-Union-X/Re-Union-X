@@ -40,6 +40,7 @@ const routesEvents = require('./routes-events'); // event quest routes (docs/not
 const routesHsc = require('./routes-hsc'); // High Score Challenges (Events Part 8 Task 5)
 const routesColosseum = require('./routes-colosseum'); // PvE Coliseum (Coliseum Part 1 Task 3)
 const routesPvp = require('./routes-pvp'); // Coliseum PvP (PvP Part 1 Task 3)
+const pvpOpponents = require('./pvp-opponents'); // PvP opponent generator (Part 4)
 const { eventsTabOrder } = require('./events-tab-order'); // Events tab order (user 10-11)
 const eventBoardRoutes = require('./routes-event-boards'); // Event Coins and Event Boards (type 4)
 const colosseumBoardRoutes = require('./routes-colosseum-boards'); // Coliseum boards (type 3, Coliseum Part 1 Task 5)
@@ -5984,6 +5985,40 @@ function respondRaidPost(res, url) {
 // Coliseum PvP (actions 193-205): routes-pvp.js (PvP Part 1), formats in its header comment. The live week comes from the master
 // pvp rows (make-pvp.js, KHUX_PVP_SRC) through pvp-rules.js pickWeek: owned Keyblades by series (keyblade.category) and the story
 // content date (the shown Shop week, storyCtx().shopFrom).
+// PvP Part 4: the opponent generator's context (pvp-opponents.js generate) for a pvp row: the medal pool released by the week's
+// date (gacha catalog dates), the week's Keyblade series (keyblade.category, by lv), the normal traits (shuffleskill type 1),
+// avatar parts by gender and type (bodies 2 and accessories 7 only Avatar Board rewards: sphereMasu rewardSelect 23 body / 20 accessory), the
+// Spirit's saved outfits and the server's Keyblade element shape (userKeybladeData)
+function pvpOpponentCtx(pvpRow, playerPower) {
+  const weekDate = String(pvpRow.startTime).slice(0, 10);
+  const released = new Map();
+  for (const v of Object.values(gachaCatalog().medals || {})) {
+    for (const [id, , d] of v.ids || []) if (d && (!released.has(id) || d < released.get(id))) released.set(id, d);
+  }
+  const kbRows = masterRows('keyblade');
+  const catOf = (id) => kbRows.find((r) => r.keybladeId === id)?.category;
+  const series = [...new Set(pvpRow.holdKeyblade.slice(0, pvpRow.validHoldKeyblade).map(catOf).filter((c) => c !== undefined))];
+  const keybladeRows = series.map((c) => kbRows.filter((r) => r.category === c).sort((a, b) => a.lv - b.lv)).filter((s) => s.length);
+  const board = new Set(masterRows('sphereMasu').flatMap((r) => (r.rewardSelect || []).map((s, i) => (s === 20 || s === 23 ? r.rewardId[i] : 0))));
+  const parts = { 1: {}, 2: {} };
+  for (const r of masterRows('avatarParts')) {
+    if (r.status !== 1 || !parts[r.gender] || r.partsType < 2 || r.partsType > 7) continue;
+    if ((r.partsType === 2 || r.partsType === 7) && !board.has(r.avatarPartsId)) continue;
+    (parts[r.gender][r.partsType] ||= []).push(r);
+  }
+  const now = serverTime();
+  return {
+    weekDate, keybladeRows, playerPower, now, parts,
+    pool: pvpOpponents.buildMedalPool(masterRows('medal'), masterRows('burst'), released, weekDate),
+    traits: masterRows('shuffleskill').filter((r) => r.type === 1).map((r) => ({ shuffleSkillId: r.shuffleSkillId, type: 1 })),
+    petCoordinates: PET_ENABLED && petUnlocked() ? pet().coordinatesList() : [],
+    keybladeElement: (row, userKeybladeId, userDeckId, deckMedals, totalAttack, totalDefense) => ({
+      userKeybladeId, userDeckId, userKeybladeSubslotId: userKeybladeId, category: row.category, keybladeId: row.keybladeId, deckMedals,
+      burst: 0, totalAttack, totalDefense, isFavorite: 0, skillUpperTotalHp: 0, skillUpperTotalBurst: 0, skillUpperTotalAttack: 0,
+      skillUpperTotalDefence: 0, subslotRate: kbEvo().keybladeSubslotRate(row.keybladeId), getDatetime: now }),
+  };
+}
+
 var pvpMemo = null;
 function pvp() {
   return pvpMemo ??= routesPvp({
@@ -6019,6 +6054,7 @@ function pvp() {
       };
     },
     clearBody: () => stageClearInventory(serverTime()),
+    pvpOpponentCtx,
     // addPresent(type, id, num, comment, skillId, dots, skillLv): the PvP rows carry no dots
     addPresent: (type, id, num, text, skillId, skillLv) => addPresent(type, id, num, text, skillId, undefined, skillLv),
     missionCount: (counter, n) => missionCount(counter, n),
@@ -6780,6 +6816,7 @@ module.exports._test = {
   vipBenefits, // server/test-gacha-server.js (I-134)
   moogleshopBought, servedMasterRows, // server/test-moogleshop.js (I-021)
   route, respondAvatarUpdate, userAvatarData, userAvatarsData, userAvatarPartsData, // server/test-avatar-update.js
+  pvpOpponentCtx, // server/test-pvp-ctx.js (PvP Part 4)
   player, respondMedalEnhance, respondMedalShuffleSkill, respondUser, respondMedalEvolve, userMedalList, userMedalElement, userPointData, isGuiltUnlocked, userSkillsData,
   stackedMedalList, // server/test-medal-enhance.js (I-205 Evolve with a stack)
   // server/test-keyblades.js

@@ -113,18 +113,37 @@ function routesPvp(deps) {
     return { ...snap, kbIds: decks.keybladeIds, setups };
   }
 
+  // Part 4: the opponents are generated (pvp-opponents.js generate) from the server's context (deps.pvpOpponentCtx: medal pool,
+  // the week's Keyblade series, traits, Avatar Board parts, pet outfits); the player's power is the mirror's card average.
+  // Without the dep, or when it fails (logged), the Part 3 mirror is served: the panel never breaks.
+  function opponentBuilder(w, snap) {
+    if (!deps.pvpOpponentCtx) return (o) => opponents.mirrorOpponent(snap, o);
+    try {
+      const power = opponents.mirrorOpponent(snap, { vsUserId: 0, name: '' }).attackAverage;
+      const ctx = deps.pvpOpponentCtx(w.pvp, power);
+      return (o) => opponents.generate(snap, o, ctx);
+    } catch (e) {
+      console.log(`[pvp] generator off: ${e.message}`);
+      return (o) => opponents.mirrorOpponent(snap, o);
+    }
+  }
+
   function vsUsers() {
-    if (!liveWeek()) return [];
+    const w = liveWeek();
+    if (!w) return [];
     const s = state(), wi = clock.weekIndex(sessionMs());
     const snap = snapshot();
     // a new list at every open (plan: «after every battle and every reopen»; final review m5)
     s.vsSeq = (s.vsSeq || 0) + 1;
     const seed = s.vsSeq * 7919 + wi;
-    const list = opponents.vsList(snap, { seed });
+    // tiers by the week's wins: easier, even, harder (Part 4); each card keeps its seed so /pvp/start builds the same opponent
+    const t = opponents.tierOf((s.wins || {})[wi]);
+    const list = opponents.vsList(snap, { seed }).map((o, i) => ({ ...o, tier: Math.min(8, Math.max(1, t - 1 + i)), seed: seed * 3 + i + 1 }));
     s.vs = { weekIndex: wi, seed, list };
     savePlayer();
+    const build = opponentBuilder(w, snap);
     return list.map((o) => {
-      const m = opponents.mirrorOpponent(snap, o);
+      const m = build(o);
       return { supportUser: m.element, attackAverage: m.attackAverage, defenceAverage: m.defenceAverage,
         pvpRank: rules.rankOf(s.wins[wi]), pointRatio: POINT_RATIO, userPetCoordinate: 0 };
     });
@@ -138,7 +157,7 @@ function routesPvp(deps) {
     const o = (s.vs?.list || []).find((x) => x.vsUserId === Number(body?.vsUserId));
     if (!o) return refuse(`vsUserId ${body?.vsUserId} not in the last list`);
     const snap = snapshot();
-    const m = opponents.mirrorOpponent(snap, o);
+    const m = opponentBuilder(w, snap)(o);
     const res = rules.startBattle(s, { dayIndex: today(), weekIndex: clock.weekIndex(sessionMs()), vsUserId: o.vsUserId, pvpId: w.pvp.pvpId, vip: vip() });
     if (!res.ok) return refuse(res.why);
     savePlayer();

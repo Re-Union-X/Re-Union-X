@@ -261,7 +261,7 @@ function generate(snapshot, opponent, ctx) {
       const left = traitPool.slice(), traits = [];
       for (let k = 0; k < nTraits; k++) {
         const tr = left.splice(Math.floor(rng() * left.length), 1)[0];
-        traits.push({ userShuffleSkillId: next(), shuffleSkillId: tr.shuffleSkillId, type: tr.type, userMedalId: id });
+        traits.push({ userShuffleSkillId: next(), shuffleSkillId: tr.shuffleSkillId, type: tr.type, getDatetime: ctx.now, userMedalId: id });
       }
       userMedals.push({ userMedalId: id, medalId: m.medalId, number: 1, level, exp: 0, attackUpperNumber: 0, defenseUpperNumber: 0,
         burstUpperNumber: t.sab, lock: 0, upperCost: 0, guiltFactor: 0, userSkills: [], userShuffleSkills: traits, getDatetime: ctx.now });

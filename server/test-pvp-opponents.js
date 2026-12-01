@@ -281,6 +281,8 @@ const tests = {
         assert.ok(m.level >= 1 && m.number === 1 && m.lock === 0 && m.userSkills.length === 0);
         assert.ok(m.userShuffleSkills.length <= opp.TIERS[7].traits[1]);
         assert.strictEqual(new Set(m.userShuffleSkills.map((t) => t.shuffleSkillId)).size, m.userShuffleSkills.length);
+        // the server's trait element (medalTraits in server.js): {userShuffleSkillId, shuffleSkillId, type, getDatetime, userMedalId}
+        for (const t of m.userShuffleSkills) assert.deepStrictEqual(Object.keys(t).sort(), ['getDatetime', 'shuffleSkillId', 'type', 'userMedalId', 'userShuffleSkillId']);
       }
       assert.strictEqual(o.element.supportUserId, 100001);
       assert.strictEqual(o.element.userName, 'Corvin');

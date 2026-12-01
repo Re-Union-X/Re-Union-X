@@ -25,7 +25,7 @@ function server({ owned = [301], storyDate = '2019-01-01' } = {}) {
 // Part 2 fixture: a week requiring Lady Luck (3000, series 301) and Sleeping Lion (8000, series 1101); owned kbs [userKeybladeId,
 // keybladeId]; medals 11..15; normal decks recorded as read-only (writes stays empty)
 function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pet = () => 0, medalsThrow = false, vip = false, petProfile = null,
-  presentThrows = false } = {}) {
+  presentThrows = false, oppCtx = undefined } = {}) {
   const player = {};
   const rows = [{ ...row(2018070, '2018-07-03', [3000, 8000]), scoreStartReward: 1, scoreEndReward: 2 }];
   const scoreRows = [{ scoreRewardId: 1, score: 30, validReward: 1, type: [3, 0], id: [90206, 0], num: [2, 0], skillId: [0, 0], skillLv: [0, 0] },
@@ -50,6 +50,8 @@ function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pe
     deckMedals: () => { if (medalsThrow) throw new Error('boom'); return [[11, 500], [12, 400], [13, 700], [14, 800], [15, 900]].map(([userMedalId, attack]) => ({ userMedalId, attack })); },
     normalDeck: (kb) => ({ 5: [11, 12, 0], 7: [13, 0, 0] }[kb] || [0, 0, 0]), slots: () => 3, petBaseSlot: pet,
     playerSnapshot: snapshot, vipActive: () => vip,
+    // Part 4: the generator context (undefined = no dep, the mirror as in Part 3)
+    ...(oppCtx ? { pvpOpponentCtx: (row, power) => { calls.ctx = [row.pvpId, power]; return oppCtx(row, power); } } : {}),
     // the /stage/clear body in its key order (userPvpRanking / status / getLux sit mid-body)
     clearBody: () => ({ userData: {}, stageRewardUserMedalIds: [], userPvpRanking: { rank: 0, class: 0, point: 0 }, status: 0,
       userMaterials: [], getLux: 7, userMedals: [] }),
@@ -60,6 +62,25 @@ function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pe
   r.calls = calls;
   return { r, player, normalCalls };
 }
+// Part 4: a small generator context (pool of 3..7 stars, two series of 5 levels)
+const opponents = require('./pvp-opponents');
+function stubCtx() {
+  const medals = [], dates = new Map();
+  let id = 1;
+  for (let rare = 3; rare <= 7; rare++) for (let attribute = 1; attribute <= 3; attribute++) for (const burstId of [1, 2]) for (let k = 0; k < 3; k++) {
+    medals.push({ medalId: id, type: 1, burstId, validPack: 0, rare, attribute, darklight: 1 + (k % 2), attack: 1000 * rare,
+      maxAttack: 2000 * rare, defense: 500 * rare, maxDefense: 1000 * rare, maxLv: 100 });
+    dates.set(id++, '2016-04-07');
+  }
+  const ser = (base) => Array.from({ length: 5 }, (_, i) => ({ keybladeId: base + i, category: base, lv: i + 1, attribute: [4, 4, 4],
+    darklight: [3, 3, 3], validConsist: 3 }));
+  return (row, power) => ({ weekDate: '2018-07-03', keybladeRows: [ser(3000), ser(8000)],
+    pool: opponents.buildMedalPool(medals, [{ burstId: 1, basePower: 1 }, { burstId: 2, bufAttack: 1 }], dates, '2018-07-03'),
+    traits: [1, 2, 3], playerPower: power, now: '2018-07-03 10:00:00', parts: null, petCoordinates: [],
+    keybladeElement: (row, userKeybladeId, userDeckId, deckMedals, totalAttack, totalDefense) =>
+      ({ userKeybladeId, keybladeId: row.keybladeId, userDeckId, deckMedals, totalAttack, totalDefense }) });
+}
+const quietLog = (fn) => { const log = console.log, lines = []; console.log = (...a) => lines.push(a.join(' ')); try { fn(); } finally { console.log = log; } return lines; };
 const KEYS = ['pvpId', 'playNumber', 'pvpPoint', 'pvpClass', 'pvpRank', 'openRankingId', 'numParticipant'];
 
 const tests = {
@@ -337,6 +358,41 @@ const tests = {
     r.respond('/pvp/clear', 'POST', { resultType: 2 });
     assert.deepStrictEqual(r.calls.presents.map((a) => [a[0], a[1], a[2]]), [[3, 90206, 2]]);
     assert.deepStrictEqual(r.respond('/pvp/rewardlist', 'GET', null).body.scoreRewardId, [1]);
+  },
+  // ---- Part 4 Task 4 ----
+  vs_list_three_tiers() {
+    const { r, player } = deckServer({ oppCtx: stubCtx() });
+    r.respond('/pvp', 'GET', null);
+    player.pvp.wins[clock.weekIndex(NOW)] = 8;
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers;
+    assert.deepStrictEqual(player.pvp.vs.list.map((o) => o.tier), [2, 3, 4]);
+    assert.ok(player.pvp.vs.list.every((o) => Number.isFinite(o.seed)));
+    assert.strictEqual(vs.length, 3);
+    assert.ok(vs.every((v) => v.supportUser.userAvatar !== undefined && v.pointRatio === 10000));
+    // generated, not the mirror: Keyblades with synthetic ids
+    assert.deepStrictEqual(r.calls.ctx[0], 2018070);
+  },
+  start_matches_card() {
+    const { r } = deckServer({ oppCtx: stubCtx() });
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers;
+    const card = vs[1];
+    const pvp = r.respond('/pvp/start', 'POST', { vsUserId: card.supportUser.supportUserId }).body.pvp;
+    const avg = Math.round(pvp.userKeyblades.reduce((a, k) => a + k.totalAttack, 0) / pvp.userKeyblades.length);
+    assert.strictEqual(avg, card.attackAverage);
+    assert.strictEqual(pvp.userData.user.userName, card.supportUser.userName);
+    assert.ok(pvp.keybladeIds.every((id) => id > opponents.KB_BASE));
+    assert.deepStrictEqual(pvp.userDecks.map((d) => d.userDeckId), pvp.keybladeIds.map((id) => 9000000 + id));
+  },
+  ctx_failure_falls_back_to_mirror() {
+    const { r } = deckServer({ oppCtx: () => { throw new Error('no catalog'); } });
+    let vs;
+    const lines = quietLog(() => { vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers; });
+    assert.strictEqual(vs.length, 3);
+    assert.ok(lines.some((l) => l.includes('[pvp] generator off: no catalog')), lines.join(' | '));
+    // the mirror: the player's own Keyblade ids
+    let pvp;
+    quietLog(() => { pvp = r.respond('/pvp/start', 'POST', { vsUserId: vs[0].supportUser.supportUserId }).body.pvp; });
+    assert.deepStrictEqual(pvp.keybladeIds, [5, 7]);
   },
   clear_key_order() {
     const { r } = deckServer();
