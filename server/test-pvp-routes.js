@@ -367,6 +367,7 @@ const tests = {
     const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers;
     assert.deepStrictEqual(player.pvp.vs.list.map((o) => o.tier), [2, 3, 4]);
     assert.ok(player.pvp.vs.list.every((o) => Number.isFinite(o.seed)));
+    assert.deepStrictEqual(player.pvp.vs.list.map((o) => o.slot), [0, 1, 2], 'easier / even / harder');
     assert.strictEqual(vs.length, 3);
     assert.ok(vs.every((v) => v.supportUser.userAvatar !== undefined && v.pointRatio === 10000));
     // generated, not the mirror: Keyblades with synthetic ids

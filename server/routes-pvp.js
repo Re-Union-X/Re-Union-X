@@ -138,7 +138,7 @@ function routesPvp(deps) {
     const seed = s.vsSeq * 7919 + wi;
     // tiers by the week's wins: easier, even, harder (Part 4); each card keeps its seed so /pvp/start builds the same opponent
     const t = opponents.tierOf((s.wins || {})[wi]);
-    const list = opponents.vsList(snap, { seed }).map((o, i) => ({ ...o, tier: Math.min(8, Math.max(1, t - 1 + i)), seed: seed * 3 + i + 1 }));
+    const list = opponents.vsList(snap, { seed }).map((o, i) => ({ ...o, tier: Math.min(8, Math.max(1, t - 1 + i)), slot: i, seed: seed * 3 + i + 1 }));
     s.vs = { weekIndex: wi, seed, list };
     savePlayer();
     const build = opponentBuilder(w, snap);

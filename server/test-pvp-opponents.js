@@ -343,6 +343,13 @@ const tests = {
     assert.ok(avg[0] < avg[1] && avg[1] < avg[2], `${avg}`);
     for (const a of avg) assert.ok(a >= 0.7 * P && a <= 1.2 * P, `${a}`);
   },
+  // bench 01-12 (wins 1: tiers 1, 1, 2 -> 36163 / 35901 / 36211): a card moved by the band goes to its slot's place,
+  // easier 80 %, even 95 %, harder 110 % of the player's power
+  cards_spread_by_slot() {
+    const P = 35000;
+    const avg = [0, 1, 2].map((slot) => opp.generate(snapshot(), { ...GEN(1, 60 + slot), slot }, genCtx({ playerPower: P })).attackAverage);
+    for (const [i, f] of [0.8, 0.95, 1.1].entries()) assert.ok(Math.abs(avg[i] - f * P) <= 0.05 * P, `slot ${i}: ${avg[i]} vs ${f * P}`);
+  },
   // the opponent's Spirit wears a random outfit from the served petParts (user 01-12: every card showed the pink default):
   // one series (species + colour) for ears / head / legs / body / tail, up to two accessories
   pet_look_from_parts() {

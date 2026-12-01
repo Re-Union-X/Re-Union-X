@@ -223,6 +223,8 @@ function pickPetLook(rng, petParts, base = {}) {
 
 // ---- generate (Part 4 Task 2) ----
 const KB_BASE = 7000000;
+// where the power band puts a moved card of the list: easier, even, harder (bench 01-12: the three cards looked alike)
+const SLOT_POWER = [0.8, 0.95, 1.1];
 const atkAt = (m, lv) => m.maxLv > 1 ? Math.round(m.attack + (m.maxAttack - m.attack) * (lv - 1) / (m.maxLv - 1)) : m.attack;
 const defAt = (m, lv) => m.maxLv > 1 ? Math.round(m.defense + (m.maxDefense - m.defense) * (lv - 1) / (m.maxLv - 1)) : m.defense;
 // decks: [[{m: poolMedal, level}]] -> per-Keyblade totals and their averages (the card's AVERAGE)
@@ -261,20 +263,27 @@ function generate(snapshot, opponent, ctx) {
   let tier = P > 0 ? Math.min(8, Math.max(1, opponent.tier || 1)) : 1;
   const lo = 0.7 * P, hi = 1.2 * P;
   let b = buildAtTier(opponent.seed, ctx, tier);
+  // a card outside the band is moved to a target inside it: a list card (opponent.slot 0 / 1 / 2 = easier / even / harder) to
+  // 80 / 95 / 110 % of the player's power (bench 01-12: the three cards looked alike), otherwise a point that rises with the
+  // requested tier. Levels first, then a tier step toward the target, until the power is within 5 % of it.
+  let target = null;
   for (let round = 0; P > 0 && round < 12; round++) {
     let pw = powerOf(b.decks).attack;
-    if (pw >= lo && pw <= hi) break;
-    // the point inside the band rises with the tier: the easier / even / harder cards stay apart when the band moves them all
-    // (by the card's requested tier, so a tier stepped up or down keeps its place among the three)
-    const rt = Math.min(8, Math.max(1, opponent.tier || 1));
-    scaleLevels(b.decks, (pw > hi ? hi * (0.97 - 0.04 * (8 - rt)) : lo * (1.03 + 0.04 * (rt - 1))) / Math.max(1, pw));
+    if (target === null) {
+      if (pw >= lo && pw <= hi) break;
+      const rt = Math.min(8, Math.max(1, opponent.tier || 1));
+      target = SLOT_POWER[opponent.slot] !== undefined ? SLOT_POWER[opponent.slot] * P
+        : pw > hi ? hi * (0.97 - 0.04 * (8 - rt)) : lo * (1.03 + 0.04 * (rt - 1));
+    }
+    scaleLevels(b.decks, target / Math.max(1, pw));
     pw = powerOf(b.decks).attack;
-    if (pw >= lo && pw <= hi) break;
-    if (pw > hi && tier > 1) tier--;
-    else if (pw < lo && tier < 8) tier++;
-    else break;
+    if (Math.abs(pw - target) <= 0.05 * target) break;
+    const step = pw < target ? 1 : -1;
+    if (tier + step < 1 || tier + step > 8) break;
+    tier += step;
     b = buildAtTier(opponent.seed, ctx, tier);
   }
+  if (target !== null) scaleLevels(b.decks, target / Math.max(1, powerOf(b.decks).attack)); // a rebuild at the round limit
   const { rng, rows, decks } = b;
   const t = TIERS[tier - 1];
   const { next, copyPet } = copier(snapshot);
