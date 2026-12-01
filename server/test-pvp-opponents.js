@@ -50,6 +50,20 @@ function genCtx({ playerPower = 200000, weekDate = '2018-01-01', rows = [series(
       ({ userKeybladeId, keybladeId: row.keybladeId, userDeckId, deckMedals, totalAttack, totalDefense }),
   };
 }
+// Part 4 Task 3: gender -> partsType -> avatarParts rows (2 body, 3 hair, 4 face, 5 skin, 6 hair colour, 7 accessories)
+function partsFixture() {
+  const out = {};
+  for (const g of [1, 2]) {
+    const row = (avatarPartsId, partsType, extra = {}) => ({ avatarPartsId, partsType, gender: g, position: 0, validSetCloth: 0, setCloth: [], ...extra });
+    const b = g * 100000;
+    out[g] = {
+      2: [row(b + 1, 2, { validSetCloth: 1, setCloth: [b + 701] }), row(b + 2, 2), row(b + 3, 2), row(b + 4, 2, { validSetCloth: 1, setCloth: [b + 702] })],
+      3: [row(b + 301, 3), row(b + 302, 3)], 4: [row(b + 401, 4)], 5: [row(b + 501, 5)], 6: [row(b + 601, 6), row(b + 602, 6)],
+      7: [row(b + 701, 7, { position: 8 }), row(b + 702, 7, { position: 1 }), row(b + 703, 7, { position: 1 }), row(b + 704, 7, { position: 8 })],
+    };
+  }
+  return out;
+}
 const GEN = (tier, seed = 7) => ({ vsUserId: 100001, name: 'Corvin', tier, seed });
 const MEDAL_KEYS = ['userMedalId', 'medalId', 'number', 'level', 'exp', 'attackUpperNumber', 'defenseUpperNumber', 'burstUpperNumber',
   'lock', 'upperCost', 'guiltFactor', 'userSkills', 'userShuffleSkills', 'getDatetime'].sort();
@@ -273,6 +287,56 @@ const tests = {
       assert.strictEqual(o.element.userMedal.userMedalId, o.userDecks[0].deckMedals[0]);
       assert.ok(o.element.level >= 30 && o.element.level <= 300);
     }
+  },
+  // ---- Part 4 Task 3 ----
+  parts_are_served() {
+    const parts = partsFixture();
+    const served = new Set(Object.values(parts).flatMap((g) => Object.values(g).flat().map((r) => r.avatarPartsId)));
+    for (let seed = 1; seed <= 100; seed++) {
+      const a = opp.pickLook(opp.mulberry32(seed), parts);
+      for (const id of [a.hairPartsId, a.hairColorPartsId, a.facePartsId, a.bodyPartsId, a.skinPartsId, ...a.accessoriesPartsIds]) {
+        assert.ok(served.has(id), `seed ${seed}: part ${id} not served`);
+      }
+    }
+  },
+  gender_consistent() {
+    const parts = partsFixture();
+    const all = new Map(Object.values(parts).flatMap((g) => Object.values(g).flat()).map((r) => [r.avatarPartsId, r]));
+    const genders = new Set();
+    for (let seed = 1; seed <= 60; seed++) {
+      const a = opp.pickLook(opp.mulberry32(seed), parts);
+      genders.add(a.gender);
+      for (const id of [a.hairPartsId, a.facePartsId, a.bodyPartsId, ...a.accessoriesPartsIds]) assert.strictEqual(all.get(id).gender, a.gender);
+    }
+    assert.deepStrictEqual([...genders].sort(), [1, 2]);
+  },
+  set_cloth_follows_body() {
+    const parts = partsFixture();
+    for (let seed = 1; seed <= 60; seed++) {
+      const a = opp.pickLook(opp.mulberry32(seed), parts);
+      const body = parts[a.gender][2].find((r) => r.avatarPartsId === a.bodyPartsId);
+      for (const c of body.validSetCloth ? body.setCloth : []) assert.ok(a.accessoriesPartsIds.includes(c), `seed ${seed}`);
+      const pos = a.accessoriesPartsIds.map((id) => parts[a.gender][7].find((r) => r.avatarPartsId === id).position);
+      assert.strictEqual(new Set(pos).size, pos.length, 'one accessory per position');
+    }
+  },
+  three_different_looks() {
+    const ctx = { ...genCtx({ playerPower: 25000 }), parts: partsFixture() };
+    const bodies = [1, 2, 3].map((seed) => opp.generate(snapshot(), { ...GEN(3), seed }, ctx).userAvatar.bodyPartsId);
+    assert.ok(new Set(bodies).size > 1, `bodies ${bodies}`);
+    const o = opp.generate(snapshot(), GEN(3), ctx);
+    assert.deepStrictEqual(o.element.userAvatar, o.userAvatar);
+  },
+  pet_coordinate_random() {
+    const s = snapshot();
+    s.pet = { petSubslot: { subslotUserMedalIds: [] }, userPetCoordinate: { no: 0 }, petName: 'X', userSkills: [], userMedals: [], initCoordinate: 1 };
+    const A = { no: 1 }, B = { no: 2 };
+    const seen = new Set();
+    for (let seed = 1; seed <= 20; seed++) {
+      seen.add(opp.generate(s, { ...GEN(2), seed }, { ...genCtx({ playerPower: 20000 }), petCoordinates: [A, B] }).pet.userPetCoordinate.no);
+    }
+    assert.deepStrictEqual([...seen].sort(), [1, 2]);
+    assert.deepStrictEqual(opp.generate(s, GEN(2), genCtx({ playerPower: 20000 })).pet.userPetCoordinate, { no: 0 });
   },
   element_is_renamed() {
     const s = snapshot();

@@ -173,6 +173,29 @@ function mirrorOpponent(snapshot, opponent) {
   return out;
 }
 
+// ---- look (Part 4 Task 3) ----
+// parts: gender -> partsType -> avatarParts rows (2 body, 3 hair, 4 face, 5 skin, 6 hair colour, 7 accessories); bodies and
+// accessories are Avatar Board rewards only (the server builds the lists). A body with validSetCloth brings its setCloth
+// accessories; then at most one more accessory, on a free position.
+function pickLook(rng, parts) {
+  const pick = (list) => (list && list.length ? list[Math.floor(rng() * list.length)] : null);
+  const genders = [1, 2].filter((g) => parts[g] && (parts[g][2] || []).length);
+  const gender = pick(genders);
+  const p = parts[gender];
+  const id = (type) => (pick(p[type]) || { avatarPartsId: 0 }).avatarPartsId;
+  const body = pick(p[2]);
+  const accessories = body.validSetCloth ? (body.setCloth || []).slice() : [];
+  const acc = p[7] || [];
+  const posOf = (aid) => (acc.find((r) => r.avatarPartsId === aid) || {}).position;
+  const taken = new Set(accessories.map(posOf));
+  if (rng() < 0.5) {
+    const extra = pick(acc.filter((r) => !taken.has(r.position) && !accessories.includes(r.avatarPartsId)));
+    if (extra) accessories.push(extra.avatarPartsId);
+  }
+  return { gender, hairPartsId: id(3), hairColorPartsId: id(6), facePartsId: id(4), bodyPartsId: body.avatarPartsId,
+    skinPartsId: id(5), accessoriesPartsIds: accessories };
+}
+
 // ---- generate (Part 4 Task 2) ----
 const KB_BASE = 7000000;
 const atkAt = (m, lv) => m.maxLv > 1 ? Math.round(m.attack + (m.maxAttack - m.attack) * (lv - 1) / (m.maxLv - 1)) : m.attack;
@@ -249,7 +272,9 @@ function generate(snapshot, opponent, ctx) {
   });
   const pw = powerOf(decks);
   const first = userMedals.find((m) => m.userMedalId === (userDecks[0] || {}).deckMedals?.[0]) || userMedals[0];
-  const userAvatar = snapshot.userAvatar;
+  // the look has its own rng (seeded only by the opponent): a tier change in the power clamp never changes the outfit
+  const lookRng = mulberry32((Number(opponent.seed) || 0) * 13 + 5);
+  const userAvatar = ctx.parts ? { ...snapshot.userAvatar, ...pickLook(lookRng, ctx.parts) } : snapshot.userAvatar;
   const out = {
     element: { ...snapshot.element, supportUserId: opponent.vsUserId, userName: opponent.name, partyId: 0, isParty: 0,
       level: Math.round(30 + (tier - 1) / 7 * 270), unionId: 1 + Math.floor(rng() * 5), userAvatar,
@@ -257,9 +282,13 @@ function generate(snapshot, opponent, ctx) {
     keybladeIds: userKeyblades.map((k) => k.userKeybladeId), userKeyblades, userDecks, userMedals, userSkills: [],
     userAvatar, attackAverage: pw.attack, defenceAverage: pw.defense,
   };
-  if (snapshot.pet) out.pet = copyPet(snapshot.pet);
+  if (snapshot.pet) {
+    out.pet = copyPet(snapshot.pet);
+    const coords = ctx.petCoordinates || [];
+    if (coords.length) out.pet.userPetCoordinate = coords[Math.floor(lookRng() * coords.length)];
+  }
   return out;
 }
 
 module.exports = { VS_BASE, MEDAL_BASE, NAMES, vsList, mirrorOpponent, mulberry32, TIERS, tierOf, buildMedalPool, slotFits,
-  buildDecks, KB_BASE, generate, powerOf };
+  buildDecks, KB_BASE, generate, powerOf, pickLook };
