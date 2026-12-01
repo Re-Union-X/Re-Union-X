@@ -4,7 +4,7 @@
 //
 // Controlla: la forma delle righe (979 righe kind 4, 1001010 originale del 5.0.1, stageId/id/stageBinId, AP 0, jewel,
 // keyblade Proud, condizioni con codice, obiettivi senza tappabuchi, combinedSubmissionFlag dalla 801, 978 solo
-// filmato), le forme delle condizioni, GET /stage/hard (chiusa prima della storia 500, poi una alla volta), /stage/start e
+// filmato), le forme delle condizioni, GET /stage/hard (released by Story date, I-354; poi una alla volta), /stage/start e
 // /stage/clear di una Proud (forzieri/drop dello stage della storia, punteggio a parte, lastClearStageId fermo),
 // Beginner 41 e le varianti della Q555 Proud.
 // Non tocca server/save: KHUX_SAVE punta a un file temporaneo nuovo.
@@ -91,12 +91,51 @@ call(t.respondUserCreate, { name: 'Prova', unionId: 2 });
 let r = call(t.respondProudList);
 check(r.stories.length === 0 && r.newStageId === 0, 'Proud chiusa per un giocatore nuovo');
 p.stageScores = p.stageScores || {}; p.clearMissions = p.clearMissions || {};
-for (const [q, s] of story) if (q < 500) p.stageScores[s.stageId] = 10;
+// I-354 (user ruling 01-12): no story gate in the original WW. Proud Mode opens by the Story date: the released batches
+// of server/proud_releases.json (notice 24841: Proud 1-50 on 2017-01-26, then the original updates up to 979)
+{
+  const rel = require('./proud-releases');
+  check(rel.releasedUpTo('2017-01-25') === 0 && rel.releasedUpTo('2016-04-07') === 0, 'nothing released before 2017-01-26');
+  check(rel.releasedUpTo('2017-01-26') === 50 && rel.releasedUpTo('2017-02-01') === 50, 'Proud 1-50 from 2017-01-26');
+  check(rel.releasedUpTo('2017-03-01') === 100 && rel.releasedUpTo('2017-03-23') === 150, 'Proud 51-100 (02-23), 101-150 (03-23)');
+  check(rel.releasedUpTo('2020-11-15') === 940 && rel.releasedUpTo('2021-06-15') === 979, '940 in 11-2020, 979 at the end');
+  const sch = rel.BATCHES;
+  check(sch.length > 0 && sch.every((b, i) => /^\d{4}-\d\d-\d\d$/.test(b.date) && b.notice > 0 && (i === 0 || (b.date > sch[i - 1].date && b.last > sch[i - 1].last))),
+    'schedule sorted by date with growing quest numbers and a notice each');
+  const at = (day) => call(t.respondProudList, day);
+  r = at('2017-01-25');
+  check(r.stories.length === 0 && r.newStageId === 0, `closed before 2017-01-26: ${r.stories.length}`);
+  r = at('2017-02-01');
+  check(r.stories.length === 1 && r.stories[0].stageId === 1001010 && r.newStageId === 1001010 && r.stories[0].playStatus === 0,
+    `2017-02-01, nothing cleared: Proud 1 «NEW» (${JSON.stringify(r)})`);
+  for (const [q, x] of byQ) if (q <= 50) p.stageScores[x.stageId] = 1;
+  r = at('2017-02-01');
+  check(r.stories.length === 50 && r.newStageId === 0 && r.stories.every((x) => x.playStatus === 2),
+    `2017-02-01, 1-50 cleared: 51 not released (${r.stories.length}, new ${r.newStageId})`);
+  r = at('2017-03-01');
+  check(r.stories.length === 51 && r.newStageId === byQ.get(51).stageId, `2017-03-01: Proud 51 open (${r.stories.length})`);
+  for (const [q, x] of byQ) if (q <= 100) p.stageScores[x.stageId] = 1;
+  r = at('2017-03-01');
+  check(r.stories.length === 100 && r.newStageId === 0, `2017-03-01: up to 100 (${r.stories.length})`);
+  for (const [, x] of byQ) delete p.stageScores[x.stageId];
+  r = at('2021-06-15');
+  check(r.stories.length === 1 && r.newStageId === 1001010, 'late story, nothing cleared: Proud 1');
+  // Story Quest 377: its Story week decides (no story-number gate)
+  for (const [q, s] of story) if (q <= 377) p.stageScores[s.stageId] = 10;
+  const day377 = t.proudStoryDate();
+  r = call(t.respondProudList);
+  check(/^\d{4}-\d\d-\d\d$/.test(day377) && (r.stories.length > 0) === (day377 >= '2017-01-26') && t.proudUnlocked() === (day377 >= '2017-01-26'),
+    `Story Quest 377 (Story week to ${day377}): ${r.stories.length} Proud quests listed`);
+  // late story (every Story quest cleared): released up to 979
+  for (const [, s] of story) p.stageScores[s.stageId] = 10;
+  check(t.proudStoryDate() >= '2021-06-09' && t.proudUnlocked(), `late Story week ${t.proudStoryDate()}`);
+  for (const [q, x] of byQ) if (q <= 939) p.stageScores[x.stageId] = 1;
+  r = call(t.respondProudList);
+  check(r.stories.length === 940 && r.newStageId === byQ.get(940).stageId, `late story: Proud 940 open (${r.stories.length})`);
+  for (const [, x] of byQ) delete p.stageScores[x.stageId];
+}
 r = call(t.respondProudList);
-check(r.stories.length === 0, 'chiusa con la storia fino alla 499');
-p.stageScores[story.get(500).stageId] = 10;
-r = call(t.respondProudList);
-check(r.stories.length === 1 && r.stories[0].stageId === 1001010 && r.newStageId === 1001010 && r.stories[0].playStatus === 0, `aperta alla 500: ${JSON.stringify(r)}`);
+check(r.stories.length === 1 && r.stories[0].stageId === 1001010 && r.newStageId === 1001010 && r.stories[0].playStatus === 0, `aperta a fine storia: ${JSON.stringify(r)}`);
 
 // start + clear della Proud 1: drop e forzieri dello stage 1010, punteggio a parte, lastClearStageId fermo
 const last = p.lastClearStageId;
@@ -198,7 +237,7 @@ check(t.stageRowOf(1018301)?.stageId === 1018300 && t.poiStageId(1018301) === 18
 {
   const n = require('./routes-info-album').NOTICES.find((x) => x.title === 'Proud Mode');
   const b = n ? n.body.join(' ') : '';
-  check(n && n.tag === 'IMPORTANT' && /Story Quest 500/.test(b) && /0 AP/.test(b) && /891, 892 and 913/.test(b) && /together/.test(b)
+  check(n && n.tag === 'IMPORTANT' && !/Story Quest 500/.test(b) && /26 January 2017/.test(b) && /Story week/.test(b) && /0 AP/.test(b) && /891, 892 and 913/.test(b) && /together/.test(b)
     && /no longer given/.test(b), 'notizia Proud Mode');
 }
 try { fs.unlinkSync(SAVE); } catch { /* tolto */ }

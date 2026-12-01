@@ -996,11 +996,11 @@ const RAW_NOTICES = [
     body: ['The **Chat** button at the top of the home screen opens your party chat again, as in the original game. You need to be in a party: create one from the Party menu.',
       'Your party has only you as a member, so the chat shows only your own messages and stickers (up to 40 characters per message, the last 1000 messages are kept). It works like a notepad for now.',
       'Stickers: 7 of the original stickers are available. The others had Japanese text drawn in them and are not shown ({rebuilt} list).'] },
-  // Proud Mode (I-200, make-proud.js, docs/notes/mappe_storia.md#proud-mode): sblocco alla Quest 500 (decisione
-  // dell'utente del 22-10), AP 0 (valore finale), jewel e keyblade della wiki, condizioni coi codici del client
-  { date: '10/22', tag: 'IMPORTANT', title: 'Proud Mode',
+  // Proud Mode (I-200, make-proud.js, docs/notes/mappe_storia.md#proud-mode): released by Story date (I-354, user 01-12,
+  // proud_releases.json), AP 0 (valore finale), jewel e keyblade della wiki, condizioni coi codici del client
+  { date: '12/01', tag: 'IMPORTANT', title: 'Proud Mode',
     body: ['**Proud Mode** is open: the hard version of the Story Quests, from Quest 1 to Quest 979. Tap **Proud Mode** in the Story Quests list.',
-      'It opens when you complete **Story Quest 500**. Then the Proud Quests open one at a time, in order, like the Story.',
+      'Released by **Story week**, as in the original: Quests 1-50 from **26 January 2017**, later ones with the original updates; then one at a time, in order.',
       'Each Proud Quest has stronger enemies, a **fixed Keyblade** (your own Keyblade of that kind, at its level) and a **condition** on which Medals may use their Special Attack. Continues are not available and Friend Medals cannot be used.',
       'If you do not have the Keyblade of a quest yet, the quest cannot be started: for example Proud Quest 216 needs Stroke of Midnight (Story Quest 595) and Proud Quest 444 needs Fairy Stars (Story Quest 683).',
       'From Proud Quest 801 all three objectives must be completed **together** in the same run.',

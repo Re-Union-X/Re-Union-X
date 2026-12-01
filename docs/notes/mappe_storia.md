@@ -638,8 +638,8 @@ D:\Progetto_Restauro_KH_UX\wiki\medals.json`. Start: `server/save/smoke.json` `{
 
 Before/after cutscenes without `img/light/SEQ/<id>.l` or `lwf/drama/<id>/` disabled (base in
 `stage_base.json`). Of the 116 lwf cutscenes (2xxxxxx) 5 are missing (all 2999951); the 175 dialogues
-(SEQ scripts 1xxxxxx) almost all missing: the missing ids are removed (ISSUES I-014).
-
+(SEQ scripts 1xxxxxx) almost all missing: the missing ids are removed (ISSUES I-014).
+
 **Restored 1-525 dialogues** (I-014, 27-11). The 1-525 rows cite 276 dramas; 100 are in the WW resources. The other 176:
 174 SEQ dialogue scripts and the lwf cutscene 2999951 (after Quests 47, 66, 81, 96, 510) are in the 2016 package, and
 `recon/tools/import_story_dramas.py` (in `build-resources.ps1`, after the NPC texts) copies them into `stage_gen\files` with
@@ -771,7 +771,7 @@ Hard version of the story quests. Work files: `D:\Progetto_Restauro_KH_UX\tmp\pr
   `AdventureTop2_Proud_RaidInfo_Start.json`; strings `PMode_Panel`, `PMode_Ability_Txt`.
 - Unlock rule: decided by the server (the list is whatever `/stage/hard` sends), not found in the wiki. Screenshots: after the
   last released Proud quest come «Coming Soon!» cells (Q940 in 11-2020, Q977 in 05-2021: Proud releases lagged behind the
-  story). Per-player rule (Proud N after story N? after Proud N-1?) to be decided with the user.
+  story). Per-player rule: decided 01-12 (I-354), see **Unlock** below.
 
 ### Layouts and textures
 
@@ -801,11 +801,23 @@ story map), `server/test-keyblade-unlock.js` (Proud keyblades from the Proud row
   identical in shape to thethiny's 1001016 (13/8000 Sleeping Lion, Huey 6★ 90026).
 - **Unlock** (decision 1): the client has no rule. Button_Proud is a pure flag (misc 125 != 0, used nowhere
   else; misc 124 = 1 000 000 is the Proud stageId offset used by the client) and the list is exactly `stories[]` of
-  `/stage/hard`. So the server decides: closed (`stories []`, `newStageId 0`) until story Quest 500 is cleared
-  (`KHUX_PROUD_UNLOCK_QUEST`), then the cleared Proud quests + the next one, like `/stage/160310` (Proud N after Proud N-1;
-  the 2019 screenshot rd_tharuko53wk31 shows the same pattern: cleared cells + one «NEW»). When every Proud quest is cleared
-  the server sends `newStageId 0` (see [list states](#stati-elenco)): the client then shows «Coming Soon!» on the locked cells
-  after the last one, as in the screenshots of Q940 and Q977.
+  `/stage/hard`. So the server decides. The Story Quest 500 gate of 22-10 was replaced on 01-12 (I-354, user ruling):
+  the original WW had **no story gate** (notice 24841, 2017-01-26: «This update unlocks quests 1-50», no requirement in
+  any later notice); Proud quests were released in batches. Schedule in `server/proud_releases.json` (`proud-releases.js`
+  `releasedUpTo(day)`), every date from an official notice (PT release day), none inferred: 50 (2017-01-26, 24841),
+  100 (02-23, 25827), 150 (03-23, 26832), 200 (04-20, 27748), 250 (05-25, 28942), 300 (06-22, 29790), 325 (07-20, 30701),
+  350 (08-10, 31483; 32020 of 09-07 restates «up to 350»), 400 (10-05, 33002), 425 (11-02), 450 (11-30), 475 (12-27),
+  then 25 a month in 2018 (500 on 2018-02-01 ... 750 on 12-20), 775 (2019-01-24), 800 (03-07), 810, 815, 825, 840, 850,
+  860, 870, 880, 890, 895 (2019-12-26), 5 a month in 2020 (900 on 01-30 ... 940 on 10-08, 945 on 12-17), 955 (2021-01-28),
+  970 (02-24), 977 (03-25), 978 (04-30), 979 (06-09). Misc 125 = 940 (donor master, 11-2020) is a global master value and
+  stays: the button is always shown. The **player's Story date** decides (`proudStoryDate`: the last day of the shown Shop
+  week of `storyCtx()`, as for the events; the latest date seen is kept in `player.proudStoryDate` so a released batch does
+  not close again when the Shop week rotates back inside a tranche). Before 2017-01-26 the list is empty (`stories []`,
+  `newStageId 0`; the first Story tranche that reaches it is 526-540, dated 2017-01-12, from its third week). Within the
+  released quests: the cleared Proud quests + the next one, like `/stage/160310` (Proud N after Proud N-1; the 2019
+  screenshot rd_tharuko53wk31 shows the same pattern: cleared cells + one «NEW»). When every released Proud quest is
+  cleared the server sends `newStageId 0` (see [list states](#stati-elenco)): the client then shows «Coming Soon!» on the
+  locked cells after the last one, as in the screenshots of Q940 and Q977. `KHUX_PROUD_UNLOCK_QUEST` is gone.
 - **AP** (decision 2): **0 on every Proud quest**, the final online value. The client charges the `useAp` of the
   `/stage/hard` list entry, taken from the row. Evidence: 5.0.1 row 1001010 `useAp 0`;
   screenshots 2019-07 Q300, 2019-09 Q321, 2021-05 Q977 show «AP 0»; thethiny's master (2017) has `useAp 10` on its 50 rows

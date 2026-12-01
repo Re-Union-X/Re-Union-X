@@ -56,6 +56,7 @@ const { routePartyRanking, respondPartyRanking } = require('./routes-party-ranki
 const chatRoutes = require('./routes-chat'); // chat del party (I-210)
 const medalSkill = require('./medal-skill');
 const gachaData = require('./gacha-data');
+const proudReleases = require('./proud-releases'); // Proud Mode release schedule (I-354)
 const gacha = require('./gacha');
 const shopNoticePages = require('./shop-notice-pages'); // original notices of the Shop banners (Details)
 const homePlaza = require('./home-plaza');
@@ -6167,16 +6168,26 @@ function respondStageList(res) {
 // 1 000 000 + stageId della storia, id = 1 000 000 + numero della missione.
 // GET /stage/hard (azione 110, selezione della Proud Mode): stessa forma di /stage/160310.
 // Il pulsante «Proud Mode» del client e' solo un flag (misc 125 != 0): lo sblocco e' del server.
-// Decisione dell'utente (22-10): la Proud Mode si apre col completamento della storia Quest 500 (PROUD_UNLOCK_QUEST);
-// poi Proud N dopo Proud N-1, come la storia (la lista originale = le Proud superate + la prossima, con «NEW»).
+// I-354 (user ruling 01-12, replaces the Story Quest 500 gate of 22-10): the original WW had no story gate, Proud quests
+// were released in batches (proud_releases.json, proud-releases.js: 1-50 on 2017-01-26 ... 979 on 2021-06-09). The
+// player's Story week (storyCtx, the Shop week used by events) decides which batches are released; within them Proud N
+// opens after Proud N-1, like the Story (the original list = the cleared Proud quests + the next one, with «NEW»).
 // ---------------------------------------------------------------------------
 const PROUD_KIND = 4;
 const PROUD_OFFSET = 1000000;
-const PROUD_UNLOCK_QUEST = Number(process.env.KHUX_PROUD_UNLOCK_QUEST || 500);
 const proudRowsSorted = () => masterRows('stage').filter((r) => r.stageKind === PROUD_KIND && r.stageId > PROUD_OFFSET).sort((a, b) => a.id - b.id);
-// storia superata fino alla missione n (stage di storia completati, come la Beginner 30)
-const storyClearedUpTo = (n) => stageNumber(lastStoryStageId()) >= n;
-function proudUnlocked() { return storyClearedUpTo(PROUD_UNLOCK_QUEST); }
+// Story date of the Proud releases: the last day of the shown Story week. The Shop week rotates inside a story tranche
+// and starts again from its first week, so the latest date seen is kept (player.proudStoryDate): a released batch never
+// closes again.
+function proudStoryDate() {
+  let day = null;
+  try { day = String(storyCtx().shopTo).slice(0, 10); } catch { day = null; }
+  const seen = player.proudStoryDate || null;
+  if (day && /^\d{4}-\d\d-\d\d$/.test(day) && (!seen || day > seen)) { player.proudStoryDate = day; savePlayer(); return day; }
+  return seen || day || '';
+}
+const proudReleased = (day = proudStoryDate()) => proudReleases.releasedUpTo(day);
+function proudUnlocked(day) { return proudReleased(day) > 0; }
 function nextProudRow() {
   const scores = player.stageScores || {};
   return proudRowsSorted().find((r) => !(r.stageId in scores));
@@ -6207,11 +6218,17 @@ function questListOf(rows) {
   return { stories, next };
 }
 
-function respondProudList(res) {
-  const rows = proudRowsSorted();
-  const open = proudUnlocked() && rows.length > 0;
+// storyDate: the Story date of the releases (default: the player's, proudStoryDate; the tests pass one)
+function respondProudList(res, storyDate) {
+  const day = storyDate || proudStoryDate();
+  const released = proudReleased(day);
+  const scores = player.stageScores || {};
+  // released quests, plus any already cleared (never hidden again); after the last released one: newStageId 0,
+  // so the client shows «Coming Soon!» on the cells after it, as in the original
+  const rows = proudRowsSorted().filter((r) => r.id - PROUD_OFFSET <= released || r.stageId in scores);
+  const open = released > 0 && rows.length > 0;
   const { stories, next } = open ? questListOf(rows) : { stories: [], next: null };
-  if (!open) console.log(`[proud] /stage/hard: Proud Mode chiusa (storia fino alla ${stageNumber(lastStoryStageId())}, serve la ${PROUD_UNLOCK_QUEST})`);
+  if (!open) console.log(`[proud] /stage/hard: Proud Mode not released yet (Story date ${day}, first release 2017-01-26)`);
   send(res, 200, {
     ret: ret(),
     stories,
@@ -6886,7 +6903,7 @@ module.exports._test = {
   // server/test-story-oltre.js (missioni 526-979)
   respondStageList, lastStoryStageId, stageNumber, stageRowOf, userDetailData, ensureUnion,
   // server/test-proud.js (Proud Mode, I-200)
-  respondProudList, proudUnlocked, lastProudNumber, poiStageId, stageTreasures, startTreasures, stageEnemyDrops, rollDropTypes, startEnemyDrops, enemyDropTypes,
+  respondProudList, proudUnlocked, proudStoryDate, lastProudNumber, poiStageId, stageTreasures, startTreasures, stageEnemyDrops, rollDropTypes, startEnemyDrops, enemyDropTypes,
   // server/test-achievements.js (I-037)
   respondStageAchievements, raidEventsNow: (ms) => raid().events(ms),
   // server/test-special-server.js (scheda Special)
