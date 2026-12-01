@@ -17,6 +17,7 @@ const path = require('path');
 const { schemaRow } = require('./make-colosseum');
 
 const REGULAR_STAGE = 78610;
+const PVP_BGM = 501000420; // oc_bgm_000002
 const DELUXE_STAGE = 78620;
 const DELUXE_SCORE = { 1000: 600, 1500: 750, 2000: 900 };
 const SCORE_REWARD = ['type', 'id', 'skillType', 'skillId', 'skillLv', 'num'];
@@ -30,7 +31,10 @@ function loadWeeks(src) {
 }
 
 function stageRow(template, stageId) {
+  // bgm: the original PvP music oc_bgm_000002 (501000420) in all three fields (ReLux's device master rows; footage utsHosNN5Sg,
+  // research 01-12); the Coliseum PvE template's bgmBoss 501000130 is the story boss theme
   const r = schemaRow('stage', { ...template, stageId, id: stageId, stageBinId: 0, name: 'strDummy', mapName: '...', useAp: 0, thumbId: 0,
+    bgmField: PVP_BGM, bgmBattle: PVP_BGM, bgmBoss: PVP_BGM,
     beforeDramaId: [], beforeDramaType: [], afterDramaId: [], afterDramaType: [] }, { beforeDramaId: 0, beforeDramaType: 0, afterDramaId: 0, afterDramaType: 0 });
   for (const k of ['validBeforeDrama', 'validAfterDrama', 'validClearGetItem', 'validSubmission', 'validClearGetTitle', 'validClearGetSphere']) if (k in r) r[k] = 0;
   return r;

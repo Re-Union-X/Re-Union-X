@@ -61,6 +61,9 @@ const tests = {
     const out = pvp.weekRows([REG, DLX], { stageTemplate: TEMPLATE });
     assert.deepStrictEqual(out.stage.map((s) => s.stageId).sort(), [78610, 78620]);
     for (const s of out.stage) { assert.strictEqual(s.stageKind, 3); assert.strictEqual(s.id, s.stageId); assert.strictEqual(s.useAp, 0); }
+    // the original PvP music (ReLux's device master rows 78610 / 78620; footage utsHosNN5Sg matched 501000420 through the match,
+    // research 01-12): oc_bgm_000002 in all three fields, never the story boss theme 501000130 of the Coliseum PvE template
+    for (const s of out.stage) assert.deepStrictEqual([s.bgmField, s.bgmBattle, s.bgmBoss], [501000420, 501000420, 501000420]);
   },
   load_sorts_by_start() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pvp-'));
