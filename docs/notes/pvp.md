@@ -110,3 +110,16 @@ trick panels showed empty (fix to bench); a win and the rank result scene not se
 | Opponent pet re-pointed (synthetic ids) | battle starts and ends, no crash; **the opponent's Spirit trick panel is still EMPTY** (orange bar + cat icon, no name; the player's show «P Attack Boost II»): not an id clash, cause still unknown (client research) |
 | **WIN** (resultType 1) | «RESULTS / You've boosted your rank!», 100th → 97th RANK UP!, «30 Obtained points!», Points 330, TAP SCREEN |
 | Loss result | «RESULT» (last letter «p»), «10 Obtained points!», Points 300, nothing else: the user finds it wrong, compare with the original (research 01-12) |
+
+### Bench 01-12 late morning (resources 226)
+
+- **Original loss screen** (3 videos, stills and sources in `reference\pvp_result`, private): the same purple panel as ours,
+  singular «RESULT» with no stars, «Obtained points!», the Points bar, «Tap Screen», and a sparkling light orb drifting
+  round the panel; no rank row (a win shows «RESULTS / You've boosted your rank!» with the rank row, as served).
+- **«E» and «T» of the loss title**: every dump holds only R S U L of `Result_lose`; the import filled 2/6 from
+  `Result_Reward` (the «D» of REWARD = «RESULp»). Rebuilt from the win letters in the loss style (user approval 01-12),
+  kept privately (`privateesult_lose_recon`, README), served by `import_jp_coco.py` LWF_RECON. Bench: «RESULT» right,
+  «Tap Screen» shown (blinking). **Open:** the light orb is not seen (6 frames over 12 s).
+- **Opponent name panels**: the client already places the opponent's trick / ability name label at x −128; the JP
+  armature's bones `PetSkillPanel3` / `SkillPanel03` (scaleX −1) mirrored it off screen. Served at scaleX +1
+  (`ARM_BONE_SCALE`): the opponent's Spirit trick names now show (bench + user 01-12). The server's `pvp.pet` was right.
