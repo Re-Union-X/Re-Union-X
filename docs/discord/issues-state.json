@@ -544,7 +544,7 @@
    "thread": "1573952529559986319",
    "msg": "1573952529559986319",
    "group": "OPEN",
-   "hash": "b51a83c72d9daec0",
+   "hash": "a5c420f2d1f5fdca",
    "name": "I-280 · Kept HSC does not appear in Events"
   },
   "I-281": {
@@ -984,8 +984,8 @@
   "I-353": {
    "thread": "1576957002532520034",
    "msg": "1576957002532520034",
-   "group": "OPEN",
-   "hash": "b41b31e1980fe12d",
+   "group": "CLOSED",
+   "hash": "927b08044f9cc4b2",
    "name": "I-353 · Special tab: the weekday quests never open"
   },
   "I-354": {
@@ -998,15 +998,15 @@
   "I-355": {
    "thread": "1576957010950234246",
    "msg": "1576957010950234246",
-   "group": "OPEN",
-   "hash": "632caa16423e15b7",
+   "group": "CLOSED",
+   "hash": "be82542497f1cf57",
    "name": "I-355 · High Score Challenge #1 (7/8-7/14) differs from the original worldwide one"
   },
   "I-356": {
    "thread": "1576957013491982428",
    "msg": "1576957013491982428",
-   "group": "OPEN",
-   "hash": "9a4f2ceba165d0a5",
+   "group": "CLOSED",
+   "hash": "b454217b597ce6c9",
    "name": "I-356 · Prize Egg enemies have inconsistent HP across story quests"
   },
   "I-357": {
@@ -1020,7 +1020,7 @@
    "thread": "1576957018697113694",
    "msg": "1576957018697113694",
    "group": "OPEN",
-   "hash": "5170acb30eb64ae8",
+   "hash": "63a469687ad5ec25",
    "name": "I-358 · Quest 200 plays the cutscene of Quest 34 instead of the Snow White scene"
   },
   "I-359": {
@@ -1047,8 +1047,8 @@
   "I-362": {
    "thread": "1577363213002080399",
    "msg": "1577363213002080399",
-   "group": "OPEN",
-   "hash": "988975e521749b40",
+   "group": "CLOSED",
+   "hash": "8b5c7ff3cf543a14",
    "name": "I-362 · Happy Halloween (Magic): Halloween Sora never drops"
   }
  }
