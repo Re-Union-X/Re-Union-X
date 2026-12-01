@@ -116,16 +116,30 @@ function routesPvp(deps) {
   // Part 4: the opponents are generated (pvp-opponents.js generate) from the server's context (deps.pvpOpponentCtx: medal pool,
   // the week's Keyblade series, traits, Avatar Board parts, pet outfits); the player's power is the mirror's card average.
   // Without the dep, or when it fails (logged), the Part 3 mirror is served: the panel never breaks.
-  function opponentBuilder(w, snap) {
-    if (!deps.pvpOpponentCtx) return (o) => opponents.mirrorOpponent(snap, o);
+  // power: the player's power when the list was built (s.vs.power), so /pvp/start builds exactly the card (final review M3)
+  const playerPower = (snap) => opponents.mirrorOpponent(snap, { vsUserId: 0, name: '' }).attackAverage;
+  function opponentBuilder(w, snap, power = playerPower(snap)) {
+    const mirror = (o) => opponents.mirrorOpponent(snap, o);
+    if (!deps.pvpOpponentCtx) return mirror;
+    let ctx;
     try {
-      const power = opponents.mirrorOpponent(snap, { vsUserId: 0, name: '' }).attackAverage;
-      const ctx = deps.pvpOpponentCtx(w.pvp, power);
-      return (o) => opponents.generate(snap, o, ctx);
+      ctx = deps.pvpOpponentCtx(w.pvp, power);
     } catch (e) {
       console.log(`[pvp] generator off: ${e.message}`);
-      return (o) => opponents.mirrorOpponent(snap, o);
+      return mirror;
     }
+    // per opponent: a throw inside generate, or an opponent with no Keyblade or an empty deck, serves the mirror (final review
+    // I1 / I2: the panel never breaks and the client never gets a battle without medals)
+    return (o) => {
+      try {
+        const m = opponents.generate(snap, o, ctx);
+        if (!m.keybladeIds.length || m.userDecks.some((d) => !d.deckMedals.some((x) => x > 0))) throw new Error('no Keyblade or an empty deck');
+        return m;
+      } catch (e) {
+        console.log(`[pvp] generator off: ${e.message}`);
+        return mirror(o);
+      }
+    };
   }
 
   function vsUsers() {
@@ -139,12 +153,13 @@ function routesPvp(deps) {
     // tiers by the week's wins: easier, even, harder (Part 4); each card keeps its seed so /pvp/start builds the same opponent
     const t = opponents.tierOf((s.wins || {})[wi]);
     const drawn = opponents.vsList(snap, { seed }).map((o, i) => ({ ...o, tier: Math.min(8, Math.max(1, t - 1 + i)), slot: i, seed: seed * 3 + i + 1 }));
-    const build = opponentBuilder(w, snap);
+    const power = playerPower(snap);
+    const build = opponentBuilder(w, snap, power);
     // listed from the easiest to the hardest (bench 01-12: inside the band the natural powers can cross); the stable sort
     // keeps the drawn order on equal powers
     const built = drawn.map((o) => ({ o, m: build(o) })).sort((a, b) => a.m.attackAverage - b.m.attackAverage);
     const list = built.map((x) => x.o);
-    s.vs = { weekIndex: wi, seed, list };
+    s.vs = { weekIndex: wi, seed, list, power };
     savePlayer();
     return built.map(({ m }) => {
       return { supportUser: m.element, attackAverage: m.attackAverage, defenceAverage: m.defenceAverage,
@@ -162,7 +177,7 @@ function routesPvp(deps) {
     const o = (s.vs?.list || []).find((x) => x.vsUserId === Number(body?.vsUserId));
     if (!o) return refuse(`vsUserId ${body?.vsUserId} not in the last list`);
     const snap = snapshot();
-    const m = opponentBuilder(w, snap)(o);
+    const m = opponentBuilder(w, snap, Number.isFinite(s.vs.power) ? s.vs.power : undefined)(o);
     const res = rules.startBattle(s, { dayIndex: today(), weekIndex: clock.weekIndex(sessionMs()), vsUserId: o.vsUserId, pvpId: w.pvp.pvpId, vip: vip() });
     if (!res.ok) return refuse(res.why);
     savePlayer();

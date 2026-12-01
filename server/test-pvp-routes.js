@@ -413,6 +413,42 @@ const tests = {
     const { r: r2 } = deckServer({ oppCtx: stubCtx() });
     assert.strictEqual(r2.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].userPetCoordinate, 0);
   },
+  // final review I1: a throw inside generate itself (no Avatar Board bodies: pickLook) serves the mirror, the panel never breaks
+  generate_throw_falls_back_to_mirror() {
+    const base = stubCtx();
+    const { r } = deckServer({ oppCtx: (row, p) => ({ ...base(row, p), parts: { 1: {}, 2: {} } }) });
+    let vs, pvp;
+    const lines = quietLog(() => {
+      vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers;
+      pvp = r.respond('/pvp/start', 'POST', { vsUserId: vs[0].supportUser.supportUserId }).body.pvp;
+    });
+    assert.strictEqual(vs.length, 3);
+    assert.deepStrictEqual(pvp.keybladeIds, [5, 7], 'mirror');
+    assert.ok(lines.some((l) => l.includes('[pvp] generator off:')), lines.join(' | '));
+  },
+  // final review I2: a degenerate opponent (no Keyblade, an empty deck) is not sent: the mirror is
+  degenerate_opponent_falls_back_to_mirror() {
+    const base = stubCtx();
+    for (const bad of [{ keybladeRows: [] }, { pool: [] }]) {
+      const { r } = deckServer({ oppCtx: (row, p) => ({ ...base(row, p), ...bad }) });
+      let vs, pvp;
+      quietLog(() => {
+        vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers;
+        pvp = r.respond('/pvp/start', 'POST', { vsUserId: vs[0].supportUser.supportUserId }).body.pvp;
+      });
+      assert.deepStrictEqual(pvp.keybladeIds, [5, 7], `mirror for ${Object.keys(bad)}`);
+      assert.ok(pvp.userDecks.every((d) => d.deckMedals.some((x) => x > 0)));
+    }
+  },
+  // final review M3 (re-graded): /pvp/start builds the opponent with the player's power of the list, not a recomputed one
+  start_uses_list_power() {
+    const { r, player } = deckServer({ oppCtx: stubCtx() });
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers;
+    assert.ok(Number.isFinite(player.pvp.vs.power));
+    player.pvp.vs.power = 12345;
+    r.respond('/pvp/start', 'POST', { vsUserId: vs[0].supportUser.supportUserId });
+    assert.strictEqual(r.calls.ctx[1], 12345);
+  },
   ctx_failure_falls_back_to_mirror() {
     const { r } = deckServer({ oppCtx: () => { throw new Error('no catalog'); } });
     let vs;
