@@ -97,3 +97,16 @@ Plan `docs/superpowers/plans/2026-11-30-pvp-part3.md`, ledger `.superpowers/sdd/
 Open (user 01-12, next parts): the PvP battle music is wrong; the opponent's appear / disappear between rounds should look like
 the Data Organization XIII bosses'; the last letter of «RESULT» shows as a «p» (a Result_lose texture); the opponent Spirit's
 trick panels showed empty (fix to bench); a win and the rank result scene not seen yet (the mirror opponent wins on AUTO).
+
+### Bench 01-12 afternoon: final review fixes (save pvp1c, resources 225, rev 422)
+
+| Check | Result |
+|---|---|
+| Clear reaching 300 points (week 201805) | Present Box «Bronze Ticket / PvP: 300 points» (ticket icon), Collect → «Received Bronze Ticket!», save `drawTicket1` 1, no «non gestito»; row 20180501 paid only after delivery |
+| Daily missions | «Participate in the Coliseum (PVP)» 1 / 2 / 3 times COMPLETE (2 earlier clears + 1) |
+| Story quest 16 after PvP | normal Three Wishes deck unchanged (Mickey, STR 352026 / DEF 74902), quest starts |
+| VIP (`relogin -Vip 1`) | Daily tries 9 (10 − 1 used), the yellow «3,000 Jewel pack = +5 tries» tag is gone |
+| Setup with fewer medals than slots (Sleeping Lion `[358,0,2199,0,0]`) | deck panel shows the 2 medals in slots 1-2, slots 3-5 empty; full match, no crash |
+| Opponent pet re-pointed (synthetic ids) | battle starts and ends, no crash; **the opponent's Spirit trick panel is still EMPTY** (orange bar + cat icon, no name; the player's show «P Attack Boost II»): not an id clash, cause still unknown (client research) |
+| **WIN** (resultType 1) | «RESULTS / You've boosted your rank!», 100th → 97th RANK UP!, «30 Obtained points!», Points 330, TAP SCREEN |
+| Loss result | «RESULT» (last letter «p»), «10 Obtained points!», Points 300, nothing else: the user finds it wrong, compare with the original (research 01-12) |
