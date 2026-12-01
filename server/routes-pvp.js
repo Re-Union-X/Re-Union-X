@@ -145,7 +145,9 @@ function routesPvp(deps) {
     return list.map((o) => {
       const m = build(o);
       return { supportUser: m.element, attackAverage: m.attackAverage, defenceAverage: m.defenceAverage,
-        pvpRank: rules.rankOf(s.wins[wi]), pointRatio: POINT_RATIO, userPetCoordinate: 0 };
+        pvpRank: rules.rankOf(s.wins[wi]), pointRatio: POINT_RATIO,
+        // the opponent's Spirit outfit on the card (the /pet/coordinate object, as in the battle); no pet: 0 as benched in Part 3
+        userPetCoordinate: m.pet && m.pet.userPetCoordinate ? m.pet.userPetCoordinate : 0 };
     });
   }
 

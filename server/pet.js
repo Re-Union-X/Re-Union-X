@@ -497,7 +497,7 @@ function makePet(ctx) {
   return {
     respondProfile, respondParts, respondCoordinateAll, respondCoordinateUpdate, respondName,
     respondSubslot, respondPreremove, onMedalRemoved, petSubslotData, respondExpedition,
-    ownedParts, grantPart, profileData, noteDraw, coordinatesList, trainSlotsOpen: (nowMs = ctx.realNow()) => trainSlotsOpen(training(), nowMs),
+    ownedParts, grantPart, profileData, noteDraw, trainSlotsOpen: (nowMs = ctx.realNow()) => trainSlotsOpen(training(), nowMs),
   };
 }
 

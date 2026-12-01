@@ -5988,7 +5988,7 @@ function respondRaidPost(res, url) {
 // PvP Part 4: the opponent generator's context (pvp-opponents.js generate) for a pvp row: the medal pool released by the week's
 // date (gacha catalog dates), the week's Keyblade series (keyblade.category, by lv), the normal traits (shuffleskill type 1),
 // avatar parts by gender and type (bodies 2 and accessories 7 only Avatar Board rewards: sphereMasu rewardSelect 23 body / 20 accessory), the
-// Spirit's saved outfits and the server's Keyblade element shape (userKeybladeData)
+// served Spirit parts (petParts) and the server's Keyblade element shape (userKeybladeData)
 function pvpOpponentCtx(pvpRow, playerPower) {
   const weekDate = String(pvpRow.startTime).slice(0, 10);
   const released = new Map();
@@ -6011,7 +6011,7 @@ function pvpOpponentCtx(pvpRow, playerPower) {
     weekDate, keybladeRows, playerPower, now, parts,
     pool: pvpOpponents.buildMedalPool(masterRows('medal'), masterRows('burst'), released, weekDate),
     traits: masterRows('shuffleskill').filter((r) => r.type === 1).map((r) => ({ shuffleSkillId: r.shuffleSkillId, type: 1 })),
-    petCoordinates: PET_ENABLED && petUnlocked() ? pet().coordinatesList() : [],
+    petParts: masterRows('petParts'), // the served Spirit parts (make-pet-parts.js): the opponent's random outfit
     keybladeElement: (row, userKeybladeId, userDeckId, deckMedals, totalAttack, totalDefense) => ({
       userKeybladeId, userDeckId, userKeybladeSubslotId: userKeybladeId, category: row.category, keybladeId: row.keybladeId, deckMedals,
       burst: 0, totalAttack, totalDefense, isFavorite: 0, skillUpperTotalHp: 0, skillUpperTotalBurst: 0, skillUpperTotalAttack: 0,

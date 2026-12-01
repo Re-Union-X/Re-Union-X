@@ -329,16 +329,45 @@ const tests = {
     const o = opp.generate(snapshot(), GEN(3), ctx);
     assert.deepStrictEqual(o.element.userAvatar, o.userAvatar);
   },
-  pet_coordinate_random() {
+  pet_coordinate_without_parts() {
     const s = snapshot();
     s.pet = { petSubslot: { subslotUserMedalIds: [] }, userPetCoordinate: { no: 0 }, petName: 'X', userSkills: [], userMedals: [], initCoordinate: 1 };
-    const A = { no: 1 }, B = { no: 2 };
-    const seen = new Set();
-    for (let seed = 1; seed <= 20; seed++) {
-      seen.add(opp.generate(s, { ...GEN(2), seed }, { ...genCtx({ playerPower: 20000 }), petCoordinates: [A, B] }).pet.userPetCoordinate.no);
-    }
-    assert.deepStrictEqual([...seen].sort(), [1, 2]);
     assert.deepStrictEqual(opp.generate(s, GEN(2), genCtx({ playerPower: 20000 })).pet.userPetCoordinate, { no: 0 });
+  },
+  // ---- Part 4 bench 01-12 ----
+  // the band keeps easier / even / harder apart: three tiers all below the band end up at increasing powers (bench: 35536,
+  // 35586, 35692 with wins 0)
+  band_keeps_tier_order() {
+    const P = 35000;
+    const avg = [1, 2, 3].map((tier) => opp.generate(snapshot(), GEN(tier, 40 + tier), genCtx({ playerPower: P })).attackAverage);
+    assert.ok(avg[0] < avg[1] && avg[1] < avg[2], `${avg}`);
+    for (const a of avg) assert.ok(a >= 0.7 * P && a <= 1.2 * P, `${a}`);
+  },
+  // the opponent's Spirit wears a random outfit from the served petParts (user 01-12: every card showed the pink default):
+  // one series (species + colour) for ears / head / legs / body / tail, up to two accessories
+  pet_look_from_parts() {
+    const s = snapshot();
+    s.pet = { petSubslot: { subslotUserMedalIds: [] }, userPetCoordinate: { myCoordinateNo: 1 }, petName: 'X', userSkills: [], userMedals: [], initCoordinate: 1 };
+    const petParts = [];
+    for (const series of [1, 2, 3]) for (const t of [3, 4, 6, 8, 9]) petParts.push({ petPartsId: 300000 + t * 1000 + series, partsType: t, combinationFlag: 0 });
+    for (const t of [1, 2, 5, 7, 10, 11]) petParts.push({ petPartsId: 400000 + t * 1000 + 1, partsType: t, combinationFlag: 0 });
+    petParts.push({ petPartsId: 402999, partsType: 2, combinationFlag: 1 });
+    const FIELD = { earPartsId: 3, facePartsId: 4, legPartsId: 6, bodyPartsId: 8, tailPartsId: 9 };
+    const ACC = { accessoryMask: 1, accessoryHat: 2, accessoryNecklace: 5, accessoryBackpack: 7, accessorySpecial: 10, accessoryMouth: 11 };
+    const seriesSeen = new Set();
+    for (let seed = 1; seed <= 40; seed++) {
+      const c = opp.generate(s, { ...GEN(2), seed }, { ...genCtx({ playerPower: 20000 }), petParts }).pet.userPetCoordinate;
+      const ser = new Set(Object.keys(FIELD).map((k) => c[k] % 1000));
+      assert.strictEqual(ser.size, 1, `seed ${seed}: mixed series`);
+      seriesSeen.add([...ser][0]);
+      for (const [k, t] of Object.entries(FIELD)) assert.strictEqual(Math.floor(c[k] / 1000) % 100, t);
+      const acc = Object.keys(ACC).filter((k) => c[k]);
+      assert.ok(acc.length <= 2);
+      for (const k of acc) assert.strictEqual(Math.floor(c[k] / 1000) % 100, ACC[k]);
+      assert.notStrictEqual(c.accessoryHat, 402999, 'combinationFlag 1 excluded');
+      assert.strictEqual(c.myCoordinateNo, 1);
+    }
+    assert.ok(seriesSeen.size > 1);
   },
   element_is_renamed() {
     const s = snapshot();

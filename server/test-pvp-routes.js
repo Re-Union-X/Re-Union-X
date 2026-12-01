@@ -383,6 +383,21 @@ const tests = {
     assert.ok(pvp.keybladeIds.every((id) => id > opponents.KB_BASE));
     assert.deepStrictEqual(pvp.userDecks.map((d) => d.userDeckId), pvp.keybladeIds.map((id) => 9000000 + id));
   },
+  // the card shows the opponent's Spirit outfit, the same one it wears in the battle (user 01-12: the pink default on every card)
+  card_shows_opponent_pet() {
+    const PET = { petSubslot: { subslotUserMedalIds: [] }, userPetCoordinate: { myCoordinateNo: 1 }, petName: 'X', userSkills: [], userMedals: [], initCoordinate: 1 };
+    const petParts = [3, 4, 6, 8, 9].flatMap((t) => [1, 2].map((s) => ({ petPartsId: 300000 + t * 1000 + s, partsType: t, combinationFlag: 0 })));
+    const base = stubCtx();
+    const { r } = deckServer({ petProfile: PET, oppCtx: (row, p) => ({ ...base(row, p), petParts }) });
+    const card = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0];
+    assert.strictEqual(typeof card.userPetCoordinate, 'object');
+    assert.ok(card.userPetCoordinate.bodyPartsId >= 308001);
+    const pvp = r.respond('/pvp/start', 'POST', { vsUserId: card.supportUser.supportUserId }).body.pvp;
+    assert.deepStrictEqual(pvp.pet.userPetCoordinate, card.userPetCoordinate);
+    // no pet: the Part 3 value
+    const { r: r2 } = deckServer({ oppCtx: stubCtx() });
+    assert.strictEqual(r2.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].userPetCoordinate, 0);
+  },
   ctx_failure_falls_back_to_mirror() {
     const { r } = deckServer({ oppCtx: () => { throw new Error('no catalog'); } });
     let vs;

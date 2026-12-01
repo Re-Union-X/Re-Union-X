@@ -59,7 +59,7 @@ const tests = {
       'skillUpperTotalAttack', 'skillUpperTotalBurst', 'skillUpperTotalDefence', 'skillUpperTotalHp', 'subslotRate', 'totalAttack',
       'totalDefense', 'userDeckId', 'userKeybladeId', 'userKeybladeSubslotId'].sort());
     assert.strictEqual(e.userKeybladeSubslotId, 7000001);
-    assert.ok(Array.isArray(ctx.petCoordinates));
+    assert.ok(ctx.petParts.length > 100 && ctx.petParts.every((r) => r.petPartsId && r.partsType));
   },
   generates_for_the_week() {
     const snap = { element: { supportUserId: 1, userName: 'Me', keybladeId: 1 }, userAvatar: { gender: 1 }, userMedals: [], userSkills: [] };

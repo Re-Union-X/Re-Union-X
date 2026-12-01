@@ -196,6 +196,31 @@ function pickLook(rng, parts) {
     skinPartsId: id(5), accessoriesPartsIds: accessories };
 }
 
+// the Spirit's outfit (the /pet/coordinate element): one series (petPartsId 3TTNNN, NNN = species + colour) for ears 3, head 4,
+// legs 6, body 8 and tail 9, then up to two accessories (4TTNNN) of different types; parts with combinationFlag 1 left out
+const PET_BODY = { earPartsId: 3, facePartsId: 4, legPartsId: 6, bodyPartsId: 8, tailPartsId: 9 };
+const PET_ACC = { accessoryMask: 1, accessoryHat: 2, accessoryNecklace: 5, accessoryBackpack: 7, accessorySpecial: 10, accessoryMouth: 11 };
+function pickPetLook(rng, petParts, base = {}) {
+  const ok = petParts.filter((r) => !r.combinationFlag);
+  const byType = (t) => ok.filter((r) => r.partsType === t);
+  const types = Object.values(PET_BODY);
+  const seriesOf = (r) => r.petPartsId % 1000;
+  const full = [...new Set(byType(3).map(seriesOf))].filter((s) => types.every((t) => byType(t).some((r) => seriesOf(r) === s && r.petPartsId < 400000)));
+  if (!full.length) return base;
+  const series = full[Math.floor(rng() * full.length)];
+  const out = { ...base };
+  for (const [k, t] of Object.entries(PET_BODY)) out[k] = byType(t).find((r) => seriesOf(r) === series && r.petPartsId < 400000).petPartsId;
+  for (const k of Object.keys(PET_ACC)) out[k] = 0;
+  const accTypes = Object.entries(PET_ACC).filter(([, t]) => byType(t).length);
+  const n = Math.min(accTypes.length, Math.floor(rng() * 3));
+  for (let i = 0; i < n; i++) {
+    const [k, t] = accTypes.splice(Math.floor(rng() * accTypes.length), 1)[0];
+    const list = byType(t);
+    out[k] = list[Math.floor(rng() * list.length)].petPartsId;
+  }
+  return out;
+}
+
 // ---- generate (Part 4 Task 2) ----
 const KB_BASE = 7000000;
 const atkAt = (m, lv) => m.maxLv > 1 ? Math.round(m.attack + (m.maxAttack - m.attack) * (lv - 1) / (m.maxLv - 1)) : m.attack;
@@ -239,7 +264,10 @@ function generate(snapshot, opponent, ctx) {
   for (let round = 0; P > 0 && round < 12; round++) {
     let pw = powerOf(b.decks).attack;
     if (pw >= lo && pw <= hi) break;
-    scaleLevels(b.decks, (pw > hi ? hi * 0.97 : lo * 1.03) / Math.max(1, pw));
+    // the point inside the band rises with the tier: the easier / even / harder cards stay apart when the band moves them all
+    // (by the card's requested tier, so a tier stepped up or down keeps its place among the three)
+    const rt = Math.min(8, Math.max(1, opponent.tier || 1));
+    scaleLevels(b.decks, (pw > hi ? hi * (0.97 - 0.04 * (8 - rt)) : lo * (1.03 + 0.04 * (rt - 1))) / Math.max(1, pw));
     pw = powerOf(b.decks).attack;
     if (pw >= lo && pw <= hi) break;
     if (pw > hi && tier > 1) tier--;
@@ -284,11 +312,11 @@ function generate(snapshot, opponent, ctx) {
   };
   if (snapshot.pet) {
     out.pet = copyPet(snapshot.pet);
-    const coords = ctx.petCoordinates || [];
-    if (coords.length) out.pet.userPetCoordinate = coords[Math.floor(lookRng() * coords.length)];
+    // a random outfit from the served Spirit parts (user 01-12: every opponent showed the pink default)
+    if ((ctx.petParts || []).length) out.pet.userPetCoordinate = pickPetLook(lookRng, ctx.petParts, snapshot.pet.userPetCoordinate || {});
   }
   return out;
 }
 
 module.exports = { VS_BASE, MEDAL_BASE, NAMES, vsList, mirrorOpponent, mulberry32, TIERS, tierOf, buildMedalPool, slotFits,
-  buildDecks, KB_BASE, generate, powerOf, pickLook };
+  buildDecks, KB_BASE, generate, powerOf, pickLook, pickPetLook };
