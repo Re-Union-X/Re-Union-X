@@ -4,10 +4,10 @@
 
 [English](README.md) | **Italiano**
 
-**Come giocare:** [docs/SETUP.md](docs/SETUP.md) (in inglese) · **Sito del progetto:** [Re-Union X](https://re-union-x.github.io/Re-Union-X/) · **Cerchiamo aiuto:** [post su Reddit](https://www.reddit.com/r/KingdomHearts/comments/1xcbwjg/) / [Cosa cerchiamo](#cosa-cerchiamo) · **Bug:** [segnala un bug](https://github.com/Re-Union-X/Re-Union-X/issues/new?template=bug_report.yml)
+**Come giocare:** [in arrivo](docs/SETUP.md) (in inglese) · **Sito del progetto:** [Re-Union X](https://re-union-x.github.io/Re-Union-X/) · **Cerchiamo aiuto:** [post su Reddit](https://www.reddit.com/r/KingdomHearts/comments/1xcbwjg/) / [Cosa cerchiamo](#cosa-cerchiamo) · **Bug:** [segnala un bug](https://github.com/Re-Union-X/Re-Union-X/issues/new?template=bug_report.yml)
 
-> Oggi installare il gioco è lungo e complesso (a lavoro finito diventerà un unico launcher), e il gioco è
-> in lavorazione: aspettatevi bug e crash, e segnalateli per favore.
+> **Come giocare:** stiamo lavorando a un modo accessibile e semplice per giocare. Non è ancora disponibile;
+> le novità saranno pubblicate qui e sul nostro [Discord](https://discord.gg/SYhvnke4yY).
 
 > **Avvertenza.** Questo è un progetto amatoriale, non ufficiale e non commerciale. Non è affiliato a Square Enix
 > o Disney, né approvato o sponsorizzato da loro. *Kingdom Hearts*, *Kingdom Hearts Union χ[Cross]* e tutti i

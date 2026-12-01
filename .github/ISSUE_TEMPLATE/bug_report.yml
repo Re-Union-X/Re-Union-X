@@ -7,7 +7,6 @@ body:
     attributes:
       value: |
         Thank you for testing! The game is a work in progress: bugs and crashes are expected and every report helps.
-        Setup guide and troubleshooting: [docs/SETUP.md](https://github.com/Re-Union-X/Re-Union-X/blob/main/docs/SETUP.md).
         Please never attach Square Enix files (APK, OBB, game data).
   - type: input
     id: summary
