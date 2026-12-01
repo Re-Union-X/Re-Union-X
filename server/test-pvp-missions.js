@@ -50,6 +50,15 @@ const tests = {
     assert.strictEqual(t.missionPeriod(r, NOW), clock.weekIndex(NOW));
     assert.strictEqual(t.missionPeriod(r, NOW + 7 * 86400000), clock.weekIndex(NOW) + 1);
   },
+  // bench 01-12: the weekly PvP Limited rows showed «28877 days left» (the master's 2099): they end with the game week
+  weekly_rows_end_with_the_week() {
+    const served = quiet(() => t.servedMasterRows('mission', NOW));
+    const r = served.find((x) => x.id === 4903);
+    assert.ok(r.endDate < '2099-01-01', `endDate ${r.endDate}`);
+    assert.strictEqual(r.rewardEndTime, r.endDate);
+    const daily = served.find((x) => x.id === 2001);
+    assert.strictEqual(daily.endDate, row(2001).endDate, 'dailies untouched');
+  },
   weekly_medal_mission_repeats() {
     const r = row(4903);
     assert.strictEqual(r.rewardType, 3);

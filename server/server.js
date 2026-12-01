@@ -789,6 +789,8 @@ function servedMasterRows(name, realMs) {
   return rows.map((r) => {
     let endMs = null;
     if (r.missionType === 3) endMs = nextWeek(weeklySeriesOf(r), 2);
+    // PvP Limited missions (PvP Part 5): the game week, as their counters (missionPeriod)
+    if (pvpRules.PVP_WEEKLY.has(r.id)) endMs = clock.weekStartOf(w + 1);
     const g = LIMITED_GROUP.get(r.id);
     if (r.missionType === 4 && g) {
       // monthly: the real month end (Part 9b: the slot follows the story month, it may change before the rotation would)
