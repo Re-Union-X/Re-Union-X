@@ -5,12 +5,13 @@
 // 158 original WW weeks 2018-05 .. 2021-05, each {pvp, rankingPvp, rankBrackets[], scoreRewards[]} with the real dates.
 // Written here:
 // - pvp: one row per week (holdKeyblade padded to the 4.3.1 schema, int[9]);
-// - pvpScoreReward: the week's point prizes; Deluxe weeks (stageId 78620) have their 1,000 / 1,500 / 2,000 rows rescaled to
-//   600 / 750 / 900 (spec decision 8: 35 battles x 30 points = 1,050 at most a week; 900 = 30 wins), 300 / 500 unchanged;
+// - pvpScoreReward: the week's point prizes at their original thresholds (a win gives the original 100 points, user 01-12; the
+//   Deluxe rescale to 600 / 750 / 900 of spec decision 8 is gone);
 // - rankingPvp: one per week, its single bracket table repeated for the 8 classes (as in the original rows);
 // - rankingReward: the week's prize brackets, appended to the existing table (ids must be free, or equal rows from a re-run);
 // - stage 78610 / 78620: the PvP stage rows (stageKind 3, no map), shaped on a Coliseum stage row of our master.
-// Every reward array is cut to its valid count and padded to the schema length (make-colosseum.js schemaRow).
+// Every reward array is cut to its valid count and padded to the schema length (make-colosseum.js schemaRow). Medal prizes
+// (type 3) carry the original server's ids: PRIZE_MEDAL gives ours (same name and LV in medal.json); an unknown one stops the run.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -19,10 +20,22 @@ const { schemaRow } = require('./make-colosseum');
 const REGULAR_STAGE = 78610;
 const PVP_BGM = 501000420; // oc_bgm_000002
 const DELUXE_STAGE = 78620;
-const DELUXE_SCORE = { 1000: 600, 1500: 750, 2000: 900 };
+// original id -> ours: Blue Fairy [SA Bonus LV 1..8] 90206 + 10(n-1) -> 301494 + n, Dual Meow Wow [SAB LV 7 / 8 / 9],
+// Sora & Moogle B (checked by name and LV against medal.json, test-make-pvp every_prize_medal_exists)
+const PRIZE_MEDAL = new Map([...Array.from({ length: 8 }, (_, i) => [90206 + 10 * i, 301495 + i]),
+  [90316, 301682], [90326, 301683], [90336, 301684], [90616, 302016]]);
+const MEDAL = 3;
 const SCORE_REWARD = ['type', 'id', 'skillType', 'skillId', 'skillLv', 'num'];
 const RANK_REWARD = ['type', 'id', 'skillType', 'skillId', 'skillLv', 'burstUpperNumber', 'num'];
 const validFor = (fields, n) => Object.fromEntries(fields.map((f) => [f, n || 0]));
+function ourMedals(row) {
+  const id = row.id.map((v, i) => {
+    if (i >= row.validReward || row.type[i] !== MEDAL) return v;
+    if (!PRIZE_MEDAL.has(v)) throw new Error(`make-pvp: prize medal ${v} has no id in our medal table`);
+    return PRIZE_MEDAL.get(v);
+  });
+  return { ...row, id };
+}
 
 function loadWeeks(src) {
   const weeks = JSON.parse(fs.readFileSync(src, 'utf8')).weeks;
@@ -45,14 +58,10 @@ function weekRows(weeks, { stageTemplate }) {
   for (const w of weeks) {
     const p = w.pvp;
     out.pvp.push(schemaRow('pvp', p, { holdKeyblade: p.validHoldKeyblade }));
-    const deluxe = p.stageId === DELUXE_STAGE;
-    for (const s of w.scoreRewards) {
-      const scoreVal = deluxe && DELUXE_SCORE[s.score] ? DELUXE_SCORE[s.score] : s.score;
-      out.pvpScoreReward.push(schemaRow('pvpScoreReward', { ...s, score: scoreVal }, validFor(SCORE_REWARD, s.validReward)));
-    }
+    for (const s of w.scoreRewards) out.pvpScoreReward.push(schemaRow('pvpScoreReward', ourMedals(s), validFor(SCORE_REWARD, s.validReward)));
     const rp = w.rankingPvp;
     out.rankingPvp.push(schemaRow('rankingPvp', { ...rp, pvpStartRank: Array(8).fill(rp.pvpStartRank[0]), pvpEndRank: Array(8).fill(rp.pvpEndRank[0]) }));
-    for (const b of w.rankBrackets) out.rankingReward.push(schemaRow('rankingReward', b, validFor(RANK_REWARD, b.validReward)));
+    for (const b of w.rankBrackets) out.rankingReward.push(schemaRow('rankingReward', ourMedals(b), validFor(RANK_REWARD, b.validReward)));
   }
   out.stage = [REGULAR_STAGE, DELUXE_STAGE].map((id) => stageRow(stageTemplate, id));
   return out;
@@ -68,7 +77,10 @@ function mergeRows(file, key, rows) {
   const mine = new Set(rows.map((r) => r[key]));
   for (const r of rows) {
     const old = byId.get(r[key]);
-    if (old && JSON.stringify(old) !== JSON.stringify(r)) throw new Error(`make-pvp: ${path.basename(file)} id ${r[key]} already taken by another row`);
+    // a row written by an earlier run with the original medal ids (before PRIZE_MEDAL) is ours too: replaced
+    const mapped = old && Array.isArray(old.id) && Array.isArray(old.type)
+      ? { ...old, id: old.id.map((v, i) => (old.type[i] === MEDAL && PRIZE_MEDAL.has(v) ? PRIZE_MEDAL.get(v) : v)) } : old;
+    if (old && JSON.stringify(mapped) !== JSON.stringify(r)) throw new Error(`make-pvp: ${path.basename(file)} id ${r[key]} already taken by another row`);
   }
   writeJson(file, [...have.filter((r) => !mine.has(r[key])), ...rows].sort((a, b) => a[key] - b[key]));
 }
@@ -88,4 +100,4 @@ function patch(outDir, { src } = {}) {
   return { weeks: weeks.length };
 }
 
-module.exports = { REGULAR_STAGE, DELUXE_STAGE, DELUXE_SCORE, loadWeeks, weekRows, patch };
+module.exports = { REGULAR_STAGE, DELUXE_STAGE, PRIZE_MEDAL, loadWeeks, weekRows, patch };

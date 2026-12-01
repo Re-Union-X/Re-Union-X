@@ -37,11 +37,39 @@ const tests = {
       assert.ok(ids.length >= 2, `score rows of ${w.pvpId}`);
     }
   },
-  deluxe_scores_rescaled() {
+  // user 01-12: a win gives the original 100 points, so the week's original thresholds stand (no Deluxe rescale)
+  deluxe_scores_original() {
     const out = pvp.weekRows([REG, DLX], { stageTemplate: TEMPLATE });
     const of = (w) => out.pvpScoreReward.filter((s) => s.scoreRewardId >= w.pvp.scoreStartReward && s.scoreRewardId <= w.pvp.scoreEndReward).map((s) => s.score);
-    assert.deepStrictEqual(of(DLX), [300, 500, 600, 750, 900]);
+    assert.deepStrictEqual(of(DLX), [300, 500, 1000, 1500, 2000]);
     assert.deepStrictEqual(of(REG), [300, 500]);
+  },
+  // the week record's medal prizes use the original server's ids (Blue Fairy LV n = 90206 + 10(n-1), ...): ours by name and LV
+  prize_medals_remapped() {
+    const s = (id, mid) => ({ ...score(id, 300), id: [mid, 77] });
+    const b = (id, mid) => ({ ...bracket(id, 1, 1, 1), type: [3, 99], id: [mid, 99] });
+    const w = week(2019101, 78610, '2019-04-02', [90206, 90276, 90316, 90326].map((m, i) => s(201911 + i, m)),
+      [90336, 90616, 90246].map((m, i) => b(186001 + i, m)));
+    const out = pvp.weekRows([w], { stageTemplate: TEMPLATE });
+    assert.deepStrictEqual(out.pvpScoreReward.map((r) => r.id[0]), [301495, 301502, 301682, 301683]);
+    assert.deepStrictEqual(out.rankingReward.map((r) => r.id[0]), [301684, 302016, 301499]);
+  },
+  unknown_prize_medal_stops() {
+    const w = week(2019102, 78610, '2019-04-09', [{ ...score(201921, 300), id: [90999, 0] }], [bracket(186101, 1, 1, 1)]);
+    assert.throws(() => pvp.weekRows([w], { stageTemplate: TEMPLATE }), /90999/);
+  },
+  every_prize_medal_exists() {
+    const medals = new Set(require('./master_data/medal.json').map((m) => m.medalId));
+    const md = path.join(__dirname, 'master_data');
+    const pvpRows = require('./master_data/pvp.json');
+    const rk = require('./master_data/rankingPvp.json');
+    const ids = new Set(rk.flatMap((r) => { const out = []; for (let i = r.pvpStartRank[0]; i <= r.pvpEndRank[0]; i++) out.push(i); return out; }));
+    const rows = [...JSON.parse(fs.readFileSync(path.join(md, 'pvpScoreReward.json'), 'utf8')),
+      ...JSON.parse(fs.readFileSync(path.join(md, 'rankingReward.json'), 'utf8')).filter((r) => ids.has(r.rankingRewardId))];
+    assert.ok(pvpRows.length > 100 && rows.length > 1000, 'served PvP tables');
+    const missing = new Set();
+    for (const r of rows) for (let i = 0; i < r.validReward; i++) if (r.type[i] === 3 && !medals.has(r.id[i])) missing.add(r.id[i]);
+    assert.deepStrictEqual([...missing], []);
   },
   arrays_cut_to_valid() {
     const out = pvp.weekRows([REG], { stageTemplate: TEMPLATE });
@@ -91,6 +119,20 @@ const tests = {
     assert.deepStrictEqual(snap(), first);
     assert.strictEqual(JSON.parse(first['rankingReward.json']).length, 4);
     assert.strictEqual(JSON.parse(first['stage.json']).length, 3);
+  },
+  // a row this script wrote before the medal remap (original medal id) is ours: replaced, not refused
+  patch_replaces_own_unmapped_row() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pvp-'));
+    const src = path.join(dir, 'src.json');
+    const b = { ...bracket(185001, 1, 1000, 30), type: [3, 99], id: [90276, 99] };
+    fs.writeFileSync(src, JSON.stringify({ weeks: [week(2019083, 78610, '2019-08-20', [score(201901, 300)], [b])] }));
+    const out = path.join(dir, 'm'); fs.mkdirSync(out);
+    fs.writeFileSync(path.join(out, 'stage.json'), JSON.stringify([TEMPLATE]));
+    const old = { ...b, type: [3, 0, 0, 0, 0, 0, 0, 0, 0, 0], id: [90276, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
+    const sch = pvp.weekRows([week(2019083, 78610, '2019-08-20', [score(201901, 300)], [b])], { stageTemplate: TEMPLATE }).rankingReward[0];
+    fs.writeFileSync(path.join(out, 'rankingReward.json'), JSON.stringify([{ ...sch, id: old.id }]));
+    pvp.patch(out, { src });
+    assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(out, 'rankingReward.json'), 'utf8')).map((r) => r.id[0]), [301502]);
   },
   patch_refuses_taken_reward_id() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pvp-'));

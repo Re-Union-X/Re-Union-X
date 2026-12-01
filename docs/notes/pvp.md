@@ -6,7 +6,7 @@ Spec `docs/superpowers/specs/2026-11-30-pvp-design.md`, plan `docs/superpowers/p
 ## Part 1 (30-11): master rows, week rotation, the PVP card
 
 - **Master** (`server/make-pvp.js`, private week record `KHUX_PVP_SRC`): 158 `pvp` / `rankingPvp` rows (2018-05 .. 2021-05),
-  419 `pvpScoreReward` rows (Deluxe 1,000 / 1,500 / 2,000 rescaled to 600 / 750 / 900), the PvP `rankingReward` brackets and
+  419 `pvpScoreReward` rows (original thresholds since 01-12: the Deluxe rescale to 600 / 750 / 900 dropped when a win became 100 points; 2019+ medal prizes remapped to our ids, Part 5), the PvP `rankingReward` brackets and
   stage 78610 / 78620. Revision 421, then 422.
 - **Week** (`server/pvp-rules.js`): one original week per game week, among those whose required Keyblades the player owns
   (by series = `keyblade.category`) and whose date is not after the story date; stored per game week.

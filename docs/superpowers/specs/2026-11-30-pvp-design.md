@@ -94,9 +94,9 @@ Notices and the docs, as for the rest of their donations.
 7. **Ticket Draw for 7★ Evolve Medals in scope**, as a part of its own. It is made payable with the Bronze / Silver / Gold Tickets
    of the 2018 weeks. It stays open for good, with no 31-03-2019 expiry, because the rotation comes back to the 2018 weeks.
    This is declared in a Notice. It unblocks I-126 and I-142.
-8. **Deluxe point prizes rescaled.** Only for the 34 Deluxe weeks, the `pvpScoreReward` thresholds (1,000 / 1,500 / 2,000) are
-   scaled so that the highest needs about 30 wins out of 35. The maximum is 35 × 30 = 1,050 points. Regular weeks (300 / 500)
-   are unchanged. This is declared in a Notice.
+8. **Deluxe point prizes ~~rescaled~~ original** (amended 01-12, user: a win gives the original 100 points, footage «100 Obtained
+   points!»). Every week keeps its original `pvpScoreReward` thresholds (300 / 500, Deluxe also 1,000 / 1,500 / 2,000 = 20 wins
+   at most of 35 battles); the earlier rescale to 600 / 750 / 900 is dropped.
 9. **Opponents use the week's required Keyblades** with random configurations (level, sub-slots, medals). Fully random Keyblades
    are not used: they would break the week's Keyblade rule.
 10. **Weekly Limited PvP missions in scope.** Their rewards follow the period of the chosen week's original date:
@@ -153,7 +153,7 @@ Notices and the docs, as for the rest of their donations.
   - `removePvpDecks` in preremove (I-038) is filled with the known element format.
 - **Tries:** `playNumber` counts down on `/pvp/start` and is reset at the day boundary of the fake clock.
 - **Result:** 1 win, 2 loss, anything else a draw. Over time counts as a loss, as in the original; the client already reports it so.
-- **Points:** 30 for a win, 10 for a loss or a draw. These are our own values (ReLux's), declared in a Notice.
+- **Points:** 100 for a win (original, amended 01-12), 10 for a loss or a draw (ours: no original value found), declared in a Notice.
   The «Points x» multiplier stays at x1.0.
 - **Point prizes:** the week's `pvpScoreReward` thresholds, paid when they are reached. Regular weeks use 300 / 500.
   Deluxe weeks are rescaled (decision 8).
@@ -246,7 +246,7 @@ Notices and the docs, as for the rest of their donations.
 
 ## Calls made by Claude (to check)
 
-- Points: 30 for a win, 10 for a loss or a draw. «Points x» stays x1.0. These are ReLux's values.
+- Points: 100 for a win (original), 10 for a loss or a draw (ours). «Points x» stays x1.0 (amended 01-12).
 - Three opponents per list, spread around the tier (easier / even / harder), re-rolled after each battle.
 - Power band proposed at 70 % .. 120 % of the player's PvP setup power.
 - The top prize bracket needs almost every battle of the week won.

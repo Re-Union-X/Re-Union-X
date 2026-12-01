@@ -184,7 +184,7 @@ const tests = {
     assert.strictEqual(s.battle.vsUserId, 100005);
   },
   status_matches_result() {
-    for (const [rt, status, gained] of [[1, 1, 30], [2, 2, 10], [0, 3, 10], [3, 3, 10]]) {
+    for (const [rt, status, gained] of [[1, 1, 100], [2, 2, 10], [0, 3, 10], [3, 3, 10]]) {
       const s = rules.newState();
       rules.startBattle(s, { dayIndex: 0, weekIndex: 0, vsUserId: 100001, pvpId: 7 });
       const c = rules.clearBattle(s, rt);
@@ -192,7 +192,7 @@ const tests = {
       assert.strictEqual(c.status, status, `rt ${rt}`);
       assert.strictEqual(c.gained, gained, `rt ${rt}`);
     }
-    assert.strictEqual(rules.WIN_POINTS, 30);
+    assert.strictEqual(rules.WIN_POINTS, 100);
     assert.strictEqual(rules.OTHER_POINTS, 10);
   },
   clear_is_idempotent() {
@@ -203,7 +203,7 @@ const tests = {
     assert.strictEqual(b.counted, false);
     assert.strictEqual(b.status, a.status);
     assert.strictEqual(b.points, a.points);
-    assert.strictEqual(s.points[0], 30);
+    assert.strictEqual(s.points[0], 100);
     assert.strictEqual(s.wins[0], 1);
   },
   clear_without_start_ignored() {
@@ -217,7 +217,7 @@ const tests = {
     rules.startBattle(s, { dayIndex: 30, weekIndex: 4, vsUserId: 100001, pvpId: 7 });
     const c = rules.clearBattle(s, 1);
     assert.strictEqual(c.weekIndex, 4);
-    assert.strictEqual(s.points[4], 30);
+    assert.strictEqual(s.points[4], 100);
     assert.strictEqual(s.points[5], undefined);
   },
   score_rows_paid_once() {

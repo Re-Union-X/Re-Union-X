@@ -16,7 +16,7 @@ const TRIES_PER_DAY = 5;
 const KEEP = 8; // game weeks / days kept in the state
 const NO_WEEK = 0; // state.weeks value of a game week with no playable week
 const VIP_TRIES_BONUS = 5;
-const WIN_POINTS = 30, OTHER_POINTS = 10;
+const WIN_POINTS = 100, OTHER_POINTS = 10; // win: the original «100 Obtained points!» (user 01-12); loss / draw ours
 
 const newState = () => ({ weeks: {}, lastPvpId: 0, days: {}, wins: {}, points: {}, decks: {}, played: {}, paid: {}, battle: null, battleSeq: 0, lastClear: null });
 

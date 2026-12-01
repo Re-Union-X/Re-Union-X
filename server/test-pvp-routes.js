@@ -307,16 +307,16 @@ const tests = {
     r.respond('/pvp/start', 'POST', { vsUserId: vs });
     const out = r.respond('/pvp/clear', 'POST', { resultType: 1, maximumDamage: 5, guiltBurstMaximumDamage: 0 }).body;
     assert.strictEqual(out.status, 1);
-    assert.deepStrictEqual(out.userPvpRanking, { rank: 97, class: 1, point: 30 });
+    assert.deepStrictEqual(out.userPvpRanking, { rank: 97, class: 1, point: 100 });
     assert.strictEqual(out.getLux, 0);
     assert.deepStrictEqual(out.stageRewardUserMedalIds, []);
     // rows 1..2 of the week only (row 3 is outside scoreStartReward..scoreEndReward)
     assert.deepStrictEqual(r.calls.presents.map((a) => [a[0], a[1], a[2], a[3]]), [[3, 90206, 2, 'PvP: 30 points']]);
     assert.deepStrictEqual(r.calls.missions, [['pvp', 1]]);
     assert.deepStrictEqual(r.respond('/pvp/rewardlist', 'GET', null).body.scoreRewardId, [1]);
-    assert.strictEqual(r.respond('/pvp/rewardlist', 'GET', null).body.pvpPoint, 30);
+    assert.strictEqual(r.respond('/pvp/rewardlist', 'GET', null).body.pvpPoint, 100);
     const p = r.respond('/pvp', 'GET', null).body.pvp;
-    assert.strictEqual(p.pvpPoint, 30);
+    assert.strictEqual(p.pvpPoint, 100);
     assert.strictEqual(p.pvpRank, 97);
   },
   clear_route_twice() {
