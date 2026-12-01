@@ -122,3 +122,33 @@ trick panels showed empty (fix to bench); a win and the rank result scene not se
 - **Opponent name panels**: the client already places the opponent's trick / ability name label at x −128; the JP
   armature's bones `PetSkillPanel3` / `SkillPanel03` (scaleX −1) mirrored it off screen. Served at scaleX +1
   (`ARM_BONE_SCALE`): the opponent's Spirit trick names now show (bench + user 01-12). The server's `pvp.pet` was right.
+
+## Part 4 (01-12): generated opponents
+
+Plan `docs/superpowers/plans/2026-12-01-pvp-part4.md`, ledger `.superpowers/sdd/2026-12-01-pvp-part4/progress.md` (rulings).
+
+- **Generator** (`pvp-opponents.js` `generate`, pure, seeded; context from `server.js` `pvpOpponentCtx`): the week's Keyblade
+  series (keyblade `category`) at a level by tier, decks that fit the slots (attribute 4 / darklight 3 = any), an attack and a
+  buff / debuff medal in each deck, no medal twice, tiers 1..8 = 1 + floor(wins / 4) (rarity, level, traits, SA Bonus).
+- **Medal pool**: combat medals (`type` 1, `burstId` > 0, not boosted copies) released by the week's date (gacha catalog dates);
+  **when they cannot reach the band, the medals released up to the story date** (user 01-12: SN++ setups against a 2018-05 week
+  capped every card at ~35.8k; the 2018-05 pool tops at 8,453 attack).
+- **Power band**: 70 %..120 % of the player's PvP setup power (the mirror's card average). A card the band has to move goes to
+  80 / 95 / 110 % (easier / even / harder); the three cards are **listed from the easiest to the hardest**.
+- **Look**: random gender; hair / face / skin / hair colour of that gender; bodies (Avatar Board `rewardSelect` 23) and
+  accessories (`rewardSelect` 20) only from Avatar Board rewards; the body's `setCloth`, plus at most one more accessory.
+- **Spirit**: the player's pet re-pointed (Part 3) with a **random outfit from the served `petParts`** (one series for ears /
+  head / legs / body / tail, up to two accessories); the card's `userPetCoordinate` is the same object (user 01-12: every card
+  showed the pink default).
+- **Ids**: opponent Keyblades `KB_BASE` 7000000 + n (the synthetic ids work in battle), decks `pvpDeckId`, medals / traits
+  8000000 + n. Without the context the mirror is served (`[pvp] generator off: <why>` when the dep fails).
+
+### Bench 01-12 afternoon (save pvp1c, resources 226)
+
+| Check | Result |
+|---|---|
+| Wins 0 / 1 | three cards with different looks, unions and Spirits; a full match won against a generated opponent (no crash) |
+| Wins 28 (tier 8), week 2018-05, SN++ setups | before the wider pool: every card capped at ~35.8k; after: 69,670 / 84,136 / 72,703 (now listed sorted), later medals used |
+| Tier 8 match | full match to the end against Orrin (84k), lost, +10, no crash |
+
+Save pvp1c now: week 465 at 380 points and 28 wins (reset `pvp.wins` for low tiers).
