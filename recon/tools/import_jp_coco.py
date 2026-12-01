@@ -889,7 +889,17 @@ LWF_ALIAS = {'lwf/sphere/SphereMap_Complete/SphereMap_Complete_382e706e67.png':
 # LWF textures lost from every dump and rebuilt (user approval 01-12), kept privately with their record (README.md), same
 # served name: the «E» and «T» of the PvP loss title Result_lose (only R S U L exist; the fill below gave the E and the «D»
 # of Result_Reward, «RESULp»). Used before LWF_FILL, only where no original file exists
-LWF_RECON = os.path.join(private_tools.root(), 'result_lose_recon', 'files')
+# and (user approval 01-12) the PvP appear / vanish / round-change motions pvp_start, pvp_total_*, bwait_* (every texture lost
+# from the dumps; the fill by name stretched pictures of unrelated LWFs into them): pvp_appear_recon (README, MAPPING.md)
+LWF_RECON = [os.path.join(private_tools.root(), d, 'files') for d in ('result_lose_recon', 'pvp_appear_recon')]
+
+
+def lwf_recon(name):
+    for root in LWF_RECON:
+        p = os.path.join(root, *name.split('/'))
+        if os.path.isfile(p):
+            return p
+    return None
 fill_idx = {}
 for fd in LWF_FILL:
     if os.path.isdir(fd):
@@ -921,8 +931,8 @@ for d in JP_LWF:
                 continue
             if name in LWF_ALIAS and LWF_ALIAS[name] in have:
                 have[name] = have[LWF_ALIAS[name]]
-            elif os.path.isfile(os.path.join(LWF_RECON, *name.split('/'))):
-                have[name] = os.path.join(LWF_RECON, *name.split('/'))
+            elif lwf_recon(name):
+                have[name] = lwf_recon(name)
             elif t.decode() in fill_idx:
                 have[name] = fill_idx[t.decode()]
             else:

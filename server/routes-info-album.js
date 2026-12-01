@@ -527,6 +527,7 @@ const DIFFERENCES_BODY = [
   'Limited Missions rotate among the original campaigns: one monthly Lux campaign and one short campaign each week.',
   'The Coliseum **Select a mode.** window is the original one; only its two titles, **PVE** and **PVP**, are {rebuilt} in English, because the surviving files hold the Japanese ones.',
   'After a lost PvP match the title **RESULT** is the original one, except its **E** and **T**: they are {rebuilt} in the same style, because the surviving files lost those two letters.',
+  'In PvP the data effect that brings the players in and out of the arena, and the Keyblade streak between rounds, use pictures taken from the same effects elsewhere in the game, because their own were lost; two small pieces (a white cube and one frame of the hexagons) are {rebuilt}.',
   'When your Spirit unlocks after Story Quest 14, its original tutorial pages appear once (**Adventuring with Spirits** and **Spirit Training** on the Home screen, **Spirit Slot Unlocked** in Equipment, **Ranking Up Spirits** on the Gear tab of the Spirit window): their pictures are {rebuilt} in English, because the surviving files hold only the Japanese ones; the text below each picture is the original.',
   '## Medals',
   'A few Spirit parts without original graphics are replaced by a similar part.',
