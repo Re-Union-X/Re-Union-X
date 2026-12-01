@@ -27,6 +27,8 @@ const NUM_PARTICIPANT = 100;
 // «Points x%01.1f» on the opponent card = pointRatio / 10000 (client FUN_0097df14, constant DAT_01763f00 = 10000.0; bench
 // 01-12: 100, 10 and 1 all read x0.0): 10000 = x1.0, the spec's fixed multiplier
 const POINT_RATIO = 10000;
+// card ranks as a share of the player's rank: near / middle / far band above the player (original lists, research 01-12)
+const CARD_RANK = [0.92, 0.7, 0.5];
 const RANKING_KEYS = { '/ranking/pvp': 'pvpRanking', '/ranking/pvp/own': 'pvpRankingOwn', '/ranking/pvp/border': 'pvpRankingBorder' };
 
 // GET /pvp when no week qualifies: a served row (the client reads it without a check), no tries, no ranking
@@ -161,9 +163,13 @@ function routesPvp(deps) {
     const list = built.map((x) => x.o);
     s.vs = { weekIndex: wi, seed, list, power };
     savePlayer();
-    return built.map(({ m }) => {
+    // each card's rank shows its difficulty, as in the original (every opponent ranked above the player): the easiest card near,
+    // the hardest far (user 01-12; the cards stay sorted from the easiest to the hardest). Part 5 replaces the rank itself.
+    const own = rules.rankOf(s.wins[wi]);
+    const rankOfCard = (i) => Math.max(1, Math.min(own - 1, Math.round(own * CARD_RANK[i])));
+    return built.map(({ m }, i) => {
       return { supportUser: m.element, attackAverage: m.attackAverage, defenceAverage: m.defenceAverage,
-        pvpRank: rules.rankOf(s.wins[wi]), pointRatio: POINT_RATIO,
+        pvpRank: rankOfCard(i), pointRatio: POINT_RATIO,
         // the opponent's Spirit outfit on the card (the /pet/coordinate object, as in the battle); no pet: 0 as benched in Part 3
         userPetCoordinate: m.pet && m.pet.userPetCoordinate ? m.pet.userPetCoordinate : 0 };
     });

@@ -229,7 +229,7 @@ const tests = {
       assert.strictEqual(o.userPetCoordinate, 0);
       assert.strictEqual(typeof o.attackAverage, 'number');
       assert.strictEqual(typeof o.defenceAverage, 'number');
-      assert.strictEqual(o.pvpRank, 100);
+      assert.ok(o.pvpRank >= 1 && o.pvpRank < 100, `rank ${o.pvpRank} above the player's 100th`); // cards_rank_by_difficulty
     }
   },
   vs_list_empty_without_week() {
@@ -385,6 +385,18 @@ const tests = {
       const avg = vs.map((v) => v.attackAverage);
       assert.deepStrictEqual(avg, avg.slice().sort((a, b) => a - b), `wins ${wins}: ${avg}`);
       assert.deepStrictEqual(player.pvp.vs.list.map((o) => o.vsUserId), vs.map((v) => v.supportUser.supportUserId));
+    }
+  },
+  // user 01-12: the cards show their difficulty by rank, as the original did (every opponent ranked above the player: near /
+  // middle / far band; original lists ~0.86-0.97 / 0.6-0.92 / 0.4-0.55 of the player's rank): easiest card near, hardest far
+  cards_rank_by_difficulty() {
+    for (const [wins, own] of [[0, 100], [10, 70], [33, 1]]) {
+      const { r, player } = deckServer({ oppCtx: stubCtx() });
+      r.respond('/pvp', 'GET', null);
+      player.pvp.wins[clock.weekIndex(NOW)] = wins;
+      const ranks = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers.map((v) => v.pvpRank);
+      const want = [0.92, 0.7, 0.5].map((f) => Math.max(1, Math.min(own - 1, Math.round(own * f))));
+      assert.deepStrictEqual(ranks, want, `wins ${wins}: ${ranks}`);
     }
   },
   start_matches_card() {
