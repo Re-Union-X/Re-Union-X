@@ -152,3 +152,15 @@ Plan `docs/superpowers/plans/2026-12-01-pvp-part4.md`, ledger `.superpowers/sdd/
 | Tier 8 match | full match to the end against Orrin (84k), lost, +10, no crash |
 
 Save pvp1c now: week 465 at 380 points and 28 wins (reset `pvp.wins` for low tiers).
+
+### After the bench (01-12)
+
+- Cards: «AVERAGE» is fixed text 106140133 (client FUN_00983610) and the original always showed «Points x1.0» (66 cards in 6
+  videos): both kept. Each card's `pvpRank` shows its difficulty as the original did (every opponent ranked above the player):
+  0.92 / 0.7 / 0.5 of the player's rank (min 1); cards stay sorted from the easiest (user 01-12).
+- Music: the original PvP stage rows use 501000420 (`oc_bgm_000002`) in `bgmField` / `bgmBattle` / `bgmBoss` (ReLux device master;
+  footage utsHosNN5Sg audio-matched); our template's `bgmBoss` 501000130 was the story boss theme. Fixed in `make-pvp.js`,
+  master revision 423, confirmed by the user.
+- Appear / vanish (open): original = a «data» effect (cubes, wireframe cage, digits, beam) at the battle start and the match end,
+  only the Keyblade streak at a round change; motions `pvp_start`, `pvp_total_*`, `bwait_*`, all textures missing from the JP dump
+  (research tmp\pvp	ask6). Original win = «100 Obtained points!» (ours 30): Part 5.
