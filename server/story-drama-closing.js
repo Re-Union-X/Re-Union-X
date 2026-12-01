@@ -81,11 +81,15 @@ function moveClosingAfter(s, overlayClosing) {
 
 // the 2021 story fields carry a closing list (Quests 34, 200, 350): merged with ours, never dropping an id our row serves
 // (e.g. the dialogues restored by I-014). Both orders are kept: before one of our ids that the 2021 list holds, the 2021
-// ids preceding it come first; the 2021 ids left over go last. Max 5.
+// ids preceding it come first; the 2021 ids left over go last. Max 5. A closing owned by one quest (CLOSING_OWNER) is never
+// merged into another one: the 2021 row of Quest 200 lists Quest 34's «A New Accessory» (I-358).
+const CLOSING_OWNER = new Map([[2101101, 34], [1120101, 34]]);
 function mergeAfter(s, r) {
-  const ours = (s.afterDramaId || []).slice(0, s.validAfterDrama).map((id, i) => [id, (s.afterDramaType || [])[i] || 0]);
+  const foreign = (id) => s.id !== undefined && CLOSING_OWNER.has(id) && CLOSING_OWNER.get(id) !== s.id;
+  const ours = (s.afterDramaId || []).slice(0, s.validAfterDrama).map((id, i) => [id, (s.afterDramaType || [])[i] || 0])
+    .filter(([id]) => !foreign(id));
   const theirs = (r.afterDramaId || []).slice(0, r.validAfterDrama).map((id, i) => [id, (r.afterDramaType || [])[i] || 0])
-    .filter(([id]) => id);
+    .filter(([id]) => id && !foreign(id));
   const out = [];
   const add = (d) => { if (!out.some((o) => o[0] === d[0])) out.push(d); };
   let j = 0;

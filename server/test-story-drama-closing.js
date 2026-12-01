@@ -74,6 +74,14 @@ assert.deepStrictEqual([s40.validAfterDrama, s40.afterDramaId, s40.afterDramaTyp
 const s39 = { validAfterDrama: 5, afterDramaId: [1, 2, 3, 4, 5], afterDramaType: [0, 0, 0, 0, 0] };
 mergeAfter(s39, { validAfterDrama: 1, afterDramaId: [6], afterDramaType: [0] });
 assert.strictEqual(s39.validAfterDrama, 5, 'max 5 per side');
+// I-358: the closings of Quest 34 (2101101 «A New Accessory», 1120101) never close another quest, even when the 2021 row of
+// Quest 200 lists them and the split overlay is missing (public checkout) or not applied
+const s41 = { id: 200, validAfterDrama: 3, afterDramaId: [2061101, 2101101, 1120101], afterDramaType: [0, 0, 0] };
+mergeAfter(s41, { validAfterDrama: 3, afterDramaId: [2061101, 2999910, 2101101], afterDramaType: [0, 1, 0] });
+assert.deepStrictEqual(s41.afterDramaId, [2061101, 2999910], 'Quest 200 never takes the closing of Quest 34');
+const s42 = { id: 34, validAfterDrama: 1, afterDramaId: [2999920], afterDramaType: [0] };
+mergeAfter(s42, { validAfterDrama: 2, afterDramaId: [2999920, 2101101], afterDramaType: [0, 0] });
+assert.deepStrictEqual(s42.afterDramaId, [2999920, 2101101], 'Quest 34 keeps its own closing');
 
 // user 27-11: Quests 34, 200, 201 take the 2021 split of the overlay (2016 rows were an older version)
 assert.deepStrictEqual(SPLIT_2021_QUESTS, [34, 200, 201]);
