@@ -2003,7 +2003,7 @@ function sanitizeBanners(catalog) {
   });
   return { ...catalog, banners };
 }
-const gachaCatalog = () => (gachaCatalogMemo ??= sanitizeBanners(gachaData.loadCatalog(GACHA_FILE)));
+const gachaCatalog = () => (gachaCatalogMemo ??= sanitizeBanners(gacha.withTicketDraws(gachaData.loadCatalog(GACHA_FILE))));
 // righe boosted del master medal (medal-boost.boostedIndex: 'normale:str:def' -> medalId), per enhance.boosted
 let gachaBoostMemo = null;
 const gachaBoostedIndex = () => (gachaBoostMemo ??= medalBoost.boostedIndex(masterRows('medal')));

@@ -118,7 +118,8 @@ function expandPool(banner, catalog, at) {
     const ev = p.evolve || [];
     const top = Math.max(...ev.map(([, lv]) => lv));
     const rest = ev.length > 1 ? 0.9 / (ev.length - 1) : 1;
-    const weighted = ev.map(([id, lv]) => [id, ev.length > 1 ? (lv === top ? 0.1 : rest) : 1]);
+    // pool.uniform (the PvP Ticket Draws, user 01-12): every level equally likely
+    const weighted = ev.map(([id, lv]) => [id, p.uniform ? 1 / ev.length : ev.length > 1 ? (lv === top ? 0.1 : rest) : 1]);
     return { pool: {}, featuredIds: [], listIds: [], listNames: [], featuredNames: [], weighted,
       slotNames: res.map(() => []), pityNames: [], pityIds: [], tiers: new Map(), medalInfo: new Map() };
   }

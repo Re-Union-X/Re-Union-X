@@ -83,7 +83,7 @@ const tDraw = mk({ payType: 8, currency: 'draw', prices: [1], start: '2016-12-05
 const tSpooky = mk({ payType: 8, currency: 'spooky', prices: [1], start: '2016-12-03' });
 s = g.shopBanners([tSpooky, tDraw], opt);
 check(s.includes(tDraw) && !s.includes(tSpooky), 'payType 8: una sola valuta, la prima in ordine');
-check(g.drawable(inside, sizes) && g.drawable(mk({ payType: 9, currency: 'points' }), sizes) && !g.drawable(mk({ payType: 4 }), sizes), 'drawable (payType 9 Draw Points since 03-11)');
+check(g.drawable(inside, sizes) && g.drawable(mk({ payType: 9, currency: 'points' }), sizes) && g.drawable(mk({ payType: 4 }), sizes) && !g.drawable(mk({ payType: 3 }), sizes), 'drawable (payType 9 Draw Points since 03-11; 4/5/6 PvP tickets since PvP Part 6)');
 
 // valute
 const old = { limitedDrawTicket2: 7 };
@@ -176,7 +176,8 @@ check(g.checkDraw({ ...cheap, vipDraw: true }, pc, { count: 3 }, dopt) === 'VIP 
 check(g.checkDraw({ ...cheap, vipDraw: true }, pc, { count: 3 }, { ...dopt, vip: true }) === null, 'VIP Draw con il benefit');
 check(g.checkDraw({ ...cheap, unlockQuest: 540 }, pc, { count: 3 }, dopt) === 'banner bloccato', 'banner bloccato');
 check(g.checkDraw({ ...cheap, unlockQuest: 540 }, pc, { count: 3 }, { ...dopt, show: new Set([cheap.rowId]) }) === null, 'show sblocca');
-for (const pt of [4, 5, 6]) check(g.checkDraw({ ...cheap, payType: pt }, pc, { count: 3 }, dopt) === `payType ${pt} non estraibile`, `payType ${pt}`);
+// payType 4/5/6 (PvP tickets) are drawable since PvP Part 6; 2 / 3 still are not
+for (const pt of [2, 3]) check(g.checkDraw({ ...cheap, payType: pt }, pc, { count: 3 }, dopt) === `payType ${pt} non estraibile`, `payType ${pt}`);
 check(g.checkDraw(mk({ prices: [3000] }), pc, { count: 10 }, dopt) !== null, 'jewel insufficienti');
 check(g.checkDraw(first, { freeStone: 0 }, { count: 10 }, dopt) === null, 'FIRST_FREE: gratuita anche senza Jewel');
 check(g.checkDraw(cheap, pc, { count: 3 }, { ...dopt, freeSlots: 2 }) !== null, 'box without room for 3 (capacity + 50)');

@@ -53,7 +53,22 @@ const SHOP_MAX = 20; // fino a 19 banner nella stessa settimana dell originale (
 // payType 8: player.drawTickets[currency]; payType 9 Draw Points (Draw Points Deal): player.drawPoints, served as
 // userPoint.limitedDrawTicket3 (client 4.3.1: the payType 9 plate reads limitedDrawTicket3 with icon 42; points from selling
 // Attack Medals of Tier >= 2, medal.sellTicket = Tier, server.js respondMedalSell)
-const WALLET = { 1: 'freeStone', 7: 'limitedDrawTicket1', 9: 'drawPoints' };
+// payType 4/5/6: the Bronze / Silver / Gold Tickets of the PvP prizes (userPoint.drawTicket1-3, PvP Part 6)
+const WALLET = { 1: 'freeStone', 4: 'drawTicket1', 5: 'drawTicket2', 6: 'drawTicket3', 7: 'limitedDrawTicket1', 9: 'drawPoints' };
+// PvP Part 6 (user 01-12): the Ticket Draws of N40755 (Bronze B0309 LV 1-3, Gold B0311 LV 5-8, Silver B0392 LV 4-8; the
+// catalogue keeps them catalogOnly PVP_TICKETS) become drawable, listed in every week after their story unlock, with uniform
+// levels (no original odds: ours, declared in the Notice); the Platinum Ticket Draw B0456 stays listed after its 2020-10-20 end
+// (Platinum prizes of the rotated 2019-20 weeks). B0312 (Silver LV 3-8, until 2018-09-13) stays off.
+const TICKET_DRAWS = new Set(['B0309', 'B0311', 'B0392']);
+const ALWAYS_LISTED = new Set([...TICKET_DRAWS, 'B0456']);
+function withTicketDraws(catalog) {
+  const banners = (catalog.banners || []).map((b) => {
+    if (TICKET_DRAWS.has(b.rowId)) return { ...b, catalogOnly: null, alwaysListed: true, pool: { ...b.pool, uniform: true } };
+    if (ALWAYS_LISTED.has(b.rowId)) return { ...b, alwaysListed: true };
+    return b;
+  });
+  return { ...catalog, banners };
+}
 const TICKET_CURRENCIES = ['draw', 'holiday', 'spooky', 'moogle'];
 // Item id of a type 41 reward (Draw Ticket) -> payType 8 currency: 0 Draw Ticket, 1 Holiday Draw Ticket, 2 Spooky Cookie,
 // 3 Moogle Point. Ours: the original had one currency renamed by the event (itemId 0); the server keeps them apart.
@@ -91,7 +106,7 @@ function priceFor(b, player) {
   const p = b.prices || [];
   return p.length ? Math.max(0, p[Math.min(drawCount(player, b), p.length - 1)]) : 1;
 }
-const DRAWABLE_PAY = [1, 7, 8, 9];
+const DRAWABLE_PAY = [1, 4, 5, 6, 7, 8, 9];
 const drawable = (b, sizes) => !b.catalogOnly && DRAWABLE_PAY.includes(b.payType) && sizes.has(b.lotCount);
 // Prima quest della storia da cui un banner estraibile spende il biglietto di una missione Limited (sp3 5): rewardType 40
 // Platinum Ticket (payType 7), 41 Draw Ticket (payType 8, valuta draw), 42 Draw Points (payType 9: also the first quest from
@@ -130,7 +145,7 @@ const listedCurrency = (list) => list.find((b) => b.payType === 8)?.currency || 
 
 function shopBanners(banners, { storyQuest, storyDay, shopFrom, shopTo, sizes, show = new Set(), seasonal = [], pinned = null }) {
   const inside = (b) => (b.start >= shopFrom && (b.end || '2099-12-31') <= shopTo ? 1 : 0);
-  const inWindow = (b) => (shopFrom ? b.start <= shopTo && (b.end || '2099-12-31') >= shopFrom : activeOn(b, storyDay));
+  const inWindow = (b) => !!b.alwaysListed || (shopFrom ? b.start <= shopTo && (b.end || '2099-12-31') >= shopFrom : activeOn(b, storyDay));
   const top = [...seasonal, ...(pinned ? [pinned] : [])].filter((b, i, a) => a.findIndex((x) => x.drawMedalTypeId === b.drawMedalTypeId) === i);
   const topIds = new Set(top.map((b) => b.drawMedalTypeId));
   const pick0 = banners.filter((b) => !topIds.has(b.drawMedalTypeId) && drawable(b, sizes)
@@ -1005,6 +1020,6 @@ function catalogPage(banners, ctx) {
 module.exports = { spanDays,
   KIND_OPTS, niceRange, PAY_ICON, MEDAL_GALLERY_HREF,
   KEPT_STYLE, CATALOG_PLATE_STYLE, CATALOG_PAY_TYPE, PAY_ICON_KEYS, page, PIN_JS, esc,
-  TUTORIAL_BANNER, tutorialOpen, tutorialRow, SHOP_MAX, WALLET, shopLeaveWeeks, TICKET_CURRENCIES, ticketCurrency, ticketsOf, walletName, balance, priceFor, drawable, ticketUnlockQuest, shopBanners, listedCurrency, catalogRow, catalogPlate,
+  TUTORIAL_BANNER, tutorialOpen, tutorialRow, SHOP_MAX, WALLET, withTicketDraws, shopLeaveWeeks, TICKET_CURRENCIES, ticketCurrency, ticketsOf, walletName, balance, priceFor, drawable, ticketUnlockQuest, shopBanners, listedCurrency, catalogRow, catalogPlate,
   dayLeft, drawsLeft, gachaListData, warrantFields, guardWarrant, warrantDedupe, warrantStripBytes, WARRANT_LIST_MAX, WARRANT_HARD_MAX, checkDraw, payDraw, drawState, drawEffect, drawResultFields, detailPage, oddsPage, catalogPage, gameYearOf, GAME_YEARS, hereYear, hereMark, hereRow, HERE_CSS, payGroupOf, isVip, medalSearch, stateOf, RESTORED_QUEST, isFreeLike, isFreeDaily, pinnable, pinnedBanner,
 };
