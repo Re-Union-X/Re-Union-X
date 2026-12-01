@@ -688,42 +688,35 @@ The screens have their own APIs, described in the area files: medals
   Before that the tables were empty (offline 5.0.1) and the server replied status 2 with no stages.
 
 <a id="pvp"></a>
-## Coliseum PvP (actions 194-205)
+## Coliseum PvP (actions 193-205)
 
-«Empty» but valid state in `respondPvp` (server.js, route `pvp`). A missing mandatory key =
-«200 ERROR :<id>». Types as in `recon/tools/response_schema.py`.
+Routes in `server/routes-pvp.js` (rules `pvp-rules.js`, opponents `pvp-opponents.js`); facts and bench tables in
+[pvp](pvp.md). A missing mandatory key = «200 ERROR :<id>». Formats verified on the bench (Parts 1-3, 30-11 / 01-12):
 
-| Action | Request | Mandatory keys | Server response |
-|---|---|---|---|
-| 195 | GET `/pvp` | `pvp {pvpId, playNumber, pvpPoint, pvpClass, pvpRank` uint, `openRankingId` uint64, `numParticipant` uint`}` | pvpId `KHUX_PVP_ID` (1), pvpClass 1, rest 0 |
-| 196/197 | GET/POST `/pvp/keyblade` | `pvp.keybladeIds` [uint64], `pvp.userDecks` (as `/user/deck`) | saved keybladeIds (`player.pvpKeybladeIds`, empty), userDecks = `/user/deck` |
-| 198 | GET `/pvp/vs_list` | `vsUsers` [] | `[]` |
-| 199 | GET `/ranking/pvpParade` | `pvpParade {pvpClass uint, rankingPvpTopRanker []}` | class 1, nobody |
-| 200/201/202 | GET `/ranking/pvp`, `/own`, `/border` | `pvpRanking` / `pvpRankingOwn` / `pvpRankingBorder` = `{rankingDatas [], rankingStatus int, rankingTermStart, rankingTermEnd}` (dates "YYYY-MM-DD HH:MM:SS") | status 2, no data, season = current month |
-| 203 | GET `/pvp/rewardlist` | `pvpPoint` uint64, `scoreRewardId` [uint] | 0, `[]` |
-| 204/205 | POST `/pvp/entry`, DELETE `/pvp/lock` | — | only `ret` |
+| Action | Request | Mandatory keys / served answer |
+|---|---|---|
+| 195 | GET `/pvp` | `pvp {pvpId, playNumber, pvpPoint, pvpClass, pvpRank` uint, `openRankingId` uint64, `numParticipant` uint`}`: the live week of the session (one original week per game week), playNumber = tries left today (5, 10 with VIP); no week: a served row with 0 tries (card grey) |
+| 196/197 | GET/POST `/pvp/keyblade` | `pvp.keybladeIds` [uint64], `pvp.userDecks` (never empty; PvP setups with ids 9000000 + userKeybladeId, separate from the normal decks) |
+| 198 | GET `/pvp/vs_list` | `vsUsers [{supportUser (player element), attackAverage, defenceAverage, pvpRank, pointRatio, userPetCoordinate}]`; «Points x%01.1f» = pointRatio / 10000 (10000 = x1.0); three opponents, a new list at every open |
+| 193 | POST `/pvp/start` `{vsUserId}` | `pvp {keybladeIds, guiltBurstLv, memberCount, userData {user, userPoint, userDetail, stageResumption, medalResumption}, userKeyblades, userDecks, userAvatar, emblemIds, userMedals, userSkills, [pet]}`, NO statusMsg; uses a try; the opponent's ids are synthetic (8000000+, the pet too) |
+| 194 | POST `/pvp/clear` `{resultType}` | the `/stage/clear` body in its key order with `userPvpRanking {rank, class, point}`, `status` 1 win / 2 loss / 3 draw, `getLux` 0; counted once per started battle; reached `pvpScoreReward` rows go to the Presents |
+| 203 | GET `/pvp/rewardlist` | `pvpPoint` uint64, `scoreRewardId` [uint] paid this week |
+| 199 | GET `/ranking/pvpParade` | `pvpParade {pvpClass uint, rankingPvpTopRanker []}` (Part 5) |
+| 200/201/202 | GET `/ranking/pvp`, `/own`, `/border` | `{rankingDatas [], rankingStatus 2, rankingTermStart, rankingTermEnd}` (Part 5 fills them) |
+| 204/205 | POST `/pvp/entry`, DELETE `/pvp/lock` | only `ret` |
 
-- Element of `rankingDatas`: a complete player (`userData`, `userDetail`, `userKeyblades`, `userDecks`,
-  medals, skills, avatar, `pvp/keyblade`, `userPvpRanking`). `rankingStatus`: 2 = list, 1 and 3 = texts.
-  The client shows `rankingTermEnd`.
-- Sequence of the PvP tab of AdventureTop: DELETE `/pvp/lock` -> `/pvp` -> `/pvp/keyblade` ->
-  `/pvp/vs_list` -> panel `cocostudio/publish/AdventureTop2_PvP_Button.json` (Button_PvPStart/
-  Txt_PvPStart, Button_Ranking, Button_Reward, PvP_DetailButton(_Panel/_Draw), PvP_Point_DetailBut,
-  Txt_PvP_Detail). The rankings (200-202) are requested by the Ranking scene; `/ranking/reward/check`
-  (142) too.
-- **Blocking: master row `pvp`**: the PvP tab needs it (detailUrl, rankingId,
-  scoreStartReward/EndReward of the row): with an empty `master_data/pvp.json` it crashes as soon as it
-  is built. Schema (`master_types_ww431.json`): pvpId, stageId, stageBinId, dayCount, benefitDayCount,
-  battleTimeout, validHoldKeyblade, holdKeyblade int[9], validRank, rankUpPer int[8], rankDownPer
-  int[8], groupId, scoreStartReward, scoreEndReward, rankingId, detailUrl string(512), startTime,
-  endTime. A placeholder row (pvpId 1, rankingId 0 = no `rankingPvp` row, so the client hides the
-  widget; scoreStartReward 1 > scoreEndReward 0 = no reward) requires
-  a new `KHUX_REVISION`. `pvpScoreReward` and `rankingPvp` are empty too.
-- Missing layouts (catalog `missing_layouts.txt`): `AdventureTop2_PvP_Button`, `PvP_PlayerInfo`,
-  `PvP_KeyBladeButton`, `PvP_KeyBladeBut_Base`, `DeckEdit_KeyBladeButton_PvP`, `StartDeckPvPScene`,
-  `RankingPvPScene`, `Ranking_Result_PvP`, `BattleResultPvPWinScene`/`LoseScene`, Ranking_* .
-- Remaining: real battle (`/pvp/entry` 204 with an opponent from `vsUsers`, `/pvp/clear` 194 not
-  analyzed), rankings with players, rewards (`pvpScoreReward`, `rankingPvp`).
+- Request order: `POST /pvp/entry` right after the PVP card tap, then `DELETE /pvp/lock` -> `/pvp` -> `/pvp/keyblade` ->
+  `/pvp/vs_list`.
+- Element of `rankingDatas`: a complete player (`userData`, `userDetail`, `userKeyblades`, `userDecks`, medals, skills,
+  avatar, `pvp/keyblade`, `userPvpRanking`). `rankingStatus`: 2 = list, 1 and 3 = texts. The client shows `rankingTermEnd`.
+- Master row `pvp` is read without a check (a missing pvpId = crash). Schema (`master_types_ww431.json`): pvpId, stageId,
+  stageBinId, dayCount, benefitDayCount, battleTimeout, validHoldKeyblade, holdKeyblade int[9], validRank, rankUpPer int[8],
+  rankDownPer int[8], groupId, scoreStartReward, scoreEndReward, rankingId, detailUrl string(512), startTime, endTime
+  (rows from `make-pvp.js`, 158 original weeks).
+- Prize types of `pvpScoreReward`: 37/38/39 Bronze / Silver / Gold Ticket are kept as `userPoint.drawTicket1-3` (spent by the
+  Ticket Draw, PvP Part 6).
+- Assets the battle and result scenes load by path (none in the WW resources, imported from JP 4.3.1): see
+  [pvp](pvp.md) «Part 3».
 
 <a id="party-ranking"></a>
 ## Party and rankings (home Rankings)
