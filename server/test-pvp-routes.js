@@ -365,13 +365,27 @@ const tests = {
     r.respond('/pvp', 'GET', null);
     player.pvp.wins[clock.weekIndex(NOW)] = 8;
     const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers;
-    assert.deepStrictEqual(player.pvp.vs.list.map((o) => o.tier), [2, 3, 4]);
+    // the list is sorted by power (cards_sorted_by_power): tiers and slots as sets
+    assert.deepStrictEqual(player.pvp.vs.list.map((o) => o.tier).sort(), [2, 3, 4]);
     assert.ok(player.pvp.vs.list.every((o) => Number.isFinite(o.seed)));
-    assert.deepStrictEqual(player.pvp.vs.list.map((o) => o.slot), [0, 1, 2], 'easier / even / harder');
+    assert.deepStrictEqual(player.pvp.vs.list.map((o) => o.slot).sort(), [0, 1, 2], 'easier / even / harder');
     assert.strictEqual(vs.length, 3);
     assert.ok(vs.every((v) => v.supportUser.userAvatar !== undefined && v.pointRatio === 10000));
     // generated, not the mirror: Keyblades with synthetic ids
     assert.deepStrictEqual(r.calls.ctx[0], 2018070);
+  },
+  // bench 01-12 (wins 28: 69670 / 84136 / 72703): the cards are listed from the easiest to the hardest, and each card still
+  // starts the opponent it shows
+  cards_sorted_by_power() {
+    for (const wins of [0, 8, 28]) {
+      const { r, player } = deckServer({ oppCtx: stubCtx() });
+      r.respond('/pvp', 'GET', null);
+      player.pvp.wins[clock.weekIndex(NOW)] = wins;
+      const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers;
+      const avg = vs.map((v) => v.attackAverage);
+      assert.deepStrictEqual(avg, avg.slice().sort((a, b) => a - b), `wins ${wins}: ${avg}`);
+      assert.deepStrictEqual(player.pvp.vs.list.map((o) => o.vsUserId), vs.map((v) => v.supportUser.supportUserId));
+    }
   },
   start_matches_card() {
     const { r } = deckServer({ oppCtx: stubCtx() });

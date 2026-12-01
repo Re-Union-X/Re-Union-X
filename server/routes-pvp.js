@@ -138,12 +138,15 @@ function routesPvp(deps) {
     const seed = s.vsSeq * 7919 + wi;
     // tiers by the week's wins: easier, even, harder (Part 4); each card keeps its seed so /pvp/start builds the same opponent
     const t = opponents.tierOf((s.wins || {})[wi]);
-    const list = opponents.vsList(snap, { seed }).map((o, i) => ({ ...o, tier: Math.min(8, Math.max(1, t - 1 + i)), slot: i, seed: seed * 3 + i + 1 }));
+    const drawn = opponents.vsList(snap, { seed }).map((o, i) => ({ ...o, tier: Math.min(8, Math.max(1, t - 1 + i)), slot: i, seed: seed * 3 + i + 1 }));
+    const build = opponentBuilder(w, snap);
+    // listed from the easiest to the hardest (bench 01-12: inside the band the natural powers can cross); the stable sort
+    // keeps the drawn order on equal powers
+    const built = drawn.map((o) => ({ o, m: build(o) })).sort((a, b) => a.m.attackAverage - b.m.attackAverage);
+    const list = built.map((x) => x.o);
     s.vs = { weekIndex: wi, seed, list };
     savePlayer();
-    const build = opponentBuilder(w, snap);
-    return list.map((o) => {
-      const m = build(o);
+    return built.map(({ m }) => {
       return { supportUser: m.element, attackAverage: m.attackAverage, defenceAverage: m.defenceAverage,
         pvpRank: rules.rankOf(s.wins[wi]), pointRatio: POINT_RATIO,
         // the opponent's Spirit outfit on the card (the /pet/coordinate object, as in the battle); no pet: 0 as benched in Part 3
