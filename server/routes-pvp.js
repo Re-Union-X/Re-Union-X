@@ -23,7 +23,7 @@
 const rules = require('./pvp-rules');
 const opponents = require('./pvp-opponents');
 
-const NUM_PARTICIPANT = 100;
+const NUM_PARTICIPANT = rules.NUM_PARTICIPANT; // the virtual ladder of pvp-rules (Part 5)
 // «Points x%01.1f» on the opponent card = pointRatio / 10000 (client FUN_0097df14, constant DAT_01763f00 = 10000.0; bench
 // 01-12: 100, 10 and 1 all read x0.0): 10000 = x1.0, the spec's fixed multiplier
 const POINT_RATIO = 10000;
@@ -165,7 +165,7 @@ function routesPvp(deps) {
     savePlayer();
     // each card's rank shows its difficulty, as in the original (every opponent ranked above the player): the easiest card near,
     // the hardest far (user 01-12; the cards stay sorted from the easiest to the hardest). Part 5 replaces the rank itself.
-    const own = rules.rankOf(s.wins[wi]);
+    const own = rankIn(w.pvp.pvpId, s.wins[wi]);
     const rankOfCard = (i) => Math.max(1, Math.min(own - 1, Math.round(own * CARD_RANK[i])));
     return built.map(({ m }, i) => {
       return { supportUser: m.element, attackAverage: m.attackAverage, defenceAverage: m.defenceAverage,
@@ -199,6 +199,17 @@ function routesPvp(deps) {
     return ok({ pvp });
   }
 
+  // a week's prize brackets: the rankingReward rows between its rankingPvp row's first and last id (one table for every class)
+  function bracketsOf(pvpId) {
+    const w = masterRows('pvp').find((r) => r.pvpId === pvpId);
+    const rk = w && masterRows('rankingPvp').find((r) => r.rankingId === w.rankingId);
+    if (!rk) return [];
+    const a = rk.pvpStartRank[0], b = rk.pvpEndRank[0];
+    return masterRows('rankingReward').filter((r) => r.rankingRewardId >= a && r.rankingRewardId <= b);
+  }
+  // the rank of a week's wins on that week's curve (pvp-rules rankOf: its top bracket's end at 33 wins)
+  const rankIn = (pvpId, wins) => rules.rankOf(wins, rules.topEnd(bracketsOf(pvpId)));
+
   // the battle week's pvpScoreReward rows (scoreStartReward..scoreEndReward of its pvp row)
   function scoreRowsOf(pvpId) {
     const w = masterRows('pvp').find((r) => r.pvpId === pvpId);
@@ -227,7 +238,7 @@ function routesPvp(deps) {
     } else console.log(`[pvp] clear not counted (no battle started), status ${c.status}`);
     // assigning existing keys keeps their place: the client reads the /stage/clear keys in order
     const out = { ret: ret(), ...deps.clearBody() };
-    out.userPvpRanking = { rank: rules.rankOf(c.wins), class: 1, point: c.points };
+    out.userPvpRanking = { rank: rankIn(s.weeks[c.weekIndex], c.wins), class: 1, point: c.points };
     out.status = c.status;
     out.getLux = 0;
     return { status: 200, body: out };
@@ -250,7 +261,7 @@ function routesPvp(deps) {
       if (!w) return ok({ pvp: offAnswer(masterRows('pvp')) });
       const s = state(), wi = clock.weekIndex(weekMs);
       return ok({ pvp: { pvpId: w.pvp.pvpId, playNumber: rules.triesLeft(s, today(), vip()), pvpPoint: s.points[wi] || 0, pvpClass: 1,
-        pvpRank: rules.rankOf(s.wins[wi]), openRankingId: w.pvp.rankingId, numParticipant: NUM_PARTICIPANT } });
+        pvpRank: rankIn(w.pvp.pvpId, s.wins[wi]), openRankingId: w.pvp.rankingId, numParticipant: NUM_PARTICIPANT } });
     }
     if (p === '/pvp/keyblade') {
       if (method === 'POST') {

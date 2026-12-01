@@ -25,7 +25,7 @@ function server({ owned = [301], storyDate = '2019-01-01' } = {}) {
 // Part 2 fixture: a week requiring Lady Luck (3000, series 301) and Sleeping Lion (8000, series 1101); owned kbs [userKeybladeId,
 // keybladeId]; medals 11..15; normal decks recorded as read-only (writes stays empty)
 function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pet = () => 0, medalsThrow = false, vip = false, petProfile = null,
-  presentThrows = false, oppCtx = undefined } = {}) {
+  presentThrows = false, oppCtx = undefined, brackets = [] } = {}) {
   const player = {};
   const rows = [{ ...row(2018070, '2018-07-03', [3000, 8000]), scoreStartReward: 1, scoreEndReward: 2 }];
   const scoreRows = [{ scoreRewardId: 1, score: 30, validReward: 1, type: [3, 0], id: [90206, 0], num: [2, 0], skillId: [0, 0], skillLv: [0, 0] },
@@ -43,7 +43,9 @@ function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pe
   const cat = { 3000: 301, 3010: 301, 8000: 1101 };
   const normalCalls = { writes: [] };
   const r = routesPvp({
-    player, savePlayer: () => {}, masterRows: (n) => (n === 'pvp' ? rows : n === 'pvpScoreReward' ? scoreRows : []), realNow: () => NOW, clock,
+    player, savePlayer: () => {}, masterRows: (n) => (n === 'pvp' ? rows : n === 'pvpScoreReward' ? scoreRows : n === 'rankingReward' ? brackets
+      : n === 'rankingPvp' ? (brackets.length ? [{ rankingId: 2018070, pvpStartRank: Array(8).fill(brackets[0].rankingRewardId),
+        pvpEndRank: Array(8).fill(brackets[brackets.length - 1].rankingRewardId) }] : []) : []), realNow: () => NOW, clock,
     serverTime: () => '2018-07-03 10:00:00', ret: () => ({ code: 0 }), storyDate: () => storyDate,
     ownedSeries: () => new Set(kbs.map(([, k]) => cat[k])), seriesOf: (id) => cat[id], fakeWeek: () => ({ start: 'W-START', end: 'W-END' }),
     ownedKeyblades: () => kbs.map(([userKeybladeId, keybladeId]) => ({ userKeybladeId, keybladeId })),
@@ -92,7 +94,7 @@ const tests = {
     assert.strictEqual(out.body.pvp.pvpId, 2018061);
     assert.strictEqual(out.body.pvp.playNumber, 5);
     assert.strictEqual(out.body.pvp.openRankingId, 2018061);
-    assert.strictEqual(out.body.pvp.numParticipant, 100);
+    assert.strictEqual(out.body.pvp.numParticipant, 100000);
     assert.strictEqual(r.liveWeek(NOW).pvp.pvpId, 2018061);
   },
   pvp_answer_uses_series() {
@@ -229,7 +231,7 @@ const tests = {
       assert.strictEqual(o.userPetCoordinate, 0);
       assert.strictEqual(typeof o.attackAverage, 'number');
       assert.strictEqual(typeof o.defenceAverage, 'number');
-      assert.ok(o.pvpRank >= 1 && o.pvpRank < 100, `rank ${o.pvpRank} above the player's 100th`); // cards_rank_by_difficulty
+      assert.ok(o.pvpRank >= 1 && o.pvpRank < 100000, `rank ${o.pvpRank} above the player's 100,000th`); // cards_rank_by_difficulty
     }
   },
   vs_list_empty_without_week() {
@@ -307,7 +309,7 @@ const tests = {
     r.respond('/pvp/start', 'POST', { vsUserId: vs });
     const out = r.respond('/pvp/clear', 'POST', { resultType: 1, maximumDamage: 5, guiltBurstMaximumDamage: 0 }).body;
     assert.strictEqual(out.status, 1);
-    assert.deepStrictEqual(out.userPvpRanking, { rank: 97, class: 1, point: 100 });
+    assert.deepStrictEqual(out.userPvpRanking, { rank: require('./pvp-rules').rankOf(1), class: 1, point: 100 });
     assert.strictEqual(out.getLux, 0);
     assert.deepStrictEqual(out.stageRewardUserMedalIds, []);
     // rows 1..2 of the week only (row 3 is outside scoreStartReward..scoreEndReward)
@@ -317,7 +319,7 @@ const tests = {
     assert.strictEqual(r.respond('/pvp/rewardlist', 'GET', null).body.pvpPoint, 100);
     const p = r.respond('/pvp', 'GET', null).body.pvp;
     assert.strictEqual(p.pvpPoint, 100);
-    assert.strictEqual(p.pvpRank, 97);
+    assert.strictEqual(p.pvpRank, require('./pvp-rules').rankOf(1));
   },
   clear_route_twice() {
     const { r } = deckServer();
@@ -389,8 +391,18 @@ const tests = {
   },
   // user 01-12: the cards show their difficulty by rank, as the original did (every opponent ranked above the player: near /
   // middle / far band; original lists ~0.86-0.97 / 0.6-0.92 / 0.4-0.55 of the player's rank): easiest card near, hardest far
+  // Part 5: the rank follows the live week's top bracket (its end reached at 33 wins), on /pvp, the cards and the clear
+  rank_follows_week_top_bracket() {
+    const brackets = [{ rankingRewardId: 501, startRank: 1, endRank: 1000 }, { rankingRewardId: 502, startRank: 1001, endRank: 100000 }];
+    const { r, player } = deckServer({ brackets });
+    r.respond('/pvp', 'GET', null);
+    player.pvp.wins[clock.weekIndex(NOW)] = 33;
+    assert.strictEqual(r.respond('/pvp', 'GET', null).body.pvp.pvpRank, 1000);
+    const cards = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers.map((v) => v.pvpRank);
+    assert.ok(cards.every((x) => x < 1000), `cards ${cards}`);
+  },
   cards_rank_by_difficulty() {
-    for (const [wins, own] of [[0, 100], [10, 70], [33, 1]]) {
+    for (const wins of [0, 10, 33]) { const own = require('./pvp-rules').rankOf(wins);
       const { r, player } = deckServer({ oppCtx: stubCtx() });
       r.respond('/pvp', 'GET', null);
       player.pvp.wins[clock.weekIndex(NOW)] = wins;

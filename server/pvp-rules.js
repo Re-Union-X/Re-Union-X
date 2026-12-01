@@ -103,7 +103,32 @@ function markPaid(state, weekIndex, scoreRewardId) {
   prune(state.paid, weekIndex - KEEP + 1);
 }
 
-const rankOf = (wins) => Math.max(1, 100 - 3 * (wins || 0));
+// ---- rank and prize bracket (Part 5) ----
+// WW ran one ladder of absolute ranks (rules notice N40727: a win swaps ranks with a higher opponent) and paid the week's prize
+// brackets by rank down to 100,000. Single player: one virtual rank from the week's wins, the same number on the screens and
+// for the prize. Geometric like the brackets (1 / 10 / 100 / 1,000 ...), from 100,000th at 0 wins to the end of the week's top
+// bracket at 33 wins of 35 battles (spec: the top prize needs almost every battle won), still improving after it.
+const NUM_PARTICIPANT = 100000;
+const TOP_WINS = 33;
+function rankOf(wins, top = 1) {
+  const f = (wins || 0) / TOP_WINS;
+  return Math.min(NUM_PARTICIPANT, Math.max(1, Math.ceil(top ** f * NUM_PARTICIPANT ** (1 - f))));
+}
+// end rank of the week's top bracket (the one from 1st); 1 without brackets
+const topEnd = (brackets) => (brackets.find((b) => b.startRank === 1) || { endRank: 1 }).endRank;
+// the week's bracket holding a rank (rankingReward rows {startRank, endRank}); null past the last one
+const bracketOf = (brackets, rank) => brackets.find((b) => b.startRank <= rank && rank <= b.endRank) || null;
+// fewest wins reaching each bracket, from the lowest prize up (for the Notice); a bracket no wins count lands in is left out
+function cutoffs(brackets) {
+  const top = topEnd(brackets), out = [];
+  for (const b of brackets.slice().sort((x, y) => y.startRank - x.startRank)) {
+    for (let w = 0; w <= TOP_WINS; w++) {
+      const r = rankOf(w, top);
+      if (r <= b.endRank) { if (r >= b.startRank) out.push({ rankingRewardId: b.rankingRewardId, startRank: b.startRank, endRank: b.endRank, wins: w }); break; }
+    }
+  }
+  return out;
+}
 
 // ---- PvP setups (Part 2; spec «Battle loop», start rule user OK 30-11) ----
 // state.decks[userKeybladeId] = userMedalId[] (0 = empty slot), separate from the normal decks. One medal per setup counts among the
@@ -182,4 +207,4 @@ function removalsOf(state, userMedalIds, kbIds) {
 }
 
 module.exports = { TRIES_PER_DAY, VIP_TRIES_BONUS, WIN_POINTS, OTHER_POINTS, newState, pickWeek, triesPerDay, triesLeft, useTry,
-  startBattle, clearBattle, scoreRowsDue, markPaid, rankOf, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };
+  startBattle, clearBattle, scoreRowsDue, markPaid, NUM_PARTICIPANT, rankOf, topEnd, bracketOf, cutoffs, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };

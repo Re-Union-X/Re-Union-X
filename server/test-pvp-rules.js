@@ -246,10 +246,48 @@ const tests = {
     assert.strictEqual(rules.useTry(s, 3, true), false);
     assert.strictEqual(rules.startBattle(rules.newState(), { dayIndex: 1, weekIndex: 0, vsUserId: 1, pvpId: 1, vip: true }).ok, true);
   },
-  rank_from_wins() {
-    assert.strictEqual(rules.rankOf(0), 100);
-    assert.strictEqual(rules.rankOf(10), 70);
-    assert.strictEqual(rules.rankOf(40), 1);
+  // Part 5: one virtual rank among 100,000 from the week's wins, geometric like the original brackets (1 / 10 / 100 / 1,000 ...),
+  // reaching the end of the week's top bracket at 33 wins of 35 battles (spec: the top prize needs almost every battle won)
+  rank_curve() {
+    assert.strictEqual(rules.NUM_PARTICIPANT, 100000);
+    assert.strictEqual(rules.rankOf(0), 100000);
+    assert.strictEqual(rules.rankOf(undefined), 100000);
+    assert.strictEqual(rules.rankOf(33), 1);
+    assert.strictEqual(rules.rankOf(35), 1);
+    assert.strictEqual(rules.rankOf(1), Math.ceil(10 ** (5 * (32 / 33))));
+    assert.strictEqual(rules.rankOf(33, 1000), 1000);
+    assert.ok(rules.rankOf(32, 1000) > 1000 && rules.rankOf(35, 1000) < 1000);
+    for (const top of [1, 100, 1000]) {
+      for (let w = 0; w < 35; w++) assert.ok(rules.rankOf(w + 1, top) <= rules.rankOf(w, top), `rank never worse at win ${w + 1}`);
+      for (let w = 0; w < 28; w++) assert.ok(rules.rankOf(w + 1, top) < rules.rankOf(w, top), `rank improves at win ${w + 1}`);
+    }
+  },
+  bracket_of_rank() {
+    const br = [{ rankingRewardId: 1, startRank: 1, endRank: 1 }, { rankingRewardId: 2, startRank: 2, endRank: 100 },
+      { rankingRewardId: 3, startRank: 101, endRank: 10000 }];
+    assert.strictEqual(rules.bracketOf(br, 1).rankingRewardId, 1);
+    assert.strictEqual(rules.bracketOf(br, 100).rankingRewardId, 2);
+    assert.strictEqual(rules.bracketOf(br, 101).rankingRewardId, 3);
+    assert.strictEqual(rules.bracketOf(br, 10001), null);
+    assert.strictEqual(rules.topEnd(br), 1);
+    assert.strictEqual(rules.topEnd([{ startRank: 1001, endRank: 100000 }, { startRank: 1, endRank: 1000 }]), 1000);
+    assert.strictEqual(rules.topEnd([]), 1);
+  },
+  cutoffs_ascending() {
+    for (const br of [
+      [{ rankingRewardId: 3, startRank: 101, endRank: 100000 }, { rankingRewardId: 1, startRank: 1, endRank: 1 }, { rankingRewardId: 2, startRank: 2, endRank: 100 }],
+      [{ rankingRewardId: 5, startRank: 10001, endRank: 100000 }, { rankingRewardId: 4, startRank: 1001, endRank: 10000 }, { rankingRewardId: 1, startRank: 1, endRank: 1000 }],
+    ]) {
+      const c = rules.cutoffs(br), top = rules.topEnd(br);
+      for (const x of c) {
+        const r = rules.rankOf(x.wins, top);
+        assert.ok(r <= x.endRank && r >= x.startRank, `wins ${x.wins} in bracket ${x.rankingRewardId}`);
+        assert.ok(x.wins === 0 || rules.rankOf(x.wins - 1, top) > x.endRank, 'fewest wins');
+      }
+      for (let i = 1; i < c.length; i++) assert.ok(c[i - 1].wins < c[i].wins, 'ascending');
+      assert.strictEqual(c[c.length - 1].rankingRewardId, 1);
+      assert.strictEqual(c[c.length - 1].wins, 33, 'top prize at 33 wins');
+    }
   },
   old_state_without_battle_keys() {
     const s = { weeks: {}, lastPvpId: 0, days: {}, wins: {}, points: {}, decks: {} };
