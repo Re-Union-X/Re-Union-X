@@ -369,7 +369,9 @@ function rollDraw(banner, ex, rng, state = { draws: 0, sinceFeatured: 0 }, opts 
   let r;
   if (banner.pool?.mode === 'evolve') {
     if (!ex.weighted.length) throw new Error(`banner ${banner.drawMedalTypeId}: evolve senza medaglie`);
-    r = { medalIds: Array.from({ length: banner.lotCount }, () => pickWeighted(ex.weighted, rng)), featured: false, pityFired: false };
+    // pool.first: the guaranteed medal of the first slot (Blue Fairy Deals, I-142)
+    const ids = Array.from({ length: banner.lotCount }, (_, i) => (i === 0 && banner.pool.first ? banner.pool.first : pickWeighted(ex.weighted, rng)));
+    r = { medalIds: ids, featured: false, pityFired: false };
   } else if (hasSlots(banner.guarantee)) {
     r = rollReserved(banner, ex, rng, state || {});
   } else {

@@ -23,12 +23,30 @@ ICONS = {
     'seasonal': 'img/incentive/draw_Ticket_41.png',
     'vip': 'cocostudio/publish/Hs_Ico_Crown.png',
     'other': 'img/incentive/Star7_Ticket_39.png',
+    # PvP tickets (PvP Part 6): Bronze / Silver / Gold Ticket (payType 4/5/6)
+    'bronze': 'img/incentive/Star7_Ticket_37.png',
+    'silver': 'img/incentive/Star7_Ticket_38.png',
+    'gold': 'img/incentive/Star7_Ticket_39.png',
 }
+
+
+# fallback when the JP dump lacks a file (Star7_Ticket_37, the Bronze Ticket): the WW served build (BTF-encoded)
+# (env KHUX_STAGE_FILES: the build's files folder; unset = no fallback)
+WW_BUILD = os.environ.get('KHUX_STAGE_FILES', '')
+
+
+def load(src):
+    with open(src, 'rb') as f:
+        data = f.read()
+    if data[1:4] == b'BTF':
+        import btf
+        return btf.decode(data)
+    return Image.open(src)
 
 
 def normalize(src, size=SIZE):
     """Adatta l'immagine a size x size: proporzioni intatte, centrata, sfondo trasparente."""
-    im = Image.open(src).convert('RGBA')
+    im = load(src).convert('RGBA')
     im.thumbnail((size, size), Image.LANCZOS)
     out = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     out.paste(im, ((size - im.width) // 2, (size - im.height) // 2), im)
@@ -43,6 +61,8 @@ def main(argv):
     missing = 0
     for key, rel in ICONS.items():
         src = os.path.join(base, *rel.split('/'))
+        if not os.path.isfile(src) and WW_BUILD:
+            src = os.path.join(WW_BUILD, *rel.split('/'))
         if not os.path.isfile(src):
             print('MANCA', key, src)
             missing += 1

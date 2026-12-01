@@ -61,8 +61,18 @@ const WALLET = { 1: 'freeStone', 4: 'drawTicket1', 5: 'drawTicket2', 6: 'drawTic
 // (Platinum prizes of the rotated 2019-20 weeks). B0312 (Silver LV 3-8, until 2018-09-13) stays off.
 const TICKET_DRAWS = new Set(['B0309', 'B0311', 'B0392']);
 const ALWAYS_LISTED = new Set([...TICKET_DRAWS, 'B0456']);
+// I-142: the two Blue Fairy Deals (Jewels, 2018) listed Blue Fairy names absent from catalog.medals, so the Shop dropped them
+// (NO_MEDALS): built from the medal ids (Blue Fairy LV n = 301494 + n) with the notices' guaranteed first medal (N43464 B0370:
+// LV 3-8, one LV 5; N46658 B0418: LV 5 and up, one LV 8). The «10 purchases = one LV 8» of B0370 is not reproduced.
+const BLUE_FAIRY = (lv) => 301494 + lv;
+const BLUE_FAIRY_DEALS = { B0370: { from: 3, first: BLUE_FAIRY(5) }, B0418: { from: 5, first: BLUE_FAIRY(8) } };
 function withTicketDraws(catalog) {
   const banners = (catalog.banners || []).map((b) => {
+    const deal = BLUE_FAIRY_DEALS[b.rowId];
+    if (deal) {
+      const evolve = Array.from({ length: 9 - deal.from }, (_, i) => [BLUE_FAIRY(deal.from + i), deal.from + i]);
+      return { ...b, pool: { ...b.pool, mode: 'evolve', evolve, first: deal.first } };
+    }
     if (TICKET_DRAWS.has(b.rowId)) return { ...b, catalogOnly: null, alwaysListed: true, pool: { ...b.pool, uniform: true } };
     if (ALWAYS_LISTED.has(b.rowId)) return { ...b, alwaysListed: true };
     return b;
@@ -818,16 +828,17 @@ const SEASONAL_CURRENCIES = new Set(['spooky', 'holiday', 'moogle']);
 function payGroupOf(b) {
   if (b.payType === 1) return 'jewel';
   if (b.payType === 7) return 'platinum';
+  if (b.payType >= 4 && b.payType <= 6) return ['bronze', 'silver', 'gold'][b.payType - 4]; // PvP tickets (PvP Part 6)
   if (b.payType === 8) return b.currency === 'draw' ? 'draw' : SEASONAL_CURRENCIES.has(b.currency) ? 'seasonal' : 'other';
   return 'other';
 }
 const isVip = (b) => !!b.vipDraw || (b.flags || []).includes('VIP');
 // icone originali delle valute (JP 4.3.1, servite da /web/gacha/icon/<chiave>.png; recon/tools/shop_icons.py le prepara).
 // Se non si caricano l'<img> resta un quadrato vuoto di misura fissa: l'impaginazione non cambia.
-const PAY_ICON_KEYS = ['jewel', 'platinum', 'draw', 'seasonal', 'vip', 'other'];
+const PAY_ICON_KEYS = ['jewel', 'platinum', 'draw', 'seasonal', 'vip', 'other', 'bronze', 'silver', 'gold'];
 const payIcon = (k) => `<img class="ic" src="/web/gacha/icon/${k}.png" alt="">`;
 const PAY_ICON = Object.fromEntries(PAY_ICON_KEYS.map((k) => [k, `${payIcon(k)} `]));
-const PAY_OPTS = [['all', 'All'], ['jewel', `${payIcon('jewel')}Jewels`], ['platinum', `${payIcon('platinum')}Platinum Ticket`], ['draw', `${payIcon('draw')}Draw Ticket`], ['seasonal', `${payIcon('seasonal')}Seasonal tickets`], ['vip', `${payIcon('vip')}VIP`], ['free', 'Free Deals'], ['other', `${payIcon('other')}Other`]];
+const PAY_OPTS = [['all', 'All'], ['jewel', `${payIcon('jewel')}Jewels`], ['platinum', `${payIcon('platinum')}Platinum Ticket`], ['draw', `${payIcon('draw')}Draw Ticket`], ['seasonal', `${payIcon('seasonal')}Seasonal tickets`], ['bronze', `${payIcon('bronze')}Bronze Ticket`], ['silver', `${payIcon('silver')}Silver Ticket`], ['gold', `${payIcon('gold')}Gold Ticket`], ['vip', `${payIcon('vip')}VIP`], ['free', 'Free Deals'], ['other', `${payIcon('other')}Other`]];
 // SHOW: «In the Shop now» comprende il fissato; «Unlocked, not in the Shop now» = later e size; i banner solo catalogo
 // (stato catalog) compaiono solo con «All banners»
 // BANNER TYPE (user request 03-11): medal banners or Spirit Blind Box deals (pet-draw-pages.catalogSection, rows

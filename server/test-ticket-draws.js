@@ -67,6 +67,29 @@ const tests = {
     const silver = byRow('B0392');
     assert.ok(gacha.checkDraw(silver, player, { drawMedalTypeId: silver.drawMedalTypeId, count: 5 }, ctx), 'refused without a ticket');
   },
+  // I-142: the two Blue Fairy Deals (Jewels) drew nothing (pool by names absent from catalog.medals): built from the medal ids
+  // with the notices' guaranteed medal (N43464: one LV 5; N46658: LV 5 and up with one LV 8)
+  blue_fairy_deals_drawable() {
+    for (const [id, lo, first, lot] of [['B0370', 3, 301499, 10], ['B0418', 5, 301502, 5]]) {
+      const b = byRow(id);
+      assert.strictEqual(b.pool.mode, 'evolve', id);
+      assert.deepStrictEqual(b.pool.evolve.map(([, lv]) => lv), Array.from({ length: 9 - lo }, (_, i) => lo + i), id);
+      const ex = gachaData.expandPool(b, catalog, '2018-12-01');
+      for (const seed of [0.01, 0.5, 0.99]) {
+        const r = gachaData.rollDraw(b, ex, () => seed);
+        assert.strictEqual(r.medalIds.length, lot);
+        assert.strictEqual(r.medalIds[0], first, `${id} guaranteed medal`);
+        assert.ok(r.medalIds.every((m) => b.pool.evolve.some(([x]) => x === m)));
+      }
+    }
+  },
+  // web Catalog: Bronze / Silver / Gold rows with their own ticket icons; the client's Catalog plate stays on payType 3 (I-135)
+  catalog_icons_and_plate() {
+    assert.deepStrictEqual(['B0309', 'B0392', 'B0311'].map((id) => gacha.payGroupOf(byRow(id))), ['bronze', 'silver', 'gold']);
+    for (const k of ['bronze', 'silver', 'gold']) assert.ok(gacha.PAY_ICON_KEYS.includes(k), k);
+    assert.strictEqual(gacha.CATALOG_PAY_TYPE, 3);
+    assert.strictEqual(gacha.catalogPlate('').payType, 3);
+  },
 };
 
 let failed = 0;
