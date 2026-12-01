@@ -40,6 +40,7 @@ const routesEvents = require('./routes-events'); // event quest routes (docs/not
 const routesHsc = require('./routes-hsc'); // High Score Challenges (Events Part 8 Task 5)
 const routesColosseum = require('./routes-colosseum'); // PvE Coliseum (Coliseum Part 1 Task 3)
 const routesPvp = require('./routes-pvp'); // Coliseum PvP (PvP Part 1 Task 3)
+const pvpRules = require('./pvp-rules');
 const pvpOpponents = require('./pvp-opponents'); // PvP opponent generator (Part 4)
 const { eventsTabOrder } = require('./events-tab-order'); // Events tab order (user 10-11)
 const eventBoardRoutes = require('./routes-event-boards'); // Event Coins and Event Boards (type 4)
@@ -3650,6 +3651,7 @@ const masterDateMs = (d) => Date.parse(String(d).replace(' ', 'T') + 'Z');
 
 // indici di periodo sull'ORA REALE (clock.js): giorno e settimana da 08:00 UTC, mese dal giorno 1 08:00
 function missionPeriod(row, realMs) {
+  if (pvpRules.PVP_WEEKLY.has(row.id)) return clock.weekIndex(realMs); // PvP Limited missions: the game week (PvP Part 5)
   if (row.missionType === 4 && LIMITED_GROUP.has(row.id)) {
     return LIMITED_GROUP.get(row.id).kind === 'monthly' ? clock.monthIndex(realMs) : clock.weekIndex(realMs);
   }
@@ -3669,6 +3671,8 @@ function missionActive(row, realMs) {
     beginnerLimitTime(); // fissa beginnerSince al primo elenco
     return realMs < player.beginnerSince + BEGINNER_DAYS * 86400000;
   }
+  // PvP missions (PvP Part 5 Task 5): the ones of the live PvP week's original period (pvp-rules pvpMissionIds)
+  if (pvpRules.PVP_MISSIONS.has(row.id)) return pvpRules.pvpMissionIds(pvpWeekStart()).has(row.id);
   if (row.missionType === 4 && LIMITED_GROUP.size) return limitedActive(row.id, realMs) && !limitedGone(row, realMs);
   if (row.missionType === 3) return weeklyActive(row, realMs);
   return true;
@@ -3698,7 +3702,14 @@ function missionState(row, realMs) {
 // mostra se e' gia' stata riscossa (player.limitedOnce, anche finita nei Presents a fine periodo) o se il titolo o
 // la parte sono gia' posseduti per altra via (niente premi fantasma); nel periodo della riscossione resta visibile.
 const UNIQUE_REWARD_TYPES = new Set([3, 7, 20, 33]);
-const limitedUnique = (row) => row.missionType === 4 && UNIQUE_REWARD_TYPES.has(row.rewardType);
+// the weekly PvP Limited missions repeat every week (their Blue Fairy medal too: N51102), never claim-once
+const limitedUnique = (row) => row.missionType === 4 && UNIQUE_REWARD_TYPES.has(row.rewardType) && !pvpRules.PVP_WEEKLY.has(row.id);
+// original start of the live PvP week (null: none); tests force it
+let pvpWeekStartForced;
+function pvpWeekStart() {
+  if (pvpWeekStartForced !== undefined) return pvpWeekStartForced;
+  try { const w = player.created ? pvp().liveWeek() : null; return w ? w.pvp.startTime : null; } catch (e) { console.log(`[pvp] missions week: ${e.message}`); return null; }
+}
 function markLimitedOnce(id) { (player.limitedOnce ||= {})[id] = 1; }
 function limitedGone(row, realMs) {
   if (!limitedUnique(row)) return false;
@@ -6856,6 +6867,7 @@ module.exports._test = {
   // server/test-limited.js
   missionsData, missionCount, respondMissionReceive, limitedActive, LIMITED_ROTATION, pet, limitedGroupQuest, forceStoryQuest: (q) => { storyQuestForced = q; },
   monthlySlot, limitedStoryMonth, forceLimitedStoryDay: (d) => { limitedStoryDayForced = d; },
+  missionPeriod, limitedUnique, forcePvpWeekStart: (d) => { pvpWeekStartForced = d; },
   // server/test-mission-settle.js
   settleClock, MISSION_COUNTER, MISSION_DERIVED, missionProgress, petSubslotNow, guiltBurst,
   // server/test-master-clock.js

@@ -115,7 +115,9 @@ function build() {
 if (require.main === module) {
   const { rows, rotation, missing } = build();
   for (const file of [path.join(D, 'tables', 'mission.json'), path.join(D, 'master_data', 'mission.json')]) {
-    const keep = JSON.parse(fs.readFileSync(file, 'utf8')).filter((r) => r.missionType !== LIMITED);
+    // the PvP Limited missions (make-pvp.js missionRows, PvP Part 5) are not part of the rotation: kept
+    const pvpIds = require('./pvp-rules').PVP_WEEKLY;
+    const keep = JSON.parse(fs.readFileSync(file, 'utf8')).filter((r) => r.missionType !== LIMITED || pvpIds.has(r.id));
     fs.writeFileSync(file, JSON.stringify([...keep, ...rows].sort((a, b) => a.id - b.id), null, 1) + '\n');
   }
   fs.writeFileSync(path.join(D, 'limited_rotation.json'), JSON.stringify(rotation) + '\n');

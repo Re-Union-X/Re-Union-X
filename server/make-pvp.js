@@ -67,6 +67,21 @@ function weekRows(weeks, { stageTemplate }) {
   return out;
 }
 
+// PvP missions of the original notices (PvP Part 5 Task 5; our ids, no original rows exist), shaped on the Daily 2001
+// «Participate in the Coliseum (PVP) 1 times» (counter 28, page 24); server.js shows them by the period of the live PvP week
+// (pvp-rules pvpMissionIds):
+// - 2901 Daily 1 time = 100 Jewels (from 2020-10-12, N70277; 2001-2003 = 30 Jewels each before);
+// - 4901 / 4902 Limited weekly 15 / 30 times = Silver Ticket x1 each (2018-09-18, N44735 and the WW Limited tab);
+// - 4903 / 4904 Limited weekly 15 times = Blue Fairy [SA Bonus LV 8] x1, 30 times = Platinum Ticket x1 (2019-03-12, N51102),
+//   deleted on 2020-10-13 (N70278).
+const SILVER_TICKET = 38, PLATINUM_TICKET = 40, BLUE_FAIRY_LV8 = 301502;
+function missionRows(daily) {
+  const row = (id, missionType, n, rewardType, itemId, itemNum) => ({ ...daily, id, missionType, sortId: id % 100,
+    missionName: `Participate in the Coliseum (PVP) ${n} times`, targetNum: [n], rewardType, itemId, itemNum });
+  return [row(2901, 2, 1, 2, 0, 100), row(4901, 4, 15, SILVER_TICKET, 0, 1), row(4902, 4, 30, SILVER_TICKET, 0, 1),
+    row(4903, 4, 15, MEDAL, BLUE_FAIRY_LV8, 1), row(4904, 4, 30, PLATINUM_TICKET, 0, 1)];
+}
+
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const writeJson = (f, rows) => fs.writeFileSync(f, JSON.stringify(rows));
 
@@ -97,7 +112,10 @@ function patch(outDir, { src } = {}) {
   writeJson(path.join(outDir, 'pvp.json'), rows.pvp);
   writeJson(path.join(outDir, 'pvpScoreReward.json'), rows.pvpScoreReward);
   writeJson(path.join(outDir, 'rankingPvp.json'), rows.rankingPvp);
+  const missionFile = path.join(outDir, 'mission.json');
+  const daily = fs.existsSync(missionFile) && readJson(missionFile).find((r) => r.id === 2001);
+  if (daily) mergeRows(missionFile, 'id', missionRows(daily));
   return { weeks: weeks.length };
 }
 
-module.exports = { REGULAR_STAGE, DELUXE_STAGE, PRIZE_MEDAL, loadWeeks, weekRows, patch };
+module.exports = { REGULAR_STAGE, DELUXE_STAGE, PRIZE_MEDAL, missionRows, loadWeeks, weekRows, patch };

@@ -134,6 +134,36 @@ const tests = {
     pvp.patch(out, { src });
     assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(out, 'rankingReward.json'), 'utf8')).map((r) => r.id[0]), [301502]);
   },
+  // Part 5 Task 5: the PvP missions of the original notices (our ids: no original rows exist), shaped on the Daily 2001
+  pvp_mission_rows() {
+    const base = { id: 2001, missionType: 2, sortId: 1, conditionId: 28, page: 24, missionName: 'Participate in the Coliseum (PVP) 1 times',
+      validTarget: 1, targetType: [0], targetId: [0], targetNum: [1], rewardType: 2, itemId: 0, itemNum: 30, startDate: '2015-01-01 08:00:00',
+      endDate: '2099-12-31 23:59:59', rewardEndTime: '2099-12-31 23:59:59' };
+    const rows = pvp.missionRows(base);
+    const pick = (r) => [r.id, r.missionType, r.missionName, r.targetNum[0], r.rewardType, r.itemId, r.itemNum, r.conditionId];
+    assert.deepStrictEqual(rows.map(pick), [
+      [2901, 2, 'Participate in the Coliseum (PVP) 1 times', 1, 2, 0, 100, 28],
+      [4901, 4, 'Participate in the Coliseum (PVP) 15 times', 15, 38, 0, 1, 28],
+      [4902, 4, 'Participate in the Coliseum (PVP) 30 times', 30, 38, 0, 1, 28],
+      [4903, 4, 'Participate in the Coliseum (PVP) 15 times', 15, 3, 301502, 1, 28],
+      [4904, 4, 'Participate in the Coliseum (PVP) 30 times', 30, 40, 0, 1, 28],
+    ]);
+    assert.ok(rows.every((r) => r.page === 24 && r.endDate === base.endDate));
+  },
+  patch_writes_pvp_missions() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pvp-'));
+    const src = path.join(dir, 'src.json');
+    fs.writeFileSync(src, JSON.stringify({ weeks: [REG] }));
+    const out = path.join(dir, 'm'); fs.mkdirSync(out);
+    fs.writeFileSync(path.join(out, 'stage.json'), JSON.stringify([TEMPLATE]));
+    fs.writeFileSync(path.join(out, 'rankingReward.json'), '[]');
+    const daily = require('./master_data/mission.json').find((r) => r.id === 2001);
+    fs.writeFileSync(path.join(out, 'mission.json'), JSON.stringify([daily]));
+    pvp.patch(out, { src });
+    pvp.patch(out, { src });
+    const ids = JSON.parse(fs.readFileSync(path.join(out, 'mission.json'), 'utf8')).map((r) => r.id);
+    assert.deepStrictEqual(ids, [2001, 2901, 4901, 4902, 4903, 4904]);
+  },
   patch_refuses_taken_reward_id() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pvp-'));
     const src = path.join(dir, 'src.json');

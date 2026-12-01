@@ -289,6 +289,19 @@ const tests = {
       assert.strictEqual(c[c.length - 1].wins, 33, 'top prize at 33 wins');
     }
   },
+  // Part 5 Task 5: the PvP missions follow the period of the live PvP week (original notices N44735, N51102, N70277, N70278)
+  limited_missions_by_period() {
+    const ids = (d) => [...rules.pvpMissionIds(d)].sort((a, b) => a - b);
+    assert.deepStrictEqual(ids(null), [2001, 2002, 2003]);
+    assert.deepStrictEqual(ids('2018-07-03 07:00:00'), [2001, 2002, 2003]);
+    assert.deepStrictEqual(ids('2018-09-18 07:00:00'), [2001, 2002, 2003, 4901, 4902]);
+    assert.deepStrictEqual(ids('2019-03-05 07:00:00'), [2001, 2002, 2003, 4901, 4902]);
+    assert.deepStrictEqual(ids('2019-03-12 07:00:00'), [2001, 2002, 2003, 4903, 4904]);
+    assert.deepStrictEqual(ids('2020-10-06 07:00:00'), [2001, 2002, 2003, 4903, 4904]);
+    assert.deepStrictEqual(ids('2020-10-13 07:00:00'), [2901]);
+    assert.deepStrictEqual(ids('2021-05-18 07:00:00'), [2901]);
+    assert.ok(rules.PVP_MISSIONS.has(4903) && rules.PVP_MISSIONS.has(2001) && !rules.PVP_MISSIONS.has(2004));
+  },
   old_state_without_battle_keys() {
     const s = { weeks: {}, lastPvpId: 0, days: {}, wins: {}, points: {}, decks: {} };
     assert.strictEqual(rules.startBattle(s, { dayIndex: 0, weekIndex: 0, vsUserId: 100001, pvpId: 7 }).ok, true);

@@ -41,7 +41,8 @@ const at = (iso) => { const ms = Date.parse(iso); Date.now = () => ms; };
 call(t.respondUserCreate, { name: 'Prova', unionId: 1 });
 t.forceStoryQuest(840); // giocatore finto oltre la 840 senza giocarla: da 840 in su i biglietti Limited sono sbloccati (sp3 5)
 t.player.medals = t.player.medals || [];
-const rows = t.masterRows('mission').filter((r) => r.missionType === 4);
+// the PvP Limited missions (PvP Part 5, by the PvP week's period) are outside the rotation
+const rows = t.masterRows('mission').filter((r) => r.missionType === 4 && !require('./pvp-rules').PVP_WEEKLY.has(r.id));
 const byId = new Map(rows.map((r) => [r.id, r]));
 const { monthly, weekly } = t.LIMITED_ROTATION;
 check(monthly.length === 35, `campagne mensili ${monthly.length}, attese 35`);

@@ -123,6 +123,22 @@ function weeksToSettle(state, current) {
     .filter((w) => w >= from && w < current && state.played[w] > 0 && state.weeks[w] && state.weeks[w] !== NO_WEEK)
     .sort((a, b) => a - b);
 }
+// ---- PvP missions by period (Part 5 Task 5) ----
+// the mission ids shown with a live PvP week of that original start (null: no week = the Daily 2001-2003 as before):
+// Daily 1 / 2 / 3 times = 30 Jewels each until 2020-10-12, then one Daily 1 time = 100 Jewels (N70277); weekly Limited
+// 15 / 30 times = Silver Ticket each from 2018-09-18 (N44735), Blue Fairy LV 8 / Platinum Ticket from 2019-03-12 (N51102),
+// deleted on 2020-10-13 (N70278). Rows written by make-pvp missionRows.
+const OLD_DAILY = [2001, 2002, 2003];
+const PVP_MISSIONS = new Set([...OLD_DAILY, 2901, 4901, 4902, 4903, 4904]);
+const PVP_WEEKLY = new Set([4901, 4902, 4903, 4904]);
+function pvpMissionIds(weekStart) {
+  const d = weekStart ? String(weekStart).slice(0, 10) : null;
+  if (!d) return new Set(OLD_DAILY);
+  if (d >= '2020-10-12') return new Set([2901]);
+  if (d >= '2019-03-12') return new Set([...OLD_DAILY, 4903, 4904]);
+  if (d >= '2018-09-18') return new Set([...OLD_DAILY, 4901, 4902]);
+  return new Set(OLD_DAILY);
+}
 // end rank of the week's top bracket (the one from 1st); 1 without brackets
 const topEnd = (brackets) => (brackets.find((b) => b.startRank === 1) || { endRank: 1 }).endRank;
 // the week's bracket holding a rank (rankingReward rows {startRank, endRank}); null past the last one
@@ -216,4 +232,4 @@ function removalsOf(state, userMedalIds, kbIds) {
 }
 
 module.exports = { TRIES_PER_DAY, VIP_TRIES_BONUS, WIN_POINTS, OTHER_POINTS, newState, pickWeek, triesPerDay, triesLeft, useTry,
-  startBattle, clearBattle, scoreRowsDue, markPaid, NUM_PARTICIPANT, rankOf, topEnd, bracketOf, cutoffs, weeksToSettle, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };
+  startBattle, clearBattle, scoreRowsDue, markPaid, NUM_PARTICIPANT, rankOf, topEnd, bracketOf, cutoffs, weeksToSettle, PVP_MISSIONS, PVP_WEEKLY, pvpMissionIds, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };
