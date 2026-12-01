@@ -37,7 +37,7 @@ function playWeek(r, results) {
   }
 }
 function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pet = () => 0, medalsThrow = false, vip = false, petProfile = null,
-  presentThrows = false, oppCtx = undefined, brackets = [], now = () => NOW } = {}) {
+  presentThrows = false, oppCtx = undefined, brackets = [], now = () => NOW, fakeWeek = () => ({ start: 'W-START', end: 'W-END' }) } = {}) {
   const player = {};
   const rows = [{ ...row(2018070, '2018-07-03', [3000, 8000]), scoreStartReward: 1, scoreEndReward: 2 }];
   const scoreRows = [{ scoreRewardId: 1, score: 30, validReward: 1, type: [3, 0], id: [90206, 0], num: [2, 0], skillId: [0, 0], skillLv: [0, 0] },
@@ -59,7 +59,7 @@ function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pe
       : n === 'rankingPvp' ? (brackets.length ? [{ rankingId: 2018070, pvpStartRank: Array(8).fill(brackets[0].rankingRewardId),
         pvpEndRank: Array(8).fill(brackets[brackets.length - 1].rankingRewardId) }] : []) : []), realNow: now, clock,
     serverTime: () => '2018-07-03 10:00:00', ret: () => ({ code: 0 }), storyDate: () => storyDate,
-    ownedSeries: () => new Set(kbs.map(([, k]) => cat[k])), seriesOf: (id) => cat[id], fakeWeek: () => ({ start: 'W-START', end: 'W-END' }),
+    ownedSeries: () => new Set(kbs.map(([, k]) => cat[k])), seriesOf: (id) => cat[id], fakeWeek,
     ownedKeyblades: () => kbs.map(([userKeybladeId, keybladeId]) => ({ userKeybladeId, keybladeId })),
     deckMedals: () => { if (medalsThrow) throw new Error('boom'); return [[11, 500], [12, 400], [13, 700], [14, 800], [15, 900]].map(([userMedalId, attack]) => ({ userMedalId, attack })); },
     normalDeck: (kb) => ({ 5: [11, 12, 0], 7: [13, 0, 0] }[kb] || [0, 0, 0]), slots: () => 3, petBaseSlot: pet,
@@ -506,6 +506,8 @@ const tests = {
       assert.strictEqual(x.userData.userDetail.pvpClass, 1);
       assert.strictEqual(!!x.userData.userDetail.isPet, !!x.pet, 'isPet <=> pet');
       assert.ok(x.userKeyblades.length && x.pvp.keybladeIds.length && x.userMedals.length);
+      // the client parses row.pvp with the /pvp/keyblade parser: userDecks is required (FUN_00792bf4; bench 01-12)
+      assert.ok(Array.isArray(x.pvp.userDecks) && x.pvp.userDecks.length, 'pvp.userDecks');
       assert.strictEqual(x.userPvpRanking.class, 1);
       ids.add(x.userData.user.userId);
     }
@@ -544,6 +546,16 @@ const tests = {
     const top = r.respond('/ranking/pvp', 'GET', null).body.pvpRanking;
     assert.deepStrictEqual(top.rankingDatas, []);
     assert.deepStrictEqual(r.respond('/ranking/pvpParade', 'GET', null).body.pvpParade, { pvpClass: 1, rankingPvpTopRanker: [] });
+  },
+  // bench 01-12: server.js fakeWeek(realMs) needs the time (without it «Invalid time value» on every ranking request)
+  ranking_term_from_session_time() {
+    const seen = [];
+    const strict = (ms) => { if (!Number.isFinite(ms)) throw new Error('Invalid time value'); seen.push(ms); return { start: 'S', end: 'E' }; };
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx(), fakeWeek: strict });
+    const top = r.respond('/ranking/pvp', 'GET', null).body.pvpRanking;
+    assert.strictEqual(top.rankingTermStart, 'S');
+    assert.ok(top.rankingDatas.length === 10, `rows ${top.rankingDatas.length}`);
+    assert.ok(seen.length > 0);
   },
   same_week_same_rows() {
     const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx() });

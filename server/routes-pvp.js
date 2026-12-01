@@ -260,13 +260,15 @@ function routesPvp(deps) {
   // wins that give a rank on a week's curve (the inverse of rules.rankOf)
   const winsFor = (rank, top) => Math.max(0, Math.round(33 * Math.log(rules.NUM_PARTICIPANT / rank) / Math.log(rules.NUM_PARTICIPANT / Math.max(1, top))));
   const pointsFor = (wins) => wins * rules.WIN_POINTS + Math.max(0, 35 - wins) * rules.OTHER_POINTS;
+  // pvp {keybladeIds, userDecks}: the row's pvp object goes through the /pvp/keyblade parser (FUN_0079a240 -> FUN_00792bf4),
+  // which requires the userDecks array: without it every row failed and /ranking/pvp showed «200 ERROR :200» (bench 01-12)
   function rankingRow(snap, m, user, rank, point) {
     const row = {
       userData: { user, userDetail: { ...(snap.userData.userDetail || {}), pvpClass: 1, isPet: m.pet ? 1 : 0 } },
       userAvatar: m.userAvatar, userKeyblades: m.userKeyblades, userMedals: m.userMedals, userSkills: m.userSkills,
     };
     if (m.pet) row.pet = m.pet;
-    return Object.assign(row, { emblemIds: snap.emblemIds || [], pvp: { keybladeIds: m.keybladeIds }, userPvpRanking: { rank, class: 1, point } });
+    return Object.assign(row, { emblemIds: snap.emblemIds || [], pvp: { keybladeIds: m.keybladeIds, userDecks: m.userDecks || [] }, userPvpRanking: { rank, class: 1, point } });
   }
   function generatedRow(w, snap, wi, rank, top) {
     const wins = winsFor(rank, top);
@@ -294,7 +296,7 @@ function routesPvp(deps) {
   }
   function rankingAnswer(p) {
     const w = liveWeek();
-    const term = deps.fakeWeek ? deps.fakeWeek() : season();
+    const term = deps.fakeWeek ? deps.fakeWeek(sessionMs()) : season();
     const answer = (rows, status = 2) => ({ rankingDatas: rows, rankingStatus: status, rankingTermStart: term.start, rankingTermEnd: term.end });
     if (!w) return answer([]);
     const s = state(), wi = clock.weekIndex(sessionMs());
@@ -397,7 +399,7 @@ function routesPvp(deps) {
     if (RANKING_KEYS[p]) {
       try { return ok({ [RANKING_KEYS[p]]: rankingAnswer(p) }); } catch (e) {
         console.log(`[pvp] ${p}: ${e.message}`);
-        const t = deps.fakeWeek ? deps.fakeWeek() : season();
+        const t = deps.fakeWeek ? deps.fakeWeek(sessionMs()) : season();
         return ok({ [RANKING_KEYS[p]]: { rankingDatas: [], rankingStatus: 2, rankingTermStart: t.start, rankingTermEnd: t.end } });
       }
     }

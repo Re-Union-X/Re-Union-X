@@ -2660,10 +2660,11 @@ function respondMyPage(res) {
   // a High Score «Score Ranking Results» popup waits for the Rankings screen (routes-hsc.js; flag meaning not seen on the bench)
   let hscWaiting = false;
   try { hscWaiting = hsc().pendingResult(); } catch (e) { console.log(`[hsc] pendingResult: ${e.message}`); }
-  // the PvP end-of-week result waits the same way (PvP Part 5; flag meaning a guess, checked on the bench)
-  let pvpWaiting = false;
-  try { pvpWaiting = !!player.pvp && pvp().pendingResult(); } catch (e) { console.log(`[pvp] pendingResult: ${e.message}`); }
-  body.rankingRewards = { ...(body.rankingRewards || {}), rankingHighScore: hscWaiting ? 1 : 0, rankingPvp: pvpWaiting ? 1 : 0 };
+  // PvP end-of-week result (PvP Part 5): rankingPvp stays 0. With 1 the home sends /ranking/reward/check {type 6} and shows
+  // Ranking_Result_PvP; its OK goes back to the PvP top scene (FUN_00d666d4 -> FUN_00b41ee4), which reads the PvP context
+  // (session +0x930) that only exists after the PvP scene was opened: null at the home -> SIGSEGV (bench 01-12). The PvP top
+  // scene sends {type 6} by itself on entry, so the result shows there (routes-pvp.js rewardCheck).
+  body.rankingRewards = { ...(body.rankingRewards || {}), rankingHighScore: hscWaiting ? 1 : 0, rankingPvp: 0 };
   send(res, 200, body);
 }
 
