@@ -97,6 +97,9 @@ Plan `docs/superpowers/plans/2026-11-30-pvp-part3.md`, ledger `.superpowers/sdd/
 Open (user 01-12, next parts): the PvP battle music is wrong; the opponent's appear / disappear between rounds should look like
 the Data Organization XIII bosses'; the last letter of «RESULT» shows as a «p» (a Result_lose texture); the opponent Spirit's
 trick panels showed empty (fix to bench); a win and the rank result scene not seen yet (the mirror opponent wins on AUTO).
+Later on 01-12: music fixed (oc_bgm_000002, rev 423), «RESULT» E/T rebuilt (resources 226); appear / vanish / round change of the
+avatar and the Spirit served from the JP LWFs with rebuilt textures (private pvp_appear_recon, pvp_pet_appear_recon; the textures were
+lost from every dump, MAPPING.md there), resources 228: the user saw start, round change and match end correct on the bench.
 
 ### Bench 01-12 afternoon: final review fixes (save pvp1c, resources 225, rev 422)
 
