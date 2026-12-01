@@ -121,15 +121,6 @@
    "date": "10/21"
   },
   {
-   "title": "Proud Mode",
-   "hash": "8ebc06244c06fc58",
-   "thread": "1569381181911334958",
-   "ids": [
-    "1569381181911334958"
-   ],
-   "date": "10/22"
-  },
-  {
    "title": "Party Chat",
    "hash": "96627e52f98af049",
    "thread": "1569381186395050035",
@@ -167,7 +158,7 @@
   },
   {
    "title": "Special Quests",
-   "hash": "babdcfe7866348ad",
+   "hash": "e88ff2d479cc2a23",
    "thread": "1569381203411210381",
    "ids": [
     "1569381203411210381",
@@ -291,7 +282,7 @@
   },
   {
    "title": "Event Quests: how they work",
-   "hash": "96d47a236e6b8a6b",
+   "hash": "ee75e319beba6bcb",
    "date": "11/16",
    "thread": "1574499419833892980",
    "ids": [
@@ -325,6 +316,15 @@
    "ids": [
     "1575535096713445458"
    ]
+  },
+  {
+   "title": "Proud Mode",
+   "hash": "c55b0b7b3f554ac2",
+   "thread": "1569381181911334958",
+   "ids": [
+    "1569381181911334958"
+   ],
+   "date": "12/01"
   },
   {
    "title": "PvP",
