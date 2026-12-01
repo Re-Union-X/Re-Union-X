@@ -39,6 +39,20 @@ function poolRows({ released = '2016-04-07' } = {}) {
 }
 const kbRow = (keybladeId, category, lv, attribute = [1, 4, 3], darklight = [1, 3, 2], validConsist = 3) =>
   ({ keybladeId, category, lv, attribute, darklight, validConsist });
+// Part 4 Task 2: a generator context over the synthetic pool; three series of 10 levels each
+const series = (base, n = 10, slots = 3) => Array.from({ length: n }, (_, i) => kbRow(base + i * 10, base, i + 1, [1, 4, 3], [1, 3, 2], slots));
+function genCtx({ playerPower = 200000, weekDate = '2018-01-01', rows = [series(4000), series(8000), series(12000)], medals: m } = {}) {
+  const { medals, bursts, dates } = m || poolRows();
+  return {
+    weekDate, keybladeRows: rows, pool: opp.buildMedalPool(medals, bursts, dates, weekDate),
+    traits: [101, 102, 103, 104, 105], playerPower, now: '2018-01-02 10:00:00', parts: null, petCoordinates: [],
+    keybladeElement: (row, userKeybladeId, userDeckId, deckMedals, totalAttack, totalDefense) =>
+      ({ userKeybladeId, keybladeId: row.keybladeId, userDeckId, deckMedals, totalAttack, totalDefense }),
+  };
+}
+const GEN = (tier, seed = 7) => ({ vsUserId: 100001, name: 'Corvin', tier, seed });
+const MEDAL_KEYS = ['userMedalId', 'medalId', 'number', 'level', 'exp', 'attackUpperNumber', 'defenseUpperNumber', 'burstUpperNumber',
+  'lock', 'upperCost', 'guiltFactor', 'userSkills', 'userShuffleSkills', 'getDatetime'].sort();
 const OPP = { vsUserId: 100002, name: 'Corvin', tier: 1 };
 
 const tests = {
@@ -190,6 +204,74 @@ const tests = {
     for (let seed = 1; seed <= 30; seed++) {
       for (const m of opp.buildDecks(opp.mulberry32(seed), pool, rows, 1).flat()) assert.ok([3, 4].includes(m.rare), `tier 1 rare ${m.rare}`);
       for (const m of opp.buildDecks(opp.mulberry32(seed), pool, rows, 8).flat()) assert.strictEqual(m.rare, 7);
+    }
+  },
+  // ---- Part 4 Task 2 ----
+  power_inside_band() {
+    // the synthetic pool reaches 9000 .. 42000 per 3-slot deck: player powers inside that range
+    for (const P of [15000, 25000, 35000]) {
+      for (let tier = 1; tier <= 8; tier++) {
+        const o = opp.generate(snapshot(), GEN(tier, tier * 31 + P), genCtx({ playerPower: P }));
+        assert.ok(o.attackAverage >= 0.7 * P && o.attackAverage <= 1.2 * P, `P ${P} tier ${tier}: ${o.attackAverage}`);
+      }
+    }
+  },
+  generated_ids_never_clash() {
+    const s = snapshot();
+    const o = opp.generate(s, GEN(5), genCtx({ playerPower: 25000 }));
+    const ids = [...o.userMedals.map((m) => m.userMedalId), ...o.userMedals.flatMap((m) => m.userShuffleSkills.map((t) => t.userShuffleSkillId))];
+    for (const id of ids) assert.ok(id > opp.MEDAL_BASE && !PLAYER_IDS.has(id), `medal/trait ${id}`);
+    assert.strictEqual(new Set(ids).size, ids.length);
+    for (const k of o.userKeyblades) {
+      assert.ok(k.userKeybladeId > opp.KB_BASE && k.userKeybladeId < opp.MEDAL_BASE, `kb ${k.userKeybladeId}`);
+      assert.ok(![5, 7, 9].includes(k.userKeybladeId));
+    }
+    assert.deepStrictEqual(o.userDecks.map((d) => d.userDeckId), o.userKeyblades.map((k) => 9000000 + k.userKeybladeId));
+    assert.deepStrictEqual(o.keybladeIds, o.userKeyblades.map((k) => k.userKeybladeId));
+  },
+  deterministic_seed() {
+    const a = opp.generate(snapshot(), GEN(4, 99), genCtx());
+    assert.deepStrictEqual(opp.generate(snapshot(), GEN(4, 99), genCtx()), a);
+    assert.notDeepStrictEqual(opp.generate(snapshot(), GEN(4, 100), genCtx()).userMedals.map((m) => m.medalId), a.userMedals.map((m) => m.medalId));
+  },
+  keyblade_level_by_tier() {
+    const lv = (tier) => opp.generate(snapshot(), GEN(tier), genCtx({ playerPower: 0 })).userKeyblades.map((k) => k.keybladeId);
+    // playerPower 0 forces tier 1 (zero_player_power), so pass a reachable power for tier 8
+    assert.deepStrictEqual(lv(1), [4000, 8000, 12000]);
+    const t8 = opp.generate(snapshot(), GEN(8), genCtx({ playerPower: 40000 })).userKeyblades.map((k) => k.keybladeId);
+    assert.deepStrictEqual(t8, [4090, 8090, 12090]);
+  },
+  early_week_pool_still_fills() {
+    const { medals, bursts, dates } = poolRows();
+    for (const m of medals) if (m.rare >= 6) dates.set(m.medalId, '2019-01-01'); // no 6-7 yet in 2018-05
+    const o = opp.generate(snapshot(), GEN(8), genCtx({ weekDate: '2018-05-01', medals: { medals, bursts, dates }, playerPower: 30000 }));
+    for (const d of o.userDecks) assert.ok(d.deckMedals.length === 3 && d.deckMedals.every((x) => x > 0), `deck ${d.deckMedals}`);
+    const byId = new Map(medals.map((m) => [m.medalId, m]));
+    for (const m of o.userMedals) assert.ok(byId.get(m.medalId).rare <= 5);
+  },
+  zero_player_power() {
+    const o = opp.generate(snapshot(), GEN(8), genCtx({ playerPower: 0 }));
+    const { medals } = poolRows();
+    const byId = new Map(medals.map((m) => [m.medalId, m]));
+    for (const m of o.userMedals) assert.ok([3, 4].includes(byId.get(m.medalId).rare), 'tier 1 medals');
+  },
+  single_row_series() {
+    const o = opp.generate(snapshot(), GEN(8), genCtx({ rows: [[kbRow(4000, 4, 1)]], playerPower: 30000 }));
+    assert.deepStrictEqual(o.userKeyblades.map((k) => k.keybladeId), [4000]);
+  },
+  elements_have_server_keys() {
+    for (const tier of [1, 5, 8]) {
+      const o = opp.generate(snapshot(), GEN(tier), genCtx({ playerPower: 30000 }));
+      for (const m of o.userMedals) {
+        assert.deepStrictEqual(Object.keys(m).sort(), MEDAL_KEYS);
+        assert.ok(m.level >= 1 && m.number === 1 && m.lock === 0 && m.userSkills.length === 0);
+        assert.ok(m.userShuffleSkills.length <= opp.TIERS[7].traits[1]);
+        assert.strictEqual(new Set(m.userShuffleSkills.map((t) => t.shuffleSkillId)).size, m.userShuffleSkills.length);
+      }
+      assert.strictEqual(o.element.supportUserId, 100001);
+      assert.strictEqual(o.element.userName, 'Corvin');
+      assert.strictEqual(o.element.userMedal.userMedalId, o.userDecks[0].deckMedals[0]);
+      assert.ok(o.element.level >= 30 && o.element.level <= 300);
     }
   },
   element_is_renamed() {
