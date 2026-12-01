@@ -1050,6 +1050,20 @@
    "group": "CLOSED",
    "hash": "8b5c7ff3cf543a14",
    "name": "I-362 · Happy Halloween (Magic): Halloween Sora never drops"
+  },
+  "I-363": {
+   "thread": "1577377375015141457",
+   "msg": "1577377375015141457",
+   "group": "OPEN",
+   "hash": "1a1353e96eb10a84",
+   "name": "I-363 · Companion app: «Full screen» has no effect"
+  },
+  "I-364": {
+   "thread": "1577377378148155555",
+   "msg": "1577377378148155555",
+   "group": "OPEN",
+   "hash": "6d85b948870bd083",
+   "name": "I-364 · After the tutorial the MENU and speech-bubble buttons ignore taps until leaving the screen"
   }
  }
 }
