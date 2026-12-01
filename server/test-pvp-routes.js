@@ -4,6 +4,7 @@
 const assert = require('assert');
 const routesPvp = require('./routes-pvp');
 
+const rules = require('./pvp-rules');
 const DAY = 86400000, DAY0 = Date.UTC(2018, 0, 1, 8);
 const clock = { dayIndex: (r) => Math.floor((r - DAY0) / DAY), weekIndex: (r) => Math.floor((r - DAY0) / (7 * DAY)) };
 const NOW = Date.parse('2026-11-30T10:00:00Z');
@@ -24,8 +25,19 @@ function server({ owned = [301], storyDate = '2019-01-01' } = {}) {
 }
 // Part 2 fixture: a week requiring Lady Luck (3000, series 301) and Sleeping Lion (8000, series 1101); owned kbs [userKeybladeId,
 // keybladeId]; medals 11..15; normal decks recorded as read-only (writes stays empty)
+// a week's prize brackets: 1..1,000 and 1,001..100,000 (Gems 48 x3 for the second)
+const WEEK_BRACKETS = [{ rankingRewardId: 501, startRank: 1, endRank: 1000, validReward: 1, type: [5, 0], id: [49, 0], num: [9, 0], skillId: [0, 0], skillLv: [0, 0] },
+  { rankingRewardId: 502, startRank: 1001, endRank: 100000, validReward: 1, type: [5, 0], id: [48, 0], num: [3, 0], skillId: [0, 0], skillLv: [0, 0] }];
+// plays one battle per result type in the current week (tries: 5 a day)
+function playWeek(r, results) {
+  for (const rt of results) {
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    assert.ok(r.respond('/pvp/start', 'POST', { vsUserId: vs }).body.pvp, 'battle started');
+    r.respond('/pvp/clear', 'POST', { resultType: rt });
+  }
+}
 function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pet = () => 0, medalsThrow = false, vip = false, petProfile = null,
-  presentThrows = false, oppCtx = undefined, brackets = [] } = {}) {
+  presentThrows = false, oppCtx = undefined, brackets = [], now = () => NOW } = {}) {
   const player = {};
   const rows = [{ ...row(2018070, '2018-07-03', [3000, 8000]), scoreStartReward: 1, scoreEndReward: 2 }];
   const scoreRows = [{ scoreRewardId: 1, score: 30, validReward: 1, type: [3, 0], id: [90206, 0], num: [2, 0], skillId: [0, 0], skillLv: [0, 0] },
@@ -45,7 +57,7 @@ function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pe
   const r = routesPvp({
     player, savePlayer: () => {}, masterRows: (n) => (n === 'pvp' ? rows : n === 'pvpScoreReward' ? scoreRows : n === 'rankingReward' ? brackets
       : n === 'rankingPvp' ? (brackets.length ? [{ rankingId: 2018070, pvpStartRank: Array(8).fill(brackets[0].rankingRewardId),
-        pvpEndRank: Array(8).fill(brackets[brackets.length - 1].rankingRewardId) }] : []) : []), realNow: () => NOW, clock,
+        pvpEndRank: Array(8).fill(brackets[brackets.length - 1].rankingRewardId) }] : []) : []), realNow: now, clock,
     serverTime: () => '2018-07-03 10:00:00', ret: () => ({ code: 0 }), storyDate: () => storyDate,
     ownedSeries: () => new Set(kbs.map(([, k]) => cat[k])), seriesOf: (id) => cat[id], fakeWeek: () => ({ start: 'W-START', end: 'W-END' }),
     ownedKeyblades: () => kbs.map(([userKeybladeId, keybladeId]) => ({ userKeybladeId, keybladeId })),
@@ -112,7 +124,7 @@ const tests = {
     const { r } = server();
     assert.deepStrictEqual(r.respond('/pvp/rewardlist', 'GET', null).body, { ret: { code: 0 }, pvpPoint: 0, scoreRewardId: [] });
     const rk = r.respond('/ranking/pvp/own', 'GET', null).body.pvpRankingOwn;
-    assert.strictEqual(rk.rankingStatus, 2);
+    assert.strictEqual(rk.rankingStatus, 4, 'no battle this week: «You did not participate»');
     assert.deepStrictEqual(rk.rankingDatas, []);
     assert.deepStrictEqual(r.respond('/pvp/lock', 'DELETE', null).body, { ret: { code: 0 } });
   },
@@ -400,6 +412,144 @@ const tests = {
     assert.strictEqual(r.respond('/pvp', 'GET', null).body.pvp.pvpRank, 1000);
     const cards = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers.map((v) => v.pvpRank);
     assert.ok(cards.every((x) => x < 1000), `cards ${cards}`);
+  },
+  // ---- Part 5 Task 3: the week-end prize ----
+  prize_paid_once_at_week_change() {
+    const t = { ms: NOW };
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, now: () => t.ms });
+    playWeek(r, [1, 1, 2]);
+    r.calls.presents.length = 0;
+    assert.strictEqual(r.settleWeeks(), 0, 'nothing before the week ends');
+    t.ms = NOW + 7 * DAY;
+    assert.strictEqual(r.settleWeeks(), 1);
+    assert.strictEqual(r.settleWeeks(), 0, 'paid once');
+    const rank = rules.rankOf(2, 1000);
+    assert.deepStrictEqual(r.calls.presents.map((a) => [a[0], a[1], a[2]]), [[5, 48, 3]]);
+    assert.ok(r.calls.presents[0][3].includes('PvP'), r.calls.presents[0][3]);
+    assert.ok(rank > 1000);
+  },
+  offline_weeks_pay_on_login() {
+    const t = { ms: NOW };
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, now: () => t.ms });
+    playWeek(r, [1]);
+    t.ms = NOW + 7 * DAY; r.respond('/pvp', 'GET', null);              // week 2: no battles
+    t.ms = NOW + 14 * DAY; playWeek(r, [1, 1]);
+    r.calls.presents.length = 0;
+    t.ms = NOW + 35 * DAY;                                              // back three weeks later
+    assert.strictEqual(r.settleWeeks(), 2, 'the two weeks with battles');
+    assert.strictEqual(r.calls.presents.length, 2);
+    assert.strictEqual(r.settleWeeks(), 0);
+  },
+  no_battles_no_prize() {
+    const t = { ms: NOW };
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, now: () => t.ms });
+    r.respond('/pvp', 'GET', null);
+    t.ms = NOW + 7 * DAY;
+    assert.strictEqual(r.settleWeeks(), 0);
+    assert.deepStrictEqual(r.calls.presents, []);
+    assert.strictEqual(r.pendingResult(), false);
+  },
+  late_clear_after_payment() {
+    const t = { ms: NOW };
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, now: () => t.ms });
+    playWeek(r, [1]);
+    const vs = r.respond('/pvp/vs_list', 'GET', null).body.vsUsers[0].supportUser.supportUserId;
+    r.respond('/pvp/start', 'POST', { vsUserId: vs });                 // started in week 1
+    t.ms = NOW + 7 * DAY;
+    assert.strictEqual(r.settleWeeks(), 1);
+    r.calls.presents.length = 0;
+    r.respond('/pvp/clear', 'POST', { resultType: 1 });                // cleared in week 2, counts to week 1
+    assert.strictEqual(r.settleWeeks(), 0, 'week 1 is not paid again');
+    assert.ok(r.calls.presents.every((a) => !String(a[3]).includes('week prize')));
+  },
+  result_popup_once() {
+    const t = { ms: NOW };
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, now: () => t.ms });
+    playWeek(r, [1, 1]);
+    t.ms = NOW + 7 * DAY;
+    r.settleWeeks();
+    assert.strictEqual(r.pendingResult(), true);
+    const body = r.rewardCheck();
+    assert.strictEqual(body.lastRankingResults.length, 1);
+    const x = body.lastRankingResults[0];
+    assert.deepStrictEqual(Object.keys(x), ['lastRankingId', 'lastRank', 'lastUnionRank', 'pvpClass']);
+    assert.strictEqual(x.lastRankingId, 2018070);
+    assert.strictEqual(x.lastRank, rules.rankOf(2, 1000));
+    assert.deepStrictEqual(body.rankingRewardIds, [502]);
+    assert.strictEqual(r.pendingResult(), false);
+    assert.deepStrictEqual(r.rewardCheck().lastRankingResults, []);
+  },
+  settle_survives_restart() {
+    const t = { ms: NOW };
+    const { r, player } = deckServer({ brackets: WEEK_BRACKETS, now: () => t.ms });
+    playWeek(r, [1]);
+    t.ms = NOW + 7 * DAY;
+    r.settleWeeks();
+    const saved = JSON.parse(JSON.stringify(player));
+    const again = deckServer({ brackets: WEEK_BRACKETS, now: () => t.ms });
+    Object.assign(again.player, saved);
+    assert.strictEqual(again.r.settleWeeks(), 0);
+  },
+  // ---- Part 5 Task 4: ranking screens 199-202 ----
+  ranking_rows_complete() {
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx(), petProfile: { petSubslot: { subslotUserMedalIds: [] }, userPetCoordinate: { myCoordinateNo: 1 }, petName: 'X', userSkills: [], userMedals: [], initCoordinate: 1 } });
+    const top = r.respond('/ranking/pvp', 'GET', null).body.pvpRanking;
+    assert.strictEqual(top.rankingStatus, 2);
+    assert.strictEqual(top.rankingTermStart, 'W-START');
+    assert.strictEqual(top.rankingTermEnd, 'W-END');
+    assert.deepStrictEqual(top.rankingDatas.map((x) => x.userPvpRanking.rank), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    const ids = new Set();
+    for (const x of top.rankingDatas) {
+      assert.deepStrictEqual(Object.keys(x).filter((k) => k !== 'pet'),
+        ['userData', 'userAvatar', 'userKeyblades', 'userMedals', 'userSkills', 'emblemIds', 'pvp', 'userPvpRanking']);
+      assert.ok(x.userData.user && x.userData.userDetail, 'userData.user / userDetail');
+      assert.strictEqual(x.userData.userDetail.pvpClass, 1);
+      assert.strictEqual(!!x.userData.userDetail.isPet, !!x.pet, 'isPet <=> pet');
+      assert.ok(x.userKeyblades.length && x.pvp.keybladeIds.length && x.userMedals.length);
+      assert.strictEqual(x.userPvpRanking.class, 1);
+      ids.add(x.userData.user.userId);
+    }
+    assert.strictEqual(ids.size, 10, 'distinct userIds');
+  },
+  own_row_is_player() {
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx() });
+    playWeek(r, [1, 1]);
+    const own = r.respond('/ranking/pvp/own', 'GET', null).body.pvpRankingOwn;
+    assert.strictEqual(own.rankingStatus, 2);
+    const ranks = own.rankingDatas.map((x) => x.userPvpRanking.rank);
+    const mine = rules.rankOf(2, 1000);
+    assert.deepStrictEqual(ranks, [mine - 1, mine, mine + 1]);
+    const me = own.rankingDatas[1];
+    assert.strictEqual(me.userData.user.userName, 'Me');
+    assert.strictEqual(me.userPvpRanking.point, 200);
+  },
+  border_rows_match_brackets() {
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx() });
+    const b = r.respond('/ranking/pvp/border', 'GET', null).body.pvpRankingBorder;
+    assert.deepStrictEqual(b.rankingDatas.map((x) => x.userPvpRanking.rank), [1000, 100000]);
+  },
+  parade_top_three() {
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx() });
+    const p = r.respond('/ranking/pvpParade', 'GET', null).body.pvpParade;
+    assert.strictEqual(p.pvpClass, 1);
+    assert.deepStrictEqual(p.rankingPvpTopRanker.map((x) => x.rank), [1, 2, 3]);
+    for (const x of p.rankingPvpTopRanker) {
+      assert.deepStrictEqual(Object.keys(x), ['userData', 'userKeyblade', 'userAvatar', 'rank', 'point']);
+      assert.deepStrictEqual(Object.keys(x.userData), ['user']);
+      assert.ok(x.userKeyblade.userKeybladeId);
+    }
+  },
+  ranking_failure_answers_empty() {
+    const { r } = server();                                    // no playerSnapshot dep: the rows cannot be built
+    const top = r.respond('/ranking/pvp', 'GET', null).body.pvpRanking;
+    assert.deepStrictEqual(top.rankingDatas, []);
+    assert.deepStrictEqual(r.respond('/ranking/pvpParade', 'GET', null).body.pvpParade, { pvpClass: 1, rankingPvpTopRanker: [] });
+  },
+  same_week_same_rows() {
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx() });
+    const a = JSON.stringify(r.respond('/ranking/pvp', 'GET', null).body);
+    r.respond('/pvp/vs_list', 'GET', null);
+    assert.strictEqual(JSON.stringify(r.respond('/ranking/pvp', 'GET', null).body), a);
   },
   cards_rank_by_difficulty() {
     for (const wins of [0, 10, 33]) { const own = require('./pvp-rules').rankOf(wins);

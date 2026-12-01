@@ -210,6 +210,116 @@ function routesPvp(deps) {
   // the rank of a week's wins on that week's curve (pvp-rules rankOf: its top bracket's end at 33 wins)
   const rankIn = (pvpId, wins) => rules.rankOf(wins, rules.topEnd(bracketsOf(pvpId)));
 
+  // ---- week-end prize (Part 5 Task 3) ----
+  // Every finished week with battles pays its prize bracket (the rank of its wins) to the Present Box once, on the first request
+  // after the week change (server.js runs it before every handler, so before any write prunes the week), and arms the end-of-week
+  // popup Ranking_Result_PvP: /ranking/reward/check {type: 6} sends it once (lastRankingResults; WW shows the final rank only).
+  function settleWeeks(realMs = sessionMs()) {
+    const s = state(), cur = clock.weekIndex(realMs);
+    if (Number.isInteger(s.settledBefore) && s.settledBefore >= cur) return 0;
+    let n = 0;
+    for (const w of rules.weeksToSettle(s, cur)) {
+      const pvpId = s.weeks[w], br = bracketsOf(pvpId);
+      const row = masterRows('pvp').find((r) => r.pvpId === pvpId);
+      const rank = rules.rankOf(s.wins[w] || 0, rules.topEnd(br)), b = rules.bracketOf(br, rank);
+      try {
+        for (let k = 0; b && k < (b.validReward || 0); k++) {
+          deps.addPresent(b.type[k], b.id[k] || 0, b.num[k], `PvP week prize (rank ${rank})`, b.skillId?.[k] || undefined, b.skillLv?.[k] || undefined);
+        }
+      } catch (e) { console.log(`[pvp] week ${w} prize: ${e.message}; retried at the next request`); s.settledBefore = w; savePlayer(); return n; }
+      (s.results ||= []).push({ rankingId: row ? row.rankingId : pvpId, rank, rankingRewardId: b ? b.rankingRewardId : 0 });
+      s.settledBefore = w + 1;
+      n++;
+      console.log(`[pvp] week ${w} (pvp ${pvpId}) settled: ${s.wins[w] || 0} wins, rank ${rank}, bracket ${b ? b.rankingRewardId : 'none'}`);
+    }
+    s.settledBefore = cur;
+    savePlayer();
+    return n;
+  }
+  const pendingResult = () => (state().results || []).length > 0;
+  // /ranking/reward/check {type: 6} (action 142): the HSC answer shape (routes-hsc.js), PvP results instead, sent once
+  function rewardCheck() {
+    const s = state(), res = s.results || [];
+    const body = { lastRankingResults: [], rankingRewardIds: [], openRankingIds: [], rankingReward: [] };
+    for (const x of res) {
+      body.lastRankingResults.push({ lastRankingId: x.rankingId, lastRank: x.rank, lastUnionRank: 0, pvpClass: 1 });
+      if (x.rankingRewardId) body.rankingRewardIds.push(x.rankingRewardId);
+      body.openRankingIds.push(x.rankingId);
+    }
+    if (res.length) { s.results = []; savePlayer(); console.log(`[pvp] week results shown: ${res.length}`); }
+    return body;
+  }
+
+  // ---- ranking screens 199-202 (Part 5 Task 4) ----
+  // Rows are generated players of the live week (pvp-opponents generate, seeded by week and rank, the tier of the wins that
+  // rank needs); each row is the full PvP player record the client reads (decompile FUN_00787d54: userData {user, userDetail},
+  // userAvatar, userKeyblades, userMedals, userSkills, pet when isPet, emblemIds, pvp {keybladeIds}, userPvpRanking). One bad
+  // row fails the whole answer, so a row that cannot be built is left out. Built once per game week and list (memo).
+  const RANK_USER_BASE = 7000000;
+  const rankMemo = new Map();
+  // wins that give a rank on a week's curve (the inverse of rules.rankOf)
+  const winsFor = (rank, top) => Math.max(0, Math.round(33 * Math.log(rules.NUM_PARTICIPANT / rank) / Math.log(rules.NUM_PARTICIPANT / Math.max(1, top))));
+  const pointsFor = (wins) => wins * rules.WIN_POINTS + Math.max(0, 35 - wins) * rules.OTHER_POINTS;
+  function rankingRow(snap, m, user, rank, point) {
+    const row = {
+      userData: { user, userDetail: { ...(snap.userData.userDetail || {}), pvpClass: 1, isPet: m.pet ? 1 : 0 } },
+      userAvatar: m.userAvatar, userKeyblades: m.userKeyblades, userMedals: m.userMedals, userSkills: m.userSkills,
+    };
+    if (m.pet) row.pet = m.pet;
+    return Object.assign(row, { emblemIds: snap.emblemIds || [], pvp: { keybladeIds: m.keybladeIds }, userPvpRanking: { rank, class: 1, point } });
+  }
+  function generatedRow(w, snap, wi, rank, top) {
+    const wins = winsFor(rank, top);
+    const seed = (wi * 100003 + rank) >>> 0;
+    const name = opponents.vsList(snap, { seed, count: 1 })[0].name;
+    const o = { vsUserId: RANK_USER_BASE + rank, name, tier: opponents.tierOf(wins), slot: 1, seed };
+    const m = opponentBuilder(w, snap)(o);
+    const id = RANK_USER_BASE + rank;
+    return { m, row: rankingRow(snap, m, { ...snap.userData.user, userId: id, nativeUserId: id, userName: name }, rank, pointsFor(wins)) };
+  }
+  function generatedRows(list, ranks) {
+    const w = liveWeek();
+    if (!w) return [];
+    const wi = clock.weekIndex(sessionMs()), top = rules.topEnd(bracketsOf(w.pvp.pvpId));
+    const key = `${wi}:${w.pvp.pvpId}:${list}`;
+    if (rankMemo.has(key)) return rankMemo.get(key);
+    const snap = snapshot();
+    const out = [];
+    for (const rank of ranks) {
+      try { out.push(generatedRow(w, snap, wi, rank, top)); } catch (e) { console.log(`[pvp] ranking row ${rank}: ${e.message}`); }
+    }
+    if (rankMemo.size > 16) rankMemo.clear();
+    rankMemo.set(key, out);
+    return out;
+  }
+  function rankingAnswer(p) {
+    const w = liveWeek();
+    const term = deps.fakeWeek ? deps.fakeWeek() : season();
+    const answer = (rows, status = 2) => ({ rankingDatas: rows, rankingStatus: status, rankingTermStart: term.start, rankingTermEnd: term.end });
+    if (!w) return answer([]);
+    const s = state(), wi = clock.weekIndex(sessionMs());
+    if (p === '/ranking/pvp') return answer(generatedRows('top', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).map((x) => x.row));
+    if (p === '/ranking/pvp/border') {
+      const ends = [...new Set(bracketsOf(w.pvp.pvpId).map((b) => b.endRank))].sort((a, b) => a - b);
+      return answer(generatedRows('border', ends).map((x) => x.row));
+    }
+    // own: the player between the generated ranks just above and below; no battle this week = «You did not participate» (4)
+    if (!((s.played || {})[wi] > 0)) return answer([], 4);
+    const mine = rankIn(w.pvp.pvpId, s.wins[wi]);
+    const snap = snapshot();
+    const me = opponents.mirrorOpponent(snap, { vsUserId: 0, name: snap.userData.user.userName });
+    const meRow = rankingRow(snap, me, snap.userData.user, mine, s.points[wi] || 0);
+    const near = generatedRows(`own${mine}`, [mine - 1, mine + 1].filter((r) => r >= 1 && r <= rules.NUM_PARTICIPANT));
+    const above = near.filter((x) => x.row.userPvpRanking.rank < mine).map((x) => x.row);
+    const below = near.filter((x) => x.row.userPvpRanking.rank > mine).map((x) => x.row);
+    return answer([...above, meRow, ...below]);
+  }
+  function paradeAnswer() {
+    const top = liveWeek() ? generatedRows('top', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 3) : [];
+    return { pvpClass: 1, rankingPvpTopRanker: top.map(({ m, row }) => ({ userData: { user: row.userData.user },
+      userKeyblade: m.userKeyblades[0], userAvatar: m.userAvatar, rank: row.userPvpRanking.rank, point: row.userPvpRanking.point })) };
+  }
+
   // the battle week's pvpScoreReward rows (scoreStartReward..scoreEndReward of its pvp row)
   function scoreRowsOf(pvpId) {
     const w = masterRows('pvp').find((r) => r.pvpId === pvpId);
@@ -238,7 +348,7 @@ function routesPvp(deps) {
     } else console.log(`[pvp] clear not counted (no battle started), status ${c.status}`);
     // assigning existing keys keeps their place: the client reads the /stage/clear keys in order
     const out = { ret: ret(), ...deps.clearBody() };
-    out.userPvpRanking = { rank: rankIn(s.weeks[c.weekIndex], c.wins), class: 1, point: c.points };
+    out.userPvpRanking = { rank: rankIn(pvpId, c.wins), class: 1, point: c.points };
     out.status = c.status;
     out.getLux = 0;
     return { status: 200, body: out };
@@ -280,10 +390,16 @@ function routesPvp(deps) {
     if (p === '/pvp/vs_list') return ok({ vsUsers: vsUsers() });
     if (p === '/pvp/start') return start(body, ok);
     if (p === '/pvp/clear') return clear(body);
-    if (p === '/ranking/pvpParade') return ok({ pvpParade: { pvpClass: 1, rankingPvpTopRanker: [] } });
+    // a failure never breaks the scene: empty lists (logged)
+    if (p === '/ranking/pvpParade') {
+      try { return ok({ pvpParade: paradeAnswer() }); } catch (e) { console.log(`[pvp] parade: ${e.message}`); return ok({ pvpParade: { pvpClass: 1, rankingPvpTopRanker: [] } }); }
+    }
     if (RANKING_KEYS[p]) {
-      const s = season();
-      return ok({ [RANKING_KEYS[p]]: { rankingDatas: [], rankingStatus: 2, rankingTermStart: s.start, rankingTermEnd: s.end } });
+      try { return ok({ [RANKING_KEYS[p]]: rankingAnswer(p) }); } catch (e) {
+        console.log(`[pvp] ${p}: ${e.message}`);
+        const t = deps.fakeWeek ? deps.fakeWeek() : season();
+        return ok({ [RANKING_KEYS[p]]: { rankingDatas: [], rankingStatus: 2, rankingTermStart: t.start, rankingTermEnd: t.end } });
+      }
     }
     if (p === '/pvp/rewardlist') {
       const s = state(), wi = clock.weekIndex(sessionMs());
@@ -315,7 +431,7 @@ function routesPvp(deps) {
     return { rankingStatus: w ? STATUS_LIVE : STATUS_NO_EVENT, userPvpRanking: { rank: 0, class: 0, point: 0 } };
   }
 
-  return { respond, liveWeek, servedRows, achievementsRanking, removals };
+  return { respond, liveWeek, servedRows, achievementsRanking, removals, settleWeeks, pendingResult, rewardCheck };
 }
 const PAST = ['2015-01-01 00:00:00', '2015-01-07 23:59:59'];
 const STATUS_LIVE = 2, STATUS_NO_EVENT = 5;

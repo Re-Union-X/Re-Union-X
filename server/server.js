@@ -2659,7 +2659,10 @@ function respondMyPage(res) {
   // a High Score «Score Ranking Results» popup waits for the Rankings screen (routes-hsc.js; flag meaning not seen on the bench)
   let hscWaiting = false;
   try { hscWaiting = hsc().pendingResult(); } catch (e) { console.log(`[hsc] pendingResult: ${e.message}`); }
-  body.rankingRewards = { ...(body.rankingRewards || {}), rankingHighScore: hscWaiting ? 1 : 0 };
+  // the PvP end-of-week result waits the same way (PvP Part 5; flag meaning a guess, checked on the bench)
+  let pvpWaiting = false;
+  try { pvpWaiting = !!player.pvp && pvp().pendingResult(); } catch (e) { console.log(`[pvp] pendingResult: ${e.message}`); }
+  body.rankingRewards = { ...(body.rankingRewards || {}), rankingHighScore: hscWaiting ? 1 : 0, rankingPvp: pvpWaiting ? 1 : 0 };
   send(res, 200, body);
 }
 
@@ -6298,6 +6301,8 @@ function handler(scheme) {
       if (req.url.split('?')[0] === '/user/start') noteGameAtHome();   // KHUX_RESOURCE_STATE
       // chiusura dei periodi delle missioni prima di ogni altra elaborazione (spec 3.6)
       if (player.created) settleClock();
+      // PvP week-end prizes (PvP Part 5): before any handler can prune the finished week
+      if (player.created && player.pvp) { try { pvp().settleWeeks(); } catch (e) { console.log(`[pvp] settleWeeks: ${e.message}`); } }
 
       if (kind === 'status') return respondStatus(res);
       if (kind === 'login') return respondLogin(res);
@@ -6450,6 +6455,12 @@ function handler(scheme) {
       // poi rankingReward: array vuoto = nessun premio di classifica.
       // Senza: «200 ERROR :142» al Challenge della Daily del Coliseum (banco 14-10)
       // High Score Challenge (routes-hsc.js): the «Score Ranking Results» popup of a new bracket, once; else the empty arrays
+      // PvP (Part 5): {type: 6} from the PvP Rankings scene sends the end-of-week results (Ranking_Result_PvP popup), once
+      if (kind === 'rankingrewardcheck' && Number(entry.bodyDecoded?.type) === 6) {
+        let body = { lastRankingResults: [], rankingRewardIds: [], openRankingIds: [], rankingReward: [] };
+        try { body = pvp().rewardCheck(); } catch (e) { console.log(`[pvp] rewardCheck: ${e.message}`); }
+        return send(res, 200, { ret: ret(), ...body });
+      }
       if (kind === 'rankingrewardcheck') return hsc().respondRewardCheck(res, entry.bodyDecoded); // HSC only on {type: 5}
       if (kind === 'hscranking') return hsc().respondRanking(res, req.url.split('?')[0].toLowerCase());
       if (kind === 'hscrewardlist') return hsc().respondRewardList(res);

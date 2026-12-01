@@ -114,6 +114,15 @@ function rankOf(wins, top = 1) {
   const f = (wins || 0) / TOP_WINS;
   return Math.min(NUM_PARTICIPANT, Math.max(1, Math.ceil(top ** f * NUM_PARTICIPANT ** (1 - f))));
 }
+// finished game weeks still to pay (Part 5 Task 3): before `current`, from state.settledBefore on (weeks settle in order, so one
+// number marks them; a battle cleared late counts to a week already paid and never pays it again), with a battle played and a
+// PvP week picked. Old saves without settledBefore pay every week they still hold.
+function weeksToSettle(state, current) {
+  const from = Number.isInteger(state.settledBefore) ? state.settledBefore : -Infinity;
+  return Object.keys(state.played || {}).map(Number)
+    .filter((w) => w >= from && w < current && state.played[w] > 0 && state.weeks[w] && state.weeks[w] !== NO_WEEK)
+    .sort((a, b) => a - b);
+}
 // end rank of the week's top bracket (the one from 1st); 1 without brackets
 const topEnd = (brackets) => (brackets.find((b) => b.startRank === 1) || { endRank: 1 }).endRank;
 // the week's bracket holding a rank (rankingReward rows {startRank, endRank}); null past the last one
@@ -207,4 +216,4 @@ function removalsOf(state, userMedalIds, kbIds) {
 }
 
 module.exports = { TRIES_PER_DAY, VIP_TRIES_BONUS, WIN_POINTS, OTHER_POINTS, newState, pickWeek, triesPerDay, triesLeft, useTry,
-  startBattle, clearBattle, scoreRowsDue, markPaid, NUM_PARTICIPANT, rankOf, topEnd, bracketOf, cutoffs, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };
+  startBattle, clearBattle, scoreRowsDue, markPaid, NUM_PARTICIPANT, rankOf, topEnd, bracketOf, cutoffs, weeksToSettle, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };
