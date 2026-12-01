@@ -31,6 +31,22 @@ const tests = {
   platinum_draw_listed_after_2020_10_20() {
     assert.ok(listed(979, '2021-01-12').includes('B0456'));
   },
+  // final review: a full Shop (SHOP_MAX rotation banners in the week, plus seasonals) must not push the always-listed draws out
+  always_listed_survive_a_full_shop() {
+    const rot = Array.from({ length: 25 }, (_, i) => ({ rowId: `X${i}`, drawMedalTypeId: 90000 + i, name: `Deal ${i}`, payType: 1,
+      lotCount: 10, prices: [3000], unlockQuest: 0, start: '2020-09-10', end: '2020-09-16', pool: { mode: 'list' } }));
+    const sea = [{ rowId: 'S1', drawMedalTypeId: 95001, name: 'Season', payType: 1, lotCount: 10, prices: [3000], unlockQuest: 0, start: '2020-09-10' }];
+    const out = gacha.shopBanners([...rot, ...banners], { storyQuest: 979, storyDay: '2020-09-10', shopFrom: '2020-09-10', shopTo: '2020-09-16',
+      sizes: SIZES, seasonal: sea }).map((b) => b.rowId);
+    assert.ok(out.length <= gacha.SHOP_MAX, `${out.length} banners`);
+    for (const id of ['B0309', 'B0311', 'B0392', 'B0456']) assert.ok(out.includes(id), `${id} kept in a full Shop`);
+    assert.strictEqual(out[0], 'S1', 'seasonal still first');
+  },
+  // final review: B0370's Details must not promise the «10 purchases = one LV 8» rule this server does not reproduce
+  blue_fairy_deal_text_honest() {
+    const b = byRow('B0370');
+    for (const t of [b.guaranteesText || '', b.notes || '']) assert.ok(!/If bought 10 times/.test(t) || /not reproduced/i.test(t), t);
+  },
   ticket_draw_pools() {
     const want = { B0309: [1, 3], B0392: [4, 8], B0311: [5, 8] };
     for (const [id, [lo, hi]] of Object.entries(want)) {

@@ -71,7 +71,9 @@ function withTicketDraws(catalog) {
     const deal = BLUE_FAIRY_DEALS[b.rowId];
     if (deal) {
       const evolve = Array.from({ length: 9 - deal.from }, (_, i) => [BLUE_FAIRY(deal.from + i), deal.from + i]);
-      return { ...b, pool: { ...b.pool, mode: 'evolve', evolve, first: deal.first } };
+      // the Details page shows the catalogue text: say the 10-purchase guarantee of B0370 is not reproduced (final review)
+      const honest = (t) => (t && /If bought 10 times/.test(t) ? t.replace(/(If bought 10 times[^.]*\.)/, '$1 (Not reproduced on this server.)') : t);
+      return { ...b, guaranteesText: honest(b.guaranteesText), notes: honest(b.notes), pool: { ...b.pool, mode: 'evolve', evolve, first: deal.first } };
     }
     if (TICKET_DRAWS.has(b.rowId)) return { ...b, catalogOnly: null, alwaysListed: true, pool: { ...b.pool, uniform: true } };
     if (ALWAYS_LISTED.has(b.rowId)) return { ...b, alwaysListed: true };
@@ -166,13 +168,18 @@ function shopBanners(banners, { storyQuest, storyDay, shopFrom, shopTo, sizes, s
     // con la finestra, prima i banner che stanno tutti dentro la settimana (non avranno un'altra occasione: con lo Shop
     // pieno restavano fuori), poi i piu' recenti
     .sort((a, b) => (shopFrom ? inside(b) - inside(a) : 0) || (a.start < b.start ? 1 : a.start > b.start ? -1 : a.drawMedalTypeId - b.drawMedalTypeId));
+  // the always-listed draws (PvP Ticket Draws, Platinum; user 01-12 «every week») keep their places at the end: the rotation
+  // fills the rest (final review: as the oldest rows they were the first cut by SHOP_MAX)
+  const always = pick.filter((b) => b.alwaysListed), rest = pick.filter((b) => !b.alwaysListed);
+  const room = Math.max(0, SHOP_MAX - always.length);
   let currency = null;
   const out = [];
-  for (const b of [...top, ...pick]) {
+  for (const b of [...top, ...rest]) {
+    if (out.length >= room) break;
     if (b.payType === 8) { if (currency && currency !== b.currency) continue; currency = b.currency; }
     out.push(b);
-    if (out.length === SHOP_MAX) break;
   }
+  for (const b of always) if (out.length < SHOP_MAX) out.push(b);
   const k = pinned ? out.findIndex((b) => b.drawMedalTypeId === pinned.drawMedalTypeId) : -1;
   if (k > 0) out.unshift(...out.splice(k, 1));
   return out;
