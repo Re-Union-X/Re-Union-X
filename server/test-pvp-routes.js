@@ -65,7 +65,7 @@ function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pe
     normalDeck: (kb) => ({ 5: [11, 12, 0], 7: [13, 0, 0] }[kb] || [0, 0, 0]), slots: () => 3, petBaseSlot: pet,
     playerSnapshot: snapshot, vipActive: () => vip,
     // Part 4: the generator context (undefined = no dep, the mirror as in Part 3)
-    ...(oppCtx ? { pvpOpponentCtx: (row, power) => { calls.ctx = [row.pvpId, power]; return oppCtx(row, power); } } : {}),
+    ...(oppCtx ? { pvpOpponentCtx: (row, power) => { calls.ctx = [row.pvpId, power]; calls.ctxBuilds = (calls.ctxBuilds || 0) + 1; return oppCtx(row, power); } } : {}),
     // the /stage/clear body in its key order (userPvpRanking / status / getLux sit mid-body)
     clearBody: () => ({ userData: {}, stageRewardUserMedalIds: [], userPvpRanking: { rank: 0, class: 0, point: 0 }, status: 0,
       userMaterials: [], getLux: 7, userMedals: [] }),
@@ -556,6 +556,13 @@ const tests = {
     assert.strictEqual(top.rankingTermStart, 'S');
     assert.ok(top.rankingDatas.length === 10, `rows ${top.rankingDatas.length}`);
     assert.ok(seen.length > 0);
+  },
+  // final review: the generator context (gacha scan, parts, pools) is built once per list, not once per row (phone-hosted server)
+  ranking_builds_context_once() {
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx() });
+    r.calls.ctxBuilds = 0;
+    assert.strictEqual(r.respond('/ranking/pvp', 'GET', null).body.pvpRanking.rankingDatas.length, 10);
+    assert.strictEqual(r.calls.ctxBuilds, 1);
   },
   same_week_same_rows() {
     const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx() });

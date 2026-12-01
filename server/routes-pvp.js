@@ -270,12 +270,12 @@ function routesPvp(deps) {
     if (m.pet) row.pet = m.pet;
     return Object.assign(row, { emblemIds: snap.emblemIds || [], pvp: { keybladeIds: m.keybladeIds, userDecks: m.userDecks || [] }, userPvpRanking: { rank, class: 1, point } });
   }
-  function generatedRow(w, snap, wi, rank, top) {
+  function generatedRow(build, snap, wi, rank, top) {
     const wins = winsFor(rank, top);
     const seed = (wi * 100003 + rank) >>> 0;
     const name = opponents.vsList(snap, { seed, count: 1 })[0].name;
     const o = { vsUserId: RANK_USER_BASE + rank, name, tier: opponents.tierOf(wins), slot: 1, seed };
-    const m = opponentBuilder(w, snap)(o);
+    const m = build(o);
     const id = RANK_USER_BASE + rank;
     return { m, row: rankingRow(snap, m, { ...snap.userData.user, userId: id, nativeUserId: id, userName: name }, rank, pointsFor(wins)) };
   }
@@ -286,9 +286,11 @@ function routesPvp(deps) {
     const key = `${wi}:${w.pvp.pvpId}:${list}`;
     if (rankMemo.has(key)) return rankMemo.get(key);
     const snap = snapshot();
+    // one generator context per list (final review: it scans the gacha catalogue, parts and pools; once per row was slow)
+    const build = opponentBuilder(w, snap);
     const out = [];
     for (const rank of ranks) {
-      try { out.push(generatedRow(w, snap, wi, rank, top)); } catch (e) { console.log(`[pvp] ranking row ${rank}: ${e.message}`); }
+      try { out.push(generatedRow(build, snap, wi, rank, top)); } catch (e) { console.log(`[pvp] ranking row ${rank}: ${e.message}`); }
     }
     if (rankMemo.size > 16) rankMemo.clear();
     rankMemo.set(key, out);

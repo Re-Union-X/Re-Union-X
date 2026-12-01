@@ -3708,10 +3708,17 @@ const UNIQUE_REWARD_TYPES = new Set([3, 7, 20, 33]);
 // the weekly PvP Limited missions repeat every week (their Blue Fairy medal too: N51102), never claim-once
 const limitedUnique = (row) => row.missionType === 4 && UNIQUE_REWARD_TYPES.has(row.rewardType) && !pvpRules.PVP_WEEKLY.has(row.id);
 // original start of the live PvP week (null: none); tests force it
-let pvpWeekStartForced;
+// (looked up once a minute: missionActive runs it for every PvP row of every list and missionCount; final review)
+let pvpWeekStartForced, pvpWeekMemo = { minute: null, start: null }, pvpWeekLookupCount = 0;
 function pvpWeekStart() {
   if (pvpWeekStartForced !== undefined) return pvpWeekStartForced;
-  try { const w = player.created ? pvp().liveWeek() : null; return w ? w.pvp.startTime : null; } catch (e) { console.log(`[pvp] missions week: ${e.message}`); return null; }
+  const minute = Math.floor(realNow() / 60000);
+  if (pvpWeekMemo.minute === minute) return pvpWeekMemo.start;
+  pvpWeekLookupCount++;
+  let start = null;
+  try { const w = player.created ? pvp().liveWeek() : null; start = w ? w.pvp.startTime : null; } catch (e) { console.log(`[pvp] missions week: ${e.message}`); }
+  pvpWeekMemo = { minute, start };
+  return start;
 }
 function markLimitedOnce(id) { (player.limitedOnce ||= {})[id] = 1; }
 function limitedGone(row, realMs) {
@@ -6870,7 +6877,8 @@ module.exports._test = {
   // server/test-limited.js
   missionsData, missionCount, respondMissionReceive, limitedActive, LIMITED_ROTATION, pet, limitedGroupQuest, forceStoryQuest: (q) => { storyQuestForced = q; },
   monthlySlot, limitedStoryMonth, forceLimitedStoryDay: (d) => { limitedStoryDayForced = d; },
-  missionPeriod, limitedUnique, forcePvpWeekStart: (d) => { pvpWeekStartForced = d; },
+  missionPeriod, limitedUnique, forcePvpWeekStart: (d) => { pvpWeekStartForced = d; pvpWeekMemo = { minute: null, start: null }; },
+  pvpWeekLookups: () => pvpWeekLookupCount,
   // server/test-mission-settle.js
   settleClock, MISSION_COUNTER, MISSION_DERIVED, missionProgress, petSubslotNow, guiltBurst,
   // server/test-master-clock.js

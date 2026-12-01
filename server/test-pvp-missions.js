@@ -59,6 +59,14 @@ const tests = {
     const daily = served.find((x) => x.id === 2001);
     assert.strictEqual(daily.endDate, row(2001).endDate, 'dailies untouched');
   },
+  // final review: the live PvP week is looked up once, not once per PvP mission row (every list and every missionCount)
+  week_lookup_once_per_minute() {
+    t.forcePvpWeekStart(undefined);
+    const before = t.pvpWeekLookups();
+    quiet(() => t.missionsData());
+    quiet(() => t.missionsData());
+    assert.ok(t.pvpWeekLookups() - before <= 1, `lookups ${t.pvpWeekLookups() - before}`);
+  },
   weekly_medal_mission_repeats() {
     const r = row(4903);
     assert.strictEqual(r.rewardType, 3);
