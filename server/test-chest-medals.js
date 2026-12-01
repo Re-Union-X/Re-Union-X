@@ -31,8 +31,14 @@ const enemyIds = new Set(Object.values(poi).flatMap((p) => (p.enemies || []).map
 const origEnemy = [...enemyIds].filter((id) => (reward.get(id)?.type || []).includes(3));
 check(origEnemy.length >= 400, `enemy rows with medals: ${origEnemy.length}`);
 // the 2021 live master (ReLux extract) replaced the Mythril prizes of the story with Moogle/Louie medals: none is left
-const mythril = [...enemyIds, ...chestIds].filter((id) => { const r = reward.get(id); return r && r.type.some((ty, i) => ty === 5 && [3, 5, 7].includes(r.id[i])); });
-check(mythril.length === 0, `Mythril still dropped by rows `);
+// (story stages only, stageKind 1: event quests on their original 2016 drop rows keep them, I-344 Part G3 originalDrops, as the
+// 2016 raid rows of I-282, e.g. EV-0039 stage 4005341 row 500421)
+const storyStages = new Set(t.masterRows('stage').filter((s) => s.stageKind === 1).map((s) => String(s.stageId)));
+const storyRows = Object.entries(poi).filter(([sid]) => storyStages.has(sid))
+  .flatMap(([, p]) => [...(p.enemies || []), ...(p.chests || [])].map((e) => e.reward));
+check(storyRows.length >= 1000, `story drop/chest rows: ${storyRows.length}`);
+const mythril = [...new Set(storyRows)].filter((id) => { const r = reward.get(id); return r && r.type.some((ty, i) => ty === 5 && [3, 5, 7].includes(r.id[i])); });
+check(mythril.length === 0, `Mythril still dropped by story rows: ${mythril.join(', ')}`);
 
 // 2. /stage/start: the chest of stage 1050 (uid 3, row 120) lists the medal positions, rolled (position 1 always, 2 by its odds)
 call(t.respondUserCreate, { name: 'Prova', unionId: 1 });
