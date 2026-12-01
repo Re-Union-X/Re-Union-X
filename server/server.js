@@ -6007,9 +6007,12 @@ function pvpOpponentCtx(pvpRow, playerPower) {
     (parts[r.gender][r.partsType] ||= []).push(r);
   }
   const now = serverTime();
+  // user 01-12: the medals released up to the story content date, used only when the week's medals cannot reach the band
+  const lateDate = String(storyCtx().shopFrom).slice(0, 10);
   return {
-    weekDate, keybladeRows, playerPower, now, parts,
+    weekDate, lateDate, keybladeRows, playerPower, now, parts,
     pool: pvpOpponents.buildMedalPool(masterRows('medal'), masterRows('burst'), released, weekDate),
+    poolLate: lateDate > weekDate ? pvpOpponents.buildMedalPool(masterRows('medal'), masterRows('burst'), released, lateDate) : [],
     traits: masterRows('shuffleskill').filter((r) => r.type === 1).map((r) => ({ shuffleSkillId: r.shuffleSkillId, type: 1 })),
     petParts: masterRows('petParts'), // the served Spirit parts (make-pet-parts.js): the opponent's random outfit
     keybladeElement: (row, userKeybladeId, userDeckId, deckMedals, totalAttack, totalDefense) => ({

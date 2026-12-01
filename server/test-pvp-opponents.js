@@ -350,6 +350,19 @@ const tests = {
     const avg = [0, 1, 2].map((slot) => opp.generate(snapshot(), { ...GEN(1, 60 + slot), slot }, genCtx({ playerPower: P })).attackAverage);
     for (const [i, f] of [0.8, 0.95, 1.1].entries()) assert.ok(Math.abs(avg[i] - f * P) <= 0.05 * P, `slot ${i}: ${avg[i]} vs ${f * P}`);
   },
+  // user 01-12: the week's medals first; only when they cannot reach the band, the medals released up to the story date
+  // (ctx.poolLate). Bench: SN++ setups (45k+ a medal) against a 2018-05 week capped every card at ~35.8k
+  pool_widens_only_when_needed() {
+    const { medals, bursts, dates } = poolRows();
+    for (const m of medals) if (m.rare >= 6) dates.set(m.medalId, '2020-01-01');
+    const late = opp.buildMedalPool(medals, bursts, dates, '2021-01-01');
+    const strong = opp.generate(snapshot(), { ...GEN(8), slot: 2 }, { ...genCtx({ playerPower: 45000, weekDate: '2018-05-01', medals: { medals, bursts, dates } }), poolLate: late });
+    const byId = new Map(medals.map((m) => [m.medalId, m]));
+    assert.ok(strong.attackAverage >= 0.7 * 45000, `${strong.attackAverage}`);
+    assert.ok(strong.userMedals.some((m) => byId.get(m.medalId).rare >= 6), 'late medals used');
+    const weak = opp.generate(snapshot(), { ...GEN(1), slot: 0 }, { ...genCtx({ playerPower: 15000, weekDate: '2018-05-01', medals: { medals, bursts, dates } }), poolLate: late });
+    assert.ok(weak.userMedals.every((m) => byId.get(m.medalId).rare <= 5), 'the week pool is enough: no late medal');
+  },
   // the opponent's Spirit wears a random outfit from the served petParts (user 01-12: every card showed the pink default):
   // one series (species + colour) for ears / head / legs / body / tail, up to two accessories
   pet_look_from_parts() {

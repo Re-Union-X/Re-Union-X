@@ -31,6 +31,15 @@ const tests = {
     const medal = new Map(rows('medal').map((r) => [r.medalId, r]));
     for (const m of ctx.pool) assert.ok(medal.get(m.medalId).type === 1 && m.medalId < 1000000);
   },
+  // user 01-12: the medals released up to the story date, used only when the week's medals cannot reach the band
+  late_pool_by_story_date() {
+    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(ctx.lateDate), `lateDate ${ctx.lateDate}`);
+    assert.ok(Array.isArray(ctx.poolLate));
+    if (ctx.lateDate > ctx.weekDate) assert.ok(ctx.poolLate.length >= ctx.pool.length);
+    else assert.strictEqual(ctx.poolLate.length, 0);
+    const late = quiet(() => t.pvpOpponentCtx({ ...week, startTime: '2016-04-07 07:00:00' }, 300000));
+    if (late.lateDate > '2016-04-07') assert.ok(late.poolLate.length >= late.pool.length);
+  },
   keyblade_series_of_week() {
     const kb = rows('keyblade');
     const cat = (id) => kb.find((r) => r.keybladeId === id).category;

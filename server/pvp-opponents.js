@@ -259,6 +259,15 @@ function scaleLevels(decks, f) {
 // a generated player: the week's Keyblades at the tier's level, a sensible build, power inside 70 %..120 % of the player's
 // (ctx.playerPower; 0 = no clamp, tier 1). Same output shape as mirrorOpponent.
 function generate(snapshot, opponent, ctx) {
+  const out = generateFrom(snapshot, opponent, ctx);
+  // user 01-12: the week's medals first; when they cannot reach the band (setups with medals released after the week), the
+  // medals released up to the story date (ctx.poolLate)
+  const P = Number(ctx.playerPower) || 0;
+  if (P > 0 && out.attackAverage < 0.7 * P && (ctx.poolLate || []).length) return generateFrom(snapshot, opponent, { ...ctx, pool: ctx.poolLate });
+  return out;
+}
+
+function generateFrom(snapshot, opponent, ctx) {
   const P = Number(ctx.playerPower) || 0;
   let tier = P > 0 ? Math.min(8, Math.max(1, opponent.tier || 1)) : 1;
   const lo = 0.7 * P, hi = 1.2 * P;
