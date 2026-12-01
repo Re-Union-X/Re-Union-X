@@ -1024,9 +1024,14 @@ function buildRaid({ census, values, rewards, orig2016, boards, eventRewards, ma
           body[f][k] = rewardRowId(enemyId, t + 1, k + 1);
         });
       }
-      return rows;
+      // I-357: an event boss whose 2016 rows pay no coin at all (Red Trident Tail 1001, Gummi Hound 1010: the dump keeps them as
+      // rare bosses of later rotations, medals only) gets the coin tables below, labelled eventCoins; a story boss keeps its medals
+      const paysCoins = rows.some((r) => r.type.slice(0, r.validReward).includes(REWARDS.coinType));
+      if (tier === 'story' || paysCoins) return rows;
+      made.coinsRebuilt = true;
     }
-    const tables = lvList.map((level) => coinRows({ enemyId, date, tier, level, gemDrop }));
+    // a 2016 knot may sit past the level cap (Red Trident Tail: LV 100), never reached: the band of LV 99
+    const tables = lvList.map((level) => coinRows({ enemyId, date, tier, level: Math.min(level, 99), gemDrop }));
     body.rewardId = pad(tables.map((t) => t.victory.raidRewardId), KNOTS);
     body.mvpRewardId = pad(tables.map((t) => t.mvp.raidRewardId), KNOTS);
     body.destroyAllRewardId = pad(tables.map((t) => t.all.raidRewardId), KNOTS);
@@ -1150,6 +1155,7 @@ function buildRaid({ census, values, rewards, orig2016, boards, eventRewards, ma
       }
       for (const l of made.labels) if (!reconstructed.includes(l)) reconstructed.push(l);
       emit(made, rewardRowsOf(made, entry.enemyId, tier, date, !!w.gem_drop));
+      if (made.coinsRebuilt && !reconstructed.includes('eventCoins')) reconstructed.push('eventCoins');
       // level drops of the notice (review I-3): one raidReward row per level, every slot paid (routes-raid.js), ids past the coin
       // tables of the body (enemyId x 100 + 40 + i)
       if (w.event) {

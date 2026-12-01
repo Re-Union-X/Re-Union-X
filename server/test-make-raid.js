@@ -669,6 +669,26 @@ const tests = {
     for (const st of out.stageRows) assert.ok(!(st.submissionRewardType || []).includes(15), `stage ${st.stageId} objective pays type 15`);
     assert.ok(out.rewardRows.some((r) => r.type.slice(0, r.validReward).includes(rr.CONFIG.coinType)));
   },
+  original_rows_without_coins() {
+    // I-357: the 2016 dump keeps Red Trident Tail (1001) only as the rare boss of a later rotation (raidSetting 5020), its rows pay
+    // medals (Huey, Flora) and no coin; the Halloween 2016 notice (21822) pays Raid Coins into 2,500-coin boards. An event raid whose
+    // 2016 rows pay no coin at all gets the coin tables (label eventCoins); HP, ATK, DEF and moves stay the 2016 row's
+    const medalOnly = (r) => ({ ...r, validReward: 2, type: [3, 3, 0, 0], id: [90025, 90094, 0, 0], num: [1, 1, 0, 0], odds: [100000, 4120, 0, 0] });
+    const out = build(eventFixture([eventRow('WW-E1-1', 'one-off event', '2016-10-17', '2016-10-24', ['Trickmaster'], { data: { hp: 'yes (2016 row)' } })], {},
+      (f) => { f.orig2016.raidReward = f.orig2016.raidReward.map((r) => (Math.floor(r.raidRewardId / 10000) === 7 ? medalOnly(r) : r)); }));
+    const e = out.index.entries[0], body = enemyOf(out, e.enemyId);
+    assert.ok(e.available, e.why);
+    assert.strictEqual(e.hpSource, '2016');
+    assert.deepStrictEqual(knotsOf(body, 'hp'), [12000, 36000, 180000, 900000], 'the 2016 HP stays');
+    const pays = (id) => { const r = out.rewardRows.find((x) => x.raidRewardId === id); return r ? r.type.slice(0, r.validReward) : []; };
+    for (const f of ['rewardId', 'mvpRewardId', 'destroyAllRewardId']) {
+      for (const id of body[f].slice(0, body.validGrowth)) assert.ok(pays(id).includes(rr.CONFIG.coinType), `${f} ${id} pays Raid Coins`);
+    }
+    assert.ok(e.reconstructed.includes('eventCoins'), 'the coin tables are declared');
+    // an original row that pays coins keeps them (no label)
+    const kept = build(eventFixture([eventRow('WW-E1-1', 'one-off event', '2016-06-06', '2016-06-13', ['Trickmaster'], { data: { hp: 'yes (2016 row)' } })])).index.entries[0];
+    assert.ok(!kept.reconstructed.includes('eventCoins'));
+  },
   old_hp_scale_labelled() {
     // fix round 1, user decision I-1 (b): 2016-11 to 2018-08 without an original row, HP is the boss's own 2016 row (its growth
     // shape) scaled by date, log-linear and monotone, from x1 on 2016-10-31 to 1 billion at LV 30 on 2018-09-11 (RAID_VALUES.md:
