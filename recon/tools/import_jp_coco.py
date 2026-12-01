@@ -891,7 +891,9 @@ LWF_ALIAS = {'lwf/sphere/SphereMap_Complete/SphereMap_Complete_382e706e67.png':
 # of Result_Reward, «RESULp»). Used before LWF_FILL, only where no original file exists
 # and (user approval 01-12) the PvP appear / vanish / round-change motions pvp_start, pvp_total_*, bwait_* (every texture lost
 # from the dumps; the fill by name stretched pictures of unrelated LWFs into them): pvp_appear_recon (README, MAPPING.md)
-LWF_RECON = [os.path.join(private_tools.root(), d, 'files') for d in ('result_lose_recon', 'pvp_appear_recon')]
+# and (user approval 01-12) the Spirit's pvp_start / pvp_total_* (same texture tables as the avatar's) plus the 97x24 shadow of
+# the avatar / Spirit pvp_turn_* / pvp_player_* (the fill gave a 26x26 Burst_Medal_Change picture): pvp_pet_appear_recon
+LWF_RECON = [os.path.join(private_tools.root(), d, 'files') for d in ('result_lose_recon', 'pvp_appear_recon', 'pvp_pet_appear_recon')]
 
 
 def lwf_recon(name):
@@ -1152,7 +1154,7 @@ if os.path.isdir(os.path.join(JP_ROOT, 'lwf', 'pet', 'part')):
     # movie delle 9 parti base, quindi gli accessori (ac_mask, ac_hat1-4, bag_*, ac_necklace1-3,
     # ac_special, ac_mouth) non si vedevano. Si prendono gli originali a cui manca al massimo
     # l'ombra 97x24 (quella degli NPC, NPC_SHADOW); restano i nostri dove mancano effetti veri
-    # (battle_all, pvp_start/total_*, recovery_skill, rolling3).
+    # (battle_all, recovery_skill, rolling3; pvp_start/total_* are served since 01-12 with the rebuilt LWF_RECON textures).
     _mot_root = os.path.join(JP_ROOT, 'lwf', 'pet', 'motion')
     _mot_ok, _mot_keep = [], []
     for _n in sorted(os.listdir(_mot_root)) if os.path.isdir(_mot_root) else []:
@@ -1161,6 +1163,11 @@ if os.path.isdir(os.path.join(JP_ROOT, 'lwf', 'pet', 'part')):
         if not _lwf:
             continue
         _tex = _lwf_textures(_lwf)
+        _base = 'lwf/pet/motion/%s/' % _n
+        # rebuilt textures (LWF_RECON, user approval 01-12) win even over an original file: the 21 left in pvp_total_lose
+        # are stored at 6x8 / 8x10 for a declared 16x20 / 21x24 (drawn blurry)
+        _rec = {k: lwf_recon(_base + k) for k in _tex}
+        _files = dict(_files, **{k: p for k, p in _rec.items() if p})
         _miss = {k: v for k, v in _tex.items() if k not in _files}
         if any(tuple(v) != (97, 24) for v in _miss.values()):
             _mot_keep.append(_n)
@@ -1170,7 +1177,6 @@ if os.path.isdir(os.path.join(JP_ROOT, 'lwf', 'pet', 'part')):
         if _miss and not _shadow:
             _mot_keep.append(_n)
             continue
-        _base = 'lwf/pet/motion/%s/' % _n
         writes[_base + _n + '.lwf'] = ('jp', _lwf, None)
         for _k in _tex:
             writes[_base + _k] = ('jp', NPC_SHADOW, _shadow) if _k in _miss else ('jp', _files[_k], None)
