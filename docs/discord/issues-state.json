@@ -1029,6 +1029,27 @@
    "group": "OPEN",
    "hash": "88ad548191522cec",
    "name": "I-359 · Event Catalog: finer filters by kind of event"
+  },
+  "I-360": {
+   "thread": "1577363206790193184",
+   "msg": "1577363206790193184",
+   "group": "OPEN",
+   "hash": "d26cac2efc12b7a1",
+   "name": "I-360 · Level up in a raid: «You got 90 Avatar Coins!» but the Avatar Coins are not added"
+  },
+  "I-361": {
+   "thread": "1577363210250616843",
+   "msg": "1577363210250616843",
+   "group": "OPEN",
+   "hash": "115b1568f6afcc20",
+   "name": "I-361 · Holding an objective reward icon shows no reward box"
+  },
+  "I-362": {
+   "thread": "1577363213002080399",
+   "msg": "1577363213002080399",
+   "group": "OPEN",
+   "hash": "988975e521749b40",
+   "name": "I-362 · Happy Halloween (Magic): Halloween Sora never drops"
   }
  }
 }
