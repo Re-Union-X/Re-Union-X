@@ -19,6 +19,26 @@ function snapshot(setups = { 5: [11, 12, 0], 7: [13, 0, 0] }) {
   };
 }
 const PLAYER_IDS = new Set([11, 12, 13, 14, 501, 701]);
+
+// ---- Part 4 fixtures: synthetic master rows (no master files) ----
+// medals: rarity 3..7 x attribute 1..3 x darklight 1..2, half support (burst 2xxx with a buff), released 2016-04-07
+function poolRows({ released = '2016-04-07' } = {}) {
+  const medals = [], bursts = [{ burstId: 1000, basePower: 100 }, { burstId: 2000, bufAttack: 1 }], dates = new Map();
+  let id = 1;
+  for (let rare = 3; rare <= 7; rare++) for (let attribute = 1; attribute <= 3; attribute++) for (let darklight = 1; darklight <= 2; darklight++) {
+    for (const burstId of [1000, 2000]) {
+      for (let k = 0; k < 2; k++) {
+        medals.push({ medalId: id, type: 1, burstId, validPack: 0, rare, attribute, darklight, attack: 1000 * rare, maxAttack: 2000 * rare,
+          defense: 500 * rare, maxDefense: 1000 * rare, maxLv: 100 });
+        dates.set(id, released);
+        id++;
+      }
+    }
+  }
+  return { medals, bursts, dates };
+}
+const kbRow = (keybladeId, category, lv, attribute = [1, 4, 3], darklight = [1, 3, 2], validConsist = 3) =>
+  ({ keybladeId, category, lv, attribute, darklight, validConsist });
 const OPP = { vsUserId: 100002, name: 'Corvin', tier: 1 };
 
 const tests = {
@@ -93,6 +113,84 @@ const tests = {
     assert.deepStrictEqual([m.pet.petName, m.pet.petSubslot.rank, m.pet.petSubslot.openSkillIds], ['Chirithy', 2, [3]]);
     assert.strictEqual(JSON.stringify(s), before, 'snapshot mutated');
     assert.strictEqual(opp.mirrorOpponent(snapshot(), OPP).pet, undefined, 'no pet without one');
+  },
+  // ---- Part 4 Task 1 ----
+  tier_of_wins() {
+    assert.deepStrictEqual([0, 3, 4, 28, 40].map(opp.tierOf), [1, 1, 2, 8, 8]);
+    assert.strictEqual(opp.TIERS.length, 8);
+  },
+  pool_roles_and_dates() {
+    const medals = [
+      { medalId: 1, type: 1, burstId: 10, validPack: 0, rare: 5, attribute: 1, darklight: 1, attack: 1, maxAttack: 2, defense: 1, maxDefense: 2, maxLv: 50 },
+      { medalId: 2, type: 1, burstId: 20, validPack: 0, rare: 5, attribute: 1, darklight: 1, attack: 1, maxAttack: 2, defense: 1, maxDefense: 2, maxLv: 50 },
+      { medalId: 3, type: 1, burstId: 10, validPack: 0, rare: 5, attribute: 1, darklight: 1, attack: 1, maxAttack: 2, defense: 1, maxDefense: 2, maxLv: 50 },
+      { medalId: 4, type: 9, burstId: 10, validPack: 0, rare: 5, attribute: 1, darklight: 1 },
+      { medalId: 5, type: 1, burstId: 10, validPack: 1, rare: 5, attribute: 1, darklight: 1 },
+      { medalId: 1000003, type: 1, burstId: 10, validPack: 0, rare: 5, attribute: 1, darklight: 1 },
+      { medalId: 7, type: 1, burstId: 10, validPack: 0, rare: 5, attribute: 1, darklight: 1 },
+      { medalId: 8, type: 1, burstId: 0, validPack: 0, rare: 5, attribute: 1, darklight: 1 },
+      { medalId: 9, type: 1, burstId: 30, validPack: 0, rare: 5, attribute: 1, darklight: 1, attack: 1, maxAttack: 2, defense: 1, maxDefense: 2, maxLv: 50 },
+    ];
+    const bursts = [{ burstId: 10, basePower: 100 }, { burstId: 20, debufDefenseAll: 3 }, { burstId: 30, heal: 1000 }];
+    const dates = new Map([[1, '2018-05-01'], [2, '2017-01-01'], [3, '2018-06-01'], [4, '2016-01-01'], [5, '2016-01-01'],
+      [1000003, '2016-01-01'], [8, '2016-01-01'], [9, '2016-01-01']]);
+    const early = opp.buildMedalPool(medals, bursts, dates, '2018-05-01');
+    assert.deepStrictEqual(early.map((m) => m.medalId).sort((a, b) => a - b), [1, 2, 9]);
+    assert.deepStrictEqual(Object.fromEntries(early.map((m) => [m.medalId, m.role])), { 1: 'attack', 2: 'support', 9: 'support' });
+    assert.ok(opp.buildMedalPool(medals, bursts, dates, '2018-06-01').some((m) => m.medalId === 3), 'released that day');
+    const m1 = early.find((m) => m.medalId === 1);
+    assert.deepStrictEqual(Object.keys(m1).sort(), ['attack', 'attribute', 'darklight', 'defense', 'maxAttack', 'maxDefense', 'maxLv', 'medalId', 'rare', 'role'].sort());
+  },
+  medals_fit_slots() {
+    const { medals, bursts, dates } = poolRows();
+    const pool = opp.buildMedalPool(medals, bursts, dates, '2018-01-01');
+    const row = kbRow(4000, 4, 1);
+    for (let seed = 1; seed <= 30; seed++) {
+      const [deck] = opp.buildDecks(opp.mulberry32(seed), pool, [row], 5);
+      assert.strictEqual(deck.length, 3);
+      deck.forEach((m, slot) => assert.ok(opp.slotFits(m, row, slot), `seed ${seed} slot ${slot} medal ${m.medalId}`));
+    }
+    assert.strictEqual(opp.slotFits({ attribute: 2, darklight: 2 }, row, 1), true, 'attribute 4 / darklight 3 = any');
+    assert.strictEqual(opp.slotFits({ attribute: 2, darklight: 1 }, row, 0), false);
+  },
+  has_attack_and_support() {
+    const { medals, bursts, dates } = poolRows();
+    const pool = opp.buildMedalPool(medals, bursts, dates, '2018-01-01');
+    const rows = [kbRow(4000, 4, 1), kbRow(8000, 8, 1, [2, 2, 4], [3, 3, 3], 5), kbRow(12000, 12, 1, [3, 3, 3], [2, 2, 2], 4)];
+    for (let seed = 1; seed <= 50; seed++) {
+      for (const deck of opp.buildDecks(opp.mulberry32(seed), pool, rows, 1 + (seed % 8))) {
+        assert.ok(deck.some((m) => m.role === 'attack') && deck.some((m) => m.role === 'support'), `seed ${seed}`);
+      }
+    }
+  },
+  no_repeat_medals() {
+    const { medals, bursts, dates } = poolRows();
+    const pool = opp.buildMedalPool(medals, bursts, dates, '2018-01-01');
+    const rows = [kbRow(4000, 4, 1), kbRow(8000, 8, 1, [2, 2, 4], [3, 3, 3], 5), kbRow(12000, 12, 1, [3, 3, 3], [2, 2, 2], 4)];
+    for (let seed = 1; seed <= 50; seed++) {
+      const ids = opp.buildDecks(opp.mulberry32(seed), pool, rows, 1 + (seed % 8)).flat().map((m) => m.medalId);
+      assert.strictEqual(new Set(ids).size, ids.length, `seed ${seed}`);
+      assert.strictEqual(ids.length, 12);
+    }
+  },
+  no_medal_after_week() {
+    const { medals, bursts, dates } = poolRows();
+    medals.push({ ...medals[0], medalId: 9999 });
+    dates.set(9999, '2019-01-01');
+    const pool = opp.buildMedalPool(medals, bursts, dates, '2018-05-01');
+    for (let seed = 1; seed <= 30; seed++) {
+      const ids = opp.buildDecks(opp.mulberry32(seed), pool, [kbRow(4000, 4, 1)], 3).flat().map((m) => m.medalId);
+      assert.ok(!ids.includes(9999));
+    }
+  },
+  rarity_follows_tier() {
+    const { medals, bursts, dates } = poolRows();
+    const pool = opp.buildMedalPool(medals, bursts, dates, '2018-01-01');
+    const rows = [kbRow(4000, 4, 1)];
+    for (let seed = 1; seed <= 30; seed++) {
+      for (const m of opp.buildDecks(opp.mulberry32(seed), pool, rows, 1).flat()) assert.ok([3, 4].includes(m.rare), `tier 1 rare ${m.rare}`);
+      for (const m of opp.buildDecks(opp.mulberry32(seed), pool, rows, 8).flat()) assert.strictEqual(m.rare, 7);
+    }
   },
   element_is_renamed() {
     const s = snapshot();

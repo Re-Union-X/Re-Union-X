@@ -24,6 +24,80 @@ function mulberry32(a) {
   };
 }
 
+// ---- Part 4: generated opponents (plan docs/superpowers/plans/2026-12-01-pvp-part4.md) ----
+// tiers 1..8 by the week's wins: medal rarity, level as a fraction of maxLv, traits per medal, SA Bonus (burstUpperNumber)
+const TIERS = [
+  { rare: [3, 4], lv: [0.10, 0.30], traits: [0, 0], sab: 0 },
+  { rare: [4, 5], lv: [0.20, 0.40], traits: [0, 0], sab: 0 },
+  { rare: [5], lv: [0.30, 0.50], traits: [0, 0], sab: 0 },
+  { rare: [5, 6], lv: [0.40, 0.60], traits: [0, 1], sab: 0 },
+  { rare: [6], lv: [0.50, 0.70], traits: [1, 1], sab: 1 },
+  { rare: [6], lv: [0.60, 0.80], traits: [1, 2], sab: 2 },
+  { rare: [6, 7], lv: [0.70, 0.90], traits: [2, 2], sab: 3 },
+  { rare: [7], lv: [0.90, 1.00], traits: [2, 3], sab: 4 },
+];
+const tierOf = (wins) => Math.min(8, 1 + Math.floor((Number(wins) || 0) / 4));
+
+const BUFF_KEY = /^(buf|debuf)/;
+// combat medals released on or before weekDate ('YYYY-MM-DD'); role support = the burst buffs / debuffs or heals
+function buildMedalPool(medalRows, burstRows, released, weekDate) {
+  const bursts = new Map(burstRows.map((b) => [b.burstId, b]));
+  const support = (b) => !!b && (Object.keys(b).some((k) => BUFF_KEY.test(k) && Number(b[k])) || Number(b.heal) > 0);
+  return medalRows
+    .filter((r) => r.type === 1 && r.burstId > 0 && !r.validPack && r.medalId < 1000000 && released.has(r.medalId) &&
+      released.get(r.medalId) <= weekDate)
+    .map((r) => ({ medalId: r.medalId, rare: r.rare, attribute: r.attribute, darklight: r.darklight, attack: r.attack,
+      maxAttack: r.maxAttack, defense: r.defense, maxDefense: r.maxDefense, maxLv: r.maxLv,
+      role: support(bursts.get(r.burstId)) ? 'support' : 'attack' }));
+}
+
+// keyblade slot attribute 1/2/3 = Power/Speed/Magic, 4 = any; darklight 1/2 = Upright/Reversed, 3 = any (accord 10000)
+function slotFits(m, row, slot) {
+  const a = (row.attribute || [])[slot], d = (row.darklight || [])[slot];
+  return (a === 4 || a === undefined || a === m.attribute) && (d === 3 || d === undefined || d === m.darklight);
+}
+
+// rarities to try: the tier's, then lower ones, then higher ones
+function rarityLevels(tier) {
+  const own = TIERS[tier - 1].rare;
+  const lower = [], higher = [];
+  for (let r = Math.min(...own) - 1; r >= 1; r--) lower.push([r]);
+  for (let r = Math.max(...own) + 1; r <= 7; r++) higher.push([r]);
+  return [own, ...lower, ...higher];
+}
+
+// one deck per Keyblade row (validConsist slots, all filled), no medal twice, an attack and a support medal in each deck;
+// fitting medals first, a non-fitting one only when none is left for the slot
+function buildDecks(rng, pool, keybladeRows, tier) {
+  const used = new Set();
+  const levels = rarityLevels(tier);
+  const pick = (list) => list[Math.floor(rng() * list.length)];
+  return keybladeRows.map((row) => {
+    const n = Math.max(1, row.validConsist || 1);
+    const deck = [];
+    for (let slot = 0; slot < n; slot++) {
+      const has = (role) => deck.some((m) => m.role === role);
+      const need = n > 1 && slot === n - 1 ? (!has('attack') ? 'attack' : !has('support') ? 'support' : null) : null;
+      let got = null;
+      for (const role of need ? [need, null] : [null]) {
+        for (const fit of [true, false]) {
+          for (const rares of levels) {
+            const c = pool.filter((m) => !used.has(m.medalId) && rares.includes(m.rare) && (!role || m.role === role) &&
+              (!fit || slotFits(m, row, slot)));
+            if (c.length) { got = pick(c); break; }
+          }
+          if (got) break;
+        }
+        if (got) break;
+      }
+      if (!got) break; // pool exhausted
+      used.add(got.medalId);
+      deck.push(got);
+    }
+    return deck;
+  });
+}
+
 function vsList(snapshot, { seed = 0, count = 3 } = {}) {
   const rnd = mulberry32(Number(seed) || 0);
   const pool = NAMES.slice();
@@ -92,4 +166,5 @@ function mirrorOpponent(snapshot, opponent) {
   return out;
 }
 
-module.exports = { VS_BASE, MEDAL_BASE, NAMES, vsList, mirrorOpponent };
+module.exports = { VS_BASE, MEDAL_BASE, NAMES, vsList, mirrorOpponent, mulberry32, TIERS, tierOf, buildMedalPool, slotFits,
+  buildDecks };
