@@ -24,7 +24,9 @@
     });
     if (id === 'notices') {
       var f = doc.getElementById('notices-frame');
-      if (f && !f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));
+      // ?v=<hour>: the embedded page is cached apart from the home (Ctrl+F5 does not reload it), so a new hourly URL
+      // shows the latest Notices without waiting for the browser cache
+      if (f && !f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src') + '?v=' + Math.floor(Date.now() / 3600000));
     }
     if (scroll) window.scrollTo(0, 0);
   }
