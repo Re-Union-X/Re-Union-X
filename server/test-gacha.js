@@ -657,7 +657,9 @@ try {
   check(pg({ payType: 1 }) === 'jewel' && pg({ payType: 7, currency: 'platinum' }) === 'platinum', 'payGroupOf: jewel, platinum');
   check(pg({ payType: 8, currency: 'draw' }) === 'draw', 'payGroupOf: Draw Ticket');
   check(['spooky', 'holiday', 'moogle'].every((c) => pg({ payType: 8, currency: c }) === 'seasonal'), 'payGroupOf: stagionali');
-  check([4, 5, 6, 9].every((p) => pg({ payType: p }) === 'other'), 'payGroupOf: other');
+  check(pg({ payType: 9 }) === 'other', 'payGroupOf: other');
+  // PvP tickets (PvP Part 6): their own groups and icons
+  check([4, 5, 6].map((p) => pg({ payType: p })).join() === 'bronze,silver,gold', 'payGroupOf: PvP tickets');
   check(g.isVip(mk({ flags: ['DAY_LIMITED', 'VIP'] })) && !g.isVip(mk({ flags: [] })) && !g.isVip(mk({ flags: undefined })), 'isVip: flag VIP');
   // pagina sintetica: un banner per anno piu' uno stagionale VIP e uno solo catalogo
   const yb = [sb({ start: '2016-04-07', name: 'Launch' }), sb({ start: '2017-04-07', name: 'Y2', unlockQuest: 999 }), sb({ start: '2018-05-01', payType: 8, currency: 'spooky' }),
