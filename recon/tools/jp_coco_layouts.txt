@@ -223,6 +223,7 @@ RankingColosseumScene_ver1301.json
 RankingHiScoreScene.json
 RankingPartyScene_ver1301.json
 RankingPvPScene.json
+parade_10.json                          need=Area_Point  # PvP Parade (ScenePvpParade, I-120 Part 5, user OK 01-12): JP original; QuestBut7_Title = our English PVP
 Ranking_Balloon_ver140.json
 Ranking_IconPanel_ver131.json
 Ranking_MainPanel_ver230.json

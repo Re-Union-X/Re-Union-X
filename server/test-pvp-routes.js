@@ -530,16 +530,61 @@ const tests = {
     const b = r.respond('/ranking/pvp/border', 'GET', null).body.pvpRankingBorder;
     assert.deepStrictEqual(b.rankingDatas.map((x) => x.userPvpRanking.rank), [1000, 100000]);
   },
-  parade_top_three() {
-    const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx() });
-    const p = r.respond('/ranking/pvpParade', 'GET', null).body.pvpParade;
+  // ScenePvpParade (01-12): the client shows it at login whenever the answer has exactly 10 rankers (no memory of its own):
+  // the finished week's top 10, once, at the first request after the week change; otherwise no ranker
+  parade_ten_once_after_week_change() {
+    const t = { ms: NOW };
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx(), now: () => t.ms });
+    playWeek(r, [1]);
+    const parade = () => r.respond('/ranking/pvpParade', 'GET', null).body.pvpParade;
+    assert.deepStrictEqual(parade().rankingPvpTopRanker, [], 'no parade inside the week');
+    t.ms = NOW + 7 * DAY;
+    const p = parade();
     assert.strictEqual(p.pvpClass, 1);
-    assert.deepStrictEqual(p.rankingPvpTopRanker.map((x) => x.rank), [1, 2, 3]);
+    assert.deepStrictEqual(p.rankingPvpTopRanker.map((x) => x.rank), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for (const x of p.rankingPvpTopRanker) {
       assert.deepStrictEqual(Object.keys(x), ['userData', 'userKeyblade', 'userAvatar', 'rank', 'point']);
       assert.deepStrictEqual(Object.keys(x.userData), ['user']);
       assert.ok(x.userKeyblade.userKeybladeId);
     }
+    assert.deepStrictEqual(parade().rankingPvpTopRanker, [], 'shown once');
+  },
+  // bench 01-12: «Ilvy» at 4th and 8th of the Parade; a list never repeats a name
+  ranking_names_distinct() {
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx() });
+    for (let k = 0; k < 6; k++) {
+      const names = r.respond('/ranking/pvp', 'GET', null).body.pvpRanking.rankingDatas.map((x) => x.userData.user.userName);
+      assert.strictEqual(new Set(names).size, names.length, names.join(','));
+      r.calls.ctxBuilds = 0;
+    }
+    const t = { ms: NOW };
+    const b = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx(), now: () => t.ms });
+    playWeek(b.r, [1]);
+    t.ms = NOW + 7 * DAY;
+    const names = b.r.respond('/ranking/pvpParade', 'GET', null).body.pvpParade.rankingPvpTopRanker.map((x) => x.userData.user.userName);
+    assert.strictEqual(new Set(names).size, 10, names.join(','));
+  },
+  parade_needs_a_finished_week() {
+    const t = { ms: NOW };
+    const { r } = deckServer({ brackets: WEEK_BRACKETS, oppCtx: stubCtx(), now: () => t.ms });
+    t.ms = NOW + 7 * DAY;                                       // no PvP week picked last week
+    assert.deepStrictEqual(r.respond('/ranking/pvpParade', 'GET', null).body.pvpParade.rankingPvpTopRanker, []);
+  },
+  parade_has_the_player_in_the_top_ten() {
+    const t = { ms: NOW };
+    // a week whose top bracket is the 1st alone: 31 wins = a rank in the top 10
+    const brackets = [{ ...WEEK_BRACKETS[0], startRank: 1, endRank: 1 }, { ...WEEK_BRACKETS[1], startRank: 2 }];
+    const { r, player } = deckServer({ brackets, oppCtx: stubCtx(), now: () => t.ms });
+    playWeek(r, [1]);
+    player.pvp.wins[clock.weekIndex(NOW)] = 31;
+    const mine = rules.rankOf(31, 1);
+    assert.ok(mine > 1 && mine <= 10, `rank ${mine}`);
+    t.ms = NOW + 7 * DAY;
+    const p = r.respond('/ranking/pvpParade', 'GET', null).body.pvpParade.rankingPvpTopRanker;
+    assert.strictEqual(p.length, 10);
+    assert.strictEqual(p[mine - 1].userData.user.userName, 'Me');
+    assert.strictEqual(p[mine - 1].rank, mine);
+    assert.strictEqual(p.filter((x) => x.userData.user.userName === 'Me').length, 1);
   },
   ranking_failure_answers_empty() {
     const { r } = server();                                    // no playerSnapshot dep: the rows cannot be built

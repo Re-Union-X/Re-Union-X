@@ -270,27 +270,31 @@ function routesPvp(deps) {
     if (m.pet) row.pet = m.pet;
     return Object.assign(row, { emblemIds: snap.emblemIds || [], pvp: { keybladeIds: m.keybladeIds, userDecks: m.userDecks || [] }, userPvpRanking: { rank, class: 1, point } });
   }
-  function generatedRow(build, snap, wi, rank, top) {
+  // used: the names already in this list (18 names, at most ~25 rows: a repeat only once all are used; bench 01-12)
+  function generatedRow(build, snap, wi, rank, top, used = new Set()) {
     const wins = winsFor(rank, top);
     const seed = (wi * 100003 + rank) >>> 0;
-    const name = opponents.vsList(snap, { seed, count: 1 })[0].name;
+    let name = opponents.vsList(snap, { seed, count: 1 })[0].name;
+    if (used.has(name)) name = opponents.NAMES.find((n) => !used.has(n)) || name;
+    used.add(name);
     const o = { vsUserId: RANK_USER_BASE + rank, name, tier: opponents.tierOf(wins), slot: 1, seed };
     const m = build(o);
     const id = RANK_USER_BASE + rank;
     return { m, row: rankingRow(snap, m, { ...snap.userData.user, userId: id, nativeUserId: id, userName: name }, rank, pointsFor(wins)) };
   }
-  function generatedRows(list, ranks) {
-    const w = liveWeek();
+  // the live week's rows, or another game week's (week = {pvp} row, wi its game week: the Parade shows the finished one)
+  function generatedRows(list, ranks, week = null, weekIndex = null) {
+    const w = week || liveWeek();
     if (!w) return [];
-    const wi = clock.weekIndex(sessionMs()), top = rules.topEnd(bracketsOf(w.pvp.pvpId));
+    const wi = weekIndex ?? clock.weekIndex(sessionMs()), top = rules.topEnd(bracketsOf(w.pvp.pvpId));
     const key = `${wi}:${w.pvp.pvpId}:${list}`;
     if (rankMemo.has(key)) return rankMemo.get(key);
     const snap = snapshot();
     // one generator context per list (final review: it scans the gacha catalogue, parts and pools; once per row was slow)
     const build = opponentBuilder(w, snap);
-    const out = [];
+    const out = [], used = new Set();
     for (const rank of ranks) {
-      try { out.push(generatedRow(build, snap, wi, rank, top)); } catch (e) { console.log(`[pvp] ranking row ${rank}: ${e.message}`); }
+      try { out.push(generatedRow(build, snap, wi, rank, top, used)); } catch (e) { console.log(`[pvp] ranking row ${rank}: ${e.message}`); }
     }
     if (rankMemo.size > 16) rankMemo.clear();
     rankMemo.set(key, out);
@@ -318,10 +322,32 @@ function routesPvp(deps) {
     const below = near.filter((x) => x.row.userPvpRanking.rank > mine).map((x) => x.row);
     return answer([...above, meRow, ...below]);
   }
+  // /ranking/pvpParade (199): the client shows ScenePvpParade («Congratulations!», parade_10.json, lwf parade_ranking10 /
+  // Parade_Congratulations) at login whenever the list has exactly 10 rankers, and keeps no memory of it (decompile
+  // FUN_00e0bbf0, bench 01-12). So: the finished week's top 10, once, at the first request of a new game week (pvp.paradeShown);
+  // otherwise no ranker. The player stands at their own rank when it is in the top 10.
   function paradeAnswer() {
-    const top = liveWeek() ? generatedRows('top', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 3) : [];
-    return { pvpClass: 1, rankingPvpTopRanker: top.map(({ m, row }) => ({ userData: { user: row.userData.user },
-      userKeyblade: m.userKeyblades[0], userAvatar: m.userAvatar, rank: row.userPvpRanking.rank, point: row.userPvpRanking.point })) };
+    const none = { pvpClass: 1, rankingPvpTopRanker: [] };
+    const s = state(), wi = clock.weekIndex(sessionMs()), prev = wi - 1;
+    const pvpId = s.weeks[prev];
+    if (s.paradeShown === wi || !pvpId) return none;
+    s.paradeShown = wi;
+    savePlayer();
+    const row = masterRows('pvp').find((r) => r.pvpId === pvpId);
+    if (!row) return none;
+    const week = { pvp: row };
+    const ranked = generatedRows(`parade${prev}`, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], week, prev)
+      .map(({ m, row: x }) => ({ userData: { user: x.userData.user }, userKeyblade: m.userKeyblades[0], userAvatar: m.userAvatar,
+        rank: x.userPvpRanking.rank, point: x.userPvpRanking.point }));
+    if (ranked.length !== 10) return none;                       // fewer than 10 never shows a half Parade
+    const mine = (s.played || {})[prev] > 0 ? rankIn(pvpId, (s.wins || {})[prev]) : 0;
+    if (mine >= 1 && mine <= 10) {
+      const snap = snapshot(), me = opponents.mirrorOpponent(snap, { vsUserId: 0, name: snap.userData.user.userName });
+      ranked[mine - 1] = { userData: { user: snap.userData.user }, userKeyblade: me.userKeyblades[0], userAvatar: me.userAvatar,
+        rank: mine, point: (s.points || {})[prev] || 0 };
+    }
+    console.log(`[pvp] Parade of week ${prev} (pvp ${pvpId})${mine && mine <= 10 ? `, the player at ${mine}` : ''}`);
+    return { pvpClass: 1, rankingPvpTopRanker: ranked };
   }
 
   // the battle week's pvpScoreReward rows (scoreStartReward..scoreEndReward of its pvp row)

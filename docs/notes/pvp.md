@@ -209,3 +209,15 @@ Research (private): `tmp\pvp\part5\RESEARCH.md` (client shapes from the decompil
 | PvP → Rankings | results popup, Top 10 (crowns, avatars, View Equipment), Border, Me 3053rd-3055th |
 | Limited tab, 2019-04 week | «Participate in the Coliseum (PVP) 15 times», Blue Fairy [SA Bonus LV 8], «5 days left» |
 | A win at +100 | not benched (unit tests; AUTO loses most matches) |
+
+### PvP Parade «Congratulations!» (01-12 evening, resources 229)
+
+- The client shows ScenePvpParade at login whenever /ranking/pvpParade has **exactly 10** rankers (FUN_00e0bbf0) and keeps no
+  memory of it. It loads `cocostudio/publish/parade_10.json`, `lwf/parade/parade_ranking10` and `lwf/result/Parade_Congratulations`,
+  all absent from WW (10 rankers crashed at login). Imported from JP (user approval 01-12, original art): Congratulations letters
+  2 «o» / 7 «t» aliased to 13 / 11 (dropped duplicates), the effects from the WW Result_Reward fill, parade_ranking10's 224
+  textures = the WW 2016 parade_ranking ones (same table), kept privately (pvp_parade_orig); the PVP badge is our English PVP.
+- Server: the finished week's top 10 once, at the first request of a new game week (`pvp.paradeShown`); otherwise no ranker;
+  the player stands at their own rank when it is in the top 10. Names never repeat inside a list.
+- Benched (pvp5a, fake clock +1 week): the Parade with 10 real avatars, crowns, names, banner and PVP badge
+  (`reference\pvp\ours_pvp_parade_bench.png` vs `pvp_parade_congratulations.jpg`); SKIP to the home, no crash.

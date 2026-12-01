@@ -838,6 +838,11 @@ JP_LWF += ['lwf/avatar/motion/%s' % m for m in ('pvp_start', 'pvp_turn_win', 'pv
 # the avatar leaving / coming back between the PvP rounds (one Keyblade per round): bwait_lost(2) / bwait_emerge(2), absent
 # from WW; the client loads them by path mid-battle and crashed on the null node (SIGSEGV 0x8 in FUN_00ad0aa8, bench 01-12)
 JP_LWF += ['lwf/avatar/motion/%s' % m for m in ('bwait_lost', 'bwait_lost2', 'bwait_emerge', 'bwait_emerge2')]
+# PvP Parade (ScenePvpParade, I-120 Part 5, user approval 01-12): shown at login when /ranking/pvpParade has 10 rankers; the
+# client loads these (absent from WW: 10 rankers crashed). Congratulations letters 2 «o» / 7 «t» are the dump's dropped
+# duplicates of 13 / 11 (LWF_ALIAS); the effect pictures come from the WW Result_Reward fill; parade_ranking10's 224 textures
+# are the WW 2016 parade_ranking ones (same table), kept privately (pvp_parade_orig, LWF_RECON)
+JP_LWF += ['lwf/result/Parade_Congratulations', 'lwf/parade/parade_ranking10']
 # PvP result scenes: lwf/battleresult/%s/%s.lwf with Result_lose (the RESULT after a lost / drawn match; SIGSEGV 0x0 after
 # «Obtained points!» without it, bench 01-12), CO_RankUp («Rank Up!») and Rank_Result_Rewards; absent from WW, English art
 JP_LWF += ['lwf/battleresult/%s' % m for m in ('Result_lose', 'CO_RankUp', 'Rank_Result_Rewards')]
@@ -885,7 +890,11 @@ for _grp in ('ActMapBuffDeBuffAnim', 'ActMapReflectionAnim'):
         LWF_FILL += [os.path.join(_gd, n) for n in _subs]
 # nomi solo numerici (lettere della scritta) non si cercano altrove: «8» e' la seconda E di COMPLETE
 LWF_ALIAS = {'lwf/sphere/SphereMap_Complete/SphereMap_Complete_382e706e67.png':
-             'lwf/sphere/SphereMap_Complete/SphereMap_Complete_362e706e67.png'}
+             'lwf/sphere/SphereMap_Complete/SphereMap_Complete_362e706e67.png',
+             'lwf/result/Parade_Congratulations/Parade_Congratulations_322e706e67.png':
+             'lwf/result/Parade_Congratulations/Parade_Congratulations_31332e706e67.png',
+             'lwf/result/Parade_Congratulations/Parade_Congratulations_372e706e67.png':
+             'lwf/result/Parade_Congratulations/Parade_Congratulations_31312e706e67.png'}
 # LWF textures lost from every dump and rebuilt (user approval 01-12), kept privately with their record (README.md), same
 # served name: the «E» and «T» of the PvP loss title Result_lose (only R S U L exist; the fill below gave the E and the «D»
 # of Result_Reward, «RESULp»). Used before LWF_FILL, only where no original file exists
@@ -893,7 +902,7 @@ LWF_ALIAS = {'lwf/sphere/SphereMap_Complete/SphereMap_Complete_382e706e67.png':
 # from the dumps; the fill by name stretched pictures of unrelated LWFs into them): pvp_appear_recon (README, MAPPING.md)
 # and (user approval 01-12) the Spirit's pvp_start / pvp_total_* (same texture tables as the avatar's) plus the 97x24 shadow of
 # the avatar / Spirit pvp_turn_* / pvp_player_* (the fill gave a 26x26 Burst_Medal_Change picture): pvp_pet_appear_recon
-LWF_RECON = [os.path.join(private_tools.root(), d, 'files') for d in ('result_lose_recon', 'pvp_appear_recon', 'pvp_pet_appear_recon')]
+LWF_RECON = [os.path.join(private_tools.root(), d, 'files') for d in ('result_lose_recon', 'pvp_appear_recon', 'pvp_pet_appear_recon', 'pvp_parade_orig')]
 
 
 def lwf_recon(name):
