@@ -985,7 +985,7 @@
    "thread": "1576957002532520034",
    "msg": "1576957002532520034",
    "group": "CLOSED",
-   "hash": "927b08044f9cc4b2",
+   "hash": "631a9f8d2b8adce3",
    "name": "I-353 · Special tab: the weekday quests never open"
   },
   "I-354": {
@@ -1034,14 +1034,14 @@
    "thread": "1577363206790193184",
    "msg": "1577363206790193184",
    "group": "OPEN",
-   "hash": "d26cac2efc12b7a1",
+   "hash": "e08860ad3ebfbdb6",
    "name": "I-360 · Level up in a raid: «You got 90 Avatar Coins!» but the Avatar Coins are not added"
   },
   "I-361": {
    "thread": "1577363210250616843",
    "msg": "1577363210250616843",
    "group": "OPEN",
-   "hash": "115b1568f6afcc20",
+   "hash": "0426e376011d6a25",
    "name": "I-361 · Holding an objective reward icon shows no reward box"
   },
   "I-362": {
@@ -1055,7 +1055,7 @@
    "thread": "1577377375015141457",
    "msg": "1577377375015141457",
    "group": "OPEN",
-   "hash": "1a1353e96eb10a84",
+   "hash": "7158ed1b2b22de7d",
    "name": "I-363 · Companion app: «Full screen» has no effect"
   },
   "I-364": {
