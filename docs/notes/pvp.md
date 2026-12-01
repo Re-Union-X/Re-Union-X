@@ -221,3 +221,18 @@ Research (private): `tmp\pvp\part5\RESEARCH.md` (client shapes from the decompil
   the player stands at their own rank when it is in the top 10. Names never repeat inside a list.
 - Benched (pvp5a, fake clock +1 week): the Parade with 10 real avatars, crowns, names, banner and PVP badge
   (`reference\pvp\ours_pvp_parade_bench.png` vs `pvp_parade_congratulations.jpg`); SKIP to the home, no crash.
+
+## Part 6 (01-12): Ticket Draws and the PvP prize currencies
+
+Plan `docs/superpowers/plans/2026-12-01-pvp-part6.md`; research (private) `tmp\pvp\part6\RESEARCH.md`.
+
+- **Prize currencies by week** (`make-pvp.js` ourCurrencies): type 41 id 41 was one currency the original renamed per event:
+  Spooky Cookie 2020-10-13/20, Holiday Draw Ticket 2020-12-08..29, Moogle Point 2021-02-09..23, else Draw Ticket (our ids 2 / 1
+  / 3 / 0); type 40 was the Platinum Ticket until its draw ended (2020-10-20), then the Draw Ticket.
+- **Ticket Draws** (N40755; `gacha.js` withTicketDraws): Bronze B0309 LV 1-3, Silver B0392 LV 4-8, Gold B0311 LV 5-8, five Blue
+  Fairy Evolve Medals for one ticket (payType 4/5/6 = userPoint.drawTicket1-3), listed in every week after their story unlock
+  (750 / 790), uniform levels (user 01-12, declared in the Notice). B0312 (Silver LV 3-8, until 2018-09-13) stays off.
+- **Platinum Ticket Draw** B0456 listed after its 2020-10-20 end. **Blue Fairy Deals** B0370 / B0418 (I-142) built from the
+  medal ids with the notices' guaranteed first medal. Web Catalog: Bronze / Silver / Gold rows and filters with their icons.
+- **Bench 01-12 (save pvp6a: Bronze 2, Silver 3, Gold 4, Draw Points 7, Platinum 5, master rev 427):** every plate shows its own
+  balance; a Silver draw gave five Blue Fairy LV 7 / 6 / 5 / 7 / 4 and Silver 3 → 2, the others unchanged.

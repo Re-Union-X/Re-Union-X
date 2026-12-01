@@ -556,6 +556,9 @@ const DIFFERENCES_BODY = [
   'The banner you keep in the Shop with **Keep in the Shop** did not exist in the original game.',
   'Limited Missions that give Platinum Tickets or Draw Tickets appear only after a banner that uses them is unlocked.',
   'Draw Points from selling Medals start only when the Story reaches the first Draw Points Deal, and they never expire (see the Draw Points notice).',
+  // PvP Part 6 (user 01-12): the Ticket Draws stay listed, uniform levels; Platinum Ticket Draw kept; ticket prizes by week
+  'The **Bronze, Silver and Gold Ticket Draws** (five Blue Fairy Evolve Medals for one ticket: Bronze LV 1-3, Silver LV 4-8, Gold LV 5-8) stay in the Shop once the Story unlocks them; in the original game they ended on March 31, 2019. Their odds were never published: here every level of a draw is equally likely.',
+  'The **Platinum Ticket Draw** also stays in the Shop after its original end (October 20, 2020), so Platinum Tickets from PvP can always be used. The two 2018 **Blue Fairy Deals** keep the Medal their notices guaranteed; the «10 purchases give one LV 8» rule of the first one is not reproduced.',
   // home banner carousel (user 15-11): server/home-banners.js, openBanners of /mypage
   '## Home banners',
   'The banners on the **Home** screen show the current **Shop** deals and the events, raids and Special Quests of your **Story week**, with the time left. Tap one to open it in the Shop or in Quests. The original lists of these banners did not survive, so which banners appear and in what order is chosen by this server {not original}.',
