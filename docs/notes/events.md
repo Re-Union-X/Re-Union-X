@@ -2367,3 +2367,20 @@ the enemies by level: which enemy carried which row is not recorded»), beside `
 - **Special Catalog, later weeks of the current period** (user 30-11): a VIP campaign week after this Shop week and a quest of the current period whose `from` is after this week said only «Coming in June 2019» / «This period, not this week»; they now say «Coming in <month> · Story Quest N» (or «· not reached in this version») from the same `unlockQuestOf` as the later periods (`special-pages.js comingStatus`).
 - **Avatar Board Catalog, row progress icon** (user 30-11): every row with served boards ends its name with the icon of its PROGRESS chip: the gold crown (Completed), `unlocked.png` (In progress), the grey crown `todo.png` (Not started), the chip label as alt / title (`event-pages.js BOARD_PROG_MARK`); no served board, no icon. Page budget 130 KB (+3.2 KB).
 - **Avatar Board Catalog, TYPE «drawTicket»** (user 30-11): a real board group (the five free «Draw Ticket» boards of 2019-03-29..05-06) missing from `BOARD_TYPE_OPTS`, so the chip showed the bare key; now «Draw Ticket Boards» (make-events.js label) with the new icon key `ticket` (the original Draw Ticket icon, the Shop's `draw` one; `recon/tools/special_icons.py`, run it again to make `ticket.png`).
+
+## Assessment of I-348 / I-352 / I-359 (02-12-2026, read-only)
+
+- **I-348** (donor WW master + JP 4.3.1 maps): «for Beginners» evStage 210000, 6 stages 78510-78560, maps 6/6 (S);
+  Training Stage evStage 209100, **12** stages 733110-733320 (Single/Multiple x Ground/Aerial x P/S/M), maps 12/12, no first
+  clear reward (S-M; beside or instead of our Training 970000?); EV-0570 Raid Time!: 4 stages 734111-734114 not served
+  (useAp 90, raidBoss 201702-201800, maps 4/4; how a raidBoss stage fits our raids is unchecked); Proud+ P/S/M evStage
+  211000-211002, 48 stages 79010-79297, maps 48/48 (M; where and when to serve); 2016 keyblade quests: 35 stage rows, maps
+  35/35, no evStage row (dates from notices / wiki, M); Daily Challenge Cid / Chip & Dale 2016 (rows 870-876): no map found,
+  probably covered by the served Daily Challenges; weekly VIP 2020-12..2021-03: special.json already serves VIP weeks to
+  2021-02-22, ~82 (week, quest) pairs unmatched, to re-check against the permanent VIP periods before building.
+  Order agreed with the user: Beginners, Training, Raid Time! first.
+- **I-352**: the five Swiftstriker records are served; no time ranking. Time objectives are code 37 (client-evaluated); the
+  /stage/clear body has `conditions["37_0"]`, growing with the run length (unit unverified: bench it with a stopwatch).
+  Needs a best time per censusId (as hscBest), thresholds from the original borders (notice 58019, 46979), Present at the end.
+- **I-359**: TYPE filter = census type; EQ (348 entries) is the group to split by kind (name rules + per-censusId overrides,
+  a KIND chip group); kind list to agree with the user (khuxwiki Event list categories).

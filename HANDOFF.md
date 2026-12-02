@@ -59,8 +59,8 @@ D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ld.exe -s 0 "sh /mnt/shared/Misc/p
   I-350 (turn objectives count one enemy on flat generated maps), I-351 (227 family-clone enemies take the whole donated WW row,
   ruling in docs/notes/battaglia.md), I-367 (story 876-979 levels from the original addLevel, the maps keep Lv 1; Proud addLevel
   from the donor for all 979), I-368 (A Certain Kind 1/6 ... 6/6). I-366 closed too (rulings A/B/C in docs/notes/battaglia.md, rev 432). Companion app 0.2.10 (Settings X top right, Rebuild orange, Credits purple;
-  private repo) built, the user posts it. Master regen recipe = the 26-11 line below + KHUX_PVP_SRC. Next: the other open issues
-  before Union Cross (I-348, I-352, I-359), then a tester pkg with rev 431 / res 232.
+  private repo) built, the user posts it. Master regen recipe = the 26-11 line below + KHUX_PVP_SRC. Next (user 02-12): I-348 small parts first (Beginners, Training Stage, the 4 Raid Time! stages; assessment
+  in this session's notes below), then I-359, then I-352 (needs a stopwatch bench check of conditions 37_0); tester pkg **2026-12-02.0924** (rev 432 / res 232) published + announced 02-12; app 0.2.10 APK posted by the user.
 - **01-12 afternoon, PvP Part 4 (generated opponents) benched (START HERE).** Plan docs/superpowers/plans/2026-12-01-pvp-part4.md,
   ledger .superpowers/sdd/2026-12-01-pvp-part4/progress.md (rulings: user «allarga se serve» = week's medals first, story-date medals
   when the band is out of reach; cards sorted by power; random Spirit outfits). Facts docs/notes/pvp.md «Part 4». Save pvp1c: 28 wins,
