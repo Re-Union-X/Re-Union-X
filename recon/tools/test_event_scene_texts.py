@@ -84,6 +84,33 @@ def ww_texts(t):
     raises(lambda: est.jobs(wplan, texts, jp, b16, served, ww), 'differs from the JP one')
 
 
+def footage_boards(t):
+    """I-375 Hidden Menace: a board's "footage" pictures come from the private footage boards folder (they win over ww and JP)"""
+    jp, b16, texts, out, served, plan = fixture(t)
+    ww, fb = os.path.join(t, 'ww'), os.path.join(t, 'footage')
+    put(ww, 'img/light/NPC/38101.png', b'ww card')
+    put(fb, '38101.png', b'PNG English board')
+    fplan = {'1001051': {'kind': 'board', 'footage': [38101]}}
+    items = est.jobs(fplan, texts, jp, b16, served, ww, fb)
+    got = dict(items)
+    assert got['img/light/NPC/38101.png'] == os.path.join(fb, '38101.png')
+    assert got['img/light/SEQ/1001051.l'] == open(os.path.join(jp, 'img', 'light', 'SEQ', '1001051.l'), 'rb').read()
+    # footage_rewritten: the pack's copy (an earlier JP picture) is replaced
+    put(out, 'img/light/NPC/38101.png', b'old JP copy')
+    assert est.write(items, out, ww, fb) == len(items)
+    assert open(os.path.join(out, 'img', 'light', 'NPC', '38101.png'), 'rb').read() == b'PNG English board'
+    # without "footage" the board keeps the ww / JP picture
+    assert dict(est.jobs({'1001051': {'kind': 'board'}}, texts, jp, b16, served, ww, fb))['img/light/NPC/38101.png'].startswith(ww)
+    # stops: footage on a dialogue, a picture the script lacks, no file, a served picture, no folder, not a list
+    raises(lambda: est.jobs({'1000601': {'kind': 'dialogue', 'footage': [38995]}}, texts, jp, b16, served, ww, fb), 'footage on a dialogue')
+    raises(lambda: est.jobs({'1001051': {'kind': 'board', 'footage': [38102]}}, texts, jp, b16, served, ww, fb), 'not an NPC picture of the script')
+    raises(lambda: est.jobs(fplan, texts, jp, b16, served | {'img/light/NPC/38101.png'}, ww, fb), 'serve img/light/NPC/38101.png')
+    raises(lambda: est.jobs(fplan, texts, jp, b16, served, ww, None), 'no footage board')
+    raises(lambda: est.jobs({'1001051': {'kind': 'board', 'footage': 38101}}, texts, jp, b16, served, ww, fb), 'list of picture ids')
+    os.remove(os.path.join(fb, '38101.png'))
+    raises(lambda: est.jobs(fplan, texts, jp, b16, served, ww, fb), 'no footage board')
+
+
 def raises(fn, pattern):
     try:
         fn()
@@ -136,6 +163,8 @@ def main():
         raises(lambda: est.served_names(os.path.join(t, 'none.tsv')), 'no worldwide resource index')
     with tempfile.TemporaryDirectory() as t:
         ww_texts(t)
+    with tempfile.TemporaryDirectory() as t:
+        footage_boards(t)
     print('test_event_scene_texts: OK')
     return 0
 

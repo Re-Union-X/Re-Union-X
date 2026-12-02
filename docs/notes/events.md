@@ -2941,3 +2941,32 @@ English).
 content, e.g. 201190101 «Nice timing, Kid. We just got a new post.»), 134 `text/ui`, `img/tutorial/tutorial_48..65` (12 of the
 I-159 tutorials 49-65), 891 `img/Cutin` (6 of 90xxx; none of 301051-301684), 643 `cocostudio/publish`, lwf/drama textures. To map
 before use: provenance by offset (2018 index) or equality with the 2016 package, as here.
+
+### I-375 The Hidden Menace: the 28 hint boards in English (02-12)
+
+User ruling 02-12: the 28 boards of «The Hidden Menace» (EV-0429, one before scene per quest, 1711610..1711880 step 10) are
+rebuilt in their worldwide English form from footage of the original worldwide game (one community-recorded play-through video
+per quest, approved by the user; private, never in the repository). The JP 4.3.1 scripts are picture scripts with no text box
+(1711610..1711670: the 320-byte quiz shape; 1711680..1711880: the same with the black BG 29999 and NARRATION 99999 faded in) on
+the pictures 39301..39328, where the words «ここに敵が隠れているぞ!» are drawn under a circular photo of the room. The worldwide
+board reads «There are hidden enemies here!» (same frame, photo and arrow).
+
+- **Boards.** Private `tmp/i375c/hm_work` (tools `detect.py`, `grab.py`, `build_boards.py`): every video's first minute at 4 fps
+  matched on the 28 JP pictures (each video matches exactly one picture, its quest's: no mislabelled video, no quest without its
+  board, one board per quest); the board window extracted at the native rate; among the frames whose board is at rest (closest
+  to the JP board), the sharpest; registered on the JP picture (scale ~1.1248, offset ~(0.6, -7.8): the footage is shifted up
+  ~7 px; clipped grey difference 2.8-3.6). Each picture = the JP picture with its board (the non-black box, 2 px margin) replaced
+  by the registered frame; outside it (black margin, the recording's SKIP label and player bar) the JP picture. Manifest
+  `boards/manifest.json` (video, time, registration per picture); contact sheets `review/sheet_1.png`, `sheet_2.png`.
+- **Built.** `event_scene_texts.py`: a board with `"footage": [picture ids]` takes those NPC pictures from `--footage`
+  (make_quiz_dramas.py, default private `tmp/i375c/hm_work/boards`) before `--ww` and JP; a picture the script lacks, one the WW
+  index serves, a missing file or footage on a dialogue stop the run; the pack's copies are rewritten (test
+  `test_event_scene_texts.py` `footage_boards`). `event_scenes.json`: 28 boards (155 dramas). event_config.json `wwScenes`: 28 keys
+  EV-0429/+0..+270 with the new label `sceneFootage` (make-events.js WW_SCENE_LABELS, reasonText, event-pages.js «Scenes»;
+  test `ww_scenes_served`). Notices «Event Quests: how they work»: a paragraph after the scene ones ({rebuilt}).
+- **Dry regen** (copies, `tmp/i375c/hm_work/dry`, both runs with the scratch pack of make_quiz_dramas.py): 5,170 of 5,170 quests
+  served before and after; only the 28 stage rows 4004462..4004489 change (beforeDramaId / Type, validBeforeDrama); EV-0429 loses
+  `dramaOff`, gets `sceneFootage`.
+- **Live order.** `python -I recon/tools/make_quiz_dramas.py --out D:\Progetto_Restauro_KH_UX\stage_gen\files --list
+  D:\Progetto_Restauro_KH_UX\stage_gen\event_dramas.json`, master regen, `build-resources.ps1 -Append`. Bench: Beginner #1 (the
+  320-byte script) and Intermediate #1 (the BG / NARRATION script) show the English board, SKIP closes it.

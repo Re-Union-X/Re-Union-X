@@ -1,5 +1,5 @@
 {
- "_doc": "Event quest scenes kept only in the Japanese 4.3.1 data (I-375, 02-12-2026), served with their original ids by make_quiz_dramas.py (event_scene_texts.py): drama id -> kind, records, source. dialogue: the JP SEQ script as it is, its text boxes in English from a transcript of the worldwide game (khuxwiki quest page «Script»), private (tmp/i375b/scene_texts); board: a picture script with no text (the Summer Adventure DAY cards and scene pictures, no words drawn), served as it is. Pictures and speaker names the resources lack come from JP 4.3.1 (pictures, no text drawn) and the 2016 worldwide package (names). I-375c (02-12-2026): a dialogue with \"texts\": \"ww\" takes the ORIGINAL worldwide text files of its boxes (the 2018 WW download container, private tmp/i375c/ww2018; Alice & Cheshire Cat EV-0131 and Tag Team Tournament EV-0145), and every drama takes the worldwide pictures and names found there before the JP ones. Ids only.",
+ "_doc": "Event quest scenes kept only in the Japanese 4.3.1 data (I-375, 02-12-2026), served with their original ids by make_quiz_dramas.py (event_scene_texts.py): drama id -> kind, records, source. dialogue: the JP SEQ script as it is, its text boxes in English from a transcript of the worldwide game (khuxwiki quest page «Script»), private (tmp/i375b/scene_texts); board: a picture script with no text (the Summer Adventure DAY cards and scene pictures, no words drawn), served as it is. Pictures and speaker names the resources lack come from JP 4.3.1 (pictures, no text drawn) and the 2016 worldwide package (names). I-375c (02-12-2026): a dialogue with \"texts\": \"ww\" takes the ORIGINAL worldwide text files of its boxes (the 2018 WW download container, private tmp/i375c/ww2018; Alice & Cheshire Cat EV-0131 and Tag Team Tournament EV-0145), and every drama takes the worldwide pictures and names found there before the JP ones. Ids only. I-375 (02-12-2026): a board with \"footage\": [picture ids] (The Hidden Menace EV-0429, pictures 39301..39328 with Japanese words drawn) takes those pictures from the private folder of boards fitted from footage of the worldwide game (tmp/i375c/hm_work/boards).",
  "dramas": {
   "1000101": {
    "kind": "dialogue",
@@ -1049,6 +1049,286 @@
    ],
    "texts": "ww",
    "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
+  },
+  "1711610": {
+   "kind": "board",
+   "footage": [
+    39301
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Beginner #1"
+  },
+  "1711620": {
+   "kind": "board",
+   "footage": [
+    39302
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Beginner #2"
+  },
+  "1711630": {
+   "kind": "board",
+   "footage": [
+    39303
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Beginner #3"
+  },
+  "1711640": {
+   "kind": "board",
+   "footage": [
+    39304
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Beginner #4"
+  },
+  "1711650": {
+   "kind": "board",
+   "footage": [
+    39305
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Beginner #5"
+  },
+  "1711660": {
+   "kind": "board",
+   "footage": [
+    39306
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Beginner #6"
+  },
+  "1711670": {
+   "kind": "board",
+   "footage": [
+    39307
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Beginner #7"
+  },
+  "1711680": {
+   "kind": "board",
+   "footage": [
+    39308
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Intermediate #1"
+  },
+  "1711690": {
+   "kind": "board",
+   "footage": [
+    39309
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Intermediate #2"
+  },
+  "1711700": {
+   "kind": "board",
+   "footage": [
+    39310
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Intermediate #3"
+  },
+  "1711710": {
+   "kind": "board",
+   "footage": [
+    39311
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Intermediate #4"
+  },
+  "1711720": {
+   "kind": "board",
+   "footage": [
+    39312
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Intermediate #5"
+  },
+  "1711730": {
+   "kind": "board",
+   "footage": [
+    39313
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Intermediate #6"
+  },
+  "1711740": {
+   "kind": "board",
+   "footage": [
+    39314
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Intermediate #7"
+  },
+  "1711750": {
+   "kind": "board",
+   "footage": [
+    39315
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Advanced #1"
+  },
+  "1711760": {
+   "kind": "board",
+   "footage": [
+    39316
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Advanced #2"
+  },
+  "1711770": {
+   "kind": "board",
+   "footage": [
+    39317
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Advanced #3"
+  },
+  "1711780": {
+   "kind": "board",
+   "footage": [
+    39318
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Advanced #4"
+  },
+  "1711790": {
+   "kind": "board",
+   "footage": [
+    39319
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Advanced #5"
+  },
+  "1711800": {
+   "kind": "board",
+   "footage": [
+    39320
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Advanced #6"
+  },
+  "1711810": {
+   "kind": "board",
+   "footage": [
+    39321
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Advanced #7"
+  },
+  "1711820": {
+   "kind": "board",
+   "footage": [
+    39322
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Legendary #1"
+  },
+  "1711830": {
+   "kind": "board",
+   "footage": [
+    39323
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Legendary #2"
+  },
+  "1711840": {
+   "kind": "board",
+   "footage": [
+    39324
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Legendary #3"
+  },
+  "1711850": {
+   "kind": "board",
+   "footage": [
+    39325
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Legendary #4"
+  },
+  "1711860": {
+   "kind": "board",
+   "footage": [
+    39326
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Legendary #5"
+  },
+  "1711870": {
+   "kind": "board",
+   "footage": [
+    39327
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Legendary #6"
+  },
+  "1711880": {
+   "kind": "board",
+   "footage": [
+    39328
+   ],
+   "records": [
+    "EV-0429"
+   ],
+   "source": "footage of the worldwide game: The Hidden Menace: Legendary #7"
   }
  }
 }

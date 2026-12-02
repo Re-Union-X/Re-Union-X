@@ -1226,6 +1226,10 @@ const tests = {
     assert.ok(!entry(o3, 'E-WW').labels.includes('dramaOff') && entry(o3, 'E-WW').labels.includes('sceneTranscript'));
     assert.deepStrictEqual([o3.stage[2].beforeDramaId, o3.stage[2].beforeDramaType], [[1000601], [0]]);
     assert.throws(run({ ...tr, 'E-WW/+2': { ...tr['E-WW/+2'], label: 'sceneScreenshot' } }, [...served, 1000601]), /not a scene label/);
+    // I-375 The Hidden Menace: label sceneFootage (JP board script, the board fitted from footage of the worldwide game)
+    const fo = me.buildEvents(recs(), { ...CONFIG, wwScenes: { ...ww, 'E-WW/+2': { ...tr['E-WW/+2'], label: 'sceneFootage' } } }, master(), undefined, {}, null, null, { wwDramas: [...served, 1000601] });
+    assert.deepStrictEqual(entry(fo, 'E-WW').quests.map((x) => x.labels), [[], [], ['sceneFootage']]);
+    assert.ok(fo.index.reasons.sceneFootage, 'label text in the index');
     const both = { ...CONFIG, wwScenes: { 'E-WW/+2': { before: [1000601], beforeTypes: [0] } }, sceneDramas: { 'E-WW/+2': { ids: [1000601], label: 'sceneScreenshot' } } };
     assert.throws(() => me.buildEvents(recs(), both, master(), undefined, {}, null, null, { dramas: [1000601], wwDramas: [1000601] }), /sceneDramas too/);
   },

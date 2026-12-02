@@ -8,6 +8,10 @@ Plan (this repository, ids only): recon/tools/event_scenes.json {"dramas": {"<dr
     aligned on the JP boxes, never a translation of ours). A box without a line, a line for a box the script lacks, or a line
     with Japanese stops the run;
   * board: a picture script with no text box (the Summer Adventure «DAY n» cards and scene pictures: no words drawn);
+    a board with "footage": [picture ids] (I-375, The Hidden Menace EV-0429: the JP board has Japanese words drawn) takes
+    those NPC pictures from the private folder --footage (<picture>.png: the JP picture with its board replaced by the board
+    of a still frame of footage of the worldwide game, fitted to the screen), before --ww and JP; a picture the script
+    lacks, the worldwide index serves or the folder lacks stops the run; the pack's copies are rewritten;
   * dialogue with "texts": "ww" (I-375c, 02-12-2026): the ORIGINAL worldwide text files of the boxes, from the private folder
     --ww (tmp/i375c/ww2018: records of the 2018 worldwide download container, kept in a donated resource pack, each at the
     offset the 2018 WW container index gives), bytes as they are. A box file missing, not UTF-8 or Japanese stops the run; a
@@ -75,9 +79,10 @@ def ww_text(ww, path, did):
     return src
 
 
-def jobs(plan, texts_dir, jp, b16, served, ww=None):
+def jobs(plan, texts_dir, jp, b16, served, ww=None, footage=None):
     """[(relative output path, bytes | source path)] for the plan's dramas; SceneError on any missing or wrong source.
-    ww: the private folder of original worldwide files (dramas with "texts": "ww", pictures and names preferred from it)"""
+    ww: the private folder of original worldwide files (dramas with "texts": "ww", pictures and names preferred from it);
+    footage: the private folder of the boards fitted from footage of the worldwide game (<picture>.png, a board's "footage")"""
     out = []
     names_file = os.path.join(texts_dir, 'names.json')
     own_names = json.load(open(names_file, encoding='utf-8')) if os.path.exists(names_file) else {}
@@ -96,6 +101,23 @@ def jobs(plan, texts_dir, jp, b16, served, ww=None):
             raise SceneError('scene %s: the worldwide script %s differs from the JP one' % (did, script))
         pics, tids, names = parse(data, did)
         out.append((script, data))
+        fpics = plan[did].get('footage')
+        if fpics is not None:
+            if kind != 'board':
+                raise SceneError('scene %s: footage on a dialogue (boards only)' % did)
+            if not isinstance(fpics, list) or not fpics or not all(isinstance(x, int) for x in fpics):
+                raise SceneError('scene %s: footage is not a list of picture ids' % did)
+            for pic in fpics:
+                p = 'img/light/NPC/%d.png' % pic
+                if p not in pics:
+                    raise SceneError('scene %s: footage %d is not an NPC picture of the script' % (did, pic))
+                if p in served:
+                    raise SceneError('scene %s: the worldwide resources serve %s already' % (did, p))
+                f = os.path.join(footage, '%d.png' % pic) if footage else None
+                if not f or not os.path.exists(f):
+                    raise SceneError('scene %s: no footage board %d.png in %s' % (did, pic, footage))
+                out.append((p, f))
+            pics = [p for p in pics if p not in {'img/light/NPC/%d.png' % x for x in fpics}]
         if kind == 'board':
             if tids:
                 raise SceneError('scene %s: a board with %d text boxes' % (did, len(tids)))
@@ -166,14 +188,14 @@ def jobs(plan, texts_dir, jp, b16, served, ww=None):
     return list(seen.items())
 
 
-def write(items, out_dir, ww=None):
+def write(items, out_dir, ww=None, footage=None):
     """writes the jobs into the generated pack; a file already there is kept, but for the scripts, the text/drama files and
-    the files taken from the worldwide folder ww (rewritten). -> number written"""
+    the files taken from the worldwide folder ww or the footage boards folder (rewritten). -> number written"""
     n = 0
-    wwroot = os.path.normcase(os.path.abspath(ww)) + os.sep if ww else None
+    roots = tuple(os.path.normcase(os.path.abspath(r)) + os.sep for r in (ww, footage) if r)
     for rel, v in items:
         dst = os.path.join(out_dir, *rel.split('/'))
-        from_ww = wwroot and isinstance(v, str) and os.path.normcase(os.path.abspath(v)).startswith(wwroot)
+        from_ww = bool(roots) and isinstance(v, str) and os.path.normcase(os.path.abspath(v)).startswith(roots)
         if os.path.exists(dst) and not from_ww and not rel.startswith(('img/light/SEQ/', 'text/drama/')):
             continue
         os.makedirs(os.path.dirname(dst), exist_ok=True)
