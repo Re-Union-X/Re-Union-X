@@ -1058,6 +1058,8 @@ Some campaigns of the original game sent rewards to the **Present Box** when you
 
 **Key Art #1** (2 dots): for Illustrated Xion, for HD Axel and for Casual Roxas with the Special Attack Bonus unlocked (December 2016).
 
+**Royal Captain**: for a Classic Goofy with a 100% Special Attack Bonus, the title of the Classic Goofy event (January 2017).
+
 **Key Art #5** (3 dots): for Illustrated KH II Kairi and for Illustrated KH II Sora with the Special Attack Bonus unlocked (April 2017).
 
 **13 Organization XIII A Medals** (5 dots) and a **Scrooge** with ATK B III Max & SP GA 2: for owning both Key Art #6 and Key Art #7, or one of them with the Special Attack Bonus unlocked (May 2017).
@@ -1100,7 +1102,7 @@ The original game sent these rewards some days after the campaign ended; here th
 
 ### Not here yet — campaigns whose Medals are missing
 
-The Timeless River Mickey of the 2016 Proud Quest event and the Royal Captain and Royal Magician titles of the January 2017 Classic Goofy and Classic Donald events: those event quests are not in the game, so their Medals (Classic Goofy, Boosted Classic Donald) cannot be obtained. The campaigns that gave 1,000 Jewels for each Sora & Moogle, Illustrated Moogle, Toon Moogle or KH II Sora & Moogle Medal you owned (2017-2018): those Medals are not in the game data.
+The **Royal Magician** title of the January 2017 Classic Donald event: it went to the players who unlocked the Special Attack Bonus of a **Boosted Classic Donald**, a rare drop of the event quest, and that Boosted Medal is not in the game data (the quest drops the normal Classic Donald only). The campaigns that gave 1,000 Jewels for each Sora & Moogle, Illustrated Moogle, Toon Moogle or KH II Sora & Moogle Medal you owned (2017-2018): those Medals are not in the game data.
 
 ## Seasonal Home Plaza
 

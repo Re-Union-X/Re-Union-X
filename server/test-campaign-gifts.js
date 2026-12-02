@@ -38,6 +38,12 @@ const total = (rows) => rows.reduce((s, r) => s + r.num, 0);
   check(total(sent(c, st([{ medalId: 1 }, { medalId: 1, guiltFactor: 0 }]), g)) === 0, 'saBonus: locked bonus = 0');
   check(total(sent(c, st([{ medalId: 1, guiltFactor: 5000 }, { medalId: 1, guiltFactor: 100 }]), g)) === 2, 'eachCopy: 2 copies unlocked = 2');
 }
+{ // saBonus with a minimum bonus (guilt, hundredths of %: 10000 = 100%, Royal Captain notice 23795)
+  const c = comp(mk({ kind: 'any', options: [[{ test: 'saBonus', guilt: 10000, medals: ['A'] }]] })), g = {};
+  check(total(sent(c, st([{ medalId: 1, guiltFactor: 9900 }]), g)) === 0, 'saBonus guilt 10000: 99% = 0');
+  check(total(sent(c, st([{ medalId: 1000001, guiltFactor: 10000 }]), g)) === 1, 'saBonus guilt 10000: 100% = 1');
+  check(total(sent(c, st([{ medalId: 1, guiltFactor: 10000 }]), g)) === 0, 'saBonus guilt 10000: once');
+}
 { // any with an option of two requirements
   const c = comp(mk({ kind: 'any', options: [[{ test: 'own', medals: ['A'] }, { test: 'own', medals: ['B'] }], [{ test: 'saBonus', medals: ['C'] }]] }));
   check(total(sent(c, st([{ medalId: 1 }]), {})) === 0, 'any: A alone = 0');
@@ -129,6 +135,9 @@ check(JSON.stringify(byId.get('story-q200-2016')?.reward) === '[{"type":2,"id":0
 check(JSON.stringify(byId.get('lux-tickets-2019')?.reward) === '[{"type":41,"id":0,"num":1}]' && byId.get('lux-tickets-2019').condition.once, 'LUX campaign: one Draw Ticket per level, once');
 check(JSON.stringify(byId.get('storage-2020')?.reward) === '[{"type":41,"id":0,"num":30}]', 'storage campaign: 30 Draw Tickets');
 check(byId.get('annaelsa-2018').condition.drawIds[0] > 0 && byId.get('sntva-trait-2019').condition.drawIds.length === 3, 'Deal ids resolved');
+const rc = byId.get('royalcaptain-2017');
+check(JSON.stringify(rc?.reward) === '[{"type":7,"id":12048,"num":1}]' && rc.start === '2017-01-01', 'Royal Captain title 12048 from 2017-01-01');
+check(rc && rc.condition.options[0][0].guilt === 10000 && [300790, 300791].every((id) => rc.condition.options[0][0].ids.has(id)), 'Royal Captain: Classic Goofy 6/7 star at 100% Sp. Atk Bonus');
 const social = real.campaigns.filter((c) => c.condition.kind === 'date');
 const fmb = (id) => (byId.get(id)?.reward || []).some((r) => r.type === 3 && r.num === 1 && rd('medal').find((m) => m.medalId === r.id)?.name === 'Fantasia Mickey B');
 const socialJewels = (id) => (byId.get(id)?.reward || []).filter((r) => r.type === 2).reduce((s, r) => s + r.num, 0);

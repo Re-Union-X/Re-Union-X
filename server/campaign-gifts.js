@@ -23,7 +23,8 @@
 // Rewards: {medal, rare, num, dots?, skill?, boosted?} type 3, {material} 5, {title} 7, {jewels: n} 2,
 // {ticket: currency, num} 41 (payType 8 Shop currency, index in `tickets` = gacha.TICKET_CURRENCIES; Bronze/Silver/Gold
 // Tickets have no Shop currency here and are rejected, docs/notes/campaigns.md).
-// Tests: own (any copy), saBonus (Special Attack Bonus unlocked: guiltFactor > 0), traits (at least `traits` traits).
+// Tests: own (any copy), saBonus (Special Attack Bonus unlocked: guiltFactor > 0; with `guilt` at least that bonus, in
+// hundredths of %: 10000 = 100%, Royal Captain notice 23795), traits (at least `traits` traits).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -110,7 +111,7 @@ function compile(campaigns, { medals = [], materials = [], titles = [], skills =
 
 // state: {medals: [{userMedalId, medalId, guiltFactor, traits}], drawCount(drawMedalTypeId), storyQuest, luxLevel, medalSlots}
 function passes(m, cond) {
-  if (cond.test === 'saBonus') return (m.guiltFactor || 0) > 0;
+  if (cond.test === 'saBonus') return (m.guiltFactor || 0) > 0 && (m.guiltFactor || 0) >= (cond.guilt || 0);
   if (cond.test === 'traits') return (m.traits || 0) >= (cond.traits || 1);
   return true; // own
 }
