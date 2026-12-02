@@ -642,8 +642,8 @@
    "thread": "1574671826255224855",
    "msg": "1574671826255224855",
    "group": "CLOSED",
-   "hash": "56b323435b4c0877",
-   "name": "I-301 · Upright / Reversed slots without their gold / purple backgrounds"
+   "hash": "d43a5c45658890a9",
+   "name": "I-301 · REOPENED 02-12 (tester Drybomber's alt, #trusted-reports 10:09; user: the gold / purple…"
   },
   "I-302": {
    "thread": "1574671828616618035",
@@ -1092,6 +1092,27 @@
    "group": "CLOSED",
    "hash": "ac5ff11972d04f6e",
    "name": "I-371 · Generated event map: enemies and chests spawn in a corner"
+  },
+  "I-372": {
+   "thread": "1577638967308722287",
+   "msg": "1577638967308722287",
+   "group": "OPEN",
+   "hash": "08bcad6f901c3c5c",
+   "name": "I-372 · AUTO / Nova buttons stay on screen after the battle ends"
+  },
+  "I-373": {
+   "thread": "1577638969955450901",
+   "msg": "1577638969955450901",
+   "group": "OPEN",
+   "hash": "26cb2de5b9c5f89a",
+   "name": "I-373 · Some event boards do not show in their events"
+  },
+  "I-374": {
+   "thread": "1577638972585156641",
+   "msg": "1577638972585156641",
+   "group": "OPEN",
+   "hash": "89b6f6aa258f9482",
+   "name": "I-374 · Quest 35 cutscene: the Keyblade tip clips through the floor for a moment"
   }
  }
 }
