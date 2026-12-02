@@ -8,7 +8,8 @@
 // a game that follows the Story (declared in the Notice «Campaign Rewards»).
 // Condition kinds (each reward is sent once per unit; units already given are remembered in player.campaignGifts):
 // - each:     one unit per listed Medal (by name) of which at least one copy passes the test
-// - eachCopy: one unit per copy (userMedalId) that passes the test, no limit (32512)
+// - eachCopy: one unit per copy (userMedalId) that passes the test (32512); with limit, at most that many units in all
+//             (35148, 38663, 39482, 44153: 1,000 Jewels per copy, capped at the copies the original window guaranteed)
 // - any:      one unit if any option holds; an option is a list of requirements that must all hold, a requirement
 //             = at least one copy of one of its Medals passes its test
 // - sets:     floor(copies passing the test / size) units, at most limit (copies counted separately, 69291)
@@ -160,7 +161,9 @@ function due(compiled, state, given) {
     let rows = [];
     if (e.keys) {
       const had = new Set(g.keys || []);
-      const fresh = e.keys.filter((k) => !had.has(k));
+      // limit (eachCopy): at most that many units ever (the Moogle Jewel campaigns: the copies of the original window)
+      const room = c.condition.limit ? Math.max(0, c.condition.limit - had.size) : Infinity;
+      const fresh = e.keys.filter((k) => !had.has(k)).slice(0, room);
       if (!fresh.length) continue;
       g.keys = [...had, ...fresh];
       for (let k = 0; k < fresh.length; k++) rows.push(...c.reward);

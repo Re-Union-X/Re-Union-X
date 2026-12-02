@@ -703,6 +703,8 @@ function eventNotices() {
       'For **Event Coins**, see **Event coins and boards** below. Each event\'s **Details** shows its original notice as it was.',
       'Event quests **never bring a Raid Boss** and do not fill the raid gauge. This is the original rule from January 24, 2019, when Raid Bosses began to appear only in raid events; before that date some event quests could bring one, so for older events it is {not original}.',
       'The story scenes before and after some event quests are not shown yet.',
+      // I-375 (02-12-2026): event_scene_texts.py, event_config.json wwScenes label sceneTranscript (docs/notes/events.md «I-375»)
+      'The story scenes of **A New Friend?**, **Keyblade Wielders Summer Adventure**, **The Dark-Winged Warrior** (Parts 1, 6 and 9), **Banish the Heartless**, **Tasty Treats**, the **Halloween Scenario Quest** and the **Time Attack Event** survive only in the Japanese version of the game files. They play here with the original Japanese scenes\' pictures and the **English lines of the original game**, taken box by box from the transcripts of the community wiki (khuxwiki) {not original}. Only one speaker name, the former leader of A New Friend?, has no surviving file and shows «Keyblade Wielder», as the other wielders.',
       // I-348 part 1 (02-12-2026): EV-1523, donor evStage row 210000, stages 78510-78560 (docs/notes/events.md «I-348 part 1»)
       '## Tutorial Quests | six permanent «for Beginners» quests',
       'The six **Tutorial Quests**, from «Equipping Medals for Beginners» to «Nova Attacks for Beginners» (Lv 5 to 30), are back: a permanent event from April 6, 2017 to the end of the service, with the original maps, objectives and rewards (30 Jewels for the first clear of each, Medals for the objectives, the Scrooge Medals of «Skills for Beginners» with their skills).',
@@ -780,6 +782,8 @@ const RAW_NOTICES = [
       '**Fantasia Mickey B**: for owning Axel Art [EX] (July 2017).',
       '**KH 0.2 King Mickey B** (2 dots): one for every KH 0.2 Terra, KH 0.2 Sora or Lingering Will with the Special Attack Bonus unlocked (September 2017).',
       '**3,000 Jewels and Fantasia Mickey B**: the retweet goals of the Halloween Screenshot Contest (November 2017).',
+      '**1,000 Jewels** for each **Sora & Moogle** (New Year\'s Draw, December 2017), **Illustrated Moogle** (2nd Anniversary Draw, April 2018), **Toon Moogle** (login bonus of April 16, 23 and 30, 2018, for the Make a Mark in KHIII campaign) and **KH II Sora & Moogle** (Thank You Draw, September 2018) you own, copies included. The three Draws are **Free Deals**: on every 10th draw of one of them its Moogle Medal is sent to your **Present Box** (in the original it came in the draw) {not original}. The four Medals are back with their original pictures; their data is {rebuilt} from their descriptions (6★ Evolve Medals with no effect).',
+      'The original paid these Jewels once, after the campaign, for the copies you still held. Since the Free Deals can be kept in the Shop and drawn again, here the Jewels are paid for at most the copies the original campaign guaranteed: **2** Sora & Moogle, **2** Illustrated Moogle, **3** Toon Moogle and **3** KH II Sora & Moogle {not original}. Selling them later takes nothing back.',
       '**200 Jewels** for each **#ChirithyMini** Twitter quiz, about every two weeks from January 2018 to July 2020 (62 quizzes): every goal was reached, so every player gets them, each on the Sunday its result was announced.',
       '**Anna & Elsa** after 5 VIP Draws of the Frozen Medals Deal, plus a **Trait Medal #64** for every VIP Draw of it (December 2018).',
       '**Supernova - Terra, Ven, Aqua**: for 3 Medals with 5 traits unlocked among Supernova - HD Terra, HD Ventus and HD Aqua, plus a **Trait Medal #72** for every draw of their Falling Price Deals (January 2019).',
@@ -791,9 +795,7 @@ const RAW_NOTICES = [
       'Draw Tickets are spent on the **Ticket Draw** Deals, when the Shop shows one.',
       '## How they work',
       'A campaign starts when your **Story** reaches the week it began in the original game, like the Shop, and then **never ends**: the original deadlines would make these Medals impossible to get later {not original}. Medals you already own count. The rewards arrive in the Present Box when you open the Home screen or the Present Box, each reward **only once** (not again for duplicates of the same Medal, except where a campaign counted every copy). Presents never expire on this server.',
-      'The original game sent these rewards some days after the campaign ended; here they arrive as soon as the condition is met.',
-      '## Not here yet',
-      'The campaigns that gave 1,000 Jewels for each Sora & Moogle, Illustrated Moogle, Toon Moogle or KH II Sora & Moogle Medal you owned (2017-2018): those Medals are not in the game data.'] },
+      'The original game sent these rewards some days after the campaign ended; here they arrive as soon as the condition is met.'] },
   // seasonal home plazas (I-233, user decisions 05-11): server/home-plaza.js, make-game-tables.js mypageBackground,
   // originals.tsv section 50; docs/notes/home_profilo.md#seasonal-backgrounds
   { date: '11/05', tag: 'INFORMATION', title: 'Seasonal Home Plaza',

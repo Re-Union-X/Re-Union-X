@@ -1078,6 +1078,10 @@ Some campaigns of the original game sent rewards to the **Present Box** when you
 
 **3,000 Jewels and Fantasia Mickey B**: the retweet goals of the Halloween Screenshot Contest (November 2017).
 
+**1,000 Jewels** for each **Sora & Moogle** (New Year's Draw, December 2017), **Illustrated Moogle** (2nd Anniversary Draw, April 2018), **Toon Moogle** (login bonus of April 16, 23 and 30, 2018, for the Make a Mark in KHIII campaign) and **KH II Sora & Moogle** (Thank You Draw, September 2018) you own, copies included. The three Draws are **Free Deals**: on every 10th draw of one of them its Moogle Medal is sent to your **Present Box** (in the original it came in the draw) (not original). The four Medals are back with their original pictures; their data is (rebuilt) from their descriptions (6★ Evolve Medals with no effect).
+
+The original paid these Jewels once, after the campaign, for the copies you still held. Since the Free Deals can be kept in the Shop and drawn again, here the Jewels are paid for at most the copies the original campaign guaranteed: **2** Sora & Moogle, **2** Illustrated Moogle, **3** Toon Moogle and **3** KH II Sora & Moogle (not original). Selling them later takes nothing back.
+
 **200 Jewels** for each **#ChirithyMini** Twitter quiz, about every two weeks from January 2018 to July 2020 (62 quizzes): every goal was reached, so every player gets them, each on the Sunday its result was announced.
 
 **Anna & Elsa** after 5 VIP Draws of the Frozen Medals Deal, plus a **Trait Medal #64** for every VIP Draw of it (December 2018).
@@ -1101,10 +1105,6 @@ Draw Tickets are spent on the **Ticket Draw** Deals, when the Shop shows one.
 A campaign starts when your **Story** reaches the week it began in the original game, like the Shop, and then **never ends**: the original deadlines would make these Medals impossible to get later (not original). Medals you already own count. The rewards arrive in the Present Box when you open the Home screen or the Present Box, each reward **only once** (not again for duplicates of the same Medal, except where a campaign counted every copy). Presents never expire on this server.
 
 The original game sent these rewards some days after the campaign ended; here they arrive as soon as the condition is met.
-
-### Not here yet — campaigns whose Medals are missing
-
-The campaigns that gave 1,000 Jewels for each Sora & Moogle, Illustrated Moogle, Toon Moogle or KH II Sora & Moogle Medal you owned (2017-2018): those Medals are not in the game data.
 
 ## Seasonal Home Plaza
 

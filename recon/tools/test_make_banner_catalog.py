@@ -596,8 +596,23 @@ if os.path.exists(WIKI) and os.path.exists(TSV):
         check(gq['pity'] in (3, 5) and gq['pityStar'] == 6 and gq['pityNames'][0].startswith('trait medal #')
               and 'pity' not in en['notReproduced'] and 'trait' not in en['notReproduced'], f'{r} pity su una Trait Medal {gq["pity"]} {en}')
     check(not [b['rowId'] for b in bs if b['guarantee']['pity'] and not b['guarantee']['pityGift']
-               and not any(n in med for n in b['guarantee']['pityNames'])], 'ogni pity ha un bersaglio nel catalogo o un regalo')
-    check(sum(1 for b in bs if b['guarantee']['pityGift']) == 9, f"pityGift {[b['rowId'] for b in bs if b['guarantee']['pityGift']]}")
+               and not any(med.get(n, {}).get('ids') for n in b['guarantee']['pityNames'])], 'ogni pity ha un bersaglio estraibile o un regalo')
+    # 02-12: the Moogle Medals of the free daily Deals (Sora & Moogle, Illustrated Moogle, KH II Sora & Moogle: make-campaign-medals.js;
+    # Riku & Moogle) are support Medals with no ids in the catalogue: the pity sends them to the Present Box; without the master row
+    # (KH III Moogle, or a master built before 02-12) the pity is not reproduced
+    sup = {}
+    for r in sorted(m.default_inputs()['medals'], key=lambda r: r['medalId']):
+        if r.get('type', 1) != 1 and r['medalId'] < 1000000:
+            sup.setdefault(m.norm(r['name']), r['medalId'])
+    moogle = {'B0219': 'sora & moogle', 'B0272': 'illustrated moogle', 'B0385': 'kh ii sora & moogle', 'B0417': 'riku & moogle',
+              'B0437': 'riku & moogle', 'B0496': 'kh iii moogle'}
+    for r, n in moogle.items():
+        gq, en = B[r]['guarantee'], B[r]['enhance']
+        want = [3, sup[n], 1] if n in sup else None
+        check(gq['pityGift'] == want and (gq['pity'] in (5, 10) if want else gq['pity'] is None and 'pity' in en['notReproduced']),
+              f'{r} pity on {n}: {gq["pity"]} {gq["pityGift"]} (want {want})')
+    gifts = 9 + sum(1 for n in moogle.values() if n in sup)
+    check(sum(1 for b in bs if b['guarantee']['pityGift']) == gifts, f"pityGift {gifts}: {[b['rowId'] for b in bs if b['guarantee']['pityGift']]}")
 
     # G: B0306-B0308 (i tre 7★ Medal Deal annunciati da B0310): 7★ con pallini e Special Attack Bonus al massimo
     for r in ('B0306', 'B0307', 'B0308'):

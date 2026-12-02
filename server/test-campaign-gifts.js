@@ -38,6 +38,12 @@ const total = (rows) => rows.reduce((s, r) => s + r.num, 0);
   check(total(sent(c, st([{ medalId: 1 }, { medalId: 1, guiltFactor: 0 }]), g)) === 0, 'saBonus: locked bonus = 0');
   check(total(sent(c, st([{ medalId: 1, guiltFactor: 5000 }, { medalId: 1, guiltFactor: 100 }]), g)) === 2, 'eachCopy: 2 copies unlocked = 2');
 }
+{ // eachCopy with a limit (the Moogle Jewel campaigns: 1,000 Jewels per copy, at most the copies of the original window)
+  const c = cg.compile([mk({ kind: 'eachCopy', test: 'own', medals: ['A'], limit: 2 }, [{ jewels: 1000 }])], { medals: M }).campaigns, g = {};
+  check(total(sent(c, st([{ medalId: 1 }]), g)) === 1000, 'eachCopy limit 2: first copy = 1,000 Jewels');
+  check(total(sent(c, st([{ medalId: 1 }, { medalId: 1 }, { medalId: 1 }]), g)) === 1000, 'eachCopy limit 2: three copies = one more');
+  check(total(sent(c, st([{ medalId: 1 }, { medalId: 1 }, { medalId: 1 }, { medalId: 1 }]), g)) === 0 && g.x.keys.length === 2, 'eachCopy limit 2: never more');
+}
 { // saBonus with a minimum bonus (guilt, hundredths of %: 10000 = 100%, Royal Captain notice 23795)
   const c = comp(mk({ kind: 'any', options: [[{ test: 'saBonus', guilt: 10000, medals: ['A'] }]] })), g = {};
   check(total(sent(c, st([{ medalId: 1, guiltFactor: 9900 }]), g)) === 0, 'saBonus guilt 10000: 99% = 0');
@@ -121,7 +127,7 @@ const total = (rows) => rows.reduce((s, r) => s + r.num, 0);
 }
 
 // --- the real data against the served master --------------------------------------------------------------------
-const MD = path.join(__dirname, 'master_data');
+const MD = process.env.KHUX_MASTER_DIR || path.join(__dirname, 'master_data'); // the server reads the same folder
 const rd = (n) => JSON.parse(fs.readFileSync(path.join(MD, n + '.json'), 'utf8'));
 const gd = require('./gacha-data');
 const cat = gd.loadCatalog(path.join(__dirname, 'game_data', 'gacha_catalog.json'));
@@ -150,6 +156,14 @@ check(rc && rc.condition.options[0][0].guilt === 10000 && [300790, 300791].every
 const rm = byId.get('royalmagician-2017'), rmReq = rm?.condition.options[0][0];
 check(JSON.stringify(rm?.reward) === '[{"type":7,"id":12050,"num":1}]' && rm.start === '2017-01-08' && rm.notice === 23804, 'Royal Magician title 12050 from 2017-01-08 (notice 23804)');
 check(rmReq && rmReq.test === 'saBonus' && !rmReq.guilt && rmReq.ids.size === 2 && rmReq.ids.has(1300793) && rmReq.ids.has(1310795), 'Royal Magician: Special Attack Bonus unlocked on a Boosted Classic Donald only (6★ 1300793, or the boosted 7★ 1310795 it evolves into)');
+{ // 1,000 Jewels per copy of the four Moogle Medals (notices 35148, 38663, 39482, 44153), capped at the copies the original window guaranteed
+  const mj = { 'soramoogle-jewels-2017': [301246, 2], 'illusmoogle-jewels-2018': [301445, 2], 'toonmoogle-jewels-2018': [301464, 3], 'kh2soramoogle-jewels-2018': [301589, 3] };
+  for (const [id, [medalId, limit]] of Object.entries(mj)) {
+    const c = byId.get(id);
+    check(c && c.condition.kind === 'eachCopy' && c.condition.test === 'own' && c.condition.limit === limit && c.condition.ids.has(medalId)
+      && JSON.stringify(c.reward) === '[{"type":2,"id":0,"num":1000}]', `${id}: 1,000 Jewels per copy of ${medalId}, at most ${limit}`);
+  }
+}
 const social = real.campaigns.filter((c) => c.condition.kind === 'date');
 const fmb = (id) => (byId.get(id)?.reward || []).some((r) => r.type === 3 && r.num === 1 && rd('medal').find((m) => m.medalId === r.id)?.name === 'Fantasia Mickey B');
 const socialJewels = (id) => (byId.get(id)?.reward || []).filter((r) => r.type === 2).reduce((s, r) => s + r.num, 0);
@@ -173,6 +187,7 @@ const campaignPresents = () => quiet(() => t.livePresents()).filter((x) => /^Cam
 setQuest(300); // Story Shop week in May 2016: nothing open yet
 give(43036); // Illustrated Aqua
 check(quiet(() => t.checkCampaignGifts()) === 0, 'Q300: no campaign open');
+give(301464); give(301464); // two Toon Moogle (login bonus of April 2018)
 setQuest(979); // late Story: every campaign open
 quiet(() => t.checkCampaignGifts());
 const tva = campaignPresents().filter((x) => x.resourceId === 22166);
@@ -184,6 +199,8 @@ check(jw.length === 1 && jw[0].number === 600, 'Story Quest 200 campaign: 600 Je
 const soc = campaignPresents().filter((x) => /Twitter Follower|Halloween Screenshot|#ChirithyMini/.test(x.comment));
 check(soc.filter((x) => /Twitter Follower/.test(x.comment)).length === 2 && soc.filter((x) => /Halloween Screenshot/.test(x.comment)).length === 2,
   'Q979: social prizes in the Present Box (Fantasia Mickey B + Jewels, twice)');
+const toon = campaignPresents().filter((x) => x.resourceType === 2 && /Toon Moogle Jewels/.test(x.comment));
+check(toon.length === 1 && toon[0].number === 2000, 'Toon Moogle campaign: 2 copies = 2,000 Jewels');
 const lx = campaignPresents().filter((x) => x.resourceType === 41);
 check(lx.length === 1 && lx[0].resourceId === 0 && lx[0].number >= 1, 'LUX campaign: Draw Tickets = LUX level');
 check(!campaignPresents().some((x) => x.resourceType === 41 && x.number === 30), 'storage campaign: not below 3,000 slots');
@@ -201,6 +218,9 @@ check(campaignPresents().filter((x) => x.resourceType === 41).length === 2 && ca
   check((p.freeStone || 0) === stones + nJw && nJw >= 600 + 2000 + 3000, 'collected: +600 Jewels and the social Jewels');
   check((require('./gacha').ticketsOf(p).draw || 0) === draw + nTk, 'collected: Draw Tickets in the payType 8 draw currency');
 }
+give(301464); give(301464); // two more Toon Moogle: one more paid (at most 3, the three login bonuses)
+quiet(() => t.checkCampaignGifts());
+check(JSON.stringify(campaignPresents().filter((x) => /Toon Moogle Jewels/.test(x.comment)).map((x) => x.number)) === '[1000]', 'Toon Moogle campaign: the 2,000 collected, one more 1,000 (3 copies at most)');
 const n0 = campaignPresents().length;
 give(43036); // a second Illustrated Aqua: no second reward
 check(quiet(() => t.checkCampaignGifts()) === 0 && campaignPresents().length === n0, 'duplicates of the same Medal give nothing more');

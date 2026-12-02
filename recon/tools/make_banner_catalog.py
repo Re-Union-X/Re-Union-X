@@ -1287,9 +1287,11 @@ def build_catalog(inputs):
             g['pitySlot'], g['pityStar'] = bg.pity_slot(g['pityNames'], written, g['slots'], b['rarityMix'])
             if slot_w is not None:
                 g['pitySlot'] = slot_w
-        if g['pity'] and not any(n in medals for n in g['pityNames']):
+        if g['pity'] and not any(medals.get(n, {}).get('ids') for n in g['pityNames']):
             # bersaglio fuori dal catalogo: medaglia di supporto del master -> regalo nel Present Box (nessuno slot
-            # sostituito, D11 B0472/B0481); altrimenti (Trait Medal senza riga, nomi del notice) pity non riprodotta
+            # sostituito, D11 B0472/B0481); altrimenti (Trait Medal senza riga, nomi del notice) pity non riprodotta.
+            # 02-12: also a target listed with no drawable id (the Evolve/Sell Moogle Medals of the free daily Deals B0219,
+            # B0272, B0385, B0417, B0437: the catalogue keeps only attack Medals), else the pity counted to nothing
             gift = bg.pity_gift(b['notes'] + ' | ' + (b['guaranteesText'] or ''), inputs['medals'])
             g['pitySlot'] = g['pityStar'] = None
             nr = set(b['enhance']['notReproduced'])
