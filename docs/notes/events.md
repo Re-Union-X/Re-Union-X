@@ -2589,3 +2589,72 @@ KIND   [All] [Boss Battles 77] [Restriction Challenges 49] [Cups & Gauntlets 33]
   Summary line chip when set, e.g. «Event Quests · Time Attack». Implementation sketch (later): `kindOf(e)` in make-events.js
   writes `kind` into each EQ index entry (rules + overrides in one table), event-pages.js adds `KIND_OPTS` and a `data-g="kind"`
   group exactly like TYPE (only kinds present get a chip), FIND also matches the kind label.
+
+## I-352: Swiftstriker time ranking (research 02-12)
+
+Research and design proposal only; nothing served changes yet. Private work (decompiler output, notice texts) in
+`D:\Progetto_Restauro_KH_UX\tmp\i352\` and the private notice catalogue; WW 4.3.1 arm64 client, Ghidra base 0x100000.
+
+**Client facts (unit of `conditions["37_0"]`: hundredths of a second, high confidence).**
+- The battle keeps a float **elapsed time in seconds** in the stage request data (protected field +0x43cc, run flag
+  +0x43d0, both reset when the stage request is set up, FUN_00868b7c). The battle scene's per-frame update (FUN_00b6e448,
+  skipped while the battle is paused or a menu holds it) calls FUN_0086af80(dt): while the flag is on, elapsed += dt (the
+  frame delta in seconds), capped at 3600 s.
+- The same update passes the elapsed time to FUN_00b34970, the on-screen counter: minutes = (int)t / 60 printed «%02d»,
+  then seconds and hundredths (t x 100): the MM'SS''cc clock the notices quote («time counter on the bottom right»).
+- The code-37 objective test (FUN_0086b06c) is `(int)(elapsed x 100.0) <= submissionNum x 100`: «Complete within N
+  seconds», N in **seconds** (the five records: 100/200/300, 180/540/900, 80/120/180), compared in hundredths, inclusive.
+- The /stage/clear request builder (FUN_007e8818) writes `"37_0": (int)(elapsed x 100.0)` (float 100.0 at 0x1768770),
+  next to the other `NN_k` counters, into `conditions`. So 37_0 = **clear time in 1/100 s** (bench example 1742 = 17''42).
+  A ticket-skipped clear has no battle: never use its value.
+- The stage/clear response has a `clearTimeMissionIds` array (we send []); no ranking parser of the client carries a
+  time field, the Swiftstriker evStage rows have rankingId 0 and the master has no time ranking row: the original time
+  ranking lived only on the server, the HOME ticker and the notices. There is **no client Rankings view to feed**.
+
+**Original rules (WW notices; times MM'SS''cc).** Best time over the event's quests (one shared record, any attribute);
+ties share the rank; rewards sent to the Present Box after the end (#3 / #4: 1-2 days later). Titles in master
+12216-12220 (#1), 12234-12240 (#2), 12283-12289 (#3), 12430-12436 (#4), 12497-12503 (#5), type 7 rewards.
+
+| Run | Record | Notice | Rewards | Final borders |
+|---|---|---|---|---|
+| #1 2018-09-17..23 | EV-0568 (3 quests) | 45113 | top 5 only: titles Champ, #2-#5 (no Jewels) | 1st 15''39, 2nd 15''45, 3rd 15''99, 4th 16''28, 5th 16''96 |
+| #2 2018-11-05..11 | EV-0615 (1 quest) | 46979 | 1-5 / 6-10 / 11-100: title + 500 Jewels; 101-1,000: 500; 1,001-5,000: 300 | 1st 25''47, 5th 25''66, 10th 25''73, 100th 26''96, 1,000th 40''94, 5,000th 1'40''77 |
+| #3 2019-09-09..16 | EV-0918 (3 quests, bosses) | 57439 | as #2 (titles «Swiftstrike 3 ...») | 1st 1'01''86, 5th 1'27''30, 10th 1'36''60, 100th 2'29''52, 1,000th 3'25''74, 5,000th 5'24''14 |
+| #4 2019-09-23..30 | EV-0931 / EV-0933 (741230) | 58019 | as #2 (titles «Swiftstrike 4 ...») | 1st 30''10, 5th 30''84, 10th 31''07, 100th 58''39, 1,000th 1'03''08, 5,000th 1'10''39 |
+| #5 2020-04-25..05-06 | EV-1109 (742260) | 65023 | Power/Speed/Magic Gems each: 1-5 x30, 6-10 x25, 11-50 x20, 51-100 x15, 101-250 x10, 251-500 x7, 501-1,000 x5, 1,001-3,000 x3, 3,001-5,000 x1; titles 1-100 | 1st 36''45, 5th 36''72, 10th 36''82, 50th 37''98, ~100th 38''70, 1,000th 47''94, 5,000th «N/A» |
+
+**Proposal (server).**
+- Index entry block `timeTrial` (make-events.js, like `hsc`): `brackets` (lowest -> top, rewards as the notice) and
+  `thresholds` in hundredths (lower is better, reached when best <= threshold), each with its label and the original border.
+- `server/ranked-rewards.js` gets a direction option (lower-is-better) instead of a copy; new `routes-swift.js` (or a mode
+  in routes-hsc.js): on /stage/clear of a timeTrial quest, a real clear (not skipped, 0 < 37_0 <= 360000) updates
+  `player.swift[censusId] = {best, paidIndex}` (best = min) and pays the bracket difference (rule 4.9) into the Presents,
+  text «Swiftstriker Championship #n: <bracket>»; paid once per event id, kept / rerun plays count for the same record.
+- What the player sees: the client's own clock and the three «Complete within» objectives (unchanged); the event's Details
+  page gets «Your best time» + the threshold table (time, reward, reached), as the HSC block of event-pages.js; the
+  Present Box items. No Rankings screen and no «Score Ranking Results» popup (the client has none for times).
+- Notices: a section «Swiftstriker Championships» under Events: «The original ranked the fastest clear times of all
+  players and sent titles and Jewels (Gems in 2020) after the event. Here your best clear time of each Championship is
+  kept, and every time threshold you beat pays its rank rewards into your Present Box at once (only the difference when
+  you improve). The thresholds come from the final times the original published.»
+
+**Thresholds, two candidates** (hundredths shown as times; L = the 5,000th border, C = the 1,000th border).
+- **A, published borders as they are** (spec 6.3 of the ranked-rewards design): each bracket = the original time at its
+  last rank; rank 1 = the winner's time (e.g. #4 Ace 30''10). Honest but the top is elite play.
+- **B, the HSC rule of 16-11 («original borders, top reduced»)**: 1,001-5,000 = L; the n brackets of ranks 1..1,000
+  evenly spaced from L to C, top = C, original kept for display.
+  - #2: 1'40''77 / 1'33''29 / 1'25''81 / 1'18''33 / 1'10''85 / 1'03''37 / 55''90 / 48''42 / Ace 40''94
+  - #3: 5'24''14 / 5'09''34 / 4'54''54 / 4'39''74 / 4'24''94 / 4'10''14 / 3'55''34 / 3'40''54 / Ace 3'25''74
+  - #4: 1'10''39 / 1'09''48 / 1'08''56 / 1'07''65 / 1'06''73 / 1'05''82 / 1'04''91 / 1'03''99 / Ace 1'03''08
+  - #5 (5,000th and 3,000th unpublished, from #4's 5,000/1,000 ratio 1.116, interpolated): 3,001-5,000 53''50,
+    1,001-3,000 50''72, then 11 steps of 0''25 to Ace 47''94
+  - #1 (top 5 only, no 1,000 / 5,000 border): from #2's shape (1,000th = 1.607 x 1st, 5,000th = 3.957 x 1st): 5th 53''67,
+    4th 46''43, 3rd 39''20, 2nd 31''96, Champ 24''73 (all «scaled»); or the five published times.
+
+**Open decisions for the user.**
+1. Thresholds: A (published) or B (HSC «top reduced», recommended for consistency with the HSC ruling)?
+2. #1: thresholds scaled from #2's shape, or the five published times (15''39..16''96)?
+3. #5: estimate the missing 5,000th / 3,000th borders from #4 (as above), or drop the 1,001-5,000 brackets?
+4. Payout: at once when a threshold is beaten (recommended, as the HSC) or only when the card closes in the player's week
+   (as the original; needs an end-of-card pass)?
+5. A stopwatch bench check of 37_0 (one run) before serving, or trust the code reading?
