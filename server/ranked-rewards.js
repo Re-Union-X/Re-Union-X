@@ -3,21 +3,26 @@
 // the caller saves the state and pays `due`. Thresholds and brackets are ordered lowest bracket -> top, same length.
 //   threshold: { startRank, endRank, score, label, originalScore? }   (originalScore: the original border, shown only)
 //   bracket:   { startRank, endRank, rewards: [{ type, id, num, skillId?, skillLv? }] }
+// Options (I-352, the Swiftstriker time trials): { lower: true } = lower is better (a clear time: a threshold is reached when the
+// result is <= its value, the best is the minimum, the values go DOWN towards the top); { field } = the threshold key read
+// ('score' by default, 'time' for the time trials). Without options: higher is better on `score`, as the High Score Challenges.
 'use strict';
 
-const needed = t => t.score;
+const valueOf = (t, o = {}) => t[o.field || 'score'];
+const reaches = (result, t, o = {}) => (o.lower ? result <= valueOf(t, o) : result >= valueOf(t, o));
 
 // index of the highest threshold reached, -1 when none
-function bracketOf(thresholds, result) {
-  for (let i = thresholds.length - 1; i >= 0; i--) if (result >= needed(thresholds[i])) return i;
+function bracketOf(thresholds, result, o = {}) {
+  for (let i = thresholds.length - 1; i >= 0; i--) if (reaches(result, thresholds[i], o)) return i;
   return -1;
 }
 
-// spec 4.4: bracket reached -> its best rank; below the lowest -> its upper bound; 1 only above the top threshold
-function shownRank(thresholds, result) {
+// spec 4.4: bracket reached -> its best rank; below the lowest -> its upper bound; 1 only above the top threshold (or at it, lower
+// is better: no time beats «at or under» the top one)
+function shownRank(thresholds, result, o = {}) {
   const top = thresholds[thresholds.length - 1];
-  if (top && result > top.score) return 1;
-  const i = bracketOf(thresholds, result);
+  if (top && (o.lower ? result <= valueOf(top, o) : result > valueOf(top, o))) return 1;
+  const i = bracketOf(thresholds, result, o);
   return i < 0 ? thresholds[0].endRank : thresholds[i].startRank;
 }
 
@@ -36,11 +41,13 @@ function rewardsDue(brackets, paidIndex, newIndex) {
   return out;
 }
 
-// updates state[eventId] = { best, paidIndex }; paidIndex only moves up. Needs { thresholds, brackets } (4th parameter) to find the bracket.
-function record(state, eventId, result, { thresholds, brackets }) {
-  const cur = state[eventId] || { best: -Infinity, paidIndex: -1 };
-  const best = Math.max(cur.best, result);
-  const idx = bracketOf(thresholds, best);
+// updates state[eventId] = { best, paidIndex }; paidIndex only moves up. Needs { thresholds, brackets } (4th parameter) to find the
+// bracket, plus the options above (lower, field)
+function record(state, eventId, result, { thresholds, brackets, lower = false, field } = {}) {
+  const o = { lower, field };
+  const cur = state[eventId] || { best: lower ? Infinity : -Infinity, paidIndex: -1 };
+  const best = lower ? Math.min(cur.best, result) : Math.max(cur.best, result);
+  const idx = bracketOf(thresholds, best, o);
   const due = rewardsDue(brackets, cur.paidIndex, idx);
   const paidIndex = Math.max(cur.paidIndex, idx);
   state[eventId] = { best, paidIndex };

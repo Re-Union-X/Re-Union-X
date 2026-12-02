@@ -433,6 +433,23 @@ function eventHscLines(f) {
     ...(h.generated || h.jpMaps ? [`The original maps of some High Score Challenges did not survive.${h.generated ? ` ${h.generated === 1 ? '1 of them is' : `${h.generated} of them are`} {rebuilt} from the community wiki, in the original rooms and with the original enemies, their levels and their paths ({rebuilt}).` : ''}${h.jpMaps ? ` ${h.jpMaps === 1 ? '1 uses' : `${h.jpMaps} use`} the map of the **Japanese** High Score Challenge with the same target, level and world.` : ''} The Event Catalog marks each one.`] : []),
     ...(h.held ? [`${h.held === 1 ? '1 High Score Challenge waits' : `${h.held} High Score Challenges wait`} in the Event Catalog, with the reason.`] : [])];
 }
+// I-352 (user rulings 02-12-2026): the «Swiftstriker Championships» section, from the versioned table server/time_trials.json (the
+// runs with time thresholds; routes-swift.js pays them). {runs, from, to} or null without the table
+function swiftNoticeFacts(file = path.join(__dirname, 'time_trials.json')) {
+  let t;
+  try { t = JSON.parse(fs.readFileSync(file, 'utf8')).trials || {}; } catch (e) { return null; }
+  const years = Object.values(t).map((x) => String(x.start || '').slice(0, 4)).filter(Boolean).sort();
+  return { runs: Object.keys(t).length, from: years[0] || null, to: years[years.length - 1] || null };
+}
+function eventSwiftLines(f) {
+  if (!f || !f.runs) return [];
+  const span = f.from ? (f.from === f.to ? ` of ${f.from}` : ` of ${f.from} to ${f.to}`) : '';
+  return ['## Swiftstriker Championships',
+    `The **${f.runs} Swiftstriker Championships**${span} are back with their rank rewards: clear their time-trial quests as fast as you can, against the clock of the original at the bottom right of the battle screen.`,
+    'The original ranked the fastest clear times of all players and sent titles and Jewels (Gems in 2020) after the event. Here your **best clear time** of each Championship is kept, and every **time threshold** you beat pays its rank rewards into your **Presents** at once {not original}: only the highest bracket you reach is paid, and a faster clear later pays only the **difference**, once per Championship. A kept Championship of the Event Catalog counts for the same record. A clear with a **Skip Ticket** never counts.',
+    'The thresholds come from the final times the original published: the slowest bracket is the original 5,000th time, and the brackets of ranks 1 to 1,000 are spaced evenly down to the original **1,000th time**, which is the rank 1 threshold {not original} (the top times were world-class, as for the High Score Challenges). Championship #1 rewarded only the top 5, whose times alone survive: its thresholds are scaled from Championship #2 {rebuilt}. Championship #5 published no 5,000th time: its two slowest thresholds are estimated from Championship #4 {rebuilt}. The event\'s **Details** show every threshold, the original time beside it and your best time.',
+    'There is no Rankings screen for the times: the original game had none either (the top times were shown on the Home ticker and in the notices).'];
+}
 function eventLabelLines(f) {
   if (!f || !f.labels.length) return [];
   return ['Where a quest or event is not exactly as in the original game, the Event Catalog marks it with one of these notes:', ...f.labels.map((l) => `- ${l.text}`)];
@@ -647,7 +664,7 @@ function updateNotice(realMs) {
 // answers the old link #events (alias).
 const EVENT_GROUPS = [
   { title: 'Event Quests: how they work', alias: 'events', sections: ['Opening hours', 'Event Catalog', 'Rewards', 'Tutorial Quests', 'Training Stage', 'Event coins and boards', 'Boosters', 'Event Catalog notes'] },
-  { title: 'Event Challenges & High Scores', sections: ['Challenge events', 'High Score Challenges'] },
+  { title: 'Event Challenges & High Scores', sections: ['Challenge events', 'High Score Challenges', 'Swiftstriker Championships'] },
   { title: 'Bonus Times & login bonuses', sections: ['Bonus Times', 'Special login bonuses', 'Lux Boost'] },
   { title: 'Events of 2016-2018', sections: ['Events of 2016-2018', 'Gem quests', 'Org XIII events'] },
   { title: 'Event enemies', sections: ['Enemy graphics'] },
@@ -661,6 +678,8 @@ function eventNotices() {
       ...eventNoticeLines(eventNoticeFacts()),
       ...eventChallengeLines(eventNoticeFacts()),
       ...eventHscLines(eventNoticeFacts()),
+      // I-352 (02-12-2026): the Swiftstriker Championships (time_trials.json, routes-swift.js)
+      ...eventSwiftLines(swiftNoticeFacts()),
       // Events Part 9a (22-11): the Bonus Times of the story day (campaigns.js, docs/notes/campaigns.md)
       ...bonusTimeLines(bonusTimeFacts()),
       // Events Part 9b (22-11): special login bonuses and monthly missions by story month
@@ -687,12 +706,15 @@ function eventNotices() {
       // I-348 part 1 (02-12-2026): EV-1523, donor evStage row 210000, stages 78510-78560 (docs/notes/events.md «I-348 part 1»)
       '## Tutorial Quests | six permanent «for Beginners» quests',
       'The six **Tutorial Quests**, from «Equipping Medals for Beginners» to «Nova Attacks for Beginners» (Lv 5 to 30), are back: a permanent event from April 6, 2017 to the end of the service, with the original maps, objectives and rewards (30 Jewels for the first clear of each, Medals for the objectives, the Scrooge Medals of «Skills for Beginners» with their skills).',
+      // Task B (user ruling 02-12-2026): event_config.json alwaysListed, event-calendar.js
+      'Being meant for new players, they are listed in the **Events** tab **from the start**, as soon as the Events unlock and whatever your Story week, before their original date {not original}; the Event Catalog keeps their original year and dates.',
       'Before each quest, its scene explains the game mechanic on the original English boards. The worldwide picture files of these boards are lost, so each board is taken from a screenshot of the original game and fitted to the screen {not original}. The **Details** of the event card show the original update notes of April 6, 2017 that added the Tutorial Quests.',
       'They cost **no AP**, as in the original from January 24, 2019; before that date they cost AP, an amount no source records {not original}.',
       'The objectives of «Equipping Medals for Beginners» pay the Louie and Moogle Medals of the later version of the quest also in 2017, when they paid Mythril materials {not original}.',
       // I-348 part 2 (02-12-2026): EV-1540, donor evStage row 209100, stages 733110-733220 (docs/notes/events.md «I-348 part 2»)
       '## Training Stage | twelve permanent quests to test your deck',
       'The twelve quests of the **Training Stage** («Test Your Strength!»), from «Single Ground Enemy: Power» to «Multiple Aerial Enemies: Magic», are back: a permanent event from September 1, 2018 to the end of the service, with the original maps, objectives and rewards (no AP, no continues, a Moogle Medal for each objective). In each quest a Pink Agaricus or Emerald Sonata of Lv 5000 with a huge HP lets you measure the damage of your Medals; defeat the target to clear the quest. The **Details** of the event card show the original notice.',
+      'Being meant for new players, it is listed in the **Events** tab **from the start**, as soon as the Events unlock and whatever your Story week, before its original date {not original}; the Event Catalog keeps its original year and dates.',
       'The enemies have the HP of the last version of the game, after the adjustments of March 7 and July 11, 2019, for the whole period; the earlier HP is not recorded {not original}.',
       'The Training Stage is not the **Training Grounds** of the Game Catalog banner, an addition of this server: both are served.',
       '## Enemy graphics',
@@ -1380,4 +1402,4 @@ function albumData(owned, medalRows, maxGuilt) {
   };
 }
 
-module.exports = { NOTICES, monthOfKey, byDate, boosterFacts, updateBody, noticesUrl, informationList, informationPopup, noticesPage, albumData, raidNoticeFacts, raidNoticeLines, raidJpLines, eventNoticeFacts, eventChallengeLines, eventHscLines, eventOrgxiiiLines, avatarNoticeFacts, avatarBoardLines, eventBoosterLines, bonusTimeFacts, bonusTimeLines, loginSpecialFacts, loginSpecialLines, luxBoostLines, eventHoleFacts, eventHoleLines };
+module.exports = { NOTICES, monthOfKey, byDate, boosterFacts, updateBody, noticesUrl, informationList, informationPopup, noticesPage, albumData, raidNoticeFacts, raidNoticeLines, raidJpLines, eventNoticeFacts, eventChallengeLines, eventHscLines, swiftNoticeFacts, eventSwiftLines, eventOrgxiiiLines, avatarNoticeFacts, avatarBoardLines, eventBoosterLines, bonusTimeFacts, bonusTimeLines, loginSpecialFacts, loginSpecialLines, luxBoostLines, eventHoleFacts, eventHoleLines };

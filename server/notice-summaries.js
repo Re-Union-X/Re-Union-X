@@ -34,7 +34,7 @@ const SUMMARY = {
   ],
   'Event Challenges & High Scores': [
     'Challenge, battle, quiz, Surprise and Time Missions events are back from 2016 to 2021.',
-    '**High Score** rank brackets became score thresholds: reach one to get its rewards {not original}.',
+    '**High Score** rank brackets became score thresholds, the **Swiftstriker** ones time thresholds: reach one to get its rewards {not original}.',
   ],
   'Bonus Times & login bonuses': [
     'Original **Bonus Times** return on their days of your Story week, open the whole day.',
@@ -139,6 +139,7 @@ const ONELINER = {
   'Event Challenges & High Scores': {
     'Challenge events': 'battle, quiz and Surprise events',
     'High Score Challenges': 'rank brackets became score goals',
+    'Swiftstriker Championships': 'rank brackets became time goals',
   },
   'Bonus Times & login bonuses': {
     'Bonus Times': 'original boosts, open all day',

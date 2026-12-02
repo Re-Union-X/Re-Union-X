@@ -2615,7 +2615,7 @@ KIND   [All] [Boss Battles 77] [Restriction Challenges 49] [Cups & Gauntlets 33]
 
 ## I-352: Swiftstriker time ranking (research 02-12)
 
-Research and design proposal only; nothing served changes yet. Private work (decompiler output, notice texts) in
+Research and design proposal, implemented the same day (see «Implemented» at the end of this section). Private work (decompiler output, notice texts) in
 `D:\Progetto_Restauro_KH_UX\tmp\i352\` and the private notice catalogue; WW 4.3.1 arm64 client, Ghidra base 0x100000.
 
 **Client facts (unit of `conditions["37_0"]`: hundredths of a second, high confidence).**
@@ -2681,3 +2681,44 @@ ties share the rank; rewards sent to the Present Box after the end (#3 / #4: 1-2
 4. Payout: at once when a threshold is beaten (recommended, as the HSC) or only when the card closes in the player's week
    (as the original; needs an end-of-card pass)?
 5. A stopwatch bench check of 37_0 (one run) before serving, or trust the code reading?
+
+**Implemented (02-12-2026, user rulings on the open decisions: 1 = B, 2 = scaled from #2, 3 = estimated from #4, 4 = at once;
+5 = trust the code reading, bench a run).**
+- `server/time_trials.json` (versioned, ours): per census id `{start, run, name, quests, source, brackets, thresholds}`, brackets
+  and thresholds lowest bracket -> top, `time` in hundredths going down, labels original / scaled / interpolated / estimated,
+  `originalTime` where the original published the bracket's last-rank time. The values are the option B tables above
+  (#2 / #3 / #4 as listed; #5 3,001-5,000 53''50, 1,001-3,000 50''72, then 50''47 .. 47''94; #1 53''67 .. 24''73). Rewards:
+  #1 titles 12216-12220; #2-#4 titles Ace / #2-#5 / T10 / T100 + 500 Jewels (101-1,000: 500, 1,001-5,000: 300); #5 Power /
+  Speed / Magic Gems (materials 48 / 49 / 50) x30 .. x1 + titles 12497-12503 for ranks 1-100. EV-0931 counts only its
+  Swiftstrike Time Trial (`EV-0931/+280`, stage 4004497), not the Hades Cup rounds.
+- `make-events.js` (timeTrialPrepare): the index entry gets `timeTrial {run, name, source, stageIds, brackets, thresholds}` and
+  the label `timeThresholds` (reconstructedWhy text, Event Catalog note «Time thresholds»); an error in the table (times going
+  up, out of 1..360000, brackets not matching, a quest key not of the event, an unpayable type or an id not in the master)
+  stops the run. Needs the master regen to reach the served index.
+- `ranked-rewards.js`: options `{lower: true, field: 'time'}` (reached when result <= threshold, best = minimum); the HSC
+  default is unchanged.
+- `routes-swift.js`, wired in `server.js` respondStageClear next to the HSC onClear: a clear of a listed quest, not skipped,
+  with `0 < conditions["37_0"] <= 360000`, updates `player.swift[censusId] = {best, paidIndex}` and pays each newly reached
+  bracket's difference into the Presents, text «Swiftstriker Championship #n: <bracket>» (ASCII « - », as the HSC). Kept / rerun
+  plays share the record. No Rankings screen, no popup.
+- `event-pages.js` swiftSection: the details page shows «Your best time» (ctx.swiftBest) and the time thresholds top first
+  (ranks, time, «Original:», source, rewards, Reached / Not reached).
+- Notices: «Swiftstriker Championships» in the «Event Challenges & High Scores» notice (facts from time_trials.json).
+- Tests: test-ranked-rewards (lower is better), test-make-events (time_trial_block, time_trial_table), test-swift-routes
+  (unit, out of range, skip, other quests, payout difference, idempotent re-clear, server wiring), test-event-pages
+  (swift_time_thresholds), test-notices.
+
+## Always-listed beginner events (02-12-2026)
+
+User ruling 02-12-2026: the **Tutorial Quests** (EV-1523, from 2017-04-06) and the **Training Stage** (EV-1540, from
+2018-09-01) are meant for new players, so they are listed in the Events tab as soon as the Events section unlocks, whatever the
+Story week (before, only from the Story weeks of their dates). Their Event Catalog year and the dates of their Details stay the
+original ones.
+- `event_config.json` `alwaysListed: ["EV-1523", "EV-1540"]` -> `make-events.js` sets `entry.alwaysListed` (index regen needed).
+- `event-calendar.js` currentCards: such an entry's built rows are listed in every Shop week, start and end ignored (the end
+  2021-06-29 is the end of service: open-ended); still nothing without a Shop week, never an unbuilt row.
+- `calendar-util.js` rowState: an alwaysListed entry is «now» in any Shop week (also when ctx.current misses it), so the Event
+  Catalog never offers Keep and never shows «Unlocks at Story Quest N» for it.
+- Notices: one line under «Tutorial Quests» and «Training Stage» (from the start, before the original date, not original).
+- Tests: test-make-events always_listed_entries, test-event-calendar always_listed_any_week, test-event-pages always_listed_now,
+  test-notices.

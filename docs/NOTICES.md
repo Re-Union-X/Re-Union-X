@@ -470,7 +470,7 @@ Rewards are given once, drops keep their original chances, and **Event Coins** n
 
 The **Event Catalog** lists every event; keep one past event at a time.
 
-650 events · 5,043 of 5,043 quests · 139 Event Boards
+651 events · 5,055 of 5,055 quests · 139 Event Boards
 
 ### Overview — past events following your Story week
 
@@ -478,7 +478,7 @@ The **Event Quests** are back: the limited-time events of the original game, wit
 
 Events follow your Story like the Shop: each week shows the events whose original dates fall in the matching week of the original game. An event that ran for three weeks is listed in each of those weeks.
 
-Today **650 events** are served, with **5043 of their 5043 quests** (681 events are in the data so far, from May 2016 to February 2021). The others follow in later updates: the **Event Catalog** lists every event and, for each quest not served yet, the reason (a map or an enemy whose original files are still missing). A quest whose enemy is missing is not served: no other enemy stands in for it.
+Today **651 events** are served, with **5055 of their 5055 quests** (682 events are in the data so far, from May 2016 to February 2021). The others follow in later updates: the **Event Catalog** lists every event and, for each quest not served yet, the reason (a map or an enemy whose original files are still missing). A quest whose enemy is missing is not served: no other enemy stands in for it.
 
 ### Opening hours — open for the whole original day
 
@@ -504,6 +504,8 @@ The story scenes before and after some event quests are not shown yet.
 
 The six **Tutorial Quests**, from «Equipping Medals for Beginners» to «Nova Attacks for Beginners» (Lv 5 to 30), are back: a permanent event from April 6, 2017 to the end of the service, with the original maps, objectives and rewards (30 Jewels for the first clear of each, Medals for the objectives, the Scrooge Medals of «Skills for Beginners» with their skills).
 
+Being meant for new players, they are listed in the **Events** tab **from the start**, as soon as the Events unlock and whatever your Story week, before their original date (not original); the Event Catalog keeps their original year and dates.
+
 Before each quest, its scene explains the game mechanic on the original English boards. The worldwide picture files of these boards are lost, so each board is taken from a screenshot of the original game and fitted to the screen (not original). The **Details** of the event card show the original update notes of April 6, 2017 that added the Tutorial Quests.
 
 They cost **no AP**, as in the original from January 24, 2019; before that date they cost AP, an amount no source records (not original).
@@ -513,6 +515,8 @@ The objectives of «Equipping Medals for Beginners» pay the Louie and Moogle Me
 ### Training Stage — twelve permanent quests to test your deck
 
 The twelve quests of the **Training Stage** («Test Your Strength!»), from «Single Ground Enemy: Power» to «Multiple Aerial Enemies: Magic», are back: a permanent event from September 1, 2018 to the end of the service, with the original maps, objectives and rewards (no AP, no continues, a Moogle Medal for each objective). In each quest a Pink Agaricus or Emerald Sonata of Lv 5000 with a huge HP lets you measure the damage of your Medals; defeat the target to clear the quest. The **Details** of the event card show the original notice.
+
+Being meant for new players, it is listed in the **Events** tab **from the start**, as soon as the Events unlock and whatever your Story week, before its original date (not original); the Event Catalog keeps its original year and dates.
 
 The enemies have the HP of the last version of the game, after the adjustments of March 7 and July 11, 2019, for the whole period; the earlier HP is not recorded (not original).
 
@@ -684,11 +688,11 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 Challenge, battle, quiz, Surprise and Time Missions events are back from 2016 to 2021.
 
-**High Score** rank brackets became score thresholds: reach one to get its rewards (not original).
+**High Score** rank brackets became score thresholds, the **Swiftstriker** ones time thresholds: reach one to get its rewards (not original).
 
 ### Challenge events — battle, quiz and Surprise events
 
-The **challenge and battle events** are back (Defeat events, Big Bonus Challenges, daily quests, time trials, **Keyblade Challenges** and **quizzes**): today **357 events** of 2016 to 2021 are served, with **3125 of their 3125 quests** (by year: 2016: 25 events, 221 quests; 2017: 40 events, 372 quests; 2018: 64 events, 777 quests; 2019: 66 events, 667 quests; 2020: 140 events, 989 quests; 2021: 22 events, 99 quests). The Event Catalog lists the others with the reason they are not here yet.
+The **challenge and battle events** are back (Defeat events, Big Bonus Challenges, daily quests, time trials, **Keyblade Challenges** and **quizzes**): today **358 events** of 2016 to 2021 are served, with **3137 of their 3137 quests** (by year: 2016: 25 events, 221 quests; 2017: 40 events, 372 quests; 2018: 65 events, 789 quests; 2019: 66 events, 667 quests; 2020: 140 events, 989 quests; 2021: 22 events, 99 quests). The Event Catalog lists the others with the reason they are not here yet.
 
 **Surprise events** and **Time Missions** are back: today 52 Surprise events and 6 Time Missions events (**175 quests**). As in the original game, each Surprise event is open for **one whole day** (12:00 a.m. to 11:59 p.m. Pacific time, on the real weekday of that day in your Story week) and is gone the next day. In the original game each target of a Time Missions event appeared only at four set hours a day; here every quest of a Time Missions event is open for its **whole original day** (not original), and the event lists all its quests on each of its days.
 
@@ -715,6 +719,16 @@ In the original game one High Score Challenge ran at a time. Here the week's Hig
 The **Supernova** forms of a 7★ Score Bonus Medal (Supernova, Supernova+ and Supernova++) count as that Medal, as in the original game. The Score Bonus Medal panel of the Keyblade screen uses the **Japanese version** of its logo, which reads **SCORE BONUS MEDAL** (not original) (the worldwide one, ASSIST MEDALS, is not in the surviving game data).
 
 The original maps of some High Score Challenges did not survive. 28 of them are (rebuilt) from the community wiki, in the original rooms and with the original enemies, their levels and their paths (rebuilt). 5 use the map of the **Japanese** High Score Challenge with the same target, level and world. The Event Catalog marks each one.
+
+### Swiftstriker Championships — rank brackets became time goals
+
+The **5 Swiftstriker Championships** of 2018 to 2020 are back with their rank rewards: clear their time-trial quests as fast as you can, against the clock of the original at the bottom right of the battle screen.
+
+The original ranked the fastest clear times of all players and sent titles and Jewels (Gems in 2020) after the event. Here your **best clear time** of each Championship is kept, and every **time threshold** you beat pays its rank rewards into your **Presents** at once (not original): only the highest bracket you reach is paid, and a faster clear later pays only the **difference**, once per Championship. A kept Championship of the Event Catalog counts for the same record. A clear with a **Skip Ticket** never counts.
+
+The thresholds come from the final times the original published: the slowest bracket is the original 5,000th time, and the brackets of ranks 1 to 1,000 are spaced evenly down to the original **1,000th time**, which is the rank 1 threshold (not original) (the top times were world-class, as for the High Score Challenges). Championship #1 rewarded only the top 5, whose times alone survive: its thresholds are scaled from Championship #2 (rebuilt). Championship #5 published no 5,000th time: its two slowest thresholds are estimated from Championship #4 (rebuilt). The event's **Details** show every threshold, the original time beside it and your best time.
+
+There is no Rankings screen for the times: the original game had none either (the top times were shown on the Home ticker and in the notices).
 
 ## Bonus Times & login bonuses
 

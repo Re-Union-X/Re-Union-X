@@ -11,7 +11,9 @@
 //   after; a quest with days of its own opens only on them. Without a real clock (nowMs) a short-window event is never listed;
 // - a daily event (one quest per original day, 24 h windows, no `days`) is listed for its whole period with every served quest:
 //   no weekday restriction (ruling of 06-11, «whole original period unless the record says otherwise»);
-// - one card per original evStage row of an entry (Part 2 Task 5, currentCards): a row is listed in the weeks its own dates overlap.
+// - one card per original evStage row of an entry (Part 2 Task 5, currentCards): a row is listed in the weeks its own dates overlap;
+// - an entry marked alwaysListed (make-events.js from event_config.json alwaysListed: the Tutorial Quests and the Training Stage,
+//   user ruling 02-12-2026) is listed in every Shop week, before its start and after its end (the end of service), each built row.
 'use strict';
 const { weekTo, weekDateAt } = require('./calendar-util');
 const timeWindows = require('./event-time-windows');
@@ -56,7 +58,8 @@ function currentCards(index, week = {}, nowMs) {
     const mine = [];
     for (const row of builtRows(e)) {
       const start = row.start || e.start, end = row.end || row.start || e.end || e.start;
-      if (!start || start > to || end < shopFrom) continue;
+      // Task B (user ruling 02-12-2026): an alwaysListed entry (the beginner events) is listed in every Shop week, its dates aside
+      if (!e.alwaysListed && (!start || start > to || end < shopFrom)) continue;
       const quests = rowQuests(e, row, week, nowMs);
       if (quests.length) mine.push({ entry: e, row, quests });
     }

@@ -2765,6 +2765,56 @@ const tests = {
     const plain = entry(build([hscRecord('H-1')]), 'H-1');
     assert.ok(!('damageContest' in plain.hsc) && !plain.labels.includes('damageContest'), 'a plain HSC has no mark');
   },
+  // I-352 (user rulings 02-12): the Swiftstriker time trials. A versioned table (server/time_trials.json, opts.timeTrials in the
+  // tests) gives an entry its `timeTrial` block: the quests whose clear time counts (by quest key), the rank brackets with their
+  // rewards and the time thresholds in hundredths of a second, lowest bracket -> top (times going down), with label and original
+  // border; the entry carries the label timeThresholds
+  time_trial_block() {
+    const m = { ...master(), ...BOARD_MASTER() };
+    const tt = { 'E-1': { run: 2, name: 'Swiftstriker Championship #2', quests: ['E-1/+1'], source: 'test',
+      brackets: [{ startRank: 101, endRank: 1000, rewards: [{ type: 2, id: 0, num: 300 }] }, { startRank: 1, endRank: 1, rewards: [{ type: 2, id: 0, num: 500 }, { type: 7, id: 9101, num: 1, name: 'Title: Fixture Title' }] }],
+      thresholds: [{ startRank: 101, endRank: 1000, time: 10077, label: 'original', originalTime: 10077 }, { startRank: 1, endRank: 1, time: 4094, label: 'scaled', originalTime: 2547 }] } };
+    const out = me.buildEvents(records(), CONFIG, m, undefined, undefined, null, null, { timeTrials: tt });
+    const e = entry(out, 'E-1');
+    assert.deepStrictEqual(e.timeTrial, { run: 2, name: 'Swiftstriker Championship #2', source: 'test', stageIds: [e.quests[1].stageId],
+      brackets: tt['E-1'].brackets, thresholds: tt['E-1'].thresholds });
+    assert.ok(e.labels.includes('timeThresholds') && e.label === 'reconstructed', JSON.stringify(e.labels));
+    assert.ok(REAL_CONFIG.reconstructedWhy.timeThresholds, 'phrase for the label');
+    assert.ok(me.GENERATED_LABELS.includes('timeThresholds'));
+    assert.ok(!('timeTrial' in entry(out, 'E-2')), 'no table row: no block');
+    // the table is ours: an error in it stops the run
+    const bad = (f) => { const x = JSON.parse(JSON.stringify(tt)); f(x['E-1']); return () => me.buildEvents(records(), CONFIG, m, undefined, undefined, null, null, { timeTrials: x }); };
+    assert.throws(bad((t) => { t.thresholds[1].time = 10078; }), /E-1.*time thresholds go up/);
+    assert.throws(bad((t) => { t.thresholds[0].time = 360001; t.thresholds[1].time = 360000; }), /E-1.*time 360001/);
+    assert.throws(bad((t) => { t.thresholds[1].endRank = 5; }), /E-1.*do not match the rank brackets/);
+    assert.throws(bad((t) => { t.quests = ['E-1/+9']; }), /E-1.*quest E-1\/\+9/);
+    assert.throws(bad((t) => { t.brackets[0].rewards[0].type = 34; }), /E-1.*type 34/);
+    assert.throws(bad((t) => { t.brackets[1].rewards[1].id = 9999; }), /E-1.*type 7 id 9999/);
+    assert.throws(bad((t) => { t.thresholds[0].label = 'guess'; }), /E-1.*label guess/);
+  },
+  // the real table: the five runs of the notes (I-352 research), option B «original borders, top reduced», hundredths
+  time_trial_table() {
+    const t = JSON.parse(fs.readFileSync(path.join(__dirname, 'time_trials.json'), 'utf8')).trials;
+    assert.deepStrictEqual(Object.keys(t), ['EV-0568', 'EV-0615', 'EV-0918', 'EV-0931', 'EV-1109']);
+    assert.deepStrictEqual(Object.values(t).map((x) => x.run), [1, 2, 3, 4, 5]);
+    assert.deepStrictEqual(t['EV-0931'].quests, ['EV-0931/+280'], 'only the Swiftstrike Time Trial of EV-0931 counts');
+    assert.deepStrictEqual(t['EV-0615'].thresholds.map((x) => x.time), [10077, 9329, 8581, 7833, 7085, 6337, 5590, 4842, 4094]);
+    assert.deepStrictEqual(t['EV-0568'].thresholds.map((x) => x.time), [5367, 4643, 3920, 3196, 2473]);
+    assert.deepStrictEqual(t['EV-1109'].thresholds.map((x) => [x.startRank, x.time]).slice(0, 3), [[3001, 5350], [1001, 5072], [501, 5047]]);
+    assert.strictEqual(t['EV-1109'].thresholds.length, 13);
+    for (const [cid, x] of Object.entries(t)) {
+      assert.strictEqual(x.brackets.length, x.thresholds.length, cid);
+      assert.strictEqual(x.thresholds[x.thresholds.length - 1].startRank, 1, `${cid}: top = rank 1`);
+    }
+  },
+  // Task B (user ruling 02-12): the beginner events listed from the start (event_config.json alwaysListed -> entry.alwaysListed)
+  always_listed_entries() {
+    assert.deepStrictEqual(REAL_CONFIG.alwaysListed, ['EV-1523', 'EV-1540']);
+    const out = build(records(), undefined, { ...CONFIG, alwaysListed: ['E-2'] });
+    assert.strictEqual(entry(out, 'E-2').alwaysListed, true);
+    assert.ok(!('alwaysListed' in entry(out, 'E-1')));
+    assert.strictEqual(entry(out, 'E-2').start, '2019-04-01', 'its dates unchanged');
+  },
   ranking_tables_from_record() {
     const BONUS = [{ medalId: 90011, rate: 2600, display: 1, source: 'donor', name: '6★ Quest Medal' }, { medalId: 90012, rate: 2300, display: 2, source: 'donor' },
       { medalId: 90013, rate: 1500, display: 0, source: 'donor' }];

@@ -152,6 +152,25 @@ const tests = {
     const past = { ...base, rows: [{ start: '2019-01-24', end: '2019-03-01' }, { start: '2019-03-02', end: null }] };
     assert.strictEqual(rowState(past, ctx()), 'can', 'a row with no end counts on its start day');
   },
+  // Task B (user ruling 02-12-2026): an alwaysListed entry (Tutorial Quests, Training Stage) is «now» in the Event Catalog in any
+  // Story week, before and after its dates (it is in the Events tab: event-calendar.js), and cannot be kept; its dates are unchanged
+  always_listed_now() {
+    const ix = INDEX();
+    ix.entries.push({ censusId: 'E-7', evStageId: 29907, name: 'Tutorial Fun', start: '2019-05-10', end: '2021-06-29', stageIds: [4009907], available: true, alwaysListed: true,
+      labels: [], noticeIds: [], quests: [quest(4009907)] });
+    const e = ix.entries[ix.entries.length - 1];
+    assert.strictEqual(rowState(e, ctx({ current: new Set() })), 'now', 'now even when ctx.current lacks it');
+    assert.strictEqual(rowState({ ...e, alwaysListed: false }, ctx({ current: new Set() })), 'later');
+    assert.strictEqual(rowState(e, ctx({ shopFrom: null, shopTo: null, current: new Set() })), 'later', 'no Shop week yet: not listed');
+    const show = (id) => (/data-show="(\w+)"/.exec(rowOf(catalog(ix, ctx()), id)) || [])[1];
+    assert.strictEqual(show(29907), 'now');
+    const ev = routesEvents({ player: {}, savePlayer() {}, masterRows: () => [], eventIndex: () => ix, storyWeek: () => ({ shopFrom: '2019-04-08', shopTo: '2019-04-14' }),
+      realNow: () => Date.parse('2026-11-03T20:00:00Z'), serverTimeAt: String, clock: { weekEnd: (x) => x, dayEnd: (x) => x }, stageState: () => ({}), grantItem() {}, grantObjective() {},
+      webBase: '', log() {} });
+    assert.ok(ev.catalogCtx().current.has('E-7'), 'in the Events tab of the week');
+    assert.deepStrictEqual(ev.keep(29907).body, { ok: false, why: 'now' });
+    assert.ok(pages.detailPage(ix, 29907, ctx()).includes('May 10, 2019'), 'its original dates in Details');
+  },
   // only a past event can be kept: the page offers Keep only there, and the route refuses the others
   keep_past_only() {
     const html = catalog(INDEX(), ctx());
@@ -853,6 +872,28 @@ const tests = {
     const ix3 = INDEX(); const held = { ...hscEntry(), available: false, stageIds: [], reason: 'hscNoThresholds', why: REASON_TEXT.hscNoThresholds }; delete held.hsc; ix3.entries.push(held);
     assert.ok(!pages.detailPage(ix3, 29930, ctx()).includes('<h2>High Score</h2>'));
     assert.ok(rowOf(catalog(ix3, ctx()), 29930).includes('Not built yet'));
+  },
+  // I-352: a Swiftstriker Championship (entry.timeTrial, lowest bracket -> top, times in hundredths going down): the details page shows
+  // the time thresholds top first (ranks, time to beat, original time, source, rewards) and, with ctx.swiftBest, «Your best time»
+  // with the brackets reached
+  swift_time_thresholds() {
+    const ix = INDEX();
+    ix.entries.push({ censusId: 'T-4', evStageId: 29931, name: 'Swiftstriker Championship! #4', type: 'EQ', start: '2019-03-15', end: '2019-03-21', stageIds: [4009931], available: true,
+      labels: ['timeThresholds'], noticeIds: [], quests: [quest(4009931)],
+      timeTrial: { run: 4, name: 'Swiftstriker Championship #4', source: 'test', stageIds: [4009931],
+        brackets: [{ startRank: 1001, endRank: 5000, rewards: [{ type: 2, id: 0, num: 300 }] }, { startRank: 1, endRank: 1, rewards: [{ type: 7, id: 12430, num: 1, name: 'Title: Swiftstrike 4 Ace' }, { type: 2, id: 0, num: 500 }] }],
+        thresholds: [{ startRank: 1001, endRank: 5000, time: 7039, label: 'original', originalTime: 7039 }, { startRank: 1, endRank: 1, time: 6308, label: 'scaled', originalTime: 3010 }] } });
+    const text = pages.detailPage(ix, 29931, ctx()).replace(/<script[\s\S]*?<\/script>/g, '');
+    const sec = text.slice(text.indexOf('<h2>Swiftstriker Championship</h2>'));
+    assert.ok(text.includes('<h2>Swiftstriker Championship</h2>') && sec.length > 20, 'time trial section');
+    const rows = [...sec.matchAll(/<tr class="th">([\s\S]*?)<\/tr>/g)].map((m) => m[1].replace(/<[^>]+>/g, '|').replace(/\|+/g, '|'));
+    assert.deepStrictEqual(rows, ["|Rank 1|1'03''08|Original: 30''10|Scaled from original|Title: Swiftstrike 4 Ace x1, 500 Jewels|", "|Ranks 1,001–5,000|1'10''39|Original value|300 Jewels|"]);
+    assert.ok(/at or under/.test(sec) && /Skip Ticket/.test(sec), 'the rule in words');
+    assert.ok(!/Your best time/.test(sec), 'no best time without ctx.swiftBest');
+    const mine = pages.detailPage(ix, 29931, ctx({ swiftBest: (cid) => (cid === 'T-4' ? 6900 : null) }));
+    assert.ok(/Your best time: <b>1'09''00<\/b>/.test(mine), 'best time');
+    assert.ok(/<td class="cd">Reached/.test(mine) && /<td>Not reached<\/td>/.test(mine), 'reached / not reached');
+    assert.ok(!pages.detailPage(ix, 29930 + 99, ctx()), 'unknown id');
   },
   // the score-bonus medals of an HSC (entry.hsc.bonusMedals): the deck slots first, then the «Medals» list, «+N%» = rate / 100
   hsc_bonus_medals() {

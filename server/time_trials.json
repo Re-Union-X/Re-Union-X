@@ -1,0 +1,1216 @@
+{
+ "note": "Ours (I-352, docs/notes/events.md «I-352: Swiftstriker time ranking»), read by make-events.js (entry.timeTrial) and server/routes-swift.js. The original Swiftstriker Championships ranked the fastest clear time of all players; here each rank bracket is a time threshold (lower is better), paid into the Presents as soon as the best clear time reaches it (only the difference after a better bracket), once per event. Times in hundredths of a second, as the client sends conditions[\"37_0\"] of /stage/clear. Per run: start (the first day of the original run), quests (event quest keys whose clear time counts), brackets and thresholds lowest bracket -> top (times going down), label original / scaled / interpolated / estimated, originalTime = the original time of the bracket's last rank where published (shown only).",
+ "trials": {
+  "EV-0568": {
+   "start": "2018-09-17",
+   "run": 1,
+   "name": "Swiftstriker Championship #1",
+   "quests": [
+    "EV-0568/+0",
+    "EV-0568/+10",
+    "EV-0568/+20"
+   ],
+   "source": "Notice 45113 rewarded the top 5 only, and only the five top times survive (15''39 to 16''96): the five thresholds are scaled from the pattern of Championship #2 (Ace = 1.607 x the 1st time, the 1,000th border of #2 against its 1st), user ruling 02-12-2026",
+   "brackets": [
+    {
+     "startRank": 5,
+     "endRank": 5,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12220,
+       "num": 1,
+       "name": "Title: Swiftstrike #5"
+      }
+     ]
+    },
+    {
+     "startRank": 4,
+     "endRank": 4,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12219,
+       "num": 1,
+       "name": "Title: Swiftstrike #4"
+      }
+     ]
+    },
+    {
+     "startRank": 3,
+     "endRank": 3,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12218,
+       "num": 1,
+       "name": "Title: Swiftstrike #3"
+      }
+     ]
+    },
+    {
+     "startRank": 2,
+     "endRank": 2,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12217,
+       "num": 1,
+       "name": "Title: Swiftstrike #2"
+      }
+     ]
+    },
+    {
+     "startRank": 1,
+     "endRank": 1,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12216,
+       "num": 1,
+       "name": "Title: Swiftstrike Champ"
+      }
+     ]
+    }
+   ],
+   "thresholds": [
+    {
+     "startRank": 5,
+     "endRank": 5,
+     "time": 5367,
+     "label": "scaled",
+     "originalTime": 1696
+    },
+    {
+     "startRank": 4,
+     "endRank": 4,
+     "time": 4643,
+     "label": "scaled",
+     "originalTime": 1628
+    },
+    {
+     "startRank": 3,
+     "endRank": 3,
+     "time": 3920,
+     "label": "scaled",
+     "originalTime": 1599
+    },
+    {
+     "startRank": 2,
+     "endRank": 2,
+     "time": 3196,
+     "label": "scaled",
+     "originalTime": 1545
+    },
+    {
+     "startRank": 1,
+     "endRank": 1,
+     "time": 2473,
+     "label": "scaled",
+     "originalTime": 1539
+    }
+   ]
+  },
+  "EV-0615": {
+   "start": "2018-11-05",
+   "run": 2,
+   "name": "Swiftstriker Championship #2",
+   "quests": [
+    "EV-0615/+0"
+   ],
+   "source": "Option B of I-352 (user 02-12-2026, the High Score rule of 16-11 «original borders, top reduced»): the lowest bracket at the original 5,000th time, the brackets of ranks 1-1,000 evenly spaced from it down to the original 1,000th time (the Ace time); borders of notice 46979's results",
+   "brackets": [
+    {
+     "startRank": 1001,
+     "endRank": 5000,
+     "rewards": [
+      {
+       "type": 2,
+       "id": 0,
+       "num": 300
+      }
+     ]
+    },
+    {
+     "startRank": 101,
+     "endRank": 1000,
+     "rewards": [
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 11,
+     "endRank": 100,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12240,
+       "num": 1,
+       "name": "Title: Swiftstrike 2 T100"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 6,
+     "endRank": 10,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12239,
+       "num": 1,
+       "name": "Title: Swiftstrike 2 T10"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 5,
+     "endRank": 5,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12238,
+       "num": 1,
+       "name": "Title: Swiftstrike 2 #5"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 4,
+     "endRank": 4,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12237,
+       "num": 1,
+       "name": "Title: Swiftstrike 2 #4"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 3,
+     "endRank": 3,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12236,
+       "num": 1,
+       "name": "Title: Swiftstrike 2 #3"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 2,
+     "endRank": 2,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12235,
+       "num": 1,
+       "name": "Title: Swiftstrike 2 #2"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 1,
+     "endRank": 1,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12234,
+       "num": 1,
+       "name": "Title: Swiftstrike 2 Ace"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    }
+   ],
+   "thresholds": [
+    {
+     "startRank": 1001,
+     "endRank": 5000,
+     "time": 10077,
+     "label": "original",
+     "originalTime": 10077
+    },
+    {
+     "startRank": 101,
+     "endRank": 1000,
+     "time": 9329,
+     "label": "interpolated",
+     "originalTime": 4094
+    },
+    {
+     "startRank": 11,
+     "endRank": 100,
+     "time": 8581,
+     "label": "interpolated",
+     "originalTime": 2696
+    },
+    {
+     "startRank": 6,
+     "endRank": 10,
+     "time": 7833,
+     "label": "interpolated",
+     "originalTime": 2573
+    },
+    {
+     "startRank": 5,
+     "endRank": 5,
+     "time": 7085,
+     "label": "interpolated",
+     "originalTime": 2566
+    },
+    {
+     "startRank": 4,
+     "endRank": 4,
+     "time": 6337,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 3,
+     "endRank": 3,
+     "time": 5590,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 2,
+     "endRank": 2,
+     "time": 4842,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 1,
+     "endRank": 1,
+     "time": 4094,
+     "label": "scaled",
+     "originalTime": 2547
+    }
+   ]
+  },
+  "EV-0918": {
+   "start": "2019-09-09",
+   "run": 3,
+   "name": "Swiftstriker Championship #3",
+   "quests": [
+    "EV-0918/+0",
+    "EV-0918/+1",
+    "EV-0918/+2"
+   ],
+   "source": "Option B of I-352 (user 02-12-2026, the High Score rule of 16-11 «original borders, top reduced»): the lowest bracket at the original 5,000th time, the brackets of ranks 1-1,000 evenly spaced from it down to the original 1,000th time (the Ace time); borders of notice 57439's results",
+   "brackets": [
+    {
+     "startRank": 1001,
+     "endRank": 5000,
+     "rewards": [
+      {
+       "type": 2,
+       "id": 0,
+       "num": 300
+      }
+     ]
+    },
+    {
+     "startRank": 101,
+     "endRank": 1000,
+     "rewards": [
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 11,
+     "endRank": 100,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12289,
+       "num": 1,
+       "name": "Title: Swiftstrike 3 T100"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 6,
+     "endRank": 10,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12288,
+       "num": 1,
+       "name": "Title: Swiftstrike 3 T10"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 5,
+     "endRank": 5,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12287,
+       "num": 1,
+       "name": "Title: Swiftstrike 3 #5"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 4,
+     "endRank": 4,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12286,
+       "num": 1,
+       "name": "Title: Swiftstrike 3 #4"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 3,
+     "endRank": 3,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12285,
+       "num": 1,
+       "name": "Title: Swiftstrike 3 #3"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 2,
+     "endRank": 2,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12284,
+       "num": 1,
+       "name": "Title: Swiftstrike 3 #2"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 1,
+     "endRank": 1,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12283,
+       "num": 1,
+       "name": "Title: Swiftstrike 3 Ace"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    }
+   ],
+   "thresholds": [
+    {
+     "startRank": 1001,
+     "endRank": 5000,
+     "time": 32414,
+     "label": "original",
+     "originalTime": 32414
+    },
+    {
+     "startRank": 101,
+     "endRank": 1000,
+     "time": 30934,
+     "label": "interpolated",
+     "originalTime": 20574
+    },
+    {
+     "startRank": 11,
+     "endRank": 100,
+     "time": 29454,
+     "label": "interpolated",
+     "originalTime": 14952
+    },
+    {
+     "startRank": 6,
+     "endRank": 10,
+     "time": 27974,
+     "label": "interpolated",
+     "originalTime": 9660
+    },
+    {
+     "startRank": 5,
+     "endRank": 5,
+     "time": 26494,
+     "label": "interpolated",
+     "originalTime": 8730
+    },
+    {
+     "startRank": 4,
+     "endRank": 4,
+     "time": 25014,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 3,
+     "endRank": 3,
+     "time": 23534,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 2,
+     "endRank": 2,
+     "time": 22054,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 1,
+     "endRank": 1,
+     "time": 20574,
+     "label": "scaled",
+     "originalTime": 6186
+    }
+   ]
+  },
+  "EV-0931": {
+   "start": "2019-09-23",
+   "run": 4,
+   "name": "Swiftstriker Championship #4",
+   "quests": [
+    "EV-0931/+280"
+   ],
+   "source": "Option B of I-352 (user 02-12-2026, the High Score rule of 16-11 «original borders, top reduced»): the lowest bracket at the original 5,000th time, the brackets of ranks 1-1,000 evenly spaced from it down to the original 1,000th time (the Ace time); borders of notice 58019's results",
+   "brackets": [
+    {
+     "startRank": 1001,
+     "endRank": 5000,
+     "rewards": [
+      {
+       "type": 2,
+       "id": 0,
+       "num": 300
+      }
+     ]
+    },
+    {
+     "startRank": 101,
+     "endRank": 1000,
+     "rewards": [
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 11,
+     "endRank": 100,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12436,
+       "num": 1,
+       "name": "Title: Swiftstrike 4 T100"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 6,
+     "endRank": 10,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12435,
+       "num": 1,
+       "name": "Title: Swiftstrike 4 T10"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 5,
+     "endRank": 5,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12434,
+       "num": 1,
+       "name": "Title: Swiftstrike 4 #5"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 4,
+     "endRank": 4,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12433,
+       "num": 1,
+       "name": "Title: Swiftstrike 4 #4"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 3,
+     "endRank": 3,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12432,
+       "num": 1,
+       "name": "Title: Swiftstrike 4 #3"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 2,
+     "endRank": 2,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12431,
+       "num": 1,
+       "name": "Title: Swiftstrike 4 #2"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    },
+    {
+     "startRank": 1,
+     "endRank": 1,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12430,
+       "num": 1,
+       "name": "Title: Swiftstrike 4 Ace"
+      },
+      {
+       "type": 2,
+       "id": 0,
+       "num": 500
+      }
+     ]
+    }
+   ],
+   "thresholds": [
+    {
+     "startRank": 1001,
+     "endRank": 5000,
+     "time": 7039,
+     "label": "original",
+     "originalTime": 7039
+    },
+    {
+     "startRank": 101,
+     "endRank": 1000,
+     "time": 6948,
+     "label": "interpolated",
+     "originalTime": 6308
+    },
+    {
+     "startRank": 11,
+     "endRank": 100,
+     "time": 6856,
+     "label": "interpolated",
+     "originalTime": 5839
+    },
+    {
+     "startRank": 6,
+     "endRank": 10,
+     "time": 6765,
+     "label": "interpolated",
+     "originalTime": 3107
+    },
+    {
+     "startRank": 5,
+     "endRank": 5,
+     "time": 6673,
+     "label": "interpolated",
+     "originalTime": 3084
+    },
+    {
+     "startRank": 4,
+     "endRank": 4,
+     "time": 6582,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 3,
+     "endRank": 3,
+     "time": 6491,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 2,
+     "endRank": 2,
+     "time": 6399,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 1,
+     "endRank": 1,
+     "time": 6308,
+     "label": "scaled",
+     "originalTime": 3010
+    }
+   ]
+  },
+  "EV-1109": {
+   "start": "2020-04-25",
+   "run": 5,
+   "name": "Swiftstriker Championship #5",
+   "quests": [
+    "EV-1109/+0"
+   ],
+   "source": "Option B of I-352 (user 02-12-2026): notice 65023 published no 5,000th time («N/A»): the 3,001-5,000 threshold is the 1,000th time x 1.116 (the 5,000th / 1,000th ratio of Championship #4), the 1,001-3,000 one halfway, then the brackets of ranks 1-1,000 evenly spaced down to the original 1,000th time (the Ace time)",
+   "brackets": [
+    {
+     "startRank": 3001,
+     "endRank": 5000,
+     "rewards": [
+      {
+       "type": 5,
+       "id": 48,
+       "num": 1,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 1,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 1,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 1001,
+     "endRank": 3000,
+     "rewards": [
+      {
+       "type": 5,
+       "id": 48,
+       "num": 3,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 3,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 3,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 501,
+     "endRank": 1000,
+     "rewards": [
+      {
+       "type": 5,
+       "id": 48,
+       "num": 5,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 5,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 5,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 251,
+     "endRank": 500,
+     "rewards": [
+      {
+       "type": 5,
+       "id": 48,
+       "num": 7,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 7,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 7,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 101,
+     "endRank": 250,
+     "rewards": [
+      {
+       "type": 5,
+       "id": 48,
+       "num": 10,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 10,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 10,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 51,
+     "endRank": 100,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12503,
+       "num": 1,
+       "name": "Title: Swiftstrike 5 T100"
+      },
+      {
+       "type": 5,
+       "id": 48,
+       "num": 15,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 15,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 15,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 11,
+     "endRank": 50,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12503,
+       "num": 1,
+       "name": "Title: Swiftstrike 5 T100"
+      },
+      {
+       "type": 5,
+       "id": 48,
+       "num": 20,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 20,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 20,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 6,
+     "endRank": 10,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12502,
+       "num": 1,
+       "name": "Title: Swiftstrike 5 T10"
+      },
+      {
+       "type": 5,
+       "id": 48,
+       "num": 25,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 25,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 25,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 5,
+     "endRank": 5,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12501,
+       "num": 1,
+       "name": "Title: Swiftstrike 5 #5"
+      },
+      {
+       "type": 5,
+       "id": 48,
+       "num": 30,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 30,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 30,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 4,
+     "endRank": 4,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12500,
+       "num": 1,
+       "name": "Title: Swiftstrike 5 #4"
+      },
+      {
+       "type": 5,
+       "id": 48,
+       "num": 30,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 30,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 30,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 3,
+     "endRank": 3,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12499,
+       "num": 1,
+       "name": "Title: Swiftstrike 5 #3"
+      },
+      {
+       "type": 5,
+       "id": 48,
+       "num": 30,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 30,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 30,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 2,
+     "endRank": 2,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12498,
+       "num": 1,
+       "name": "Title: Swiftstrike 5 #2"
+      },
+      {
+       "type": 5,
+       "id": 48,
+       "num": 30,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 30,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 30,
+       "name": "Magic Gem"
+      }
+     ]
+    },
+    {
+     "startRank": 1,
+     "endRank": 1,
+     "rewards": [
+      {
+       "type": 7,
+       "id": 12497,
+       "num": 1,
+       "name": "Title: Swiftstrike 5 Ace"
+      },
+      {
+       "type": 5,
+       "id": 48,
+       "num": 30,
+       "name": "Power Gem"
+      },
+      {
+       "type": 5,
+       "id": 49,
+       "num": 30,
+       "name": "Speed Gem"
+      },
+      {
+       "type": 5,
+       "id": 50,
+       "num": 30,
+       "name": "Magic Gem"
+      }
+     ]
+    }
+   ],
+   "thresholds": [
+    {
+     "startRank": 3001,
+     "endRank": 5000,
+     "time": 5350,
+     "label": "estimated"
+    },
+    {
+     "startRank": 1001,
+     "endRank": 3000,
+     "time": 5072,
+     "label": "estimated"
+    },
+    {
+     "startRank": 501,
+     "endRank": 1000,
+     "time": 5047,
+     "label": "interpolated",
+     "originalTime": 4794
+    },
+    {
+     "startRank": 251,
+     "endRank": 500,
+     "time": 5021,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 101,
+     "endRank": 250,
+     "time": 4996,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 51,
+     "endRank": 100,
+     "time": 4971,
+     "label": "interpolated",
+     "originalTime": 3870
+    },
+    {
+     "startRank": 11,
+     "endRank": 50,
+     "time": 4946,
+     "label": "interpolated",
+     "originalTime": 3798
+    },
+    {
+     "startRank": 6,
+     "endRank": 10,
+     "time": 4920,
+     "label": "interpolated",
+     "originalTime": 3682
+    },
+    {
+     "startRank": 5,
+     "endRank": 5,
+     "time": 4895,
+     "label": "interpolated",
+     "originalTime": 3672
+    },
+    {
+     "startRank": 4,
+     "endRank": 4,
+     "time": 4870,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 3,
+     "endRank": 3,
+     "time": 4845,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 2,
+     "endRank": 2,
+     "time": 4819,
+     "label": "interpolated"
+    },
+    {
+     "startRank": 1,
+     "endRank": 1,
+     "time": 4794,
+     "label": "scaled",
+     "originalTime": 3645
+    }
+   ]
+  }
+ }
+}

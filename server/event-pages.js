@@ -548,6 +548,7 @@ const EVENT_SHORT = {
   wholeDay: ['rules', 'Opening time', 'Its whole original day (was a short window)', 'bonus'],
   dramaOff: ['rules', 'Scenes', 'The original scenes are not shown yet', 'later'],
   hscThresholds: ['rewards', 'Score thresholds', 'Ranking rewards by your own best score, not by a leaderboard', 'bonus'],
+  timeThresholds: ['rewards', 'Time thresholds', 'Ranking rewards by your own best clear time, not by a leaderboard', 'bonus'],
   chanceSpawns: ['rules', 'Rare enemies', 'They appear at random, 1 run in 2 (our rate), as in the original', 'replaced'],
   materialSpots: ['values', 'Material spots', 'Rebuilt: the totals match the original results, not the positions', 'replaced'],
   // 30-11 (bench of I-344 Part F): every label in use has its short line, never the raw code (test-event-pages «every label»)
@@ -601,7 +602,7 @@ const EVENT_SHORT = {
 };
 const EVENT_LABEL = { wikiAp: 'AP', donorKept: 'later game data', wikiLowConfidence: 'a wiki value', noWikiPage: 'no wiki page', otherRunWiki: 'wiki of another run', prefixVersion: 'enemy version', laterRunVersion: 'enemy version', jpPeriodVersion: 'enemy version', monthRowOrder: 'enemy version', mapIncomplete: 'map', eventCoins: 'Event Coins',
   wholeDay: 'opening time', dramaOff: 'scenes', sceneScreenshot: 'scenes', boardsLater: 'event boards', noCoinSource: 'event boards', boosterLater: 'Boosters', noBoardSet: 'Event Coins', quizBoard: 'quiz board',
-  communityBonus: 'community goal', completionReward: 'completion reward', hscThresholds: 'score thresholds', chanceSpawns: 'rare enemies', materialSpots: 'material spots', targetBandVersion: 'target version', pluralityVersion: 'enemy version', donorRowImported: 'enemy data' };
+  communityBonus: 'community goal', completionReward: 'completion reward', hscThresholds: 'score thresholds', timeThresholds: 'time thresholds', chanceSpawns: 'rare enemies', materialSpots: 'material spots', targetBandVersion: 'target version', pluralityVersion: 'enemy version', donorRowImported: 'enemy data' };
 const EVENT_GROUPS = [['values', 'Quest data', 'tleg', ''], ['rewards', 'Rewards', 'camp', ' rw'], ['rules', 'Rules', 'weekday', ' ru'], ['other', 'Other', 'replaced', ' ot']];
 // every label in use: the event's and its quests' (served or not), in the order of EVENT_SHORT, unknown ones last
 const codesOf = (e) => {
@@ -706,6 +707,29 @@ function hscSection(e, ctx) {
     + `<table class="tt hs kn1 kg2 kc3"><tr class="hh"><th>Original ranks</th><th>Score</th><th>Rank shown</th><th>Source</th><th>Rewards</th></tr>${thRows}</table>`
     + (msRows ? `<h3>Point milestones</h3><p class="n">The original milestones: each pays once when your score reaches it.</p><table class="tt hs kg1"><tr class="hh"><th>Score</th><th>Rewards</th>${hasBest ? '<th>Status</th>' : ''}</tr>${msRows}</table>` : '')
     + bonus;
+}
+
+// Swiftstriker Championship (I-352): the time thresholds that stand for the original rank brackets (make-events.js entry.timeTrial
+// from time_trials.json, lowest bracket -> top, hundredths going down), top first, each with the original time where published and
+// its source label; ctx.swiftBest(censusId) -> the player's best clear time or null (routes-swift.js). '' without a timeTrial block.
+const TIME_SOURCE = { ...HSC_SOURCE, estimated: 'Estimated' };
+function swiftSection(e, ctx) {
+  const t = e.timeTrial;
+  if (!t || !(t.thresholds || []).length) return '';
+  const { timeText } = require('./routes-swift');
+  const thr = t.thresholds, best = ctx.swiftBest ? ctx.swiftBest(e.censusId) : null, hasBest = Number.isFinite(best);
+  const mine = hasBest ? `<p class="ecoin">${icon('bonus')}Your best time: <b>${esc(timeText(best))}</b>.</p>` : '';
+  const rewardsOf = (x) => ((t.brackets || []).find((b) => b.startRank === x.startRank && b.endRank === x.endRank) || {}).rewards;
+  const ranks = (x) => (x.startRank === x.endRank ? `Rank ${num(x.startRank)}` : `Ranks ${num(x.startRank)}–${num(x.endRank)}`);
+  const rows = [...thr].reverse().map((x) => `<tr class="th"><td>${esc(ranks(x))}</td><td data-l="Time">${esc(timeText(x.time))}`
+    + `${Number.isFinite(x.originalTime) && x.originalTime !== x.time ? `<small>Original: ${esc(timeText(x.originalTime))}</small>` : ''}</td>`
+    + `<td data-l="Source">${esc(TIME_SOURCE[x.label] || x.label)}</td><td data-l="Rewards">${esc(hscRewards(rewardsOf(x), ctx))}</td>`
+    + (hasBest ? (best <= x.time ? `<td class="cd">Reached${CROWN}</td>` : '<td>Not reached</td>') : '') + '</tr>').join('');
+  return `<h2>Swiftstriker Championship</h2>${mine}<h3>Time thresholds</h3>`
+    + '<p class="n">In the original game these rewards went by the fastest clear times of all players. On this server each original rank bracket is a time threshold: '
+    + "when your best clear time is at or under it you receive that bracket's original rewards in your Presents at once, once (only the highest bracket reached; a faster clear later pays the difference). "
+    + 'The time is the clock of the quest (bottom right). A Skip Ticket clear never counts.</p>'
+    + `<table class="tt hs kn1 kg2 kc3"><tr class="hh"><th>Original ranks</th><th>Time</th><th>Source</th><th>Rewards</th>${hasBest ? '<th>Status</th>' : ''}</tr>${rows}</table>`;
 }
 
 // A board not served, in plain words (the builder's note and the build reason of avatar-boards.js stay out of the page)
@@ -816,7 +840,7 @@ function detailPage(index, evStageId, ctx = {}) {
     + `<h1>${esc(title)}</h1><img class="banner" width="640" height="140" src="${imgOf(ctx, e.evStageId)}" alt=""${NO_CARD(640, 140)}>${box}`
     // the sections as cards (detail-cards.js cardSections, user 26-11); quest columns: name bold, LV cyan, AP gold
     + cards.cardSections(`<h2>Event</h2><table class="kv">${kv}</table>`
-    + cardsHtml + hscSection(e, ctx) + boardsSection(index, e, ctx) + avatarBoardsSection(e, ctx, true)
+    + cardsHtml + hscSection(e, ctx) + swiftSection(e, ctx) + boardsSection(index, e, ctx) + avatarBoardsSection(e, ctx, true)
     + (boardOnly(e) ? '' : `<h2>Quests</h2><table class="tt kn1 kc2 kg3"><tr><th>Quest</th><th>LV</th><th>AP</th><th>Status</th></tr>${qRows}</table>`))
     + `<p class="n">The Event Catalog is an addition of this server: in the original game an event was played only in its own dates.</p>${back}<script>${KEEP_JS}</script></body></html>`;
 }

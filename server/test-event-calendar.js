@@ -26,6 +26,23 @@ const tests = {
     // no real clock: a plain event is listed all the same
     assert.deepStrictEqual(ids(cal.currentEntries(idx, week('2019-04-08', '2019-04-14'))), ['E-1', 'E-2']);
   },
+  // Task B (user ruling 02-12-2026): an entry marked alwaysListed (make-events.js from event_config.json: the Tutorial Quests and the
+  // Training Stage) is listed in every Shop week, before its start and after its end (the end of service), each built row of it;
+  // still nothing without a Shop week, and never a row with no served quest
+  always_listed_any_week() {
+    const tut = entry('E-5', '2017-04-06', '2021-06-29', { alwaysListed: true,
+      rows: [{ evStageId: 20005, start: '2017-04-06', end: '2021-06-29', available: true, stageIds: [4000005] }, { evStageId: 20015, start: '2018-01-01', end: '2018-01-07', available: false, stageIds: [] }] });
+    const idx = { entries: [entry('E-1', '2016-05-01', '2016-05-07'), tut] };
+    assert.deepStrictEqual(ids(cal.currentEntries(idx, week('2016-05-01', '2016-05-07'), WED)), ['E-1', 'E-5'], 'before its start');
+    assert.deepStrictEqual(ids(cal.currentEntries(idx, week('2016-07-01', '2016-07-07'), WED)), ['E-5']);
+    assert.deepStrictEqual(ids(cal.currentEntries(idx, week('2022-01-01', '2022-01-07'), WED)), ['E-5'], 'after its end');
+    assert.deepStrictEqual(cal.currentCards(idx, week('2016-07-01', '2016-07-07'), WED).map((c) => c.row.evStageId), [20005], 'its built row only');
+    assert.deepStrictEqual(ids(cal.currentEntries(idx, week(null, null), WED)), [], 'no Shop week: none');
+    const off = { entries: [{ ...tut, alwaysListed: false }] };
+    assert.deepStrictEqual(ids(cal.currentEntries(off, week('2016-07-01', '2016-07-07'), WED)), [], 'without the mark: its dates');
+    const unbuilt = { entries: [{ ...tut, available: false, stageIds: [] }] };
+    assert.deepStrictEqual(ids(cal.currentEntries(unbuilt, week('2016-07-01', '2016-07-07'), WED)), []);
+  },
   // nothing outside its dates; no evStage row (no served quest) is never listed; no Shop week (before the Story has one): none
   none_outside() {
     const idx = { entries: [entry('E-1', '2019-04-01', '2019-04-07'), { ...entry('E-3', '2019-04-01', '2019-04-07'), evStageId: undefined, stageIds: [], available: false, quests: [] }] };

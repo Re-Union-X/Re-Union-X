@@ -38,6 +38,7 @@ const infoAlbum = require('./routes-info-album');
 const routesRaid = require('./routes-raid'); // raid routes (docs/notes/raid.md)
 const routesEvents = require('./routes-events'); // event quest routes (docs/notes/events.md)
 const routesHsc = require('./routes-hsc'); // High Score Challenges (Events Part 8 Task 5)
+const routesSwift = require('./routes-swift'); // Swiftstriker Championships (I-352)
 const routesColosseum = require('./routes-colosseum'); // PvE Coliseum (Coliseum Part 1 Task 3)
 const routesPvp = require('./routes-pvp'); // Coliseum PvP (PvP Part 1 Task 3)
 const pvpRules = require('./pvp-rules');
@@ -3130,6 +3131,9 @@ function respondStageClear(res, req) {
   let highScoreReward = [];
   if (eventStage) {
     try { highScoreReward = hsc().onClear(stageId, skipped ? 0 : req?.getPoint?.score); } catch (e) { console.log(`[hsc] onClear ${stageId}: ${e.message}`); }
+    // Swiftstriker Championship (I-352, routes-swift.js): the clear time conditions["37_0"] into player.swift, its time thresholds into
+    // the Presents; a skipped clear never counts
+    try { swift().onClear(stageId, req?.conditions, skipped); } catch (e) { console.log(`[swift] onClear ${stageId}: ${e.message}`); }
   }
   // Eggcognito points: spawn of the raid boss. A raid error must never turn a quest clear into «200 ERROR :116»
   try { raid().onStageClear(playedId, req?.getPoint); } catch (e) { console.log(`[raid] onStageClear ${playedId}: ${e.message}`); }
@@ -5372,6 +5376,13 @@ function hsc() {
     element: (score, rank) => hscElement(serverTime(), score, rank),
     log: (l) => console.log(l) });
 }
+// Swiftstriker Championships (I-352, server/routes-swift.js): player.swift, the time thresholds of the timeTrial entries
+var swiftMemo = null; // var: respondStageClear can run before this line
+function swift() {
+  return swiftMemo ??= routesSwift({ player, entryOfStage: (id) => eventRoutes().entryOfStage(id),
+    addPresent: (type, id, num, comment, skillId, skillLv) => addPresent(type, id, num, comment, skillId, undefined, skillLv),
+    log: (l) => console.log(l) });
+}
 function hscStartScore(stageId) {
   if (!eventRoutes().isEventStage(stageId)) return 0;
   try { return hsc().startHighScore(stageId); } catch (e) { console.log(`[hsc] startHighScore ${stageId}: ${e.message}`); return 0; }
@@ -5886,7 +5897,9 @@ const eventPageCtx = (fromCatalog = false) => ({ ...eventRoutes().catalogCtx(), 
   eventBoardCard: (id) => boardCardUrl('event', id), eventBoard: eventBoardCells, eventCoins: (setKey) => Number((player.eventCoins || {})[setKey]) || 0, questRewards: eventQuestRewardLookup(),
   boardBought: (id) => (player.avatarBoardsBought || []).map(Number).includes(Number(id)),
   // the HSC best run of an event (routes-hsc.js player.hsc): «Your best score» of the details page, HIGH SCORE filter (I-276)
-  hscBest: (censusId) => { const r = (player.hsc || {})[censusId]; return r && Number.isFinite(r.best) ? r.best : null; }, ...boardCardCtx() });
+  hscBest: (censusId) => { const r = (player.hsc || {})[censusId]; return r && Number.isFinite(r.best) ? r.best : null; },
+  // the best clear time of a Swiftstriker Championship (routes-swift.js player.swift, hundredths): «Your best time» (I-352)
+  swiftBest: (censusId) => { const r = (player.swift || {})[censusId]; return r && Number.isFinite(r.best) ? r.best : null; }, ...boardCardCtx() });
 // GET /web/event/catalog (Details of the Event Catalog banner; a kept event the index lost is cleared first), /web/event/event/
 // <evStageId> (details page; ?from=catalog: BACK), /web/event/notice/<evStageId> (Details of an event card: its original
 // notice, ?from=event: BACK; always a page, «not available» without it), /web/event/img/v<N>/<evStageId>[-kept].png (the card;

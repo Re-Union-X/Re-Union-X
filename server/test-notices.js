@@ -506,6 +506,25 @@ for (const web of [false, true]) {
   const live = n.eventNoticeFacts();
   if (live && live.hsc && live.hsc.events) check(t.includes('## High Score Challenges') && t.includes(`**${live.hsc.events} High Score Challenges**`), 'Events: HSC section live');
 }
+// I-352: the «Swiftstriker Championships» section (facts from the versioned server/time_trials.json, not the index)
+{
+  const f = n.swiftNoticeFacts();
+  check(f && f.runs === 5 && f.from === '2018' && f.to === '2020', `Swiftstriker facts: ${JSON.stringify(f)}`);
+  const l = n.eventSwiftLines(f).join(' ');
+  check(n.eventSwiftLines(f)[0] === '## Swiftstriker Championships' &&/\*\*5 Swiftstriker Championships\*\*/.test(l) && /2018 to 2020/.test(l)
+    && /time threshold/.test(l) && /Presents/.test(l) && /difference/.test(l) && /Skip Ticket/.test(l) && /1,000th/.test(l) && /Details/.test(l)
+    && (l.match(/\{not original\}/g) || []).length >= 2 && /\{rebuilt\}/.test(l), `Swiftstriker lines: ${l.slice(0, 1500)}`);
+  check(n.eventSwiftLines(null).length === 0 && n.eventSwiftLines({ runs: 0 }).length === 0, 'Swiftstriker: no section without runs');
+  const ev = n.NOTICES.filter((x) => x.group === 'events');
+  const home = ev.find((x) => x.body.some((y) => y.startsWith('## Swiftstriker Championships')));
+  check(home && home.title === 'Event Challenges & High Scores', 'Swiftstriker section in the Event Challenges & High Scores notice');
+  // Task B (user ruling 02-12-2026): the beginner events listed from the start, declared under their own sections
+  const eq = ev.find((x) => x.title === 'Event Quests: how they work'), body = eq ? eq.body : [];
+  const sec = (title) => { const i = body.findIndex((y) => y.startsWith(`## ${title}`)); const j = body.findIndex((y, k) => k > i && y.startsWith('## ')); return body.slice(i, j < 0 ? undefined : j).join(' '); };
+  for (const s of ['Tutorial Quests', 'Training Stage']) {
+    check(/from the start/.test(sec(s)) && /new players/.test(sec(s)) && /before (their|its) original date \{not original\}/.test(sec(s)), `${s}: listed from the start, not original`);
+  }
+}
 // Events Part 9a final review: the Bonus Times lines name only the kinds actually served
 {
   const l = n.bonusTimeLines({ texts: ['0 AP!', '0 AP', 'Lux x 3', 'Medal Fusion: EXP x 2'], days: 600, first: '2016-08-11', last: '2019-09-16' }).join(' ');

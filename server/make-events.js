@@ -87,7 +87,7 @@ const NOT_SERVED = 'not served yet';
 const GENERATED_LABELS = ['boardArt', 'boosterEffect', 'wholeDay', 'communityBonus', 'completionReward', 'dramaOff', 'eventCoins', 'wwEnemy', 'wikiAp', 'boardsLater', 'noCoinSource', 'boosterLater', 'noBoardSet', 'quizBoard',
   'quizBoardFootage', 'quizBoardScreenshot', 'wikiRoom', 'dropsCalibrated', 'coinDropsRebuilt', 'originalDrops', 'jpTwinMap', 'levelShifted', 'mapPartShared', 'mapHeaderRebuilt', 'roomTilesRebuilt', 'mapPartRebuilt', 'seriesLayoutTwin', 'jpReplayLayoutTwin', 'wikiAreas',
   'hscThresholds', 'damageContest', 'chanceSpawns', 'materialSpots', 'raidSummonLater', 'openWindowsReconstructed', 'openAllDay', 'bonusHoursFactor', 'bonusHoursLater',
-  'sceneScreenshot'];
+  'sceneScreenshot', 'timeThresholds'];
 // the labels a sceneDramas entry may give its quest (I-348 part 1): the original scene's picture taken from a screenshot of the
 // original worldwide game (sceneScreenshot)
 const SCENE_LABELS = ['sceneScreenshot'];
@@ -403,6 +403,40 @@ function hscPrepare(rec, resolve, payable, aliases = null) {
   if (missing.length) return { reason: 'rewardItemMissing', detail: [...new Set(missing)].join('; ') };
   return { hsc: { era: h.era, milestones, brackets: bks, thresholds: thresholds.map((t) => Object.fromEntries(HSC_THRESHOLD_FIELDS.filter((k) => t[k] !== undefined).map((k) => [k, t[k]]))), medals, scoreBonus: h.scoreBonus || [], donorRankingId: h.donorRankingId || null,
     ...(h.damageContest ? { damageContest: h.damageContest } : {}) } };
+}
+// I-352 (user rulings 02-12-2026): the Swiftstriker time trials. server/time_trials.json (versioned, ours; opts.timeTrials in the
+// tests) {trials: {censusId: {run, name, quests: [quest keys whose clear time counts], source, brackets, thresholds}}}: brackets and
+// thresholds lowest bracket -> top, a threshold {startRank, endRank, time (hundredths of a second, the unit of /stage/clear
+// conditions["37_0"]), label, originalTime?}; the times go DOWN towards the top (lower is better, server/ranked-rewards.js lower).
+// -> the entry's timeTrial block {run, name, source, stageIds, brackets, thresholds}, null when no listed quest is served. The table
+// is ours: any error in it stops the run.
+const TIME_LABELS = ['original', 'scaled', 'interpolated', 'estimated'];
+const TIME_MAX = 360000; // the client caps the battle clock at 3600 s
+const loadTimeTrials = () => readJson(path.join(__dirname, 'time_trials.json'), { trials: {} }).trials || {};
+function timeTrialPrepare(cid, t, entry, resolve, payable) {
+  const fail = (m) => { throw new Error(`events: ${cid}: time trial: ${m}`); };
+  const quests = (t.quests || []).map((k) => entry.quests.find((q) => q.key === k) || fail(`quest ${k} is not a quest of this event`));
+  const brackets = t.brackets || [], thresholds = t.thresholds || [];
+  if (!thresholds.length || thresholds.length !== brackets.length) fail(`${thresholds.length} thresholds for ${brackets.length} rank brackets`);
+  thresholds.forEach((x, i) => {
+    const b = brackets[i];
+    if (x.startRank !== b.startRank || x.endRank !== b.endRank) fail(`thresholds do not match the rank brackets (${x.startRank}-${x.endRank} vs ${b.startRank}-${b.endRank})`);
+    if (!Number.isInteger(x.time) || x.time <= 0 || x.time > TIME_MAX) fail(`time ${x.time} of ranks ${x.startRank}-${x.endRank} is not 1..${TIME_MAX} hundredths`);
+    if (i && x.time > thresholds[i - 1].time) fail(`time thresholds go up at ranks ${x.startRank}-${x.endRank} (lower is better)`);
+    if (i && x.startRank >= thresholds[i - 1].startRank) fail(`brackets not lowest -> top at ranks ${x.startRank}-${x.endRank}`);
+    if (!TIME_LABELS.includes(x.label)) fail(`label ${x.label} (ranks ${x.startRank}-${x.endRank}) is not ${TIME_LABELS.join(' / ')}`);
+  });
+  const missing = [];
+  for (const b of brackets) {
+    for (const r of b.rewards || []) {
+      if (payable && !payable.types.has(r.type)) fail(`ranks ${b.startRank}-${b.endRank}: reward type ${r.type} is not payable`);
+      if (resolve) { const d = resolve(r, missing); if (d.id !== r.id) fail(`ranks ${b.startRank}-${b.endRank}: reward type ${r.type} id ${r.id} is another id in the master`); }
+    }
+  }
+  if (missing.length) fail(`rewards not in the master: ${[...new Set(missing)].join('; ')}`);
+  const served = quests.filter((q) => q.served);
+  if (!served.length) return null;
+  return { run: t.run, name: t.name, source: t.source, stageIds: served.map((q) => q.stageId), brackets, thresholds };
 }
 const hscSlots = (rs, f) => { const a = rs.map(f); while (a.length < HSC_SLOTS) a.push(0); return a; };
 const hscItems = (rs) => ({ type: hscSlots(rs, (r) => r.type), id: hscSlots(rs, (r) => r.id || 0), skillType: hscSlots(rs, (r) => (r.skillId ? 1 : 0)),
@@ -1133,6 +1167,7 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
   const records = applyDatesOf(applyDateFixes(records0, config.dateFixes));
   const dramas = opts.dramas ? new Set(opts.dramas) : null;
   const bgmOver = (opts.bgm && opts.bgm.quests) || {};
+  const timeTrials = opts.timeTrials !== undefined ? opts.timeTrials || {} : loadTimeTrials();
   checkRanges(master, config);
   const { ids: allIds, anchors: allAnchors } = allocateIds(records, ids, config, anchors);
   // board sets: census id -> set key (sets[].censusIds); every board numbered (append-only), rows kept for the sets handed out
@@ -1259,6 +1294,8 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
     if (setOf.has(rec.censusId)) entry.boardSetKey = setOf.get(rec.censusId);
     else if (rec.boardSetKey) entry.boardSetKey = rec.boardSetKey;
     if (rec.sharedWith) entry.sharedWith = rec.sharedWith;
+    // Task B of 02-12-2026 (user ruling): the beginner events listed from the start, whatever the Story week (event-calendar.js)
+    if ((config.alwaysListed || []).includes(rec.censusId)) entry.alwaysListed = true;
     if (rec.cumulativeRows) entry.cumulativeRows = true; // I-344 Part B (ruling R2 (a)): day rows that list their stages cumulatively
     if (rec.noQuests) entry.noQuests = rec.noQuests;
     // Part 5 Task 3: the Event Catalog name of a record whose catalogue row the original banner names otherwise (EV-1089, banner
@@ -1767,6 +1804,9 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
         for (const [t, list] of Object.entries(h.tables)) for (const x of list) put(out[t], x);
         entry.hsc = h.block;
       }
+      // I-352: a Swiftstriker time trial (time_trials.json): its time thresholds, read by routes-swift.js
+      const tt = timeTrials[rec.censusId] ? timeTrialPrepare(rec.censusId, timeTrials[rec.censusId], entry, resolveItem, payable) : null;
+      if (tt) { entry.timeTrial = tt; labels.add('timeThresholds'); }
       // the entry covers its built rows (a donor row may start before the census dates)
       const built = entry.rows.filter((r) => r.available);
       const lo = built.map((r) => r.start).filter(Boolean).sort()[0], hi = built.map((r) => r.end).filter(Boolean).sort().pop();

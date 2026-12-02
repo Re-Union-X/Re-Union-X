@@ -42,6 +42,8 @@ function rowState(row, { shopFrom, shopTo, current, kept } = {}) {
   if (!row.available) return 'removed';
   const cur = current instanceof Set ? current : new Set(current || []);
   if (cur.has(row.censusId)) return 'now';
+  // Task B (user ruling 02-12-2026): an alwaysListed entry (the beginner events) is in the Events tab in every Shop week
+  if (row.alwaysListed && shopFrom) return 'now';
   if (shopFrom && endOf(row) < shopFrom) return kept && kept === row.censusId ? 'kept' : 'can';
   return shopFrom && row.start <= weekTo({ shopFrom, shopTo }) ? 'other' : 'later';
 }
