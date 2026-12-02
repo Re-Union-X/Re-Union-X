@@ -2463,6 +2463,27 @@ The twelve permanent quests of the **Training Stage** («Test Your Strength!», 
   (23564, category 2, type 3, detailUrl `/web/event/notice/23564`), +0 reward; no other entry or row changed. EV-1540 label
   raidSummonLater, noticeIds [44154]. Card: the original banner (key oJJENRHYr), fetched.
 
+## I-348 part 3: «Raid Time!» rows of EV-0570 (02-12-2026, read-only, nothing to build)
+
+The four stages 734111-734114 «[Advanced / Intermediate / Beginner / Epic] Raid Time!» are **not Org. XIII event content**:
+they are the weekly raid quests of January 2021, already served by our raids.
+
+- **Why they look like EV-0570.** Donor evStage 200637 (Returning Organization XIII, 2018-09-24..10-01) lists its stages by a
+  range, 734110..734280 (the 18 Mega Challenge quests, one every 10 ids). In January 2021 the free ids between them were reused
+  for raid quests (734107..734114): 734111..734114 fall inside that range by accident. Notice 44506 has 18 quests; `stagesLeftOut` of EV-0570
+  already drops the four.
+- **What they are.** Each is a plain weekly «Raid Time!» quest (stageKind 2, the standard objectives: 1 turn / no continue /
+  time, reward type 16 x5), whose `raidBoss` is the raidSetting of its tier. Donor evStage rows listing them (eventCategory 2,
+  eventType 2, the raid rows): 734111 / 734112 / 734113 = raidSetting 201702 / 201703 / 201704, Lion Headliner Advanced /
+  Intermediate / Beginner (HP 400,000,000,000 / 150,000,000,000 / 150,000,000), row 10316, 2021-01-01..01-11, beside
+  734108 (Epic, 201700) and 734109 (Legendary, 201701); 734114 = raidSetting 201800, Trident Tail Ω Epic
+  (HP 999,999,999,999), row 10317, 2021-01-11..01-18, beside 90020212..90020215. AP 90 (5 for 734114) is the raid quest AP
+  of the time (90 outside the raid hours from 2019-02-01, [raid notes](raid.md)), not an event quest cost.
+- **Ours.** make-raid.js serves both weeks with every tier and the same HP: WW-W-2021-01-01 (Lion Headliner, Beginner..Epic,
+  stages 980250-980254) and WW-W-2021-01-11 (Trident Tail Ω, Beginner..Epic, 980255-980259), questAp [0, 5, 90] / [0, 5].
+  Serving the four rows as event quests would duplicate those raids with a 2018 date they never had. Proposed: close part 3
+  with no build (user to confirm).
+
 ## Assessment of I-348 / I-352 / I-359 (02-12-2026, read-only)
 
 - **I-348** (donor WW master + JP 4.3.1 maps): «for Beginners» evStage 210000, 6 stages 78510-78560, maps 6/6 (S);
