@@ -635,7 +635,7 @@ serve from the generated pack differ from the pack's 2018 copy (make_layouts for
 **cocostudio/publish (643 unserved)** are layouts and textures of screens we do not build. Against what we DO generate or
 import (`stage_gen\files`, `coco_cmp.json`): of the JP 4.3.1 layouts imported by `import_jp_coco.py` (I-117) the pack has
 the WW 2018 copy of 224: 90 same content, 54 same widgets with other values, **77 same widgets where our copy still has
-Japanese labels**, 3 with other widgets; of their textures 354 show the same pixels, 21 differ (mostly the same name reused for
+Japanese labels**, 3 with other widgets; of their textures 354 show the same pixels, 19 differ (mostly the same name reused for
 other art between 2018 and the JP final: Av_Title1 POINT/POUCH, Hs_Bonus_Medal_Logo, Colosseum_ClearMark CLEAR!/OBTAINED,
 MyEmblem_Title BOOST/BOOSTERS, PvP_SPGauge ABILITY/SPECIAL). Of our generated textures the WW copy differs for 15, e.g.
 `Av_Guiltbonus` (ours a blank plate, WW the «NOVA» plate), `PetInfo_LvUp_JTxt1` (ours empty, WW «New!»), `Guiltburst_but02`,
