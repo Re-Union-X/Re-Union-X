@@ -740,9 +740,9 @@ function genMapOf(q, stageId, look) {
   if (target && counts.has(target)) counts.set(target, Math.max(0, counts.get(target) - 1));
   const tPin0 = ((q.targets || [])[0] || {}).id;
   // objective enemies: name -> {id, n}
-  // I-344 Part D (29-11-2026): «Defeat the X within N turns» (code 12) counts turns in its num, not enemies: on a genAreas map
-  // (whose per-name counts are the page's, checked in genAreasOf) it names the row of one member. The flat maps keep the old count
-  // (served maps; their review is a separate issue)
+  // I-344 Part D (29-11-2026): «Defeat the X within N turns» (code 12) counts turns in its num, not enemies: it names the row of
+  // one member. On a genAreas map the per-name counts are the page's (checked in genAreasOf); I-350 (02-12-2026): the flat maps too
+  // (they placed one enemy more than the khuxwiki page: EV-0683 Enhancement Support, EV-0742 / EV-0880 A Certain Kind)
   const TURN_CODES = new Set([12]);
   const objOf = new Map();
   for (const o of q.objectives || []) {
@@ -751,7 +751,7 @@ function genMapOf(q, stageId, look) {
     if (!name) continue; // not in the master: enemyIdsOf lists it (enemyMissing)
     const k = [...counts.keys()].find((n) => n.toLowerCase() === name.toLowerCase()) || name;
     const prev = objOf.get(k);
-    const num = q.genAreas && TURN_CODES.has(o.code) ? 1 : Math.max(1, Number(o.num) || 1);
+    const num = TURN_CODES.has(o.code) ? 1 : Math.max(1, Number(o.num) || 1);
     objOf.set(k, { id: o.id, n: Math.max(prev ? prev.n : 0, num) });
     if (!counts.has(k)) counts.set(k, 0);
   }

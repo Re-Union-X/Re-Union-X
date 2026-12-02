@@ -20,6 +20,13 @@
 // - The invented copies 992070001.. (enemy-mechanics.js, 26-10) are dropped when no enemy cites them any more.
 // Absorb, reflect and Upright/Reversed are not touched (the last two already equal the donor).
 //
+// I-351 (user 02-12): the 227 make-enemy-oltre «family-clone» rows (stats borrowed from a similar family) take the WHOLE donor
+// row instead (wholeRow, opts.wholeIds): curves with the LV 9999 knot, skills and odds, buffs, attribute, sizes, flavor; every
+// int array cut at its count field (the rest is the donor's binary padding) and padded with 0 to the donor's length. Kept ours:
+// enemyId, displayId (the served graphics; equal in all 227) and name (ours tells Jafar (Cobra) / (Genie) apart). Their skill
+// moves are imported like the counter moves; a skill whose animation the model lacks is dropped from the list (report
+// skillsDropped). The other rows that differ from the donor are not touched (separate triage, user 02-12).
+//
 // make-game-tables.js applies it after enemy-mechanics.js and enemy-motion-fix.js; alone it corrects a built master in place
 // (idempotent; then revision +1 and relogin.ps1):
 //   node server/enemy-counters-2021.js [master folder]
@@ -68,13 +75,34 @@ const needAnim = (displayId, a) => (!a ? '' : a.attackMotion === 2 ? `${displayI
   : a.attackMotion >= 3 ? `${displayId}/atk${a.attackMotion}_o` : '');
 const animOk = (displayId, a, anims) => { const n = needAnim(displayId, a); return !n || anims.has(n); };
 
+// the int arrays of an enemy row and the count field that says how many of their values the client reads
+const COUNTED = { validGrowth: ['baseLv', 'hp', 'attack', 'defense', 'exp', 'money', 'raidPoint', 'lux', 'score'],
+  validSkill: ['skillId', 'skillOdds', 'skillRequire', 'skillRequireArg'], statusAilmentsCount: ['statusAilments'] };
+const KEEP_OURS = new Set(['enemyId', 'displayId', 'name']);
+
+// I-351: e takes the donor row d whole (but KEEP_OURS), arrays cut at their counts; urgency* are left to the counters step
+function wholeRow(e, d) {
+  for (const [k, v] of Object.entries(d)) {
+    if (KEEP_OURS.has(k) || KEYS.includes(k) || k === 'validUrgency') continue;
+    e[k] = Array.isArray(v) ? v.slice() : v;
+  }
+  for (const [cnt, keys] of Object.entries(COUNTED)) {
+    const n = Number.isInteger(d[cnt]) ? d[cnt] : 0;
+    for (const k of keys) if (Array.isArray(d[k])) e[k] = leading(d[k], Math.min(n, d[k].length), d[k].length);
+  }
+}
+
 // enemies, atts: master tables (in place); donor: readDonor(); opts: {storyIds: Set, origIds: Set of original attack ids,
 // servedHits: Set of served hit effects, motionOk: Set, anims: Set of "<displayId>/<anim>"}
 function applyDonorCounters(enemies, atts, donor, opts) {
   const fix = require('./enemy-attack-fix');
-  const { storyIds, origIds = new Set(), origRows = [], servedHits = fix.servedHitEffects(), motionOk = new Set(), anims = new Set() } = opts;
-  const rep = { rows: 0, changed: 0, filled: 0, entries: 0, attacksAdded: [], attacksReplaced: [], suspendedAnim: [], noMove: [], inventedDropped: [] };
+  const { storyIds, wholeIds = new Set(), origIds = new Set(), origRows = [], servedHits = fix.servedHitEffects(), motionOk = new Set(), anims = new Set() } = opts;
+  const rep = { rows: 0, changed: 0, filled: 0, entries: 0, attacksAdded: [], attacksReplaced: [], suspendedAnim: [], noMove: [], inventedDropped: [],
+    wholeRows: [], skillsDropped: [] };
   if (!donor) return rep;
+  // 0. I-351: the family clones take the whole donor row
+  const whole = enemies.filter((e) => wholeIds.has(e.enemyId) && donor.enemies.has(e.enemyId));
+  for (const e of whole) { wholeRow(e, donor.enemies.get(e.enemyId)); rep.wholeRows.push(e.enemyId); }
   const origById = new Map(origRows.map((r) => [r.enemyAttackId, r]));
   const rows = enemies.filter((e) => storyIds.has(e.enemyId) && donor.enemies.has(e.enemyId));
   const plan = rows.map((e) => ({ e, entries: donorEntries(donor.enemies.get(e.enemyId)) }));
@@ -99,7 +127,8 @@ function applyDonorCounters(enemies, atts, donor, opts) {
   const have = new Set(atts.map((a) => a.enemyAttackId));
   const tpl = atts.find((a) => a.enemyAttackId === 601) || atts[0];
   const want = new Map();
-  for (const { e, entries } of plan) {
+  const skillsOf = (e) => (e.skillId || []).slice(0, e.validSkill || 0).filter(Boolean).map((skillId) => ({ skillId }));
+  for (const { e, entries } of [...plan, ...whole.map((e) => ({ e, entries: skillsOf(e) }))]) {
     for (const x of entries) {
       if (!x.skillId || want.has(x.skillId)) continue;
       const src = source(x.skillId);
@@ -120,6 +149,20 @@ function applyDonorCounters(enemies, atts, donor, opts) {
       && !rep.attacksAdded.includes(a.enemyAttackId)) rep.attacksReplaced.push(a.enemyAttackId);
   }
   const attById = new Map(atts.map((a) => [a.enemyAttackId, a]));
+
+  // 1b. I-351: a skill of a whole row whose move is missing or needs an animation the model lacks leaves the list (the client
+  // would play a move the model cannot show); the remaining entries move up, validSkill shrinks
+  for (const e of whole) {
+    const n = e.validSkill || 0, keep = [];
+    for (let i = 0; i < n; i++) {
+      const id = e.skillId[i], a = id && attById.get(id);
+      if (id && a && animOk(e.displayId, a, anims)) keep.push(i);
+      else rep.skillsDropped.push({ enemyId: e.enemyId, name: e.name, skillId: id, need: a ? needAnim(e.displayId, a) : 'no move row' });
+    }
+    if (keep.length === n) continue;
+    for (const k of COUNTED.validSkill) e[k] = leading(keep.map((i) => e[k][i]), keep.length, e[k].length);
+    e.validSkill = keep.length;
+  }
 
   // 2. counters: leading elements, entries whose move animation is not served stay suspended
   for (const { e, entries } of plan) {
@@ -158,18 +201,20 @@ function applyDonorCounters(enemies, atts, donor, opts) {
 const summary = (rep) => `enemy-counters-2021: ${rep.rows} story rows in the donor, ${rep.changed} changed `
   + `(${rep.filled} had none), ${rep.entries} entries; moves +${rep.attacksAdded.length} added, ${rep.attacksReplaced.length} stubs replaced; `
   + `suspended (animation not served) ${rep.suspendedAnim.length}${rep.suspendedAnim.length ? ` [${rep.suspendedAnim.map((s) => `${s.enemyId}:${s.skillId} ${s.need}`).join(', ')}]` : ''}`
-  + `; no move ${rep.noMove.length}; invented copies dropped ${rep.inventedDropped.length}`;
+  + `; no move ${rep.noMove.length}; invented copies dropped ${rep.inventedDropped.length}`
+  + `; I-351 whole donor rows ${rep.wholeRows.length}, skills dropped (animation) ${rep.skillsDropped.length}`;
 
 // the default options of the generator: story ids (make-enemy-oltre.js sources), original attack ids, served animations
 function defaultOptions(enemies, origRows) {
   const motion = require('./enemy-motion-fix');
   const oltre = require('./make-enemy-oltre');
   const src = fs.existsSync(oltre.SOURCES_PATH) ? JSON.parse(fs.readFileSync(oltre.SOURCES_PATH, 'utf8')).sources || {} : {};
-  return { storyIds: new Set(Object.keys(src).map(Number)), origIds: new Set((origRows || []).map((r) => r.enemyAttackId)), origRows: origRows || [],
+  return { storyIds: new Set(Object.keys(src).map(Number)),
+    wholeIds: new Set(Object.entries(src).filter(([, v]) => v && v.kind === 'family-clone').map(([k]) => Number(k))), origIds: new Set((origRows || []).map((r) => r.enemyAttackId)), origRows: origRows || [],
     anims: motion.servedAnims(), motionOk: new Set() };
 }
 
-module.exports = { DONOR_DIR, leading, donorEntries, readDonor, needAnim, animOk, applyDonorCounters, defaultOptions, summary };
+module.exports = { DONOR_DIR, COUNTED, wholeRow, leading, donorEntries, readDonor, needAnim, animOk, applyDonorCounters, defaultOptions, summary };
 
 if (require.main === module) {
   const dir = path.resolve(process.argv[2] || path.join(__dirname, 'master_data'));

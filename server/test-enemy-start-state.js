@@ -35,15 +35,24 @@ if (fs.existsSync(decPath)) {
   const again = master.map((e) => JSON.parse(JSON.stringify(e)));
   check(st.applyStartState(again, JSON.parse(fs.readFileSync(decPath, 'utf8'))) === 0, 'master non allineato a enemy_dec.json');
 }
+// I-351 (user 02-12): the family clones carry the whole donated WW row (enemy-counters-2021.js wholeIds), real buffs included
+// (e.g. Cy-Bug DEF +10 Upright, 9999 turns): they are no longer copies of their base
+const c21 = require('./enemy-counters-2021');
+const donor21 = c21.readDonor();
+const donorWhole = donor21 ? new Set([...c21.defaultOptions(master, []).wholeIds].filter((id) => donor21.enemies.has(id))) : new Set();
 const srcPath = require('./make-enemy-oltre').SOURCES_PATH;
 if (fs.existsSync(srcPath)) {
   const again = master.map((e) => JSON.parse(JSON.stringify(e)));
-  check(st.propagateClones(again, JSON.parse(fs.readFileSync(srcPath, 'utf8')).sources) === 0, 'cloni 526-979 diversi dalla loro base');
+  const srcs = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(srcPath, 'utf8')).sources).filter(([k]) => !donorWhole.has(Number(k))));
+  check(st.propagateClones(again, srcs) === 0, 'cloni 526-979 diversi dalla loro base');
 }
 const rose = byId.get(76) || {};
 check(JSON.stringify(rose.statusAilments) === '[112,0]' && rose.statusAilmentsTurn === 5, `White Rose 76 ${JSON.stringify(rose.statusAilments)}`);
 const choc = byId.get(1912001620) || {};
-check(choc.bufAttack === 1 && choc.bufTurn === 5 && choc.bufAttackUpright === 0, `Chocolate Monster ${choc.bufAttack}/${choc.bufTurn}/${choc.bufAttackUpright}`);
+if (donorWhole.has(1912001620)) { // I-351: the donor row's buffs
+  const d = donor21.enemies.get(1912001620);
+  check(choc.bufAttack === d.bufAttack && choc.bufTurn === d.bufTurn && choc.bufAttackUpright === d.bufAttackUpright, `Chocolate Monster (donor row) ${choc.bufAttack}/${choc.bufTurn}`);
+} else check(choc.bufAttack === 1 && choc.bufTurn === 5 && choc.bufAttackUpright === 0, `Chocolate Monster ${choc.bufAttack}/${choc.bufTurn}/${choc.bufAttackUpright}`);
 // the shifted old-decoder fields only concern story rows and their clones: event rows (make-event-enemies.js, Events
 // Parts 1-10) come from the WW table read at the right offsets and have real Upright/Reversed buffs (e.g. DEF +15, 9999
 // turns): they must stay exactly as their source row
@@ -52,7 +61,7 @@ const evIds = require('./make-event-enemies').eventIds(evSrc);
 // the Coliseum rows of Parts 3, 3b and 4 are raw original ReLux / rule rows with their real Upright/Reversed buffs too
 const mc = require('./make-colosseum');
 const colIds = new Set([...mc.PART3_ENEMY_IDS, ...mc.PART3B_ENEMY_IDS, ...mc.PART4_ENEMY_IDS]);
-const bogus = master.filter((e) => !evIds.has(e.enemyId) && !colIds.has(e.enemyId) && (e.bufAttackUpright || e.bufDefenseUpright || e.bufAttackReverse || e.bufDefenseReverse));
+const bogus = master.filter((e) => !evIds.has(e.enemyId) && !colIds.has(e.enemyId) && !donorWhole.has(e.enemyId) && (e.bufAttackUpright || e.bufDefenseUpright || e.bufAttackReverse || e.bufDefenseReverse));
 check(bogus.length === 0, `buff Upright/Reversed rimasti: ${bogus.length} (${bogus.slice(0, 5).map((e) => e.enemyId)})`);
 if (evSrc) {
   const moved = master.filter((e) => evIds.has(e.enemyId) && evSrc.enemies[e.enemyId]?.row

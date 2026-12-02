@@ -98,6 +98,41 @@ check(atts2.length === 1, 'cited 99207xxxx kept');
   check(AB.get(505) && AB.get(505).power === 3000, `505 (original id, no original row at hand) from the donor ${JSON.stringify(AB.get(505))}`);
 }
 
+// 2c. I-351 (user 02-12): a family clone takes the whole donor row: curves cut at validGrowth (padding junk -> 0), skills at
+// validSkill, flavor and buffs from the donor; enemyId, displayId and name stay ours; a skill whose move needs an animation the
+// model lacks leaves the list; a row outside wholeIds keeps its stats
+{
+  const dRow = (id, o = {}) => ({ enemyId: id, name: 'Donor Name', displayId: 999, attribute: 3, flavor: 'orig text', bufTurn: 2,
+    validGrowth: 2, baseLv: [1, 9999, 5, 5, 5, 5], hp: [500, 61123, 7, 7, 7, 7], attack: [10, 20, 7, 7, 7, 7], defense: [1, 2, 7, 7, 7, 7],
+    exp: [1, 1, 7, 7, 7, 7], money: [3, 4, 7, 7, 7, 7], raidPoint: [0, 0, 7, 7, 7, 7], lux: [1, 1, 7, 7, 7, 7], score: [5, 6, 7, 7, 7, 7],
+    validSkill: 2, skillId: [700, 701, 150000, 0], skillOdds: [10000, 5000, 15000, 0], skillRequire: [2, 4, 15000, 0], skillRequireArg: [0, 5000, 15000, 0],
+    statusAilmentsCount: 0, statusAilments: [42, 42], validUrgency: 0, urgency: [9, 9, 9, 9, 9, 9], urgencyValue: [9, 9, 9, 9, 9, 9],
+    urgencyFrequency: [9, 9, 9, 9, 9, 9], urgencySkillId: [9, 9, 9, 9, 9, 9], ...o });
+  const donorC = { enemies: new Map([[20, dRow(20)], [21, dRow(21)]]),
+    attacks: new Map([[700, att(700, { power: 4000 })], [701, att(701, { attackMotion: 2, power: 9000 })]]) };
+  const ours = (id) => ({ ...mk(id, 100), name: `Ours ${id}`, attribute: 1, validGrowth: 1, hp: [4400, 0, 0, 0, 0], skillId: [10, 0, 0, 0] });
+  const rowsC = [ours(20), { ...ours(21), displayId: 300 }, ours(22)];
+  const attsC = [att(10), att(601, { name: 'Powerful Attack', power: 17500, hitEffect: 1004 })];
+  const repC = c21.applyDonorCounters(rowsC, attsC, donorC, { storyIds: new Set([20, 21, 22]), wholeIds: new Set([20, 21, 22]),
+    origIds: new Set([10, 601]), servedHits: new Set([1001]), anims: new Set(['100/atkSp']) });
+  const [e20, e21, e22] = rowsC;
+  check(e20.name === 'Ours 20' && e20.displayId === 100 && e20.enemyId === 20, 'whole row keeps enemyId, displayId, name');
+  check(e20.attribute === 3 && e20.flavor === 'orig text' && e20.bufTurn === 2 && e20.validGrowth === 2, `whole row fields ${JSON.stringify(e20)}`);
+  check(JSON.stringify(e20.hp) === '[500,61123,0,0,0,0]' && JSON.stringify(e20.baseLv) === '[1,9999,0,0,0,0]', `curves cut ${e20.hp}`);
+  check(JSON.stringify(e20.skillId) === '[700,701,0,0]' && e20.validSkill === 2 && JSON.stringify(e20.skillOdds) === '[10000,5000,0,0]', `skills ${e20.skillId}`);
+  check(JSON.stringify(e20.statusAilments) === '[0,0]', 'statusAilments cut at statusAilmentsCount');
+  check(e21.validSkill === 1 && JSON.stringify(e21.skillId) === '[700,0,0,0]' && JSON.stringify(e21.skillRequire) === '[2,0,0,0]',
+    `model 300 has no atkSp: skill 701 dropped ${e21.skillId}`);
+  check(repC.wholeRows.join() === '20,21' && repC.skillsDropped.length === 1 && repC.skillsDropped[0].skillId === 701, `report ${JSON.stringify(repC)}`);
+  check(e22.attribute === 1 && e22.hp[0] === 4400, 'a row the donor lacks keeps its stats');
+  const AC = new Map(attsC.map((a) => [a.enemyAttackId, a]));
+  check(AC.get(700) && AC.get(700).power === 4000 && AC.get(701) && AC.get(701).power === 9000, 'skill moves imported from the donor');
+  const snapC = JSON.stringify(rowsC);
+  c21.applyDonorCounters(rowsC, attsC, donorC, { storyIds: new Set([20, 21, 22]), wholeIds: new Set([20, 21, 22]),
+    origIds: new Set([10, 601]), servedHits: new Set([1001]), anims: new Set(['100/atkSp']) });
+  check(JSON.stringify(rowsC) === snapC, 'whole rows not idempotent');
+}
+
 // 3. the real donor: the 3 counters that differed from the wiki tables, and a suspended move restored
 const real = c21.readDonor();
 if (!real) console.log('(donor master not found: donor and master parts skipped)');
@@ -131,6 +166,11 @@ else {
   check(u0(10227) === '1,3,50', `Wily Bandit served ${u0(10227)}`);
   check(u0(1612111505) === '1,3,50', `Werewolf served ${u0(1612111505)}`);
   check(by.get(1502) && by.get(1502).urgencySkillId[0] === 1502020 && mAtt.get(1502020).attackTarget === 3, 'Green Requiem: own heal 1502020');
+  // I-351: every family clone the donor has carries the donor's curves (cut at validGrowth) and attribute
+  const fam = master.filter((e) => src[e.enemyId] && src[e.enemyId].kind === 'family-clone' && real.enemies.has(e.enemyId));
+  const curveBad = fam.filter((e) => { const r = real.enemies.get(e.enemyId);
+    return e.attribute !== r.attribute || e.validGrowth !== r.validGrowth || JSON.stringify(e.hp.slice(0, r.validGrowth)) !== JSON.stringify(r.hp.slice(0, r.validGrowth)); });
+  check(fam.length >= 223 && curveBad.length === 0, `I-351 family clones ${fam.length}, not the donor row: ${curveBad.slice(0, 5).map((e) => e.enemyId)}`);
   check(![...mAtt.keys()].some((id) => id >= 992070001 && id <= 992070099 && !master.some((e) => [...(e.skillId || []), ...(e.urgencySkillId || [])].includes(id))),
     'invented 99207xxxx copies left unreferenced');
 }

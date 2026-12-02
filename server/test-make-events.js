@@ -1517,6 +1517,18 @@ const tests = {
     assert.deepStrictEqual([h.served, h.reason], [false, 'enemyMissing']);
     assert.match(h.why, /genAreas: Foe B 1 in the areas, 3 on the page/);
   },
+  // I-350 (02-12-2026): on a flat generated map too a turn objective (code 12) names one member, not num members: the page's
+  // «Foe B» 1 stays 1 (it was 2 with «within 2 turns»), the target «Foe A» alone
+  flat_turn_objective_counts_one() {
+    const turns = [{ code: 12, dataType: 4, idType: 1, id: 501, num: 2, text: 'Defeat the Foe A within 2 turns' },
+      { code: 12, dataType: 4, idType: 1, id: 502, num: 2, text: 'Defeat the Foe B within 2 turns' }];
+    const out = me.buildEvents([record('E-T3', [genQuest(702352, { objectives: turns, wikiEnemies: { 'Foe B': 1, 'Foe A': 1 },
+      targets: [{ id: 501, name: 'Foe A', source: 'khuxwiki' }] })])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+    const q = entry(out, 'E-T3').quests[0];
+    assert.ok(q.served, JSON.stringify(q));
+    const e = out.genMaps[0];
+    assert.deepStrictEqual([e.enemies.map((g) => g.map((x) => [x.enemyId, x.n])), e.targetId], [[[[502, 1]]], 501], 'one Foe B, the target alone');
+  },
   // I-344 Part D Task D5: the Part D records with the real serve selection. A generated multi-area quest (genAreas from the
   // khuxwiki page) of a census CELEB record is built with its areas; the 741501 twin of 741500 at Lv 400 (jpTwin + levelShifted)
   // gets its own key with fromKey 741500 and delta 200; a held quest (map.source generateLater) is not served; EV-0502 (Toy Story,
