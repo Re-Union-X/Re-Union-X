@@ -493,6 +493,16 @@ function readRequired(p) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { throw new Error(`story-oltre: fonte obbligatoria ${p}: ${e.message}`); }
 }
 
+// dramas the resources serve: the WW index + the generated pack (KHUX_GEN_PACK folder, '0' = WW index only), as
+// make-game-tables.js for 1-525; the pack holds the story dialogues 526+ of the 2018 WW container that
+// recon/tools/import_story_dramas.py imports (ReLux pack, 02-12-2026). No index file -> null
+function servedDramas(namesPath, genPack) {
+  const set = readDramas(namesPath);
+  if (!set || !genPack || genPack === '0') return set;
+  for (const id of require('./story-drama-closing').packDramas(genPack)) set.add(id);
+  return set;
+}
+
 function readDramas(namesPath) {
   if (!fs.existsSync(namesPath)) return null;
   const set = new Set();
@@ -527,7 +537,7 @@ const JP_ROOT = require('./local-paths').localPath('jp_data');
 function defaultSources() {
   const wikiAll = readRequired(process.env.KHUX_WIKI_ALL || 'D:\\Progetto_Restauro_KH_UX\\wiki\\wiki_all.json');
   const names = process.env.KHUX_RESOURCE_NAMES || 'D:\\Progetto_Restauro_KH_UX\\resource_data\\names_v4.tsv';
-  const dramas = readDramas(names);
+  const dramas = servedDramas(names, process.env.KHUX_GEN_PACK || 'D:\\Progetto_Restauro_KH_UX\\stage_gen\\files');
   if (!dramas) console.log(`story-oltre: ${names} assente, nessun filmato (un id assente manda in crash il client)`);
   const thumbs = readThumbs(names, process.env.KHUX_JP_ROOT || JP_ROOT);
   if (!thumbs) console.log('story-oltre: nessun elenco di icone, miniature dalle righe di riferimento');
@@ -610,5 +620,5 @@ function patch(masterDir, src) {
 
 if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'));
 
-module.exports = { ROOM_WORLD, WIKI_WORLD, WORLD_THUMB, WORLD_BGM, NEW_WORLDS, thumbForRoom, readThumbs, buildWorldRows, buildRows, objectiveCodes, objectiveReward, wikiLv, readDramas, defaultSources, patch,
+module.exports = { ROOM_WORLD, WIKI_WORLD, WORLD_THUMB, WORLD_BGM, NEW_WORLDS, thumbForRoom, readThumbs, buildWorldRows, buildRows, objectiveCodes, objectiveReward, wikiLv, readDramas, servedDramas, defaultSources, patch,
   countStopgaps, Q555_VARIANTS, TROPHY_BY_IMG, readHeaders, storyEnemyId };

@@ -550,6 +550,21 @@ for (const k of ['KHUX_DRAMA_OLTRE', 'KHUX_BGM_OLTRE', 'KHUX_STAGE_113', 'KHUX_W
   }
 }
 
+// ReLux pack 02-12-2026: the story dialogues 526+ that import_story_dramas.py writes into the generated pack count as served
+// (servedDramas = WW names + KHUX_GEN_PACK, as make-game-tables.js for 1-525); '0' = WW names only
+{
+  const { servedDramas } = require('./make-story-oltre');
+  const d = mkTmp(), names = path.join(d, 'names.tsv'), pack = path.join(d, 'pack');
+  fs.writeFileSync(names, 'name\toffset\nimg/light/SEQ/1010151.l\t1\nlwf/drama/2190101/2190101.lwf\t2\n');
+  fs.mkdirSync(path.join(pack, 'img', 'light', 'SEQ'), { recursive: true });
+  fs.writeFileSync(path.join(pack, 'img', 'light', 'SEQ', '1190101.l'), 'x');
+  const all = servedDramas(names, pack);
+  check(all && [1010151, 2190101, 1190101].every((i) => all.has(i)) && all.size === 3, `servedDramas: names + pack (${all && [...all]})`);
+  const ww = servedDramas(names, '0');
+  check(ww && ww.size === 2 && !ww.has(1190101), 'servedDramas: pack 0 -> WW names only');
+  check(servedDramas(path.join(d, 'none.tsv'), pack) === null, 'servedDramas: no names file -> null');
+}
+
 for (const d of tmpDirs) fs.rmSync(d, { recursive: true, force: true });
 check(tmpDirs.every((d) => !fs.existsSync(d)), 'cartelle temporanee tolte');
 

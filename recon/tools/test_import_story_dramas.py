@@ -98,6 +98,11 @@ for bad in (S1[:-3], S3):
     except m.FormatError:
         pass
 
+# the later worldwide scripts (Quests 526+, the event scenes alike) use command 0 / 4007 (no file) and NPC slot 5013
+deps = m.seq_deps(seq((4000, 5005, 0, 0, 0), (4002, 5013, 0, 30571, 0), (4007, 5005, 0, 0, 0), (0, 0, 0, 0, 0),
+                      (4001, 5005, 0, 0, 0)))
+check(deps == ['img/light/NPC/30571.png'], deps)
+
 # --- the wanted ids
 want = m.wanted(ROWS, 525)
 check(sorted(want) == [1, 1010201, 1010301, 1040501, 1060601, 2001001, 2999951, 2999952], sorted(want))
@@ -138,6 +143,84 @@ with tempfile.TemporaryDirectory() as t:
         check(False, 'no stop on a stale file')
     except SystemExit as e:
         check('20006' in str(e), e)
+
+# --- WW phase (ReLux pack, 02-12-2026): the SEQ dialogues of Quests 526+ from the worldwide 2018 container folder --ww
+W1 = seq((4000, 5005, 0, 0, 0), (4002, 5003, 0, 20035, 0), (4002, 5008, 0, 30461, 0), (4004, 5005, -1, 30461, 1200101),
+         (4004, 5005, -1, 30461, 1200102), (4001, 5005, 0, 0, 0))
+W2 = seq((4000, 5005, 0, 0, 0), (4004, 5005, -1, 0, 1190801), (4001, 5005, 0, 0, 0))
+W3 = seq((4000, 5005, 0, 0, 0), (4002, 5003, 0, 20099, 0), (4004, 5005, -1, 0, 1310101), (4001, 5005, 0, 0, 0))
+W4 = seq((4000, 5005, 0, 0, 0), (4004, 5005, -1, 0, 1311001), (4001, 5005, 0, 0, 0))
+WW = {
+    'img/light/SEQ/1200101.l': W1, 'img/light/SEQ/1190801.l': W2, 'img/light/SEQ/1310101.l': W3, 'img/light/SEQ/1311001.l': W4,
+    'img/light/BG/20035.png': b'\x89BTF ww bg', 'img/light/NPC/30461.png': b'\x89BTF ww npc',
+    'text/drama/200030461.txt': b'Bruno', 'text/drama/201200101.txt': b'Go to the entrance.',
+    'text/drama/201200102.txt': b'\x00',                       # an original empty box (1-byte NUL): served as it is
+    'text/drama/201190801.txt': b'Find Aladdin.', 'text/drama/201310101.txt': b'Oh, it is you.',
+    'text/drama/201311001.txt': 'まだ日本語'.encode('utf-8'),    # Japanese: held
+    'img/light/BG/20099.png': b'\x89BTF unlisted',              # in the folder but not in the manifest: absent
+}
+SPLIT = {'quests': {
+    '561': {'stageId': 19060, 'before': [], 'after': [[1190801, 0], [2190101, 0]]},
+    '616': {'stageId': 20310, 'before': [[1200101, 0]], 'after': []},
+    '744': {'stageId': 31090, 'before': [], 'after': [[1310101, 0]]},
+    '779': {'stageId': 31440, 'before': [], 'after': [[1311001, 0]]},
+    '780': {'stageId': 31450, 'before': [[1311115, 0]], 'after': []},     # no WW script: missing
+    '781': {'stageId': 31460, 'before': [[1010151, 0]], 'after': []},     # already served
+    '400': {'stageId': 13140, 'before': [[1130901, 0]], 'after': []},     # below --min: ignored
+    '979': {'stageId': 39159, 'before': [[10920, 10]], 'after': []},      # stageDrama bundle (type 10): ignored
+}}
+
+
+def build_ww(t):
+    ww = os.path.join(t, 'ww')
+    man = {}
+    for name, data in WW.items():
+        p = os.path.join(ww, *name.split('/'))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, 'wb').write(data)
+        if name != 'img/light/BG/20099.png':
+            man[name] = {'kind': 'x', 'provenance': '2018 index offset'}
+    json.dump(man, open(os.path.join(ww, 'manifest.json'), 'w'))
+    split = os.path.join(t, 'split.json')
+    json.dump(SPLIT, open(split, 'w'))
+    return ww, split
+
+
+want = m.wanted_ww(SPLIT, 526)
+check(sorted(want) == [1010151, 1190801, 1200101, 1310101, 1311001, 1311115], sorted(want))
+check(want[1190801] == [(561, 'after')], want[1190801])
+
+with tempfile.TemporaryDirectory() as t:
+    served, b16, stages = build(t, dict(FILES), ROWS)
+    ww, split = build_ww(t)
+    out = os.path.join(t, 'out')
+    res = m.run_ww(served, ww, split, out)
+    check(res['already_served'] == [1010151], res['already_served'])
+    check(res['seq'] == [1190801, 1200101], res['seq'])
+    check([h['id'] for h in res['held']] == [1310101, 1311001], res['held'])
+    check(res['held'][0]['missing'] == ['img/light/BG/20099.png'], res['held'][0])
+    check(res['held'][1]['japanese'] == ['text/drama/201311001.txt'], res['held'][1])
+    check([x['id'] for x in res['missing']] == [1311115], res['missing'])
+    check(res['quests'] == {'1190801': [[561, 'after']], '1200101': [[616, 'before']]}, res['quests'])
+    have = sorted(os.path.relpath(os.path.join(d, f), out).replace('\\', '/') for d, _, fs in os.walk(out) for f in fs)
+    check(have == ['img/light/BG/20035.png', 'img/light/NPC/30461.png', 'img/light/SEQ/1190801.l', 'img/light/SEQ/1200101.l',
+                   'text/drama/200030461.txt', 'text/drama/201190801.txt', 'text/drama/201200101.txt',
+                   'text/drama/201200102.txt'], have)
+    check(open(os.path.join(out, 'text', 'drama', '201200102.txt'), 'rb').read() == b'\x00', 'empty box changed')
+    check(res['copied'] == 8, res['copied'])
+    # main(): --ww / --split run the WW phase after the 2016 one; --no-ww skips it
+    rep = os.path.join(t, 'rep.json')
+    m.main([served, b16, stages, os.path.join(t, 'out3'), '--report', rep, '--ww', ww, '--split', split])
+    r = json.load(open(rep))
+    check(r['ww']['seq'] == [1190801, 1200101], r.get('ww'))
+    check(os.path.isfile(os.path.join(t, 'out3', 'img', 'light', 'SEQ', '1200101.l')), 'main: WW script not written')
+    m.main([served, b16, stages, os.path.join(t, 'out4'), '--report', rep, '--no-ww'])
+    r = json.load(open(rep))
+    check(r['ww'] == 'skipped', r.get('ww'))
+    check(not os.path.exists(os.path.join(t, 'out4', 'img', 'light', 'SEQ', '1200101.l')), 'main --no-ww wrote a WW script')
+    # a missing --ww folder or split file: the phase is skipped, never an error (private sources)
+    m.main([served, b16, stages, os.path.join(t, 'out5'), '--report', rep, '--ww', os.path.join(t, 'nope'), '--split', split])
+    check(json.load(open(rep))['ww'] == 'skipped', 'missing --ww folder not skipped')
 
 if errors:
     print('ERRORS (%d)' % len(errors))
