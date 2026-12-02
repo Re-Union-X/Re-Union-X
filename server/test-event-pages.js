@@ -942,18 +942,17 @@ const tests = {
     assert.ok(sum().includes('Event Quests · Time Attack'));
     fp.byId.sum.onclick.call(fp.byId.sum, { target: { getAttribute: (a) => (a === 'data-x' ? 'type' : null) }, preventDefault() {} });
     assert.strictEqual(fp.shown().length, 4, 'the chip × clears TYPE and KIND');
-    // another TYPE hides the KIND group and drops its choice
+    // user 02-12: the KIND group never hides; picking a TYPE clears the KIND, picking a KIND sets TYPE to Event Quests
     fp.byId.fbtn.onclick();
     fp.boxes.find((b) => b.attrs['data-g'] === 'kind').onclick({ target: fp.chip('kind', 'boss') });
-    assert.ok(!/ nk/.test(fp.byId.sheet.className));
     fp.boxes.find((b) => b.attrs['data-g'] === 'type').onclick({ target: fp.chip('type', 'STORY') });
-    assert.ok(/ nk/.test(fp.byId.sheet.className), 'KIND hidden');
-    assert.strictEqual(fp.byId.fok.textContent, 'Show 1 result', 'the kind no longer filters');
+    assert.ok(!/ nk/.test(fp.byId.sheet.className), 'KIND never hidden');
+    assert.strictEqual(fp.byId.fok.textContent, 'Show 1 result', 'the kind was cleared by the TYPE');
+    fp.boxes.find((b) => b.attrs['data-g'] === 'kind').onclick({ target: fp.chip('kind', 'time') });
     fp.byId.fok.onclick();
-    assert.deepStrictEqual(fp.shown(), [29903]);
-    fp.apply({ type: 'EQ' });
-    assert.ok(!/ nk/.test(fp.byId.sheet.className), 'KIND shown again');
-    assert.ok(raw.includes('.sheet.nk .kg{display:none}'));
+    assert.deepStrictEqual(fp.shown(), [29901], 'a KIND sets TYPE to Event Quests');
+    assert.ok(sum().includes('Event Quests · Time Attack'));
+    assert.ok(!raw.includes('.sheet.nk .kg{display:none}'));
     // no kind in the index (made before I-359): no KIND group
     assert.ok(!/<h4[^>]*>KIND<|data-kind="/.test(pages.expandCatalog(pages.catalogPage(INDEX(), ctx()))));
     for (const m of raw.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]); // eslint-disable-line no-new-func

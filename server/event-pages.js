@@ -257,7 +257,7 @@ const EVENT_BOARD_CSS = '.o.bd-done.on{background:#2e9e3e;border-color:#6fd47f}.
 const HSC_TOP_OPTS = [['all', 'All'], ['top', 'Rank 1 reached', 'done'], ['below', 'Not reached', 'todo']];
 const HSC_TOP_CSS = '.o.hs-top.on{background:#2e9e3e;border-color:#6fd47f}.o.hs-below.on{background:#5a6470;border-color:#9aa4ae}';
 // KIND (I-359): the count of a chip in gold (white on the chosen chip), the group hidden with another TYPE (.nk), its khuxwiki link
-const KIND_CSS = '.o .kc{margin-left:4px;color:#ffcd4a;font-weight:bold;pointer-events:none}.o.on .kc{color:#fff}.sheet.nk .kg{display:none}.hint a{color:#9fd4ff}'
+const KIND_CSS = '.o .kc{margin-left:4px;color:#ffcd4a;font-weight:bold;pointer-events:none}.o.on .kc{color:#fff}.hint a{color:#9fd4ff}'
   + '@media (max-width:700px) and (min-height:481px){.opts .o .kc{float:right}}';
 function hscTopState(e, ctx) {
   const thr = e.hsc && e.hsc.thresholds;
@@ -357,7 +357,7 @@ $('sum').innerHTML=h;if(typeof kxImgs==='function')kxImgs();$('fdot').textConten
 for(i=0;i<rows.length;i++){r=rows[i];if(!r.mt)continue;var w=cur.q&&r.el.className.indexOf(' hide')<0?hits(r,cur.q,3):[];r.mt.textContent=w.length?'Matches: '+w.join(', '):'';r.mt.style.display=w.length?'block':'none';}
 var none=$('none'),wq=(cur.prog==='done'?'completed ':cur.prog==='todo'?'incomplete ':'')+__NOUNS__+(cur.bd==='done'?' with completed Event Boards':cur.bd==='todo'?' with Event Boards to complete':'')+(cur.hs==='top'?' with rank 1 reached':cur.hs==='below'?' without rank 1':'');none.textContent=n?'':(cur.q?'No '+wq+' match "'+cur.q+'"':'No '+wq+' match your filters');none.style.display=n?'none':'';}
 window.kxRender=render;
-function sync(){var kOk=dr.type==='all'||dr.type==='EQ',sh=$('sheet');if(!kOk)dr.kind='all';if(sh)sh.className=sh.className.replace(/ nk/g,'')+(kOk?'':' nk');
+function sync(){
 [].forEach.call(document.querySelectorAll('.sheet .opts'),function(box){var g=attr(box,'data-g');[].forEach.call(box.children,function(o){o.className=o.className.replace(/ on/g,'')+(attr(o,'data-v')===dr[g]?' on':'');});});
 $('fok').textContent='Show '+plural(count(dr),'result');}
 function openF(){dr=copy(cur);$('fq').value=dr.q;if(document.body.className.indexOf('fo')<0)document.body.className+=' fo';sync();}
@@ -365,7 +365,7 @@ function closeF(){dr=null;document.body.className=document.body.className.replac
 $('fbtn').onclick=openF;$('fx').onclick=closeF;$('dim').onclick=closeF;
 $('fq').oninput=function(){dr.q=this.value.replace(/\\s+/g,' ').replace(/^ | $/g,'');sync();};
 $('fq').onkeydown=function(e){if(e.keyCode===13)this.blur();};
-[].forEach.call(document.querySelectorAll('.sheet .opts'),function(box){box.onclick=function(e){var t=e.target;while(t&&t!==box&&!attr(t,'data-v'))t=t.parentNode;var v=attr(t,'data-v');if(!v||!dr)return;dr[attr(box,'data-g')]=v;sync();};});
+[].forEach.call(document.querySelectorAll('.sheet .opts'),function(box){box.onclick=function(e){var t=e.target;while(t&&t!==box&&!attr(t,'data-v'))t=t.parentNode;var v=attr(t,'data-v');if(!v||!dr)return;var g=attr(box,'data-g');dr[g]=v;if(g==='type'&&dr.kind)dr.kind='all';if(g==='kind'&&v!=='all')dr.type='EQ';sync();};});
 $('freset').onclick=function(e){e.preventDefault();dr.type='all';dr.kind='all';dr.show='all';dr.prog='all';dr.bd='all';dr.hs='all';dr.q='';$('fq').value='';sync();};
 $('fok').onclick=function(){if(!dr)return;var s=dr;s.p=cur.p;closeF();cur=s;render();};
 $('sum').onclick=function(e){var t=e.target;while(t&&t!==this&&!attr(t,'data-x'))t=t.parentNode;var x=attr(t,'data-x');if(!x)return;e.preventDefault();
