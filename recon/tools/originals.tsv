@@ -22803,3 +22803,4 @@ img/tutorial/tutorial_52.png	loc	=img/tutorial/tutorial_52.png	# REBUILT in Engl
 img/tutorial/tutorial_53.png	loc	=img/tutorial/tutorial_53.png	# REBUILT in English from JP tutorial_53 («Ranking Up Spirits»)
 img/tutorial/tutorial_54.png	loc	=img/tutorial/tutorial_54.png	# REBUILT in English from JP tutorial_54 («Adventuring with Spirits»)
 img/tutorial/tutorial_63.png	loc	=img/tutorial/tutorial_63.png	# REBUILT in English from JP tutorial_63 («Spirit Training»)
+img/prizes/Prize_*.png	b16	# I-370: the big field orbs (Prize_Lux02 / Money02 / Treasure02-04, WW 2016): without Prize_Lux02 the orb carrying a large Lux reward is never created and the battle Lux box misses the kill bonus
