@@ -12,7 +12,8 @@ Lancia l'import su 3 missioni (526, 555, 617) in una cartella temporanea sotto D
   * POI (stage_poi_oltre.json): sotto ognuno degli stageId 18300-18304 le uid (e i premi) di tutte e 5 le varianti
     (Review Focus 3: il server puo' ricevere 18300 o la variante);
   * report.json: nessuna parte mancante, ogni enemyId in una categoria nota (master, enemy_dec, clone, non coperto);
-  * Lv delle 87 missioni JP con STG [11] = 1 (Q951 39131, Q931 39111): scheda [11] e nemici a Lv 1 portati al Lv della
+  * Lv delle 87 missioni JP con STG [11] = 1 (Q951 39131, Q931 39111): since 02-12-2026 left as in the JP file (the master
+    row's original addLevel gives the level); before: scheda [11] e nemici a Lv 1 portati al Lv della
     wiki (oltre525.json missions[].lvl), il 251 della squadra 0x20 della 931 resta; diff byte per byte contro il file
     JP: cambiano SOLO [11] dell'STG e il campo livello dei record nemici; 18010 (Lv 138 vero) identico al JP;
     report.json `level_fix` per stage e summary.level_fixed.
@@ -165,6 +166,12 @@ try:
             check(len(a) == len(b) and diff <= allowed[i], '%d file %d: byte cambiati fuori dai livelli %s' % (
                 sid, i, sorted(diff - allowed[i])[:8]))
         lv = wiki_lv[sid]
+        # 02-12-2026: 39111 / 39131 have the original addLevel in their master row (1549): the JP file stays as it is (Lv 1 +
+        # addLevel = the wiki Lv); the old rule (Lv of the wiki written into the file) doubled the level
+        if sid in (39111, 39131):
+            check(src == new, '%d: diverso dal JP (addLevel originale: i Lv 1 restano)' % sid)
+            check(not fixed.get(sid), '%d: level_fix %s' % (sid, fixed.get(sid)))
+            continue
         if sid == 18010:
             check(src == new, '18010: diverso dal JP (Lv vero 138, non va toccato)')
             check(not fixed.get(sid), '18010: level_fix %s' % fixed.get(sid))
@@ -178,7 +185,7 @@ try:
               and f.get('kept') == sorted({x for x in old if x != 1}), '%d: level_fix %s' % (sid, f))
     check(len(parsed.get(39111, (0, [{'enemies': []}]))[1][0]['enemies']) == 2
           and 251 in [e['level'] for e in parsed[39111][1][0]['enemies']], '931: il 251 della squadra 0x20 non resta')
-    check(sorted(sm.get('level_fixed', {})) == ['39111', '39131'], 'summary.level_fixed %s' % sm.get('level_fixed'))
+    check(sorted(sm.get('level_fixed', {})) == [], 'summary.level_fixed %s (none since 02-12: addLevel)' % sm.get('level_fixed'))
 finally:
     shutil.rmtree(t, ignore_errors=True)
 

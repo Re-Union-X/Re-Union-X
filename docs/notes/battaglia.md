@@ -657,3 +657,17 @@ For the April 2019 pilot 65 enemy ids (54 names) were missing from our master.
   built exactly with the 53 rules (152 JP LWFs, 1,673 JP textures, 2,659 twins, 1 ReLux-only record of eff_2092), user-approved
   on the rendered review `tmp\enemy_exacteview54.html` (`scripts\section54.py`, `page54.py`, jobs `jobs54.json`). Now no served
   attack cites an unserved effect. Revision 318, resources 120 (incremental). `move` is a copy of `wait` where the JP data has none.
+
+## Family clones -> whole donated WW rows (I-351, 02-12-2026)
+
+- **Ruling (user 02-12):** the 227 `make-enemy-oltre.js` «family-clone» rows (stats borrowed from a similar family) take the
+  whole row of the donated 2021 WW master: curves with the 6th LV 9999 knot, skills and odds, buffs (Upright/Reversed
+  included), attribute, sizes, hitbox, flavor. Kept ours: enemyId, displayId (equal in all 227), name (Jafar (Cobra) /
+  (Genie)). Done in `enemy-counters-2021.js` (`wholeRow`, `opts.wholeIds` = the family clones of the sources file), after
+  every other enemy pass, so nothing overwrites it; every int array cut at its count field and padded with 0.
+- Skill moves: imported like the counter moves (original row first, else the donor's); a skill whose move needs an
+  animation the model lacks would leave the list (`skillsDropped`): 0 on revision 430; 50 moves added, 10 template stubs
+  replaced.
+- **Evidence:** the 14 high-confidence I-206 footage HP readings (Ephemer & Skuld LV 5500, Darkness, King Candy, Cy-Bug ...)
+  match the donor curves within 2 %; the low-confidence estimates differ up to x500 and are superseded for these rows.
+- Not touched: exact clones, allies, the ~1,800 other rows that differ from the donor (I-366).

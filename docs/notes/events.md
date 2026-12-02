@@ -2144,7 +2144,8 @@ resources 206. All 4,662 event quests are served.
   the donor WW master, the khuxwiki page «Radiant Rewards Board (Event Board)» (17 cells, 9,900 Event Coins in all, completion
   6★ Chip, June 22 - July 5, 2020) and notice 66853 (skills Second Chance IV, Defense Boost VI Max, ATK Boost XIII Max; Subslot
   Medals; Sun and Moon Gem).
-  - Private `tmp\i344adiantdd_radiant_board.py` adds the set `darkroad-2020-06` (window = donor row 201956) to the board file.
+  - Private `tmp\i344
+adiantdd_radiant_board.py` adds the set `darkroad-2020-06` (window = donor row 201956) to the board file.
   - Served as board 4000125: 12 Spirit Kyroo SAB LV 7-10 medals (our ids by name), Sun / Moon Gem, three 6★ Scrooge cells with
     their skill. EV-1187 gets the Event Boards button; no other entry changed.
   - **Skill medal cells (`event-boards.js` cellMatch, tests `skill_medal_cell_keeps_its_skill`, `skill_not_in_master_skips_board`).**
@@ -2191,7 +2192,8 @@ the user's resolutions of 29-11).
 - **741501.** Its JP map lost part 0; the JP map of 741500 places the enemies at Lv 1 and the stage row's addLevel gives the level,
   so 741501 shares 741500's map file at its own addLevel (400); no level shift.
 - **genMapOf fix.** A «Defeat X within N turns» objective (code 12) no longer counts as N enemies on genAreas maps (test
-  genareas_turn_objective_counts_one); the flat maps already served keep the old count: I-350.
+  genareas_turn_objective_counts_one); the flat maps too since 02-12 (I-350, test flat_turn_objective_counts_one: 16 maps of
+  EV-0683 / EV-0742 / EV-0880 regenerated with the khuxwiki counts, master revision 430).
 - **Found on the way:** I-351 (enemy rows served as family clones while the WW donor has the originals, e.g. Silver Hammer Frame
   11536, Bunch O' Balloons 1500 attribute).
 - **Bench (resources 210):** A Heartless Mission 1/10 on its rebuilt map (rooms, Possessors, Thorned Snake, clear); Toy Story Pt. 1

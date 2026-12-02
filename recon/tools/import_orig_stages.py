@@ -65,7 +65,10 @@ Missioni 526-979 (I-009, docs/notes/mappe_storia.md#oltre525):
     stageId della riga (18300) o quello della variante caricata (Review Focus 3); oggi le 5 varianti hanno le stesse
     uid (squadra 1, nemico 2, premio 11893) e cambia solo l'enemyId del maestro. Uid uguali con premi diversi:
     errore.
-  * Lv (correzione deterministica, nel rapporto `level_fix` per stage e summary.level_fixed con prima/dopo): 87 stage JP
+  * Lv: since 02-12-2026 NOT applied to a stage whose master row has addLevel > 0 (the original value, donated WW
+    master): Lv 1 + addLevel is the original level (it had doubled: Q876 2399 instead of 1200). Old rule kept for rows
+    without addLevel:
+    (correzione deterministica, nel rapporto `level_fix` per stage e summary.level_fixed con prima/dopo): 87 stage JP
     (mondi di Ralph 876-965 e finale 966-979: 39056-39159) hanno la scheda [11] = 1 e TUTTI i nemici a Lv 1 in ogni
     revisione JP (anche le .<entry id> piu' vecchie), salvo un nemico a 251 nelle 931/932 (squadra 0x20 non contata,
     premio 1: non e' il segnaposto, resta). Lv 1 + nemici a 1 e' lo schema degli stage evento JP (1.438 STG su 1.462 con
@@ -295,6 +298,11 @@ def fix_levels(sid, stg, raw):
     al Lv della wiki, solo quei 4 byte. Ritorna (raw nuovi, rapporto) o (raw, None) se non c'e' niente da fare."""
     lv = lvl_of.get(sid)
     if stg['card_level_bonus'] != 1 or not lv or lv <= 1:
+        return raw, None
+    # 02-12-2026 (user report: Q875 Lv 1500 -> Q876 Lv 2399): the stage row now carries the original addLevel of the
+    # donated WW master (876: 1199): the client adds it to every enemy, so the JP file stays as it is (Lv 1 + addLevel =
+    # the wiki Lv in 81 of the 89 rows; bosses 880/890/915/920/965 and 960 higher, as the footage shows for 960)
+    if (stage_rows.get(sid) or {}).get('addLevel', 0) > 0:
         return raw, None
     out = [bytearray(raw[0])]
     struct.pack_into('<i', out[0], 0x2c, lv)

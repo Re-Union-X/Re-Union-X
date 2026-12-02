@@ -1292,7 +1292,7 @@ Quest 978 "What Comes After" has no battle: it only plays its cutscenes, as in t
 
 Enemy **HP above level 999** follows the original scale, measured on recordings of the original game: from Quest 851 enemies get much tougher, and the final quests reach hundreds of billions of HP (Quest 979, Ephemer & Skuld: about 650 billion). Up to level 999, and in Quests 1-525, nothing changes. Where no recording exists the HP is **estimated** from the nearest measured quests, and kept on the low side (rebuilt). Quest 960 is now level 1900, as in the original game.
 
-Quests 876-979: the original quest files do not say the level of each enemy (the original server gave it), so every enemy fights at the level of the quest: there are no weaker enemies mixed in.
+Quests 876-979: the original quest files do not say the level of each enemy (the original server gave it): every enemy fights at the original level of the quest, from the donated game data of 2021 (for example 1,200 in Quest 876, 1,500 for the boss of Quest 880), so there are no weaker enemies mixed in.
 
 The late quests were made for the strongest teams of the original game: from about Quest 900 on you need a **very strong team** (high-tier Medals with traits, a strong Keyblade and Guilt).
 
