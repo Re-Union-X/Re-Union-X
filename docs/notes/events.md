@@ -2422,6 +2422,47 @@ no `serve.censusIds` line). Built, dry-regenerated; live regen and bench pending
   (scenes + Details, 02-12): only the six stage rows (beforeDramaId 1800001 / 1800002-3 / 1800004 / 1800005 / 1800006-7 /
   1800008-9) and evStage 23563 (detailUrl) change; EV-1523 labels raidSummonLater + sceneScreenshot, noticeIds [27489].
 
+## I-348 part 2: Training Stage (02-12-2026)
+
+The twelve permanent quests of the **Training Stage** («Test Your Strength!», WW notice 44154) are served as census record
+**EV-1540 «Training Stage»** (type EQ, served by type). Built, dry-regenerated; live regen and bench pending.
+
+| Stages | Quests | Lv | Training enemy (Lv 5000) | Target (Lv 5) |
+|---|---|---|---|---|
+| 733110-733130 | Single Ground Enemy: Power / Speed / Magic | 5 | Pink Agaricus 180911553 / 180921553 / 180931553 | Shadow / Soldier / Candy Apple |
+| 733140-733160 | Single Aerial Enemy: Power / Speed / Magic | 5 | Emerald Sonata 180911503 / 180921503 / 180931503 | Red / Yellow / Blue Gummi Copter |
+| 733170-733190 | Multiple Ground Enemies: Power / Speed / Magic | 5 | Pink Agaricus x3 (same ids) | Ratty Rat Trio 180912504 / 2504 / 180922504 |
+| 733200-733220 | Multiple Aerial Enemies: Power / Speed / Magic | 5 | Emerald Sonata x3 (same ids) | Red / Yellow / Blue Copter Fleet |
+
+- **Sources.** One donor evStage row lists these stages: 209100 (category 2, type 3, range 733110..733220, every weekday,
+  2018-09-01 07:00 UTC to 2037, detailUrl notice 44154, banner oJJENRHYr). The assessment's «733110-733320» and the audit's «8 run
+  rows» were wrong: 733300..733380 are «Take No Damage» (row 200624, EV-0550, already served) and no other donor row lists
+  733110..733220. The twelve donor stage rows are equal but for the name: AP 0, no first-clear item, no continue (disableContinue 1),
+  three «Complete without having to continue» objectives paying Moogle 1★ x1 each, raidBoss 1010 (Darkside), world 1, music
+  501005001 / 501005002. Maps: JP 4.3.1 733110..733220, all complete, one room DG_0200_27_00 (khuxwiki «Corridor of Darkness»);
+  the training enemy on the right (drop row 62250; the two extra ones of the Multiple stages drop nothing), the target on the left
+  (drop row 62200). The khuxwiki pages agree on level, world, room, AP («zero»), target, objectives, rewards and enemy counts.
+- **Enemies.** Eight ids are in no master of ours: the six training enemies (Pink Agaricus / Emerald Sonata, one per attribute, HP
+  800,000,100,000 at every level, one «Attack» skill each) and two Ratty Rat Trio of their own attribute (Power 180912504, Magic
+  180922504). Their donated WW rows (ReLux Team) go into the private event enemy file (`tmp/events/i348b/add_i348b_rows.py`, the
+  add_i344f_rows.py procedure, models 1553 / 1503 / 2504 already drawn; attacks 1553020 / 1503050 added), merged by the regen
+  (KHUX_EVENT_ENEMIES=1). All rows pass the WW 4.3.1 master schema (hp int64).
+- **Window.** 2018-09-01 (notice 44154, «Starting Date Sep. 1, 2018 7:00 (UTC)») to 2021-06-29, the last day of the game (the same
+  notice, updated 2021-02-25: «this event will continue until the end of service»), as EV-1523. Details: notice 44154.
+- **Census.** The notice was filed «other / misc» by the catalogue (E44154-1) and had no census row: new private row EV-1540
+  (`tmp/events/i348b/add_i348b_census.py`, the I-344 Part F pattern).
+- **Deviations (Notices, «Event Quests: how they work» › Training Stage).** The enemy HP is the donor's (the last version): notice
+  44154 says the HP was adjusted on 2019-03-07 and 2019-07-11, the earlier values are in no source; served for the whole window. The
+  raid boss the clear could summon until 2019-01-24 (label `raidSummonLater`) is not summoned, as for every event quest. The
+  Notices also say that the Training Stage is not our **Training Grounds** (stage 970000, the Game Catalog banner), which stays.
+- **Records.** Private driver `tmp/events/i348b/build_i348b.py` (idempotent, its own file `i348b_2018.json`; the eight run rows are
+  frozen as «not in our master», so a rerun after the live regen stays equal; rerun after build_i348a.py in the rerun order).
+- **Dry regen** (`tmp/events/i348b/dry`, make-events.js on copies with and without the record, maps counted as imported, the eight
+  rows added to the copied enemy table): 969 entries, 5,170 of 5,170 quests served; +12 stage (4005414..4005425, stageBinId =
+  donor stage id, AP 0, disableContinue 1, objectives as the donor, no first-clear item, music 501005001 / 501005002), +1 evStage
+  (23564, category 2, type 3, detailUrl `/web/event/notice/23564`), +0 reward; no other entry or row changed. EV-1540 label
+  raidSummonLater, noticeIds [44154]. Card: the original banner (key oJJENRHYr), fetched.
+
 ## Assessment of I-348 / I-352 / I-359 (02-12-2026, read-only)
 
 - **I-348** (donor WW master + JP 4.3.1 maps): «for Beginners» evStage 210000, 6 stages 78510-78560, maps 6/6 (S);

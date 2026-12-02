@@ -77,7 +77,7 @@ from the widget names the client looks up, and from reference images of the time
   restored (45 models, some reconstructed and approved), the original banners and a Details page per raid, weekly raids
   following the Story, story raid bosses in quests 4–825, Raid Coins and a Raid Catalog. One raid rule is not original
   (Monday–Friday the original AP, Saturday–Sunday 0 AP, Lux x2 and Bonus Time all day).
-- **Event quests**, complete since 30 November: all **5,158** event quests of 667 events (every worldwide event), following the
+- **Event quests**, complete since 30 November: all **5,170** event quests of 668 events (every worldwide event), following the
   Story like the Shop, with an Event Catalog (one past event kept), the original maps, enemies, objectives, rewards and drop
   chances. This includes the Gem Quests, Event Coin events, challenge and battle events, the Organization XIII events, The Keyblade
   War, the **High Score Challenges** (67), the Hades and Moon Gem Cups, Damage Contests and the 2016 events with the 1st

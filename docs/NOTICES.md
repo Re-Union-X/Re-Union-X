@@ -510,6 +510,14 @@ They cost **no AP**, as in the original from January 24, 2019; before that date 
 
 The objectives of «Equipping Medals for Beginners» pay the Louie and Moogle Medals of the later version of the quest also in 2017, when they paid Mythril materials (not original).
 
+### Training Stage — twelve permanent quests to test your deck
+
+The twelve quests of the **Training Stage** («Test Your Strength!»), from «Single Ground Enemy: Power» to «Multiple Aerial Enemies: Magic», are back: a permanent event from September 1, 2018 to the end of the service, with the original maps, objectives and rewards (no AP, no continues, a Moogle Medal for each objective). In each quest a Pink Agaricus or Emerald Sonata of Lv 5000 with a huge HP lets you measure the damage of your Medals; defeat the target to clear the quest. The **Details** of the event card show the original notice.
+
+The enemies have the HP of the last version of the game, after the adjustments of March 7 and July 11, 2019, for the whole period; the earlier HP is not recorded (not original).
+
+The Training Stage is not the **Training Grounds** of the Game Catalog banner, an addition of this server: both are served.
+
 ### Event coins and boards — coins never expire
 
 **Event Coins** are back, with the **Event Boards**: today **139 Event Boards** in **32 board sets**, for 63 events. The quest list of these events has the **Event Boards** button. Event Coins come from objectives (**once**) and from enemy drops (at every clear, also for a kept event).
@@ -655,6 +663,8 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 - The original drop rows of this quest survive in the game data of 2016, more rows than enemy kinds, but which enemy of the lost map carried which row is not recorded. They are given to the enemies by level: the weakest enemies the first row, the target its own row, and the other rows, which pay more coins and medals, in turn to the stronger squads, the higher the level the higher the row. Our inference, not original data (ruling of 01-12-2026).
 
 - Our game data holds no version of an enemy of this quest made for its own run: the enemy at the strength of that run is lost. The quest uses the version made for a later run of the same event, a year later (October 2017 for the Last Halloween Challenge of October 2016), with the attribute the khuxwiki page gives it. Its strength may differ from the original. Chosen by the ruling of 30-11-2026, not confirmed.
+
+- The worldwide picture of this explanation scene is not in the surviving game files: the original English board comes from a screenshot of the original worldwide game (khuxwiki), scaled to the game screen.
 
 - In the original each Union had its own version of this quest; only one version survives in the game data. This Union's version was rebuilt from it (the same AP, level, restrictions and objectives, which khuxwiki gives identically for every Union) with the target of this Union's map file. You see only your own Union's version, and only it counts for the completion reward.
 

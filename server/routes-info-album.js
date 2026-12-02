@@ -646,7 +646,7 @@ function updateNotice(realMs) {
 // the lines before the first section and any section not listed go to the first one, so nothing is dropped. The first notice
 // answers the old link #events (alias).
 const EVENT_GROUPS = [
-  { title: 'Event Quests: how they work', alias: 'events', sections: ['Opening hours', 'Event Catalog', 'Rewards', 'Tutorial Quests', 'Event coins and boards', 'Boosters', 'Event Catalog notes'] },
+  { title: 'Event Quests: how they work', alias: 'events', sections: ['Opening hours', 'Event Catalog', 'Rewards', 'Tutorial Quests', 'Training Stage', 'Event coins and boards', 'Boosters', 'Event Catalog notes'] },
   { title: 'Event Challenges & High Scores', sections: ['Challenge events', 'High Score Challenges'] },
   { title: 'Bonus Times & login bonuses', sections: ['Bonus Times', 'Special login bonuses', 'Lux Boost'] },
   { title: 'Events of 2016-2018', sections: ['Events of 2016-2018', 'Gem quests', 'Org XIII events'] },
@@ -690,6 +690,11 @@ function eventNotices() {
       'Before each quest, its scene explains the game mechanic on the original English boards. The worldwide picture files of these boards are lost, so each board is taken from a screenshot of the original game and fitted to the screen {not original}. The **Details** of the event card show the original update notes of April 6, 2017 that added the Tutorial Quests.',
       'They cost **no AP**, as in the original from January 24, 2019; before that date they cost AP, an amount no source records {not original}.',
       'The objectives of «Equipping Medals for Beginners» pay the Louie and Moogle Medals of the later version of the quest also in 2017, when they paid Mythril materials {not original}.',
+      // I-348 part 2 (02-12-2026): EV-1540, donor evStage row 209100, stages 733110-733220 (docs/notes/events.md «I-348 part 2»)
+      '## Training Stage | twelve permanent quests to test your deck',
+      'The twelve quests of the **Training Stage** («Test Your Strength!»), from «Single Ground Enemy: Power» to «Multiple Aerial Enemies: Magic», are back: a permanent event from September 1, 2018 to the end of the service, with the original maps, objectives and rewards (no AP, no continues, a Moogle Medal for each objective). In each quest a Pink Agaricus or Emerald Sonata of Lv 5000 with a huge HP lets you measure the damage of your Medals; defeat the target to clear the quest. The **Details** of the event card show the original notice.',
+      'The enemies have the HP of the last version of the game, after the adjustments of March 7 and July 11, 2019, for the whole period; the earlier HP is not recorded {not original}.',
+      'The Training Stage is not the **Training Grounds** of the Game Catalog banner, an addition of this server: both are served.',
       '## Enemy graphics',
       'The enemies of many event quests had no complete graphics in the surviving game files. **37 of them** are rebuilt from the game\'s own files and were checked against the original look, with their special attacks: the twelve members of **Organization XIII**, **Queen Bee Ω, Assault Dragon, Titan, Ramuh, Behemoth Ω, Trickmaster Ω, Adventurer, Savage Spider, Scourge Spider, Wicked Spider, Malicious Spider, Driller Mole, Ribbitoad, Poisonous Pretender, Paralysis Pretender, False Master, Rush Ghost, Shred Ghost, Trick Ghost, White Mushroom, Rare Truffle, Nightmare Chirithy, Cloudy Sunrise, Circus Clown** and the **Keyblade wielder** who fights beside you against the Iron Giant.',
       'Most of their pieces are original pictures found elsewhere in the game files: in another animation of the same enemy, in its raid version, in a story scene or in the game\'s attack effects. Some pieces are {rebuilt}: an existing picture of the same size chosen by rule and checked against videos of the original game, a piece of a twin enemy, or an original picture resized to its slot.',
