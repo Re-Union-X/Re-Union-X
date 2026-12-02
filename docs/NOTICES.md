@@ -530,6 +530,8 @@ A Booster reward recorded before the Boosters arrived (a quest you cleared earli
 
 ### Event Catalog notes — what each note means
 
+Quest numbers: the **Buff & Debuff Challenge!** of March 2019 had 6 quests, but their original name kept the «/5» of an older 5-quest series, so the last one read «A Certain Kind 6/5». Here they are numbered **1/6 to 6/6** (not original).
+
 Where a quest or event is not exactly as in the original game, the Event Catalog marks it with one of these notes:
 
 - AP from the khuxwiki page of this run: the surviving game data (a later snapshot) gives another AP.

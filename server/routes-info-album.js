@@ -703,6 +703,8 @@ function eventNotices() {
       '## SP Chip & Dale',
       'The **SP Chip & Dale** 6★ Medal (+1,000 STR and DEF as Enhancement material), a reward of some event quests, is back. Its data comes from the community wiki; its picture is the community render of the original Medal ({rebuilt}: the original file was not found).',
       '## Event Catalog notes | what each note means',
+      // EV-0742 (user 02-12-2026): make-events.js ordinalName
+      'Quest numbers: the **Buff & Debuff Challenge!** of March 2019 had 6 quests, but their original name kept the «/5» of an older 5-quest series, so the last one read «A Certain Kind 6/5». Here they are numbered **1/6 to 6/6** (not original).',
       ...eventLabelLines(eventNoticeFacts())];
   const out = EVENT_GROUPS.map((g) => ({ date: '11/16', tag: 'IMPORTANT', title: g.title, group: 'events', ...(g.alias ? { alias: g.alias } : {}), body: [] }));
   const home = (title) => Math.max(0, EVENT_GROUPS.findIndex((g) => g.sections.includes(title)));

@@ -227,7 +227,7 @@ function buildRows(stageRows, proud, sources = {}) {
   const { medals = [], keyblades = [], titles = [], enemies = [], skills = [], stagePoi = {}, original = null, codes = CODES } = sources;
   let own = null;
   const ownEnemyRows = () => own || (own = require('./make-event-enemies').withoutEventRows(enemies, sources.eventIds));
-  const report = { stopgapObjectives: [], wikiEnemyFixed: [],missingRewards: [], unmappedConditions: [], uncodedConditions: [], missingStory: [],
+  const report = { stopgapObjectives: [], wikiEnemyFixed: [],missingRewards: [], unmappedConditions: [], uncodedConditions: [], missingStory: [], addLevelFromDonor: [],
     missingKeyblade: [], noCondition: [] };
   const story = new Map(stageRows.filter((r) => r.stageKind === 1 && r.stageId < 100000 && r.id >= FIRST && r.id <= LAST).map((r) => [r.id, r]));
   const baseKb = new Map(keyblades.filter((k) => !k.lv).map((k) => [k.name, k.keybladeId]));
@@ -251,6 +251,13 @@ function buildRows(stageRows, proud, sources = {}) {
       validClearGetSphere: 0, clearGetSphere: 0, resetClearGet: 0, resetSubMission: 0,
       combinedSubmissionFlag: q.allTogether ? 1 : 0 };
     for (const k of FROM_STORY) row[k] = JSON.parse(JSON.stringify(st[k]));
+    // 02-12-2026: the donated 2021 WW master has all 979 Proud rows: its addLevel wins over proudlvl - lvl (876-979: the story
+    // maps keep their Lv 1, so 876 is Lv 1 + 3299 = 3300; 789/790 add the story row's own addLevel; 89/101/319/667 by 1-3)
+    const dAdd = sources.donorAddLevel && sources.donorAddLevel.get(stageId);
+    if (Number.isInteger(dAdd)) {
+      if (dAdd !== row.addLevel) report.addLevelFromDonor.push([n, row.addLevel, dAdd]);
+      row.addLevel = dAdd;
+    }
     if (q.keyblade) {
       row.holdKeyblade = baseKb.get(q.keyblade) || 0;
       if (!row.holdKeyblade) report.missingKeyblade.push([n, q.keyblade]);
@@ -307,10 +314,19 @@ function readRequired(p) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { throw new Error(`proud: fonte obbligatoria ${p}: ${e.message}`); }
 }
 
+// stageId -> addLevel of the Proud rows (stageKind 4) of the donated 2021 WW master (private, KHUX_DONOR_MASTER as
+// enemy-counters-2021.js); absent folder -> null (the wiki rule)
+function donorAddLevels(dir = require('./enemy-counters-2021').DONOR_DIR) {
+  const rows = readJson(path.join(dir, 'stage.json'), null);
+  if (!Array.isArray(rows)) return null;
+  return new Map(rows.filter((r) => r.stageKind === 4 && Number.isInteger(r.addLevel)).map((r) => [r.stageId, r.addLevel]));
+}
+
 function defaultSources() {
   return {
     wikiAll: readRequired(process.env.KHUX_WIKI_ALL || 'D:\\Progetto_Restauro_KH_UX\\wiki\\wiki_all.json'),
     stagePoi: readJson(path.join(__dirname, 'game_data', 'stage_poi.json'), {}),
+    donorAddLevel: donorAddLevels(),
   };
 }
 
@@ -326,17 +342,18 @@ function patch(masterDir, src) {
   const stages = all.filter((r) => !isProud(r));
   const s = src || defaultSources();
   const rows = buildRows(stages, parseWiki(s.wikiAll), { medals: t('medal'), keyblades: t('keyblade'), titles: t('title'),
-    enemies: t('enemy'), skills: t('skill'), stagePoi: s.stagePoi, original });
+    enemies: t('enemy'), skills: t('skill'), stagePoi: s.stagePoi, original, donorAddLevel: s.donorAddLevel });
   fs.writeFileSync(file, JSON.stringify([...stages, ...rows]));
   const rep = rows.report;
   console.log(`proud: ${rows.length} missioni Proud (${original ? '1001010 originale' : '1001010 generata'}); `
     + `${rep.stopgapObjectives.length} obiettivi tappabuchi, ${rep.wikiEnemyFixed.length} nemici della wiki assenti dalla mappa -> nemico della storia, ${rep.missingRewards.length} premi non ricavati, `
     + `${rep.unmappedConditions.length} condizioni non riconosciute, ${rep.uncodedConditions.length} senza codice, `
+    + `addLevel dal master donato diverso dalla wiki: ${rep.addLevelFromDonor.length}, `
     + `${rep.missingKeyblade.length} keyblade non trovati, senza condizione: ${rep.noCondition.join(', ') || 'nessuna'}, ${rep.missingStory.length} senza riga di storia`);
   return rows.length;
 }
 
 if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'));
 
-module.exports = { OFFSET, ORIGINAL_ROW, COMBINED_FROM, CODES, conditionText, CONDITION_FORMS, MATERIALS, parseWiki, conditionForm, conditionCodes,
+module.exports = { donorAddLevels, OFFSET, ORIGINAL_ROW, COMBINED_FROM, CODES, conditionText, CONDITION_FORMS, MATERIALS, parseWiki, conditionForm, conditionCodes,
   wrapName, proudObjective, buildRows, patch, isProud, defaultSources, proudEnemyId };

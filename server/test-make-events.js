@@ -2537,6 +2537,11 @@ const tests = {
     assert.strictEqual(me.ordinalName('Target Battle - %d/3', range, 1), 'Target Battle - %d/3');
     assert.strictEqual(me.ordinalName('Plain name', range, 742133), 'Plain name');
     assert.strictEqual(me.ordinalName('X - %d/3', null, 742133), 'X - %d/3');
+    // EV-0742 (user 02-12-2026): «A Certain Kind %d/5» in a row of 6 stages -> «n/6»; a row of N or fewer keeps «/N»
+    const six = { stageRange: { validStageId: 0, stageId: [], validStageWidthId: 1, stageStartId: 740110, stageEndId: 740115 } };
+    assert.strictEqual(me.ordinalName('A Certain Kind %d/5', six, 740115), 'A Certain Kind 6/6');
+    assert.strictEqual(me.ordinalName('A Certain Kind %d/5', six, 740110), 'A Certain Kind 1/6');
+    assert.strictEqual(me.ordinalName('Target Battle - %d/5', range, 742133), 'Target Battle - 2/5');
   },
   // original music (13-11-2026): the record's q.bgm, else the overlay by donor stage id (or donorStageOfLaterRun), over the story row's
   event_quest_music() {

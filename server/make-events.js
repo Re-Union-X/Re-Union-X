@@ -291,7 +291,14 @@ function ordinalName(name, row, stageId) {
   const r = row.stageRange || {};
   let n = (r.stageId || []).indexOf(stageId) + 1;
   if (!n && r.validStageWidthId && r.stageStartId <= stageId && stageId <= r.stageEndId) n = stageId - r.stageStartId + 1;
-  return n ? name.replace('%d', String(n)) : name;
+  if (!n) return name;
+  // «A Certain Kind %d/5» of EV-0742 (Buff & Debuff Challenge!, 6 quests, notice 51105): the donor name kept the «/5» of the older
+  // 5-quest series, so the 6th quest read «6/5». A «%d/N» name in a row of more than N stages takes the row's own count (user
+  // 02-12-2026: «1/6 ... 6/6», declared in the Notices)
+  const total = (r.stageId || []).length || (r.validStageWidthId ? r.stageEndId - r.stageStartId + 1 : 0);
+  const m = /%d\/(\d+)/.exec(name);
+  const fixed = m && total > Number(m[1]) ? name.replace(`%d/${m[1]}`, `%d/${total}`) : name;
+  return fixed.replace('%d', String(n));
 }
 // -> {row, guess}: guess true when the quest matches no row (the first row is taken; patch() warns)
 function rowOfQuest(rows, q) {

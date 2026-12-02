@@ -51,6 +51,13 @@ const story = new Map(stages.filter((r) => r.stageKind === 1 && r.stageId < 1000
 check(rows.length === 979, `${rows.length} righe Proud, attese 979 (1-979, 978 compresa)`);
 const byQ = new Map(rows.map((r) => [r.id - 1000000, r]));
 const base = (() => { try { return load('stage_base').find((r) => r.stageId === 1001010); } catch { return null; } })();
+// 02-12-2026: with the donated 2021 WW master on disk every Proud row carries its addLevel (876: 3299 = Lv 3300 on the Lv 1 map)
+const donorAdd = require('./make-proud').donorAddLevels();
+if (donorAdd) {
+  const off = rows.filter((r) => donorAdd.has(r.stageId) && donorAdd.get(r.stageId) !== r.addLevel);
+  check(off.length === 0, `Proud addLevel != master donato: ${off.slice(0, 5).map((r) => r.id - 1000000)} (rigenerare il master)`);
+  check(!byQ.get(876) || byQ.get(876).addLevel === 3299, `Q876 Proud addLevel ${byQ.get(876) && byQ.get(876).addLevel}`);
+}
 if (base) check(JSON.stringify(byQ.get(1)) === JSON.stringify(base), 'la 1001010 e\' quella del 5.0.1');
 for (const [q, r] of byQ) {
   const s = story.get(q);
