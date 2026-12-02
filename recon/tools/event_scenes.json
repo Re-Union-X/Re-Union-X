@@ -905,6 +905,83 @@
     "EV-1093"
    ],
    "source": "khuxwiki: Dark-Winged_Warrior_-_9/12/Script"
+  },
+  "1450101": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0145"
+   ],
+   "source": "khuxwiki: Tag_Team_★:_Round_1/7/Script"
+  },
+  "1450201": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0145"
+   ],
+   "source": "khuxwiki: Tag_Team_★★:_Round_7/7/Script"
+  },
+  "1450301": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0145"
+   ],
+   "source": "khuxwiki: Tag_Team_★★:_Round_7/7/Script"
+  },
+  "1450401": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0145"
+   ],
+   "source": "khuxwiki: Tag_Team_★★:_Round_7/7/Script"
+  },
+  "1451201": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0145"
+   ],
+   "source": "khuxwiki: Tag_Team_★★★:_Round_6/6/Script"
+  },
+  "1640201": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0131"
+   ],
+   "source": "khuxwiki: The_Cat's_Meow_Pt._2"
+  },
+  "1640301": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0131"
+   ],
+   "source": "khuxwiki: Through_the_Maze_Pt._1"
+  },
+  "1640501": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0131"
+   ],
+   "source": "khuxwiki: Through_the_Maze_Pt._9"
+  },
+  "1640601": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0131"
+   ],
+   "source": "khuxwiki: Through_the_Maze_Pt._11"
+  },
+  "1640701": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0131"
+   ],
+   "source": "khuxwiki: Through_the_Maze_Pt._11"
+  },
+  "1640801": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0131"
+   ],
+   "source": "khuxwiki: Through_the_Maze_Pt._11"
   }
  }
 }

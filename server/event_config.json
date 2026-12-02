@@ -156,7 +156,7 @@
   "EV-1523/+40": {"ids": [1800006, 1800007], "label": "sceneScreenshot"},
   "EV-1523/+50": {"ids": [1800008, 1800009], "label": "sceneScreenshot"}
  },
- "wwScenesNote": "I-375 follow-up (02-12-2026, wwTwinSceneOf): {unionTwinOf: key} gives a Union twin (rebuilt from another Union's row) the scenes of that quest as they are; a type-1 scene is per Union (the client plays id + unionId - 1, WW files 24208 01..05 etc.). I-375 (02-12-2026, make-events.js wwSceneOf): the original before and after scenes of a quest whose worldwide files the resources already serve (WW index names_v4.tsv or the generated pack stage_gen/files), served with the types of the original stage row (donor stage.json) instead of dramaOff; no label (the original files). {\"<quest key>\": {\"before\": [ids], \"beforeTypes\": [types], \"after\": [ids], \"afterTypes\": [types]}}; the ids must be the quest's own (record, in order), else the run stops. The Keyblade War Pt. 2 (EV-0929) and Pt. 3 (EV-0941, Ursus quests only: the other Unions' stage rows are rebuilt and cite no scene), The Dark-Winged Warrior 12/12 (EV-0764, shared by EV-0565 / EV-1093). I-375b (02-12-2026): an entry may carry \"label\": \"sceneTranscript\" (the quest gets that label): the JP-only event scenes that make_quiz_dramas.py / event_scene_texts.py write into the generated pack with their original ids (plan recon/tools/event_scenes.json), the JP scripts and pictures with the English lines of the khuxwiki transcripts of the worldwide game; 203 quest keys (A New Friend?, Summer Adventure, Dark-Winged Warrior 1/6/9, Banish the Heartless, Tasty Treats, Halloween Scenario #2/#5/#8, Time Attack #1/#5). docs/notes/events.md «I-375».",
+ "wwScenesNote": "I-375 follow-up (02-12-2026, wwTwinSceneOf): {unionTwinOf: key} gives a Union twin (rebuilt from another Union's row) the scenes of that quest as they are; a type-1 scene is per Union (the client plays id + unionId - 1, WW files 24208 01..05 etc.). I-375 (02-12-2026, make-events.js wwSceneOf): the original before and after scenes of a quest whose worldwide files the resources already serve (WW index names_v4.tsv or the generated pack stage_gen/files), served with the types of the original stage row (donor stage.json) instead of dramaOff; no label (the original files). {\"<quest key>\": {\"before\": [ids], \"beforeTypes\": [types], \"after\": [ids], \"afterTypes\": [types]}}; the ids must be the quest's own (record, in order), else the run stops. The Keyblade War Pt. 2 (EV-0929) and Pt. 3 (EV-0941, Ursus quests only: the other Unions' stage rows are rebuilt and cite no scene), The Dark-Winged Warrior 12/12 (EV-0764, shared by EV-0565 / EV-1093). I-375b (02-12-2026): an entry may carry \"label\": \"sceneTranscript\" (the quest gets that label): the JP-only event scenes that make_quiz_dramas.py / event_scene_texts.py write into the generated pack with their original ids (plan recon/tools/event_scenes.json), the JP scripts and pictures with the English lines of the khuxwiki transcripts of the worldwide game; 210 quest keys (A New Friend?, Summer Adventure, Dark-Winged Warrior 1/6/9, Banish the Heartless, Tasty Treats, Halloween Scenario #2/#5/#8, Time Attack #1/#5; user ruling 02-12: Alice & Cheshire Cat 4 and Tag Team Tournament 3 quests, the merged khuxwiki lines split at sentence boundaries). docs/notes/events.md «I-375».",
  "wwScenes": {
   "EV-0929/+0": {"before": [2400101, 2400301, 2400401], "beforeTypes": [0, 0, 0], "after": [2400501, 2400601, 2400701], "afterTypes": [0, 0, 0]},
   "EV-0929/+4": {"after": [2400801, 2400901, 2401001], "afterTypes": [0, 0, 0]},
@@ -385,7 +385,14 @@
   "EV-1237/+150": {"before": [1001071], "beforeTypes": [0]},
   "EV-1237/+151": {"after": [1001129], "afterTypes": [0], "label": "sceneTranscript"},
   "EV-1237/+160": {"before": [1001072, 1001135], "beforeTypes": [0, 0], "after": [1001138], "afterTypes": [0], "label": "sceneTranscript"},
-  "EV-1237/+161": {"after": [1001139, 2340801], "afterTypes": [0, 0], "label": "sceneTranscript"}
+  "EV-1237/+161": {"after": [1001139, 2340801], "afterTypes": [0, 0], "label": "sceneTranscript"},
+  "EV-0131/+10": {"after": [1640201], "afterTypes": [0], "label": "sceneTranscript"},
+  "EV-0131/+30": {"before": [1640301], "beforeTypes": [0], "label": "sceneTranscript"},
+  "EV-0131/+110": {"before": [1640501], "beforeTypes": [0], "label": "sceneTranscript"},
+  "EV-0131/+130": {"after": [1640601, 1640701, 1640801], "afterTypes": [0, 0, 0], "label": "sceneTranscript"},
+  "EV-0145/+0": {"before": [1450101], "beforeTypes": [0], "label": "sceneTranscript"},
+  "EV-0145/+130": {"after": [1450201, 1450301, 1450401], "afterTypes": [0, 0, 0], "label": "sceneTranscript"},
+  "EV-0145/+190": {"after": [1451201], "afterTypes": [0], "label": "sceneTranscript"}
  },
  "reasonText": {
   "shared": "This notice shares its quests with another row of the catalogue: they are built once, under the other row.",

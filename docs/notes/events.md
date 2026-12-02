@@ -2857,3 +2857,31 @@ manual fixes `tmp/i375b/fixes.json`, English lines `tmp/i375b/scene_texts/<drama
 - **Left without English:** The Hidden Menace (28 boards), Halloween lwf 2321201 / 2321301 (transcript found, the animation's text
   is drawn in JP textures), Fetching the Dwarfs Pt. 1 (box mismatch), Alice & Cheshire Cat and Tag Team Tournament (2016: text found
   but merged boxes; serving them needs a user ruling on splitting the English at sentence boundaries).
+
+**I-375b round 2 (user rulings 02-12).**
+- **Alice & Cheshire Cat (EV-0131) and Tag Team Tournament (EV-0145): merged khuxwiki lines split at sentence boundaries** (ruling:
+  every word kept, in order, only split; reviewed pair by pair against the Japanese; `tmp/i375b/fixes.json` «boxes», whose join is
+  checked equal to the join of the wiki lines). Every box keeps its JP speaker id, so a split must also fall where the speaker
+  changes. Built: The Cat's Meow Pt. 2 (5 boxes from 1 line), Through the Maze Pt. 1 (2 from 1; the «During quest» lines are map
+  NPC talk, not this scene), Pt. 9 (4 from 3), Pt. 11 (12 from 5); Tag Team ★ Round 1/7 (13 boxes from 7 lines + the stage direction
+  «Another tournament is about to begin...», the JP narration box), ★★ Round 7/7 (10 from 8), ★★★ Round 6/6 (5 from 4). Names
+  The White Rabbit 30181 and Hercules 30451 from the 2016 package; 9 more JP portraits / BG with no text drawn. Plan 120 dramas
+  (96 dialogues), 509 of the 575 boxes; event_config.json `wwScenes` 210 keys; Notices paragraph extended ({rebuilt} for the split).
+- **Not fitting at sentence boundaries:** The Cat's Meow Pt. 1 (the narration has 2 boxes, the transcript 1 sentence for both; the
+  2018 WW index lists both texts 201640108 / 201640109, so the second WW line existed and is not transcribed); Through the Maze
+  Pt. 6 (8 Cheshire Cat boxes, 6 English sentences); Tag Team ★★★ Round 5/6 (its before drama 1450701 has 8 Hades boxes and 6
+  English Hades sentences; the after drama 1451101 fits, but the quest needs both).
+- **Fetching the Dwarfs Pt. 1** (19 boxes, 20 lines): boxes 0-14 match one to one by meaning; then the JP has Snow White 15
+  «ありがとうございます», 16 «the dwarfs work in the mine», 17 «よろしくお願いします», Frog-hat 18 «quit sulking, let's go», while the
+  wiki has Snow White «Oh!», «Thank you.», «You're very kind.», Frog-hat «Quit crying and come with us!», Snow White «You'll find the
+  Dwarfs in the mine.». The JP speaker order puts the Frog-hat line last, the wiki puts a Snow White line after it: a join is
+  not enough, the wiki order would have to change. Not served.
+- **Searched again, nothing in English:** The Hidden Menace: khuxwiki file list (allimages «Hid», «Hidden», «Visit», «Menace»,
+  file-namespace search), the 28 quest pages and the event page (no picture but the banner; Wayback copies of 2025 equal),
+  the WW notice 38652 «2nd Anniversary Challenge Event!» (its only picture is the banner; text «Follow the hints to find hidden
+  enemies»), web and YouTube searches (no video, no guide); Reddit cannot be read by our tools. Halloween lwf 2321201 / 2321301:
+  no WW copy under any id (names_v4.tsv serves 2321001-2321101 and 2321401-2322101, not 2321201 / 2321301; the 2016 package and
+  the 2018 index have neither; no WW file shares their texture names). Their dialogue is text in the lwf itself (JP strings
+  «たすけて», «こわいよー», «みんなキミを驚かそうと思って» ...) plus glyph pictures «た», «す», «け», «て» (`tmp/i375b/jp_pics/
+  halloween_bitmaps.png`); the khuxwiki `/Script` transcripts have 10 / 8 English lines. An English version would be a rebuild of
+  the lwf strings and glyph pictures ({rebuilt}, not done: needs a ruling).
