@@ -963,15 +963,15 @@
   "I-350": {
    "thread": "1576579519500910594",
    "msg": "1576579519500910594",
-   "group": "OPEN",
-   "hash": "ed9abc90e52e6293",
+   "group": "TO VERIFY",
+   "hash": "a6d45eea1a101cdc",
    "name": "I-350 · Generated flat event maps: a «Defeat X within N turns» objective counted as N enemies"
   },
   "I-351": {
    "thread": "1576594967793500297",
    "msg": "1576594967793500297",
-   "group": "OPEN",
-   "hash": "0dad171cc27a9483",
+   "group": "TO VERIFY",
+   "hash": "07c76518ab833643",
    "name": "I-351 · Enemy rows served as family clones while the WW donor master has the original rows"
   },
   "I-352": {
@@ -1071,6 +1071,13 @@
    "group": "CLOSED",
    "hash": "7d3d9960bf509a05",
    "name": "I-365 · Weekly (party) missions can be collected without a party"
+  },
+  "I-366": {
+   "thread": "1577584263174299661",
+   "msg": "1577584263174299661",
+   "group": "OPEN",
+   "hash": "c01d9b3750e30d75",
+   "name": "I-366 · Enemy rows that differ from the donated 2021 WW master (not family clones): triage"
   }
  }
 }
