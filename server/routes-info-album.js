@@ -646,7 +646,7 @@ function updateNotice(realMs) {
 // the lines before the first section and any section not listed go to the first one, so nothing is dropped. The first notice
 // answers the old link #events (alias).
 const EVENT_GROUPS = [
-  { title: 'Event Quests: how they work', alias: 'events', sections: ['Opening hours', 'Event Catalog', 'Rewards', 'Event coins and boards', 'Boosters', 'Event Catalog notes'] },
+  { title: 'Event Quests: how they work', alias: 'events', sections: ['Opening hours', 'Event Catalog', 'Rewards', 'Tutorial Quests', 'Event coins and boards', 'Boosters', 'Event Catalog notes'] },
   { title: 'Event Challenges & High Scores', sections: ['Challenge events', 'High Score Challenges'] },
   { title: 'Bonus Times & login bonuses', sections: ['Bonus Times', 'Special login bonuses', 'Lux Boost'] },
   { title: 'Events of 2016-2018', sections: ['Events of 2016-2018', 'Gem quests', 'Org XIII events'] },
@@ -684,6 +684,11 @@ function eventNotices() {
       'For **Event Coins**, see **Event coins and boards** below. Each event\'s **Details** shows its original notice as it was.',
       'Event quests **never bring a Raid Boss** and do not fill the raid gauge. This is the original rule from January 24, 2019, when Raid Bosses began to appear only in raid events; before that date some event quests could bring one, so for older events it is {not original}.',
       'The story scenes before and after some event quests are not shown yet.',
+      // I-348 part 1 (02-12-2026): EV-1523, donor evStage row 210000, stages 78510-78560 (docs/notes/events.md «I-348 part 1»)
+      '## Tutorial Quests | six permanent «for Beginners» quests',
+      'The six **Tutorial Quests**, from «Equipping Medals for Beginners» to «Nova Attacks for Beginners» (Lv 5 to 30), are back: a permanent event from April 6, 2017 to the end of the service, with the original maps, objectives and rewards (30 Jewels for the first clear of each, Medals for the objectives, the Scrooge Medals of «Skills for Beginners» with their skills).',
+      'Their scenes, which explained each game mechanic before the quest, are not shown yet {not original}. They cost **no AP**, as in the original from January 24, 2019; before that date they cost AP, an amount no source records {not original}.',
+      'The objectives of «Equipping Medals for Beginners» pay the Louie and Moogle Medals of the later version of the quest also in 2017, when they paid Mythril materials {not original}.',
       '## Enemy graphics',
       'The enemies of many event quests had no complete graphics in the surviving game files. **37 of them** are rebuilt from the game\'s own files and were checked against the original look, with their special attacks: the twelve members of **Organization XIII**, **Queen Bee Ω, Assault Dragon, Titan, Ramuh, Behemoth Ω, Trickmaster Ω, Adventurer, Savage Spider, Scourge Spider, Wicked Spider, Malicious Spider, Driller Mole, Ribbitoad, Poisonous Pretender, Paralysis Pretender, False Master, Rush Ghost, Shred Ghost, Trick Ghost, White Mushroom, Rare Truffle, Nightmare Chirithy, Cloudy Sunrise, Circus Clown** and the **Keyblade wielder** who fights beside you against the Iron Giant.',
       'Most of their pieces are original pictures found elsewhere in the game files: in another animation of the same enemy, in its raid version, in a story scene or in the game\'s attack effects. Some pieces are {rebuilt}: an existing picture of the same size chosen by rule and checked against videos of the original game, a piece of a twin enemy, or an original picture resized to its slot.',

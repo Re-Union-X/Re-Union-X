@@ -441,7 +441,9 @@ const objText = (s, o = {}) => {
   const t = s.replace(/\s*<br\s*\/?>\s*/gi, ' ');
   return o.code === 14 && o.idType === 6 && o.id && t === `Trigger the skill ${o.id}` ? 'Trigger the skill %s' : t;
 };
-// Objectives of the record, in the submission field layout of the stage table
+// Objectives of the record, in the submission field layout of the stage table. A medal reward with an assigned skill (I-348:
+// the donor row 78520 «Skills for Beginners» pays Scrooge medals with Attack Boost II LV 15 ...: reward {skillId, skillLv,
+// skillType}) writes it in submissionSkill* as the original row; server.js objectiveReward gives the medal that skill
 function questSubs(q, where) {
   const list = q.objectives || [];
   if (list.length > 3) throw new Error(`events: ${where}: ${list.length} objectives`);
@@ -449,8 +451,8 @@ function questSubs(q, where) {
   const rw = (o) => o.reward || {};
   return { validSubmission: list.length, submissionRequire: each((o) => o.code), submissionName: each((o) => objText(o.text, o)), submissionDataType: each((o) => o.dataType),
     submissionIdType: each((o) => o.idType), submissionId: each((o) => o.id), submissionNum: each((o) => o.num), submissionRewardType: each((o) => rw(o).type || 0),
-    submissionItemId: each((o) => rw(o).id || 0), submissionSkillType: each(() => 0), submissionSkillId: each(() => 0), submissionSkillLv: each(() => 0),
-    submissionItemNum: each((o) => rw(o).num || 0) };
+    submissionItemId: each((o) => rw(o).id || 0), submissionSkillType: each((o) => (rw(o).skillId ? rw(o).skillType || 1 : 0)), submissionSkillId: each((o) => rw(o).skillId || 0),
+    submissionSkillLv: each((o) => (rw(o).skillId ? rw(o).skillLv || 0 : 0)), submissionItemNum: each((o) => rw(o).num || 0) };
 }
 function firstClearOf(q) {
   const list = q.firstClear || [];
@@ -1147,6 +1149,17 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
   // map key -> a stage row of the master that loads it (stageBinId, or its own id when the bin is 0)
   const byMap = new Map();
   for (const s of master.stage || []) byMap.set(s.stageBinId || s.stageId, s);
+  // I-348 (02-12-2026): the base master (stage_base.json) keeps one WW event row, 78510 «Equipping Medals for Beginners», that no
+  // evStage row lists: the quest's own original row (same stage id and name), not a raid / Special stage nor another quest's map
+  const listedStages = new Set();
+  for (const r of master.evStage || []) {
+    (r.stageId || []).slice(0, r.validStageId || 0).forEach((x) => listedStages.add(x));
+    if (r.validStageWidthId && r.stageStartId && r.stageEndId) listedStages.add(`${r.stageStartId}-${r.stageEndId}`);
+  }
+  const listed = (id) => listedStages.has(id) || [...listedStages].some((k) => typeof k === 'string' && id >= Number(k.split('-')[0]) && id <= Number(k.split('-')[1]));
+  const ownStubRow = (s, q) => !!(s && hasStage(q) && s.stageId === q.stageId && s.name === q.name && s.stageId < RAID_SPECIAL[0] && !listed(s.stageId));
+  // skill ids of the master (a medal reward with an assigned skill must name one; no skill table: not checked)
+  const skillIds = Array.isArray(master.skill) && master.skill.length ? new Set(master.skill.map((x) => x.skillId)) : null;
   const selected = selector(config);
   const resolveItem = itemResolver(master);
   const payable = payableOf(config, opts.builtBoosters ? new Set([...opts.builtBoosters].map(Number)) : null);
@@ -1294,7 +1307,7 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       for (const k of [q.stageId, mapKeyOf(q)]) {
         if (k >= RAID_SPECIAL[0] && k <= RAID_SPECIAL[1]) return `stage ${k}`;
         const s = byMap.get(k);
-        if (s && s.stageKind === STAGE_KIND) return `stage ${s.stageId}`;
+        if (s && s.stageKind === STAGE_KIND && !ownStubRow(s, q)) return `stage ${s.stageId}`;
       }
       return enemyIdsOf(q).includes(EGGCOGNITO) ? `quest ${q.stageId} (Eggcognito)` : null;
     }).find(Boolean);
@@ -1446,6 +1459,8 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       const paid = remapItems(aliasRewardTypes(q, aliases), resolveItem, payable);
       if (paid.unknownTypes.length) { item.reason = 'rewardTypeUnknown'; item.why = `${textOf('rewardTypeUnknown')} (${paid.unknownTypes.join('; ')})`; continue; }
       if (paid.missing.length) { item.reason = 'rewardItemMissing'; item.why = `${textOf('rewardItemMissing')} (${paid.missing.join('; ')})`; continue; }
+      const noSkill = skillIds ? (paid.q.objectives || []).map((o) => (o && o.reward) || {}).filter((r) => r.skillId && !skillIds.has(r.skillId)) : [];
+      if (noSkill.length) { item.reason = 'rewardItemMissing'; item.why = `${textOf('rewardItemMissing')} (${noSkill.map((r) => `skill ${r.skillId}`).join('; ')})`; continue; }
       q = paid.q;
       // «Booster only»: no objective or first-clear reward but Boosters. Drops are not counted (fix round 1, M5: a quest with drops
       // and only a Booster objective is held too; docs/notes/events.md)
@@ -1487,7 +1502,7 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
         continue;
       }
       const clash = byMap.get(mapKey);
-      if (clash) { item.reason = 'mapKeyUsed'; item.why = `map key ${mapKey} is the map of stage ${clash.stageId}`; continue; }
+      if (clash && !ownStubRow(clash, q0)) { item.reason = 'mapKeyUsed'; item.why = `map key ${mapKey} is the map of stage ${clash.stageId}`; continue; }
       // a generated map (genMapOf): listed in event_gen_maps.json (recon/tools/gen_story_maps.py, config key `events`), served or
       // not; with the map report (live run) served only once gen_story_maps.py has written it (maps.generated, its report): a stage
       // row never points at a map file the resources do not have. Its POI (no drops: reward row 1) is written by gen_story_maps.py

@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-01",
-  "summary": "Single player works from a new player to the end of the story (quest 979). Every worldwide raid of 2016-2021 is back (solo), and so are all 5,152 worldwide event quests and all 63 PvE Coliseum seasons (2016-2021). PvP is back with all 158 original weeks against generated opponents. Multiplayer does not exist yet.",
+  "summary": "Single player works from a new player to the end of the story (quest 979). Every worldwide raid of 2016-2021 is back (solo), and so are all 5,158 worldwide event quests and all 63 PvE Coliseum seasons (2016-2021). PvP is back with all 158 original weeks against generated opponents. Multiplayer does not exist yet.",
   "areas": [
     {
       "name": "Startup and home screen",
@@ -212,9 +212,9 @@
     {
       "name": "Events",
       "state": "done",
-      "detail": "All 5,152 event quests of the worldwide game, 2016-2021 (666 events): Gem Quests, Event Coin and challenge events, quizzes, Organization XIII, The Keyblade War, High Score Challenges, Hades and Moon Gem Cups, Booster Challenges and Damage Contests. They follow your Story week like the Shop, with an Event Catalog (one past event kept), 139 Event Boards, 428 Boosters, Bonus Times and special login bonuses. The events of April 2016 - March 2018, a period with little or no original event data left, are rebuilt on original or generated maps: every rebuilt part is labelled in the game.",
-      "done": 5152,
-      "total": 5152,
+      "detail": "All 5,158 event quests of the worldwide game, 2016-2021 (667 events): Gem Quests, Event Coin and challenge events, quizzes, Organization XIII, The Keyblade War, High Score Challenges, Hades and Moon Gem Cups, Booster Challenges and Damage Contests. They follow your Story week like the Shop, with an Event Catalog (one past event kept), 139 Event Boards, 428 Boosters, Bonus Times and special login bonuses. The events of April 2016 - March 2018, a period with little or no original event data left, are rebuilt on original or generated maps: every rebuilt part is labelled in the game.",
+      "done": 5158,
+      "total": 5158,
       "unit": "quests",
       "breakdown": {
         "title": "What is original and what is not",
@@ -290,7 +290,7 @@
             "detail": "Events follow your Story week instead of the real calendar. High Score and ranking rewards become score thresholds calibrated on the original scores. Enemies that only sometimes appeared show up about one run in two (the 2016 Countdown Fireworks 9 in 10)."
           }
         ],
-        "note": "2,006 of the 5,152 quests carry a label in the game that names what was rebuilt or differs from the original; the in-game Notices explain every label. Raid summons from event quests and the Union Cross and PvP events will come later."
+        "note": "2,012 of the 5,158 quests carry a label in the game that names what was rebuilt or differs from the original; the in-game Notices explain every label. Raid summons from event quests and the Union Cross and PvP events will come later."
       }
     },
     {

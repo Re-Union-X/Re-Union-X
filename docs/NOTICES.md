@@ -500,6 +500,14 @@ Event quests **never bring a Raid Boss** and do not fill the raid gauge. This is
 
 The story scenes before and after some event quests are not shown yet.
 
+### Tutorial Quests — six permanent «for Beginners» quests
+
+The six **Tutorial Quests**, from «Equipping Medals for Beginners» to «Nova Attacks for Beginners» (Lv 5 to 30), are back: a permanent event from April 6, 2017 to the end of the service, with the original maps, objectives and rewards (30 Jewels for the first clear of each, Medals for the objectives, the Scrooge Medals of «Skills for Beginners» with their skills).
+
+Their scenes, which explained each game mechanic before the quest, are not shown yet (not original). They cost **no AP**, as in the original from January 24, 2019; before that date they cost AP, an amount no source records (not original).
+
+The objectives of «Equipping Medals for Beginners» pay the Louie and Moogle Medals of the later version of the quest also in 2017, when they paid Mythril materials (not original).
+
 ### Event coins and boards — coins never expire
 
 **Event Coins** are back, with the **Event Boards**: today **139 Event Boards** in **32 board sets**, for 63 events. The quest list of these events has the **Event Boards** button. Event Coins come from objectives (**once**) and from enemy drops (at every clear, also for a kept event).

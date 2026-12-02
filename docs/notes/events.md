@@ -2368,6 +2368,45 @@ the enemies by level: which enemy carried which row is not recorded»), beside `
 - **Avatar Board Catalog, row progress icon** (user 30-11): every row with served boards ends its name with the icon of its PROGRESS chip: the gold crown (Completed), `unlocked.png` (In progress), the grey crown `todo.png` (Not started), the chip label as alt / title (`event-pages.js BOARD_PROG_MARK`); no served board, no icon. Page budget 130 KB (+3.2 KB).
 - **Avatar Board Catalog, TYPE «drawTicket»** (user 30-11): a real board group (the five free «Draw Ticket» boards of 2019-03-29..05-06) missing from `BOARD_TYPE_OPTS`, so the chip showed the bare key; now «Draw Ticket Boards» (make-events.js label) with the new icon key `ticket` (the original Draw Ticket icon, the Shop's `draw` one; `recon/tools/special_icons.py`, run it again to make `ticket.png`).
 
+## I-348 part 1: Tutorial Quests (02-12-2026)
+
+The six permanent «... for Beginners» quests are served as census record **EV-1523 «Tutorial Quests»** (type EQ, served by type,
+no `serve.censusIds` line). Built, dry-regenerated; live regen and bench pending.
+
+| Stage | Quest | Lv | World / room | Objective rewards (donor row) |
+|---|---|---|---|---|
+| 78510 | Equipping Medals for Beginners | 5 | Dwarf Woodlands, Dwarf's Cottage | Louie 6★ x5, Moogle 5★ x5, Moogle 3★ x10 |
+| 78520 | Skills for Beginners | 10 | Dwarf Woodlands, Path to the Mine | Scrooge 5★ (Attack Boost II LV 15), Scrooge 5★ (Defense Boost II LV 15), Scrooge 3★ (Poison LV 10) |
+| 78530 | Status Effects for Beginners | 15 | Wonderland, Curious Room | DiZ 5★, Huey & Dewey & Louie 6★, Moogle 6★ |
+| 78540 | Traits for Beginners | 20 | Dwarf Woodlands, Dwarf's Cottage 1st / 2nd Floor | Donald B 6★, Donald B 6★, Cid 10 6★ x2 |
+| 78550 | Special Attack Bonuses for Beginners | 25 | Daybreak Town, Rooftop | Donald B 6★ x2, x2, x1 |
+| 78560 | Nova Attacks for Beginners | 30 | Olympus Coliseum, Coliseum | Magic Mirror 6★ x2, x2, x1 |
+
+- **Sources.** Donor evStage row 210000 (category 3, type 3, stage range 78510..78560, every weekday, 2017-04-06 07:00 UTC to
+  2037) and the donor stage rows (objectives, rewards, 30 Jewels first clear, AP 0, music, raidBoss, before scenes 1800001..1800009),
+  on the JP 4.3.1 maps 78510..78560 (all complete, no stub). The khuxwiki pages agree on level, world, room, target, enemies and
+  rewards (the «Version 2.6.0+» tab of Equipping Medals for Beginners); one wiki typo («Collect 150 or Lux»).
+- **Window.** 2017-04-06 (WW update notes 27489: «Tutorial Quests have been added») to 2021-06-29, the last day of the game (notice
+  74823: «Tutorial Quests: will continue until the end of service»; the end of the permanent avatar boards). One card, listed every
+  Shop week from April 2017; the Event Catalog shows it once, under 2017. No Details notice (the census row has none; the update
+  notes are not an event notice).
+- **Medal rewards with a skill (make-events.js `questSubs`, test `objective_reward_skill`).** A record reward {skillId, skillLv,
+  skillType} is written in submissionSkillType / Id / Lv, as the donor row; server.js gives the medal that skill (as the Special
+  quests). A skill the master does not have holds the quest (rewardItemMissing). The three donor skills are ours by id and name.
+- **Base master row 78510 (make-events.js `ownStubRow`, test `base_stub_row_of_the_quest`).** The base master (stage_base.json)
+  keeps the WW row 78510 «Equipping Medals for Beginners» (stageKind 2, no scenes), listed by no evStage row. It made the record a
+  «raid or Special» quest and its map key «used». A master row with the quest's own stage id and name that no evStage row lists is
+  now the quest's own original row; a listed row, or one of another name, still holds the quest.
+- **Deviations (Notices, «Event Quests: how they work» › Tutorial Quests).** Scenes off (`dramaOff`: the scenes exist only in the
+  JP 4.3.1 files, in Japanese); AP 0 for the whole window (notice 49535: no AP from 2019-01-24; the earlier AP is unknown, khuxwiki
+  «ap=???»); Equipping Medals for Beginners pays the 2.6.0+ Medals also before that version (khuxwiki: Mythril Crystal x5 / Gem x5 /
+  Stone x10); the raid boss each quest could summon until 2019-01-24 (`raidSummonLater`, Behemoth / Trickmaster / Darkside / Guard
+  Armor) is not summoned, as for every event quest.
+- **Records.** Private driver `tmp/events/i348/build_i348a.py` (idempotent, its own file `i348_2017.json`; rerun after
+  build_i344g4.py in the rerun order).
+- **Dry regen** (make-events.js on copies, maps counted as imported): 968 entries, 5,158 of 5,158 quests served; +6 stage, +1 evStage
+  (23563), +0 reward, +0 enemy; no other entry changed. Card: the original banner (key of the donor row), fetched.
+
 ## Assessment of I-348 / I-352 / I-359 (02-12-2026, read-only)
 
 - **I-348** (donor WW master + JP 4.3.1 maps): «for Beginners» evStage 210000, 6 stages 78510-78560, maps 6/6 (S);

@@ -77,7 +77,7 @@ vicini, dai nomi dei widget cercati dal client e da immagini di riferimento dell
   boss restaurato (45 modelli, alcuni ricostruiti e approvati), i banner originali e una pagina Details per raid, raid
   settimanali che seguono la Storia, boss raid nelle missioni 4–825, Raid Coin e un Raid Catalog. Una regola raid non è
   originale (lunedì–venerdì l'AP originale, sabato–domenica 0 AP, Lux x2 e Bonus Time tutto il giorno).
-- **Missioni evento**, complete dal 30 novembre: tutte le **5.152** missioni evento di 666 eventi (tutti gli eventi worldwide),
+- **Missioni evento**, complete dal 30 novembre: tutte le **5.158** missioni evento di 667 eventi (tutti gli eventi worldwide),
   che seguono la Storia come lo Shop, con un Event Catalog (un evento passato tenuto), mappe, nemici, obiettivi, premi e
   probabilità di drop originali. Comprende le Gem Quest, gli eventi Event Coin, gli eventi sfida e battaglia, gli eventi
   dell'Organizzazione XIII, The Keyblade War, le **High Score Challenge** (67), le Hades e Moon Gem Cup, i Damage Contest e gli

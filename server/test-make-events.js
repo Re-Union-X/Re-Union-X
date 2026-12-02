@@ -3060,6 +3060,38 @@ const tests = {
     const gm4 = o4.genMaps.find((x) => x.stageId === ff.quests[0].stageId);
     assert.deepStrictEqual(gm4.areas[0].enemies.map((g) => g.map((m) => m.enemyId)), [[502], [504]], 'one row per attribute mark');
   },
+  // I-348 (02-12): the base master's row of the quest itself (same stage id and name, stageKind 2, no evStage row lists it: 78510
+  // «Equipping Medals for Beginners» in stage_base.json) is not a raid / Special stage nor another quest's map; a listed row, or a
+  // row of another name, still is
+  base_stub_row_of_the_quest() {
+    const stub = { ...storyRow(0, 2), stageId: 700950, id: 700950, name: 'Quest 700950', stageKind: 2 };
+    const m = master();
+    m.stage.push(stub);
+    const e1 = entry(build([record('B-1', [quest(700950, 2, [501])])], undefined, CONFIG, m), 'B-1');
+    assert.ok(e1.quests[0].served, JSON.stringify(e1.quests[0]));
+    const m2 = master();
+    m2.stage.push(stub);
+    m2.evStage.push({ eventStageId: 9000, validStageId: 0, stageId: [], validStageWidthId: 1, stageStartId: 700940, stageEndId: 700960 });
+    const e2 = entry(build([record('B-2', [quest(700950, 2, [501])])], undefined, CONFIG, m2), 'B-2');
+    assert.ok(!e2.quests[0].served && /raid or Special/.test(e2.why), 'a row an evStage row lists stays a raid / Special stage');
+    const m3 = master();
+    m3.stage.push({ ...stub, name: 'Other quest' });
+    assert.ok(!entry(build([record('B-3', [quest(700950, 2, [501])])], undefined, CONFIG, m3), 'B-3').quests[0].served, 'another name');
+  },
+  // I-348 (02-12): a medal reward with an assigned skill (donor row 78520: Scrooge 5★ with Attack Boost II LV 15) is written in
+  // submissionSkillType / Id / Lv; a skill the master does not have holds the quest (rewardItemMissing)
+  objective_reward_skill() {
+    const q = quest(700960, 1, [501]);
+    q.objectives[2].reward = { type: 3, id: 90011, num: 1, name: 'Quest Medal 6★', skillType: 3, skillId: 7, skillLv: 15 };
+    const m = { ...master(), skill: [{ skillId: 7, name: 'Skill 7', maxLv: 15 }] };
+    const out = build([record('K-1', [q])], undefined, CONFIG, m);
+    assert.ok(entry(out, 'K-1').quests[0].served);
+    const row = out.stage.find((s) => s.stageId === entry(out, 'K-1').quests[0].stageId);
+    assert.deepStrictEqual([row.submissionSkillType, row.submissionSkillId, row.submissionSkillLv], [[0, 0, 3], [0, 0, 7], [0, 0, 15]]);
+    const out2 = build([record('K-2', [q])], undefined, CONFIG, { ...master(), skill: [{ skillId: 8, name: 'Skill 8', maxLv: 15 }] });
+    assert.strictEqual(entry(out2, 'K-2').quests[0].reason, 'rewardItemMissing');
+    assert.match(entry(out2, 'K-2').quests[0].why, /skill 7/);
+  },
 };
 
 // three 24 h day rows A (stages s1 s2), B (s1..s4), C (s1..s6, 10 days); quests deduped as build_challenge.py writes them
