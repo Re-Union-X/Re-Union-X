@@ -24,7 +24,8 @@
 // {ticket: currency, num} 41 (payType 8 Shop currency, index in `tickets` = gacha.TICKET_CURRENCIES; Bronze/Silver/Gold
 // Tickets have no Shop currency here and are rejected, docs/notes/campaigns.md).
 // Tests: own (any copy), saBonus (Special Attack Bonus unlocked: guiltFactor > 0; with `guilt` at least that bonus, in
-// hundredths of %: 10000 = 100%, Royal Captain notice 23795), traits (at least `traits` traits).
+// hundredths of %: 10000 = 100%, Royal Captain notice 23795), traits (at least `traits` traits). A requirement of an `any` option
+// with boosted: true counts only the Boosted rows of its Medals (groupId set; Royal Magician notice 23804).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -46,11 +47,16 @@ function compile(campaigns, { medals = [], materials = [], titles = [], skills =
     idsByName.get(m.name).add(m.medalId);
   }
   const normalOf = (name, rare) => medals.find((m) => m.name === name && m.rare === rare && !m.groupId);
-  const idsOf = (names, where) => {
+  const groupOf = new Map(medals.map((m) => [m.medalId, m.groupId]));
+  // boosted: only the Boosted rows of the Medal (groupId set: Royal Magician notice 23804, the Boosted Classic Donald)
+  const idsOf = (names, where, boosted = false) => {
     const out = new Set();
     for (const n of names || []) {
       const s = idsByName.get(n);
-      if (!s) errors.push(`${where}: Medal «${n}» not in the master`); else for (const id of s) out.add(id);
+      if (!s) { errors.push(`${where}: Medal «${n}» not in the master`); continue; }
+      const ids = [...s].filter((id) => !boosted || groupOf.get(id));
+      if (!ids.length) errors.push(`${where}: no Boosted «${n}» in the master`);
+      for (const id of ids) out.add(id);
     }
     return out;
   };
@@ -97,7 +103,7 @@ function compile(campaigns, { medals = [], materials = [], titles = [], skills =
     const before = errors.length, cond = { ...c.condition }, w = c.id;
     if (cond.medals) cond.ids = idsOf(cond.medals, w);
     if (cond.medals && cond.kind === 'each') cond.idsByMedal = cond.medals.map((n) => idsByName.get(n) || new Set());
-    if (cond.options) cond.options = cond.options.map((opt) => opt.map((req) => ({ ...req, ids: idsOf(req.medals, w) })));
+    if (cond.options) cond.options = cond.options.map((opt) => opt.map((req) => ({ ...req, ids: idsOf(req.medals, w, req.boosted) })));
     if (cond.banners) {
       cond.drawIds = cond.banners.map((b) => drawIdOf(b));
       cond.banners.forEach((b, i) => { if (cond.drawIds[i] === undefined) errors.push(`${w}: Deal ${b} not in the catalogue`); });

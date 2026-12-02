@@ -771,6 +771,7 @@ const RAW_NOTICES = [
       '**HD King Mickey** (3 dots): for HD Sora, and again for HD Riku, with the Special Attack Bonus unlocked (Black Friday 2016).',
       '**Key Art #1** (2 dots): for Illustrated Xion, for HD Axel and for Casual Roxas with the Special Attack Bonus unlocked (December 2016).',
       '**Royal Captain**: for a Classic Goofy with a 100% Special Attack Bonus, the title of the Classic Goofy event (January 2017).',
+      '**Royal Magician**: for a **Boosted Classic Donald** with the Special Attack Bonus unlocked, the title of the Classic Donald event (January 2017). The Boosted Classic Donald (1,000 more Strength) is a rare drop of the target of the Classic Donald Quest; its drop rate is lost, so it is that of the other Boosted drop of the 2017 event quests (10%) {rebuilt}.',
       '**Key Art #5** (3 dots): for Illustrated KH II Kairi and for Illustrated KH II Sora with the Special Attack Bonus unlocked (April 2017).',
       '**13 Organization XIII A Medals** (5 dots) and a **Scrooge** with ATK B III Max & SP GA 2: for owning both Key Art #6 and Key Art #7, or one of them with the Special Attack Bonus unlocked (May 2017).',
       '**Fantasia Mickey B and 2,000 Jewels**: the 80,000 followers goal of the official Twitter account (May 2017).',
@@ -792,7 +793,7 @@ const RAW_NOTICES = [
       'A campaign starts when your **Story** reaches the week it began in the original game, like the Shop, and then **never ends**: the original deadlines would make these Medals impossible to get later {not original}. Medals you already own count. The rewards arrive in the Present Box when you open the Home screen or the Present Box, each reward **only once** (not again for duplicates of the same Medal, except where a campaign counted every copy). Presents never expire on this server.',
       'The original game sent these rewards some days after the campaign ended; here they arrive as soon as the condition is met.',
       '## Not here yet',
-      'The **Royal Magician** title of the January 2017 Classic Donald event: it went to the players who unlocked the Special Attack Bonus of a **Boosted Classic Donald**, a rare drop of the event quest, and that Boosted Medal is not in the game data (the quest drops the normal Classic Donald only). The campaigns that gave 1,000 Jewels for each Sora & Moogle, Illustrated Moogle, Toon Moogle or KH II Sora & Moogle Medal you owned (2017-2018): those Medals are not in the game data.'] },
+      'The campaigns that gave 1,000 Jewels for each Sora & Moogle, Illustrated Moogle, Toon Moogle or KH II Sora & Moogle Medal you owned (2017-2018): those Medals are not in the game data.'] },
   // seasonal home plazas (I-233, user decisions 05-11): server/home-plaza.js, make-game-tables.js mypageBackground,
   // originals.tsv section 50; docs/notes/home_profilo.md#seasonal-backgrounds
   { date: '11/05', tag: 'INFORMATION', title: 'Seasonal Home Plaza',

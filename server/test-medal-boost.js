@@ -116,5 +116,11 @@ check(pr && pr.added === 1 && pr.missing === 1 && rowsR.some((x) => x.medalId ==
   `Raid Board boosted: +1,000 STR only (${JSON.stringify(pr)})`);
 fs.rmSync(tmpR, { recursive: true, force: true });
 
+// the Boosted Classic Donald of EV-0116 (notice 23804: 1,000 more attack; donor WW row 123186 = 6★, groupId 23186): Royal Magician title
+{
+  const real = JSON.parse(fs.readFileSync(path.join(__dirname, 'raid_config.json'), 'utf8')).boards.boostedMedals;
+  check(real.some((m) => m.name === 'Classic Donald' && m.rare === 6 && m.str === 1000 && m.def === 0 && /23804/.test(m.source)), 'Boosted Classic Donald 6★ +1,000 STR in raid_config boostedMedals');
+}
+
 if (errors.length) { console.log(`ERRORI (${errors.length})`); errors.forEach((e) => console.log(' -', e)); process.exit(1); }
 console.log('OK: righe boosted (id, badge, statistiche, indice, patch idempotente, famiglie)');

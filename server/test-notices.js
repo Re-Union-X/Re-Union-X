@@ -39,11 +39,12 @@ check(n.NOTICES.some((x) => x.title === 'Missions' && /are given once/.test(x.bo
 check(n.NOTICES.some((x) => x.title === 'Differences in detail' && /draw rates are reconstructed/.test(x.body.join(' '))), 'probabilita nelle differenze');
 check(n.NOTICES.some((x) => x.title === 'Campaign Rewards' && /#ChirithyMini/.test(x.body.join(' ')) && /80,000 followers/.test(x.body.join(' ')) && /Halloween Screenshot Contest/.test(x.body.join(' ')) && /goal reached by the players on Twitter/.test(x.body.join(' '))), 'Campaign Rewards: social-goal prizes (Part 10d)');
 check(n.NOTICES.some((x) => x.title === 'Campaign Rewards' && /about every two weeks/.test(x.body.join(' '))), 'Campaign Rewards: #ChirithyMini about every two weeks (review 23-11)');
-{ // Royal Captain served (100% Sp. Atk Bonus on Classic Goofy), Royal Magician and the Moogle Jewels still missing, Timeless River Mickey = login (02-12)
+{ // Royal Captain served (100% Sp. Atk Bonus on Classic Goofy), Royal Magician served (Boosted Classic Donald), the Moogle Jewels still missing, Timeless River Mickey = login (02-12)
   const cr = (n.NOTICES.find((x) => x.title === 'Campaign Rewards') || { body: [] }).body.join(' ');
   const notHere = cr.split('## Not here yet')[1] || '';
   check(/Royal Captain\*\*: for a Classic Goofy with a 100% Special Attack Bonus/.test(cr) && !/Royal Captain/.test(notHere), 'Campaign Rewards: Royal Captain served');
-  check(/Royal Magician/.test(notHere) && /Boosted Classic Donald/.test(notHere) && /Toon Moogle/.test(notHere), 'Campaign Rewards: Royal Magician and Moogle Jewels not here yet');
+  check(/Royal Magician\*\*: for a \*\*Boosted Classic Donald\*\* with the Special Attack Bonus unlocked/.test(cr) && !/Royal Magician/.test(notHere), 'Campaign Rewards: Royal Magician served (02-12)');
+  check(/Toon Moogle/.test(notHere), 'Campaign Rewards: the Moogle Jewels still not here yet');
   check(!/Timeless River Mickey/.test(notHere) && !/Proud Quest/.test(cr), 'Campaign Rewards: Timeless River Mickey is not missing');
 }
 check(n.NOTICES.some((x) => x.title === 'Differences in detail' && /Present Box holds up to \*\*500\*\*/.test(x.body.join(' ')) && /\*\*they never expire\*\*/.test(x.body.join(' '))), 'Differences: Present Box limit 500 (user 23-11)');

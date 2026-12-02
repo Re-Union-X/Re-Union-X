@@ -44,6 +44,15 @@ const total = (rows) => rows.reduce((s, r) => s + r.num, 0);
   check(total(sent(c, st([{ medalId: 1000001, guiltFactor: 10000 }]), g)) === 1, 'saBonus guilt 10000: 100% = 1');
   check(total(sent(c, st([{ medalId: 1, guiltFactor: 10000 }]), g)) === 0, 'saBonus guilt 10000: once');
 }
+{ // saBonus on the Boosted copy only (boosted: true, Royal Magician notice 23804): the normal Medal does not count
+  const c = comp(mk({ kind: 'any', options: [[{ test: 'saBonus', boosted: true, medals: ['A'] }]] })), g = {};
+  check(c[0].condition.options[0][0].ids.size === 1 && c[0].condition.options[0][0].ids.has(1000001), 'saBonus boosted: only the boosted row');
+  check(total(sent(c, st([{ medalId: 1, guiltFactor: 10000 }]), g)) === 0, 'saBonus boosted: the normal Medal = 0');
+  check(total(sent(c, st([{ medalId: 1000001, guiltFactor: 0 }]), g)) === 0, 'saBonus boosted: locked bonus = 0');
+  check(total(sent(c, st([{ medalId: 1000001, guiltFactor: 100 }]), g)) === 1, 'saBonus boosted: unlocked = 1');
+  const bad = cg.compile([mk({ kind: 'any', options: [[{ test: 'saBonus', boosted: true, medals: ['B'] }]] })], { medals: M });
+  check(bad.errors.length === 1 && /no Boosted/.test(bad.errors[0]), 'saBonus boosted: a Medal without a boosted row is an error');
+}
 { // any with an option of two requirements
   const c = comp(mk({ kind: 'any', options: [[{ test: 'own', medals: ['A'] }, { test: 'own', medals: ['B'] }], [{ test: 'saBonus', medals: ['C'] }]] }));
   check(total(sent(c, st([{ medalId: 1 }]), {})) === 0, 'any: A alone = 0');
@@ -138,6 +147,9 @@ check(byId.get('annaelsa-2018').condition.drawIds[0] > 0 && byId.get('sntva-trai
 const rc = byId.get('royalcaptain-2017');
 check(JSON.stringify(rc?.reward) === '[{"type":7,"id":12048,"num":1}]' && rc.start === '2017-01-01', 'Royal Captain title 12048 from 2017-01-01');
 check(rc && rc.condition.options[0][0].guilt === 10000 && [300790, 300791].every((id) => rc.condition.options[0][0].ids.has(id)), 'Royal Captain: Classic Goofy 6/7 star at 100% Sp. Atk Bonus');
+const rm = byId.get('royalmagician-2017'), rmReq = rm?.condition.options[0][0];
+check(JSON.stringify(rm?.reward) === '[{"type":7,"id":12050,"num":1}]' && rm.start === '2017-01-08' && rm.notice === 23804, 'Royal Magician title 12050 from 2017-01-08 (notice 23804)');
+check(rmReq && rmReq.test === 'saBonus' && !rmReq.guilt && rmReq.ids.size === 1 && rmReq.ids.has(1300793), 'Royal Magician: Special Attack Bonus unlocked on the Boosted Classic Donald 6★ (1300793) only');
 const social = real.campaigns.filter((c) => c.condition.kind === 'date');
 const fmb = (id) => (byId.get(id)?.reward || []).some((r) => r.type === 3 && r.num === 1 && rd('medal').find((m) => m.medalId === r.id)?.name === 'Fantasia Mickey B');
 const socialJewels = (id) => (byId.get(id)?.reward || []).filter((r) => r.type === 2).reduce((s, r) => s + r.num, 0);
