@@ -40,6 +40,50 @@ def fixture(t):
     return jp, b16, texts, out, served, plan
 
 
+def ww_texts(t):
+    """I-375c: "texts": "ww" dramas take the original worldwide text files; ww pictures and names win over JP / 2016"""
+    jp, b16, texts, out, served, plan = fixture(t)
+    ww = os.path.join(t, 'ww')
+    put(ww, 'text/drama/201000601.txt', 'Seek out the Cheshire Cat\nand ask about the jam.')
+    put(ww, 'text/drama/201000602.txt', b'\x00')   # an original empty box
+    put(ww, 'text/drama/201000603.txt', 'So, I set up this soiree knowing who you\'d choose as your\x0cpartner.')
+    put(ww, 'text/drama/200030011.txt', 'Cloud')
+    put(ww, 'img/light/NPC/38995.png', b'\x89BTF ww picture')
+    put(ww, 'img/light/SEQ/1000601.l', open(os.path.join(jp, 'img', 'light', 'SEQ', '1000601.l'), 'rb').read())
+    os.remove(os.path.join(texts, '1000601.json'))   # the transcript lines are not read for a "ww" drama
+    wplan = {'1000601': {'kind': 'dialogue', 'texts': 'ww'}, '1001051': {'kind': 'board'}}
+    items = est.jobs(wplan, texts, jp, b16, served, ww)
+    got = dict(items)
+    w = lambda rel: os.path.join(ww, *rel.split('/'))  # noqa: E731
+    # ww_texts_as_they_are: every box file from ww (bytes kept, the NUL box too), the picture and the name from ww
+    for rel in ('text/drama/201000601.txt', 'text/drama/201000602.txt', 'text/drama/201000603.txt', 'text/drama/200030011.txt',
+                'img/light/NPC/38995.png'):
+        assert got[rel] == w(rel), rel
+    assert got['img/light/NPC/38101.png'].startswith(jp) and got['text/drama/200030401.txt'] == b'Keyblade Wielder'
+    # ww_files_rewritten: a file of the pack is replaced when its source is the worldwide folder
+    os.makedirs(os.path.join(out, 'img', 'light', 'NPC'), exist_ok=True)
+    open(os.path.join(out, 'img', 'light', 'NPC', '38995.png'), 'wb').write(b'old JP copy')
+    open(os.path.join(out, 'img', 'light', 'NPC', '38101.png'), 'wb').write(b'pack')
+    assert est.write(items, out, ww) == len(items) - 1
+    assert open(os.path.join(out, 'img', 'light', 'NPC', '38995.png'), 'rb').read() == b'\x89BTF ww picture'
+    assert open(os.path.join(out, 'text', 'drama', '201000602.txt'), 'rb').read() == b'\x00'
+    # stops: a missing box file, Japanese, a blank file, a WW script that differs, an unknown texts value, no ww folder
+    os.remove(w('text/drama/201000603.txt'))
+    raises(lambda: est.jobs(wplan, texts, jp, b16, served, ww), 'no worldwide text file text/drama/201000603.txt')
+    put(ww, 'text/drama/201000603.txt', '「……」')
+    raises(lambda: est.jobs(wplan, texts, jp, b16, served, ww), 'empty or not English')
+    put(ww, 'text/drama/201000603.txt', '  ')
+    raises(lambda: est.jobs(wplan, texts, jp, b16, served, ww), 'empty or not English')
+    put(ww, 'text/drama/201000603.txt', b'\xff\xfe')
+    raises(lambda: est.jobs(wplan, texts, jp, b16, served, ww), 'not UTF-8')
+    put(ww, 'text/drama/201000603.txt', 'Partner.')
+    raises(lambda: est.jobs(wplan, texts, jp, b16, served | {'text/drama/201000603.txt'}, ww), 'serve text/drama/201000603.txt')
+    raises(lambda: est.jobs({'1000601': {'kind': 'dialogue', 'texts': 'other'}}, texts, jp, b16, served, ww), 'is not "ww"')
+    raises(lambda: est.jobs(wplan, texts, jp, b16, served, None), 'no worldwide text file')
+    put(ww, 'img/light/SEQ/1000601.l', rec(4001, 5005, 0, 0, 0))
+    raises(lambda: est.jobs(wplan, texts, jp, b16, served, ww), 'differs from the JP one')
+
+
 def raises(fn, pattern):
     try:
         fn()
@@ -63,9 +107,9 @@ def main():
         assert 'img/light/NPC/38101.png' in got and 'img/light/SEQ/1001051.l' in got
         assert est.write(items, out) == len(items)
         assert open(os.path.join(out, 'text', 'drama', '201000602.txt'), encoding='utf-8').read() == 'Hi, ${PLAYER}.'
-        # pack_files_kept: a picture already in the pack stays; our scripts and lines are rewritten
+        # pack_files_kept: a picture already in the pack stays; our scripts and text/drama files (lines, names) are rewritten
         open(os.path.join(out, 'img', 'light', 'NPC', '38995.png'), 'wb').write(b'pack')
-        assert est.write(items, out) == len(items) - 4
+        assert est.write(items, out) == len(items) - 2
         assert open(os.path.join(out, 'img', 'light', 'NPC', '38995.png'), 'rb').read() == b'pack'
         # stops: a box without a line, an extra line, Japanese, a board with text, a served script or line, missing sources
         lines = json.load(open(os.path.join(texts, '1000601.json')))
@@ -90,6 +134,8 @@ def main():
         put(jp, 'img/light/SEQ/1001052.l', rec(4099, 0, 0, 0, 0))
         raises(lambda: est.jobs({'1001052': {'kind': 'board'}}, texts, jp, b16, served), 'unknown command 4099')
         raises(lambda: est.served_names(os.path.join(t, 'none.tsv')), 'no worldwide resource index')
+    with tempfile.TemporaryDirectory() as t:
+        ww_texts(t)
     print('test_event_scene_texts: OK')
     return 0
 

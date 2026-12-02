@@ -156,7 +156,7 @@
   "EV-1523/+40": {"ids": [1800006, 1800007], "label": "sceneScreenshot"},
   "EV-1523/+50": {"ids": [1800008, 1800009], "label": "sceneScreenshot"}
  },
- "wwScenesNote": "I-375 follow-up (02-12-2026, wwTwinSceneOf): {unionTwinOf: key} gives a Union twin (rebuilt from another Union's row) the scenes of that quest as they are; a type-1 scene is per Union (the client plays id + unionId - 1, WW files 24208 01..05 etc.). I-375 (02-12-2026, make-events.js wwSceneOf): the original before and after scenes of a quest whose worldwide files the resources already serve (WW index names_v4.tsv or the generated pack stage_gen/files), served with the types of the original stage row (donor stage.json) instead of dramaOff; no label (the original files). {\"<quest key>\": {\"before\": [ids], \"beforeTypes\": [types], \"after\": [ids], \"afterTypes\": [types]}}; the ids must be the quest's own (record, in order), else the run stops. The Keyblade War Pt. 2 (EV-0929) and Pt. 3 (EV-0941, Ursus quests only: the other Unions' stage rows are rebuilt and cite no scene), The Dark-Winged Warrior 12/12 (EV-0764, shared by EV-0565 / EV-1093). I-375b (02-12-2026): an entry may carry \"label\": \"sceneTranscript\" (the quest gets that label): the JP-only event scenes that make_quiz_dramas.py / event_scene_texts.py write into the generated pack with their original ids (plan recon/tools/event_scenes.json), the JP scripts and pictures with the English lines of the khuxwiki transcripts of the worldwide game; 210 quest keys (A New Friend?, Summer Adventure, Dark-Winged Warrior 1/6/9, Banish the Heartless, Tasty Treats, Halloween Scenario #2/#5/#8, Time Attack #1/#5; user ruling 02-12: Alice & Cheshire Cat 4 and Tag Team Tournament 3 quests, the merged khuxwiki lines split at sentence boundaries). docs/notes/events.md «I-375».",
+ "wwScenesNote": "I-375 follow-up (02-12-2026, wwTwinSceneOf): {unionTwinOf: key} gives a Union twin (rebuilt from another Union's row) the scenes of that quest as they are; a type-1 scene is per Union (the client plays id + unionId - 1, WW files 24208 01..05 etc.). I-375 (02-12-2026, make-events.js wwSceneOf): the original before and after scenes of a quest whose worldwide files the resources already serve (WW index names_v4.tsv or the generated pack stage_gen/files), served with the types of the original stage row (donor stage.json) instead of dramaOff; no label (the original files). {\"<quest key>\": {\"before\": [ids], \"beforeTypes\": [types], \"after\": [ids], \"afterTypes\": [types]}}; the ids must be the quest's own (record, in order), else the run stops. The Keyblade War Pt. 2 (EV-0929) and Pt. 3 (EV-0941, Ursus quests only: the other Unions' stage rows are rebuilt and cite no scene), The Dark-Winged Warrior 12/12 (EV-0764, shared by EV-0565 / EV-1093). I-375b (02-12-2026): an entry may carry \"label\": \"sceneTranscript\" (the quest gets that label): the JP-only event scenes that make_quiz_dramas.py / event_scene_texts.py write into the generated pack with their original ids (plan recon/tools/event_scenes.json), the JP scripts and pictures with the English lines of the khuxwiki transcripts of the worldwide game; 210 quest keys (A New Friend?, Summer Adventure, Dark-Winged Warrior 1/6/9, Banish the Heartless, Tasty Treats, Halloween Scenario #2/#5/#8, Time Attack #1/#5; user ruling 02-12: Alice & Cheshire Cat 4 and Tag Team Tournament 3 quests, the merged khuxwiki lines split at sentence boundaries). I-375c (02-12-2026): label \"sceneWwText\" = the ORIGINAL worldwide text files (2018 WW download container, plan \"texts\": \"ww\"), the script identical to the JP one: Alice & Cheshire Cat (EV-0131) all 6 scene quests and Tag Team Tournament (EV-0145) all 4, replacing the split transcripts: 10 quest keys (193 keep sceneTranscript). docs/notes/events.md «I-375».",
  "wwScenes": {
   "EV-0929/+0": {"before": [2400101, 2400301, 2400401], "beforeTypes": [0, 0, 0], "after": [2400501, 2400601, 2400701], "afterTypes": [0, 0, 0]},
   "EV-0929/+4": {"after": [2400801, 2400901, 2401001], "afterTypes": [0, 0, 0]},
@@ -386,13 +386,16 @@
   "EV-1237/+151": {"after": [1001129], "afterTypes": [0], "label": "sceneTranscript"},
   "EV-1237/+160": {"before": [1001072, 1001135], "beforeTypes": [0, 0], "after": [1001138], "afterTypes": [0], "label": "sceneTranscript"},
   "EV-1237/+161": {"after": [1001139, 2340801], "afterTypes": [0, 0], "label": "sceneTranscript"},
-  "EV-0131/+10": {"after": [1640201], "afterTypes": [0], "label": "sceneTranscript"},
-  "EV-0131/+30": {"before": [1640301], "beforeTypes": [0], "label": "sceneTranscript"},
-  "EV-0131/+110": {"before": [1640501], "beforeTypes": [0], "label": "sceneTranscript"},
-  "EV-0131/+130": {"after": [1640601, 1640701, 1640801], "afterTypes": [0, 0, 0], "label": "sceneTranscript"},
-  "EV-0145/+0": {"before": [1450101], "beforeTypes": [0], "label": "sceneTranscript"},
-  "EV-0145/+130": {"after": [1450201, 1450301, 1450401], "afterTypes": [0, 0, 0], "label": "sceneTranscript"},
-  "EV-0145/+190": {"after": [1451201], "afterTypes": [0], "label": "sceneTranscript"}
+  "EV-0131/+0": {"before": [1640101], "beforeTypes": [0], "label": "sceneWwText"},
+  "EV-0131/+10": {"after": [1640201], "afterTypes": [0], "label": "sceneWwText"},
+  "EV-0131/+30": {"before": [1640301], "beforeTypes": [0], "label": "sceneWwText"},
+  "EV-0131/+80": {"before": [1640401], "beforeTypes": [0], "label": "sceneWwText"},
+  "EV-0131/+110": {"before": [1640501], "beforeTypes": [0], "label": "sceneWwText"},
+  "EV-0131/+130": {"after": [1640601, 1640701, 1640801], "afterTypes": [0, 0, 0], "label": "sceneWwText"},
+  "EV-0145/+0": {"before": [1450101], "beforeTypes": [0], "label": "sceneWwText"},
+  "EV-0145/+130": {"after": [1450201, 1450301, 1450401], "afterTypes": [0, 0, 0], "label": "sceneWwText"},
+  "EV-0145/+180": {"before": [1450501, 1450701, 1450801, 1450901], "beforeTypes": [0, 0, 0, 0], "after": [1451101], "afterTypes": [0], "label": "sceneWwText"},
+  "EV-0145/+190": {"after": [1451201], "afterTypes": [0], "label": "sceneWwText"}
  },
  "reasonText": {
   "shared": "This notice shares its quests with another row of the catalogue: they are built once, under the other row.",
@@ -531,7 +534,8 @@
   "quizBoardFootage": "The original question board of this quiz is not in the surviving game files: it was redrawn from footage of the original game, with the same text and layout.",
   "quizBoardScreenshot": "The original question board of this quiz is not in the surviving game files: it comes from a screenshot of the original game (khuxwiki), scaled to the game screen, with the SKIP button of the screenshot removed.",
   "sceneScreenshot": "The worldwide picture of this explanation scene is not in the surviving game files: the original English board comes from a screenshot of the original worldwide game (khuxwiki), scaled to the game screen.",
-  "sceneTranscript": "The worldwide files of this scene are not in the surviving game data: it plays the Japanese version's script and pictures with the English lines of the original worldwide game, from the transcript on its khuxwiki quest page."
+  "sceneTranscript": "The worldwide files of this scene are not in the surviving game data: it plays the Japanese version's script and pictures with the English lines of the original worldwide game, from the transcript on its khuxwiki quest page.",
+  "sceneWwText": "This scene plays the original English text files of the worldwide game, recovered from a worldwide resource container of 2018, with its scene script; the portraits and backgrounds the surviving worldwide files lack come from the Japanese version of the game files."
  },
  "roomWorldsNote": "make-events.js (Task 5 Step 2, fix round 1): the rooms of an imported event map must be of the quest's world: roomWorlds = world of a room prefix (as gen_tours_v2.py WIDX; a prefix missing here counts as another world). neutralRooms {prefix: home world}: DG (Corridor of Darkness DG_0200, arenas DG_0100) fits world 1 Daybreak Town, where the original quests stand on DG rooms alone, or any world when the map also has a room of the quest's world (the Beast's Castle quiz quests). worldExceptions {map key: why}: maps checked by hand, the quest keeps the donor world. Else the quest is worldMismatch.",
  "roomWorlds": { "DB": 1, "DW": 2, "WL": 3, "AG": 4, "OC": 5, "BC": 6, "CD": 7, "ED": 8, "CS": 11, "HD": 12, "NL": 13, "SR": 14, "KG": 15, "SA": 16 },

@@ -1,5 +1,5 @@
 {
- "_doc": "Event quest scenes kept only in the Japanese 4.3.1 data (I-375, 02-12-2026), served with their original ids by make_quiz_dramas.py (event_scene_texts.py): drama id -> kind, records, source. dialogue: the JP SEQ script as it is, its text boxes in English from a transcript of the worldwide game (khuxwiki quest page «Script»), private (tmp/i375b/scene_texts); board: a picture script with no text (the Summer Adventure DAY cards and scene pictures, no words drawn), served as it is. Pictures and speaker names the resources lack come from JP 4.3.1 (pictures, no text drawn) and the 2016 worldwide package (names). Ids only.",
+ "_doc": "Event quest scenes kept only in the Japanese 4.3.1 data (I-375, 02-12-2026), served with their original ids by make_quiz_dramas.py (event_scene_texts.py): drama id -> kind, records, source. dialogue: the JP SEQ script as it is, its text boxes in English from a transcript of the worldwide game (khuxwiki quest page «Script»), private (tmp/i375b/scene_texts); board: a picture script with no text (the Summer Adventure DAY cards and scene pictures, no words drawn), served as it is. Pictures and speaker names the resources lack come from JP 4.3.1 (pictures, no text drawn) and the 2016 worldwide package (names). I-375c (02-12-2026): a dialogue with \"texts\": \"ww\" takes the ORIGINAL worldwide text files of its boxes (the 2018 WW download container, private tmp/i375c/ww2018; Alice & Cheshire Cat EV-0131 and Tag Team Tournament EV-0145), and every drama takes the worldwide pictures and names found there before the JP ones. Ids only.",
  "dramas": {
   "1000101": {
    "kind": "dialogue",
@@ -911,77 +911,144 @@
    "records": [
     "EV-0145"
    ],
-   "source": "khuxwiki: Tag_Team_★:_Round_1/7/Script"
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
   },
   "1450201": {
    "kind": "dialogue",
    "records": [
     "EV-0145"
    ],
-   "source": "khuxwiki: Tag_Team_★★:_Round_7/7/Script"
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
   },
   "1450301": {
    "kind": "dialogue",
    "records": [
     "EV-0145"
    ],
-   "source": "khuxwiki: Tag_Team_★★:_Round_7/7/Script"
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
   },
   "1450401": {
    "kind": "dialogue",
    "records": [
     "EV-0145"
    ],
-   "source": "khuxwiki: Tag_Team_★★:_Round_7/7/Script"
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
+  },
+  "1450501": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0145"
+   ],
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
+  },
+  "1450701": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0145"
+   ],
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
+  },
+  "1450801": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0145"
+   ],
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
+  },
+  "1450901": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0145"
+   ],
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
+  },
+  "1451101": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0145"
+   ],
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
   },
   "1451201": {
    "kind": "dialogue",
    "records": [
     "EV-0145"
    ],
-   "source": "khuxwiki: Tag_Team_★★★:_Round_6/6/Script"
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
+  },
+  "1640101": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0131"
+   ],
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
   },
   "1640201": {
    "kind": "dialogue",
    "records": [
     "EV-0131"
    ],
-   "source": "khuxwiki: The_Cat's_Meow_Pt._2"
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
   },
   "1640301": {
    "kind": "dialogue",
    "records": [
     "EV-0131"
    ],
-   "source": "khuxwiki: Through_the_Maze_Pt._1"
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
+  },
+  "1640401": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0131"
+   ],
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
   },
   "1640501": {
    "kind": "dialogue",
    "records": [
     "EV-0131"
    ],
-   "source": "khuxwiki: Through_the_Maze_Pt._9"
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
   },
   "1640601": {
    "kind": "dialogue",
    "records": [
     "EV-0131"
    ],
-   "source": "khuxwiki: Through_the_Maze_Pt._11"
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
   },
   "1640701": {
    "kind": "dialogue",
    "records": [
     "EV-0131"
    ],
-   "source": "khuxwiki: Through_the_Maze_Pt._11"
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
   },
   "1640801": {
    "kind": "dialogue",
    "records": [
     "EV-0131"
    ],
-   "source": "khuxwiki: Through_the_Maze_Pt._11"
+   "texts": "ww",
+   "source": "worldwide text files: the 2018 WW download container (records at the 2018 WW container index offsets, kept in a donated pack, private tmp/i375c/ww2018)"
   }
  }
 }

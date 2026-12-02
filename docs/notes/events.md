@@ -2885,3 +2885,59 @@ manual fixes `tmp/i375b/fixes.json`, English lines `tmp/i375b/scene_texts/<drama
   «たすけて», «こわいよー», «みんなキミを驚かそうと思って» ...) plus glyph pictures «た», «す», «け», «て» (`tmp/i375b/jp_pics/
   halloween_bitmaps.png`); the khuxwiki `/Script` transcripts have 10 / 8 English lines. An English version would be a rebuild of
   the lwf strings and glyph pictures ({rebuilt}, not done: needs a ruling).
+
+### I-375c: the worldwide English scene files, found in a donated pack (02-12)
+
+User 02-12: look in every local archive for the ORIGINAL worldwide files of the scenes still served from transcripts or not at
+all. Private work: `tmp/i375c` (tools/, `relux_unserved.json`, `cover.json`, `ww2018/` + `manifest.json`, dry regen `dry/`).
+
+**Found: the 2018 WW download container's records are inside the ReLux Team donated pack** (`KHUX_Pacchetto_12-11-2026`,
+`pkg/lang/en/index/misc.png` + `common/data`, read as data with the I-261 helper `tmp/stub_hunt/scripts/rlx.py`). Its index
+(469,661 names) holds the names of the 2018 WW container index (`bundle2016/names.tsv`, names only until now) and 32,004 of them
+at the very same offsets: those records ARE the lost 2018 container. Every text file the 2018 index named for the Alice &
+Cheshire Cat (EV-0131, 2016) and Tag Team Tournament (EV-0145, 2016) scenes is there, at its 2018 offset.
+- **Checked:** every WW box is word for word, in order, in the khuxwiki transcript (18 dramas, 100 % but one word: «I'm doing
+  this just this once», the wiki drops «this»); the WW scripts present (all 8 Alice scripts) are byte-identical to the JP 4.3.1
+  ones; the pictures equal byte for byte the 2016 package's copies where both exist.
+- **Why the transcripts did not fit:** the WW game left some JP boxes EMPTY (a 1-byte NUL file, one shared record): The Cat's Meow
+  Pt. 1 201640109, Through the Maze Pt. 6 201640404/405, Round 5/6 206450706/709, Round 7/7 206450206. Our round-2 sentence split
+  was wrong on 4 dramas (10 boxes: 1450201, 1640201, 1640301, 1640701; e.g. WW box 1640202 = «The Cheshire Cat? Oh, I don't have
+  time for this nonsense!»); `\f` (0x0C) inside a box is the original page break.
+- **Built:** event_scene_texts.py `"texts": "ww"` (the box files from `--ww`, bytes as they are, NUL box allowed, a WW script must
+  equal the JP one; pictures and names from `--ww` before JP / 2016; `--ww` files rewrite the pack's copies);
+  make_quiz_dramas.py `--ww` (default `tmp/i375c/ww2018`, built by private `tmp/i375c/tools/make_ww2018.py`: texts only at their
+  2018 offset, pictures / names only at their 2018 offset or equal to the 2016 package: 144 files, 29 pictures); plan
+  event_scenes.json 127 dramas, the 18 EV-0131 / EV-0145 ones `"texts": "ww"` (7 new: 1640101, 1640401, 1450501, 1450701,
+  1450801, 1450901, 1451101); event_config.json wwScenes: the 10 scene quests of EV-0131 / EV-0145 with the new label
+  `sceneWwText` (3 new keys: EV-0131/+0 The Cat's Meow Pt. 1, /+80 Through the Maze Pt. 6, EV-0145/+180 Round 5/6), reasonText,
+  event-pages.js, Notices paragraph. Tests: test_event_scene_texts.py (ww cases), test-make-events.js.
+- **Dry regen** (copies, `tmp/i375c/dry`, both runs with the scratch pack `tmp/i375c/dry_pack`): only stage rows 4003998, 4004007,
+  4004063 change; EV-0131 and EV-0145 lose `dramaOff` (all their scene quests served).
+- **Live order:** `python -I recon/tools/make_quiz_dramas.py --out D:\Progetto_Restauro_KH_UX\stage_gen\files --list
+  D:\Progetto_Restauro_KH_UX\stage_gen\event_dramas.json` (or `build-resources.ps1 -Append`, which runs it), master regen, then
+  `build-resources.ps1 -Append`. Bench: The Cat's Meow Pt. 1 (narration box 2 empty), Through the Maze Pt. 6, Tag Team ★★★ Round
+  5/6 (4 openings + closing).
+
+| Missing scene | Sources checked | Result |
+|---|---|---|
+| The Cat's Meow Pt. 1 1640101 (texts 201640101..109) | ReLux pack | **FOUND** (all 9, 2018 offsets; 109 = original empty box); served |
+| Through the Maze Pt. 6 1640401 | ReLux pack | **FOUND** (8, 404/405 empty); served |
+| Tag Team ★★★ Round 5/6 1450501 / 701 / 801 / 901 + 1451101 | ReLux pack | **FOUND** (33 boxes, 2 empty); served |
+| Fetching the Dwarfs Pt. 1 1000401 (201000401..419) | every source below | not found (2020 event: no WW container we have is later than 2018 for texts) |
+| The Hidden Menace 1711610..880 (NPC 39301..39328) | every source below; the donated workbook (banner only) | not found (BG 29999 is in the 2016 package: the plaza, no text) |
+| Halloween lwf 2321201 / 2321301 | every source below | not found (pack: 2321001/1101/1401..1901 only) |
+
+Sources searched (by name in each index, 0 hits unless said): WW OBB 5.0.1 / served index `names_v4.tsv` (+ v3, v33, v35, names49),
+IPA 4.3.1 `names_addnl.tsv`, IPA 4.4.0 `names440.tsv` / `names440misc.tsv`, `apk501/aliud_index.txt`, `assets431` misc index,
+`tmp/darkroad/aliud431_index.txt`, the 2016 package (`bundle2016` files / scan: no event texts), the 2018 index (names: 48 hits,
+data now found), ReLux pack 12-11 full + 12-11 update + 18-11 en / jp indexes (same 469k names, the finds above), thethiny data
+(1.0.1 / 1.1.3 / 1.2.3 apk assets, 4.4.0 OBB = obb76, jp_final_4.3.1 = JP), donations (`private/donations` = master JSON only),
+a donated event workbook (1,473 pictures = event banners, one per row), a donated screenshot / video archive (
+2018-09..2019-08: no Hidden Menace (2018-04) or Halloween Scenario (2018-10-21..31) dates), JP 5.0.1 / JP 4.4.1 IPA skipped (no
+English).
+
+**More in the pack (not wired, leads):** names the served resources (`names_v4` + addnl + stage_gen) lack: 586 `text/drama` files
+(514 at their 2018 offset) and ~90 SEQ scripts of WW scenes no served stage row cites (1170101..1331301, 2350101..: 2016-2017
+content, e.g. 201190101 «Nice timing, Kid. We just got a new post.»), 134 `text/ui`, `img/tutorial/tutorial_48..65` (12 of the
+I-159 tutorials 49-65), 891 `img/Cutin` (6 of 90xxx; none of 301051-301684), 643 `cocostudio/publish`, lwf/drama textures. To map
+before use: provenance by offset (2018 index) or equality with the 2016 package, as here.

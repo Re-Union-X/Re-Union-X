@@ -88,13 +88,15 @@ const NOT_SERVED = 'not served yet';
 const GENERATED_LABELS = ['boardArt', 'boosterEffect', 'wholeDay', 'communityBonus', 'completionReward', 'dramaOff', 'eventCoins', 'wwEnemy', 'wikiAp', 'boardsLater', 'noCoinSource', 'boosterLater', 'noBoardSet', 'quizBoard',
   'quizBoardFootage', 'quizBoardScreenshot', 'wikiRoom', 'dropsCalibrated', 'coinDropsRebuilt', 'originalDrops', 'jpTwinMap', 'levelShifted', 'mapPartShared', 'mapHeaderRebuilt', 'roomTilesRebuilt', 'mapPartRebuilt', 'seriesLayoutTwin', 'jpReplayLayoutTwin', 'wikiAreas',
   'hscThresholds', 'damageContest', 'chanceSpawns', 'materialSpots', 'raidSummonLater', 'openWindowsReconstructed', 'openAllDay', 'bonusHoursFactor', 'bonusHoursLater',
-  'sceneScreenshot', 'timeThresholds', 'sceneTranscript'];
+  'sceneScreenshot', 'timeThresholds', 'sceneTranscript', 'sceneWwText'];
 // the labels a sceneDramas entry may give its quest (I-348 part 1): the original scene's picture taken from a screenshot of the
 // original worldwide game (sceneScreenshot)
 const SCENE_LABELS = ['sceneScreenshot'];
 // the label a wwScenes entry may give its quest (I-375 event scenes, 02-12-2026): the scene's text boxes in English from the
-// transcript of the worldwide game (khuxwiki), its script and pictures from the Japanese data (sceneTranscript)
-const WW_SCENE_LABELS = ['sceneTranscript'];
+// transcript of the worldwide game (khuxwiki), its script and pictures from the Japanese data (sceneTranscript); I-375c: the
+// original worldwide text files recovered from the 2018 WW download container, the script (identical) and some portraits from
+// the Japanese data (sceneWwText)
+const WW_SCENE_LABELS = ['sceneTranscript', 'sceneWwText'];
 // the labels a quizDramas entry may give its board (Part 4 Task 6): rebuilt from the khuxwiki text (quizBoard, the default of
 // reconstructed true), redrawn from footage of the original (quizBoardFootage), taken from a screenshot of the original
 // (quizBoardScreenshot)

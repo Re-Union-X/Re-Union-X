@@ -24,7 +24,9 @@ tmp\events\i348\scenesoards: the original English boards from khuxwiki screensh
 touches them.
 Event scenes (I-375, 02-12-2026): the dramas of --event-scenes (recon/tools/event_scenes.json, ids only) are written by
 event_scene_texts.py (JP 4.3.1 scripts with their original ids, English lines from --scene-texts, private tmp/i375b/scene_texts;
-pictures from JP 4.3.1, names from the 2016 package, both only where the resources --served lack them). They are not in --list:
+pictures from JP 4.3.1, names from the 2016 package, both only where the resources --served lack them; I-375c: the dramas
+marked "texts": "ww" take the original worldwide text files, and every drama the worldwide pictures and names, from --ww,
+private tmp/i375c/ww2018). They are not in --list:
 make-events.js wwScenes finds them in the generated pack (KHUX_GEN_PACK).
 --list writes the drama ids now in the pack (a JSON list) for the master run: KHUX_EVENT_DRAMAS (make-events.js checks every id
 of event_config.json quizDramas against it). Ranges (free in every WW / JP index and in our packs, checked 10 Nov 2026): dramas
@@ -47,6 +49,7 @@ BOARDS = os.path.join(D, 'tmp', 'events', 'quiz', 'boards_final')
 SCENE_BOARDS = os.path.join(D, 'tmp', 'events', 'i348', 'scenes', 'boards')
 EVENT_SCENES = os.path.join(HERE, 'event_scenes.json')
 SCENE_TEXTS = os.path.join(D, 'tmp', 'i375b', 'scene_texts')
+WW_FILES = os.path.join(D, 'tmp', 'i375c', 'ww2018')
 SERVED = os.path.join(D, 'resource_data', 'names_v4.tsv')
 DRAMA_RANGE = (1906101, 1906199)
 PICTURE_RANGE = (39401, 39499)
@@ -135,6 +138,7 @@ def main(argv=None):
     ap.add_argument('--jp', default=None)
     ap.add_argument('--event-scenes', default=EVENT_SCENES)
     ap.add_argument('--scene-texts', default=SCENE_TEXTS)
+    ap.add_argument('--ww', default=WW_FILES, help='private folder of original worldwide scene files (I-375c, tmp/i375c/ww2018)')
     ap.add_argument('--b16', default=None, help='the 2016 worldwide package (default: ref_work bundle2016)')
     ap.add_argument('--served', default=SERVED, help='the worldwide resource index names_v4.tsv')
     ap.add_argument('--list', default=os.path.join(D, 'stage_gen', 'event_dramas.json'))
@@ -176,7 +180,7 @@ def main(argv=None):
     if ev_scenes:
         import event_scene_texts as est
         b16 = a.b16 or private_tools.local_path('ref_work', 'bundle2016')
-        ev_items = est.jobs(ev_scenes, a.scene_texts, jp, b16, est.served_names(a.served))
+        ev_items = est.jobs(ev_scenes, a.scene_texts, jp, b16, est.served_names(a.served), a.ww)
         clash = {d for d, _, _ in jobs} & {int(k) for k in ev_scenes}
         if clash:
             raise SystemExit('event scenes %s are quiz or picture scenes too' % sorted(clash))
@@ -195,7 +199,7 @@ def main(argv=None):
     with open(os.path.join(npc_dir, '%d.png' % HOLD), 'wb') as fh:
         fh.write(png_transparent(*HOLD_SIZE))
     if ev_items:
-        print('event scenes: %d files written into %s' % (est.write(ev_items, a.out), a.out))
+        print('event scenes: %d files written into %s' % (est.write(ev_items, a.out, a.ww), a.out))
     if a.list:
         os.makedirs(os.path.dirname(a.list), exist_ok=True)
         with open(a.list, 'w', encoding='utf-8', newline='\n') as fh:
