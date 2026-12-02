@@ -391,7 +391,7 @@ check(nt && nt.tag === 'IMPORTANT', 'notizia IMPORTANT');
   check(nStop ? t.includes(`${nStop} mission objectives`) : !/mission objectives/.test(t), `notizia: ${nStop} tappabuchi (dal master)`);
   check(!/Trophy/.test(t), 'notizia: niente paragrafo dei Trophy');
   check(/Quest 555/.test(t) && /Complete within 2 turns/.test(t), 'notizia: obiettivi della 555');
-  for (const re of [/617/, /661/, /227 enemies/, /62/, /Stroke of Midnight/, /Fairy Stars/, /Bad Guy Breaker/, /595/, /683/, /880/,
+  for (const re of [/617/, /661/, /312 enemies and allies/, /Master Ira/, /Stroke of Midnight/, /Fairy Stars/, /Bad Guy Breaker/, /595/, /683/, /880/,
     /978/, /What Comes After/, /reconstructed/, /Quests 876-979/, /level of the quest/]) check(re.test(t), `notizia: ${re}`);
 }
 

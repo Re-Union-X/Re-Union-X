@@ -31,15 +31,16 @@ const master = JSON.parse(fs.readFileSync(path.join(__dirname, 'master_data', 'e
 const byId = new Map(master.map((e) => [e.enemyId, e]));
 const realDir = process.env.KHUX_REAL_MASTER_DIR || 'D:\\Progetto_Restauro_KH_UX\\external\\thethiny';
 const decPath = path.join(realDir, 'enemy_dec.json');
-if (fs.existsSync(decPath)) {
-  const again = master.map((e) => JSON.parse(JSON.stringify(e)));
-  check(st.applyStartState(again, JSON.parse(fs.readFileSync(decPath, 'utf8'))) === 0, 'master non allineato a enemy_dec.json');
-}
+
 // I-351 (user 02-12): the family clones carry the whole donated WW row (enemy-counters-2021.js wholeIds), real buffs included
 // (e.g. Cy-Bug DEF +10 Upright, 9999 turns): they are no longer copies of their base
 const c21 = require('./enemy-counters-2021');
 const donor21 = c21.readDonor();
 const donorWhole = donor21 ? new Set([...c21.defaultOptions(master, []).wholeIds].filter((id) => donor21.enemies.has(id))) : new Set();
+if (fs.existsSync(decPath)) { // the whole donor rows (I-351 / I-366: e.g. the 4 Masters) carry the donor's buffs, not enemy_dec's
+  const again = master.filter((e) => !donorWhole.has(e.enemyId)).map((e) => JSON.parse(JSON.stringify(e)));
+  check(st.applyStartState(again, JSON.parse(fs.readFileSync(decPath, 'utf8'))) === 0, 'master non allineato a enemy_dec.json');
+}
 const srcPath = require('./make-enemy-oltre').SOURCES_PATH;
 if (fs.existsSync(srcPath)) {
   const again = master.map((e) => JSON.parse(JSON.stringify(e)));

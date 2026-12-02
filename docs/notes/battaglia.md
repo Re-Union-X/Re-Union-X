@@ -671,3 +671,14 @@ For the April 2019 pilot 65 enemy ids (54 names) were missing from our master.
 - **Evidence:** the 14 high-confidence I-206 footage HP readings (Ephemer & Skuld LV 5500, Darkness, King Candy, Cy-Bug ...)
   match the donor curves within 2 %; the low-confidence estimates differ up to x500 and are superseded for these rows.
 - Not touched: exact clones, allies, the ~1,800 other rows that differ from the donor (I-366).
+
+## I-366 triage of the other rows (02-12-2026, user rulings)
+
+Of 3,677 served rows, 2,475 equal the donor row; 915 differ. Rulings: **A** base (< 10000) and target (1xxxx) rows whose HP /
+ATK / DEF up to LV 999 equal the donor take only its LV 9999 knot (`knot9999`, 257 rows): hp, attack, defense, exp, money, lux
+from the donor, score (High Score scale, donor x10) and raidPoint (1.1.3 values, donor 0) stay ours, extrapolated to 9999.
+**B** the 62 exact clones and the 23 allies: whole donor row (as I-351). **C** Masters Ira / Aced / Invi / Gula (228/230/231/232,
+10228-10232, 1.1.3 placeholder curves): whole donor row, counters included. Not touched: the 216 Coliseum rows (built per
+season by the Parts 1-4 rulings; the donor's are the 2019 revamp), 136 event rows differing only in the appear effect (the
+original one is not served), 167 only in raidPoint, 48 rows the donor lacks, 12 contaminated rows. `make-enemy-oltre.js` drops
+a donor 9999 knot of an I-206 row before cloning, so two regens give the same master.

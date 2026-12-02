@@ -27,6 +27,11 @@
 // moves are imported like the counter moves; a skill whose animation the model lacks is dropped from the list (report
 // skillsDropped). The other rows that differ from the donor are not touched (separate triage, user 02-12).
 //
+// I-366 (user 02-12): the whole donor row also for the 62 exact clones and the 23 allies of the sources file and for the 4
+// Masters Ira / Aced / Invi / Gula (base and target rows: 1.1.3 placeholder curves, MASTER_IDS). The base (< 10000) and target
+// (1xxxx) rows whose HP / ATK / DEF up to LV 999 equal the donor's take only the donor's LV 9999 knot (knot9999): hp, attack,
+// defense, exp, money, lux from the donor; score and raidPoint keep our curve (score: the High Score scale; raidPoint flat).
+//
 // make-game-tables.js applies it after enemy-mechanics.js and enemy-motion-fix.js; alone it corrects a built master in place
 // (idempotent; then revision +1 and relogin.ps1):
 //   node server/enemy-counters-2021.js [master folder]
@@ -80,6 +85,46 @@ const COUNTED = { validGrowth: ['baseLv', 'hp', 'attack', 'defense', 'exp', 'mon
   validSkill: ['skillId', 'skillOdds', 'skillRequire', 'skillRequireArg'], statusAilmentsCount: ['statusAilments'] };
 const KEEP_OURS = new Set(['enemyId', 'displayId', 'name']);
 
+const MASTER_IDS = [228, 230, 231, 232, 10228, 10230, 10231, 10232];
+const KNOT_KEEP_OURS = ['score', 'raidPoint'];
+
+// our curve value at lv (linear between knots, last segment extrapolated, as the client)
+function curveAt(lvs, vals, lv) {
+  const n = lvs.length;
+  if (n === 1) return vals[0];
+  let i = 1;
+  while (i < n - 1 && lv > lvs[i]) i++;
+  const [x0, x1, y0, y1] = [lvs[i - 1], lvs[i], vals[i - 1], vals[i]];
+  return Math.round(y0 + (y1 - y0) * (lv - x0) / (x1 - x0));
+}
+
+// I-366 group A: e keeps its knots up to LV 999 and takes the donor's last knot above 999 (LV 9999); false when the row does
+// not qualify (HP / ATK / DEF up to 999 not equal, no donor knot above 999)
+function knot9999(e, d) {
+  const G = COUNTED.validGrowth;
+  const nd = d.validGrowth, ne = e.validGrowth;
+  if (!Number.isInteger(nd) || !Number.isInteger(ne) || nd < 2 || ne < 1) return false;
+  const dl = d.baseLv.slice(0, nd), el = e.baseLv.slice(0, ne);
+  const top = dl[nd - 1];
+  if (top <= 999) return false;
+  const keep = el.map((lv, i) => [lv, i]).filter(([lv]) => lv <= 999);
+  for (const [lv, i] of keep) {
+    const j = dl.indexOf(lv);
+    if (j < 0 || ['hp', 'attack', 'defense'].some((k) => e[k][i] !== d[k][j])) return false;
+  }
+  const len = Math.max(e.baseLv.length, keep.length + 1);
+  const before = JSON.stringify(G.map((k) => e[k]));
+  const out = {};
+  for (const k of G) {
+    const v = keep.map(([, i]) => e[k][i]);
+    const last = k === 'baseLv' ? top : KNOT_KEEP_OURS.includes(k) ? curveAt(el, e[k].slice(0, ne), top) : d[k][nd - 1];
+    out[k] = leading([...v, last], keep.length + 1, len);
+  }
+  Object.assign(e, out);
+  e.validGrowth = keep.length + 1;
+  return before !== JSON.stringify(G.map((k) => e[k]));
+}
+
 // I-351: e takes the donor row d whole (but KEEP_OURS), arrays cut at their counts; urgency* are left to the counters step
 function wholeRow(e, d) {
   for (const [k, v] of Object.entries(d)) {
@@ -96,13 +141,18 @@ function wholeRow(e, d) {
 // servedHits: Set of served hit effects, motionOk: Set, anims: Set of "<displayId>/<anim>"}
 function applyDonorCounters(enemies, atts, donor, opts) {
   const fix = require('./enemy-attack-fix');
-  const { storyIds, wholeIds = new Set(), origIds = new Set(), origRows = [], servedHits = fix.servedHitEffects(), motionOk = new Set(), anims = new Set() } = opts;
+  const { storyIds, wholeIds = new Set(), knotIds = new Set(), origIds = new Set(), origRows = [], servedHits = fix.servedHitEffects(), motionOk = new Set(), anims = new Set() } = opts;
   const rep = { rows: 0, changed: 0, filled: 0, entries: 0, attacksAdded: [], attacksReplaced: [], suspendedAnim: [], noMove: [], inventedDropped: [],
-    wholeRows: [], skillsDropped: [] };
+    wholeRows: [], skillsDropped: [], knotRows: [] };
   if (!donor) return rep;
   // 0. I-351: the family clones take the whole donor row
   const whole = enemies.filter((e) => wholeIds.has(e.enemyId) && donor.enemies.has(e.enemyId));
   for (const e of whole) { wholeRow(e, donor.enemies.get(e.enemyId)); rep.wholeRows.push(e.enemyId); }
+  // I-366 group A: the LV 9999 knot only
+  for (const e of enemies) {
+    if (!knotIds.has(e.enemyId) || wholeIds.has(e.enemyId) || !donor.enemies.has(e.enemyId)) continue;
+    if (knot9999(e, donor.enemies.get(e.enemyId))) rep.knotRows.push(e.enemyId);
+  }
   const origById = new Map(origRows.map((r) => [r.enemyAttackId, r]));
   const rows = enemies.filter((e) => storyIds.has(e.enemyId) && donor.enemies.has(e.enemyId));
   const plan = rows.map((e) => ({ e, entries: donorEntries(donor.enemies.get(e.enemyId)) }));
@@ -202,19 +252,22 @@ const summary = (rep) => `enemy-counters-2021: ${rep.rows} story rows in the don
   + `(${rep.filled} had none), ${rep.entries} entries; moves +${rep.attacksAdded.length} added, ${rep.attacksReplaced.length} stubs replaced; `
   + `suspended (animation not served) ${rep.suspendedAnim.length}${rep.suspendedAnim.length ? ` [${rep.suspendedAnim.map((s) => `${s.enemyId}:${s.skillId} ${s.need}`).join(', ')}]` : ''}`
   + `; no move ${rep.noMove.length}; invented copies dropped ${rep.inventedDropped.length}`
-  + `; I-351 whole donor rows ${rep.wholeRows.length}, skills dropped (animation) ${rep.skillsDropped.length}`;
+  + `; I-351/I-366 whole donor rows ${rep.wholeRows.length}, skills dropped (animation) ${rep.skillsDropped.length}`
+  + `; I-366 LV 9999 knots ${rep.knotRows.length}`;
 
 // the default options of the generator: story ids (make-enemy-oltre.js sources), original attack ids, served animations
 function defaultOptions(enemies, origRows) {
   const motion = require('./enemy-motion-fix');
   const oltre = require('./make-enemy-oltre');
   const src = fs.existsSync(oltre.SOURCES_PATH) ? JSON.parse(fs.readFileSync(oltre.SOURCES_PATH, 'utf8')).sources || {} : {};
-  return { storyIds: new Set(Object.keys(src).map(Number)),
-    wholeIds: new Set(Object.entries(src).filter(([, v]) => v && v.kind === 'family-clone').map(([k]) => Number(k))), origIds: new Set((origRows || []).map((r) => r.enemyAttackId)), origRows: origRows || [],
+  return { storyIds: new Set([...Object.keys(src).map(Number), ...MASTER_IDS]), // the Masters' counters come with their whole row
+    wholeIds: new Set([...Object.entries(src).filter(([, v]) => v && ['family-clone', 'exact-clone', 'ally'].includes(v.kind)).map(([k]) => Number(k)),
+      ...MASTER_IDS]),
+    knotIds: new Set(enemies.map((e) => e.enemyId).filter((id) => id < 20000 && !(String(id) in src))), origIds: new Set((origRows || []).map((r) => r.enemyAttackId)), origRows: origRows || [],
     anims: motion.servedAnims(), motionOk: new Set() };
 }
 
-module.exports = { DONOR_DIR, COUNTED, wholeRow, leading, donorEntries, readDonor, needAnim, animOk, applyDonorCounters, defaultOptions, summary };
+module.exports = { DONOR_DIR, COUNTED, MASTER_IDS, wholeRow, knot9999, curveAt, leading, donorEntries, readDonor, needAnim, animOk, applyDonorCounters, defaultOptions, summary };
 
 if (require.main === module) {
   const dir = path.resolve(process.argv[2] || path.join(__dirname, 'master_data'));

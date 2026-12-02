@@ -133,6 +133,21 @@ check(atts2.length === 1, 'cited 99207xxxx kept');
   check(JSON.stringify(rowsC) === snapC, 'whole rows not idempotent');
 }
 
+// 2d. I-366 group A (user 02-12): a base row equal to the donor up to LV 999 takes the donor's LV 9999 knot (hp, attack,
+// defense, exp, money, lux) and keeps its own score / raidPoint extrapolated there; a row that differs below 999 is untouched
+{
+  const D = { enemyId: 1, validGrowth: 3, baseLv: [1, 999, 9999, 7], hp: [10, 100, 5000, 7], attack: [1, 9, 900, 7], defense: [2, 8, 800, 7],
+    exp: [1, 1, 1, 7], money: [3, 39, 195, 7], raidPoint: [0, 0, 0, 7], lux: [1, 3, 15, 7], score: [50, 500, 5000, 7] };
+  const ours = { enemyId: 1, validGrowth: 3, baseLv: [1, 999, 1150, 0, 0], hp: [10, 100, 120, 0, 0], attack: [1, 9, 10, 0, 0], defense: [2, 8, 9, 0, 0],
+    exp: [1, 1, 1, 0, 0], money: [3, 39, 45, 0, 0], raidPoint: [57, 57, 57, 0, 0], lux: [1, 3, 3, 0, 0], score: [5, 50, 52, 0, 0] };
+  check(c21.knot9999(ours, D) === true, 'knot9999 applied');
+  check(JSON.stringify(ours.baseLv) === '[1,999,9999,0,0]' && JSON.stringify(ours.hp) === '[10,100,5000,0,0]' && ours.validGrowth === 3, `knot ${ours.baseLv} ${ours.hp}`);
+  check(ours.score[2] === Math.round(50 + 2 * (9999 - 999) / 151) && ours.raidPoint[2] === 57, `score/raidPoint ours ${ours.score} ${ours.raidPoint}`);
+  check(c21.knot9999(ours, D) === false, 'knot9999 idempotent');
+  const off = { ...JSON.parse(JSON.stringify(ours)), hp: [10, 101, 5000, 0, 0] };
+  check(c21.knot9999(off, D) === false && off.hp[1] === 101, 'row differing below 999 untouched');
+}
+
 // 3. the real donor: the 3 counters that differed from the wiki tables, and a suspended move restored
 const real = c21.readDonor();
 if (!real) console.log('(donor master not found: donor and master parts skipped)');

@@ -396,7 +396,14 @@ function addRows(enemies, src) {
   if (s.events) require('./make-event-enemies').strip(enemies, s.events);
   // master rows: the extra HP point of a previous run goes away before cloning (I-206)
   let hpReset = 0;
-  for (const e of enemies) if (isRestoredPoint(e)) { dropRestoredPoint(e); hpReset++; }
+  // I-366 (02-12-2026): a row that will take an I-206 point also loses a donor LV 9999 knot written by enemy-counters-2021.js
+  // in the previous run (withHpPoint would replace it anyway), so its clones see the same 5 points in every run
+  const hpIds = s.hp || {};
+  for (const e of enemies) {
+    if (isRestoredPoint(e) || (String(e.enemyId) in hpIds && e.validGrowth === MAX_POINTS && e.baseLv[MAX_POINTS - 2] === KEEP_LV)) {
+      dropRestoredPoint(e); hpReset++;
+    }
+  }
   const res = enemyRowsFor(s.missing, enemies, s);
   enemies.push(...res.rows);
   const hpRep = applyHpPoints(enemies, s.hp || {});

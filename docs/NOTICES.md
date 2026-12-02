@@ -1290,7 +1290,7 @@ Quest 978 "What Comes After" has no battle: it only plays its cutscenes, as in t
 
 ### Enemy strength — tougher late enemies, rebuilt stats
 
-**227 enemies** of the later quests that used to borrow the stats of a similar enemy now fight with **their own original stats, abilities and buffs**, from the donated game data of 2021: their HP above level 999 comes from that data too, and matches the recordings of the original game. 62 other enemies are exact copies of their base enemy, as in the original game data. The 23 allies who fight at your side are (rebuilt) from a similar character.
+The **312 enemies and allies** of the later quests (and **Master Ira, Aced, Invi and Gula**) now fight with **their own original stats, abilities and buffs**, from the donated game data of 2021; before, most of them borrowed the stats of a similar enemy. Their HP above level 999, and that of the earlier enemies, comes from that data too, and matches the recordings of the original game.
 
 Enemy **HP above level 999** follows the original scale, measured on recordings of the original game: from Quest 851 enemies get much tougher, and the final quests reach hundreds of billions of HP (Quest 979, Ephemer & Skuld: about 650 billion). Up to level 999, and in Quests 1-525, nothing changes. Where no recording exists the HP is **estimated** from the nearest measured quests, and kept on the low side (rebuilt). Quest 960 is now level 1900, as in the original game.
 
