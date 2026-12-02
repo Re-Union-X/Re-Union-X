@@ -631,6 +631,7 @@ function catalogPage(index, ctx = {}) {
   const tab = (p, name, sub, n) => `<button type="button" class="tab${p === 'all' ? ' on' : ''}" data-p="${p}">${hereMark(ctx, p)}<b>${esc(name)}</b><small>${esc(sub)}</small><span class="c" id="tc${p}">${n}</span></button>`;
   const opts = (list, cls = () => '') => list.map((o, i) => `<button type="button" class="o${cls(o[0])}${i ? '' : ' on'}" data-v="${o[0]}">${optLabel(o)}</button>`).join('');
   const count = (y) => cards.filter((c) => gameYearOf(c.start) === y).length;
+  // the year of the Story week always has its tab, empty too, so the «Your Story progress is here» pin shows (user 02-12)
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const pillJs = (k) => ({ cls: PILLS[k][0], html: pillInner(PILLS[k]) });
   const labels = (list) => JSON.stringify(Object.fromEntries(list.slice(1).map((o) => [o[0], optLabel(o)])));
@@ -643,7 +644,7 @@ function catalogPage(index, ctx = {}) {
     + DC.catalogHead({ title: 'Special Catalog', ic: 'mog', side: '<button type="button" class="fbtn" id="fbtn">⚙ Filters<span class="dot" id="fdot"></span></button>', lines: [
       ['medal', `Every Special quest of the game: tap a quest for its ${DC.val('versions, days and rewards')}.`],
       ['pin', `${DC.val('Keep an old quest')} in Special, ${DC.cyan('one at a time')}.`]], about: 'later' })
-    + `<div class="tabs${hereRow(ctx)}" id="tabs">${tab('all', 'All years', YEAR_SPAN, cards.length)}${GAME_YEARS.map((g, i) => (count(i) ? tab(i, g.name, g.sub, count(i)) : '')).join('')}</div><div class="tabline"></div>`
+    + `<div class="tabs${hereRow(ctx)}" id="tabs">${tab('all', 'All years', YEAR_SPAN, cards.length)}${GAME_YEARS.map((g, i) => (count(i) || hereYear(ctx) === i ? tab(i, g.name, g.sub, count(i)) : '')).join('')}</div><div class="tabline"></div>`
     + `<div class="sum" id="sum"><span class="n1">${plural(nQuest, 'quest')}</span> · ${plural(nCamp, 'campaign')} · all years, no filters</div>`
     + '<div id="none" class="none" style="display:none"></div>'
     + `<div id="quests">${cards.map((c) => c.html).join('') || '<p class="n">No quests.</p>'}</div>`

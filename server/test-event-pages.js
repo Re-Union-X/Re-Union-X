@@ -379,7 +379,9 @@ const tests = {
     assert.ok(!/class="tab[^"]*" data-p="\w+"><span class="here"/.test(raw.replace(/data-p="3"/, 'x')), 'only the tab of the Story year');
     const noPos = pages.catalogPage(ix, ctx({ shopFrom: undefined }));
     assert.ok(!noPos.includes('class="here"') && /<div class="tabs" id="tabs" data-def="all">/.test(noPos), 'no position: no pin');
-    assert.ok(!pages.catalogPage(ix, ctx({ shopFrom: '2017-01-01' })).includes('class="here"'), 'a year without a tab: no pin');
+    // user 02-12-2026: the Story year always has its tab, empty too (count 0), so the pin shows there
+    const empty = pages.catalogPage(ix, ctx({ shopFrom: '2017-01-01' }));
+    assert.ok(/data-p="0"><span class="here">/.test(empty) && /data-p="0">[\s\S]*?<span class="c">0<\/span>/.test(empty), 'an empty Story year: its tab (0) with the pin');
     assert.strictEqual(rowOf(html, 29907).match(/data-p="(\d)"/)[1], '2');
     assert.strictEqual(rowOf(html, 29908).match(/data-p="(\d)"/)[1], '2', 'April 2-5 is still the year before the anniversary');
     assert.strictEqual(rowOf(html, 29903).match(/data-p="(\d)"/)[1], '3');

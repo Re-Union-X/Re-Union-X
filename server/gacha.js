@@ -1020,7 +1020,7 @@ function catalogPage(banners, ctx) {
     // reach without a client change (Shop > Banner Catalog > Details); BACK of the gallery comes back here
     + `<style>${medalGallery().ENTRY_CSS}</style>${medalGallery().entryHtml()}`
     + '<div class="gy">GAME YEAR <span>— each year runs from one anniversary (April 7) to the next</span></div>'
-    + `<div class="tabs${hereRow(ctx)}">${tab('all', 'All years', '2016–2021', n)}${GAME_YEARS.map((g, i) => (perYear[i] ? tab(i, g.name, g.sub, perYear[i]) : '')).join('')}</div><div class="tabline"></div>`
+    + `<div class="tabs${hereRow(ctx)}">${tab('all', 'All years', '2016–2021', n)}${GAME_YEARS.map((g, i) => (perYear[i] || hereYear(ctx) === i ? tab(i, g.name, g.sub, perYear[i]) : '')).join('')}</div><div class="tabline"></div>`
     + `<div class="sum" id="sum"><span class="n1">${nb}</span> · all years, no filters</div>`
     + `<div class="cat">${rows.join('')}</div>`
     + '<div class="dim" id="dim"></div><div class="sheet" id="sheet" role="dialog" aria-label="Filters">'
