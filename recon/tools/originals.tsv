@@ -22804,3 +22804,9 @@ img/tutorial/tutorial_53.png	loc	=img/tutorial/tutorial_53.png	# REBUILT in Engl
 img/tutorial/tutorial_54.png	loc	=img/tutorial/tutorial_54.png	# REBUILT in English from JP tutorial_54 («Adventuring with Spirits»)
 img/tutorial/tutorial_63.png	loc	=img/tutorial/tutorial_63.png	# REBUILT in English from JP tutorial_63 («Spirit Training»)
 img/prizes/Prize_*.png	b16	# I-370: the big field orbs (Prize_Lux02 / Money02 / Treasure02-04, WW 2016): without Prize_Lux02 the orb carrying a large Lux reward is never created and the battle Lux box misses the kill bonus
+
+# 66. Keyblade slot plates of the Equipment deck (I-301, 02-12-2026): the deck slot view (FUN_008c8904) loads
+#     img/ui/medal/Medal_UL_0000000 (gold) for an Upright slot, Medal_RL_0000000 (purple) for a Reversed slot and
+#     Medal_L_0000000 (grey) for a slot with neither; the WW resources hold only Medal_L, so every plate stayed grey
+img/ui/medal/Medal_UL_0000000.png	b16,jp	# gold plate of an Upright keyblade slot (WW 2016)
+img/ui/medal/Medal_RL_0000000.png	b16,jp	# purple plate of a Reversed keyblade slot (WW 2016)

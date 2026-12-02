@@ -457,6 +457,25 @@ the client keeps the previous texture (wrong icon, no crash: case
   shown once when `SPIRIT_TUTORIAL_ENABLED` is set (off until the user approves the pictures; test-spirit-tutorial.js).
 - No line in the Notices: they are original graphics (2016, JP or WW under another path).
 
+## Keyblade slot plates (I-301, 2 Dec 2026)
+
+The Equipment deck draws each keyblade slot on a round medal plate chosen from the slot's type, which the client
+reads from its own keyblade slot data (the same type that picks the `Deck_Mark_Uplight` / `Deck_Mark_Reverse` icon;
+deck slot view, FUN_008c8904 around 0x8c9578):
+
+| slot type | plate | icon |
+|---|---|---|
+| 1 Upright | `img/ui/medal/Medal_UL_0000000.png` (gold) | `img/ui/Deck_Mark_Uplight.png` |
+| 2 Reversed | `img/ui/medal/Medal_RL_0000000.png` (purple) | `img/ui/Deck_Mark_Reverse.png` |
+| 3 neither | `img/ui/medal/Medal_L_0000000.png` (grey) | hidden |
+
+The WW resources (OBB 5.0.1 and the 4.3.1 addnl) serve only `Medal_L`; with `Medal_UL` / `Medal_RL` missing the
+texture load failed and the plate kept the grey one, while the icon (served from the 2016 package) was right. So
+it was never a server data problem nor a redraw after `/keyblade/enhance` (the closing note of 27-11 was wrong).
+Fix: `Medal_UL` / `Medal_RL` from the WW 2016 package (`b16`, JP 4.3.1 as fallback; same 477x477 art as the served
+`Medal_L`), `recon/tools/originals.tsv` section 66, imported by `import_originals.py` in `build-resources.ps1`.
+The small `Medal_US` / `RS` / `S` of the 2016 package are not cited by the WW client.
+
 ## Build speed and safety (4 Nov 2026)
 
 A `-Quick` build took 14 minutes (the script said ~1 min); memory was never the problem (RAM available stayed above 3.9 GB,
