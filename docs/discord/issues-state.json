@@ -1078,6 +1078,20 @@
    "group": "CLOSED",
    "hash": "5305686aeb583a73",
    "name": "I-366 · Enemy rows that differ from the donated 2021 WW master (not family clones): triage"
+  },
+  "I-370": {
+   "thread": "1577609814975062047",
+   "msg": "1577609814975062047",
+   "group": "OPEN",
+   "hash": "a32c3bec915d75c2",
+   "name": "I-370 · Battle Lux counter lower than the Lux paid at the clear"
+  },
+  "I-371": {
+   "thread": "1577609817357422664",
+   "msg": "1577609817357422664",
+   "group": "OPEN",
+   "hash": "a14c7380674d6d5e",
+   "name": "I-371 · Generated event map: enemies and chests spawn in a corner"
   }
  }
 }
