@@ -2970,3 +2970,10 @@ board reads «There are hidden enemies here!» (same frame, photo and arrow).
 - **Live order.** `python -I recon/tools/make_quiz_dramas.py --out D:\Progetto_Restauro_KH_UX\stage_gen\files --list
   D:\Progetto_Restauro_KH_UX\stage_gen\event_dramas.json`, master regen, `build-resources.ps1 -Append`. Bench: Beginner #1 (the
   320-byte script) and Intermediate #1 (the BG / NARRATION script) show the English board, SKIP closes it.
+
+**Bench 02-12 (Anguis save, rev 437): verified, no change.** The WW lines of the scenes (`text/drama/2024208NN` /
+`2024209NN`, cited by id inside each lwf) settle the variants: 2420801 = lines 01-05 (Ursus vs Invi), 2420802..05 = lines 06-12 (vs
+Aced: «You! I deemed you unworthy ... I could use someone like you in my Union»); 2420901 = lines 01-03 (Invi: «I'm impressed,
+Aced»), 2420902..05 = lines 04-09 (Aced: «You are indeed worthy! ... you must disappear!» - «Ira!» - «This ends now.»). So Ira
+stepping in at the close of Pt. 1 is the original non-Ursus scene, and its showing to an Anguis player proves the client applies
+the type-1 Union offset on event stages too. Target Master Aced for Anguis Pt. 1 = khuxwiki «The Keyblade War» table.
