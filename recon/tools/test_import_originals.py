@@ -183,4 +183,17 @@ if jp_root and os.path.isdir(jp_root):
     assert [n for n, _ in hit] == ['LB_Complete.png'], 'real JP root: LB_Complete.png %r' % hit
 else:
     print('(JP root absent: LB_Complete check on the real files skipped)')
+# I-159 (ReLux pack, 02-12-2026): the requested tutorials 55, 57, 58, 59, 61 are the WORLDWIDE English originals (records of
+# the 2018 WW container at their index offset, private copies in --loc relux/img/tutorial/); the Spirit pages 52/53/54/63
+# stay our rebuilt ones (the pack has no WW copy of them)
+WW_TUTORIALS = (55, 57, 58, 59, 61)
+for n in WW_TUTORIALS:
+    tr = [r for r in rows if r['dest'] == 'img/tutorial/tutorial_%d.png' % n]
+    assert tr and tr[-1]['sources'] == ['loc'] and tr[-1]['src'] == '=relux/img/tutorial/tutorial_%d.png' % n, \
+        'originals.tsv: tutorial_%d from the WW record (%r)' % (n, tr)
+for n in (52, 53, 54, 63):
+    tr = [r for r in rows if r['dest'] == 'img/tutorial/tutorial_%d.png' % n]
+    assert tr and tr[-1]['src'] == '=img/tutorial/tutorial_%d.png' % n, 'originals.tsv: Spirit page %d changed' % n
+assert not [r for r in rows if r['dest'] in ('img/tutorial/tutorial_%d.png' % n for n in (48, 49, 50, 51, 64, 65))], \
+    'originals.tsv: a tutorial with no trusted WW copy (48-51 not at the 2018 offset, 64/65 pack only) is served'
 print('OK: import_originals')

@@ -22810,3 +22810,14 @@ img/prizes/Prize_*.png	b16	# I-370: the big field orbs (Prize_Lux02 / Money02 / 
 #     Medal_L_0000000 (grey) for a slot with neither; the WW resources hold only Medal_L, so every plate stayed grey
 img/ui/medal/Medal_UL_0000000.png	b16,jp	# gold plate of an Upright keyblade slot (WW 2016)
 img/ui/medal/Medal_RL_0000000.png	b16,jp	# purple plate of a Reversed keyblade slot (WW 2016)
+
+# 67. Worldwide tutorial pages (I-159, ReLux pack 02-12-2026): the requested tutorials 55 (Dress up your Spirit), 57 (Clear
+#     missions to earn rewards), 58 (Equip Medals in subslots), 59 (The Coliseum (PVP) is here!), 61 (x3 (ex tres)) were served
+#     by no source (JP only, Japanese text). The ReLux Team donated pack holds the 2018 WW download container's records at the
+#     offsets of its index: the English originals, private copies in --loc relux/img/tutorial/. 48-51 (named by the 2018 index
+#     at another offset), 64/65 (pack only) are not served; the Spirit pages 52/53/54/63 have no WW copy (section 65 stays)
+img/tutorial/tutorial_55.png	loc	=relux/img/tutorial/tutorial_55.png	# WW original «Dress up your Spirit!» (2018 container record)
+img/tutorial/tutorial_57.png	loc	=relux/img/tutorial/tutorial_57.png	# WW original «Clear missions to earn rewards!»
+img/tutorial/tutorial_58.png	loc	=relux/img/tutorial/tutorial_58.png	# WW original «Equip Medals in subslots to strengthen your Keyblades!»
+img/tutorial/tutorial_59.png	loc	=relux/img/tutorial/tutorial_59.png	# WW original «The Coliseum (PVP) is here!»
+img/tutorial/tutorial_61.png	loc	=relux/img/tutorial/tutorial_61.png	# WW original «Welcome to x3 (ex tres)!»
