@@ -206,7 +206,10 @@ const doneOf = (e, ctx) => !!ctx.stageDone && servedOf(e).length > 0 && servedOf
 // no page (e.g. EV-0579 «New Event Coins Available in October!»: its boards are reached through the playable events of their set)
 // the name of an event in the Event Catalog: catalogName (make-events.js, the original banner names the event otherwise), else its name
 const catName = (e) => e.catalogName || e.name || e.censusId;
-const entriesOf = (index) => ((index && index.entries) || []).filter((e) => e && e.censusId && e.evStageId && e.start && !informative(e))
+// a second notice of quests another entry of the same week serves (make-events.js sharedWith, e.g. EV-0736 «Power Speed Magic - Test
+// Your Strength!» = the quests of EV-0735): played from that entry's card, so not a «Not built yet» row of its own (user 02-12)
+const sharedNotice = (e) => !!e.sharedWith && !e.available;
+const entriesOf = (index) => ((index && index.entries) || []).filter((e) => e && e.censusId && e.evStageId && e.start && !informative(e) && !sharedNotice(e))
   .slice().sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.evStageId - b.evStageId));
 // the Event Catalog lists events only (Task 5b); the Avatar Board Catalog every entry with avatar boards
 const eventEntriesOf = (index) => entriesOf(index).filter((e) => !boardOnly(e));

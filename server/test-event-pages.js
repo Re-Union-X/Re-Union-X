@@ -279,6 +279,14 @@ const tests = {
   // user 08-11: an informative notice with no original banner and no quest (noQuests 'board', e.g. EV-0579 «New Event Coins
   // Available in October!») is not an event: not in the catalogue, no page. A playable event with a banner whose quests are not
   // served yet stays listed with its reason (E-9), and so does a coin event with its card (noQuests 'coin', EV-0242)
+  // user 02-12: a second notice of quests another entry serves (sharedWith, not available) is not a «Not built yet» row
+  shared_notice_not_listed() {
+    const ix = INDEX();
+    ix.entries.push({ censusId: 'E-736', evStageId: 29736, name: 'Shared Notice', start: '2019-03-20', end: '2019-03-27', stageIds: [1], available: false, labels: [], noticeIds: [],
+      quests: [], reason: 'shared', sharedWith: 'E-0', sharedEvStageId: 29900 });
+    const html = catalog(ix, ctx());
+    assert.ok(!html.includes('id="q29736"') && !html.includes('Shared Notice'), 'the shared notice is not listed');
+  },
   informative_notice_not_listed() {
     const ix = INDEX();
     ix.entries.push({ censusId: 'E-579', evStageId: 29979, name: 'New Coins Notice', start: '2019-03-20', end: '2019-04-20', stageIds: [], available: false, labels: [], noticeIds: [9003],
