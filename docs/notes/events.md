@@ -2942,6 +2942,17 @@ content, e.g. 201190101 «Nice timing, Kid. We just got a new post.»), 134 `tex
 I-159 tutorials 49-65), 891 `img/Cutin` (6 of 90xxx; none of 301051-301684), 643 `cocostudio/publish`, lwf/drama textures. To map
 before use: provenance by offset (2018 index) or equality with the 2016 package, as here.
 
+**«!» drawn like «/» (bench 02-12, Tag Team ★★★ Round 5/6 opening): original look, no change.** The text files hold a plain
+ASCII «!» (0x21), as the 2016 story files. The JP scripts and the WW ones use the same SEQ commands (no font or style field: the
+4004 box record is name + text id only; the window effect on slot 5005 is 1012 in both 1450501 and Quest 8's 1010201). The client
+draws every normal dialogue box (window effects other than 1011) and the speaker name with the font
+`cocostudio/publish/Cinema_Calligraphy_Web.ttf` of its own misc package; the WW 5.0.1 APK copy is byte-identical to the IPA 4.4.0
+WW copy and to the JP one, and its «!» glyph is a slanted stroke with a dot (it reads like «/»). Quest 8 «Jiminy Crickets!» uses
+the same box and font, so it shows the same glyph. Window effect 1011 (narration: 102 uses in the 2016 scripts, 2 in the event
+plan) uses the other label, whose font (the WW misc maps DFPSoGei / PNGoIWA / PRGoth to one PRGothIWA-Dm file) has an upright «!».
+Coverage check: every character of every `text/drama` file in the generated pack (story, I-375b transcripts, I-375c WW texts) is in
+the Cinema font's cmap (none would draw blank). Private check files: `tmp/i375c/bang_excl` (font renders, client notes).
+
 ### I-375 The Hidden Menace: the 28 hint boards in English (02-12)
 
 User ruling 02-12: the 28 boards of «The Hidden Menace» (EV-0429, one before scene per quest, 1711610..1711880 step 10) are
