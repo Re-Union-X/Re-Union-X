@@ -963,15 +963,15 @@
   "I-350": {
    "thread": "1576579519500910594",
    "msg": "1576579519500910594",
-   "group": "TO VERIFY",
-   "hash": "a6d45eea1a101cdc",
+   "group": "CLOSED",
+   "hash": "caa775f16efd4bf0",
    "name": "I-350 · Generated flat event maps: a «Defeat X within N turns» objective counted as N enemies"
   },
   "I-351": {
    "thread": "1576594967793500297",
    "msg": "1576594967793500297",
-   "group": "TO VERIFY",
-   "hash": "07c76518ab833643",
+   "group": "CLOSED",
+   "hash": "60cfb69652d08539",
    "name": "I-351 · Enemy rows served as family clones while the WW donor master has the original rows"
   },
   "I-352": {
