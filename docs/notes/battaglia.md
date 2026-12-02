@@ -655,7 +655,8 @@ For the April 2019 pilot 65 enemy ids (54 names) were missing from our master.
   showed only its pose)**: section 53 covered the effects cited by thethiny's rows and the I-250 rows; the event attack rows
   (private event_enemies.json) and the original moves cited 152 more (1,001 attack rows kept the template effect). All 152
   built exactly with the 53 rules (152 JP LWFs, 1,673 JP textures, 2,659 twins, 1 ReLux-only record of eff_2092), user-approved
-  on the rendered review `tmp\enemy_exacteview54.html` (`scripts\section54.py`, `page54.py`, jobs `jobs54.json`). Now no served
+  on the rendered review `tmp\enemy_exact
+eview54.html` (`scripts\section54.py`, `page54.py`, jobs `jobs54.json`). Now no served
   attack cites an unserved effect. Revision 318, resources 120 (incremental). `move` is a copy of `wait` where the JP data has none.
 
 ## Family clones -> whole donated WW rows (I-351, 02-12-2026)
@@ -713,5 +714,18 @@ the leftover field drops at the end of the battle. Same amounts, but the HUD sho
 Lux 247 (Shadow 145 -> 350 between Lv 100 and 300) + 9 = **256, exactly the HUD**, with U = 1. The other 9,986,214 of
 `getPoint.lux` are kill bonuses (and possibly a turn bonus) that never reached the HUD. With `maximumDamage` 3,078,597,031 one
 kill alone is worth about 12,300 x lux (Shadow ~3.04M); the total fits either two ~2.8e9 kills plus a x2.5 turn bonus or kills
-by one ~9.2e9 hit without it: the static reading cannot tell which. Why the bonus orbs were not counted in the HUD (end-of-battle
-timing, the drop of the dying enemy, a missing animation) is open.
+by one ~9.2e9 hit without it: the static reading cannot tell which.
+
+**Why the bonus never reaches the HUD: a missing texture.** Bench 02-12 (second run): one kill with others alive shows the big
+floating number, but the box grows only a little, so end-of-battle timing is ruled out. The kill bonus takes the same path as the
+per-hit Lux (drop pushed on the enemy, `FUN_00e3aacc` / `FUN_00e3dfc4`, moved to the field by `FUN_00e4dad0`, orbs by
+`FUN_00b07c04`). `FUN_00b07c04` splits the amount A into orb sprites: k = A / 200 big orbs (sprite type 11, at most 20), then
+s = (A mod 200) / 10 small ones (type 10) written from slot s down to slot 0 until 20 orbs; slot 0 carries the whole amount.
+Slot 0 is therefore a big orb when k + s >= 20 (every A >= 4,000, some from ~2,200). The orb sprite (`FUN_00b05668`) is
+`img/prizes/Prize_Lux02.png` for type 11 (`Prize_Lux01.png` for 10, table at 0x1f26fa8); when the file is missing the sprite is
+null, the orb is not created and its amount is never collected, while the LuxNumber popup (`FUN_00af8964`, made after the loop)
+still shows. **We do not serve `img/prizes/Prize_Lux02.png`** (absent from the served names, present in the JP 4.3.1 data),
+so every large Lux reward (kill bonus, turn bonus) reaches `getPoint.lux` but never the HUD; per-hit rewards (small) do. The
+fix is the resource: add the JP `img/prizes/Prize_Lux02.png` to the generated pack; the server stays as it is (it pays
+`getPoint.lux`, like the original). Bench check after the resource update: a kill of a few thousand Lux shows big orbs flying
+to the box and the box equals RESULTS. `img/prizes/Prize_Money02.png` (type 1) is missing in both JP and our set: not followed.
