@@ -79,12 +79,13 @@ const optLabel = ([, l, k]) => (k ? icon(k) : '') + esc(l);
 const filterOpts = (list, cls = () => '', sa = () => '') => list.map((o, i) => `<button type="button" class="o${cls(o[0])}${i ? '' : ' on'}" data-v="${o[0]}"${sa(o[0])}>${optLabel(o)}</button>`).join('');
 // the labels of the summary chips, {value: html} without «All»
 const optLabels = (list) => JSON.stringify(Object.fromEntries(list.slice(1).map((o) => [o[0], optLabel(o)])));
-// groups: [[title, html of the chips with their .opts box]]; n: the results before any filter
+// groups: [[title, html of the chips with their .opts box, class of the title (optional: a group the page script hides)]]; n: the
+// results before any filter
 const filterSheet = ({ placeholder, hint, groups, n }) => '<div class="ov" id="dim"></div><div class="sheet" id="sheet" role="dialog" aria-label="Filters">'
   + '<div class="shd"><b>Filters</b><button type="button" class="x" id="fx" aria-label="Close">✕</button></div>'
   + `<h4>FIND</h4><div class="search"><input type="search" id="fq" placeholder="${esc(placeholder)}" autocomplete="off"></div>`
   + `<div class="hint">${esc(hint)}</div>`
-  + groups.map(([title, html]) => `<h4>${title}</h4>${html}`).join('')
+  + groups.map(([title, html, cls]) => `<h4${cls ? ` class="${cls}"` : ''}>${title}</h4>${html}`).join('')
   + `<div class="foot"><a href="#" class="reset" id="freset">Reset filters</a><button type="button" class="ok" id="fok">Show ${n} result${n === 1 ? '' : 's'}</button></div></div>`;
 
 // The AP / Bonus Time rule of this server (I-228, raid-windows.js costRule weekdayWeekend; user 06-11): a callout on the detail page

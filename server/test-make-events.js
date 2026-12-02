@@ -40,7 +40,7 @@ const genQuest = (stageId, extra = {}) => quest(stageId, 1, [501], { level: 30, 
   wikiRooms: ['Fountain Square'], wikiRoomCodes: { 'Fountain Square': ['DB_0000_00_00'] }, room: [],
   map: { key: stageId, stageBinId: 0, status: 'incomplete: STG header absent', source: 'generate' }, label: 'original, map incomplete; wikiRoom', ...extra });
 const donorEv = (extra = {}) => ({ eventStageId: 900001, startTime: '2019-04-01 07:00:00', endTime: '2019-04-08 06:59:59', eventCategory: 3, eventType: 1, ...extra });
-const record = (censusId, quests, extra = {}) => ({ censusId, name: `Event ${censusId}`, start: '2019-04-01', end: '2019-04-07', type: 'EQ', notices: [11], evStage: [donorEv()], quests, ...extra });
+const record = (censusId, quests, extra = {}) => ({ censusId, name: `Defeat Event ${censusId}`, start: '2019-04-01', end: '2019-04-07', type: 'EQ', notices: [11], evStage: [donorEv()], quests, ...extra });
 
 // the two-row fixture: E-1 with two quests (worlds 1 and 2), E-2 with one
 function records() {
@@ -159,6 +159,25 @@ const tests = {
     me.patch(md, opts);
     fs.rmSync(opts.anchorsFile);
     assert.throws(() => me.patch(md, opts), /no anchor/);
+    fs.rmSync(dir, { recursive: true, force: true });
+  },
+  // I-359 (user rulings 02-12-2026): every Event Quests entry gets its KIND (event-kinds.js, name rules then event_config.json
+  // kindOverrides) in the index field `kind`; other census types none; a listed EQ entry that fits no rule stops patch
+  kind_field() {
+    const recs = [record('K-1', [quest(702900, 1, [501])], { name: 'Defeat Titan!' }), record('K-2', [quest(702901, 1, [501])], { name: 'Swiftstriker Championship! #4' }),
+      record('K-3', [quest(702902, 1, [501])], { name: 'Weekly Gem Quest', type: 'GEM' }), record('K-4', [quest(702903, 1, [501])], { name: 'Mystery Fun' })];
+    const out = build(recs, undefined, { ...CONFIG, kindOverrides: { 'K-2': 'cup' } });
+    assert.deepStrictEqual(['K-1', 'K-2', 'K-3', 'K-4'].map((id) => entry(out, id).kind), ['boss', 'cup', undefined, undefined]);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'khux-events-'));
+    const md = path.join(dir, 'master');
+    fs.mkdirSync(md);
+    for (const [t, rows] of Object.entries(master())) fs.writeFileSync(path.join(md, `${t}.json`), JSON.stringify(rows));
+    const opts = { records: recs, config: { ...CONFIG, kindOverrides: { 'K-2': 'cup' } }, gameDataDir: path.join(dir, 'gd'), idsFile: path.join(dir, 'event_ids.json'), anchorsFile: path.join(dir, 'event_anchors.json') };
+    assert.throws(() => me.patch(md, opts), /K-4 «Mystery Fun» has no KIND/);
+    assert.ok(!fs.existsSync(path.join(dir, 'gd', 'events.json')), 'nothing written');
+    me.patch(md, { ...opts, config: { ...opts.config, kindOverrides: { 'K-2': 'cup', 'K-4': 'world' } } });
+    const ix = JSON.parse(fs.readFileSync(path.join(dir, 'gd', 'events.json'), 'utf8'));
+    assert.strictEqual(ix.entries.find((e) => e.censusId === 'K-4').kind, 'world');
     fs.rmSync(dir, { recursive: true, force: true });
   },
   same_map_key_built_once() {
@@ -2517,11 +2536,11 @@ const tests = {
   catalog_name_in_catalog() {
     const out = build([record('E-C', [quest(702700, 1, [501])], { catalogName: 'Challenge Organization XIII Pt.1' })]);
     const e = entry(out, 'E-C');
-    assert.deepStrictEqual([e.name, e.catalogName], ['Event E-C', 'Challenge Organization XIII Pt.1']);
+    assert.deepStrictEqual([e.name, e.catalogName], ['Defeat Event E-C', 'Challenge Organization XIII Pt.1']);
     const pages = require('./event-pages');
     const html = pages.expandCatalog ? pages.expandCatalog(pages.catalogPage(out.index, {})) : pages.catalogPage(out.index, {});
     // the row shows the catalogue name; the record name stays only among the FIND search words (Filters, 13-11)
-    assert.ok(html.includes('Challenge Organization XIII Pt.1') && !/>Event E-C</.test(html), 'catalogue row');
+    assert.ok(html.includes('Challenge Organization XIII Pt.1') && !/>Defeat Event E-C</.test(html), 'catalogue row');
   },
   // The Keyblade War part 3 (EV-0941): unionQuests give each quest its Union (index quest `union`), stagesOf lists the other
   // record's built quests on its card (sharedWith), the record's completionReward joins the bonus list (merged with the private

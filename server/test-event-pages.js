@@ -89,6 +89,7 @@ function fakePage(raw, hash = '') {
   const kids = [...rowsHtml.matchAll(/<div class="(?:row [^"]*|ml)"[^>]*>/g)].map((m) => { const e = mk(m[0]); e.q['.mt'] = mk('<div class="mt">'); return e; });
   const byId = {};
   for (const id of ['sum', 'fdot', 'none', 'fbtn', 'fx', 'dim', 'fq', 'freset', 'fok']) byId[id] = mk(`<x id="${id}">`);
+  byId.sheet = mk((/<div class="sheet" id="sheet"[^>]*>/.exec(html) || ['<div class="sheet" id="sheet">'])[0]);
   byId.rows = mk('<div id="rows">');
   byId.rows.children = kids;
   for (const k of kids) if (k.attrs.id) byId[k.attrs.id] = k;
@@ -110,7 +111,7 @@ function fakePage(raw, hash = '') {
   const apply = (f) => {
     byId.fbtn.onclick();
     byId.freset.onclick({ preventDefault() {} });
-    for (const g of ['show', 'prog', 'bd', 'hs', 'type']) if (f[g]) box(g).onclick({ target: chip(g, f[g]) });
+    for (const g of ['show', 'prog', 'bd', 'hs', 'type', 'kind']) if (f[g]) box(g).onclick({ target: chip(g, f[g]) });
     if (f.q) { byId.fq.value = f.q; byId.fq.oninput.call(byId.fq); }
     const fok = byId.fok.textContent;
     byId.fok.onclick();
@@ -857,6 +858,56 @@ const tests = {
     const rows = [...sec.matchAll(/<tr class="bm">([\s\S]*?)<\/tr>/g)].map((m) => m[1].replace(/<[^>]+>/g, '|').replace(/\|+/g, '|'));
     assert.deepStrictEqual(rows, ['|6★ Cloud|+26%|Deck slot 1|', '|6★ Sephiroth|+23.5%|Deck slot 2|', '|6★ Yuffie|+15%|Medals list|']);
     assert.ok(!/not built yet/.test(sec), 'no «not built yet» line with a medal list');
+  },
+  // I-359 (user rulings 02-12-2026): KIND of the Event Quests (index field `kind`, event-kinds.js) under TYPE, only the kinds of the
+  // listed entries, each chip with its count of listed entries; the khuxwiki Event list line; shown when TYPE is All or Event
+  // Quests; the summary chip «Event Quests · <kind>»; FIND finds the kind name
+  catalog_kind_filter() {
+    const ix = INDEX();
+    ix.entries[0].kind = 'boss';
+    ix.entries[1].kind = 'time';
+    ix.entries[2].type = 'QUIZ';
+    ix.entries[3].kind = 'boss';
+    // an informative notice (not in the catalogue) does not count
+    ix.entries.push({ censusId: 'E-N', evStageId: 29950, name: 'Defeat Notice', start: '2019-03-02', end: '2019-03-03', stageIds: [], available: false, labels: [], noticeIds: [1],
+      noQuests: 'notice', quests: [], kind: 'boss' });
+    const raw = pages.catalogPage(ix, ctx()), html = pages.expandCatalog(raw);
+    const sheet = html.slice(html.indexOf('<div class="sheet" id="sheet"'), html.indexOf('<div id="pinmsg"'));
+    assert.deepStrictEqual([...sheet.matchAll(/<h4[^>]*>([^<]+)<\/h4>/g)].map((m) => m[1]), ['FIND', 'SHOW', 'PROGRESS', 'EVENT BOARDS', 'TYPE', 'KIND']);
+    assert.ok(sheet.includes('<h4 class="kg">KIND</h4><div class="kg"><div class="opts" data-g="kind"><button type="button" class="o on" data-v="all">All</button>'
+      + '<button type="button" class="o" data-v="boss"><img class="ic" src="/web/special/icon/raid.png" alt="">Boss Battles <span class="kc">2</span></button>'
+      + '<button type="button" class="o" data-v="time"><img class="ic" src="/web/special/icon/bonus.png" alt="">Time Attack <span class="kc">1</span></button></div>'
+      + '<div class="hint sh">Event kinds as in the khuxwiki <a href="https://www.khuxwiki.com/wiki/Event">Event</a> list</div></div>'), sheet);
+    const kind = (id) => (/data-kind="(\w+)"/.exec(rowOf(html, id)) || [])[1];
+    assert.deepStrictEqual([29900, 29901, 29903, 29909].map(kind), ['boss', 'time', undefined, 'boss']);
+    assert.ok(/data-search="[^"]*Event Quests \| Boss Battles/.test(rowOf(html, 29900)), 'FIND finds the kind');
+    const fp = fakePage(raw), sum = () => fp.byId.sum.innerHTML;
+    fp.tab('all');
+    assert.strictEqual(fp.apply({ kind: 'boss' }), 'Show 2 results');
+    assert.deepStrictEqual(fp.shown(), [29900, 29909]);
+    assert.ok(sum().includes('<span class="tag"><img class="ic" src="/web/special/icon/camp.png" alt="">Event Quests · Boss Battles<a href="#" data-x="type"'), sum());
+    assert.strictEqual(fp.byId.fdot.textContent, 1, 'TYPE and KIND count as one filter');
+    fp.apply({ type: 'EQ', kind: 'time' });
+    assert.deepStrictEqual(fp.shown(), [29901]);
+    assert.strictEqual((sum().match(/class="tag"/g) || []).length, 1, 'one chip «Event Quests · Time Attack»');
+    assert.ok(sum().includes('Event Quests · Time Attack'));
+    fp.byId.sum.onclick.call(fp.byId.sum, { target: { getAttribute: (a) => (a === 'data-x' ? 'type' : null) }, preventDefault() {} });
+    assert.strictEqual(fp.shown().length, 4, 'the chip × clears TYPE and KIND');
+    // another TYPE hides the KIND group and drops its choice
+    fp.byId.fbtn.onclick();
+    fp.boxes.find((b) => b.attrs['data-g'] === 'kind').onclick({ target: fp.chip('kind', 'boss') });
+    assert.ok(!/ nk/.test(fp.byId.sheet.className));
+    fp.boxes.find((b) => b.attrs['data-g'] === 'type').onclick({ target: fp.chip('type', 'QUIZ') });
+    assert.ok(/ nk/.test(fp.byId.sheet.className), 'KIND hidden');
+    assert.strictEqual(fp.byId.fok.textContent, 'Show 1 result', 'the kind no longer filters');
+    fp.byId.fok.onclick();
+    assert.deepStrictEqual(fp.shown(), [29903]);
+    fp.apply({ type: 'EQ' });
+    assert.ok(!/ nk/.test(fp.byId.sheet.className), 'KIND shown again');
+    assert.ok(raw.includes('.sheet.nk .kg{display:none}'));
+    // no kind in the index (made before I-359): no KIND group
+    assert.ok(!/<h4[^>]*>KIND<|data-kind="/.test(pages.expandCatalog(pages.catalogPage(INDEX(), ctx()))));
+    for (const m of raw.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]); // eslint-disable-line no-new-func
   },
   hsc_type_chip() {
     const ix = INDEX();

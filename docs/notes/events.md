@@ -2536,9 +2536,32 @@ they are the weekly raid quests of January 2021, already served by our raids.
 - **Serving.** `build-resources.ps1 -Append` runs the event map generator itself (event_gen_cfg, no `jumps` key -> on), so the
   next -Append version carries the 145 changed parts; no master regen is needed (report and POI unchanged).
 
-## I-359: event kind filter proposal (02-12-2026)
+## I-359: event kind filter proposal (02-12-2026) - implemented
 
-Proposal only (no code). Tester request (#trusted-chat 30-11): finer Event Catalog filters by kind of event.
+**Implemented 02-12-2026** (user rulings of 02-12 on the proposal below). Tester request (#trusted-chat 30-11): finer Event
+Catalog filters by kind of event.
+
+- **10 kinds**, as proposed except **no «Campaigns»**: the notice-only campaign entries are informative and already out of
+  the catalogue (event-pages.js entriesOf, calendar-util.js informative, rule of 08-11). No Summon split, Big Bonus stays
+  apart, Daily Munny / Daily Enhancement stay in Medals & Materials.
+- **Code.** `server/event-kinds.js` (KIND_OPTS: key, chip label, icon; NAME_RULES in the order of the table below; kindOf,
+  unkinded). The two quest-name rules are dropped: the special cases are per-censusId **overrides** in
+  `server/event_config.json` `kindOverrides` (with kindOverridesNote): EV-0095 -> daily, EV-0931 -> cup, and **EV-0736**
+  «Power Speed Magic - Test Your Strength!» -> rule (it matched only the dropped Campaigns rule; it shares the attribute-limit
+  quests of EV-0735 «Overcome Attribute Limitations!»).
+- **Index field.** make-events.js buildEvents writes `kind` into every EQ entry that has one; **patch stops** (nothing written)
+  when an EQ entry the Event Catalog lists (event-pages.js eventEntriesOf) has none: a new event needs a name rule or a
+  kindOverrides entry. test-event-kinds.js checks the same on the live game_data/events.json (and that its `kind` agrees).
+- **Page** (event-pages.js catalogOf): KIND group under TYPE, only the kinds of the listed EQ rows, each chip with its count
+  of listed rows (gold number); the line «Event kinds as in the khuxwiki Event list» (link to the wiki page); the group hides
+  (and its choice drops) when TYPE is neither All nor Event Quests; one summary chip «Event Quests · <kind>» (its × clears
+  TYPE and KIND); FIND also matches the kind name; rows carry data-kind. An index without `kind` shows no KIND group.
+- **Counts on the catalogue** (live index of 02-12, 334 listed EQ entries): Boss Battles 77, Restriction Challenges 49,
+  Cups & Gauntlets 27, Daily Challenges 32, Time Attack 29, Medals & Materials 27, Big Bonus Challenges 18, World & Character
+  Events 17, Surprise Gifts 55, Beginner Quests 3; unassigned 0. (The table counts below are on all 350 EQ entries of
+  events.json, informative notices included.)
+
+The proposal as approved (counts on events.json):
 
 - **Today.** The Filters sheet has FIND / SHOW / PROGRESS / TYPE; TYPE = census type of the entry (`TYPE_OPTS`,
   server/event-pages.js). Of the 969 index entries of server/game_data/events.json, **350 are EQ** «Event Quests» (329

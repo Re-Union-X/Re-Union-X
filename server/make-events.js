@@ -54,6 +54,8 @@
 // another record (applyDatesOf); reward types 18 / 19 are paid as avatar parts (rewardTypeAliases); unionQuests mark the Union of
 // a quest (index quest `union`); stagesOf lists another record's built quests on this record's card; a record's completionReward
 // joins the bonus list (mergeCompletion, per Union with questUnion); catalogName renames the Event Catalog row.
+// KIND (I-359): each Event Quests entry gets `kind` (event-kinds.js name rules, then event_config.json kindOverrides); patch stops on
+// an Event Quests entry of the Event Catalog with none.
 // Music (13-11-2026): the copied story row carries the music of its world; the original music of an event quest (the donor stage
 // row's bgmField / bgmBattle / bgmBoss, which the client plays as audio/<id>.akb) replaces it: q.bgm {field, battle, boss} of the
 // record, else the private overlay event_bgm.json (opts.bgm / KHUX_EVENT_BGM / next to community_bonus.json) {quests: {"<donor
@@ -75,6 +77,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { evStageRow, storyRefs } = require('./make-raid');
 const eventBoards = require('./event-boards');
+const { kindOf } = require('./event-kinds');
 
 const STAGE_KIND = 2;
 // raid and Special stage ids (make-special.js 970000-979999, make-raid.js 980000-989999) and the raid target Eggcognito
@@ -1920,6 +1923,9 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
   }
   out.avatarCatalogEvStage = null;
   if (opts.avatarBoards) avatarCatalog(out, opts.avatarBoards, allIds, config, textOf);
+  // I-359: the KIND of every Event Quests entry (event-kinds.js name rules, then config.kindOverrides); none when nothing fits
+  // (patch stops on a listed one)
+  for (const e of out.index.entries) { const k = kindOf(e, config.kindOverrides); if (k) e.kind = k; }
   for (const e of out.index.entries) for (const r of [e.reason, ...e.quests.map((x) => x.reason)]) if (r && !REASONS.includes(r)) throw new Error(`events: unknown reason ${r}`);
   for (const l of [...used].sort()) {
     const why = (config.reconstructedWhy || {})[l];
@@ -2072,6 +2078,10 @@ function patch(masterDir, opts = {}) {
   const out = buildEvents(records, config, master, readIds(idsFile), readJson(anchorsFile, {}), maps, boardSets, { dramas, bonus, bgm, builtBoosters, avatarBoards, randomSquads: readJson(path.join(__dirname, 'random_squads.json'), {}),
     // I-316: the served stage icons (opts.thumbs in the tests; records given in opts without thumbs: thumbnails unchanged)
     thumbs: opts.thumbs !== undefined ? opts.thumbs : (opts.records ? null : defaultThumbs()) });
+  // I-359: every Event Quests entry the Event Catalog lists has a KIND (event-kinds.js), so a new event is classified before it is
+  // served: a name rule or a kindOverrides entry of event_config.json; nothing is written otherwise
+  const noKind = require('./event-kinds').unkinded(require('./event-pages').eventEntriesOf(out.index));
+  if (noKind.length) throw new Error(`events: ${noKind.map((e) => `${e.censusId} «${e.name}»`).join(', ')} has no KIND: add a name rule (event-kinds.js) or a kindOverrides entry (event_config.json)`);
   const added = { stage: out.stage, evStage: [...(out.catalogEvStage ? [out.catalogEvStage] : []), ...(out.avatarCatalogEvStage ? [out.avatarCatalogEvStage] : []), ...out.evStage], reward: out.reward,
     sphere: out.sphere, sphereArray: out.sphereArray, sphereMasu: out.sphereMasu, ...Object.fromEntries(Object.keys(HSC_TABLES).map((t) => [t, out[t]])) };
   const clashR = out.reward.find((r) => master.reward.some((m) => m.rewardId === r.rewardId));
