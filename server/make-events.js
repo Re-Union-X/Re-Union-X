@@ -18,7 +18,8 @@
 // - one stage row per served quest: copy of a story row of the quest's world (make-raid storyRefs), stageKind 2, the record's
 //   cost, restrictions and objectives, stageBinId = the record's map key (the client loads mappoi_stg<stageBinId>), raidBoss 0,
 //   no first-clear item unless the record has one, scenes off (label dramaOff: their files are not checked yet; event_config.json
-//   sceneDramas serves a quest's own scenes once their files are in the resources, I-348 part 1);
+//   sceneDramas serves a quest's own scenes once their files are in the resources, I-348 part 1; wwScenes serves a quest's own
+//   before and after scenes with their original types when the worldwide resources serve every one of them, I-375);
 // - enemies are never substituted: a quest with an enemy (enemies, targets, an objective on an enemy id) not in the master
 //   `enemy` table is not built, and stays listed in the entry as «not served yet» with the ids; a rerun builds it once the
 //   enemy lands. A record with no served quest has no evStage row (entry available false);
@@ -704,6 +705,29 @@ function sceneDramaOf(config, key, dr, dramas) {
   return { ids, label: v.label };
 }
 
+// wwScenes entry of a quest key (I-375, 02-12-2026): {before, beforeTypes, after, afterTypes} | null. The original before and after
+// scenes of a (non-quiz) quest whose worldwide files the resources already serve (the WW index names_v4.tsv or the generated pack:
+// opts.wwDramas): the original files, so no label. before / after must be the quest's own drama ids (record, in order), the types
+// those of the original stage row (0, 1 or 2, one per id), every id among opts.wwDramas; anything else stops the run
+const WW_SCENE_TYPES = [0, 1, 2];
+function wwSceneOf(config, key, dr, wwDramas) {
+  const v = (config.wwScenes || {})[key];
+  if (!v) return null;
+  const out = {};
+  for (const side of ['before', 'after']) {
+    const ids = v[side] || [], types = v[`${side}Types`] || [], own = (dr && dr[`${side}Ids`]) || [];
+    if (!Array.isArray(ids) || !ids.every(Number.isInteger)) throw new Error(`events: wwScenes ${key}: ${side} is not a list of drama ids`);
+    if (JSON.stringify(ids) !== JSON.stringify(own)) throw new Error(`events: wwScenes ${key}: ${side} ${ids.join(', ') || 'none'} are not the quest's own ${side} scenes (${own.join(', ') || 'none'})`);
+    if (!Array.isArray(types) || types.length !== ids.length || !types.every((t) => WW_SCENE_TYPES.includes(t))) throw new Error(`events: wwScenes ${key}: ${side}Types must give one type (${WW_SCENE_TYPES.join(', ')}) per id`);
+    out[side] = ids; out[`${side}Types`] = types;
+  }
+  if (!out.before.length && !out.after.length) throw new Error(`events: wwScenes ${key} lists no scene`);
+  if (!wwDramas) throw new Error(`events: wwScenes ${key} lists scenes but no list of served worldwide dramas was given (KHUX_RESOURCE_NAMES / opts.wwDramas)`);
+  const off = [...out.before, ...out.after].filter((id) => !wwDramas.has(id));
+  if (off.length) throw new Error(`events: wwScenes ${key}: drama ${off.join(', ')} is not served by the resources`);
+  return out;
+}
+
 // datesOf (Part 5 Task 3, user decision 10-11-2026): a schedule line that dates another record (EV-0913 «The Keyblade War Pt. 1»
 // dates EV-0929 from 2019-09-03, gem.json untouched). -> a copy of the records where the target starts on datesOf.start (when it has
 // no start or a later one) and, with no end of its own, ends on the Pacific day its last donor row ends (datesOf.end when given);
@@ -1059,7 +1083,8 @@ function mergeCompletion(bonus, records, selected) {
 // ids (event_ids.json), anchors, maps (null: no map check, unit tests; else {status: Map(mapKey -> {status, why}), poi: {mapKey: poi}}
 // of import_event_stages.py), boardSets (null: no event board; else the board sets {sets} of KHUX_EVENT_BOARDS)
 // -> {evStage, stage, reward, sphere, sphereArray, sphereMasu, poi, maps, ids, boardReport, index: {entries, reasons, boardSets}}
-// opts: {dramas} the drama ids available in our resources (a list or a Set; checked against quizDramas)
+// opts: {dramas} the drama ids available in our resources (a list or a Set; checked against quizDramas); {wwDramas} the drama ids
+// the resources serve (WW index + generated pack; checked against wwScenes)
 // the original music of an event quest over the story row's (see the header): {} when neither the record nor the overlay has it
 function questMusic(q, over) {
   const own = q.bgm ? [q.bgm.field, q.bgm.battle, q.bgm.boss] : null;
@@ -1166,6 +1191,7 @@ function applyDateFixes(records, fixes = {}) {
 function buildEvents(records0, config, master, ids, anchors = {}, maps = null, boardSets = null, opts = {}) {
   const records = applyDatesOf(applyDateFixes(records0, config.dateFixes));
   const dramas = opts.dramas ? new Set(opts.dramas) : null;
+  const wwDramas = opts.wwDramas ? new Set(opts.wwDramas) : null;
   const bgmOver = (opts.bgm && opts.bgm.quests) || {};
   const timeTrials = opts.timeTrials !== undefined ? opts.timeTrials || {} : loadTimeTrials();
   checkRanges(master, config);
@@ -1535,6 +1561,12 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       const quizDrama = quiz ? quizDramaOf(config, key, dramas) : null;
       // a quest with before scenes of its own (the key of a quest without any is not checked, as quizDramas)
       const sceneDrama = quiz || !(dr.before || (dr.beforeIds || []).length) ? null : sceneDramaOf(config, key, dr, dramas);
+      // a quest whose original before / after scenes the worldwide resources serve (I-375): its own ids and types (config wwScenes)
+      if (quiz && (config.wwScenes || {})[key]) throw new Error(`events: wwScenes ${key}: a quiz quest takes its board from quizDramas`);
+      if (sceneDrama && (config.wwScenes || {})[key]) throw new Error(`events: wwScenes ${key}: listed in sceneDramas too`);
+      // (the key of a quest without scenes of its own is not checked, as sceneDramas)
+      const ownScenes = !!(dr.before || dr.after || (dr.beforeIds || []).length || (dr.afterIds || []).length);
+      const wwScene = quiz || sceneDrama || !ownScenes ? null : wwSceneOf(config, key, dr, wwDramas);
       // the bookkeeping of a served quest (its own stage row, or the row of the same quest in an earlier record)
       const coins = [...(q.objectives || []).map((o) => o.reward || {}), ...(q.firstClear || []), ...((q.drops || {}).enemies || []).flatMap((e) => e.rows || []),
         ...((q.drops || {}).chests || []).flatMap((e) => e.rows || [])].some((x) => x.type === COIN_TYPE);
@@ -1549,7 +1581,7 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
         if (sceneDrama) item.labels.push(sceneDrama.label);
         item.labels.forEach((l) => { labels.add(l); used.add(l); });
         const offIds = quizDrama || sceneDrama ? [] : dr.beforeIds || [];
-        if ((dr.before && !quizDrama && !sceneDrama) || dr.after) { item.drama = { beforeIds: offIds, afterIds: dr.afterIds || [] }; labels.add('dramaOff'); }
+        if (!wwScene && ((dr.before && !quizDrama && !sceneDrama) || dr.after)) { item.drama = { beforeIds: offIds, afterIds: dr.afterIds || [] }; labels.add('dramaOff'); }
         // Event Coins go to the entry's board set (boardSetKey); without one they are logged, not paid (noBoardSet)
         if (coins) labels.add(entry.boardSetKey ? 'eventCoins' : 'noBoardSet');
       };
@@ -1685,12 +1717,15 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       const ref = refs.of(q.worldId);
       const room = genEntry ? { name: genEntry.room } : (q.room || [])[0] || {};
       const thumb = thumbOf(gen, stageId, mapKey, q.worldId);
-      const before = quizDrama ? quizDrama.ids : sceneDrama ? sceneDrama.ids : [];
+      const before = quizDrama ? quizDrama.ids : sceneDrama ? sceneDrama.ids : wwScene ? wwScene.before : [];
+      const beforeTypes = wwScene ? wwScene.beforeTypes : before.map(() => 0);
+      const after = wwScene ? wwScene.after : [], afterTypes = wwScene ? wwScene.afterTypes : [];
       put(out.stage, { ...JSON.parse(JSON.stringify(ref)), stageId, stageBinId: mapKey, id: stageId, name: ordinalName(q.name, donorRow, q0.stageId), mapName: room.name || ref.mapName, useAp: q.ap,
         chapterId: Math.floor(stageId / 1000), worldId: q.worldId, onlyDrama: 0, stageKind: STAGE_KIND, noPartner: r.noPartner || 0,
         // not the story row's hideIcon (a story boss quest hides its target: «???» on every event card of that world, bench 23-11)
         hideIcon: 0,
-        validBeforeDrama: before.length, beforeDramaId: [...before], beforeDramaType: before.map(() => 0), validAfterDrama: 0, afterDramaId: [], afterDramaType: [], branchType: 0,
+        validBeforeDrama: before.length, beforeDramaId: [...before], beforeDramaType: [...beforeTypes], validAfterDrama: after.length, afterDramaId: [...after],
+        afterDramaType: [...afterTypes], branchType: 0,
         disableContinue: r.disableContinue || 0,
         // a generated map already holds the quest's own level: no addLevel on top (LV 400 + 390 shown as 790, bench 23-11)
         addLevel: genEntry ? 0 : q.addLevel || 0, holdKeyblade: r.holdKeyblade || 0, hardmodeRequire: r.hardmodeRequire || 0,
@@ -2052,6 +2087,21 @@ function readRecords(src) {
 }
 const anchorsPathOf = (src) => path.join(fs.existsSync(src) && fs.statSync(src).isDirectory() ? src : path.dirname(src), ANCHORS_NAME);
 const loadConfig = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'event_config.json'), 'utf8'));
+// the drama ids the resources serve (I-375 wwScenes), as make-game-tables.js reads them: SEQ scripts and lwf cutscenes of the WW
+// index (KHUX_RESOURCE_NAMES, default names_v4.tsv) plus the generated pack (KHUX_GEN_PACK, default stage_gen\files; 0 = off).
+// null when the index is not there
+function servedDramaIds() {
+  const names = process.env.KHUX_RESOURCE_NAMES || 'D:\\Progetto_Restauro_KH_UX\\resource_data\\names_v4.tsv';
+  if (!fs.existsSync(names)) { console.warn(`events: no resource index ${names}: no worldwide scenes (wwScenes)`); return null; }
+  const out = new Set();
+  for (const line of fs.readFileSync(names, 'utf8').split('\n')) {
+    const m = /^(?:img\/light\/SEQ\/(\d+)\.l|lwf\/drama\/(\d+)\/)/.exec(line);
+    if (m) out.add(Number(m[1] || m[2]));
+  }
+  const pack = process.env.KHUX_GEN_PACK || 'D:\\Progetto_Restauro_KH_UX\\stage_gen\\files';
+  if (pack !== '0') for (const id of require('./story-drama-closing').packDramas(pack)) out.add(id);
+  return out;
+}
 
 // Appends the rows to the master tables and writes game_data/events.json and event_maps.json. Returns null (nothing written)
 // with KHUX_EVENTS=0 or without the records. opts: records, config, gameDataDir, idsFile, anchorsFile, maps (tests: {status, poi};
@@ -2091,6 +2141,9 @@ function patch(masterDir, opts = {}) {
   // the drama ids available in our resources (quiz boards, quizDramas): opts.dramas, else the list file KHUX_EVENT_DRAMAS, else
   // config.availableDramas; none: a quizDramas entry stops the run
   const dramas = opts.dramas || (process.env.KHUX_EVENT_DRAMAS ? readJson(process.env.KHUX_EVENT_DRAMAS) : config.availableDramas) || null;
+  // the dramas the resources serve (wwScenes, I-375): opts.wwDramas, else (live run) the WW index and the generated pack, read as
+  // make-game-tables.js does; records given in opts without it: none (a wwScenes entry of those records stops the run)
+  const wwDramas = opts.wwDramas || (opts.records ? null : servedDramaIds());
   // the community-goal bonus data (private): opts.bonus, else KHUX_EVENT_BONUS, else community_bonus.json in the folder above the
   // records folder (tmp/events/community_bonus.json next to tmp/events/records); none: no bonus
   let bonus = opts.bonus;
@@ -2115,7 +2168,7 @@ function patch(masterDir, opts = {}) {
   let avatarBoards = opts.avatarBoards;
   if (avatarBoards === undefined) avatarBoards = process.env.KHUX_AVATAR_BOARDS ? readJson(process.env.KHUX_AVATAR_BOARDS) : null;
   if (!avatarBoards && !opts.records) console.warn('events: KHUX_AVATAR_BOARDS not set (the private avatar board records): no BOARD entry in the Event Catalog');
-  const out = buildEvents(records, config, master, readIds(idsFile), readJson(anchorsFile, {}), maps, boardSets, { dramas, bonus, bgm, builtBoosters, avatarBoards, randomSquads: readJson(path.join(__dirname, 'random_squads.json'), {}),
+  const out = buildEvents(records, config, master, readIds(idsFile), readJson(anchorsFile, {}), maps, boardSets, { dramas, wwDramas, bonus, bgm, builtBoosters, avatarBoards, randomSquads: readJson(path.join(__dirname, 'random_squads.json'), {}),
     // I-316: the served stage icons (opts.thumbs in the tests; records given in opts without thumbs: thumbnails unchanged)
     thumbs: opts.thumbs !== undefined ? opts.thumbs : (opts.records ? null : defaultThumbs()) });
   // I-359: every Event Quests entry the Event Catalog lists has a KIND (event-kinds.js), so a new event is classified before it is

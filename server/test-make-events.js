@@ -1193,6 +1193,35 @@ const tests = {
     const bad = { ...CONFIG, sceneDramas: { 'E-SD/+0': { ids: [1800001], label: 'quizBoard' } } };
     assert.throws(() => me.buildEvents(recs(), bad, master(), undefined, {}, null, null, { dramas: [1800001] }), /scene label/);
   },
+  // I-375: a quest whose original before / after scenes are worldwide files the resources serve plays them with the original
+  // types (config wwScenes, no label); an unlisted quest keeps dramaOff; wrong ids, types, an unserved id or no list stop the run
+  ww_scenes_served() {
+    const sc = (id, before, after) => quest(id, 1, [501], { drama: { before: before.length, after: after.length, beforeIds: before, afterIds: after } });
+    const recs = () => [record('E-WW', [sc(700750, [2400101, 2400301], [2400501]), sc(700751, [], [2420701]), sc(700752, [1000601], [])])];
+    const ww = { 'E-WW/+0': { before: [2400101, 2400301], beforeTypes: [1, 0], after: [2400501], afterTypes: [0] }, 'E-WW/+1': { after: [2420701], afterTypes: [0] } };
+    const cfg = { ...CONFIG, wwScenes: ww };
+    const served = [2400101, 2400301, 2400501, 2420701];
+    const out = me.buildEvents(recs(), cfg, master(), undefined, {}, null, null, { wwDramas: served });
+    const e = entry(out, 'E-WW'), qs = e.quests;
+    assert.ok(qs.every((x) => x.served), JSON.stringify(qs.map((x) => x.why)));
+    assert.deepStrictEqual(out.stage.map((st) => [st.validBeforeDrama, st.beforeDramaId, st.beforeDramaType, st.validAfterDrama, st.afterDramaId, st.afterDramaType]),
+      [[2, [2400101, 2400301], [1, 0], 1, [2400501], [0]], [0, [], [], 1, [2420701], [0]], [0, [], [], 0, [], []]]);
+    assert.deepStrictEqual(qs.map((x) => !!x.drama), [false, false, true], 'only the unlisted quest keeps its scenes off');
+    assert.deepStrictEqual(qs.map((x) => x.labels), [[], [], []], 'the original files: no label');
+    assert.ok(e.labels.includes('dramaOff'));
+    const one = { ...CONFIG, wwScenes: { 'E-WW/+0': ww['E-WW/+0'], 'E-WW/+1': ww['E-WW/+1'] } };
+    const o2 = me.buildEvents([record('E-WW', [sc(700750, [2400101, 2400301], [2400501]), sc(700751, [], [2420701])])], one, master(), undefined, {}, null, null, { wwDramas: served });
+    assert.ok(!entry(o2, 'E-WW').labels.includes('dramaOff'), 'every scene served: no dramaOff');
+    const run = (w, dr = served) => () => me.buildEvents(recs(), { ...CONFIG, wwScenes: w }, master(), undefined, {}, null, null, { wwDramas: dr });
+    assert.throws(run(ww, [2400101, 2400301, 2400501]), /2420701 is not served/);
+    assert.throws(() => me.buildEvents(recs(), cfg, master(), undefined, {}, null, null, {}), /served worldwide dramas/);
+    assert.throws(run({ 'E-WW/+0': { ...ww['E-WW/+0'], before: [2400301, 2400101] } }), /own before scenes/);
+    assert.throws(run({ 'E-WW/+0': { ...ww['E-WW/+0'], after: [] , afterTypes: [] } }), /own after scenes/);
+    assert.throws(run({ 'E-WW/+0': { ...ww['E-WW/+0'], beforeTypes: [0] } }), /one type/);
+    assert.throws(run({ 'E-WW/+0': { ...ww['E-WW/+0'], beforeTypes: [10, 0] } }), /one type/);
+    const both = { ...CONFIG, wwScenes: { 'E-WW/+2': { before: [1000601], beforeTypes: [0] } }, sceneDramas: { 'E-WW/+2': { ids: [1000601], label: 'sceneScreenshot' } } };
+    assert.throws(() => me.buildEvents(recs(), both, master(), undefined, {}, null, null, { dramas: [1000601], wwDramas: [1000601] }), /sceneDramas too/);
+  },
   // Part 4 Task 6 (coordinator ruling): every original quiz run sent its stages to the same answer maps (720510 / 720520 / 720530),
   // so quiz stages of two quiz records share a map key whose drops are equal; any other second record on that key still waits
   quiz_answer_map_shared() {

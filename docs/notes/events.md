@@ -2722,3 +2722,68 @@ original ones.
 - Notices: one line under «Tutorial Quests» and «Training Stage» (from the start, before the original date, not original).
 - Tests: test-make-events always_listed_entries, test-event-calendar always_listed_any_week, test-event-pages always_listed_now,
   test-notices.
+
+## I-375: event quest scenes (02-12)
+
+Census of every served event quest whose original stage row (donor WW 2021 `stage.json`, matched by the quest's donor stage id)
+cites before / after dramas, against our stage rows (`server/master_data/stage.json`) and the drama files: WW index
+`names_v4.tsv` + generated pack `stage_gen\files` (what we serve), 2016 package (`bundle2016`, current rows), JP 4.3.1, and the
+2018 WW container index (`bundle2016\names.tsv`, names only). Private scripts and data: `tmp/i375` (census.py, deps2.py,
+summary.py, census.json, jpseq2.json).
+
+- **360 listings = 278 built quests** (stage rows; the rest are reruns / stagesOf listings sharing a row), **215 distinct dramas**.
+  No event drama is in the 2016 package. Drama sources: 37 served by the WW resources (28 lwf cutscenes, 9 SEQ = the Tutorial
+  boards), 178 JP 4.3.1 only (176 SEQ scripts, 2 lwf), 0 nowhere. Drama types on the donor rows: 0 (603 uses), 1 (10); our story rows
+  already serve type 1 too.
+
+| Cause | Quests | Dramas | Records |
+|---|---|---|---|
+| A. Served already (I-348 part 1 picture boards, `sceneScreenshot`) | 6 | 9 | EV-1523 |
+| B. Quiz: the JP board 1900501..520 replaced by our English quiz board (`quizDramas`) | 95 | 20 | EV-0484, 0500, 0538, 0624, 0763, 0910, 1091 |
+| C. **Fixed now**: every scene a WW lwf cutscene we serve (`wwScenes`) | 9 | 27 | EV-0929, EV-0941, EV-0764 |
+| D. Partial: after = SEQ 1001139 (JP only) + lwf 2340801 (WW) | 3 | 2 | EV-0529 / EV-0783 «DAY 22 - 2/2» |
+| E. Every scene JP 4.3.1 only | 165 | 157 | 12 records, below |
+
+Cause E by record (quests / dramas): EV-0131 Alice & Cheshire Cat 6 / 8 (1640101..), EV-0145 Tag Team Tournament 4 / 10
+(1450101..), EV-0378 Time Attack 2 / 3, EV-0429 hidden enemies 28 / 28 (1711610..880), EV-0529 + EV-0783 Summer Adventure
+56 + 28 / 60 (1000901..1001138), EV-0600 Halloween Scenario 5 / 5 (incl. the JP-only lwf 2321201 / 2321301), EV-0764 Dark-Winged
+Warrior 1-3/12 3 / 6 (1001201..212), EV-0772 A New Friend? Returns 10 / 16, EV-1032 Banish the Heartless 8 / 9, EV-1057 Tasty
+Treats 7 / 12, EV-1161 Returning Scenario 8 / 13.
+
+What the 158 non-quiz JP-only dramas lack (the WW client reads the same SEQ format; JP scripts are 20-byte records of ids only):
+- **104 dialogues**: their 582 lines `text/drama/201xxxxxx.txt` are Japanese in JP 4.3.1 and in none of WW / 2016 / the 2018
+  index; 134 cited pictures (event NPC portraits 305xx / 389xx, BG 200xx) are missing from WW too (JP has them).
+- **52 picture boards** (no text, like the Tutorial boards): 1001051..1001072 (Summer Adventure, pictures 38101..38122),
+  1711610..1711880 (hidden enemies, 39301..39328 + BG 29999), 1000901, 1001138; the pictures are JP.
+- **2 lwf** 2321201 / 2321301 (Halloween Scenario): JP only, in no WW index.
+- 8 JP-only scripts are named in the 2018 WW container index (the WW file existed, its data is lost, as for I-348 part 1).
+
+**Named quests.**
+- «A New Friend?» (EV-0576, 2018; its quests are built once by the 2019 rerun EV-0772): 10 quests, 16 SEQ dialogues, all JP 4.3.1
+  only (cause E): Find the Target Pt. 1 before 1000601; Defeat an Iron Giant 1000606 / after 1000608; Daybreak Town Mission #1
+  1000701, 1000707; #2 after 1000720; Agrabah Mission #7 after 1000725; Martial Monkey Malice after 1000737; Where's the Captain?
+  Pt. 1 before 1000801, Pt. 2 after 1000804; Find the Captain! Pt. 2 after 1000810, 1000815, 1000818, 1000819;
+  The Ferry Reaper after 1000824, 1000845. The texts and the event pictures (38991..38995, BG 20066 / 20070..20073) exist only in JP.
+- «The Keyblade War» Pt. 2 (EV-0929) and Pt. 3 (EV-0941): every scene is a WW lwf cutscene we serve (cause C, fixed): 740900 Battle
+  vs. Master Aced 2400101, 2400301, 2400401 / after 2400501, 2400601, 2400701; 740904 Looking for Master Gula Pt. 4 after 2400801,
+  2400901, 2401001; 740905 The Darkest Darklings 2420101 (type 1), 2420201..2420501 / after 2420601; 740910 The Worst Nightmare
+  after 2420701; The Ultimate Test Pt. 1-4 (740911 / 916 / 921 / 926, type 1) 2420801 / 2420901, 2421001 / 2421101, 2421201 /
+  2421301, 2421401 / 2421501, 2421601 (type 0). Pt. 1 (EV-0913) has no quest of its own.
+- «Timeless Adventure» (user 02-12): no event, quest or notice of that name in the census, the catalogue, the served events or the
+  donor stage rows; the only «Timeless» entries are the Timeless River medals and the Illustrated Timeless River Sora High Score
+  Challenge (EV-0613, stage 80857, no dramas). Needs the date or a screenshot from the user.
+
+**Fix (cause C).** make-events.js `wwSceneOf` + event_config.json `wwScenes` (9 quest keys): a quest whose own before / after ids
+are all served by the resources (WW index + generated pack, read as make-game-tables.js does: KHUX_RESOURCE_NAMES / KHUX_GEN_PACK)
+gets them on its stage row with the donor row's types; no label (the original files), no `dramaOff`. Ids not the quest's own, a
+type per id missing, an unserved id, or a quiz / sceneDramas quest stop the run (test `ww_scenes_served`). Dry regen on copies
+(tmp/i375/dry): only the nine stage rows change (4000253, 4000257-4000259, 4003302, 4003307, 4003312, 4003317, 4000041); EV-0929
+and EV-0941 lose `dramaOff`, EV-0764 keeps it (1-3/12). Needs only the master regen (files already served), then the bench: the
+Pt. 2 Battle vs. Master Aced openings and closings, a type-1 scene (The Ultimate Test Pt. 1), Dark-Winged Warrior 12/12.
+- The Ultimate Test quests of the other four Unions (740912-15 etc.) have no donor row (rebuilt Union twins): no scene.
+- Cause D stays `dramaOff`: serving only the lwf would drop the dialogue that opens the closing.
+
+**Recommendations (not built).** Picture boards (52): the I-348 part 1 way (English boards from khuxwiki / footage screenshots
+registered on the JP picture) where screenshots exist, else declared missing. Dialogues (104, 582 lines) and the 2 Halloween lwf:
+English only from transcripts (khuxwiki story pages, footage); without a source they stay `dramaOff` (a translation of the JP
+text would not be the original wording: user decision). Union-twin scenes and cause D: user decision.

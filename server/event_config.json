@@ -156,6 +156,18 @@
   "EV-1523/+40": {"ids": [1800006, 1800007], "label": "sceneScreenshot"},
   "EV-1523/+50": {"ids": [1800008, 1800009], "label": "sceneScreenshot"}
  },
+ "wwScenesNote": "I-375 (02-12-2026, make-events.js wwSceneOf): the original before and after scenes of a quest whose worldwide files the resources already serve (WW index names_v4.tsv or the generated pack stage_gen/files), served with the types of the original stage row (donor stage.json) instead of dramaOff; no label (the original files). {\"<quest key>\": {\"before\": [ids], \"beforeTypes\": [types], \"after\": [ids], \"afterTypes\": [types]}}; the ids must be the quest's own (record, in order), else the run stops. The Keyblade War Pt. 2 (EV-0929) and Pt. 3 (EV-0941, Ursus quests only: the other Unions' stage rows are rebuilt and cite no scene), The Dark-Winged Warrior 12/12 (EV-0764, shared by EV-0565 / EV-1093). docs/notes/events.md «I-375».",
+ "wwScenes": {
+  "EV-0929/+0": {"before": [2400101, 2400301, 2400401], "beforeTypes": [0, 0, 0], "after": [2400501, 2400601, 2400701], "afterTypes": [0, 0, 0]},
+  "EV-0929/+4": {"after": [2400801, 2400901, 2401001], "afterTypes": [0, 0, 0]},
+  "EV-0929/+5": {"before": [2420101, 2420201, 2420301, 2420401, 2420501], "beforeTypes": [1, 0, 0, 0, 0], "after": [2420601], "afterTypes": [0]},
+  "EV-0929/+10": {"after": [2420701], "afterTypes": [0]},
+  "EV-0941/+0": {"before": [2420801], "beforeTypes": [1], "after": [2420901], "afterTypes": [1]},
+  "EV-0941/+5": {"before": [2421001], "beforeTypes": [1], "after": [2421101], "afterTypes": [1]},
+  "EV-0941/+10": {"before": [2421201], "beforeTypes": [1], "after": [2421301], "afterTypes": [1]},
+  "EV-0941/+15": {"before": [2421401], "beforeTypes": [1], "after": [2421501, 2421601], "afterTypes": [1, 0]},
+  "EV-0764/+110": {"before": [2340901], "beforeTypes": [0], "after": [2341001], "afterTypes": [0]}
+ },
  "reasonText": {
   "shared": "This notice shares its quests with another row of the catalogue: they are built once, under the other row.",
   "board": "In the original this event had no quests of its own: it was played on the event boards. Where its boards are served they are listed on this page; otherwise they come with a later update.",
