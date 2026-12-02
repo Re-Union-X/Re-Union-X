@@ -65,6 +65,13 @@ const tests = {
     assert.strictEqual(w.eb.focusSet(), '2019-10', 'the focus set left the week: back to the newest of the week');
     assert.deepStrictEqual(w.player.eventCoins, { '2019-04': 50, '2019-10': 9 }, 'coins stay');
   },
+  // I-373: the newest set of the week by the start of its events, not by the key ('2016-10-sora' sorts after '2016-10-halloween')
+  newest_by_event_start() {
+    const w = world({ current: ['EV-0059', 'EV-0066'] });
+    w.index.boardSets = { '2016-10-sora': { boardIds: [B1], chains: {}, censusIds: ['EV-0059'] }, '2016-10-halloween': { boardIds: [A1], chains: {}, censusIds: ['EV-0066'] } };
+    w.index.entries = [{ censusId: 'EV-0059', start: '2016-10-07' }, { censusId: 'EV-0066', start: '2016-10-21' }];
+    assert.strictEqual(w.eb.focusSet(), '2016-10-halloween');
+  },
   // the client's own bodies: the focus set's boards, each in one answer only; a chained board not before Board 1 is complete
   check_hands_focus_only() {
     const w = world({ current: ['EV-0759', 'EV-0936'] });

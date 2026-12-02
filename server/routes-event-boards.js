@@ -56,7 +56,13 @@ function eventBoardRoutes({ player, events, master, grantSphereReward, now, next
     const kept = keptId && setOfCensus(keptId);
     return { week, kept: kept && boardsOf(kept).length ? kept : null };
   }
-  const newest = (keys) => [...keys].sort().pop() || null;
+  // the newest set of the week: the latest start among its events (I-373: the keys share the month prefix, '2016-10-sora' sorted
+  // after '2016-10-halloween' and the older Sora set won over the Halloween one); the key breaks a tie
+  const startOf = (k) => {
+    const ids = new Set(sets()[k].censusIds || []);
+    return ((events.index() || {}).entries || []).filter((e) => e && ids.has(e.censusId)).map((e) => String(e.start || '')).sort().pop() || '';
+  };
+  const newest = (keys) => [...keys].sort((a, b) => startOf(a).localeCompare(startOf(b)) || a.localeCompare(b)).pop() || null;
   function focusSet() {
     const w = windows(), avail = new Set([...w.week, ...(w.kept ? [w.kept] : [])]);
     const f = player.eventCoinFocus;
