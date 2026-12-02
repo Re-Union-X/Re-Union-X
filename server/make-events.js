@@ -737,8 +737,10 @@ function wwSceneOf(config, key, dr, wwDramas) {
 function wwTwinSceneOf(config, key, rec, q0, unionOfStage, keyOf, wwDramas) {
   const v = (config.wwScenes || {})[key];
   if (!v || v.unionTwinOf === undefined) return null;
+  // a quest that is no Union twin (no scenes, no unionTwinOf) is not checked, as the other wwScenes / sceneDramas keys
+  if (!q0.unionTwinOf) return null;
   const src = (rec.quests || []).find((q) => q.stageId === q0.unionTwinOf);
-  if (!q0.unionTwinOf || !src) throw new Error(`events: wwScenes ${key}: unionTwinOf but the quest is no Union twin of a quest of ${rec.censusId}`);
+  if (!src) throw new Error(`events: wwScenes ${key}: unionTwinOf ${q0.unionTwinOf} is no quest of ${rec.censusId}`);
   if (keyOf(src) !== v.unionTwinOf) throw new Error(`events: wwScenes ${key}: unionTwinOf ${v.unionTwinOf} is not the quest it is rebuilt from (${keyOf(src)})`);
   const u = unionOfStage.get(q0.stageId), us = unionOfStage.get(src.stageId);
   if (!u || !us || u === us) throw new Error(`events: wwScenes ${key}: the twin and its source need two different Unions (unionQuests)`);

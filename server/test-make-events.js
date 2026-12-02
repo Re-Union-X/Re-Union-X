@@ -1224,7 +1224,7 @@ const tests = {
   },
   // I-375 follow-up: a Union twin (no row, no scenes of its own) takes the wwScenes of the quest it is rebuilt from as they are
   // (unionTwinOf); its type-1 scenes play id + unionId - 1, which must be served; a wrong source, a missing variant, a twin without
-  // Unions or unionTwinOf on a quest with its own scenes stop the run; a twin not listed keeps no scene
+  // Unions or unionTwinOf on a quest with its own scenes stop the run; a twin not listed, or a listed quest that is no twin, keeps no scene
   ww_scenes_union_twin() {
     const none = { before: 0, after: 0, beforeIds: [], afterIds: [] };
     const recs = (extraTwin = {}) => [record('E-UT', [
@@ -1245,7 +1245,8 @@ const tests = {
     assert.throws(() => run({ ...ww, 'E-UT/+1': { unionTwinOf: 'E-UT/+2' } }), /not the quest it is rebuilt from/);
     assert.throws(() => run({ 'E-UT/+1': { unionTwinOf: 'E-UT/+0' } }), /source E-UT\/\+0 has no wwScenes/);
     assert.throws(() => run({ ...ww, 'E-UT/+0': { unionTwinOf: 'E-UT/+1' } }), /scenes of its own/);
-    assert.throws(() => run(ww, served, recs({ unionTwinOf: undefined })), /no Union twin/);
+    assert.deepStrictEqual(run(ww, served, recs({ unionTwinOf: undefined })).stage[1].beforeDramaId, [], 'no twin: the key is not checked, no scene');
+    assert.throws(() => run(ww, served, recs({ unionTwinOf: 740999 })), /740999 is no quest/);
     const noUnion = recs(); delete noUnion[0].unionQuests;
     assert.throws(() => run(ww, served, noUnion), /two different Unions/);
     assert.throws(() => run({ ...ww, 'E-UT/+0': { ...src, afterTypes: [1, 2] } }), /type 2/);
