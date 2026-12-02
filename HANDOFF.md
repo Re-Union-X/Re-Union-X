@@ -55,7 +55,8 @@ D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ld.exe -s 0 "sh /mnt/shared/Misc/p
   requests, logcat and screenshots. Taps only while the game is alive (`bench_lib` refuses taps with the game closed).
 
 ## State and next step
-- **02-12, START HERE: master revision 432, resources 232, bench save maxpower (EV-0742 kept).** Closed today (benched, user OK):
+- **02-12 afternoon, START HERE: master revision 434, resources 235, bench save maxpower.** Closed today (benched by the user): I-369 (PvP pet 6th slot saved per setup), I-371 (generated event maps: islands joined by `_jmp.bin` jumps), I-370 (battle Lux box: `img/prizes/Prize_Lux02.png` and siblings served from the 2016 package; server and getPoint.lux were right), I-301 (slot plates `img/ui/medal/Medal_UL/RL_0000000.png` served), I-348 part 1 (Tutorial Quests EV-1523, English boards from khuxwiki screenshots, Details = notice 27489). Regen recipe now ALWAYS with KHUX_PVP_SRC (rev 433 ran without it: pvp.json was kept). Open from the 02-12 tester round: I-372 (AUTO/Nova buttons after battle end), I-373 (event boards window, Frightening Fashion), I-374 (Q35 Keyblade clip, low). Next: I-348 Training Stage (evStage 209100, 12 stages 733110-733320), the 4 Raid Time! stages, then I-373, I-359, I-352. No tester pkg built since 2026-12-02.0924 (everything above is unreleased).
+- **02-12 morning (superseded): master revision 432, resources 232, bench save maxpower (EV-0742 kept).** Closed today (benched, user OK):
   I-350 (turn objectives count one enemy on flat generated maps), I-351 (227 family-clone enemies take the whole donated WW row,
   ruling in docs/notes/battaglia.md), I-367 (story 876-979 levels from the original addLevel, the maps keep Lv 1; Proud addLevel
   from the donor for all 979), I-368 (A Certain Kind 1/6 ... 6/6). I-366 closed too (rulings A/B/C in docs/notes/battaglia.md, rev 432). Companion app 0.2.10 (Settings X top right, Rebuild orange, Credits purple;
