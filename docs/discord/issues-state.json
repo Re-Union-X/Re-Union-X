@@ -1089,8 +1089,8 @@
   "I-371": {
    "thread": "1577609817357422664",
    "msg": "1577609817357422664",
-   "group": "OPEN",
-   "hash": "a14c7380674d6d5e",
+   "group": "CLOSED",
+   "hash": "d8709d1132294132",
    "name": "I-371 · Generated event map: enemies and chests spawn in a corner"
   }
  }
