@@ -1127,6 +1127,20 @@
    "group": "ON HOLD",
    "hash": "aab438220b7e298e",
    "name": "I-376 · ReLux pack: WW files not yet used"
+  },
+  "I-377": {
+   "thread": "1577768412610953221",
+   "msg": "1577768412610953221",
+   "group": "OPEN",
+   "hash": "8650e34f4e9b31b2",
+   "name": "I-377 · Game stretches to the device screen instead of keeping 16:9"
+  },
+  "I-378": {
+   "thread": "1577768416700268555",
+   "msg": "1577768416700268555",
+   "group": "OPEN",
+   "hash": "eca949ce26b7c344",
+   "name": "I-378 · Keyblade slot arrows: Starlight and Treasure Trove show wrong colours after browsing the…"
   }
  }
 }
