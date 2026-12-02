@@ -22821,3 +22821,10 @@ img/tutorial/tutorial_57.png	loc	=relux/img/tutorial/tutorial_57.png	# WW origin
 img/tutorial/tutorial_58.png	loc	=relux/img/tutorial/tutorial_58.png	# WW original «Equip Medals in subslots to strengthen your Keyblades!»
 img/tutorial/tutorial_59.png	loc	=relux/img/tutorial/tutorial_59.png	# WW original «The Coliseum (PVP) is here!»
 img/tutorial/tutorial_61.png	loc	=relux/img/tutorial/tutorial_61.png	# WW original «Welcome to x3 (ex tres)!»
+
+# 68. Red Power arrow of the Equipment deck slots (I-378, 02-12-2026): the deck slot view (FUN_008c8904) loads
+#     img/ui/Minfo_Def04A / B / C (Power / Speed / Magic) into the slot icon when the medal matches the slot attribute but
+#     not its Upright/Reversed. WW serves A only under cocostudio/publish (B comes from JP since I-279, C is WW img/ui): the
+#     A load failed and the icon kept its previous texture, so a Power slot showed the colour of the slot or Keyblade drawn
+#     before. Arrow-only JP art (same as the served publish A and the B/C revisions; JP img/ui A is the old bar art)
+img/ui/Minfo_Def04A.png	jp	cocostudio/publish/Minfo_Def04A.png	# red Power slot arrow (JP 4.3.1, arrow-only art)

@@ -196,4 +196,26 @@ for n in (52, 53, 54, 63):
     assert tr and tr[-1]['src'] == '=img/tutorial/tutorial_%d.png' % n, 'originals.tsv: Spirit page %d changed' % n
 assert not [r for r in rows if r['dest'] in ('img/tutorial/tutorial_%d.png' % n for n in (48, 49, 50, 51, 64, 65))], \
     'originals.tsv: a tutorial with no trusted WW copy (48-51 not at the 2018 offset, 64/65 pack only) is served'
+# I-378 (02-12-2026): the Equipment deck slot view (FUN_008c8904) loads img/ui/Minfo_Def04A / B / C (red Power, green
+# Speed, blue Magic arrow) into the slot icon when the medal matches the slot attribute but not its Upright/Reversed;
+# a failed load keeps the previous texture, so with Minfo_Def04A missing a Power slot showed the colour of the slot or
+# Keyblade drawn before (Starlight +12, Treasure Trove +17 after browsing the list). Every one must have a source.
+build_ps = open(os.path.join(here, '..', '..', 'tools', 'ldplayer', 'session', 'build-resources.ps1'), encoding='utf8').read()
+ww_served = set()
+for f in (os.path.join('D:\\Progetto_Restauro_KH_UX', 'resource_data', 'names_v4.tsv'),
+          os.path.join('D:\\Progetto_Restauro_KH_UX', 'ipa431', 'names_addnl.tsv')):
+    if os.path.isfile(f):
+        ww_served.update(line.split('\t', 1)[0] for line in open(f, encoding='utf8', errors='replace'))
+for c in 'ABC':
+    name = 'img/ui/Minfo_Def04%s.png' % c
+    has = (name in ww_served or [r for r in rows if r['dest'] == name]
+           or ("'ui\\Minfo_Def04%s'" % c) in build_ps)
+    assert has, '%s (deck slot arrow) has no source: a Power/Speed/Magic slot keeps the previous arrow colour' % name
+a_row = [r for r in rows if r['dest'] == 'img/ui/Minfo_Def04A.png']
+assert a_row and a_row[-1]['sources'] == ['jp'] and a_row[-1]['src'] == 'cocostudio/publish/Minfo_Def04A.png', \
+    'originals.tsv: Minfo_Def04A from the arrow-only JP art (%r)' % a_row
+if jp_root and os.path.isdir(jp_root):
+    io.jp_listing.cache_clear()
+    hit = io.resolve(a_row[-1]['src'], (jp_root, 'jp'))
+    assert [n for n, _ in hit] == ['Minfo_Def04A.png'], 'real JP root: Minfo_Def04A %r' % hit
 print('OK: import_originals')
