@@ -729,3 +729,39 @@ so every large Lux reward (kill bonus, turn bonus) reaches `getPoint.lux` but ne
 fix is the resource: add the JP `img/prizes/Prize_Lux02.png` to the generated pack; the server stays as it is (it pays
 `getPoint.lux`, like the original). Bench check after the resource update: a kill of a few thousand Lux shows big orbs flying
 to the box and the box equals RESULTS. `img/prizes/Prize_Money02.png` (type 1) is missing in both JP and our set: not followed.
+
+## I-372: AUTO / Nova buttons after the battle (client research 02-12)
+
+Tester report (BlueStacks 5, app 0.2.10): pressing AUTO while the battle ends leaves the AUTO button on the field, still
+toggling; the Nova button stays too but does nothing; with AUTO on, outside battle, the medal info cannot be opened.
+**Verdict: original client behaviour (a race in the WW 4.3.1 client), not caused by anything we serve.** Confidence high
+on the mechanism (read in the client), medium-high on the trigger (not reproduced on the bench yet). Addresses below are
+Ghidra addresses of `libcocos2dcpp.so` 4.3.1 (ELF address + 0x100000).
+
+- **What the button is.** The medal deck (`CarouselDeck`, built by `FUN_00ae2150`) loads `AutoButton` from its layout and
+  six actions of `ActionMap_KeyBladeDeck.json` (`FUN_00ae1e7c`): 0 `AutoButton_Off`, 1 `_On`, 2 `_Off_Out`, 3 `_Off_In`,
+  4 `_On_Out`, 5 `_On_In`. Our served copy is the original WW file and holds all of them (plus `DeckRoll01`);
+  `ActionMapPvP_KeyBladeDeck.json` (PvP only) is not involved. No other resource, master data or server answer is read on
+  this path.
+- **State switch** (`FUN_00ae6340`): stops the six actions, stores the state, disables the button (Widget enabled flag,
+  vtable slot 0x518 = one byte store), plays the action; only states 0 / 1 / 3 / 5 get an end callback (`FUN_00ae7748`)
+  that enables the button again; the Out states 2 / 4 leave it disabled. It also enables or disables the medal widgets
+  (`FUN_00ae4a74`) by the AUTO flag: with AUTO on the medals do not take taps (the «medal info» symptom).
+- **Show / hide** (`FUN_00ae4b90`, reached from the stage UI `FUN_00b0c658` / `FUN_00e2659c`, and from the battle end
+  `FUN_00b75e44` via `FUN_00ae4b5c`): hiding plays `_Off_Out` / `_On_Out`, hides the Supernova widget (deck +0x3f0,
+  `setVisible`) and the Super Burst select button (`FUN_00aedee8(..., 0)`).
+- **The tap** (touch lambda `CarouselDeck::setupAutoAction` `$_14`, `FUN_00ae7630`): on touch ENDED it flips the AUTO flag
+  and calls the state switch with 0 or 1, then shows the Supernova widget and the Super Burst button again
+  (`FUN_00aedee8(..., 1)`). It checks **nothing** about the battle or the hidden state. cocos2d-x refuses a touch on a
+  disabled widget only when it begins: a press that began while the button was live and is released after the battle end
+  hid it still fires ENDED. The switch then plays `AutoButton_Off` / `_On` (the on-screen pose), its callback re-enables the
+  button, and the Nova / Super Burst button comes back with no battle to act in. From then on the button toggles freely
+  on the field until the next battle shows the deck again (`_In` states), which resets it.
+- **Not ours**: the layout and actions are original and complete, nothing waits for a missing image or armature, and the
+  toggle never looks at the battle state or at any server answer. The same race existed in the
+  original game. Web search found no player report of it (quick check only).
+- **Optional fix (not done)**: a client patch in `FUN_00ae7630` that returns when the deck state (+0x688) is 2 or 4 (Out).
+  Not needed for fidelity; workaround: the next battle resets the button.
+- **Bench check** (to confirm the trigger, optional): in a battle, press and hold AUTO with the last blow already dealt
+  (or start AUTO so the last enemy dies), keep holding until the deck slides out, release: the button comes back and
+  toggles on the field; a quick tap in the same moment does nothing.
