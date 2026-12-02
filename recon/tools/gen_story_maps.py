@@ -179,17 +179,79 @@ HUB_GAP = 400  # least distance between the doors of a branch area (build_event_
 REACH_R = float(cfg.get('reach_radius', 16))
 REACH_TOL = int(cfg.get('reach_tol', 48))
 _cls_cache = {}
+# Internal jumps of a room (I-371, 02-12-2026): map/<room>/<room>_jmp.bin = «JMP», n, 0, 0, then n records {cell, k, k x (x1, y1,
+# x2, y2, h)} of int32. `cell` is the CHP cell (row * cols + col, cells of W / cols units, _chp.bin header «CHP», cols, rows) the
+# player LANDS in, (x1, y1) the take-off point, (x2, y2) / h the arc (apex, height): the landing is not (x2, y2) (WL_0002_00_00:
+# 22 of 52 arcs end > 100 units from any walkable pixel, while every landing cell holds one). Rooms made of islands (WL_0002_00_00
+# «Morning Dew Grove: Upper Level»: 12 pixel components, the original maps 66580 / 715030 / 740144 spread over all of them) are
+# one walkable area only through these jumps. With JUMPS on, the pixel components joined by a jump share one label (reachable),
+# the geodesic distances cross the jumps, and walk_grid uses every island reached from the walk start instead of the biggest
+# island alone (all placements of a generated map were bunched on the top-right island of WL_0002_00_00). Default: on for a
+# run with "events" (the generated event maps), off otherwise (story / Special / raid maps byte for byte as before); cfg "jumps".
+JUMPS = bool(cfg.get('jumps', bool(cfg.get('events'))))
 
 
-def pixel_comp(cls, W, H, stride):
-    """Funzione (x, y) -> etichetta della componente percorribile piu' vicina entro REACH_TOL (0 = nessuna)."""
+def room_jumps(folder):
+    """[((x1, y1) take-off, (cx, cy) landing cell centre, cell size)] of the room's _jmp.bin (none: [])"""
+    p = cls_path(folder)[:-len('_cls.bin')]
+    if not JUMPS or not os.path.exists(p + '_jmp.bin'):
+        return []
+    b = open(p + '_jmp.bin', 'rb').read()
+    W = struct.unpack_from('<i', open(p + '_cls.bin', 'rb').read(8), 4)[0]
+    cols = struct.unpack_from('<i', open(p + '_chp.bin', 'rb').read(8), 4)[0] if os.path.exists(p + '_chp.bin') else W // 60
+    cs = W // cols
+    out, o = [], 16
+    for _ in range(struct.unpack_from('<i', b, 4)[0]):
+        cell, k = struct.unpack_from('<2i', b, o)
+        o += 8
+        r, c = divmod(cell, cols)
+        for _ in range(k):
+            x1, y1 = struct.unpack_from('<2i', b, o)
+            o += 20
+            out.append(((x1, y1), (c * cs + cs // 2, r * cs + cs // 2), cs))
+    return out
+
+
+def pixel_comp(cls, W, H, stride, jumps=()):
+    """Funzione (x, y) -> etichetta della componente percorribile piu' vicina entro REACH_TOL (0 = nessuna).
+    jumps (room_jumps): the components joined by a jump get one label (comp.raw keeps the labels of the pixels alone,
+    comp.jumps the (take-off, landing) pixel pairs (y, x) for geodesic); none -> as before."""
     import numpy as np
     from scipy import ndimage
     bits = np.unpackbits(np.frombuffer(cls, np.uint8, stride * H, 16).reshape(H, stride), axis=1)[:, :W]
     free = bits == 0
     if REACH_R > 0:
         free = ndimage.distance_transform_edt(free) > REACH_R
-    lab = ndimage.label(free)[0]
+    lab, nlab = ndimage.label(free)
+    raw, pairs = lab, []
+    if jumps:
+        def nearest(x, y, t):
+            x0, y0 = max(0, x - t), max(0, y - t)
+            win = raw[y0:min(H, y + t + 1), x0:min(W, x + t + 1)]
+            ys, xs = np.nonzero(win)
+            if not len(xs):
+                return None
+            d2 = (xs + x0 - x) ** 2 + (ys + y0 - y) ** 2
+            k = int(np.argmin(d2))
+            return (int(ys[k] + y0), int(xs[k] + x0)) if d2[k] <= t * t else None
+        for (x1, y1), (cx, cy), cs in jumps:
+            a, z = nearest(x1, y1, REACH_TOL), nearest(cx, cy, cs)
+            if a and z and raw[a] != raw[z]:
+                pairs.append((a, z))
+        if pairs:
+            # jumps are one-way (a drop from a ledge): one label for the components that reach each other both ways (strongly
+            # connected, so nothing is placed where the player cannot come back from), named by their smallest raw label
+            from scipy import sparse
+            from scipy.sparse import csgraph
+            ia = [int(raw[a]) for a, _ in pairs]
+            iz = [int(raw[z]) for _, z in pairs]
+            scc = csgraph.connected_components(sparse.coo_matrix((np.ones(len(pairs)), (ia, iz)), shape=(nlab + 1, nlab + 1)),
+                                               directed=True, connection='strong')[1]
+            first = {}
+            for i in range(nlab + 1):
+                first.setdefault(int(scc[i]), i)
+            lab = np.array([first[int(scc[i])] for i in range(nlab + 1)], raw.dtype)[raw]
+            pairs = [(a, z) for a, z in pairs if lab[a] == lab[z]]
     T = REACH_TOL
 
     def comp(x, y):
@@ -211,7 +273,14 @@ def pixel_comp(cls, W, H, stride):
         ys, xs = np.nonzero(win)
         k = int(np.argmin((xs + x0 - x) ** 2 + (ys + y0 - y) ** 2))
         return int(ys[k] + y0), int(xs[k] + x0)
-    comp.lab, comp.snap = lab, snap
+    comp.lab, comp.snap, comp.jumps = lab, snap, pairs
+    if pairs:
+        def comp_raw(x, y):
+            y_, x_ = snap(x, y) if comp(x, y) else (None, None)
+            return int(raw[y_, x_]) if y_ is not None else 0
+        comp.raw, comp.rawlab = comp_raw, raw
+    else:
+        comp.raw, comp.rawlab = comp, lab
     return comp
 
 
@@ -242,10 +311,12 @@ def walk_grid(folder):
             if all(free(x + dx, y + dy) for dx in (-MARGIN, 0, MARGIN) for dy in (-MARGIN, 0, MARGIN)):
                 ok.add((x, y))
     # componente dei pixel di ogni punto; senza componente (troppo stretto) il punto si scarta
-    pc = pixel_comp(cls, W, H, stride)
+    pc = pixel_comp(cls, W, H, stride, room_jumps(folder))
     _pc_all[folder] = pc
     lab = {p: pc(*p) for p in ok}
     ok = {p for p in ok if lab[p]}
+    # grid neighbours: the same island (the jumps join islands only through geodesic); no jumps -> raw is lab, as before
+    rlab = {p: pc.raw(*p) for p in ok} if pc.jumps else lab
     # componente piu' grande, distanze dalla partenza (punto libero piu' a sinistra)
     seen, comps = set(), []
     for p in sorted(ok):
@@ -258,7 +329,7 @@ def walk_grid(folder):
             comp.append(c)
             for d in ((GRID, 0), (-GRID, 0), (0, GRID), (0, -GRID)):
                 n = (c[0] + d[0], c[1] + d[1])
-                if n in ok and n not in seen and lab[n] == lab[c]:
+                if n in ok and n not in seen and rlab[n] == rlab[c]:
                     seen.add(n)
                     q.append(n)
         comps.append(comp)
@@ -291,7 +362,16 @@ def walk_grid(folder):
         same = {p for p in ok if lab[p] == lab[start]}
         reach_old = max(v for p, v in geodesic(pc, same, start).items() if p in comp)
         info.update(reach_old=reach_old, reach_new=max(ndist.values()))
-        if reach_old < POCKET * info['reach_new']:
+        # islands joined by jumps (I-371): every island reached from the start, whatever its reach
+        isl = len({rlab[p] for p in allp}) > 1 if pc.jumps else False
+        if isl:
+            info['jumps'] = True
+            # the walk starts on the biggest island (its leftmost point), not on a ledge of a few points
+            by_isl = collections.Counter(rlab[p] for p in allp)
+            big_isl = max(sorted(by_isl), key=by_isl.get)
+            nstart = min((p for p in allp if rlab[p] == big_isl), key=lambda p: (p[0], p[1]))
+            ndist = geodesic(pc, allp, nstart)
+        if reach_old < POCKET * info['reach_new'] or isl:
             start, dist = nstart, ndist
             info['fixed'] = True
             _geo_pc[folder] = pc
@@ -323,13 +403,28 @@ def geodesic(pc, pts, src):
     idx = -np.ones(cell.shape, np.int64)
     idx[cell] = np.arange(int(cell.sum()))
     rows, cols, ws = [], [], []
+    isl = None
+    if pc.jumps:
+        # islands joined by jumps (I-371): cells step only within one island (the raw label of the cell), jump edges between
+        r = np.zeros((Hc * F, Wc * F), pc.rawlab.dtype)
+        r[:H, :W] = np.where(lab == L, pc.rawlab, 0)
+        isl = r.reshape(Hc, F, Wc, F).max(axis=(1, 3))
     for dy, dx, w in ((0, 1, 1.0), (1, 0, 1.0), (1, 1, 2 ** 0.5), (1, -1, 2 ** 0.5)):
         a = idx[max(0, -dy):Hc - max(0, dy), max(0, -dx):Wc - max(0, dx)]
         b = idx[dy:dy + a.shape[0], max(0, dx):max(0, dx) + a.shape[1]]
         k = (a >= 0) & (b >= 0)
+        if isl is not None:
+            ia = isl[max(0, -dy):Hc - max(0, dy), max(0, -dx):Wc - max(0, dx)]
+            k &= ia == isl[dy:dy + a.shape[0], max(0, dx):max(0, dx) + a.shape[1]]
         rows.append(a[k])
         cols.append(b[k])
         ws.append(np.full(int(k.sum()), w))
+    for (ay, ax), (zy, zx) in pc.jumps:
+        i, j = idx[ay // F, ax // F], idx[zy // F, zx // F]
+        if i >= 0 and j >= 0:
+            rows.append(np.array([i]))
+            cols.append(np.array([j]))
+            ws.append(np.array([max(1.0, math.hypot(ay - zy, ax - zx) / F)]))
     n = int(cell.sum())
     g = sparse.coo_matrix((np.concatenate(ws), (np.concatenate(rows), np.concatenate(cols))), shape=(n, n)).tocsr()
     sy, sx = pc.snap(*src)

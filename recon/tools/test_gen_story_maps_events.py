@@ -341,6 +341,48 @@ try:
         check(rw.returncode == 0, 'unwalkable room code: exit %d: %s' % (rw.returncode, rw.stderr[-500:]))
         fw = os.path.join(outw, 'mappoi_stg%d_00.bin' % EVW)
         check(os.path.exists(fw) and mapfile.parse_map(open(fw, 'rb').read())['room'] == coded_room, 'unwalkable room code skipped, next code used')
+    # I-371: a room of islands joined by internal jumps (_jmp.bin; WL_0002_00_00 «Morning Dew Grove: Upper Level», 12 pixel
+    # components): the event map spreads over the islands reached by jumps (EV-0068 had all 8 enemies and 5 chests on the
+    # top-right island, x 2920-3440); with "jumps": false the old placement (one island) comes back
+    ISL = 'WL_0002_00_00'
+    if os.path.exists(os.path.join(EXTRA, 'map', ISL, ISL + '_jmp.bin')):
+        import numpy as np
+        from scipy import ndimage
+        EVI = 4009988
+        evi = dict(base, stageId=EVI, world=3, room='Morning Dew Grove: Upper Level', roomCodes=[ISL], censusId='EV-TEST',
+                   enemies=[[{'name': 'Soldier', 'enemyId': 6, 'n': 4, 'reward': 1}], [{'name': 'Flower Rider', 'enemyId': 18, 'n': 2, 'reward': 1}],
+                            [{'name': 'Yellow Gummi Copter', 'enemyId': 119, 'n': 1, 'reward': 1}], [{'name': 'Soldier', 'enemyId': 6, 'n': 2, 'reward': 1}]],
+                   treasures=['a1'] * 5)
+        json.dump([evi], open(os.path.join(tmp, 'eventsi.json'), 'w'))
+        cb = open(os.path.join(EXTRA, 'map', ISL, ISL + '_cls.bin'), 'rb').read()
+        W, H, S = struct.unpack_from('<3i', cb, 4)
+        free = np.unpackbits(np.frombuffer(cb, np.uint8, S * H, 16).reshape(H, S), axis=1)[:, :W] == 0
+        lab = ndimage.label(ndimage.distance_transform_edt(free) > 16)[0]
+
+        def island(x, y):
+            win = lab[max(0, y - 48):y + 49, max(0, x - 48):x + 49]
+            return int(win.max())    # the islands of this room are far more than 48 apart
+        spans = {}
+        for jumps in (True, False):
+            outi = os.path.join(tmp, 'stagei%d' % jumps)
+            cfgi = dict(cfg, out=outi, report=os.path.join(tmp, 'reporti.json'), events=os.path.join(tmp, 'eventsi.json'),
+                        extra_cls_dir=EXTRA, jumps=jumps)
+            cfgi.pop('special', None)
+            json.dump(cfgi, open(os.path.join(tmp, 'cfgi.json'), 'w'))
+            ri = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'gen_story_maps.py'), os.path.join(tmp, 'cfgi.json')],
+                                capture_output=True, text=True, encoding='utf-8', errors='replace')
+            check(ri.returncode == 0, 'island room: exit %d: %s' % (ri.returncode, ri.stderr[-500:]))
+            fi = os.path.join(outi, 'mappoi_stg%d_00.bin' % EVI)
+            if not os.path.exists(fi):
+                continue
+            mi = mapfile.parse_map(open(fi, 'rb').read())
+            pts = [(e['x'], e['y']) for e in mi['enemies']] + [(c['x'], c['y']) for c in mi['chests']]
+            check(len(pts) == 15 and all(island(*p) for p in pts), 'island room (jumps %s): 10 enemies + 5 chests, all walkable' % jumps)
+            spans[jumps] = ({island(*p) for p in pts}, max(p[0] for p in pts) - min(p[0] for p in pts), max(p[1] for p in pts) - min(p[1] for p in pts))
+        if len(spans) == 2:
+            isl_on, w_on, h_on = spans[True]
+            check(len(isl_on) >= 3 and w_on >= 1500 and h_on >= 1000, 'island room: placements over >= 3 islands, >= 1500 x 1000 (%s)' % (spans[True],))
+            check(len(spans[False][0]) == 1, 'island room, jumps false: one island as before (%s)' % (spans[False],))
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
@@ -349,4 +391,4 @@ if errors:
     for e in errors:
         print(' -', e)
     sys.exit(1)
-print('OK: events_list_built (events entry = special entry byte for byte, target 10001 Lv 120, roomCodes, report event flag, POI merge, validate_maps)')
+print('OK: events_list_built (events entry = special entry byte for byte, target 10001 Lv 120, roomCodes, report event flag, POI merge, validate_maps, island room jumps I-371)')

@@ -2384,3 +2384,38 @@ the enemies by level: which enemy carried which row is not recorded»), beside `
   Needs a best time per censusId (as hscBest), thresholds from the original borders (notice 58019, 46979), Present at the end.
 - **I-359**: TYPE filter = census type; EQ (348 entries) is the group to split by kind (name rules + per-censusId overrides,
   a KIND chip group); kind list to agree with the user (khuxwiki Event list categories).
+
+## I-371: corner spawns in generated maps (02-12-2026)
+
+- **Report.** «Challenge Accepted (Speed): Beginner» (EV-0068, stageId 4005385, generated map, layoutSource khuxwiki): the Soldier
+  group, the Flower Rider and 3 chests bunched in one corner of «Morning Dew Grove: Upper Level» (WL_0002_00_00).
+- **Root cause.** WL_0002_00_00 is a room of islands: its collision bitmap has 12 separate walkable pixel components (14 even
+  without the 16-unit reach erosion), joined in game only by the room's internal jumps (`_jmp.bin`, 52 arcs). `gen_story_maps.py`
+  `walk_grid` ignored the jumps and kept the biggest island alone (the top-right one, 117 of 282 grid points, x 2800-3440,
+  y 560-960), so the start, all 8 enemies, the 5 chests and the exit of part 0 were all placed there. The original maps of the
+  room (JP 66580 / 715030 / 740144 / 735910) spread their enemies over all the islands and start on the bottom one.
+- **Jump record format** (checked on WL_0002_00_00): `JMP`, n, 0, 0, then n records {cell, k, k x (x1, y1, x2, y2, h)} of int32.
+  `cell` = row * cols + col of the CHP grid (`_chp.bin` header `CHP`, cols, rows; cells of W / cols = 60 units) where the player
+  **lands**; (x1, y1) = the take-off point; (x2, y2) / h = the arc (apex, height), not the landing: 22 of 52 arcs end > 100 units
+  from any walkable pixel while every landing cell holds one. Joining take-off component -> landing-cell component, all 12
+  components of WL_0002_00_00 become one area. Note: `validate_maps.py --jmp` and `gen_tours_v2.py` read (x2, y2) as the
+  landing, which misses some links (not changed here).
+- **Fix** (`gen_story_maps.py`, config key `jumps`, default on for a run with `events`, off otherwise, so story / Special /
+  raid maps stay byte for byte): `room_jumps` reads the arcs, `pixel_comp` gives one label to the components that reach each
+  other both ways by jumps (strongly connected: no placement on a one-way ledge), `geodesic` crosses the jumps (cells step only
+  within one island), and `walk_grid` uses every jump-joined island with grid points, the walk starting at the leftmost point of
+  the biggest island. Test: `test_gen_story_maps_events.py` (island room: >= 3 islands, >= 1500 x 1000; `jumps: false` -> one
+  island as before).
+- **Scope** (all 929 generated event maps regenerated into `tmp\i371\new`, compared with the old code's output, which equals the
+  served files): 145 part files of 114 stages change (map binaries only: report and POI identical); 77 parts of 76 stages now use
+  more islands than before, in 14 jump rooms (OC_0002_00_00 16, DW_0004_00_00 14, DB_0003_00_00 11, OC_0005_00_00 7,
+  WL_0002_00_00 6, DW_0004_01_00 5, OC_0007_01_00 4, ...), among them the 5 others on WL_0002_00_00 (Marluxia IV 4003325,
+  Mowgli & Baloo 4005084, Challenge Accepted (Speed) Intermediate / Advanced / Legendary 4005389 / 4005393 / 4005397). The other
+  changed parts move within one area (walking distances now cross jumps) or are parts of a changed multi-part stage (exit route).
+- **Verification.** 4005385 part 0: before 8 enemies + 5 chests in x 2920-3440, y 600-960 (1 island, bbox 158,400 units^2);
+  after x 320-3320, y 640-2000 on all 5 islands with grid points (bbox 4,080,000, x25.8); the exit moves to the bottom island
+  (1760, 2120). In the 223 parts of the 114 changed stages every enemy, chest and exit is in the jump-joined area of its part's
+  entry. Room bbox ratios (new / old, median per room): WL_0002_00_00 25.8, OC_0005_00_00 38.5, DB_0003_00_00 8.7,
+  DW_0004_00_00 8.6, OC_0002_00_00 6.8, OC_0007_01_00 5.7.
+- **Serving.** `build-resources.ps1 -Append` runs the event map generator itself (event_gen_cfg, no `jumps` key -> on), so the
+  next -Append version carries the 145 changed parts; no master regen is needed (report and POI unchanged).
