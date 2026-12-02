@@ -500,6 +500,8 @@ Event quests **never bring a Raid Boss** and do not fill the raid gauge. This is
 
 The story scenes before and after some event quests are not shown yet.
 
+The story scenes of **A New Friend?**, **Keyblade Wielders Summer Adventure**, **The Dark-Winged Warrior** (Parts 1, 6 and 9), **Banish the Heartless**, **Tasty Treats**, the **Halloween Scenario Quest** and the **Time Attack Event** survive only in the Japanese version of the game files. They play here with the original Japanese scenes' pictures and the **English lines of the original game**, taken box by box from the transcripts of the community wiki (khuxwiki) (not original). Only one speaker name, the former leader of A New Friend?, has no surviving file and shows «Keyblade Wielder», as the other wielders.
+
 ### Tutorial Quests — six permanent «for Beginners» quests
 
 The six **Tutorial Quests**, from «Equipping Medals for Beginners» to «Nova Attacks for Beginners» (Lv 5 to 30), are back: a permanent event from April 6, 2017 to the end of the service, with the original maps, objectives and rewards (30 Jewels for the first clear of each, Medals for the objectives, the Scrooge Medals of «Skills for Beginners» with their skills).

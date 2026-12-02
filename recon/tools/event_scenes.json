@@ -1,0 +1,910 @@
+{
+ "_doc": "Event quest scenes kept only in the Japanese 4.3.1 data (I-375, 02-12-2026), served with their original ids by make_quiz_dramas.py (event_scene_texts.py): drama id -> kind, records, source. dialogue: the JP SEQ script as it is, its text boxes in English from a transcript of the worldwide game (khuxwiki quest page «Script»), private (tmp/i375b/scene_texts); board: a picture script with no text (the Summer Adventure DAY cards and scene pictures, no words drawn), served as it is. Pictures and speaker names the resources lack come from JP 4.3.1 (pictures, no text drawn) and the 2016 worldwide package (names). Ids only.",
+ "dramas": {
+  "1000101": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0600"
+   ],
+   "source": "khuxwiki: Find_the_Keyblade_Wielders_2/Script"
+  },
+  "1000104": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0600"
+   ],
+   "source": "khuxwiki: Find_the_Keyblade_Wielders_5/Script"
+  },
+  "1000107": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0600"
+   ],
+   "source": "khuxwiki: Find_the_Keyblade_Wielders_8/Script"
+  },
+  "1000201": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0378"
+   ],
+   "source": "khuxwiki: Time_Trial_Challenge_1/Script"
+  },
+  "1000216": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0378"
+   ],
+   "source": "khuxwiki: Time_Trial_Challenge_5/Script"
+  },
+  "1000224": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0378"
+   ],
+   "source": "khuxwiki: Time_Trial_Challenge_5/Script"
+  },
+  "1000420": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1032"
+   ],
+   "source": "khuxwiki: Fetching_the_Dwarfs_Pt._2"
+  },
+  "1000431": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1032"
+   ],
+   "source": "khuxwiki: Fetching_the_Dwarfs_Pt._3"
+  },
+  "1000438": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1032"
+   ],
+   "source": "khuxwiki: Fetching_the_Dwarfs_Pt._4"
+  },
+  "1000442": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1032"
+   ],
+   "source": "khuxwiki: Time_to_Go_Home"
+  },
+  "1000452": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1032"
+   ],
+   "source": "khuxwiki: Heading_Home_Pt._1"
+  },
+  "1000454": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1032"
+   ],
+   "source": "khuxwiki: Heading_Home_Pt._4"
+  },
+  "1000457": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1032"
+   ],
+   "source": "khuxwiki: A_Massive_Menace"
+  },
+  "1000458": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1032"
+   ],
+   "source": "khuxwiki: A_Massive_Menace"
+  },
+  "1000501": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: The_White_Rabbit's_House"
+  },
+  "1000515": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: Would_You_Like_Some_Tea?"
+  },
+  "1000521": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: The_Queen_Awaits_1"
+  },
+  "1000525": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: Cards,_Cards_Everywhere"
+  },
+  "1000529": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: Cards,_Cards_Everywhere"
+  },
+  "1000531": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: The_Cheshire_Cat_Knows_1"
+  },
+  "1000535": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: The_Queen_Awaits"
+  },
+  "1000538": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: Spiteful_Sweets_(Quest)"
+  },
+  "1000541": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: Spiteful_Sweets_(Quest)"
+  },
+  "1000551": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: Spiteful_Sweets_(Quest)"
+  },
+  "1000553": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: Spiteful_Sweets_(Quest)"
+  },
+  "1000570": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1057"
+   ],
+   "source": "khuxwiki: Spiteful_Sweets_(Quest)"
+  },
+  "1000601": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Find_the_Target_Pt._1"
+  },
+  "1000606": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Defeat_an_Iron_Giant"
+  },
+  "1000608": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Defeat_an_Iron_Giant"
+  },
+  "1000701": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Daybreak_Town_Mission_1"
+  },
+  "1000707": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Daybreak_Town_Mission_1"
+  },
+  "1000720": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Daybreak_Town_Mission_2"
+  },
+  "1000725": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Agrabah_Mission_7"
+  },
+  "1000737": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Martial_Monkey_Malice"
+  },
+  "1000801": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Where's_the_Captain?_Pt._1"
+  },
+  "1000804": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Where's_the_Captain?_Pt._2"
+  },
+  "1000810": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Find_the_Captain!_Pt._2"
+  },
+  "1000815": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Find_the_Captain!_Pt._2"
+  },
+  "1000818": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Find_the_Captain!_Pt._2"
+  },
+  "1000819": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: Find_the_Captain!_Pt._2"
+  },
+  "1000824": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: The_Ferry_Reaper"
+  },
+  "1000845": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0576",
+    "EV-0772",
+    "EV-1161"
+   ],
+   "source": "khuxwiki: The_Ferry_Reaper"
+  },
+  "1000901": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1000903": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_1_-_1/3"
+  },
+  "1000904": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_1_-_1/3"
+  },
+  "1000925": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_1_-_3/3"
+  },
+  "1000930": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_2_-_1/3"
+  },
+  "1000934": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_2_-_3/3"
+  },
+  "1000940": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_3"
+  },
+  "1000943": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_3"
+  },
+  "1000946": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_3"
+  },
+  "1000949": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_4"
+  },
+  "1000955": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_4"
+  },
+  "1000963": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_4"
+  },
+  "1000976": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_5_-_2/2"
+  },
+  "1000986": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_6_-_1/3"
+  },
+  "1000988": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_6_-_3/3"
+  },
+  "1000997": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_7_-_1/3"
+  },
+  "1001001": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_7_-_3/3"
+  },
+  "1001003": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_8_-_1/2"
+  },
+  "1001006": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_8_-_2/2"
+  },
+  "1001009": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_9_-_1/2"
+  },
+  "1001010": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_9_-_2/2"
+  },
+  "1001018": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_10"
+  },
+  "1001034": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_10"
+  },
+  "1001038": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_10"
+  },
+  "1001051": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001052": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001053": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001054": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001055": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001056": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001057": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001058": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001059": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001060": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001061": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001062": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001063": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001064": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001065": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001066": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001067": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001068": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001069": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001070": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001071": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001072": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001101": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_14_-_1/3"
+  },
+  "1001103": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_14_-_1/3"
+  },
+  "1001105": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_14_-_3/3"
+  },
+  "1001107": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_17_-_1/2"
+  },
+  "1001113": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_17_-_2/2"
+  },
+  "1001116": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_18_-_1/2"
+  },
+  "1001118": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_18_-_2/2"
+  },
+  "1001119": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_19"
+  },
+  "1001120": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_19"
+  },
+  "1001124": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_20"
+  },
+  "1001125": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_20"
+  },
+  "1001129": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_21_-_2/2"
+  },
+  "1001135": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_22_-_1/2"
+  },
+  "1001138": {
+   "kind": "board",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ]
+  },
+  "1001139": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0529",
+    "EV-0783",
+    "EV-1237"
+   ],
+   "source": "khuxwiki: DAY_22_-_2/2"
+  },
+  "1001201": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0565",
+    "EV-0764",
+    "EV-1093"
+   ],
+   "source": "khuxwiki: Dark-Winged_Warrior_-_1/12/Script"
+  },
+  "1001203": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0565",
+    "EV-0764",
+    "EV-1093"
+   ],
+   "source": "khuxwiki: Dark-Winged_Warrior_-_1/12/Script"
+  },
+  "1001206": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0565",
+    "EV-0764",
+    "EV-1093"
+   ],
+   "source": "khuxwiki: Dark-Winged_Warrior_-_6/12/Script"
+  },
+  "1001208": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0565",
+    "EV-0764",
+    "EV-1093"
+   ],
+   "source": "khuxwiki: Dark-Winged_Warrior_-_6/12/Script"
+  },
+  "1001210": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0565",
+    "EV-0764",
+    "EV-1093"
+   ],
+   "source": "khuxwiki: Dark-Winged_Warrior_-_9/12/Script"
+  },
+  "1001212": {
+   "kind": "dialogue",
+   "records": [
+    "EV-0565",
+    "EV-0764",
+    "EV-1093"
+   ],
+   "source": "khuxwiki: Dark-Winged_Warrior_-_9/12/Script"
+  }
+ }
+}

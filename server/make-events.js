@@ -88,10 +88,13 @@ const NOT_SERVED = 'not served yet';
 const GENERATED_LABELS = ['boardArt', 'boosterEffect', 'wholeDay', 'communityBonus', 'completionReward', 'dramaOff', 'eventCoins', 'wwEnemy', 'wikiAp', 'boardsLater', 'noCoinSource', 'boosterLater', 'noBoardSet', 'quizBoard',
   'quizBoardFootage', 'quizBoardScreenshot', 'wikiRoom', 'dropsCalibrated', 'coinDropsRebuilt', 'originalDrops', 'jpTwinMap', 'levelShifted', 'mapPartShared', 'mapHeaderRebuilt', 'roomTilesRebuilt', 'mapPartRebuilt', 'seriesLayoutTwin', 'jpReplayLayoutTwin', 'wikiAreas',
   'hscThresholds', 'damageContest', 'chanceSpawns', 'materialSpots', 'raidSummonLater', 'openWindowsReconstructed', 'openAllDay', 'bonusHoursFactor', 'bonusHoursLater',
-  'sceneScreenshot', 'timeThresholds'];
+  'sceneScreenshot', 'timeThresholds', 'sceneTranscript'];
 // the labels a sceneDramas entry may give its quest (I-348 part 1): the original scene's picture taken from a screenshot of the
 // original worldwide game (sceneScreenshot)
 const SCENE_LABELS = ['sceneScreenshot'];
+// the label a wwScenes entry may give its quest (I-375 event scenes, 02-12-2026): the scene's text boxes in English from the
+// transcript of the worldwide game (khuxwiki), its script and pictures from the Japanese data (sceneTranscript)
+const WW_SCENE_LABELS = ['sceneTranscript'];
 // the labels a quizDramas entry may give its board (Part 4 Task 6): rebuilt from the khuxwiki text (quizBoard, the default of
 // reconstructed true), redrawn from footage of the original (quizBoardFootage), taken from a screenshot of the original
 // (quizBoardScreenshot)
@@ -707,7 +710,8 @@ function sceneDramaOf(config, key, dr, dramas) {
 
 // wwScenes entry of a quest key (I-375, 02-12-2026): {before, beforeTypes, after, afterTypes} | null. The original before and after
 // scenes of a (non-quiz) quest whose worldwide files the resources already serve (the WW index names_v4.tsv or the generated pack:
-// opts.wwDramas): the original files, so no label. before / after must be the quest's own drama ids (record, in order), the types
+// opts.wwDramas): the original files, so no label (label sceneTranscript: the I-375 event scenes, JP scripts with the English
+// transcript, written into the generated pack by make_quiz_dramas.py / event_scene_texts.py). before / after must be the quest's own drama ids (record, in order), the types
 // those of the original stage row (0, 1 or 2, one per id), every id among opts.wwDramas; anything else stops the run
 const WW_SCENE_TYPES = [0, 1, 2];
 function wwSceneOf(config, key, dr, wwDramas) {
@@ -723,6 +727,8 @@ function wwSceneOf(config, key, dr, wwDramas) {
     out[side] = ids; out[`${side}Types`] = types;
   }
   if (!out.before.length && !out.after.length) throw new Error(`events: wwScenes ${key} lists no scene`);
+  if (v.label !== undefined && !WW_SCENE_LABELS.includes(v.label)) throw new Error(`events: wwScenes ${key}: label ${v.label} is not a scene label (${WW_SCENE_LABELS.join(', ')})`);
+  if (v.label) out.label = v.label;
   if (!wwDramas) throw new Error(`events: wwScenes ${key} lists scenes but no list of served worldwide dramas was given (KHUX_RESOURCE_NAMES / opts.wwDramas)`);
   const off = [...out.before, ...out.after].filter((id) => !wwDramas.has(id));
   if (off.length) throw new Error(`events: wwScenes ${key}: drama ${off.join(', ')} is not served by the resources`);
@@ -1609,6 +1615,7 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
         if (paid.built.length) { item.boosterRewards = paid.built.map((x) => ({ ...x })); item.labels.push('boosterEffect'); }
         if (quizDrama && quizDrama.label) item.labels.push(quizDrama.label);
         if (sceneDrama) item.labels.push(sceneDrama.label);
+        if (wwScene && wwScene.label) item.labels.push(wwScene.label);
         item.labels.forEach((l) => { labels.add(l); used.add(l); });
         const offIds = quizDrama || sceneDrama ? [] : dr.beforeIds || [];
         if (!wwScene && ((dr.before && !quizDrama && !sceneDrama) || dr.after)) { item.drama = { beforeIds: offIds, afterIds: dr.afterIds || [] }; labels.add('dramaOff'); }

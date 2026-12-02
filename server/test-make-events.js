@@ -1219,6 +1219,13 @@ const tests = {
     assert.throws(run({ 'E-WW/+0': { ...ww['E-WW/+0'], after: [] , afterTypes: [] } }), /own after scenes/);
     assert.throws(run({ 'E-WW/+0': { ...ww['E-WW/+0'], beforeTypes: [0] } }), /one type/);
     assert.throws(run({ 'E-WW/+0': { ...ww['E-WW/+0'], beforeTypes: [10, 0] } }), /one type/);
+    // I-375 event scenes: label sceneTranscript (JP script, English transcript) goes on the quest; another label stops the run
+    const tr = { ...ww, 'E-WW/+2': { before: [1000601], beforeTypes: [0], label: 'sceneTranscript' } };
+    const o3 = me.buildEvents(recs(), { ...CONFIG, wwScenes: tr }, master(), undefined, {}, null, null, { wwDramas: [...served, 1000601] });
+    assert.deepStrictEqual(entry(o3, 'E-WW').quests.map((x) => x.labels), [[], [], ['sceneTranscript']]);
+    assert.ok(!entry(o3, 'E-WW').labels.includes('dramaOff') && entry(o3, 'E-WW').labels.includes('sceneTranscript'));
+    assert.deepStrictEqual([o3.stage[2].beforeDramaId, o3.stage[2].beforeDramaType], [[1000601], [0]]);
+    assert.throws(run({ ...tr, 'E-WW/+2': { ...tr['E-WW/+2'], label: 'sceneScreenshot' } }, [...served, 1000601]), /not a scene label/);
     const both = { ...CONFIG, wwScenes: { 'E-WW/+2': { before: [1000601], beforeTypes: [0] } }, sceneDramas: { 'E-WW/+2': { ids: [1000601], label: 'sceneScreenshot' } } };
     assert.throws(() => me.buildEvents(recs(), both, master(), undefined, {}, null, null, { dramas: [1000601], wwDramas: [1000601] }), /sceneDramas too/);
   },

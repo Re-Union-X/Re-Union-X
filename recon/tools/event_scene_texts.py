@@ -1,0 +1,144 @@
+"""Event quest scenes kept only in the Japanese 4.3.1 data, served in English (I-375, 02-12-2026). Called by make_quiz_dramas.py.
+
+Plan (this repository, ids only): recon/tools/event_scenes.json {"dramas": {"<drama id>": {"kind": "dialogue" | "board",
+"records": [...], "source": "..."}}}. Each drama keeps its original id and its JP 4.3.1 script img/light/SEQ/<id>.l as it is
+(same SEQ format as the worldwide client: records of 5 int32, see import_story_dramas.py):
+  * dialogue: every text box (command 4004, text/drama/<200000000 + c>.txt) gets its English line from the private texts folder
+    (<drama>.json {"source", "lines": {"<c>": "English"}}: the transcript of the worldwide game on the khuxwiki quest page,
+    aligned on the JP boxes, never a translation of ours). A box without a line, a line for a box the script lacks, or a line
+    with Japanese stops the run;
+  * board: a picture script with no text box (the Summer Adventure «DAY n» cards and scene pictures: no words drawn).
+Speaker names (4004 b, text/drama/<200000000 + b>.txt) the resources lack: the 2016 worldwide package's file (English
+original), else the private names.json {"<b>": {"text", "source"}} (a name no source keeps); none of them stops the run.
+Pictures (4002, BG / NARRATION / NPC) and music the resources lack: the JP 4.3.1 file (no text drawn, checked by eye in I-375);
+missing there too stops the run. A file the worldwide index serves is never written (nor a text id it serves: exit 1); a file
+already in the generated pack is left as it is.
+"""
+import json
+import os
+import re
+import shutil
+import struct
+
+SLOT_DIR = {5001: 'audio/%d.akb', 5003: 'img/light/BG/%d.png', 5004: 'img/light/NARRATION/%d.png'}
+SLOT_DIR.update({s: 'img/light/NPC/%d.png' for s in range(5008, 5014)})
+KNOWN = {0, 4000, 4001, 4002, 4003, 4004, 4005, 4006, 4007}
+JAPANESE = re.compile('[぀-ヿ一-鿿！-～　-〿]')
+
+
+class SceneError(SystemExit):
+    pass
+
+
+def parse(data, did):
+    """(pictures [paths], text ids [c], name ids [b]) of a SEQ script; SceneError on a bad length, command or slot"""
+    if not data or len(data) % 20:
+        raise SceneError('scene %s: script length %d is not a multiple of 20' % (did, len(data)))
+    pics, texts, names = [], [], []
+    for k in range(0, len(data), 20):
+        c, s, _a, b, t = struct.unpack('<5i', data[k:k + 20])
+        if c not in KNOWN:
+            raise SceneError('scene %s: record %d: unknown command %d' % (did, k // 20, c))
+        if c == 4002:
+            if s not in SLOT_DIR:
+                raise SceneError('scene %s: record %d: unknown picture slot %d' % (did, k // 20, s))
+            if SLOT_DIR[s] % b not in pics:
+                pics.append(SLOT_DIR[s] % b)
+        elif c == 4004:
+            texts.append(t)
+            if b and b not in names:
+                names.append(b)
+    return pics, texts, names
+
+
+def jobs(plan, texts_dir, jp, b16, served):
+    """[(relative output path, bytes | source path)] for the plan's dramas; SceneError on any missing or wrong source"""
+    out = []
+    names_file = os.path.join(texts_dir, 'names.json')
+    own_names = json.load(open(names_file, encoding='utf-8')) if os.path.exists(names_file) else {}
+    want_names = set()
+    for did in sorted(plan, key=int):
+        kind = plan[did].get('kind')
+        script = 'img/light/SEQ/%s.l' % did
+        if script in served:
+            raise SceneError('scene %s: the worldwide resources serve %s already' % (did, script))
+        src = os.path.join(jp, *script.split('/'))
+        if not os.path.exists(src):
+            raise SceneError('scene %s: no JP script %s' % (did, src))
+        data = open(src, 'rb').read()
+        pics, tids, names = parse(data, did)
+        out.append((script, data))
+        if kind == 'board':
+            if tids:
+                raise SceneError('scene %s: a board with %d text boxes' % (did, len(tids)))
+        elif kind == 'dialogue':
+            tf = os.path.join(texts_dir, '%s.json' % did)
+            if not os.path.exists(tf):
+                raise SceneError('scene %s: no English lines (%s)' % (did, tf))
+            lines = json.load(open(tf, encoding='utf-8')).get('lines') or {}
+            got, need = set(lines), {str(t) for t in tids}
+            if got != need:
+                raise SceneError('scene %s: English lines for %s, text boxes %s' % (did, sorted(got - need) or '-', sorted(need - got) or '-'))
+            for t in tids:
+                en = lines[str(t)]
+                if not isinstance(en, str) or not en.strip() or JAPANESE.search(en):
+                    raise SceneError('scene %s: line %d is empty or not English: %r' % (did, t, en))
+                path = 'text/drama/%d.txt' % (200000000 + t)
+                if path in served:
+                    raise SceneError('scene %s: the worldwide resources serve %s already' % (did, path))
+                out.append((path, en.encode('utf-8')))
+            want_names.update(names)
+        else:
+            raise SceneError('scene %s: kind %r is not dialogue or board' % (did, kind))
+        for p in pics:
+            if p in served:
+                continue
+            s = os.path.join(jp, *p.split('/'))
+            if not os.path.exists(s):
+                raise SceneError('scene %s: %s is in neither the resources nor JP 4.3.1' % (did, p))
+            out.append((p, s))
+    for b in sorted(want_names):
+        path = 'text/drama/%d.txt' % (200000000 + b)
+        if path in served:
+            continue
+        s16 = os.path.join(b16, 'files', *path.split('/'))
+        if os.path.exists(s16):
+            txt = open(s16, encoding='utf-8').read()
+            if JAPANESE.search(txt):
+                raise SceneError('speaker name %d: the 2016 file is not English' % b)
+            out.append((path, s16))
+        elif str(b) in own_names:
+            out.append((path, own_names[str(b)]['text'].encode('utf-8')))
+        else:
+            raise SceneError('speaker name %d: in neither the resources, the 2016 package nor %s' % (b, names_file))
+    seen = {}
+    for p, v in out:
+        if p in seen and seen[p] != v:
+            raise SceneError('%s is written twice with different contents' % p)
+        seen[p] = v
+    return list(seen.items())
+
+
+def write(items, out_dir):
+    """writes the jobs into the generated pack; a file already there is kept. -> number written"""
+    n = 0
+    for rel, v in items:
+        dst = os.path.join(out_dir, *rel.split('/'))
+        if os.path.exists(dst) and not rel.startswith(('img/light/SEQ/', 'text/drama/201')):
+            continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if isinstance(v, bytes):
+            with open(dst, 'wb') as fh:
+                fh.write(v)
+        else:
+            shutil.copyfile(v, dst)
+        n += 1
+    return n
+
+
+def served_names(tsv):
+    """the paths of the worldwide resource index (names_v4.tsv); SceneError when it is missing"""
+    if not os.path.exists(tsv):
+        raise SceneError('no worldwide resource index %s' % tsv)
+    with open(tsv, encoding='utf-8', errors='replace') as fh:
+        return {line.split('\t', 1)[0] for line in fh}

@@ -22,6 +22,10 @@ pictures 38001..38009) on the same 320-byte script: their ids are the original o
 byte-identical to the template with its picture (checked, else exit 1), and the picture comes from --scene-boards (private,
 tmp\events\i348\scenesoards: the original English boards from khuxwiki screenshots of the worldwide game). --assign never
 touches them.
+Event scenes (I-375, 02-12-2026): the dramas of --event-scenes (recon/tools/event_scenes.json, ids only) are written by
+event_scene_texts.py (JP 4.3.1 scripts with their original ids, English lines from --scene-texts, private tmp/i375b/scene_texts;
+pictures from JP 4.3.1, names from the 2016 package, both only where the resources --served lack them). They are not in --list:
+make-events.js wwScenes finds them in the generated pack (KHUX_GEN_PACK).
 --list writes the drama ids now in the pack (a JSON list) for the master run: KHUX_EVENT_DRAMAS (make-events.js checks every id
 of event_config.json quizDramas against it). Ranges (free in every WW / JP index and in our packs, checked 10 Nov 2026): dramas
 1906101..1906199, pictures 39401..39499. Exit 1 when a source is missing or a range is full.
@@ -41,6 +45,9 @@ D = r'D:\Progetto_Restauro_KH_UX'
 PLAN = os.path.join(HERE, 'quiz_dramas.json')
 BOARDS = os.path.join(D, 'tmp', 'events', 'quiz', 'boards_final')
 SCENE_BOARDS = os.path.join(D, 'tmp', 'events', 'i348', 'scenes', 'boards')
+EVENT_SCENES = os.path.join(HERE, 'event_scenes.json')
+SCENE_TEXTS = os.path.join(D, 'tmp', 'i375b', 'scene_texts')
+SERVED = os.path.join(D, 'resource_data', 'names_v4.tsv')
 DRAMA_RANGE = (1906101, 1906199)
 PICTURE_RANGE = (39401, 39499)
 TEMPLATE_ID, TEMPLATE_PICTURE, PICTURE_INT = 1900501, 39101, 13
@@ -126,6 +133,10 @@ def main(argv=None):
     ap.add_argument('--boards', default=BOARDS)
     ap.add_argument('--scene-boards', default=SCENE_BOARDS)
     ap.add_argument('--jp', default=None)
+    ap.add_argument('--event-scenes', default=EVENT_SCENES)
+    ap.add_argument('--scene-texts', default=SCENE_TEXTS)
+    ap.add_argument('--b16', default=None, help='the 2016 worldwide package (default: ref_work bundle2016)')
+    ap.add_argument('--served', default=SERVED, help='the worldwide resource index names_v4.tsv')
     ap.add_argument('--list', default=os.path.join(D, 'stage_gen', 'event_dramas.json'))
     ap.add_argument('--assign', action='store_true', help='add the stages of the boards manifest that the plan lacks')
     ap.add_argument('--dry', action='store_true')
@@ -160,9 +171,19 @@ def main(argv=None):
             jobs.append((b['drama'], b['picture'], src))
     quiz_n = len(jobs)
     jobs += scene_jobs(scenes, a.scene_boards, tpl, jp)
+    ev_scenes = json.load(open(a.event_scenes, encoding='utf-8')).get('dramas', {}) if os.path.exists(a.event_scenes) else {}
+    ev_items = []
+    if ev_scenes:
+        import event_scene_texts as est
+        b16 = a.b16 or private_tools.local_path('ref_work', 'bundle2016')
+        ev_items = est.jobs(ev_scenes, a.scene_texts, jp, b16, est.served_names(a.served))
+        clash = {d for d, _, _ in jobs} & {int(k) for k in ev_scenes}
+        if clash:
+            raise SystemExit('event scenes %s are quiz or picture scenes too' % sorted(clash))
     seq_dir = os.path.join(a.out, 'img', 'light', 'SEQ')
     npc_dir = os.path.join(a.out, 'img', 'light', 'NPC')
-    print('%d stages, %d boards, %d scenes; template %s' % (len(plan), quiz_n, len(jobs) - quiz_n, os.path.basename(tpl_path)))
+    print('%d stages, %d boards, %d scenes; template %s; %d event scenes (%d files)' % (len(plan), quiz_n, len(jobs) - quiz_n,
+                                                                                    os.path.basename(tpl_path), len(ev_scenes), len(ev_items)))
     if a.dry:
         return 0
     os.makedirs(seq_dir, exist_ok=True)
@@ -173,6 +194,8 @@ def main(argv=None):
         shutil.copyfile(src, os.path.join(npc_dir, '%d.png' % picture))
     with open(os.path.join(npc_dir, '%d.png' % HOLD), 'wb') as fh:
         fh.write(png_transparent(*HOLD_SIZE))
+    if ev_items:
+        print('event scenes: %d files written into %s' % (est.write(ev_items, a.out), a.out))
     if a.list:
         os.makedirs(os.path.dirname(a.list), exist_ok=True)
         with open(a.list, 'w', encoding='utf-8', newline='\n') as fh:

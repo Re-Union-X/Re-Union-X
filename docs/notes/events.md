@@ -2804,3 +2804,56 @@ make-events.js `wwTwinSceneOf` gives a twin the source's ids and types as they a
 of every type-1 scene is served (test `ww_scenes_union_twin`). Dry regen on copies (`tmp/i375/dry2`): only the 16 stage rows
 4003303-06, 4003308-11, 4003313-16, 4003318-21 change (drama fields). Needs only the master regen (files already served); bench: The
 Ultimate Test Pt. 1 of a non-Ursus save (e.g. 4003303, Anguis vs Aced) opens and closes with its own scene.
+
+### I-375b: English text of the JP-only event scenes (02-12)
+
+User ruling 02-12: for the scenes kept only in the Japanese data, find the ORIGINAL English text of the worldwide game (no
+translation of ours). Source: the khuxwiki quest pages, section «Script» (or the subpage `<Quest>/Script`, templates `{{scr}}`):
+transcripts of the worldwide game, one line per text box. Private: raw pages `tmp/i375b/wiki` (index.json), alignment
+`tmp/i375b/align.json` / `review.txt`, scripts `tmp/i375b/tools` (fetch_wiki, coverage_lib, align, buildset, build_scene_texts),
+manual fixes `tmp/i375b/fixes.json`, English lines `tmp/i375b/scene_texts/<drama>.json`.
+
+| Event (records) | JP-only dramas | English source | Lines found / JP boxes | Built |
+|---|---|---|---|---|
+| A New Friend? (EV-0576 / 0772 / 1161) | 16 dialogues | khuxwiki quest pages «Script» (transcript) | 98 / 98 | all 10 quests |
+| Keyblade Wielders Summer Adventure (EV-0529 / 0783 / 1237) | 36 dialogues + 24 boards | khuxwiki «DAY n» pages (transcript; the DAY cards as «[--DAY n--]») | 186 / 186 (1 split, 1 join, DAY 22 - 2/2: the first 11 of 42, the rest is the WW lwf 2340801) | all 28 quests |
+| The Dark-Winged Warrior 1, 6, 9/12 (EV-0565 / 0764 / 1093) | 6 dialogues | khuxwiki `/Script` subpages | 13 / 13 | 3 quests |
+| Banish the Heartless (EV-1032, Valentine) | 9 dialogues | khuxwiki quest pages | 56 / 75 | 7 of 8 quests (not Fetching the Dwarfs Pt. 1) |
+| Tasty Treats (EV-1057) | 12 dialogues | khuxwiki quest pages | 71 / 71 | all 7 quests |
+| Halloween Scenario «Find the Keyblade Wielders» (EV-0600) | 3 dialogues + 2 lwf | khuxwiki `/Script` subpages | 9 / 9 (the lwf 2321201 / 2321301 have a transcript, 10 / 8 lines, but are JP lwf animations) | #2, #5, #8 (not #1, #10) |
+| Time Attack Event (EV-0378) | 3 dialogues | khuxwiki `/Script` subpages (`{{scr}}`) | 25 / 25 | both quests |
+| Alice & Cheshire Cat (EV-0131, 2016) | 8 dialogues | khuxwiki pages: transcript with several boxes merged into one line (1 line for 9 boxes, 5 for 12, ...) | text found, box split unknown (20 lines / 40 boxes) | no |
+| Tag Team Tournament (EV-0145, 2016) | 10 dialogues | khuxwiki `/Script` subpages, boxes merged as above | text found, box split unknown (42 / 58) | no |
+| The Hidden Menace (EV-0429) | 28 boards («ここに敵が隠れているぞ!» on a room picture) | none: no screenshot on khuxwiki (file search), two web searches (incl. YouTube) found nothing | 0 / 28 | no |
+
+- **Alignment.** The JP SEQ script and the worldwide one have the same text boxes: on 69 of the 81 dialogue sides the khuxwiki line
+  count equals the JP box count; the speakers agree with the JP name ids (Chirithy 30041, the four NPC wielders 30331..30361 «Keyblade
+  Wielder», ...), every pair read by eye (`review.txt`; the English is a localization, boxes say the same thing in other words).
+  Fixes: DAY 1 - 1/3 (one wiki line holds two boxes «...all year round.» / «Agrabah!»), DAY 20 (two wiki lines are one box). Fetching
+  the Dwarfs Pt. 1 has 20 wiki lines for 19 boxes with no clear seam (left out). Total: 458 of the 575 dialogue boxes have their
+  English line (85 of 104 dialogues). The JP scripts of every id are byte-identical in all
+  their revisions.
+- **Boards.** The Summer Adventure boards 1001051..1001072 («DAY 1» .. «DAY 22» cards, pictures 38101..38122), 1000901 and 1001138
+  (scene pictures) have no words in their pictures: served as they are. The 136 pictures the dialogues cite that the WW index lacks
+  (event NPC portraits, BG 200xx, 22015) have no text drawn either (contact sheets `tmp/i375b/jp_pics/need_0/1.png`).
+- **Names.** Speaker names the resources lack come from the 2016 worldwide package (Cloud 30011, Bashful 30071, Sneezy 30091, Player
+  39994). One has no file anywhere (WW, 2016, JP 4.3.1, 2018 index): 30401, the former leader of A New Friend? (khuxwiki «Formal
+  Hairstyle Keyblade Wielder»); it shows «Keyblade Wielder», the name of the other NPC wielders (ours, in `scene_texts/names.json`).
+- **Text form.** As the 2016 English files: one line, no quotes, `${PLAYER}` for the player's name, «―» for the dash.
+- **Built.** `recon/tools/event_scene_texts.py` (called by `make_quiz_dramas.py`, plan `recon/tools/event_scenes.json`: 109 dramas,
+  85 dialogues + 24 boards, ids only) writes into the generated pack the JP script of each drama with its original id, its English
+  lines (`text/drama/201xxxxxx.txt`), the pictures and names the WW index lacks (a file already in the pack is kept); it stops on a
+  box without a line, a line without a box, Japanese text, a board with text, an id the WW index serves, a missing source (test
+  `test_event_scene_texts.py`). event_config.json `wwScenes`: 203 quest keys with `"label": "sceneTranscript"` (quests with a
+  dialogue; the 2 board-only quests DAY 5 - 1/2 and DAY 21 - 1/2 have no label); make-events.js `wwSceneOf` takes the label
+  (WW_SCENE_LABELS, test `ww_scenes_served`); event-pages.js «Scenes» note; Notices «Event Quests: how they work» › Rewards.
+- **Dry regen** (copies, `tmp/i375b/dry`, served dramas = WW index + stage_gen + the scratch pack `tmp/i375b/dry_pack`): 5,170 of
+  5,170 quests served before and after; only 127 stage rows change (drama fields); EV-0529, 0576, 0764, 0772, 0783, 0378, 1057,
+  1161, 1237 lose `dramaOff`.
+- **Live order.** `python -I recon/tools/make_quiz_dramas.py --out D:\Progetto_Restauro_KH_UX\stage_gen\files --list
+  D:\Progetto_Restauro_KH_UX\stage_gen\event_dramas.json` (or let `build-resources.ps1 -Append` run it), master regen, then
+  `build-resources.ps1 -Append`. Bench: A New Friend? Find the Target Pt. 1 (opening), Summer Adventure DAY 1 - 1/3 (5 scenes:
+  DAY 13 card, picture, dialogue, DAY 1 card, dialogue), The Ferry Reaper closing (unnamed leader), Fetching the Dwarfs Pt. 2.
+- **Left without English:** The Hidden Menace (28 boards), Halloween lwf 2321201 / 2321301 (transcript found, the animation's text
+  is drawn in JP textures), Fetching the Dwarfs Pt. 1 (box mismatch), Alice & Cheshire Cat and Tag Team Tournament (2016: text found
+  but merged boxes; serving them needs a user ruling on splitting the English at sentence boundaries).

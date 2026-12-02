@@ -594,6 +594,7 @@ const EVENT_SHORT = {
   quizBoardScreenshot: ['values', 'Quiz board', 'From a screenshot of the original game (khuxwiki)', 'replaced'],
   quizBoardFootage: ['values', 'Quiz board', 'Redrawn from footage of the original game', 'replaced'],
   sceneScreenshot: ['values', 'Scenes', 'The original English boards, from screenshots of the original game (khuxwiki)', 'replaced'],
+  sceneTranscript: ['values', 'Scenes', 'The English lines of the original game, from its transcript (khuxwiki): the worldwide scene files are lost', 'replaced'],
   bonusHoursFactor: ['rules', 'Bonus Time', 'Rare Medal drops doubled in the hours of the notice (rate not published)', 'bonus'],
   openAllDay: ['rules', 'Opening time', 'Open all day (the original 12-hour times were never published)', 'bonus'],
   raidSummonLater: ['rules', 'Raid boss', 'Not summoned yet: no raid of that boss at its strength of the time', 'later'],
@@ -606,7 +607,7 @@ const EVENT_SHORT = {
   boosterIdByName: ['rewards', 'Booster', 'Each cell pays its own copy, so they add up as in the original', 'replaced'],
 };
 const EVENT_LABEL = { wikiAp: 'AP', donorKept: 'later game data', wikiLowConfidence: 'a wiki value', noWikiPage: 'no wiki page', otherRunWiki: 'wiki of another run', prefixVersion: 'enemy version', laterRunVersion: 'enemy version', jpPeriodVersion: 'enemy version', monthRowOrder: 'enemy version', mapIncomplete: 'map', eventCoins: 'Event Coins',
-  wholeDay: 'opening time', dramaOff: 'scenes', sceneScreenshot: 'scenes', boardsLater: 'event boards', noCoinSource: 'event boards', boosterLater: 'Boosters', noBoardSet: 'Event Coins', quizBoard: 'quiz board',
+  wholeDay: 'opening time', dramaOff: 'scenes', sceneScreenshot: 'scenes', sceneTranscript: 'scenes', boardsLater: 'event boards', noCoinSource: 'event boards', boosterLater: 'Boosters', noBoardSet: 'Event Coins', quizBoard: 'quiz board',
   communityBonus: 'community goal', completionReward: 'completion reward', hscThresholds: 'score thresholds', timeThresholds: 'time thresholds', chanceSpawns: 'rare enemies', materialSpots: 'material spots', targetBandVersion: 'target version', pluralityVersion: 'enemy version', donorRowImported: 'enemy data' };
 const EVENT_GROUPS = [['values', 'Quest data', 'tleg', ''], ['rewards', 'Rewards', 'camp', ' rw'], ['rules', 'Rules', 'weekday', ' ru'], ['other', 'Other', 'replaced', ' ot']];
 // every label in use: the event's and its quests' (served or not), in the order of EVENT_SHORT, unknown ones last

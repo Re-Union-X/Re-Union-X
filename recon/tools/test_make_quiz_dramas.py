@@ -35,7 +35,7 @@ def main():
         for f in ('724110.png', '740879_1.png', '740879_2.png'):
             open(os.path.join(boards, f), 'wb').write(b'board ' + f.encode())
         plan, lst = os.path.join(t, 'plan.json'), os.path.join(t, 'list.json')
-        args = ['--out', out, '--plan', plan, '--boards', boards, '--jp', jp, '--list', lst]
+        args = ['--out', out, '--plan', plan, '--boards', boards, '--jp', jp, '--list', lst, '--event-scenes', os.path.join(t, 'no_event_scenes.json')]
         # plan_assigned_in_stage_order: ascending stage ids, consecutive ids, the 4-board stage keeps the manifest order
         assert mq.main(args + ['--assign']) == 0
         p = json.load(open(plan))['stages']
