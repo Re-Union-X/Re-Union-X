@@ -40,6 +40,8 @@ function offAnswer(rows) {
 function routesPvp(deps) {
   const { player, savePlayer, masterRows, realNow, clock, serverTime, ret, storyDate, ownedSeries, seriesOf } = deps;
   const state = () => (player.pvp ||= rules.newState());
+  // the pet feature (KHUX_PET): off = the 6th slot is always 0
+  const petOn = () => (deps.petOn ? !!deps.petOn() : true);
   const sessionMs = () => (deps.sessionRealMs ? deps.sessionRealMs() : realNow());
   const weeks = () => masterRows('pvp').map((pvp) => ({ pvp }));
   const vip = () => !!(deps.vipActive && deps.vipActive());
@@ -87,8 +89,11 @@ function routesPvp(deps) {
       const setups = rules.deckSetups(state(), kbs, { medals: deps.deckMedals(), normalDeck: deps.normalDeck, slots: deps.slots });
       // the pet 6th slot never repeats a medal of a setup, nor another setup's pet slot (final review I3)
       const used = new Set(kbs.flatMap((kb) => setups[kb]).filter((x) => x > 0));
+      const owned = new Set(deps.deckMedals().map((m) => m.userMedalId));
       return { keybladeIds: ids, userDecks: kbs.map((kb) => {
-        const pet = Number(deps.petBaseSlot(kb)) || 0;
+        // the setup's own pet slot once the player confirmed one (I-369), else the normal active deck's
+        const stored = (state().pets || {})[kb];
+        const pet = !petOn() ? 0 : stored !== undefined ? (owned.has(Number(stored)) ? Number(stored) : 0) : Number(deps.petBaseSlot(kb)) || 0;
         const petSlot = pet > 0 && !used.has(pet) ? pet : 0;
         if (petSlot) used.add(petSlot);
         return { userDeckId: rules.pvpDeckId(kb), userKeybladeId: kb, deckMedals: setups[kb], petBaseSlotMedal: petSlot };
@@ -408,7 +413,8 @@ function routesPvp(deps) {
         const s = state();
         if (Array.isArray(body?.keybladeIds)) s.keybladeIds = body.keybladeIds.map(Number).filter((n) => Number.isSafeInteger(n) && n >= 0);
         if (Array.isArray(body?.userDecks)) {
-          const posted = body.userDecks.map((d) => ({ kbId: Number(d.userDeckId) - rules.PVP_DECK_BASE, medals: d.medals }))
+          const posted = body.userDecks.map((d) => ({ kbId: Number(d.userDeckId) - rules.PVP_DECK_BASE, medals: d.medals,
+            pet: petOn() && d.petBaseSlotMedal !== undefined ? d.petBaseSlotMedal : undefined }))
             .filter((d) => d.kbId > 0);
           const res = rules.saveSetups(s, posted, { medals: deps.deckMedals(), kbIds: selectedKeyblades(), slots: deps.slots });
           if (!res.ok) console.log(`[pvp] setups not saved: ${res.error}`);

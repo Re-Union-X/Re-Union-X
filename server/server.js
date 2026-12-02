@@ -6093,6 +6093,7 @@ function pvp() {
     },
     normalDeck: (kb) => sentKeybladeDeck(kb),
     slots: (kb) => keybladeSlotCount(kb),
+    petOn: () => petOn(),
     petBaseSlot: (kb) => (!petOn() ? 0 : petBaseSlotMedal(player, deckIdOf(kb, activeDeck(kb)), new Set(userMedalList().map((m) => m.userMedalId)))),
     // battle loop (Part 3): the player's snapshot for the mirror opponent, the /stage/clear body, prizes, mission counter, VIP
     playerSnapshot: () => {

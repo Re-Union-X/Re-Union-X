@@ -18,7 +18,7 @@ const NO_WEEK = 0; // state.weeks value of a game week with no playable week
 const VIP_TRIES_BONUS = 5;
 const WIN_POINTS = 100, OTHER_POINTS = 10; // win: the original «100 Obtained points!» (user 01-12); loss / draw ours
 
-const newState = () => ({ weeks: {}, lastPvpId: 0, days: {}, wins: {}, points: {}, decks: {}, played: {}, paid: {}, battle: null, battleSeq: 0, lastClear: null });
+const newState = () => ({ weeks: {}, lastPvpId: 0, days: {}, wins: {}, points: {}, decks: {}, pets: {}, played: {}, paid: {}, battle: null, battleSeq: 0, lastClear: null });
 
 const byStart = (a, b) => a.pvp.startTime.localeCompare(b.pvp.startTime) || a.pvp.pvpId - b.pvp.pvpId;
 const required = (w) => w.pvp.holdKeyblade.slice(0, w.pvp.validHoldKeyblade);
@@ -215,7 +215,19 @@ function saveSetups(state, posted, { medals, kbIds, slots }) {
     }
     next[Number(p.kbId)] = ids.map((id) => (id > 0 ? id : 0));
   }
+  // the pet 6th slot (petBaseSlotMedal of the POST, I-369): owned, never a medal of a setup nor another Keyblade's pet slot
+  const pets = {};
+  const petSeen = new Set([...seen, ...others.map((kb) => Number((state.pets || {})[kb]) || 0).filter((x) => x > 0)]);
+  for (const p of posted) {
+    if (p.pet === undefined || p.pet === null) continue;
+    const id = Number(p.pet) || 0;
+    // a bad pet slot never blocks the medals: it is stored empty
+    const ok = id > 0 && owned.has(id) && !petSeen.has(id);
+    if (ok) petSeen.add(id);
+    pets[Number(p.kbId)] = ok ? id : 0;
+  }
   Object.assign(state.decks, next);
+  state.pets = Object.assign(state.pets || {}, pets);
   state.saved ||= {};
   for (const kb of Object.keys(next)) state.saved[kb] = true;
   return { ok: true };

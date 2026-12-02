@@ -227,6 +227,21 @@ const tests = {
     const pvp = r.respond('/pvp/keyblade', 'GET', null).body.pvp;
     assert.ok(Array.isArray(pvp.userDecks) && pvp.userDecks.length >= 1);
   },
+  // I-369: the posted 6th (pet) slot is kept per Keyblade, also an emptied one; a medal of a setup is stored empty
+  pet_slot_saved_from_post() {
+    const { r, player } = deckServer({ pet: (kb) => (kb === 7 ? 11 : 0) });
+    const get = () => Object.fromEntries(r.respond('/pvp/keyblade', 'GET', null).body.pvp.userDecks.map((d) => [d.userKeybladeId, d.petBaseSlotMedal]));
+    r.respond('/pvp/keyblade', 'GET', null);
+    r.respond('/pvp/keyblade', 'POST', { userDecks: [{ userDeckId: 9000005, medals: [11, 12, 15], petBaseSlotMedal: 0 },
+      { userDeckId: 9000007, medals: [13, 0, 0], petBaseSlotMedal: 14 }] });
+    assert.deepStrictEqual(player.pvp.decks[7], [13, 0, 0], 'medals saved');
+    assert.deepStrictEqual(get(), { 5: 0, 7: 14 });
+    r.respond('/pvp/keyblade', 'POST', { userDecks: [{ userDeckId: 9000007, medals: [13, 0, 0], petBaseSlotMedal: 0 }] });
+    assert.deepStrictEqual(get(), { 5: 0, 7: 0 }, 'an emptied pet slot never falls back to the normal deck');
+    r.respond('/pvp/keyblade', 'POST', { userDecks: [{ userDeckId: 9000007, medals: [13, 14, 0], petBaseSlotMedal: 14 }] });
+    assert.deepStrictEqual(player.pvp.decks[7], [13, 14, 0], 'a bad pet slot never blocks the medals');
+    assert.strictEqual(get()[7], 0);
+  },
   keyblade_post_keeps_ids() {
     const { r, player } = deckServer();
     r.respond('/pvp/keyblade', 'POST', { keybladeIds: [5, 'x', 7] });

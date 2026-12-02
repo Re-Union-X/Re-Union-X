@@ -54,8 +54,10 @@ Open for Part 2+: the yellow tag «3,000 Jewel pack = +5 tries» under Daily tri
 | Confirm | `POST /pvp/keyblade` with the three setups (ids 9000005/7/11), saved; «Select an opponent and begin the battle.» opens (empty until Part 3) |
 | Story quest 16 with the normal deck | normal Three Wishes deck unchanged (Mickey, STR 352026), battle starts (the 14-10 check) |
 
-Not benched: the preremove list (sell confirmation). The posted `petBaseSlotMedal` is not stored (the 6th slot follows the
-normal deck); to revisit with the opponents (Part 3/4).
+Not benched: the preremove list (sell confirmation). ~~The posted `petBaseSlotMedal` is not stored~~ **I-369 (02-12):** the
+posted 6th (pet) slot is stored per Keyblade in `player.pvp.pets` and sent back; the normal deck's pet slot is only the default
+before the first Confirm. The preremove list still names only the five deck slots (`isRemovePetBaseSlot` 0): a sold pet-slot
+medal is dropped from the answer by the ownership check.
 
 ## Part 3 (01-12): battle loop (mirror opponent)
 
@@ -120,7 +122,8 @@ lost from every dump, MAPPING.md there), resources 228: the user saw start, roun
   singular «RESULT» with no stars, «Obtained points!», the Points bar, «Tap Screen»; no rank row (a win shows «RESULTS / You've boosted your rank!» with the rank row, as served).
 - **«E» and «T» of the loss title**: every dump holds only R S U L of `Result_lose`; the import filled 2/6 from
   `Result_Reward` (the «D» of REWARD = «RESULp»). Rebuilt from the win letters in the loss style (user approval 01-12),
-  kept privately (`privateesult_lose_recon`, README), served by `import_jp_coco.py` LWF_RECON. Bench: «RESULT» right,
+  kept privately (`private
+esult_lose_recon`, README), served by `import_jp_coco.py` LWF_RECON. Bench: «RESULT» right,
   «Tap Screen» shown (blinking). The light orb of one video is the game's touch effect under the player's finger (absent from the other WW and the JP loss, and from the layouts / Result_lose): not part of the screen.
 - **Opponent name panels**: the client already places the opponent's trick / ability name label at x −128; the JP
   armature's bones `PetSkillPanel3` / `SkillPanel03` (scaleX −1) mirrored it off screen. Served at scaleX +1
