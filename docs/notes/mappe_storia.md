@@ -927,3 +927,10 @@ story map), `server/test-keyblade-unlock.js` (Proud keyblades from the Proud row
   `/stage/achievements` all 0 (I-037); Beginner mission 41 «Complete up to story quest 3 in Proud Mode» and the 6 Proud
   keyblades given by `grantMissingKeyblades` (home_profilo, I-087) wait for this feature.
 
+
+### Levels of 876-979 and Proud from addLevel (I-367, 02-12-2026)
+
+- The JP maps of 876-979 keep every enemy at Lv 1: the level comes from the stage row's `addLevel`, the original value of the
+  donated 2021 WW master (Lv 1 + addLevel = the wiki Lv in 81 of 89 rows; 880 1500, 890 1600, 915/920 1800, 960 1900, 965 1950).
+  `import_orig_stages.py` no longer writes the wiki Lv into a map whose row has addLevel > 0 (it had doubled: 876 at 2399).
+- Proud rows take the donor's addLevel for all 979 quests (`make-proud.js donorAddLevels`, test-proud): 876 = Lv 3300.
