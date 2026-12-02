@@ -713,6 +713,7 @@ const WW_SCENE_TYPES = [0, 1, 2];
 function wwSceneOf(config, key, dr, wwDramas) {
   const v = (config.wwScenes || {})[key];
   if (!v) return null;
+  if (v.unionTwinOf !== undefined) throw new Error(`events: wwScenes ${key}: unionTwinOf on a quest with scenes of its own`);
   const out = {};
   for (const side of ['before', 'after']) {
     const ids = v[side] || [], types = v[`${side}Types`] || [], own = (dr && dr[`${side}Ids`]) || [];
@@ -726,6 +727,31 @@ function wwSceneOf(config, key, dr, wwDramas) {
   const off = [...out.before, ...out.after].filter((id) => !wwDramas.has(id));
   if (off.length) throw new Error(`events: wwScenes ${key}: drama ${off.join(', ')} is not served by the resources`);
   return out;
+}
+
+// wwScenes {unionTwinOf: source quest key} of a Union twin (I-375 follow-up, 02-12-2026): a Union quest rebuilt from another
+// Union's row (record unionTwinOf = that quest's donor stage id, no scenes of its own) takes the source quest's wwScenes as they
+// are. A type-1 scene is a per-Union cutscene: the client plays id + unionId - 1 (WW files 2420801..2420805, one per Union, as
+// The Darkest Darklings 2420101 and the story's Combat 102 2001001; JP 4.3.1 sizes follow each Union's opponent), so the twin's
+// own variant (id + its unionId - 1) must be served too; type-0 scenes are shared. Anything else stops the run
+function wwTwinSceneOf(config, key, rec, q0, unionOfStage, keyOf, wwDramas) {
+  const v = (config.wwScenes || {})[key];
+  if (!v || v.unionTwinOf === undefined) return null;
+  const src = (rec.quests || []).find((q) => q.stageId === q0.unionTwinOf);
+  if (!q0.unionTwinOf || !src) throw new Error(`events: wwScenes ${key}: unionTwinOf but the quest is no Union twin of a quest of ${rec.censusId}`);
+  if (keyOf(src) !== v.unionTwinOf) throw new Error(`events: wwScenes ${key}: unionTwinOf ${v.unionTwinOf} is not the quest it is rebuilt from (${keyOf(src)})`);
+  const u = unionOfStage.get(q0.stageId), us = unionOfStage.get(src.stageId);
+  if (!u || !us || u === us) throw new Error(`events: wwScenes ${key}: the twin and its source need two different Unions (unionQuests)`);
+  const scenes = wwSceneOf(config, v.unionTwinOf, src.drama || {}, wwDramas);
+  if (!scenes) throw new Error(`events: wwScenes ${key}: the source ${v.unionTwinOf} has no wwScenes`);
+  for (const side of ['before', 'after']) {
+    scenes[side].forEach((id, i) => {
+      const t = scenes[`${side}Types`][i];
+      if (t === 1 && !wwDramas.has(id + u - 1)) throw new Error(`events: wwScenes ${key}: the Union variant ${id + u - 1} of ${side} ${id} is not served by the resources`);
+      if (t !== 0 && t !== 1) throw new Error(`events: wwScenes ${key}: ${side} ${id} has type ${t} (a Union twin takes types 0 and 1 only)`);
+    });
+  }
+  return scenes;
 }
 
 // datesOf (Part 5 Task 3, user decision 10-11-2026): a schedule line that dates another record (EV-0913 «The Keyblade War Pt. 1»
@@ -1566,7 +1592,9 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       if (sceneDrama && (config.wwScenes || {})[key]) throw new Error(`events: wwScenes ${key}: listed in sceneDramas too`);
       // (the key of a quest without scenes of its own is not checked, as sceneDramas)
       const ownScenes = !!(dr.before || dr.after || (dr.beforeIds || []).length || (dr.afterIds || []).length);
-      const wwScene = quiz || sceneDrama || !ownScenes ? null : wwSceneOf(config, key, dr, wwDramas);
+      // a Union twin without scenes of its own: those of the quest it is rebuilt from (wwScenes unionTwinOf)
+      const wwScene = quiz || sceneDrama ? null : ownScenes ? wwSceneOf(config, key, dr, wwDramas)
+        : wwTwinSceneOf(config, key, rec, q0, unionOfStage, (q) => questKey(rec, q, allAnchors[rec.censusId]), wwDramas);
       // the bookkeeping of a served quest (its own stage row, or the row of the same quest in an earlier record)
       const coins = [...(q.objectives || []).map((o) => o.reward || {}), ...(q.firstClear || []), ...((q.drops || {}).enemies || []).flatMap((e) => e.rows || []),
         ...((q.drops || {}).chests || []).flatMap((e) => e.rows || [])].some((x) => x.type === COIN_TYPE);

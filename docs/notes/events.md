@@ -2780,10 +2780,27 @@ type per id missing, an unserved id, or a quiz / sceneDramas quest stop the run 
 (tmp/i375/dry): only the nine stage rows change (4000253, 4000257-4000259, 4003302, 4003307, 4003312, 4003317, 4000041); EV-0929
 and EV-0941 lose `dramaOff`, EV-0764 keeps it (1-3/12). Needs only the master regen (files already served), then the bench: the
 Pt. 2 Battle vs. Master Aced openings and closings, a type-1 scene (The Ultimate Test Pt. 1), Dark-Winged Warrior 12/12.
-- The Ultimate Test quests of the other four Unions (740912-15 etc.) have no donor row (rebuilt Union twins): no scene.
+- The Ultimate Test quests of the other four Unions (740912-15 etc.) have no donor row (rebuilt Union twins): no scene (served since, see the follow-up below).
 - Cause D stays `dramaOff`: serving only the lwf would drop the dialogue that opens the closing.
 
 **Recommendations (not built).** Picture boards (52): the I-348 part 1 way (English boards from khuxwiki / footage screenshots
 registered on the JP picture) where screenshots exist, else declared missing. Dialogues (104, 582 lines) and the 2 Halloween lwf:
 English only from transcripts (khuxwiki story pages, footage); without a source they stay `dramaOff` (a translation of the JP
 text would not be the original wording: user decision). Union-twin scenes and cause D: user decision.
+
+**Follow-up: Union-twin scenes (user ruling 02-12, «check the original»).** The original had one cutscene per Union for every
+part of The Ultimate Test, chosen by the client, not by the stage row:
+- The WW resources we serve (`names_v4.tsv`) hold five files per scene, 2420801..2420805, 2420901..05, 2421001..05 ... 2421501..05
+  (one file 2421601); JP 4.3.1 has the same files. The Ursus donor row 740911 cites only the `..01` id with drama type 1.
+- Type 1 = the player's Union variant, id + unionId - 1: the same mechanism as The Darkest Darklings (one donor row 740905 for all
+  five Unions, before 2420101 type 1, files 2420101..05) and the story's Combat 102 (after 2001001 / 2002001 type 1, five files each).
+- The suffix order is our unionId order (Ursus 1, Anguis 2, Unicornis 3, Vulpes 4, Leopardus 5): the JP 4.3.1 lwf sizes group
+  exactly as each Union's opponent (Pt. 1: ..01 alone = Invi, ..02-05 equal = Aced; Pt. 2: 01-02 Gula, 03-05 Invi; Pt. 3: 01, 02, 05
+  Ira, 03-04 Gula; Pt. 4: 04 alone = Ira, the others Ava, and only 2421504 / 2421404 name Ira / lack Ava). So the twin rows of
+  740912..740930 (not in the 2021 master) cited the same scenes, and each Union saw its own file.
+
+Built: event_config.json `wwScenes` {unionTwinOf: source key} for the 16 twins (EV-0941/+1..4, +6..9, +11..14, +16..19);
+make-events.js `wwTwinSceneOf` gives a twin the source's ids and types as they are and checks that its own variant (id + unionId - 1)
+of every type-1 scene is served (test `ww_scenes_union_twin`). Dry regen on copies (`tmp/i375/dry2`): only the 16 stage rows
+4003303-06, 4003308-11, 4003313-16, 4003318-21 change (drama fields). Needs only the master regen (files already served); bench: The
+Ultimate Test Pt. 1 of a non-Ursus save (e.g. 4003303, Anguis vs Aced) opens and closes with its own scene.

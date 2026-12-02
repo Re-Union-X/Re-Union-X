@@ -1222,6 +1222,34 @@ const tests = {
     const both = { ...CONFIG, wwScenes: { 'E-WW/+2': { before: [1000601], beforeTypes: [0] } }, sceneDramas: { 'E-WW/+2': { ids: [1000601], label: 'sceneScreenshot' } } };
     assert.throws(() => me.buildEvents(recs(), both, master(), undefined, {}, null, null, { dramas: [1000601], wwDramas: [1000601] }), /sceneDramas too/);
   },
+  // I-375 follow-up: a Union twin (no row, no scenes of its own) takes the wwScenes of the quest it is rebuilt from as they are
+  // (unionTwinOf); its type-1 scenes play id + unionId - 1, which must be served; a wrong source, a missing variant, a twin without
+  // Unions or unionTwinOf on a quest with its own scenes stop the run; a twin not listed keeps no scene
+  ww_scenes_union_twin() {
+    const none = { before: 0, after: 0, beforeIds: [], afterIds: [] };
+    const recs = (extraTwin = {}) => [record('E-UT', [
+      quest(740911, 1, [501], { name: 'The Ultimate Test Pt. 1', drama: { before: 1, after: 2, beforeIds: [2420801], afterIds: [2421501, 2421601] } }),
+      quest(740912, 1, [502], { name: 'The Ultimate Test Pt. 1', drama: none, unionTwinOf: 740911, ...extraTwin }),
+      quest(740913, 1, [502], { name: 'The Ultimate Test Pt. 1', drama: none, unionTwinOf: 740911 })],
+    { unionQuests: { 'The Ultimate Test Pt. 1': { Ursus: 740911, Anguis: 740912, Unicornis: 740913 } } })];
+    const src = { before: [2420801], beforeTypes: [1], after: [2421501, 2421601], afterTypes: [1, 0] };
+    const ww = { 'E-UT/+0': src, 'E-UT/+1': { unionTwinOf: 'E-UT/+0' } };
+    const served = [2420801, 2420802, 2420803, 2421501, 2421502, 2421503, 2421601];
+    const run = (w, dr = served, r = recs()) => me.buildEvents(r, { ...CONFIG, wwScenes: w }, master(), undefined, {}, null, null, { wwDramas: dr });
+    const out = run(ww);
+    assert.ok(entry(out, 'E-UT').quests.every((x) => x.served), JSON.stringify(entry(out, 'E-UT').quests.map((x) => x.why)));
+    assert.deepStrictEqual(out.stage.map((st) => [st.beforeDramaId, st.beforeDramaType, st.afterDramaId, st.afterDramaType]),
+      [[[2420801], [1], [2421501, 2421601], [1, 0]], [[2420801], [1], [2421501, 2421601], [1, 0]], [[], [], [], []]],
+      'the twin: the source ids and types (the client picks the Union file); the unlisted twin: no scene');
+    assert.throws(() => run(ww, served.filter((id) => id !== 2421502)), /Union variant 2421502 of after 2421501/);
+    assert.throws(() => run({ ...ww, 'E-UT/+1': { unionTwinOf: 'E-UT/+2' } }), /not the quest it is rebuilt from/);
+    assert.throws(() => run({ 'E-UT/+1': { unionTwinOf: 'E-UT/+0' } }), /source E-UT\/\+0 has no wwScenes/);
+    assert.throws(() => run({ ...ww, 'E-UT/+0': { unionTwinOf: 'E-UT/+1' } }), /scenes of its own/);
+    assert.throws(() => run(ww, served, recs({ unionTwinOf: undefined })), /no Union twin/);
+    const noUnion = recs(); delete noUnion[0].unionQuests;
+    assert.throws(() => run(ww, served, noUnion), /two different Unions/);
+    assert.throws(() => run({ ...ww, 'E-UT/+0': { ...src, afterTypes: [1, 2] } }), /type 2/);
+  },
   // Part 4 Task 6 (coordinator ruling): every original quiz run sent its stages to the same answer maps (720510 / 720520 / 720530),
   // so quiz stages of two quiz records share a map key whose drops are equal; any other second record on that key still waits
   quiz_answer_map_shared() {

@@ -156,7 +156,7 @@
   "EV-1523/+40": {"ids": [1800006, 1800007], "label": "sceneScreenshot"},
   "EV-1523/+50": {"ids": [1800008, 1800009], "label": "sceneScreenshot"}
  },
- "wwScenesNote": "I-375 (02-12-2026, make-events.js wwSceneOf): the original before and after scenes of a quest whose worldwide files the resources already serve (WW index names_v4.tsv or the generated pack stage_gen/files), served with the types of the original stage row (donor stage.json) instead of dramaOff; no label (the original files). {\"<quest key>\": {\"before\": [ids], \"beforeTypes\": [types], \"after\": [ids], \"afterTypes\": [types]}}; the ids must be the quest's own (record, in order), else the run stops. The Keyblade War Pt. 2 (EV-0929) and Pt. 3 (EV-0941, Ursus quests only: the other Unions' stage rows are rebuilt and cite no scene), The Dark-Winged Warrior 12/12 (EV-0764, shared by EV-0565 / EV-1093). docs/notes/events.md «I-375».",
+ "wwScenesNote": "I-375 follow-up (02-12-2026, wwTwinSceneOf): {unionTwinOf: key} gives a Union twin (rebuilt from another Union's row) the scenes of that quest as they are; a type-1 scene is per Union (the client plays id + unionId - 1, WW files 24208 01..05 etc.). I-375 (02-12-2026, make-events.js wwSceneOf): the original before and after scenes of a quest whose worldwide files the resources already serve (WW index names_v4.tsv or the generated pack stage_gen/files), served with the types of the original stage row (donor stage.json) instead of dramaOff; no label (the original files). {\"<quest key>\": {\"before\": [ids], \"beforeTypes\": [types], \"after\": [ids], \"afterTypes\": [types]}}; the ids must be the quest's own (record, in order), else the run stops. The Keyblade War Pt. 2 (EV-0929) and Pt. 3 (EV-0941, Ursus quests only: the other Unions' stage rows are rebuilt and cite no scene), The Dark-Winged Warrior 12/12 (EV-0764, shared by EV-0565 / EV-1093). docs/notes/events.md «I-375».",
  "wwScenes": {
   "EV-0929/+0": {"before": [2400101, 2400301, 2400401], "beforeTypes": [0, 0, 0], "after": [2400501, 2400601, 2400701], "afterTypes": [0, 0, 0]},
   "EV-0929/+4": {"after": [2400801, 2400901, 2401001], "afterTypes": [0, 0, 0]},
@@ -166,6 +166,22 @@
   "EV-0941/+5": {"before": [2421001], "beforeTypes": [1], "after": [2421101], "afterTypes": [1]},
   "EV-0941/+10": {"before": [2421201], "beforeTypes": [1], "after": [2421301], "afterTypes": [1]},
   "EV-0941/+15": {"before": [2421401], "beforeTypes": [1], "after": [2421501, 2421601], "afterTypes": [1, 0]},
+  "EV-0941/+1": {"unionTwinOf": "EV-0941/+0"},
+  "EV-0941/+2": {"unionTwinOf": "EV-0941/+0"},
+  "EV-0941/+3": {"unionTwinOf": "EV-0941/+0"},
+  "EV-0941/+4": {"unionTwinOf": "EV-0941/+0"},
+  "EV-0941/+6": {"unionTwinOf": "EV-0941/+5"},
+  "EV-0941/+7": {"unionTwinOf": "EV-0941/+5"},
+  "EV-0941/+8": {"unionTwinOf": "EV-0941/+5"},
+  "EV-0941/+9": {"unionTwinOf": "EV-0941/+5"},
+  "EV-0941/+11": {"unionTwinOf": "EV-0941/+10"},
+  "EV-0941/+12": {"unionTwinOf": "EV-0941/+10"},
+  "EV-0941/+13": {"unionTwinOf": "EV-0941/+10"},
+  "EV-0941/+14": {"unionTwinOf": "EV-0941/+10"},
+  "EV-0941/+16": {"unionTwinOf": "EV-0941/+15"},
+  "EV-0941/+17": {"unionTwinOf": "EV-0941/+15"},
+  "EV-0941/+18": {"unionTwinOf": "EV-0941/+15"},
+  "EV-0941/+19": {"unionTwinOf": "EV-0941/+15"},
   "EV-0764/+110": {"before": [2340901], "beforeTypes": [0], "after": [2341001], "afterTypes": [0]}
  },
  "reasonText": {
