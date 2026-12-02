@@ -564,6 +564,8 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - The original scenes before or after this quest are not shown yet.
 
+- The worldwide files of this scene are not in the surviving game data: it plays the Japanese version's script and pictures with the English lines of the original worldwide game, from the transcript on its khuxwiki quest page.
+
 - The Event Coin rewards of this event are paid into the balance of its event boards: one balance per board set, shared by the events of the set, and the coins never expire.
 
 - Some enemies of this quest only «can appear» in the original game (the notice, khuxwiki or the footage says so): the original server left them out of some runs. They appear at random here too, each with a chance of 1 in 2 (9 in 10 for the Fireworks of the 2016 Countdown & New Year's Event, whose objectives need almost all of them): that rate is ours, the original one is unknown. Objectives that count them may need more than one run, as in the original.
@@ -756,7 +758,7 @@ Bonus Times apply to the Story quests and to the events of the current week, not
 
 ### Special login bonuses — once each, skipped days kept
 
-The **special login bonuses** are back: the blue «Welcome!» screen after the daily login bonus, for anniversaries, film releases, holidays and campaigns. Today **161 special login bonuses** are served, from 2016-04-07 to 2021-02-22. Each one is given **once**, at the first login of a day of your Story week that falls in its original dates, and its reward goes to your **Presents**.
+The **special login bonuses** are back: the blue «Welcome!» screen after the daily login bonus, for anniversaries, film releases, holidays and campaigns. Today **164 special login bonuses** are served, from 2016-04-07 to 2021-02-22. Each one is given **once**, at the first login of a day of your Story week that falls in its original dates, and its reward goes to your **Presents**.
 
 Their dates come from the official notices, the community wiki and a donated copy of the game data whose own dates were lost; where they disagree, the notice wins.
 
