@@ -665,6 +665,20 @@ opens with the row's own closing scene, a type-10 bundle is kept when its `stage
 scene (Quests 51, 73). Left as version differences of the older 1-525 rows: 34, 200, 201, 350. Proud Mode copies the fields.
 Bench check pending: a story row with a `dramaType 10` bundle (Quest 966 or 978).
 
+<a id="i374"></a>
+**I-374: Keyblade tip through the floor in Quest 35** (tester report 02-12, checked 02-12). Quest 35 «A Shooting Star?»
+(stage 2010, Waterfront Park) opens with 2011606 (lwf), 1011606 (SEQ narration «Something fell from the sky…») and
+2019001 (lwf: the Gummi Block scene, textures `gumiB/R/Y` + `img_bg7_sa-1`, speech bubbles), closes with 2019101 (lwf).
+The three lwf cutscenes are served from the WW index (`names_v4.tsv`); no donor/override table (`originals.tsv`,
+`extra_donors*.tsv`, JP imports) targets them and `stage_gen\files\lwf\drama` holds only 2999951. Only the SEQ 1011606
+comes from the 2016 package (I-014), and it shows no Keyblade. The Keyblade in the scene is the player's: each of these
+LWFs has a `my_avatar` rig whose `key` instance is an empty one-frame movie, filled at run time by the client with the
+equipped Keyblade's avatar art (`lwf/avatar/keyblade/keyblade_XX01_YY`, all WW files, nothing generated). The
+`displayId`/`rotation`/`scaling`/`ofsX`/`ofsY` of every `keyblade.json` row (generated levels included) are the same
+as the original anchor row of that `displayId`. The rig places a hand pose made for one length, so a longer Keyblade
+can cross the floor line for a few frames. Verdict: original behaviour, nothing of ours (confidence high on the files,
+medium on the visual: no original footage of this scene found to compare). No fix.
+
 <a id="npc-talk"></a>
 **NPC texts** (I-154, 18-10). Symptom on the bench: quest 132 (stage 5020, Agrabah), the guard has the
 yellow balloon but tapping does nothing (no text, no request). Client: the npc record of the map holds two talk ids; the client uses the first with type 3, the first or the
