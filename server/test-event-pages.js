@@ -446,12 +446,12 @@ const tests = {
     assert.deepStrictEqual(group('show'), [['all', 'All events'], ['now', 'In Events now'], ['can', 'Can be kept now'], ['kept', 'Kept'], ['later', 'Later in the Story'], ['removed', 'Not built yet']]);
     assert.deepStrictEqual(group('prog'), [['all', 'All'], ['done', 'Completed'], ['todo', 'Incomplete']]);
     // only the kinds in the index (E-0 and E-9 have no type: Event Quests), in the order of the list
-    assert.deepStrictEqual(group('type'), [['all', 'All'], ['EQ', 'Event Quests'], ['GEM', 'Gem Quests'], ['QUIZ', 'Quizzes']]);
+    assert.deepStrictEqual(group('type'), [['all', 'All'], ['EQ', 'Event Quests'], ['GEMCOIN', 'Gem &amp; Coin Quests'], ['STORY', 'Story, Keyblade &amp; Quizzes']]);
     assert.ok(/<div class="foot"><a href="#" class="reset" id="freset">Reset filters<\/a><button type="button" class="ok" id="fok">Show 4 results<\/button><\/div>/.test(sheet), 'results of the open tab: All years (user 27-11)');
     assert.ok(raw.includes('<div class="sum" id="sum">') && raw.includes('<div id="none" class="none" style="display:none"></div>'));
     for (const e of ix.entries) {
       const r = rowOf(html, e.evStageId);
-      assert.ok(new RegExp(`data-type="${e.type || 'EQ'}" data-done="[01]" data-boards="(done|todo|none)" data-search="[^"]+">`).test(r), `data attributes of ${e.censusId}`);
+      assert.ok(new RegExp(`data-type="${pages.typeOf(e)}" data-done="[01]" data-boards="(done|todo|none)" data-search="[^"]+">`).test(r), `data attributes of ${e.censusId}`);
       assert.ok(r.includes('<div class="mt"></div>'), 'the «Matches:» line');
     }
     // the narrow layout of the shared catalogues applies (NARROW_CSS: full-width button, one chip per row)
@@ -513,7 +513,7 @@ const tests = {
     assert.ok(sum().includes('Completed'));
     fp.apply({ prog: 'todo' });
     assert.deepStrictEqual(fp.shown(), [29907, 29909, 29901, 29903], 'an event with no served quest is incomplete');
-    fp.apply({ type: 'QUIZ' });
+    fp.apply({ type: 'STORY' });
     assert.deepStrictEqual(fp.shown(), [29903]);
     fp.apply({ q: 'dew' });
     assert.deepStrictEqual(fp.shown(), [29901], 'a quest reward');
@@ -522,7 +522,7 @@ const tests = {
     assert.ok(sum().includes('Find: &quot;dew&quot;'));
     fp.apply({ q: 'quest 4009903' });
     assert.deepStrictEqual(fp.shown(), [29903], 'a quest name');
-    fp.apply({ type: 'QUIZ', prog: 'done' });
+    fp.apply({ type: 'STORY', prog: 'done' });
     assert.deepStrictEqual(fp.shown(), []);
     assert.deepStrictEqual([fp.byId.none.textContent, fp.byId.none.style.display], ['No completed events match your filters', '']);
     assert.ok(fp.kids.filter((k) => k.className.startsWith('ml')).every((k) => / hide/.test(k.className)), 'no month label without rows');
@@ -573,7 +573,7 @@ const tests = {
     assert.ok(/Event Boards: <img class="ic" src="[^"]*bdone\.png" alt="">Completed/.test(fp.byId.sum.innerHTML), 'the summary chip');
     fp.apply({ bd: 'todo' });
     assert.deepStrictEqual(fp.shown(), [29901]);
-    fp.apply({ bd: 'done', type: 'QUIZ' });
+    fp.apply({ bd: 'done', type: 'STORY' });
     assert.deepStrictEqual([fp.byId.none.textContent], ['No events with completed Event Boards match your filters']);
     fp.byId.sum.onclick.call(fp.byId.sum, { target: { getAttribute: (a) => (a === 'data-x' ? 'bd' : null) }, preventDefault() {} });
     assert.ok(fp.shown().length > 0, 'the chip × clears EVENT BOARDS');
@@ -946,7 +946,7 @@ const tests = {
     fp.byId.fbtn.onclick();
     fp.boxes.find((b) => b.attrs['data-g'] === 'kind').onclick({ target: fp.chip('kind', 'boss') });
     assert.ok(!/ nk/.test(fp.byId.sheet.className));
-    fp.boxes.find((b) => b.attrs['data-g'] === 'type').onclick({ target: fp.chip('type', 'QUIZ') });
+    fp.boxes.find((b) => b.attrs['data-g'] === 'type').onclick({ target: fp.chip('type', 'STORY') });
     assert.ok(/ nk/.test(fp.byId.sheet.className), 'KIND hidden');
     assert.strictEqual(fp.byId.fok.textContent, 'Show 1 result', 'the kind no longer filters');
     fp.byId.fok.onclick();
@@ -964,8 +964,8 @@ const tests = {
     const html = catalog(ix, ctx());
     const sheet = html.slice(html.indexOf('<div class="sheet" id="sheet"'), html.indexOf('<div id="pinmsg"'));
     const types = [...((/<div class="opts" data-g="type">([\s\S]*?)<\/div>/.exec(sheet) || [])[1] || '').matchAll(/data-v="([^"]+)"[^>]*>(?:<img[^>]*>)?([^<]+)</g)].map((m) => [m[1], m[2]]);
-    assert.deepStrictEqual(types, [['all', 'All'], ['EQ', 'Event Quests'], ['HSC', 'High Score Challenges']]);
-    assert.ok(/data-type="HSC"/.test(rowOf(html, 29930)));
+    assert.deepStrictEqual(types, [['all', 'All'], ['EQ', 'Event Quests'], ['CHALLENGE', 'Challenges &amp; Rankings']]);
+    assert.ok(/data-type="CHALLENGE"/.test(rowOf(html, 29930)));
     assert.ok(/data-search="[^"]*High Score Challenges/.test(rowOf(html, 29930)), 'the type name is found by FIND');
   },
   // Task 5b fix round 1 (review 1): the board catalogue's page script counts «entries», never «entrys»; the Event Catalog «events»
@@ -1352,32 +1352,19 @@ function wiring() {
 }
 try { wiring(); } catch (e) { failed++; console.error(`FAIL wiring: ${e.stack}`); }
 
-// user 24-11: the TYPE chips BOOST / COLLAB / SPEC showed their bare code without an icon. Every event type of the census has a
-// label and an icon key that the icon route serves; with the live index here, every type in it too
+// user 02-12 (I-359): six TYPE groups; every census type of the index (and of the census) falls in one, each group has a label and a
+// served icon key
 try {
   const { SPECIAL_ICON_KEYS } = require('./special-pages');
-  const opts = pages.TYPE_OPTS;
+  assert.deepStrictEqual(pages.TYPE_OPTS.map((o) => o[1]), ['All', 'Event Quests', 'Gem & Coin Quests', 'Challenges & Rankings', 'Celebrations & Campaigns',
+    'Story, Keyblade & Quizzes', 'Avatar Events']);
+  for (const o of pages.TYPE_OPTS.slice(1)) assert.ok(SPECIAL_ICON_KEYS.includes(o[2]), `group ${o[0]}: an icon key served (${o[2]})`);
   const live = (() => { try { return require('./game_data/events.json').entries.map((e) => String(e.type || 'EQ')); } catch (e) { return []; } })();
-  for (const t of new Set(['EQ', 'STORY', 'GEM', 'COIN', 'KEY', 'QUIZ', 'CELEB', 'BOARD', 'HSC', 'BOOST', 'COLLAB', 'SPEC', ...live])) {
-    const o = opts.find((x) => x[0] === t);
-    assert.ok(o && o[1] && o[1] !== t, `type ${t}: a label`);
-    assert.ok(o[2] && SPECIAL_ICON_KEYS.includes(o[2]), `type ${t}: an icon key served (${o && o[2]})`);
-  }
-  assert.deepStrictEqual(['BOOST', 'COLLAB', 'SPEC'].map((t) => opts.find((x) => x[0] === t).slice(1)),
-    [['Booster Challenges', 'booster'], ['Collaborations', 'material'], ['Daily Presents', 'camp']]);
-} catch (e) { failed++; console.error(`FAIL type chips: ${e.stack}`); }
-
-// I-344 Part B Task B6 (ruling R3, user 28-11): the census types of the Part B records MISSION, RANK, CAMP-LOGIN have chips
-try {
-  const { SPECIAL_ICON_KEYS } = require('./special-pages');
-  const want = { MISSION: 'Monthly Missions', RANK: 'Damage Contests', 'CAMP-LOGIN': 'Campaign Quests' };
-  for (const [t, label] of Object.entries(want)) {
-    const o = pages.TYPE_OPTS.find((x) => x[0] === t);
-    assert.ok(o, `type ${t}: a chip`);
-    assert.strictEqual(o[1], label, `type ${t}: label`);
-    assert.ok(SPECIAL_ICON_KEYS.includes(o[2]), `type ${t}: an icon key served (${o[2]})`);
-  }
-} catch (e) { failed++; console.error(`FAIL type_chips_part_b: ${e.stack}`); }
+  const want = { EQ: 'EQ', GEM: 'GEMCOIN', COIN: 'GEMCOIN', HSC: 'CHALLENGE', BOOST: 'CHALLENGE', RANK: 'CHALLENGE', CELEB: 'CELEB', COLLAB: 'CELEB',
+    'CAMP-LOGIN': 'CELEB', SPEC: 'CELEB', MISSION: 'CELEB', STORY: 'STORY', KEY: 'STORY', QUIZ: 'STORY', BOARD: 'AVATAR' };
+  for (const [t, g] of Object.entries(want)) assert.strictEqual(pages.typeOf({ type: t }), g, `type ${t}`);
+  for (const t of new Set(live)) assert.ok(t in want, `census type ${t} of the live index has a group`);
+} catch (e) { failed++; console.error(`FAIL type groups: ${e.stack}`); }
 
 // 30-11 (bench of I-344 Part F): every label with a reason has its short line, so no Details page shows a raw label code
 try {

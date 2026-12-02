@@ -231,14 +231,19 @@ rows.forEach(function(el){el.onclick=function(e){var t=e.target;while(t&&t!==el)
 
 // Filters (user 13-11: «filters like the Raid Catalog», raid-pages.js): FIND / SHOW / PROGRESS / TYPE in a sheet, the summary line
 // with its chips, the empty-state line and «Matches:» under a row found by FIND.
-// TYPE of an event: the type of its census row (index entries .type); only the kinds in the index get a chip, an unknown one by its code
-const TYPE_OPTS = [['all', 'All'], ['EQ', 'Event Quests', 'camp'], ['STORY', 'Story Events', 'avatar'], ['GEM', 'Gem Quests', 'jewel'], ['COIN', 'Event Coins', 'medal'],
-  ['KEY', 'Keyblade Challenges', 'skill'], ['QUIZ', 'Quizzes', 'daily'], ['CELEB', 'Celebrations', 'lux'], ['BOARD', 'Avatar Boards', 'avatar'],
-  ['HSC', 'High Score Challenges', 'bonus'], ['BOOST', 'Booster Challenges', 'booster'], ['COLLAB', 'Collaborations', 'material'],
-  ['SPEC', 'Daily Presents', 'camp'],
-  // I-344 Part B (ruling R3, user 28-11): the census types of the monthly mission lists, the damage contests, the campaign quests
-  ['MISSION', 'Monthly Missions', 'daily'], ['RANK', 'Damage Contests', 'raid'], ['CAMP-LOGIN', 'Campaign Quests', 'camp']];
-const typeOf = (e) => String(e.type || 'EQ');
+// TYPE of an event (user 02-12, I-359: 15 census-type chips were too many): six groups of census types; the Event Quests group has
+// the KIND chips under it. TYPE_GROUP maps a census type (index entries .type) to its group; an unknown type falls in Celebrations
+const TYPE_OPTS = [['all', 'All'], ['EQ', 'Event Quests', 'camp'], ['GEMCOIN', 'Gem & Coin Quests', 'jewel'],
+  ['CHALLENGE', 'Challenges & Rankings', 'bonus'], ['CELEB', 'Celebrations & Campaigns', 'lux'], ['STORY', 'Story, Keyblade & Quizzes', 'skill'],
+  ['AVATAR', 'Avatar Events', 'avatar']];
+const TYPE_GROUP = { EQ: 'EQ', GEM: 'GEMCOIN', COIN: 'GEMCOIN', HSC: 'CHALLENGE', BOOST: 'CHALLENGE', RANK: 'CHALLENGE',
+  CELEB: 'CELEB', COLLAB: 'CELEB', 'CAMP-LOGIN': 'CELEB', SPEC: 'CELEB', MISSION: 'CELEB', STORY: 'STORY', KEY: 'STORY', QUIZ: 'STORY',
+  BOARD: 'AVATAR' };
+const typeOf = (e) => TYPE_GROUP[String(e.type || 'EQ')] || 'CELEB';
+// the census type's own name, still found by FIND (e.g. «High Score Challenges» inside Challenges & Rankings)
+const CENSUS_LABEL = { GEM: 'Gem Quests', COIN: 'Event Coins', HSC: 'High Score Challenges', BOOST: 'Booster Challenges', RANK: 'Damage Contests',
+  CELEB: 'Celebrations', COLLAB: 'Collaborations', 'CAMP-LOGIN': 'Campaign Quests', SPEC: 'Daily Presents', MISSION: 'Monthly Missions',
+  STORY: 'Story Events', KEY: 'Keyblade Challenges', QUIZ: 'Quizzes', BOARD: 'Avatar Boards' };
 const SHOW_OPTS = [['all', 'All events'], ['now', 'In Events now', 'now'], ['can', 'Can be kept now', 'pin'], ['kept', 'Kept', 'pin'], ['later', 'Later in the Story', 'later'],
   ['removed', 'Not built yet', 'removed']];
 // «In Events now» shows the kept event too (the Raid Catalog's rule); «other» (this week, not open now) only under All events
@@ -288,7 +293,7 @@ function searchOf(e, ctx, index, boards) {
   const board = (id) => { if (!boards.has(id)) boards.set(id, ctx.eventBoard(id)); return boards.get(id); };
   const bs = set && ctx.eventBoard ? (set.boardIds || []).map(board).filter(Boolean) : [];
   const type = TYPE_OPTS.find((o) => o[0] === typeOf(e)), kind = e.kind && KIND_OPTS.find((o) => o[0] === e.kind);
-  const parts = [catName(e), e.name, ...questNames(e.quests || []), type ? type[1] : '', kind ? kind[1] : '',
+  const parts = [catName(e), e.name, ...questNames(e.quests || []), type ? type[1] : '', CENSUS_LABEL[String(e.type || 'EQ')] || '', kind ? kind[1] : '',
     ...bs.flatMap((b) => [b.name, ...b.cells.map((c) => c.reward), b.finish].map(bareReward)).filter((x) => !/^(Max (HP|AP|Cost) \+|Reward$)/.test(x)),
     ...(ctx.questRewards ? servedOf(e).flatMap((q) => ctx.questRewards(q.stageId)) : []), ...boardsOf(e).map((b) => b.name)];
   const seen = new Set();
@@ -909,5 +914,5 @@ function boardDetailPage(index, evStageId, ctx = {}) {
     + `<p class="n">The Avatar Board Catalog is an addition of this server: in the original game a board was sold only in its own dates.</p>${back}<script>${BOARD_KEEP_JS}</script></body></html>`;
 }
 
-module.exports = { catalogPage, catalogFacts, TYPE_OPTS, BOARD_TYPE_OPTS, detailPage, noticePage, statusOf, boardCatalogPage, boardDetailPage, boardStatusOf, whyPlain, boardWhyPlain, entriesOf, eventEntriesOf, boardEntriesOf,
+module.exports = { catalogPage, catalogFacts, TYPE_OPTS, typeOf, BOARD_TYPE_OPTS, detailPage, noticePage, statusOf, boardCatalogPage, boardDetailPage, boardStatusOf, whyPlain, boardWhyPlain, entriesOf, eventEntriesOf, boardEntriesOf,
   boardOnly, expandCatalog, informative, EVENT_SHORT };
