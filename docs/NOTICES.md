@@ -584,6 +584,8 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - The map file of this quest is incomplete in the data we have: the missing parts are reported, never invented.
 
+- The worldwide picture of this hint board is not in the surviving game files: the original English board comes from footage of the original worldwide game, fitted to the screen; the scene script and the black margin around the board are those of the Japanese version of the game files.
+
 - The header of this quest's map (start point, target and the list of its parts) is missing from the surviving Japanese files, which kept only one copy of the data the game shared between quests. Five headers of the same event fit; they differ only in one running counter, so the first one was used. The map parts themselves are original. Rebuilt, not original.
 
 - This quest has no original map, and our game data holds several versions of one of its enemies with different strength; no source says which one this run used. The enemy is the version the original maps of the same period use most often for it: the same enemy, its exact strength not confirmed.
@@ -641,6 +643,8 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 - In the original game this event's quests opened only for 12-hour periods, at times the notices never published. Here they stay open all day, every day of the event (not original).
 
 - In the original game clearing this quest could make a raid boss appear (the notice or the khuxwiki page names it). No raid of that boss with the strength it had at that time is served yet, so here the quest summons no raid boss.
+
+- This scene plays the original English text files of the worldwide game, recovered from a worldwide resource container of 2018, with its scene script; the portraits and backgrounds the surviving worldwide files lack come from the Japanese version of the game files.
 
 - The khuxwiki page of this High Score Challenge names its enemies but not which version of each (our game data holds several, with different strength). The Japanese High Score maps of the same years place the base version for nearly all their enemies (2,204 of 2,424), so the base version of each name is used. Inferred, not original.
 
