@@ -654,6 +654,13 @@ closing) cites BG 2014, absent in 2016 and JP alike (original typo): imported wi
 also in the 2021 row) has no file anywhere: a client special id, still dropped. I-333 holds for the restored openings
 (`moveClosingAfter`); the 2021 closing lists of 34/200/350 are merged with ours (`mergeAfter`), so restored closings stay. User 27-11: Quests 34, 200, 201 take the 2021 split of the overlay (`applySplit2021`, only when all its ids are served): Q34 after 1011601, 2999920, 2101101, 1120101; Q200 after 2061101, 1061146, 2999910; Q201 before 1070101. 2101101 is after Q34 only in 2021 (dropped from Q200). 2999910 (after 54/102/200, no longer the 201 opening) and 2999950 (after 250, before 426/476/526) are shared chapter cutscenes the 2021 rows use both ways: left as they are.
 
+**Restored 526+ dialogues** (ReLux pack, 02-12). The original split (`drama_per_quest.json`) cites 63 SEQ dialogues for Quests
+526-840 that no resource served (dropped). 50 of them (43 quests, 526-783) are in the ReLux Team donated pack as records of
+the 2018 worldwide download container at its index offsets: `import_story_dramas.py` WW phase (default `--ww`
+`tmp\relux_mine\ww_story`, staged privately) writes them into the generated pack and `make-story-oltre.js` counts that pack
+as served (`servedDramas`). The 13 of Quests 816-840 (1330101..1331301) are in the pack only at other offsets: not served.
+Details: [risorse_layout «ReLux pack: unserved WW files (02-12)»](risorse_layout.md#relux-unserved).
+
 **Opening vs closing cutscenes** (tester report 16-11). The client plays `beforeDramaId[]` before the map and `afterDramaId[]`
 after the clear (`dramaType 10` = a `stageDrama` bundle of up to 10 cutscenes; nothing plays inside the map). The `theater`
 table lists a quest's cutscenes without saying which are openings, and not in play order: `make-story-oltre.js` used to put

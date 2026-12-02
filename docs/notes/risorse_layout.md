@@ -443,7 +443,7 @@ the client keeps the previous texture (wrong icon, no crash: case
 | `img/ui/Topinfo_BarBut%d_Off/_On` | tab index + 1 (`Button_%d`, Missions window) | 1-7 | 1, 3-7 | 2016 (byte-for-byte equal to `publish/Topinfo_BarBut*_Off`) |
 | `img/ui/Deck_Arrow_U%d` / `R%d` | attribute 1-3 (deck) | 1-3 | all | 2016 |
 | `img/ui/Minfo_Def04A/B/C` | attribute 1-3 for deck slots with no Upright/Reversed match (I-279: slot icon; WW has only A in `publish/` and C in `img/ui`, so Speed fell back to the red layout default) | A-C | A, C | B from JP 4.3.1 (rev .00307035, same art as A/C), also in `cocostudio/publish/` |
-| `img/tutorial/tutorial_%d` | constant ids 1-65 (12/41 -> 40, 44 -> 6; 100-120 elsewhere) | 34 from the constants | 25 | 19 from 2016 (English, 2016 graphics: the served 5 is different); 49-55, 57-59, 61, 65 only Japanese JP (I-159) |
+| `img/tutorial/tutorial_%d` | constant ids 1-65 (12/41 -> 40, 44 -> 6; 100-120 elsewhere) | 34 from the constants | 25 | 19 from 2016 (English, 2016 graphics: the served 5 is different); 55, 57, 58, 59, 61 WW originals from the ReLux pack (02-12, [below](#relux-unserved)); 52, 53, 54, 63 rebuilt; 49-51, 65 only Japanese JP + an untrusted WW copy in the ReLux pack (I-159) |
 | `img/damage/dmgGuardBreak_num%d`, `dmgReflection_num%d` (+ `_comma`) | damage type 5 and 6 | 0-9 | all | JP |
 | `img/download_background/image_%02d` | constant 9 | 9 | 09 | none (I-159) |
 | `img/ui/guilt/*%d*`, `Deck_Medal%d`, `Deck_Slot_Num_%d`, `Av_Box_Num%d`, `damage/dmg*_num%d`, `LoginTime_Icon%02d`, `KeyBlade_type_%02d` | levels, slots, hours | - | 0 | - |
@@ -455,6 +455,8 @@ the client keeps the previous texture (wrong icon, no crash: case
   63 -> row 34 -> bit 33); after the tutorial `popupFlag` is 2^53 - 1 (`server.js`), so none of them opens. Spirit pages
   52, 53, 54, 63 (29-11): REBUILT in English from the JP pictures (originals.tsv section 65, `--loc img/tutorial/`),
   shown once when `SPIRIT_TUTORIAL_ENABLED` is set (off until the user approves the pictures; test-spirit-tutorial.js).
+  The ReLux pack (02-12) has no WW copy of 52/53/54/63: the rebuilt pages and the gate stay. The WW 55, 57, 58, 59, 61
+  (originals.tsv section 67) are files only: their bits are set with the rest of `popupFlag`, so they do not open either.
 - No line in the Notices: they are original graphics (2016, JP or WW under another path).
 
 ## Keyblade slot plates (I-301, 2 Dec 2026)
@@ -565,3 +567,78 @@ Switches: `-Verify` = independent check (every record read and decrypted again) 
 min more): use it before a tester package and every ~10 incremental versions. `-NoCache` = the run before 15 Nov 2026 (implies
 `-Verify`). `-OutDir <folder>` (tests only) writes the incremental version outside `resource_data` (the server would announce it).
 The first `-Append` after this change fills the caches (raid models copied once, chain hashed once): only the later runs are fast.
+
+<a id="relux-unserved"></a>
+## ReLux pack: unserved WW files (02-12)
+
+User 02-12: wire what is safe among the files of the ReLux Team donated pack (`KHUX_Pacchetto_12-11-2026`, read as data,
+credited to the ReLux Team) that our resources lack (`tmp\i375c\relux_unserved.json`, I-375c in
+[events.md](events.md)). **Provenance rule** (I-375c): a file counts as a worldwide original only if the pack holds it at the
+offset the 2018 WW download container index gives (`bundle2016\names.tsv`), or byte-identical to the 2016 package; anything
+else is reported, not served. Private work: `tmp\relux_mine` (tools/, `census.tsv` = every unserved file of the categories below
+with its provenance, `x\<provenance>\` the extracted records, `story_cover.json`, `coco_cmp.json`, `prev\` contact sheets).
+
+| Category | In the pack, unserved | Trusted (2018 offset / = 2016) | Served now | Reported only |
+|---|---|---|---|---|
+| `img/tutorial` | 13 (48-51, 55-59, 61, 62, 64, 65) | 7 (55, 56, 57, 58, 59, 61, 62) | 5: 55, 57, 58, 59, 61 (requested, no English source before) | 48-51 (named by the 2018 index at another offset), 64, 65 (pack only); 56, 62 trusted but not requested |
+| `img/light/SEQ` | 93 | 76 at 2018 + 4 = 2016 | 50 story dialogues (Quests 526-783) + 2 already served by I-375c (1640101/401) | 13 Quests 816-840 (pack only); 24 cited by no row; 4 = 2016 with Japanese texts |
+| `text/drama` | 586 | 514 | 188 (179 boxes + 9 speaker names of the 50 dialogues); 47 already I-375c | 50 boxes of 816-840 + 22 others (pack only); 48 of scripts no row cites; 236 cited by no script |
+| `img/Cutin` | 1,258 (891 not requested by the master) | 439 (= 2016) | 0 | all (see below) |
+| `text/ui` | 134 | 120 | 0 | all (see below) |
+| `cocostudio/publish` | 643 | 563 | 0 | all (see below) |
+
+**Tutorials (I-159).** The pack's tutorials are English WW pages (748x432). 55 «Dress up your Spirit!», 57 «Clear missions to
+earn rewards!», 58 «Equip Medals in subslots...», 59 «The Coliseum (PVP) is here!», 61 «Welcome to χ3 (ex tres)!» are at their
+2018 offset: originals.tsv section 67 imports them from the private `--loc relux/img/tutorial/` (`raid_loc\relux`). 48 (Nova),
+49/50 (Union Cross), 51 (Medals & Traits) are named by the 2018 index but stored at another offset (a later upload), 64 (Moogle
+Shop) and 65 (Passive Effects) are pack only: not served (49-51 and 65 are requested). The pack has no Spirit page 52/53/54/63:
+the rebuilt pages and `SPIRIT_TUTORIAL_ENABLED` stay as they are. None of the popups opens after the tutorial (`popupFlag`).
+
+**Story dialogues 526+.** All 63 SEQ ids the original split (`drama_per_quest.json`) cites for Quests 526-979 and the resources
+lacked are in the pack: the 50 of chapters 18-31 (Quests 526-783, 43 quests) at their 2018 offset, with all their 179 text boxes
+(no empty box, no Japanese); 45 scripts byte-identical to JP 4.3.1, 5 WW revisions (1200401 picture only, 1310201, 1310401,
+1310501, 1310701). Speaker names: 9 at the 2018 offset, the others served or in the 2016 package. Pictures: served, 2016 package
+(23), one at its 2018 offset, 52 from JP 4.3.1 (no text drawn), each the JP revision pixel-identical to the pack's WW copy (BTF vs
+PNG bytes; 30461 = revision .00191396, the small Jaq portrait; 30300 = the transparent hold picture). Staged privately by
+`tmp\relux_mine\tools\make_ww_story.py` into `tmp\relux_mine\ww_story` (manifest with each file's provenance), imported by
+`import_story_dramas.py` (WW phase, default paths, so `build-resources.ps1` runs it unchanged), served by `make-story-oltre.js`
+(`servedDramas`: WW index + generated pack). The 13 dialogues of chapter 33 (Quests 816-840, 1330101..1331301) are in the pack
+only at other offsets (a later upload): not served. Dry run (copies, `tmp\relux_mine\dry_master` A/B): only the 43 stage rows
+526, 541, 556, 561, 571, 576, 579, 581, 616, 623, 627, 630, 631, 637, 639, 642, 643, 661, 664, 666, 669, 670, 671, 674, 676,
+678, 706, 709, 728, 731, 733, 735, 744, 745, 761, 767, 770, 772, 775, 779, 781, 782, 783 change (drama fields only); quests with
+dramas still dropped 54 -> 11. Bench: Quest 561 (closing 1190101 «Nice timing, Kid. We just got a new post.»), 616, 779.
+
+Other SEQ (reported): 1000001-1000011 (placeholder narration «ABCDEFG...», «(Chirithy appears)»), 1010100, 1010101, 1010120,
+1010161, 1019200, 1029122, 1060401, 1060514, 1080110, 1130701, 1140401 (old one-line objective scenes of the 2016 story, no row
+cites them), 1190301 (chapter 19, not in the split), 1900101-1900301 (quiz template, no text), 1987654 (debug), 1999991-1999993
+(old battle tutorial «Defeat all enemies in a single turn to get Munny Medals!»), 10001 / 2010120 / 2011013 / 2019215 (= 2016
+package, Japanese lines).
+
+**text/drama, the rest.** 236 trusted files no script cites: field NPC talk lines `204xxxxxx` (~60, e.g. 204610101 «Alice?
+Lately she's been searching for spots...»), subtitles `2021702xx-2021705xx` of the lwf cutscenes 2170201-2170501 (in the 2016
+package, cited by no row), Japanese leftovers (2010201xx, 2020xxxxx objective lines) and names. Pack only: 2023502xx (19 boxes
+for the served lwf cutscene 2350201, Quest 846 opening: lead, not at a 2018 offset).
+
+**Cutin.** The pack's Cutin ids are the SE medal ids; the master asks for 2,403 cutinIds. 367 asked ones are in the pack as
+copies of the 2016 package, and our `medal_gen` copies show the same pixels (366; Cutin_23225 is a different framing in
+medal_gen): nothing to replace. The 175 asked ids with no file (support medals 90000-90346, puppies 301247-301365, Blue Fairy /
+Dual Meow Wow SAB copies 301495-301684, Sea-Salt Ice Cream 301051) are not in the pack. Its 891 other cutins (489 named by the
+2018 index at another offset, 330 pack only, 72 = 2016) are ids our master does not use, among them 90367-90417 (6 support
+medals we do not serve). Nothing wired.
+
+**text/ui (134).** 120 at the 2018 offset: English UI words (100600xx «HOME», «EQUIP», «KEYBLADE»...; 100610xx «WELCOME!»,
+«CHALLENGE»; 103100xx «BATTLE START!», «PLAYER TURN»; 1029000x «NEW QUEST», «COLISEUM»...) and Japanese leftovers the WW
+container kept (101300xx 成功, 102500xx, 103210xx, 109130xx). 14 pack only (data transfer, Dark Road BP, «You don't have enough
+Jewels.»). None is a text we generate under that id; not wired (no caller found offline). Separately, 72 `text/ui` ids we
+serve from the generated pack differ from the pack's 2018 copy (make_layouts forced texts and others): lead for a text review.
+
+**cocostudio/publish (643 unserved)** are layouts and textures of screens we do not build. Against what we DO generate or
+import (`stage_gen\files`, `coco_cmp.json`): of the JP 4.3.1 layouts imported by `import_jp_coco.py` (I-117) the pack has
+the WW 2018 copy of 224: 90 same content, 54 same widgets with other values, **77 same widgets where our copy still has
+Japanese labels**, 3 with other widgets; of their textures 354 show the same pixels, 21 differ (mostly the same name reused for
+other art between 2018 and the JP final: Av_Title1 POINT/POUCH, Hs_Bonus_Medal_Logo, Colosseum_ClearMark CLEAR!/OBTAINED,
+MyEmblem_Title BOOST/BOOSTERS, PvP_SPGauge ABILITY/SPECIAL). Of our generated textures the WW copy differs for 15, e.g.
+`Av_Guiltbonus` (ours a blank plate, WW the «NOVA» plate), `PetInfo_LvUp_JTxt1` (ours empty, WW «New!»), `Guiltburst_but02`,
+`Guiltburst_eff02/03`, `Sf_But_21/22`, `QuestBut6/7_Title` (WW English PVE/PVP 196x80, ours 368x90). The I-339 stand-ins:
+`World_Ico7A/7B/8A/8B`, `Cursor_Anim_MedalSell`, `MedalSelectAnimation` are in the pack only as the 2016 package copies
+(placeholders / known): nothing new. Not wired: which revision a layout expects decides (decision + bench).
