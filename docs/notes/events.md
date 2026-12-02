@@ -2535,3 +2535,57 @@ they are the weekly raid quests of January 2021, already served by our raids.
   DW_0004_00_00 8.6, OC_0002_00_00 6.8, OC_0007_01_00 5.7.
 - **Serving.** `build-resources.ps1 -Append` runs the event map generator itself (event_gen_cfg, no `jumps` key -> on), so the
   next -Append version carries the 145 changed parts; no master regen is needed (report and POI unchanged).
+
+## I-359: event kind filter proposal (02-12-2026)
+
+Proposal only (no code). Tester request (#trusted-chat 30-11): finer Event Catalog filters by kind of event.
+
+- **Today.** The Filters sheet has FIND / SHOW / PROGRESS / TYPE; TYPE = census type of the entry (`TYPE_OPTS`,
+  server/event-pages.js). Of the 969 index entries of server/game_data/events.json, **350 are EQ** «Event Quests» (329
+  playable, 21 «Not built yet» with no quest); the other types already split by kind (Avatar Boards 287, Gem Quests 88,
+  HSC 76, Celebrations 57, Story Events 38, Keyblade Challenges 23, Event Coins 21, Quizzes 6, Booster Challenges 6,
+  Collaborations 5, Campaign Quests 4, Monthly Missions 4, Daily Presents 3, Damage Contests 1).
+- **khuxwiki «Event» page.** It has no list of kinds: its headings are only Recurring Events / Single-Time Events (+ JP
+  Single Time) / Raid Events (Recurring, Single-Time, JP). The kinds live in the names of its Recurring Events table: Daily
+  Challenge Event, Daily Jewel Challenge, Challenge Event, Time Attack Event, Hades Cup, XIII Event, High Score Challenge,
+  Damage Contest, Weekly Gem Quest, Booster Challenge. The last four are already census types (HSC, RANK, GEM, BOOST); the
+  others, plus the Single-Time character / world events, give the KIND values below (the rest come from our event names).
+- **Proposed KIND** (only on EQ entries; a chip group «KIND» under TYPE, shown when TYPE is All or Event Quests). Counts =
+  EQ entries in events.json (playable / Not built yet). Assignment: the first matching **name rule** in the order below
+  (case-insensitive regex on the event name), then 2 quest-name rules, then per-censusId overrides.
+
+| # | KIND (chip) | Definition | Name rule (in order) | Count | Examples |
+|---|---|---|---|---|---|
+| 1 | Surprise Gifts | One-quest gift events: gems, draw tickets, Moogle points | `Surprise Event\|Draw Ticket\|Prize Restriction` | 55 (55 / 0) | Surprise Event (5/15) [Moon Gems]; Daily Draw Tickets Event!; Prize Restriction Battle |
+| 2 | Beginner Quests | Tutorial / training quests for new players | `Tutorial\|Training Stage\|Beginner.s Welcome` | 3 (3 / 0) | Tutorial Quests; Training Stage; A Beginner's Welcome! |
+| 3 | Medals & Materials | Quests run for EXP / trait / event medals, munny, materials, enhancement | `Munny\|Enhancement\|Medal Event\|Experience Medals\|EXP and Cid\|Medal Roundup\|Treasure Hunters\|Subslot\|Tier 10 Medals\|Medals Return\|Magic Mirrors\|Event Medals` | 28 (26 / 2) | Daily Munny Event; Daily Enhancement Event; SN++ - Aeleus Medal Event |
+| 4 | Big Bonus Challenges | The monthly Big Bonus boss (2019-07..2021-02) | `Big Bonus` | 18 (18 / 0) | July's Big Bonus Challenge!; Big Bonus Challenge (5/20); BIG Bonus Challenge Defeat Gummi Dragon |
+| 5 | Time Attack | Time trials, Time Missions, Swiftstriker (wiki: Time Attack Event) | `Time Attack\|Time Trial\|Time Mission\|Swiftstriker\|Clock.s Ticking\|Decathlon\|Time Challenge` | 29 (29 / 0) | Boss Time Attack Event!; Time Missions! (3/26); Swiftstriker Championship! #1 |
+| 6 | Cups & Gauntlets | Long no-continue / multi-round runs (wiki: Hades Cup, Challenge Event) | `Hades Cup\|Chasm of Challenges\|Gauntlet\|Corridor of Darkness\|Tag Team\|Coliseum\|Ultimate Trial\|Consecutive Battle\|Winning Streak\|^New Challenge Event!$\|All-New Challenge` | 33 (27 / 6) | The Hades Cup (September 2018); Run the Gauntlet for Jewels!; The Ultimate Trial - 100 Battles vs. Cloud |
+| 7 | Daily Challenges | Weekly sets of one quest a day, mostly for jewels (wiki: Daily Challenge Event / Daily Jewel Challenge) | `Daily\|Every Day` | 32 (32 / 0) | Daily Jewel Challenge; Daily Challenge Quests!; Daily Boss Challenge! |
+| 8 | Boss Battles | «Defeat X» events against one boss / summon / Heartless group | `^(\[..\] )?Defeat \|Battle Event\|Banish\|Weapon Master\|Summon Rush\|Mysterious Sir\|Proud Event\|Heartless Hunt\|Dark-Winged\|Sweeping Shadows\|Metal & Steel\|Big Bad\|SN\+\+ - TR Mickey\|Lure Gift\|Release Campaign Event\|New Heartless\|Upright & the Reversed` | 77 (74 / 3) | Defeat Titan!; Dragon Maleficent Battle Event; Banishing the Behemoth Event! |
+| 9 | Restriction Challenges | Rule challenges: tier / rarity / attribute / cost / gauge limits, one-shot, one-turn, no damage, Critical, Lux, Keyblade | `Tier \d\|Medal Challenge\|Attribute\|Limited Gauge\|Special Attack\|Equipment Cost\|One-Shot\|One-Turn\|Take No Damage\|Status Effects\|Buff\|Reflect\|Critical Event\|10-turn\|Masters of Magic\|Lux Challenge\|Keyblade Challenge\|Super Challenge\|Powerful Enemies\|Challenge Quests are Here\|New Challenge Event Arrives\|Flower Snuggly\|Sleeping Lion\|Evade` | 49 (48 / 1) | Tier 4 or Below Challenge!; One-Shot Damage Challenge!; Critical Event (4/11) |
+| 10 | World & Character Events | Single-time Disney / world / character story events (wiki: Single-Time Events) | `Seven Dwarfs\|Alice\|Nick and Judy\|Jungle\|Beauty and the Beast\|Classic (Goofy\|Donald)\|Happi\|Maleficent.s Villainous\|Coco\|Fireworks\|hidden enemies\|Dwarf Woodlands\|Hidden Mickey\|A New Friend\|WORLD OF FINAL FANTASY` | 17 (17 / 0) | Help the Seven Dwarfs!; Welcome to the Jungle!; Fantastical Fireworks! |
+| 11 | Campaigns | Campaign notices with no quest of their own (all «Not built yet») | `Campaign\|Make Your Mark\|Test Your Strength` | 9 (0 / 9) | SN+ - KH III Aqua Campaign!; Jewel Box Campaign Reminder!; Event Support Campaign! |
+
+- **Quest-name rules** (after the name rules): `^Daily Challenge` -> Daily Challenges (1: EV-0095 «Earn Jewels while Leveling
+  Up your Nova!»); `^(Defeat|Eliminate)` -> Boss Battles (0 today, kept for new entries).
+- **Overrides** (1): EV-0931 «Swiftstriker Championship! #4» -> Cups & Gauntlets (its 18 quests are the Hades Cup rounds).
+- **Total** 350 = 55 + 3 + 28 + 18 + 29 + 33 + 32 + 77 + 49 + 17 + 9; **unassigned: 0** (348 by name, 1 by quest, 1 override).
+- **Choices for the user.** (a) Campaigns: keep as a kind, or leave its 9 notice-only entries without a kind (they show only
+  under SHOW «Not built yet»). (b) Boss Battles (77) could be split into Summon Battles (Titan / Shiva / Ramuh / Leviathan /
+  Summon Rush / Defeat Summons, about 15) and Boss Battles. (c) Big Bonus could merge into Boss Battles (they are boss fights).
+  (d) Daily Munny / Daily Enhancement (16) are counted as Medals & Materials, not Daily Challenges. (e) No «XIII Event» kind:
+  only EV-1089 «Get SN++ - TR Mickey!» has Organization XIII quests among EQ (the XIII events are other census types).
+- **Mock of the chip row** (Filters sheet, after TYPE; counts as the sheet would show them for All events):
+
+```
+KIND   [All] [Boss Battles 77] [Restriction Challenges 49] [Cups & Gauntlets 33] [Daily Challenges 32]
+       [Time Attack 29] [Medals & Materials 28] [Big Bonus Challenges 18] [World & Character Events 17]
+       [Surprise Gifts 55] [Beginner Quests 3] [Campaigns 9]
+       Event kinds as in the khuxwiki Event list -> https://www.khuxwiki.com/wiki/Event
+```
+
+  Summary line chip when set, e.g. «Event Quests · Time Attack». Implementation sketch (later): `kindOf(e)` in make-events.js
+  writes `kind` into each EQ index entry (rules + overrides in one table), event-pages.js adds `KIND_OPTS` and a `data-g="kind"`
+  group exactly like TYPE (only kinds present get a chip), FIND also matches the kind label.
