@@ -3090,6 +3090,7 @@ function respondStageClear(res, req) {
   // a Lux Bonus Time of the story day on this quest multiplies it (campaigns.js, type 10: the client only shows the balloon)
   const lux = training ? 0 : Math.trunc((Number(req?.getPoint?.lux) || 0) * clearLuxFactor(player.currentStageId));
   addBattleLux(lux);
+  console.log(`[stage] ${stageId} lux: client getPoint ${JSON.stringify(req?.getPoint || {})} x${clearLuxFactor(player.currentStageId)} -> getLux ${lux}`);
   if (!training) {
     missionCount('quest', 1);
     missionCount('lux', lux);
