@@ -55,11 +55,10 @@ D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ld.exe -s 0 "sh /mnt/shared/Misc/p
   requests, logcat and screenshots. Taps only while the game is alive (`bench_lib` refuses taps with the game closed).
 
 ## State and next step
-- **02-12, START HERE: master revision 431, resources 232, bench save maxpower (EV-0742 kept).** Closed today (benched, user OK):
+- **02-12, START HERE: master revision 432, resources 232, bench save maxpower (EV-0742 kept).** Closed today (benched, user OK):
   I-350 (turn objectives count one enemy on flat generated maps), I-351 (227 family-clone enemies take the whole donated WW row,
   ruling in docs/notes/battaglia.md), I-367 (story 876-979 levels from the original addLevel, the maps keep Lv 1; Proud addLevel
-  from the donor for all 979), I-368 (A Certain Kind 1/6 ... 6/6). New open: I-366 (triage of the other enemy rows that differ from
-  the donor, no change without a ruling per group). Companion app 0.2.10 (Settings X top right, Rebuild orange, Credits purple;
+  from the donor for all 979), I-368 (A Certain Kind 1/6 ... 6/6). I-366 closed too (rulings A/B/C in docs/notes/battaglia.md, rev 432). Companion app 0.2.10 (Settings X top right, Rebuild orange, Credits purple;
   private repo) built, the user posts it. Master regen recipe = the 26-11 line below + KHUX_PVP_SRC. Next: the other open issues
   before Union Cross (I-348, I-352, I-359), then a tester pkg with rev 431 / res 232.
 - **01-12 afternoon, PvP Part 4 (generated opponents) benched (START HERE).** Plan docs/superpowers/plans/2026-12-01-pvp-part4.md,
