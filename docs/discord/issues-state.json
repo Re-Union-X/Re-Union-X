@@ -1138,9 +1138,16 @@
   "I-378": {
    "thread": "1577768416700268555",
    "msg": "1577768416700268555",
-   "group": "OPEN",
-   "hash": "eca949ce26b7c344",
+   "group": "CLOSED",
+   "hash": "ff8fbfd90a00b362",
    "name": "I-378 · Keyblade slot arrows: Starlight and Treasure Trove show wrong colours after browsing the…"
+  },
+  "I-379": {
+   "thread": "1577771463539171359",
+   "msg": "1577771463539171359",
+   "group": "OPEN",
+   "hash": "b5271458de243cfc",
+   "name": "I-379 · Keyblade level rows differ from the donated 2021 WW master in some fields"
   }
  }
 }
