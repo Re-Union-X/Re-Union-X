@@ -22,8 +22,32 @@ const mb = require('./medal-boost');
 
 const familyOf = (on) => (on.tierMin !== undefined ? 'tier' : on.names ? 'names' : on.slots ? 'slots' : 'star');
 
+// The donated WW master (ReLux Team, mid-2021 medal table; private, KHUX_DONOR_MEDAL, user 02-12 «as in the original»): its boosted
+// copies are the rows id = normal + 100000 with the same name and rarity and more STR (as origBoostedBase). Indexed by
+// «name|rare|str:def» (the bonus over the normal): their Cost/minCost, and the boosted copy their Evolve leads to (a boosted 6★
+// evolves into the boosted 7★, 123186 -> 123187 Classic Donald). Without the file: the rule of medal-boost.boostedRow, normal Evolve.
+const DONOR_MEDAL = process.env.KHUX_DONOR_MEDAL
+  || path.join('D:', path.sep, 'Progetto_Restauro_KH_UX', 'Reddit Donators', 'ReLux Team', 'KHUX_pacchetto_18_11_2026', 'pkg', 'server_master', 'medal.json');
+function donorIndex(file) {
+  let rows;
+  try { rows = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
+  const byId = new Map(rows.map((r) => [r.medalId, r]));
+  const baseOf = (r) => { const n = r && byId.get(r.medalId - 100000); return n && n.name === r.name && n.rare === r.rare && r.attack > n.attack ? n : null; };
+  const keyOf = (r, n) => `${mb.norm(r.name)}|${r.rare}|${r.attack - n.attack}:${r.defense - n.defense}`;
+  const out = new Map();
+  for (const r of rows) {
+    const n = baseOf(r);
+    if (!n || out.has(keyOf(r, n))) continue; // a repeated copy: the first row
+    const t = r.validEvolve ? byId.get(r.evolveId) : null, tn = baseOf(t);
+    out.set(keyOf(r, n), { cost: r.cost, minCost: r.minCost,
+      evolve: tn ? { name: t.name, rare: t.rare, str: t.attack - tn.attack, def: t.defense - tn.defense } : null });
+  }
+  return out;
+}
+
 // raidConfigFile: the raid_config.json with boards.boostedMedals (default server/raid_config.json; tests pass their own)
-function patch(masterDir, catalogFile, raidConfigFile = path.join(__dirname, 'raid_config.json')) {
+// donorFile: the donated WW medal table (default DONOR_MEDAL; tests pass their own)
+function patch(masterDir, catalogFile, raidConfigFile = path.join(__dirname, 'raid_config.json'), donorFile = DONOR_MEDAL) {
   const medalFile = path.join(masterDir, 'medal.json');
   const medals = JSON.parse(fs.readFileSync(medalFile, 'utf8'));
   const catalog = require('./medal-renumber').mapCatalog(JSON.parse(fs.readFileSync(catalogFile, 'utf8'))); // I-225 ids
@@ -94,16 +118,44 @@ function patch(masterDir, catalogFile, raidConfigFile = path.join(__dirname, 'ra
       for (const r of rows) want('raid', r, e.str, e.def);
     }
   }
-  if (added.length || regrouped) {
+  // donor overlay (user 02-12): every generated copy (id >= 1,000,000) takes the donor row's Cost, and where the donor copy evolves
+  // into a boosted copy ours evolves into the same copy of our next normal (made here when missing, then looked at in turn)
+  const donor = donorIndex(donorFile);
+  if (!donor) console.warn(`boosted: ${donorFile} not readable: Cost by rule, boosted copies evolve into normal rows`);
+  const dz = { cost: 0, evolve: 0, made: 0 };
+  let changed = false;
+  if (donor) {
+    const rowById = new Map(medals.concat(added).map((r) => [r.medalId, r]));
+    // only the copies made here (id = variant digit x 10^6 + normal id): never a cut-in alias (make-cutin-alias.js, also groupId)
+    const own = (r) => { const n = rowById.get(r.groupId); const v = n && mb.VARIANTS[`${r.attack - n.attack}:${r.defense - n.defense}`]; return v && r.medalId === v * 1000000 + n.medalId; };
+    const queue = medals.concat(added).filter((r) => r.medalId >= 1000000 && r.groupId && own(r));
+    while (queue.length) {
+      const b = queue.shift(), n = rowById.get(b.groupId);
+      if (!n) continue;
+      const d = donor.get(`${mb.norm(b.name)}|${b.rare}|${b.attack - n.attack}:${b.defense - n.defense}`);
+      if (!d) continue;
+      if (b.cost !== d.cost || b.minCost !== d.minCost) { b.cost = d.cost; b.minCost = d.minCost; dz.cost++; changed = true; }
+      const nx = d.evolve && n.validEvolve ? rowById.get(n.evolveId) : null;
+      if (!nx || nx.name !== d.evolve.name || nx.rare !== d.evolve.rare || !mb.VARIANTS[`${d.evolve.str}:${d.evolve.def}`]) continue;
+      const tid = mb.boostedId(nx.medalId, d.evolve.str, d.evolve.def);
+      if (!rowById.has(tid)) {
+        const td = donor.get(`${mb.norm(nx.name)}|${nx.rare}|${d.evolve.str}:${d.evolve.def}`);
+        const t = mb.boostedRow(nx, d.evolve.str, d.evolve.def, td);
+        added.push(t); rowById.set(tid, t); queue.push(t); dz.made++;
+      }
+      if (b.evolveId !== tid || !b.validEvolve) { b.evolveId = tid; b.validEvolve = 1; dz.evolve++; changed = true; }
+    }
+  }
+  if (added.length || regrouped || changed) {
     added.sort((a, b) => a.medalId - b.medalId);
     fs.writeFileSync(medalFile, JSON.stringify(medals.concat(added)));
   }
   for (const f of Object.values(families)) delete f.keys;
-  const res = { added: added.length, kept, regrouped, missing: missingNames.size, missingIds: missingIds.size, families, variants };
+  const res = { added: added.length, kept, regrouped, missing: missingNames.size, missingIds: missingIds.size, families, variants, donor: dz };
   console.log(`boosted: +${res.added} righe (${kept} gia' presenti, ${regrouped} rare originali con groupId), per variante ${JSON.stringify(variants)}, per famiglia (nuove/coppie) ` +
     Object.entries(families).map(([k, v]) => `${k} +${v.added}/${v.pairs}`).join(', ') +
     `; nomi assenti da medal.json ${missingNames.size}${missingNames.size ? ` (${[...missingNames].slice(0, 8).join('; ')}${missingNames.size > 8 ? '; ...' : ''})` : ''}` +
-    `; id del pool assenti ${missingIds.size}`);
+    `; id del pool assenti ${missingIds.size}; donor WW rows: Cost of ${dz.cost} copies, ${dz.evolve} copies evolve into a boosted copy (${dz.made} made)`);
   return res;
 }
 

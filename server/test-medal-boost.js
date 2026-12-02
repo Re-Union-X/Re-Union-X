@@ -20,6 +20,13 @@ check(mb.boostedIndex([N, r]).get('301993:1000:1000') === 2301993, 'indice');
 
 // varianti e altri campi
 check(mb.boostedId(301993, 1000, 0) === 1301993 && mb.boostedId(301993, 2000, 2000) === 3301993, 'id delle varianti');
+// Cost (user 02-12, «as in the original»): the donated WW master keeps the normal Cost on a plain boosted copy and cuts 10 on
+// the Supernova forms (310 of 318 rows); the donor row itself wins where it exists (make-boosted-medals.js)
+{
+  const plain = mb.boostedRow({ ...N, name: 'Classic Donald', displayId: 0 }, 1000, 0);
+  check(plain.cost === 46 && plain.minCost === 26, `plain boosted copy keeps the normal Cost (${plain.cost}/${plain.minCost})`);
+  check(mb.boostedRow(N, 1000, 0, { cost: 46, minCost: 26 }).cost === 46, 'donor Cost wins over the Supernova cut');
+}
 check(mb.boostedRow({ ...N, cost: 5, minCost: 3 }, 1000, 1000).cost === 0 && mb.boostedRow({ ...N, cost: 5, minCost: 3 }, 1000, 1000).minCost === 0, 'costo minimo 0');
 check(mb.boostedRow({ ...N, validPack: 1 }, 1000, 1000).validPack === 0, 'validPack 0 anche se la normale e\' impilabile');
 const arr = { ...N, evolveNeedId: [1, 2, 0, 0, 0] };
@@ -120,6 +127,40 @@ fs.rmSync(tmpR, { recursive: true, force: true });
 {
   const real = JSON.parse(fs.readFileSync(path.join(__dirname, 'raid_config.json'), 'utf8')).boards.boostedMedals;
   check(real.some((m) => m.name === 'Classic Donald' && m.rare === 6 && m.str === 1000 && m.def === 0 && /23804/.test(m.source)), 'Boosted Classic Donald 6★ +1,000 STR in raid_config boostedMedals');
+}
+
+// donor overlay (user 02-12): Cost of the donor row, boosted 6★ evolves into the boosted 7★ the donor chains to (created when missing)
+{
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'khux-boost-donor-'));
+  const n6 = { ...N, medalId: 300793, name: 'Classic Donald', rare: 6, type: 1, displayId: 300793, attack: 6864, maxAttack: 6864, defense: 6988, maxDefense: 6988,
+    validEvolve: 1, evolveId: 310795, imageId: 300793, guiltValue: 3 };
+  const n7 = { ...n6, medalId: 310795, rare: 7, attack: 11559, maxAttack: 11559, defense: 11701, maxDefense: 11701, validEvolve: 0, evolveId: 0, imageId: 300794 };
+  const p6 = { ...N, medalId: 300900, name: 'Plain Six', rare: 6, type: 1, displayId: 0, validEvolve: 1, evolveId: 300901 };
+  const p7 = { ...p6, medalId: 300901, rare: 7, validEvolve: 0, evolveId: 0 };
+  const sn = { ...N, medalId: 301995, name: 'SN++ - Nobody', rare: 7, type: 1, displayId: 300 };
+  fs.writeFileSync(path.join(t, 'medal.json'), JSON.stringify([n6, n7, p6, p7, sn]));
+  const cfg = path.join(t, 'raid_config.json');
+  fs.writeFileSync(cfg, JSON.stringify({ boards: { boostedMedals: [{ name: 'Classic Donald', rare: 6, str: 1000, def: 0 }, { name: 'Plain Six', rare: 6, str: 1000, def: 0 },
+    { name: 'SN++ - Nobody', rare: 7, str: 1000, def: 0 }] } }));
+  const donor = path.join(t, 'donor_medal.json');
+  const d6 = { medalId: 23186, name: 'Classic Donald', rare: 6, attack: 5290, defense: 5385, cost: 46, minCost: 26, validEvolve: 1, evolveId: 23187 };
+  const d7 = { medalId: 23187, name: 'Classic Donald', rare: 7, attack: 8422, defense: 8533, cost: 46, minCost: 26, validEvolve: 0, evolveId: 0 };
+  fs.writeFileSync(donor, JSON.stringify([d6, d7, { ...d6, medalId: 123186, attack: 6290, evolveId: 123187 }, { ...d7, medalId: 123187, attack: 9422, cost: 36, minCost: 16 }]));
+  const catD = path.join(t, 'gacha_catalog.json');
+  fs.writeFileSync(catD, JSON.stringify({ ...cat, banners: [] }));
+  let pd;
+  console.log = () => {};
+  try { pd = patch(t, catD, cfg, donor); pd = patch(t, catD, cfg, donor); } finally { console.log = log; }
+  const rows = new Map(JSON.parse(fs.readFileSync(path.join(t, 'medal.json'), 'utf8')).map((x) => [x.medalId, x]));
+  const b6 = rows.get(1300793), b7 = rows.get(1310795);
+  check(b6 && b6.evolveId === 1310795 && b6.cost === 46 && b6.minCost === 26, `boosted 6★ evolves into the boosted 7★, donor Cost (${JSON.stringify(b6 && [b6.evolveId, b6.cost])})`);
+  check(b7 && b7.groupId === 310795 && b7.attack === 12559 && b7.defense === 11701 && b7.cost === 36 && b7.minCost === 16 && b7.imageId === 300794,
+    `boosted 7★ made from the normal 7★ with the donor Cost (${JSON.stringify(b7 && [b7.groupId, b7.attack, b7.cost])})`);
+  const bp = rows.get(1300900);
+  check(bp && bp.evolveId === 300901 && bp.cost === 46 && !rows.has(1300901), 'no donor row: plain copy keeps the normal Cost and the normal Evolve');
+  check(rows.get(1301995)?.cost === 36, 'no donor row: Supernova copy cut by 10');
+  check(rows.size === 9, `idempotent (${rows.size} rows)`);
+  fs.rmSync(t, { recursive: true, force: true });
 }
 
 if (errors.length) { console.log(`ERRORI (${errors.length})`); errors.forEach((e) => console.log(' -', e)); process.exit(1); }

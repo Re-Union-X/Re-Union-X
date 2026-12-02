@@ -5,7 +5,9 @@
 // trattano n e n+1 allo stesso modo (badge invariato). groupId punta alla normale: il
 // dettaglio ne mostra il No. e colora di giallo STR/DEF/Cost migliori.
 // Statistiche dalle frasi dei banner (1000 STR; 1000 STR e DEF; 2000 STR e DEF, B0514) e dal video
-// LFJ5 (SN++ - Master Eraqus: Cost 46 -> 36). minCost - 10 e' una proposta (tetto di Cid invariato).
+// LFJ5 (SN++ - Master Eraqus: Cost 46 -> 36). Cost (user 02-12, «as in the original»): the donated WW master (ReLux 2021) keeps
+// the normal Cost/minCost on a plain boosted copy (528 of 683 rows) and cuts 10 on the Supernova forms (310 of 318): that is the
+// rule here; make-boosted-medals.js gives the donor row's own Cost where the donor has the copy.
 'use strict';
 
 const ga = require('./gacha-data');
@@ -15,6 +17,8 @@ const VARIANTS = { '1000:0': 1, '1000:1000': 2, '2000:2000': 3 };
 const BADGES = new Set([0, 100, 200, 300, 1100, 1200, 1300]);
 
 const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+// the Supernova forms (name prefix): Supernova / Supernova+ / SN / SN+ / SN++
+const SN_FORM = /^(Supernova\+?|SN\+{0,2}) - /;
 
 function boostedId(normalId, str, def) {
   const v = VARIANTS[`${str}:${def}`];
@@ -25,13 +29,15 @@ function boostedId(normalId, str, def) {
 const isBoosted = (row) => Boolean(row && row.groupId);
 
 // copia della normale: stesse immagini, nome, burst, guiltValue, addMax*, Evolve; cella propria (validPack 0)
-function boostedRow(normal, str, def) {
+// donor: {cost, minCost} of the donor WW row of this copy (wins), else the rule above (Supernova forms -10, others the normal Cost)
+function boostedRow(normal, str, def, donor = null) {
   const row = JSON.parse(JSON.stringify(normal));
+  const cut = donor ? null : SN_FORM.test(normal.name || '') ? 10 : 0;
   return Object.assign(row, {
     medalId: boostedId(normal.medalId, str, def),
     attack: normal.attack + str, maxAttack: normal.maxAttack + str,
     defense: normal.defense + def, maxDefense: normal.maxDefense + def,
-    cost: Math.max(0, normal.cost - 10), minCost: Math.max(0, normal.minCost - 10),
+    cost: donor ? donor.cost : Math.max(0, normal.cost - cut), minCost: donor ? donor.minCost : Math.max(0, normal.minCost - cut),
     displayId: BADGES.has(normal.displayId) ? normal.displayId + 1 : 1,
     groupId: normal.medalId, validPack: 0,
   });
@@ -116,7 +122,6 @@ const tierMatch = (on, row) => (on.star == null || row.rare === on.star) && (row
 // and a family member is dot material for another (medal-guilt.js isDotMaterial). Our master keeps groupId = «copy of»
 // (isBoosted and ~25 readers); the family groupId is applied to the SERVED rows only (server.js servedMasterRows 'medal').
 // rows: the medal master -> Map medalId -> root id (members and their copies; roots themselves are not in it)
-const SN_FORM = /^(Supernova\+?|SN\+{0,2}) - /;
 function supernovaRoots(rows) {
   const byId = new Map(rows.map((r) => [r.medalId, r]));
   const normal = (r) => r && r.medalId < 1000000 && !r.groupId;

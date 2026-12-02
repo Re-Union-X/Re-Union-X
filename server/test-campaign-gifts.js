@@ -149,7 +149,7 @@ check(JSON.stringify(rc?.reward) === '[{"type":7,"id":12048,"num":1}]' && rc.sta
 check(rc && rc.condition.options[0][0].guilt === 10000 && [300790, 300791].every((id) => rc.condition.options[0][0].ids.has(id)), 'Royal Captain: Classic Goofy 6/7 star at 100% Sp. Atk Bonus');
 const rm = byId.get('royalmagician-2017'), rmReq = rm?.condition.options[0][0];
 check(JSON.stringify(rm?.reward) === '[{"type":7,"id":12050,"num":1}]' && rm.start === '2017-01-08' && rm.notice === 23804, 'Royal Magician title 12050 from 2017-01-08 (notice 23804)');
-check(rmReq && rmReq.test === 'saBonus' && !rmReq.guilt && rmReq.ids.size === 1 && rmReq.ids.has(1300793), 'Royal Magician: Special Attack Bonus unlocked on the Boosted Classic Donald 6★ (1300793) only');
+check(rmReq && rmReq.test === 'saBonus' && !rmReq.guilt && rmReq.ids.size === 2 && rmReq.ids.has(1300793) && rmReq.ids.has(1310795), 'Royal Magician: Special Attack Bonus unlocked on a Boosted Classic Donald only (6★ 1300793, or the boosted 7★ 1310795 it evolves into)');
 const social = real.campaigns.filter((c) => c.condition.kind === 'date');
 const fmb = (id) => (byId.get(id)?.reward || []).some((r) => r.type === 3 && r.num === 1 && rd('medal').find((m) => m.medalId === r.id)?.name === 'Fantasia Mickey B');
 const socialJewels = (id) => (byId.get(id)?.reward || []).filter((r) => r.type === 2).reduce((s, r) => s + r.num, 0);

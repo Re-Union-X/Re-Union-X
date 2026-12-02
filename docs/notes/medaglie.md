@@ -45,9 +45,13 @@ October). Taps in [banco.md](banco.md#tocchi).
   (`server/medal-boost.js`, `server/make-boosted-medals.js`, at the end of `make-game-tables.js`), not a field of
   `userMedal`. medalId = variant x 1,000,000 + normal (1 = +1000 STR, 2 = +1000 STR/DEF, 3 = +2000 STR/DEF);
   `displayId` = normal + 1 if the normal one is in {0, 100, 200, 300, 1100, 1200, 1300}, otherwise 1; `groupId` =
-  normal (the normal one stays 0); base and maximum STR/DEF + str/def; `cost`/`minCost` - 10 (minimum 0; video LFJ5:
-  SN++ - Master Eraqus 46 -> 36; `minCost` proposed); `validPack` 0; everything else (images, name, `sortId`,
-  burst, `guiltValue`, `addMaxAttack/Defense`, Evolve) the same. Rows from the `enhance.boosted` entries of the catalog:
+  normal (the normal one stays 0); base and maximum STR/DEF + str/def; `cost`/`minCost` (user 02-12, «as in the
+  original»): the donated WW master's own row where it has the copy, otherwise the normal Cost on a plain copy and - 10
+  (minimum 0) on the Supernova forms (donor: plain 528 of 683 rows keep the normal Cost, Supernova 310 of 318 cut 10;
+  video LFJ5: SN++ - Master Eraqus 46 -> 36); Evolve (user 02-12): where the donor copy evolves into a boosted copy
+  (Classic Donald 123186 -> 123187), ours evolves into the same copy of our next normal, made when missing (first full
+  run: 381 copies, 51 rows made); without the donor file the normal Evolve; `validPack` 0; everything else (images,
+  name, `sortId`, burst, `guiltValue`, `addMaxAttack/Defense`) the same. Rows from the `enhance.boosted` entries of the catalog:
   **1125** (1000/1000: 1023, 1000/0: 95, 2000/2000: 7; by name 442 pairs, by Tier 1003, by slot 140, already
   covered by the other two); `medal.json` from 2108 to 3233 rows (2,435,784 -> 3,770,561 bytes). Catalog names
   without a row: «launchpad mcquakc», «webby vanderquakc», «axel [ex]», «kairi [ex+]», «sn++ - master eraqus
