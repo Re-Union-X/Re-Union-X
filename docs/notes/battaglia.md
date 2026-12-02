@@ -682,3 +682,36 @@ from the donor, score (High Score scale, donor x10) and raidPoint (1.1.3 values,
 season by the Parts 1-4 rulings; the donor's are the 2019 revamp), 136 event rows differing only in the appear effect (the
 original one is not served), 167 only in raidPoint, 48 rows the donor lacks, 12 contaminated rows. `make-enemy-oltre.js` drops
 a donor 9999 knot of an I-206 row before cloning, so two regens give the same master.
+
+## I-370: battle Lux (client research 02-12)
+
+Static reading of the WW 4.3.1 client (addresses of `libcocos2dcpp.so`; the analysis files stay private, outside the repo).
+
+**Two counters on one object.** The battle result object (singleton getter `FUN_0084f290`, field +0x58, built by
+`FUN_00868b7c`) holds both. `getPoint.lux` of `/stage/clear` is a 64-bit value in its XOR-protected buffer (offset 8;
+the clear body builder `FUN_007e7370` reads exp 0x20, raidPoint 0x10, money 0x24, lux 0x08, score 0x18), raised at once by
+`FUN_00868f18` (cap 9e15) whenever Lux is earned. The HUD box is a separate plain 64-bit field (+0x38 of the object), printed
+`%llu` by the StatusField refresh `FUN_00e6fda0` (Munny box +0x40, item boxes +0x44 / +0x48). The HUD field grows only in
+`FUN_00e59994`, when a Lux orb (drop type 11) is collected: every Lux reward spawns a drop (`FUN_00b085c8`, orbs
+`FUN_00b07c04`, up to 20 orbs, the whole amount on the first one) and the box adds that amount on pickup; `FUN_00e5b5b0` collects
+the leftover field drops at the end of the battle. Same amounts, but the HUD shows only what was picked up.
+
+**What feeds `getPoint.lux`** (normal enemies; `lux` = master `lux` linear between `baseLv` knots, truncated; `U` = deck
+`luxUp` / 10000, used only on attack type 0, else 1):
+- per hit (`FUN_00e3b1a0`, from the hit handler `FUN_00e39e64` with the HP actually removed): `trunc(removed / maxHP x lux x U)`;
+  over an enemy's life this sums to about `lux x U` (exactly, when one hit kills);
+- kill bonus (`FUN_00e3aacc`, on the killing hit, with its **raw, uncapped damage D**):
+  `trunc(U x lux x bm1000 x (D / bm1001) ^ (bm1002 / 10000))`, battleMisc 1000 = 30, 1001 = 10,000,000, 1002 = 10500, so
+  `30 x lux x (D / 1e7)^1.05`: small for D < 1e7, x410 for D = 3.08e9 (an overkill reward with no HP cap);
+- turn bonus (`FUN_00e23f64` via `FUN_00e4da94` from the turn end `FUN_00b721a8`, shown by `LuxTurnNum`): the Lux earned since
+  the last bonus (result field 0x4328, then zeroed) x battleMisc 908 / 909 / 910 (25000 / 15000 / 10000) by the state in result
+  field 0x4308 (1 / 2 / other);
+- raid parts (`FUN_00b63e68`, `FUN_00b63454`): per hit `damage / maxHP x luxAttack x U`, the breaking hit at least `luxSuppress`.
+`luxMagnifications` of `/stage/start` (stored by `FUN_007a1690`) enters none of these (as benched in [campaigns](campaigns.md)).
+
+**Bench 02-12 read with these formulas.** Stage 4001848 had Shadow 10001 and Blue Copter Fleet 19031173, both Lv 200: per-hit
+Lux 247 (Shadow 145 -> 350 between Lv 100 and 300) + 9 = **256, exactly the HUD**, with U = 1. The other 9,986,214 of
+`getPoint.lux` are kill bonuses (and possibly a turn bonus) that never reached the HUD. With `maximumDamage` 3,078,597,031 one
+kill alone is worth about 12,300 x lux (Shadow ~3.04M); the total fits either two ~2.8e9 kills plus a x2.5 turn bonus or kills
+by one ~9.2e9 hit without it: the static reading cannot tell which. Why the bonus orbs were not counted in the HUD (end-of-battle
+timing, the drop of the dying enemy, a missing animation) is open.
