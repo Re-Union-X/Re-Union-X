@@ -145,6 +145,15 @@
   "EV-1091/+108": {"ids": [1906187], "reconstructed": true, "label": "quizBoardFootage"},
   "EV-1091/+109": {"ids": [1906188], "reconstructed": true, "label": "quizBoardFootage"}
  },
+ "sceneDramasNote": "I-348 part 1 (user ruling 02-12-2026, make-events.js sceneDramaOf): the original before scenes of a quest, served instead of dramaOff. {\"<quest key>\": {\"ids\": [the quest's own before drama ids, in order], \"label\": \"sceneScreenshot\"}}; every id must be among the available dramas (KHUX_EVENT_DRAMAS = stage_gen/event_dramas.json, written by make_quiz_dramas.py, whose plan recon/tools/quiz_dramas.json lists the scenes under \"scenes\"), else the run stops. Tutorial Quests (EV-1523): the nine scenes 1800001..1800009 are the original 320-byte picture scripts (byte-identical to the quiz template 1900501 with pictures 38001..38009); the worldwide English pictures are lost, so each picture is the original English board of a khuxwiki screenshot of the worldwide game, registered on the Japanese picture (the parts outside the board are the Japanese picture).",
+ "sceneDramas": {
+  "EV-1523/+0": {"ids": [1800001], "label": "sceneScreenshot"},
+  "EV-1523/+10": {"ids": [1800002, 1800003], "label": "sceneScreenshot"},
+  "EV-1523/+20": {"ids": [1800004], "label": "sceneScreenshot"},
+  "EV-1523/+30": {"ids": [1800005], "label": "sceneScreenshot"},
+  "EV-1523/+40": {"ids": [1800006, 1800007], "label": "sceneScreenshot"},
+  "EV-1523/+50": {"ids": [1800008, 1800009], "label": "sceneScreenshot"}
+ },
  "reasonText": {
   "shared": "This notice shares its quests with another row of the catalogue: they are built once, under the other row.",
   "board": "In the original this event had no quests of its own: it was played on the event boards. Where its boards are served they are listed on this page; otherwise they come with a later update.",
@@ -279,7 +288,8 @@
   "noBoardSet": "This event paid Event Coins, but no source names the board set they were for: its Event Coins are not paid here (they are only logged) until its boards are identified.",
   "quizBoard": "The original question board of this quiz is not in the surviving game files: it was redrawn in the original style from the question text recorded on khuxwiki.",
   "quizBoardFootage": "The original question board of this quiz is not in the surviving game files: it was redrawn from footage of the original game, with the same text and layout.",
-  "quizBoardScreenshot": "The original question board of this quiz is not in the surviving game files: it comes from a screenshot of the original game (khuxwiki), scaled to the game screen, with the SKIP button of the screenshot removed."
+  "quizBoardScreenshot": "The original question board of this quiz is not in the surviving game files: it comes from a screenshot of the original game (khuxwiki), scaled to the game screen, with the SKIP button of the screenshot removed.",
+  "sceneScreenshot": "The worldwide picture of this explanation scene is not in the surviving game files: the original English board comes from a screenshot of the original worldwide game (khuxwiki), scaled to the game screen."
  },
  "roomWorldsNote": "make-events.js (Task 5 Step 2, fix round 1): the rooms of an imported event map must be of the quest's world: roomWorlds = world of a room prefix (as gen_tours_v2.py WIDX; a prefix missing here counts as another world). neutralRooms {prefix: home world}: DG (Corridor of Darkness DG_0200, arenas DG_0100) fits world 1 Daybreak Town, where the original quests stand on DG rooms alone, or any world when the map also has a room of the quest's world (the Beast's Castle quiz quests). worldExceptions {map key: why}: maps checked by hand, the quest keeps the donor world. Else the quest is worldMismatch.",
  "roomWorlds": { "DB": 1, "DW": 2, "WL": 3, "AG": 4, "OC": 5, "BC": 6, "CD": 7, "ED": 8, "CS": 11, "HD": 12, "NL": 13, "SR": 14, "KG": 15, "SA": 16 },

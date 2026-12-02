@@ -17,7 +17,8 @@
 //   reference/event_quest_screen); the value is written in the entry (eventType) for /stage/event. stageId capped at EVSTAGE_MAX_STAGES with the range (make-raid evStageRow);
 // - one stage row per served quest: copy of a story row of the quest's world (make-raid storyRefs), stageKind 2, the record's
 //   cost, restrictions and objectives, stageBinId = the record's map key (the client loads mappoi_stg<stageBinId>), raidBoss 0,
-//   no first-clear item unless the record has one, scenes off (label dramaOff: their files are not checked yet);
+//   no first-clear item unless the record has one, scenes off (label dramaOff: their files are not checked yet; event_config.json
+//   sceneDramas serves a quest's own scenes once their files are in the resources, I-348 part 1);
 // - enemies are never substituted: a quest with an enemy (enemies, targets, an objective on an enemy id) not in the master
 //   `enemy` table is not built, and stays listed in the entry as «not served yet» with the ids; a rerun builds it once the
 //   enemy lands. A record with no served quest has no evStage row (entry available false);
@@ -82,7 +83,11 @@ const NOT_SERVED = 'not served yet';
 // labels this generator sets (the record labels come through labelPhrases)
 const GENERATED_LABELS = ['boardArt', 'boosterEffect', 'wholeDay', 'communityBonus', 'completionReward', 'dramaOff', 'eventCoins', 'wwEnemy', 'wikiAp', 'boardsLater', 'noCoinSource', 'boosterLater', 'noBoardSet', 'quizBoard',
   'quizBoardFootage', 'quizBoardScreenshot', 'wikiRoom', 'dropsCalibrated', 'coinDropsRebuilt', 'originalDrops', 'jpTwinMap', 'levelShifted', 'mapPartShared', 'mapHeaderRebuilt', 'roomTilesRebuilt', 'mapPartRebuilt', 'seriesLayoutTwin', 'jpReplayLayoutTwin', 'wikiAreas',
-  'hscThresholds', 'damageContest', 'chanceSpawns', 'materialSpots', 'raidSummonLater', 'openWindowsReconstructed', 'openAllDay', 'bonusHoursFactor', 'bonusHoursLater'];
+  'hscThresholds', 'damageContest', 'chanceSpawns', 'materialSpots', 'raidSummonLater', 'openWindowsReconstructed', 'openAllDay', 'bonusHoursFactor', 'bonusHoursLater',
+  'sceneScreenshot'];
+// the labels a sceneDramas entry may give its quest (I-348 part 1): the original scene's picture taken from a screenshot of the
+// original worldwide game (sceneScreenshot)
+const SCENE_LABELS = ['sceneScreenshot'];
 // the labels a quizDramas entry may give its board (Part 4 Task 6): rebuilt from the khuxwiki text (quizBoard, the default of
 // reconstructed true), redrawn from footage of the original (quizBoardFootage), taken from a screenshot of the original
 // (quizBoardScreenshot)
@@ -643,6 +648,23 @@ function quizDramaOf(config, key, dramas) {
   const label = Array.isArray(v) ? null : (v.label || (reconstructed ? 'quizBoard' : null));
   if (label && !QUIZ_BOARD_LABELS.includes(label)) throw new Error(`events: quizDramas ${key}: label ${label} is not a quiz board label (${QUIZ_BOARD_LABELS.join(', ')})`);
   return { ids, reconstructed, label };
+}
+
+// sceneDramas entry of a quest key (I-348 part 1, user ruling 02-12-2026): {ids, label} | null. The original before scenes of a
+// (non-quiz) quest, served once their files are in our resources: ids must be the quest's own before drama ids (beforeIds of the
+// record, in order), every id among the available dramas (KHUX_EVENT_DRAMAS), label one of SCENE_LABELS; anything else stops the run
+function sceneDramaOf(config, key, dr, dramas) {
+  const v = (config.sceneDramas || {})[key];
+  if (!v) return null;
+  const ids = v.ids, own = (dr && dr.beforeIds) || [];
+  if (!Array.isArray(ids) || !ids.length || !ids.every(Number.isInteger)) throw new Error(`events: sceneDramas ${key} has no list of drama ids`);
+  if (JSON.stringify(ids) !== JSON.stringify(own)) throw new Error(`events: sceneDramas ${key}: ${ids.join(', ')} are not the quest's own before scenes (${own.join(', ') || 'none'})`);
+  if ((dr.afterIds || []).length) throw new Error(`events: sceneDramas ${key}: the quest has after scenes too (not handled)`);
+  if (!dramas) throw new Error(`events: sceneDramas ${key} lists dramas but no list of available dramas was given (KHUX_EVENT_DRAMAS / config.availableDramas)`);
+  const off = ids.filter((id) => !dramas.has(id));
+  if (off.length) throw new Error(`events: sceneDramas ${key}: drama ${off.join(', ')} is not among the available dramas`);
+  if (!SCENE_LABELS.includes(v.label)) throw new Error(`events: sceneDramas ${key}: label ${v.label} is not a scene label (${SCENE_LABELS.join(', ')})`);
+  return { ids, label: v.label };
 }
 
 // datesOf (Part 5 Task 3, user decision 10-11-2026): a schedule line that dates another record (EV-0913 «The Keyblade War Pt. 1»
@@ -1471,6 +1493,8 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       // a quest of another record type flagged `quiz` (I-344 Part E ruling R-E1: the KHIII Pop Quiz of the CELEB EV-1091) too
       const quiz = (quizTypes.has(rec.type) || q0.quiz === true) && !!(dr.before || (dr.beforeIds || []).length);
       const quizDrama = quiz ? quizDramaOf(config, key, dramas) : null;
+      // a quest with before scenes of its own (the key of a quest without any is not checked, as quizDramas)
+      const sceneDrama = quiz || !(dr.before || (dr.beforeIds || []).length) ? null : sceneDramaOf(config, key, dr, dramas);
       // the bookkeeping of a served quest (its own stage row, or the row of the same quest in an earlier record)
       const coins = [...(q.objectives || []).map((o) => o.reward || {}), ...(q.firstClear || []), ...((q.drops || {}).enemies || []).flatMap((e) => e.rows || []),
         ...((q.drops || {}).chests || []).flatMap((e) => e.rows || [])].some((x) => x.type === COIN_TYPE);
@@ -1482,9 +1506,10 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
         if (paid.boosters.length) { item.boosters = paid.boosters.map((x) => ({ ...x })); item.labels.push('boosterLater'); }
         if (paid.built.length) { item.boosterRewards = paid.built.map((x) => ({ ...x })); item.labels.push('boosterEffect'); }
         if (quizDrama && quizDrama.label) item.labels.push(quizDrama.label);
+        if (sceneDrama) item.labels.push(sceneDrama.label);
         item.labels.forEach((l) => { labels.add(l); used.add(l); });
-        const offIds = quizDrama ? [] : dr.beforeIds || [];
-        if ((dr.before && !quizDrama) || dr.after) { item.drama = { beforeIds: offIds, afterIds: dr.afterIds || [] }; labels.add('dramaOff'); }
+        const offIds = quizDrama || sceneDrama ? [] : dr.beforeIds || [];
+        if ((dr.before && !quizDrama && !sceneDrama) || dr.after) { item.drama = { beforeIds: offIds, afterIds: dr.afterIds || [] }; labels.add('dramaOff'); }
         // Event Coins go to the entry's board set (boardSetKey); without one they are logged, not paid (noBoardSet)
         if (coins) labels.add(entry.boardSetKey ? 'eventCoins' : 'noBoardSet');
       };
@@ -1620,7 +1645,7 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       const ref = refs.of(q.worldId);
       const room = genEntry ? { name: genEntry.room } : (q.room || [])[0] || {};
       const thumb = thumbOf(gen, stageId, mapKey, q.worldId);
-      const before = quizDrama ? quizDrama.ids : [];
+      const before = quizDrama ? quizDrama.ids : sceneDrama ? sceneDrama.ids : [];
       put(out.stage, { ...JSON.parse(JSON.stringify(ref)), stageId, stageBinId: mapKey, id: stageId, name: ordinalName(q.name, donorRow, q0.stageId), mapName: room.name || ref.mapName, useAp: q.ap,
         chapterId: Math.floor(stageId / 1000), worldId: q.worldId, onlyDrama: 0, stageKind: STAGE_KIND, noPartner: r.noPartner || 0,
         // not the story row's hideIcon (a story boss quest hides its target: «???» on every event card of that world, bench 23-11)

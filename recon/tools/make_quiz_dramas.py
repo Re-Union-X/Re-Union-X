@@ -16,6 +16,12 @@ the files for each run) and no worldwide copy survives, so our static resources 
   * dramas: the JP 4.3.1 quiz script (any revision of img/light/SEQ/1900501: all are identical but for the picture id) read at
     build time, with the picture id (int 13, byte 52) set to the stage's picture; nothing else changes;
   * 30300.png: written here, a fully transparent 426x480 picture (same size and pixels as the JP file, no copy).
+Scenes (I-348 part 1, user ruling 02-12-2026): the plan's «scenes» {"<donor stage id>": {"records", "source", "boards":
+[{"drama", "picture", "file"}]}} are original picture scenes of other quests (the Tutorial Quests 1800001..1800009 with the
+pictures 38001..38009) on the same 320-byte script: their ids are the original ones, the JP 4.3.1 file of each drama must be
+byte-identical to the template with its picture (checked, else exit 1), and the picture comes from --scene-boards (private,
+tmp\events\i348\scenesoards: the original English boards from khuxwiki screenshots of the worldwide game). --assign never
+touches them.
 --list writes the drama ids now in the pack (a JSON list) for the master run: KHUX_EVENT_DRAMAS (make-events.js checks every id
 of event_config.json quizDramas against it). Ranges (free in every WW / JP index and in our packs, checked 10 Nov 2026): dramas
 1906101..1906199, pictures 39401..39499. Exit 1 when a source is missing or a range is full.
@@ -34,6 +40,7 @@ sys.path.insert(0, HERE)
 D = r'D:\Progetto_Restauro_KH_UX'
 PLAN = os.path.join(HERE, 'quiz_dramas.json')
 BOARDS = os.path.join(D, 'tmp', 'events', 'quiz', 'boards_final')
+SCENE_BOARDS = os.path.join(D, 'tmp', 'events', 'i348', 'scenes', 'boards')
 DRAMA_RANGE = (1906101, 1906199)
 PICTURE_RANGE = (39401, 39499)
 TEMPLATE_ID, TEMPLATE_PICTURE, PICTURE_INT = 1900501, 39101, 13
@@ -68,6 +75,26 @@ def drama_bytes(tpl, picture):
     return tpl[:PICTURE_INT * 4] + struct.pack('<i', picture) + tpl[PICTURE_INT * 4 + 4:]
 
 
+def scene_jobs(scenes, boards, tpl, jp):
+    """[(drama, picture, board file)] of the plan's scenes; SystemExit when an id is in the quiz ranges, a JP script is not the
+    template with its picture or a board is missing"""
+    jobs = []
+    seq = os.path.join(jp, 'img', 'light', 'SEQ')
+    for sid in sorted(scenes, key=int):
+        for b in scenes[sid]['boards']:
+            d, pic = b['drama'], b['picture']
+            if DRAMA_RANGE[0] <= d <= DRAMA_RANGE[1] or PICTURE_RANGE[0] <= pic <= PICTURE_RANGE[1]:
+                raise SystemExit('scene %d / %d is in the quiz ranges' % (d, pic))
+            orig = os.path.join(seq, '%d.l' % d)
+            if not os.path.exists(orig) or open(orig, 'rb').read() != drama_bytes(tpl, pic):
+                raise SystemExit('scene %d: %s is not the picture script of %d' % (d, orig, pic))
+            src = os.path.join(boards, b['file'])
+            if not os.path.exists(src):
+                raise SystemExit('scene board missing: %s (stage %s)' % (src, sid))
+            jobs.append((d, pic, src))
+    return jobs
+
+
 def assign(plan, manifest):
     """add the manifest's stages missing from the plan (ascending stage id), next free ids; returns the stage ids added"""
     used_d = {b['drama'] for e in plan.values() for b in e['boards']}
@@ -97,12 +124,14 @@ def main(argv=None):
     ap.add_argument('--out', default=os.path.join(D, 'stage_gen', 'files'))
     ap.add_argument('--plan', default=PLAN)
     ap.add_argument('--boards', default=BOARDS)
+    ap.add_argument('--scene-boards', default=SCENE_BOARDS)
     ap.add_argument('--jp', default=None)
     ap.add_argument('--list', default=os.path.join(D, 'stage_gen', 'event_dramas.json'))
     ap.add_argument('--assign', action='store_true', help='add the stages of the boards manifest that the plan lacks')
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args(argv)
-    plan = json.load(open(a.plan, encoding='utf-8'))['stages'] if os.path.exists(a.plan) else {}
+    whole = json.load(open(a.plan, encoding='utf-8')) if os.path.exists(a.plan) else {}
+    plan, scenes = whole.get('stages', {}), whole.get('scenes', {})
     mf = os.path.join(a.boards, 'manifest.json')
     if not os.path.exists(mf):
         raise SystemExit('boards manifest missing: ' + mf)
@@ -115,10 +144,13 @@ def main(argv=None):
                            'Task 6): donor stage id -> records, board source, boards [{drama, picture, file}]. Append-only. Ids only: '
                            'the boards are private (user-approved, tmp/events/quiz/boards_final).',
                    'stages': {k: plan[k] for k in sorted(plan, key=int)}}
+            if scenes:
+                doc['scenes'] = scenes
             with open(a.plan, 'w', encoding='utf-8', newline='\n') as fh:
                 json.dump(doc, fh, ensure_ascii=False, indent=1)
                 fh.write('\n')
-    tpl, tpl_path = template(a.jp or private_tools.local_path('jp_data'))
+    jp = a.jp or private_tools.local_path('jp_data')
+    tpl, tpl_path = template(jp)
     jobs = []
     for sid in sorted(plan, key=int):
         for b in plan[sid]['boards']:
@@ -126,9 +158,11 @@ def main(argv=None):
             if not os.path.exists(src):
                 raise SystemExit('board missing: %s (stage %s)' % (src, sid))
             jobs.append((b['drama'], b['picture'], src))
+    quiz_n = len(jobs)
+    jobs += scene_jobs(scenes, a.scene_boards, tpl, jp)
     seq_dir = os.path.join(a.out, 'img', 'light', 'SEQ')
     npc_dir = os.path.join(a.out, 'img', 'light', 'NPC')
-    print('%d stages, %d boards; template %s' % (len(plan), len(jobs), os.path.basename(tpl_path)))
+    print('%d stages, %d boards, %d scenes; template %s' % (len(plan), quiz_n, len(jobs) - quiz_n, os.path.basename(tpl_path)))
     if a.dry:
         return 0
     os.makedirs(seq_dir, exist_ok=True)

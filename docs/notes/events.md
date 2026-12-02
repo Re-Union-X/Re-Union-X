@@ -2388,8 +2388,8 @@ no `serve.censusIds` line). Built, dry-regenerated; live regen and bench pending
   rewards (the «Version 2.6.0+» tab of Equipping Medals for Beginners); one wiki typo («Collect 150 or Lux»).
 - **Window.** 2017-04-06 (WW update notes 27489: «Tutorial Quests have been added») to 2021-06-29, the last day of the game (notice
   74823: «Tutorial Quests: will continue until the end of service»; the end of the permanent avatar boards). One card, listed every
-  Shop week from April 2017; the Event Catalog shows it once, under 2017. No Details notice (the census row has none; the update
-  notes are not an event notice).
+  Shop week from April 2017; the Event Catalog shows it once, under 2017. Details (user ruling 02-12): the WW update notes 27489
+  (the record's `notices`, build_i348a.py; the census row has none), so evStage 23563 has detailUrl `/web/event/notice/23563`.
 - **Medal rewards with a skill (make-events.js `questSubs`, test `objective_reward_skill`).** A record reward {skillId, skillLv,
   skillType} is written in submissionSkillType / Id / Lv, as the donor row; server.js gives the medal that skill (as the Special
   quests). A skill the master does not have holds the quest (rewardItemMissing). The three donor skills are ours by id and name.
@@ -2397,15 +2397,30 @@ no `serve.censusIds` line). Built, dry-regenerated; live regen and bench pending
   keeps the WW row 78510 «Equipping Medals for Beginners» (stageKind 2, no scenes), listed by no evStage row. It made the record a
   «raid or Special» quest and its map key «used». A master row with the quest's own stage id and name that no evStage row lists is
   now the quest's own original row; a listed row, or one of another name, still holds the quest.
-- **Deviations (Notices, «Event Quests: how they work» › Tutorial Quests).** Scenes off (`dramaOff`: the scenes exist only in the
-  JP 4.3.1 files, in Japanese); AP 0 for the whole window (notice 49535: no AP from 2019-01-24; the earlier AP is unknown, khuxwiki
+- **Deviations (Notices, «Event Quests: how they work» › Tutorial Quests).** Scene boards from screenshots (below); AP 0 for the whole window (notice 49535: no AP from 2019-01-24; the earlier AP is unknown, khuxwiki
   «ap=???»); Equipping Medals for Beginners pays the 2.6.0+ Medals also before that version (khuxwiki: Mythril Crystal x5 / Gem x5 /
   Stone x10); the raid boss each quest could summon until 2019-01-24 (`raidSummonLater`, Behemoth / Trickmaster / Darkside / Guard
   Armor) is not summoned, as for every event quest.
+- **Scenes (user ruling 02-12: served in English).** The nine before scenes 1800001..1800009 are not dialogues but picture boards:
+  each is the 320-byte picture script of the quiz boards (byte-identical to `1900501` with the picture 38001..38009: slot 5008,
+  hold picture 30300, music 501000810). The worldwide files existed (SEQ and NPC names in the 2018 WW container index,
+  `bundle2016/names.tsv`) but their data is in none of our sources (WW 4.3.1, 2016 package, IPA 4.3.1 / 4.4.0, donor packages);
+  JP 4.3.1 has the scripts and the Japanese pictures. khuxwiki has a screenshot of every worldwide board («<Quest>[ n]
+  Walkthrough.png», 2340x1080, 18-06-2021, in drama order), so no translation was needed: private
+  `tmp/events/i348/scenes/build_scenes.py` registers each screenshot on the JP picture (scale ~1.6906, offset ~(250, -13), fitted
+  by minimising the grey difference; the WW boards use other battle shots than the JP ones, the frame and art match) and pastes
+  the board (118..1018 x 58..582) into the JP picture; outside it (black margin, the screenshot's SKIP) stays JP. Boards and
+  manifest in `tmp/events/i348/scenes/boards` (private). `make_quiz_dramas.py` serves them from the plan's new `scenes` section
+  (original ids; the JP script must equal the template with the picture, else it stops) and lists the ids in
+  `stage_gen\event_dramas.json`; make-events.js `sceneDramas` (event_config.json, label `sceneScreenshot`; ids must be the quest's
+  own before ids and in KHUX_EVENT_DRAMAS, else the run stops; test `scene_dramas_served`) puts them back on the stage rows
+  instead of `dramaOff`. Live order: make_quiz_dramas.py (pack + list) before the master regen, then resources -Append.
 - **Records.** Private driver `tmp/events/i348/build_i348a.py` (idempotent, its own file `i348_2017.json`; rerun after
   build_i344g4.py in the rerun order).
 - **Dry regen** (make-events.js on copies, maps counted as imported): 968 entries, 5,158 of 5,158 quests served; +6 stage, +1 evStage
-  (23563), +0 reward, +0 enemy; no other entry changed. Card: the original banner (key of the donor row), fetched.
+  (23563), +0 reward, +0 enemy; no other entry changed. Card: the original banner (key of the donor row), fetched. Second dry regen
+  (scenes + Details, 02-12): only the six stage rows (beforeDramaId 1800001 / 1800002-3 / 1800004 / 1800005 / 1800006-7 /
+  1800008-9) and evStage 23563 (detailUrl) change; EV-1523 labels raidSummonLater + sceneScreenshot, noticeIds [27489].
 
 ## Assessment of I-348 / I-352 / I-359 (02-12-2026, read-only)
 

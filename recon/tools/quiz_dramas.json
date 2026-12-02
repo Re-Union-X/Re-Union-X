@@ -1,5 +1,5 @@
 {
- "_doc": "Own drama and board picture ids of the event quiz stages (recon/tools/make_quiz_dramas.py; Events Part 4 Task 6): donor stage id -> records, board source, boards [{drama, picture, file}]. Append-only. Ids only: the boards are private (user-approved, tmp/events/quiz/boards_final).",
+ "_doc": "Own drama and board picture ids of the event quiz stages (recon/tools/make_quiz_dramas.py; Events Part 4 Task 6): donor stage id -> records, board source, boards [{drama, picture, file}]. Append-only. Ids only: the boards are private (user-approved, tmp/events/quiz/boards_final). «scenes» (I-348 part 1, 02-12-2026): original picture scenes of other quests on the same script, with their original ids (the Tutorial Quests: dramas 1800001..1800009, pictures 38001..38009); the boards are private (tmp/events/i348/scenes/boards: the original English boards from khuxwiki screenshots of the worldwide game).",
  "stages": {
   "724110": {
    "records": [
@@ -1128,6 +1128,101 @@
      "drama": 1906188,
      "picture": 39488,
      "file": "742349.png"
+    }
+   ]
+  }
+ },
+ "scenes": {
+  "78510": {
+   "records": [
+    "EV-1523"
+   ],
+   "source": "original_screenshot",
+   "boards": [
+    {
+     "drama": 1800001,
+     "picture": 38001,
+     "file": "38001.png"
+    }
+   ]
+  },
+  "78520": {
+   "records": [
+    "EV-1523"
+   ],
+   "source": "original_screenshot",
+   "boards": [
+    {
+     "drama": 1800002,
+     "picture": 38002,
+     "file": "38002.png"
+    },
+    {
+     "drama": 1800003,
+     "picture": 38003,
+     "file": "38003.png"
+    }
+   ]
+  },
+  "78530": {
+   "records": [
+    "EV-1523"
+   ],
+   "source": "original_screenshot",
+   "boards": [
+    {
+     "drama": 1800004,
+     "picture": 38004,
+     "file": "38004.png"
+    }
+   ]
+  },
+  "78540": {
+   "records": [
+    "EV-1523"
+   ],
+   "source": "original_screenshot",
+   "boards": [
+    {
+     "drama": 1800005,
+     "picture": 38005,
+     "file": "38005.png"
+    }
+   ]
+  },
+  "78550": {
+   "records": [
+    "EV-1523"
+   ],
+   "source": "original_screenshot",
+   "boards": [
+    {
+     "drama": 1800006,
+     "picture": 38006,
+     "file": "38006.png"
+    },
+    {
+     "drama": 1800007,
+     "picture": 38007,
+     "file": "38007.png"
+    }
+   ]
+  },
+  "78560": {
+   "records": [
+    "EV-1523"
+   ],
+   "source": "original_screenshot",
+   "boards": [
+    {
+     "drama": 1800008,
+     "picture": 38008,
+     "file": "38008.png"
+    },
+    {
+     "drama": 1800009,
+     "picture": 38009,
+     "file": "38009.png"
     }
    ]
   }

@@ -62,6 +62,34 @@ def main():
         p2 = json.load(open(plan))['stages']
         assert p2['724110'] == p['724110'] and p2['740879'] == p['740879']
         assert p2['731310']['boards'][0]['drama'] == 1906104 and p2['731310']['boards'][0]['picture'] == 39404
+        # scenes_served_with_original_ids (I-348 part 1): a plan scene keeps its original drama / picture ids, its JP script must be
+        # the template with its picture, its board comes from --scene-boards; the list has both; --assign keeps the scenes
+        sb = os.path.join(t, 'scene_boards')
+        os.makedirs(sb)
+        open(os.path.join(sb, '38001.png'), 'wb').write(b'scene board')
+        seq = os.path.join(jp, 'img', 'light', 'SEQ')
+        tpl_bytes = struct.pack('<80i', *v)
+        open(os.path.join(seq, '1800001.l'), 'wb').write(mq.drama_bytes(tpl_bytes, 38001))
+        whole = json.load(open(plan))
+        whole['scenes'] = {'78510': {'records': ['EV-1523'], 'source': 'original_screenshot',
+                                     'boards': [{'drama': 1800001, 'picture': 38001, 'file': '38001.png'}]}}
+        json.dump(whole, open(plan, 'w'))
+        sargs = args + ['--scene-boards', sb]
+        assert mq.main(sargs + ['--assign']) == 0
+        assert json.load(open(plan))['scenes'] == whole['scenes']
+        assert open(os.path.join(out, 'img', 'light', 'SEQ', '1800001.l'), 'rb').read() == mq.drama_bytes(tpl_bytes, 38001)
+        assert open(os.path.join(out, 'img', 'light', 'NPC', '38001.png'), 'rb').read() == b'scene board'
+        assert json.load(open(lst)) == [1800001, 1906101, 1906102, 1906103, 1906104]
+        # a JP script that is not the template with the scene's picture stops the run
+        open(os.path.join(seq, '1800001.l'), 'wb').write(mq.drama_bytes(tpl_bytes, 38002))
+        try:
+            mq.main(sargs)
+            raise AssertionError('a scene script of another picture must stop')
+        except SystemExit as e:
+            assert 'picture script' in str(e)
+        os.remove(os.path.join(seq, '1800001.l'))
+        whole.pop('scenes')
+        json.dump(whole, open(plan, 'w'))
         # bad_template_stops: a script without the picture id stops the run
         open(os.path.join(jp, 'img', 'light', 'SEQ', '1900501.l'), 'wb').write(struct.pack('<80i', *([0] * 80)))
         try:

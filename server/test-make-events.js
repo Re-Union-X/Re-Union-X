@@ -1149,6 +1149,31 @@ const tests = {
     const bad = { ...CONFIG, quizDramas: { 'E-QL/+0': { ids: [1990011], label: 'wikiAp' } } };
     assert.throws(() => me.buildEvents(recs(), bad, master(), undefined, {}, null, null, { dramas: [1990011] }), /wikiAp/);
   },
+  // I-348 part 1 (user ruling 02-12-2026): sceneDramas serves a quest's own before scenes (no dramaOff, label sceneScreenshot);
+  // other ids than the quest's own, an id not among the available dramas or a label that is not a scene label stop the run
+  scene_dramas_served() {
+    const sc = (id, ids) => quest(id, 1, [501], { drama: { before: ids.length, after: 0, beforeIds: ids, afterIds: [] } });
+    const recs = () => [record('E-SD', [sc(700740, [1800001]), sc(700741, [1800002, 1800003]), sc(700742, [1800004])])];
+    const cfg = { ...CONFIG, sceneDramas: { 'E-SD/+0': { ids: [1800001], label: 'sceneScreenshot' }, 'E-SD/+1': { ids: [1800002, 1800003], label: 'sceneScreenshot' } } };
+    const out = me.buildEvents(recs(), cfg, master(), undefined, {}, null, null, { dramas: [1800001, 1800002, 1800003] });
+    const e = entry(out, 'E-SD'), qs = e.quests;
+    assert.ok(qs.every((x) => x.served), JSON.stringify(qs.map((x) => x.why)));
+    assert.deepStrictEqual(out.stage.map((st) => st.beforeDramaId), [[1800001], [1800002, 1800003], []]);
+    assert.deepStrictEqual(out.stage.map((st) => st.validBeforeDrama), [1, 2, 0]);
+    assert.deepStrictEqual(qs.map((x) => x.labels.includes('sceneScreenshot')), [true, true, false]);
+    assert.deepStrictEqual(qs.map((x) => !!x.drama), [false, false, true], 'only the unlisted quest keeps its scene off');
+    assert.ok(e.labels.includes('dramaOff') && e.labels.includes('sceneScreenshot'));
+    assert.ok(out.index.reasons.sceneScreenshot, 'label text in the index');
+    const all = { ...cfg, sceneDramas: { ...cfg.sceneDramas, 'E-SD/+2': { ids: [1800004], label: 'sceneScreenshot' } } };
+    const o2 = me.buildEvents(recs(), all, master(), undefined, {}, null, null, { dramas: [1800001, 1800002, 1800003, 1800004] });
+    assert.ok(!entry(o2, 'E-SD').labels.includes('dramaOff'), 'every scene served: no dramaOff');
+    assert.throws(() => me.buildEvents(recs(), all, master(), undefined, {}, null, null, { dramas: [1800001, 1800002, 1800003] }), /1800004/);
+    assert.throws(() => me.buildEvents(recs(), all, master(), undefined, {}, null, null, {}), /available dramas/);
+    const other = { ...CONFIG, sceneDramas: { 'E-SD/+1': { ids: [1800003, 1800002], label: 'sceneScreenshot' } } };
+    assert.throws(() => me.buildEvents(recs(), other, master(), undefined, {}, null, null, { dramas: [1800002, 1800003] }), /own before scenes/);
+    const bad = { ...CONFIG, sceneDramas: { 'E-SD/+0': { ids: [1800001], label: 'quizBoard' } } };
+    assert.throws(() => me.buildEvents(recs(), bad, master(), undefined, {}, null, null, { dramas: [1800001] }), /scene label/);
+  },
   // Part 4 Task 6 (coordinator ruling): every original quiz run sent its stages to the same answer maps (720510 / 720520 / 720530),
   // so quiz stages of two quiz records share a map key whose drops are equal; any other second record on that key still waits
   quiz_answer_map_shared() {

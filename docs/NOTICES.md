@@ -470,7 +470,7 @@ Rewards are given once, drops keep their original chances, and **Event Coins** n
 
 The **Event Catalog** lists every event; keep one past event at a time.
 
-649 events · 5,037 of 5,037 quests · 139 Event Boards
+650 events · 5,043 of 5,043 quests · 139 Event Boards
 
 ### Overview — past events following your Story week
 
@@ -478,7 +478,7 @@ The **Event Quests** are back: the limited-time events of the original game, wit
 
 Events follow your Story like the Shop: each week shows the events whose original dates fall in the matching week of the original game. An event that ran for three weeks is listed in each of those weeks.
 
-Today **649 events** are served, with **5037 of their 5037 quests** (680 events are in the data so far, from May 2016 to February 2021). The others follow in later updates: the **Event Catalog** lists every event and, for each quest not served yet, the reason (a map or an enemy whose original files are still missing). A quest whose enemy is missing is not served: no other enemy stands in for it.
+Today **650 events** are served, with **5043 of their 5043 quests** (681 events are in the data so far, from May 2016 to February 2021). The others follow in later updates: the **Event Catalog** lists every event and, for each quest not served yet, the reason (a map or an enemy whose original files are still missing). A quest whose enemy is missing is not served: no other enemy stands in for it.
 
 ### Opening hours — open for the whole original day
 
@@ -504,7 +504,9 @@ The story scenes before and after some event quests are not shown yet.
 
 The six **Tutorial Quests**, from «Equipping Medals for Beginners» to «Nova Attacks for Beginners» (Lv 5 to 30), are back: a permanent event from April 6, 2017 to the end of the service, with the original maps, objectives and rewards (30 Jewels for the first clear of each, Medals for the objectives, the Scrooge Medals of «Skills for Beginners» with their skills).
 
-Their scenes, which explained each game mechanic before the quest, are not shown yet (not original). They cost **no AP**, as in the original from January 24, 2019; before that date they cost AP, an amount no source records (not original).
+Before each quest, its scene explains the game mechanic on the original English boards. The worldwide picture files of these boards are lost, so each board is taken from a screenshot of the original game and fitted to the screen (not original). The **Details** of the event card show the original update notes of April 6, 2017 that added the Tutorial Quests.
+
+They cost **no AP**, as in the original from January 24, 2019; before that date they cost AP, an amount no source records (not original).
 
 The objectives of «Equipping Medals for Beginners» pay the Louie and Moogle Medals of the later version of the quest also in 2017, when they paid Mythril materials (not original).
 
@@ -676,7 +678,7 @@ Challenge, battle, quiz, Surprise and Time Missions events are back from 2016 to
 
 ### Challenge events — battle, quiz and Surprise events
 
-The **challenge and battle events** are back (Defeat events, Big Bonus Challenges, daily quests, time trials, **Keyblade Challenges** and **quizzes**): today **356 events** of 2016 to 2021 are served, with **3119 of their 3119 quests** (by year: 2016: 25 events, 221 quests; 2017: 39 events, 366 quests; 2018: 64 events, 777 quests; 2019: 66 events, 667 quests; 2020: 140 events, 989 quests; 2021: 22 events, 99 quests). The Event Catalog lists the others with the reason they are not here yet.
+The **challenge and battle events** are back (Defeat events, Big Bonus Challenges, daily quests, time trials, **Keyblade Challenges** and **quizzes**): today **357 events** of 2016 to 2021 are served, with **3125 of their 3125 quests** (by year: 2016: 25 events, 221 quests; 2017: 40 events, 372 quests; 2018: 64 events, 777 quests; 2019: 66 events, 667 quests; 2020: 140 events, 989 quests; 2021: 22 events, 99 quests). The Event Catalog lists the others with the reason they are not here yet.
 
 **Surprise events** and **Time Missions** are back: today 52 Surprise events and 6 Time Missions events (**175 quests**). As in the original game, each Surprise event is open for **one whole day** (12:00 a.m. to 11:59 p.m. Pacific time, on the real weekday of that day in your Story week) and is gone the next day. In the original game each target of a Time Missions event appeared only at four set hours a day; here every quest of a Time Missions event is open for its **whole original day** (not original), and the event lists all its quests on each of its days.
 
@@ -716,7 +718,7 @@ The **Lux Boost** button gives 5% more Lux for 60 minutes, once a day.
 
 ### Bonus Times — original boosts, open all day
 
-The original **Bonus Times** are back on the days of your Story week: **0 AP**, **1 AP**, **Double Medal Drop Rate**, **Half AP**, **Sp. Atk Bonus («Limited-time bonus boost!»)**, **Lux x 3**, **Medal Fusion: EXP x 2**, **Medal Fusion: Half Munny Cost**, **Rare items drop rate up** (the Medal Fusion and Sp. Atk Bonus ones on the Level Up screen; during a Sp. Atk Bonus campaign the Special Attack Bonus never rolls below the campaign minimum). Today they fall on **716 original days** (2016-04-18 to 2019-09-16). The quest top and the Level Up screen show the yellow balloon of each one, as in the original game.
+The original **Bonus Times** are back on the days of your Story week: **0 AP**, **1 AP**, **Double Medal Drop Rate**, **Half AP**, **Sp. Atk Bonus («Limited-time bonus boost!»)**, **Lux x 3**, **Medal Fusion: EXP x 2**, **Medal Fusion: Half Munny Cost**, **Rare items drop rate up** (the Medal Fusion and Sp. Atk Bonus ones on the Level Up screen; during a Sp. Atk Bonus campaign the Special Attack Bonus never rolls below the campaign minimum). Today they fall on **721 original days** (2016-04-18 to 2019-09-16). The quest top and the Level Up screen show the yellow balloon of each one, as in the original game.
 
 Each Bonus Time is open for its **whole original day** (12:00 a.m. to 11:59 p.m. Pacific time, on the real weekday of that day in your Story week), where the original one often ran for an hour or two (not original).
 
@@ -754,7 +756,7 @@ Gem Quests and the **Organization XIII** events are back too.
 
 ### Events of 2016-2018 — old events on original or rebuilt maps
 
-The events of **November 2016 to March 2018** are back. No event record of that period survives, but the donated game data of 2021 still holds their quests (objectives, rewards, levels and worlds): today **67 events** are served, with **595 of the 595 quests of that period**, on the dates of the original notices. Quests that came from the Japanese version are played on the **original Japanese maps** (a few on the map of their Japanese twin quest).
+The events of **November 2016 to March 2018** are back. No event record of that period survives, but the donated game data of 2021 still holds their quests (objectives, rewards, levels and worlds): today **68 events** are served, with **601 of the 601 quests of that period**, on the dates of the original notices. Quests that came from the Japanese version are played on the **original Japanese maps** (a few on the map of their Japanese twin quest).
 
 **377 quests** are played on generated maps: their map files survive nowhere, so each map was rebuilt from the community wiki page of the quest (its areas in order, the enemies of each area with their levels, the target last), in the original rooms (not original). Their drop rates are lost too: where the event's notice names a drop (Christmas Sora, the Nova medals of the day, the Meow Wow / Flowbermeow / Meowjesty, Classic Goofy and Classic Donald medals, also from the item chests where the notice names them; a Gold Tricholoma drops the event's 6★ medal), **8 quests** drop it at the rates of the original KH 3D event quests of 2017 (not original). Most **Event Coins** of the board events came from enemy drops, so in **45 quests** of those events the enemies drop Event Coins again: rare enemies (Gold Tricholoma, Shenaneggan) many, the powerful enemies of the Daily Challenges a sure amount, the others a few now and then, scaled on each quest's coin objectives (not original). For **27 quests** the original drop tables of the game data survive: every enemy of the page drops from them, the target from its own row (on the original maps only some enemies of a group carried the drop, so these quests drop a little more often than the original) (rebuilt). The other quests drop nothing.
 
@@ -768,7 +770,7 @@ The **Event Coins** of the coin events go to **12 sets of Event Boards** of the 
 
 **Classic Goofy**: in the **Bonus Time** hours of the original notice (12:00 p.m. to 1:59 p.m. and 8:00 p.m. to 9:59 p.m., Pacific time) rare Medals drop more often; the notice gave no rate, so the drop rates are **doubled** in those hours (not original).
 
-In the original game **40 quests** of the period could make a **raid boss** appear («A Hard-Boiled Daily Challenge Event!», «WORLD OF FINAL FANTASY Event!», «[Updated Apr. 20] 1st Anniversary Event Quests!»); no raid of those bosses with their strength of the time is served yet, so here they summon none.
+In the original game **46 quests** of the period could make a **raid boss** appear («A Hard-Boiled Daily Challenge Event!», «WORLD OF FINAL FANTASY Event!», «[Updated Apr. 20] 1st Anniversary Event Quests!», «Tutorial Quests»); no raid of those bosses with their strength of the time is served yet, so here they summon none.
 
 The **1st Anniversary** quests («Colossal Creatures», 30 quests) are played on their **original Japanese maps**, but no record of their objectives and rewards survives: AP, objectives and rewards come from the community wiki (rebuilt) (not original); parts 16-30 open from April 20, 2017, as in the original notice.
 
