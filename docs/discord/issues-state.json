@@ -1027,7 +1027,7 @@
    "thread": "1576957021226270854",
    "msg": "1576957021226270854",
    "group": "IN PROGRESS",
-   "hash": "a9b61c93524c3033",
+   "hash": "64209e9fb8374b16",
    "name": "I-359 · Event Catalog: finer filters by kind of event"
   },
   "I-360": {
@@ -1113,6 +1113,13 @@
    "group": "CLOSED",
    "hash": "a294c1a67f12b994",
    "name": "I-374 · Quest 35 cutscene: the Keyblade tip clips through the floor for a moment"
+  },
+  "I-375": {
+   "thread": "1577693998099734651",
+   "msg": "1577693998099734651",
+   "group": "OPEN",
+   "hash": "b6590a9387496fa2",
+   "name": "I-375 · Event quests without their scenes"
   }
  }
 }
