@@ -19,7 +19,7 @@
 // not open now: a short-window event off its day), later, removed (no quest served yet: «Not built yet», never hidden).
 'use strict';
 const special = require('./special-pages');
-const { rowState, informative } = require('./calendar-util');
+const { rowState, informative, playerName } = require('./calendar-util');
 const parts = require('./catalog-pages');
 const { shownRank } = require('./ranked-rewards');
 
@@ -205,7 +205,8 @@ const doneOf = (e, ctx) => !!ctx.stageDone && servedOf(e).length > 0 && servedOf
 // an informative notice, not a playable event (calendar-util.js informative, shared with make-events.js): not in the catalogue,
 // no page (e.g. EV-0579 «New Event Coins Available in October!»: its boards are reached through the playable events of their set)
 // the name of an event in the Event Catalog: catalogName (make-events.js, the original banner names the event otherwise), else its name
-const catName = (e) => e.catalogName || e.name || e.censusId;
+// (I-381: without the notice's leading edit tags, «[Edited on Nov. 1]», «[Updated 10/30]», «[Results]»)
+const catName = (e) => e.catalogName || playerName(e.name) || e.censusId;
 // a second notice of quests another entry of the same week serves (make-events.js sharedWith, e.g. EV-0736 «Power Speed Magic - Test
 // Your Strength!» = the quests of EV-0735): played from that entry's card, so not a «Not built yet» row of its own (user 02-12)
 const sharedNotice = (e) => !!e.sharedWith && !e.available;

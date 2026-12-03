@@ -43,6 +43,13 @@
    ],
    "source": "khuxwiki: Time_Trial_Challenge_5/Script"
   },
+  "1000401": {
+   "kind": "dialogue",
+   "records": [
+    "EV-1032"
+   ],
+   "source": "khuxwiki: Fetching_the_Dwarfs_Pt._1 (the 19 before-quest lines, one per JP box, same speakers; the During quest line is map talk)"
+  },
   "1000420": {
    "kind": "dialogue",
    "records": [

@@ -19,6 +19,7 @@
 // The Rankings requests name no event: the HSC is the one last started or cleared when it is listed, else the first one listed.
 'use strict';
 const ranked = require('./ranked-rewards');
+const { playerName } = require('./calendar-util');
 
 const DAY = 86400000;
 const KEYS = { '/ranking/highscore': 'highscoreRanking', '/ranking/highscore/own': 'highscoreRankingOwn', '/ranking/highscore/border': 'highscoreRankingBorder' };
@@ -40,7 +41,7 @@ function routesHsc({ player, savePlayer, entryOfStage, listed, addPresent, maste
   };
   const rec = (cid) => ((player.hsc || {})[cid]) || null;
   const bestOf = (cid) => (rec(cid) ? rec(cid).best : 0);
-  const nameOf = (e) => e.name || e.censusId;
+  const nameOf = (e) => playerName(e.name) || e.censusId;
   let focusStage = null; // the HSC quest last started or cleared (the Rankings requests carry no event id)
 
   // the rankingReward id of bracket i (lowest -> top): master ranking.startRank..endRank is the id range, matched by rank

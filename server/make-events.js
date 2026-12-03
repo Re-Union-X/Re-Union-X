@@ -680,7 +680,7 @@ const questSig = (q, mapKey, boosters = []) => JSON.stringify([mapKey, q.worldId
 // quizDramas entry of a quest key: {ids, reconstructed, label} | null (a bare list: ids). dramas: the drama ids available in our
 // resources (buildEvents opts.dramas); a listed id not among them, or no such list, stops the run (fix round 1, M2). label: the
 // board's label (QUIZ_BOARD_LABELS; default quizBoard when reconstructed, none for a bare list), another one stops the run
-function quizDramaOf(config, key, dramas) {
+function quizDramaOf(config, key, dramas, dr) {
   const v = (config.quizDramas || {})[key];
   if (!v) return null;
   const ids = Array.isArray(v) ? v : v.ids;
@@ -691,7 +691,15 @@ function quizDramaOf(config, key, dramas) {
   const reconstructed = !Array.isArray(v) && !!v.reconstructed;
   const label = Array.isArray(v) ? null : (v.label || (reconstructed ? 'quizBoard' : null));
   if (label && !QUIZ_BOARD_LABELS.includes(label)) throw new Error(`events: quizDramas ${key}: label ${label} is not a quiz board label (${QUIZ_BOARD_LABELS.join(', ')})`);
-  return { ids, reconstructed, label };
+  // after (I-375d, 3rd Anniv. Pop Quiz 2/3/6): our own boards for the quest's original after scenes (the JP text-only boards
+  // 19005NN), one per after id of the record, every id among the available dramas
+  const after = Array.isArray(v) || v.after === undefined ? [] : v.after;
+  if (!Array.isArray(after) || !after.every(Number.isInteger)) throw new Error(`events: quizDramas ${key}: after is not a list of drama ids`);
+  const ownAfter = (dr && dr.afterIds) || [];
+  if (after.length && after.length !== ownAfter.length) throw new Error(`events: quizDramas ${key}: ${after.length} after boards for ${ownAfter.length} after scenes of the quest`);
+  const offAfter = after.filter((id) => !dramas.has(id));
+  if (offAfter.length) throw new Error(`events: quizDramas ${key}: after drama ${offAfter.join(', ')} is not among the available dramas`);
+  return { ids, reconstructed, label, after };
 }
 
 // sceneDramas entry of a quest key (I-348 part 1, user ruling 02-12-2026): {ids, label} | null. The original before scenes of a
@@ -1595,7 +1603,7 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       const dr = q.drama || {};
       // a quest of another record type flagged `quiz` (I-344 Part E ruling R-E1: the KHIII Pop Quiz of the CELEB EV-1091) too
       const quiz = (quizTypes.has(rec.type) || q0.quiz === true) && !!(dr.before || (dr.beforeIds || []).length);
-      const quizDrama = quiz ? quizDramaOf(config, key, dramas) : null;
+      const quizDrama = quiz ? quizDramaOf(config, key, dramas, dr) : null;
       // a quest with before scenes of its own (the key of a quest without any is not checked, as quizDramas)
       const sceneDrama = quiz || !(dr.before || (dr.beforeIds || []).length) ? null : sceneDramaOf(config, key, dr, dramas);
       // a quest whose original before / after scenes the worldwide resources serve (I-375): its own ids and types (config wwScenes)
@@ -1621,7 +1629,7 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
         if (wwScene && wwScene.label) item.labels.push(wwScene.label);
         item.labels.forEach((l) => { labels.add(l); used.add(l); });
         const offIds = quizDrama || sceneDrama ? [] : dr.beforeIds || [];
-        if (!wwScene && ((dr.before && !quizDrama && !sceneDrama) || dr.after)) { item.drama = { beforeIds: offIds, afterIds: dr.afterIds || [] }; labels.add('dramaOff'); }
+        if (!wwScene && ((dr.before && !quizDrama && !sceneDrama) || (dr.after && !(quizDrama && quizDrama.after.length)))) { item.drama = { beforeIds: offIds, afterIds: dr.afterIds || [] }; labels.add('dramaOff'); }
         // Event Coins go to the entry's board set (boardSetKey); without one they are logged, not paid (noBoardSet)
         if (coins) labels.add(entry.boardSetKey ? 'eventCoins' : 'noBoardSet');
       };
@@ -1759,7 +1767,7 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       const thumb = thumbOf(gen, stageId, mapKey, q.worldId);
       const before = quizDrama ? quizDrama.ids : sceneDrama ? sceneDrama.ids : wwScene ? wwScene.before : [];
       const beforeTypes = wwScene ? wwScene.beforeTypes : before.map(() => 0);
-      const after = wwScene ? wwScene.after : [], afterTypes = wwScene ? wwScene.afterTypes : [];
+      const after = wwScene ? wwScene.after : quizDrama ? quizDrama.after : [], afterTypes = wwScene ? wwScene.afterTypes : after.map(() => 0);
       put(out.stage, { ...JSON.parse(JSON.stringify(ref)), stageId, stageBinId: mapKey, id: stageId, name: ordinalName(q.name, donorRow, q0.stageId), mapName: room.name || ref.mapName, useAp: q.ap,
         chapterId: Math.floor(stageId / 1000), worldId: q.worldId, onlyDrama: 0, stageKind: STAGE_KIND, noPartner: r.noPartner || 0,
         // not the story row's hideIcon (a story boss quest hides its target: «???» on every event card of that world, bench 23-11)

@@ -54,4 +54,12 @@ function rowState(row, { shopFrom, shopTo, current, kept } = {}) {
 // entriesOf); make-events.js avatarCatalog turns such an entry into the BOARD entry of its census id (Part 7 Task 5). One rule for both.
 const informative = (e) => (['board', 'notice'].includes(e.noQuests) || !!e.scheduleLineOf) && !(e.quests || []).length && !(e.rows || []).some((r) => r.available);
 
-module.exports = { ptWeekday, weekdayOf, days, overlap, weekTo, weekDateAt, rowState, informative };
+// the name of an event for the player (Presents, popups): the original notice title without its leading edit tags
+// («[Edited on Nov. 1]», «[Updated 10/30]», «[Results]», «[Result Updated]»; I-381, tester 03-12); a name of tags only stays as it is
+const playerName = (name) => {
+  const s = String(name || '');
+  const t = s.replace(/^(\s*\[(?:edited|updated|results?|result updated)[^\]]*\]\s*)+/i, '').trim();
+  return t || s;
+};
+
+module.exports = { ptWeekday, weekdayOf, days, overlap, weekTo, weekDateAt, rowState, informative, playerName };

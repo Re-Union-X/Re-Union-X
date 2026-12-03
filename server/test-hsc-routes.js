@@ -24,7 +24,7 @@ const hscBlock = (r) => ({ era: 'C', rankingId: 8000 + r, scoreMedalListId: 0, s
     { startRank: 1, endRank: 10, score: 9000, label: 'original' }], scoreBonus: [26], donorRankingId: 6050 });
 const INDEX = () => ({ entries: [
   { censusId: 'E-1', evStageId: 29901, name: 'Plain Event', start: '2019-04-01', end: '2019-04-14', stageIds: [S1], available: true, quests: [quest(S1)] },
-  { censusId: 'H-1', evStageId: 29911, name: 'Spring Cup', type: 'HSC', start: '2019-04-08', end: '2019-04-14', stageIds: [SH], available: true, quests: [quest(SH)], hsc: hscBlock(1) },
+  { censusId: 'H-1', evStageId: 29911, name: '[Edited on Nov. 1]Spring Cup' /* I-381: the notice's edit tag never reaches the Presents */, type: 'HSC', start: '2019-04-08', end: '2019-04-14', stageIds: [SH], available: true, quests: [quest(SH)], hsc: hscBlock(1) },
   { censusId: 'H-0', evStageId: 29910, name: 'Winter Cup', type: 'HSC', start: '2019-03-01', end: '2019-03-07', stageIds: [SH0], available: true, quests: [quest(SH0)], hsc: hscBlock(0) },
 ] });
 // master rows (make-events.js hscRows): ranking.startRank..endRank = the rankingReward id range, rankingReward in rank order

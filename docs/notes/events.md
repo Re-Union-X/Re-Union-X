@@ -2988,3 +2988,20 @@ Aced: «You! I deemed you unworthy ... I could use someone like you in my Union�
 Aced»), 2420902..05 = lines 04-09 (Aced: «You are indeed worthy! ... you must disappear!» - «Ira!» - «This ends now.»). So Ira
 stepping in at the close of Pt. 1 is the original non-Ursus scene, and its showing to an Anguis player proves the client applies
 the type-1 Union offset on event stages too. Target Master Aced for Anguis Pt. 1 = khuxwiki «The Keyblade War» table.
+
+### I-375d: the after boards of the 3rd Anniversary quiz, Dark-Winged Warrior reruns (03-12)
+
+Remaining `dramaOff` after master rev 438: EV-0600 Halloween Scenario (2 lwf, ruling pending), EV-1032 Fetching the Dwarfs Pt. 1
+(ruling pending), EV-0763 Pop Quiz 2/10, 3/10, 6/10 (after scenes), EV-0565 / EV-1093 Dark-Winged Warrior 12/12.
+- **Dark-Winged Warrior 12/12 reruns.** EV-0565 and EV-1093 list the same donor stage 735020 as EV-0764 and share its stage row
+  4000041, which already plays the WW scenes 2340901 / 2341001 (wwScenes EV-0764/+110). Only the label was wrong (the Details said
+  «scenes off» while they play): wwScenes keys EV-0565/+110 and EV-1093/+110 with the same ids. Stage row unchanged.
+- **3rd Anniv. Pop Quiz after boards.** The donor rows 740271 / 740272 / 740275 have an after drama (1900503 / 1900505 / 1900509):
+  in JP 4.3.1 the same 320-byte quiz script as 1900501 (only the picture id differs, every revision checked) on a text-only board
+  (JP revisions `39103.00000074`, `39105.00000081`, `39109.00000086`: panel, no separators, centred text explaining the answer).
+  The English text is the khuxwiki «after-quest text» already in `quiz_texts.json` (`afterText`). Private builder
+  `tmp/i375d/build_after_boards.py`: panel rectangle of the JP board, board.py renderer (same art, font, edge and shadow as the
+  approved question boards), paragraph break as JP (63 px). Plan `quiz_dramas.json`: one more board per stage with `"after": true`
+  (dramas 1906189..1906191, pictures 39489..39491); `event_config.json` quizDramas `after` (make-events.js `quizDramaOf`: one
+  board per after scene of the record, every id available, else the run stops; test `quiz_after_board`). Label stays quizBoard.
+- **Served:** master rev 439 (stage rows 4000021 / 4000022 / 4000025 get `validAfterDrama 1`), resources 240 (`-Append`).

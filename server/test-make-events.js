@@ -1139,6 +1139,23 @@ const tests = {
     assert.ok(item.served);
     assert.deepStrictEqual(item.boosters, [{ objective: 0, slot: 0, emblemName: 'P Booster +10%' }, { objective: 0, slot: 1, emblemName: 'P Booster +10%' }]);
   },
+  // I-375d: a quiz quest with an original after scene (3rd Anniv. Pop Quiz 2/3/6, JP text-only boards 19005NN) shows our own
+  // after board (quizDramas after): no dramaOff; without it the after scene stays off; a wrong count or a missing drama stops
+  quiz_after_board() {
+    const qz = () => quest(700720, 1, [501], { drama: { before: 1, after: 1, beforeIds: [1900502], afterIds: [1900503] } });
+    const recs = () => [record('E-QF', [qz()], { type: 'QUIZ' })];
+    const run = (v, dramas) => me.buildEvents(recs(), { ...CONFIG, quizDramas: { 'E-QF/+0': v } }, master(), undefined, {}, null, null, { dramas });
+    const off = run({ ids: [1990031], reconstructed: true }, [1990031]);
+    assert.ok(entry(off, 'E-QF').labels.includes('dramaOff'), 'after scene without its board: off');
+    assert.deepStrictEqual([off.stage[0].validAfterDrama, off.stage[0].afterDramaId], [0, []]);
+    const on = run({ ids: [1990031], reconstructed: true, after: [1990032] }, [1990031, 1990032]);
+    const q = entry(on, 'E-QF').quests[0];
+    assert.ok(q.served && !entry(on, 'E-QF').labels.includes('dramaOff') && !q.drama, JSON.stringify(q));
+    assert.deepStrictEqual([on.stage[0].validAfterDrama, on.stage[0].afterDramaId, on.stage[0].afterDramaType], [1, [1990032], [0]]);
+    assert.deepStrictEqual(on.stage[0].beforeDramaId, [1990031]);
+    assert.throws(() => run({ ids: [1990031], after: [1990032, 1990033] }, [1990031, 1990032, 1990033]), /2 after boards for 1/);
+    assert.throws(() => run({ ids: [1990031], after: [1990032] }, [1990031]), /after drama 1990032/);
+  },
   // fix round 1 (M2): a drama id of quizDramas that is not among the available dramas stops the run
   quiz_drama_must_exist() {
     const qz = quest(700710, 1, [501], { drama: { before: 1, after: 0, beforeIds: [1900501], afterIds: [] } });

@@ -383,11 +383,11 @@ const tests = {
     assert.deepStrictEqual(w.player.avatarParts, [40083, 41083]);
     assert.deepStrictEqual(w.grants, [{ type: 2, id: 0 }], 'the Jewels of objective 3 once');
   },
-  // a rerun sharing the stage row of an earlier run (make-events.js sharedWith): its objectives are paid once in all, whichever
-  // record the player clears it from (the same stage id)
-  rerun_shared_objectives_once() {
-    // fix round 1: the index and the stage row of make-events.js for two records with the same quest; cleared first from the card
-    // of the first run, then through the second record's entry and card (its own quest item and stage id)
+  // I-380 (user ruling 03-12-2026): a rerun sharing the stage row of an earlier run (make-events.js sharedWith) keeps its own
+  // progress: each run lists the quest fresh and pays its first-clear items and objectives again; a replay inside one run pays
+  // nothing; an older save's cleared[stageId] counts for the run that built the row and moves under its key
+  rerun_own_progress() {
+    // the index and the stage row of make-events.js for two records with the same quest
     const me = require('./make-events');
     const cfg = { ...JSON.parse(fs.readFileSync(path.join(__dirname, 'event_config.json'), 'utf8')), serve: null };
     const story = { stageId: 1001, stageBinId: 0, id: 1, name: 'Story', mapName: 'Room', useAp: 9, worldId: 1, stageKind: 1, validSubmission: 1 };
@@ -398,20 +398,37 @@ const tests = {
     const out = me.buildEvents([rec('R-1', '2019-04-01', '2019-04-07'), rec('R-2', '2019-04-08', '2019-04-14')], cfg, { stage: [story], evStage: [], enemy: [{ enemyId: 501, name: 'Foe' }] });
     const [r1, r2] = out.index.entries;
     assert.deepStrictEqual([out.stage.length, r2.quests[0].sharedWith, r2.quests[0].stageId], [1, 'R-1', r1.quests[0].stageId]);
+    const sid = r1.quests[0].stageId;
     const w = world({ index: out.index });
     w.tables.stage = out.stage;
     w.week = { shopFrom: '2019-04-01', shopTo: '2019-04-07' };
-    const sid1 = w.ev.events()[0].stages[0].stageId;
-    w.ev.onStageClear(sid1, [1, 3]);
+    w.ev.onStageClear(sid, [1, 3]);
     assert.deepStrictEqual(w.objectives.map((o) => o.n), [1, 3]);
+    assert.deepStrictEqual(w.player.events.cleared[`R-1:${sid}`], [1, 3]);
+    w.scores[sid] = 100;
+    w.ev.onStageClear(sid, [1, 3]);
+    assert.deepStrictEqual(w.objectives.map((o) => o.n), [1, 3], 'a replay in the same run pays nothing');
+    // the next run: listed fresh, pays every objective again
     w.week = { shopFrom: '2019-04-08', shopTo: '2019-04-14' };
     const card2 = w.ev.events().find((c) => c.eventStageId === r2.evStageId);
-    const sid2 = r2.quests[0].stageId;
-    assert.ok(card2 && card2.stages[0].stageId === sid2, 'the card of the second record lists its quest');
-    assert.deepStrictEqual(card2.stages[0].clearMissionIds, [1, 3], 'done on the rerun card too');
-    w.ev.onStageClear(sid2, [1, 2, 3]);
-    assert.deepStrictEqual(w.objectives.map((o) => o.n), [1, 3, 2], 'from the rerun: only the objective never paid');
-    assert.strictEqual(w.ev.entryOfStage(sid2).censusId, 'R-1', 'the entry that built the row');
+    assert.ok(card2 && card2.stages[0].stageId === sid, 'the card of the second record lists the shared quest');
+    assert.deepStrictEqual([card2.stages[0].clearMissionIds, card2.stages[0].playStatus, card2.stages[0].score, card2.complete], [[], 0, 0, 0], 'fresh on the rerun card');
+    w.ev.onStageClear(sid, [1, 2, 3]);
+    assert.deepStrictEqual(w.objectives.map((o) => o.n), [1, 3, 1, 2, 3], 'the rerun pays its objectives again');
+    assert.deepStrictEqual(w.player.events.cleared[`R-2:${sid}`], [1, 2, 3]);
+    assert.deepStrictEqual(w.player.events.cleared[`R-1:${sid}`], [1, 3], 'the first run keeps its own progress');
+    assert.strictEqual(w.ev.events().find((c) => c.eventStageId === r2.evStageId).complete, 1);
+    assert.strictEqual(w.ev.entryOfStage(sid).censusId, 'R-1', 'the entry that built the row');
+    // an older save: cleared[stageId] belongs to the building run R-1 (shown there, not on R-2) and moves under its key
+    const old = world({ index: out.index, player: { name: 'Old', events: { kept: null, cleared: { [sid]: [1] } } } });
+    old.tables.stage = out.stage;
+    old.week = { shopFrom: '2019-04-01', shopTo: '2019-04-07' };
+    assert.deepStrictEqual(old.ev.events()[0].stages[0].clearMissionIds, [1], 'old progress on the first run');
+    old.ev.onStageClear(sid, [1, 2]);
+    assert.deepStrictEqual(old.objectives.map((o) => o.n), [2], 'objective 1 was paid before');
+    assert.deepStrictEqual([old.player.events.cleared[sid], old.player.events.cleared[`R-1:${sid}`]], [undefined, [1, 2]], 'moved under the run key');
+    old.week = { shopFrom: '2019-04-08', shopTo: '2019-04-14' };
+    assert.deepStrictEqual(old.ev.events()[0].stages[0].clearMissionIds, [], 'the rerun starts fresh');
   },
   // The Keyblade War part 3: a quest of another Union (index quest `union`) is not listed for the player; the completion reward
   // counts the common quests and the player's own Union version only (byUnion), and only when that Union is ready (readyUnions)

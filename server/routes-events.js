@@ -1,7 +1,14 @@
 // Event quest routes (Events Part 1, plan docs/superpowers/plans/2026-11-06-events-part1-framework.md Task 4): the event cards
 // of the Events tab (/stage/event category 2, after the raids: server.js lists [...raid().events(), ...events, ...]) and the
 // rewards of an event quest clear. The factory takes everything from server.js; state lives in player.events only:
-//   player.events = {kept: censusId | null, cleared: {stageId: [missionIds]}, bonus?: {censusId: {paidAt, noticeId}}}
+//   player.events = {kept: censusId | null, cleared: {stageId | "censusId:stageId": [missionIds]}, bonus?: {censusId: {paidAt, noticeId}}}
+// Per-run progress (I-380, user ruling 03-12-2026): a quest that several served entries list (the reruns of make-events.js sharedWith,
+// e.g. the four 2016 Daily Jewel runs EV-0007 / 0020 / 0033 / 0044 on the same 7 stages) keeps its clears per entry under
+// "censusId:stageId", so every run starts fresh and pays its first-clear items and objectives again, as each original run did.
+// The rows of one entry stay one run. An older save's cleared[stageId] of such a quest counts for the entry that built the stage
+// row (entryOfStage) and moves under its key at the next clear. A clear counts for the listed card of the quest (kept event first,
+// then the week's cards) whose run is not complete yet, else the first listed one, else the building entry. Boosters and kept
+// (pending) rewards stay once per stage.
 // Absent in older saves: the tab lists the served events with nothing cleared, and listing never writes the save.
 // Rewards (spec, «Rewards»): the objective rewards and the first-clear items of the stage row (submission*, validClearGetItem,
 // make-events.js) once per quest, paid here (server.js skips its own payment for event stages); drops on every clear by the
@@ -33,7 +40,7 @@ const timeWindows = require('./event-time-windows');
 const fs = require('fs');
 const path = require('path');
 const calendar = require('./event-calendar');
-const { rowState, ptWeekday, weekdayOf } = require('./calendar-util');
+const { rowState, ptWeekday, weekdayOf, playerName } = require('./calendar-util');
 const special = require('./special');
 const { windowInWeek } = require('./avatar-boards');
 
@@ -67,6 +74,34 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
       || entries().find((e) => (e.quests || []).some((q) => q.stageId === id) || (e.stageIds || []).includes(id)) || null;
   };
   const boardSetOf = (stageId) => { const e = entryOfStage(stageId) || {}; return e.boardSet || e.boardSetKey || null; };
+  // I-380: the census ids of the listable entries serving a quest (cached per index object)
+  let runsCache = null, runsIndex = null;
+  const runsOf = (stageId) => {
+    const ix = eventIndex();
+    if (ix !== runsIndex || !runsCache) {
+      runsIndex = ix; runsCache = new Map();
+      for (const e of entries().filter(calendar.listable)) {
+        for (const q of e.quests || []) {
+          if (!q.served) continue;
+          const l = runsCache.get(q.stageId) || [];
+          if (!l.includes(e.censusId)) l.push(e.censusId);
+          runsCache.set(q.stageId, l);
+        }
+      }
+    }
+    return runsCache.get(Number(stageId)) || [];
+  };
+  const multiRun = (stageId) => runsOf(stageId).length > 1;
+  const runKey = (censusId, stageId) => `${censusId}:${Number(stageId)}`;
+  // the clears of a quest in one run (undefined: never cleared in that run); a single-run quest keeps cleared[stageId]
+  const runCleared = (cleared, censusId, stageId) => {
+    const id = Number(stageId);
+    if (!multiRun(id) || !censusId) return cleared[id];
+    const v = cleared[runKey(censusId, id)];
+    if (v !== undefined) return v;
+    const owner = entryOfStage(id);
+    return owner && owner.censusId === censusId ? cleared[id] : undefined;
+  };
   // the Boosters of an event quest (index quest boosters) and the ones recorded for Part 6; reading never writes the save
   const boostersOf = (stageId) => { const id = Number(stageId), e = entryOfStage(id); return ((e && (e.quests || []).find((q) => q.stageId === id)) || {}).boosters || []; };
   const pendingBoosters = () => (Array.isArray(player.pendingBoosters) ? player.pendingBoosters : []);
@@ -105,23 +140,23 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
   const unionIds = (cb) => (cb.byUnion ? (cb.byUnion[ownUnion()] || []) : []);
   // now: the stage cleared by this call (onStageClear runs before server.js writes its stageScores, so its playStatus is not
   // there yet: fix round 1 of the Task 3 review), counted as cleared
-  const bonusDone = (cb, now = null) => {
+  const bonusDone = (cb, now = null, censusId = null) => {
     const cleared = view().cleared || {};
     const ids = [...(cb.stageIds || []), ...unionIds(cb)];
     if (cb.byUnion && !unionIds(cb).length) return false;
-    return ids.length > 0 && ids.every((id) => special.stageDone({ clearMissionIds: cleared[id] || [], playStatus: id === now ? 1 : (stageState(id) || {}).playStatus || 0 },
+    return ids.length > 0 && ids.every((id) => special.stageDone({ clearMissionIds: runCleared(cleared, censusId, id) || [], playStatus: id === now ? 1 : (stageState(id) || {}).playStatus || 0 },
       (stageRow(id) || {}).validSubmission || 0));
   };
   const bonusReady = (cb) => (cb.byUnion ? (cb.readyUnions || []).includes(ownUnion()) : !!cb.ready);
   function payBonus(e, now = null) {
     const cb = e && e.communityBonus;
     if (!addPresent || !cb || !bonusReady(cb) || !(cb.rewards || []).length) return false;
-    if (((player.events || {}).bonus || {})[e.censusId] || !bonusDone(cb, now)) return false;
+    if (((player.events || {}).bonus || {})[e.censusId] || !bonusDone(cb, now, e.censusId)) return false;
     const ev = state();
     ev.bonus ||= {};
     ev.bonus[e.censusId] = { paidAt: realNow(), noticeId: cb.noticeId || null };
     const what = cb.kind === 'completion' ? 'Completion reward' : 'Community goal bonus';
-    for (const r of cb.rewards) addPresent(r.type, r.id, r.num, `${what}: ${cb.name || e.name || e.censusId}`);
+    for (const r of cb.rewards) addPresent(r.type, r.id, r.num, `${what}: ${playerName(cb.name || e.name) || e.censusId}`);
     log(`[event] ${e.censusId}: ${what.toLowerCase()} paid (${cb.rewards.map((r) => `${r.name || `type ${r.type} id ${r.id}`} x${r.num}`).join(', ')})`);
     return true;
   }
@@ -134,10 +169,13 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
   function onStageClear(stageId, cleared = []) {
     if (!isEventStage(stageId)) return false;
     const id = Number(stageId), row = stageRow(id), ev = state();
-    const before = ev.cleared[id];
+    // I-380: the run this clear counts for (a quest several entries list), its own progress
+    const runId = multiRun(id) ? playedRun(id) : null;
+    const before = runCleared(ev.cleared, runId, id);
     // Event Coins (type 15) go into the balance of the entry's board set (routes-event-boards.js); an entry without a set
-    // pays none (logged), never Raid Coins
-    const setKey = boardSetOf(id);
+    // pays none (logged), never Raid Coins; a rerun pays into its own entry's set
+    const runEntry = runId ? entryOf(runId) : null;
+    const setKey = (runEntry && (runEntry.boardSet || runEntry.boardSetKey)) || boardSetOf(id);
     const pay = (type, what, fn, num) => {
       if (type !== COIN_TYPE) { fn(); return; }
       if (setKey && addEventCoins && addEventCoins(setKey, num)) return;
@@ -168,10 +206,18 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
       if (!payable(t, row.submissionItemId?.[n - 1])) { recordPending(id, n, 0, t, row.submissionItemId[n - 1], row.submissionItemNum?.[n - 1]); continue; }
       pay(row.submissionRewardType?.[n - 1], `objective ${n}`, () => grantObjective(row, n), row.submissionItemNum?.[n - 1]);
     }
-    ev.cleared[id] = [...new Set([...done, ...fresh])].sort((a, b) => a - b);
-    // the community-goal bonus of every entry that counts this quest
+    const now = [...new Set([...done, ...fresh])].sort((a, b) => a - b);
+    if (runId) {
+      ev.cleared[runKey(runId, id)] = now;
+      // an older save's progress of the building entry moves under its key
+      const owner = entryOfStage(id);
+      if (owner && owner.censusId === runId) delete ev.cleared[id];
+      log(`[event] ${id}: cleared in the run ${runId} (objectives ${now.join(', ') || 'none'})`);
+    } else ev.cleared[id] = now;
+    // the community-goal bonus of every entry that counts this quest (a multi-run quest: only the run played)
     for (const e of entries()) {
       const cb = e.communityBonus || {};
+      if (runId && e.censusId !== runId) continue;
       if ((cb.stageIds || []).includes(id) || unionIds(cb).includes(id)) payBonus(e, id);
     }
     return true;
@@ -338,21 +384,38 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
     return { code: 200, body: { ok: true } };
   }
 
+  // I-380: the entry a clear of a multi-run quest counts for: the listed cards (kept event first, then the week's) that list it, the
+  // first whose run is not complete, else the first listed; none listed (the week changed during the quest): the building entry
+  function playedRun(stageId, realMs = realNow()) {
+    const id = Number(stageId), cleared = view().cleared || {};
+    const listed = [];
+    const kept = keptEntry(realMs);
+    if (kept) for (const c of keptCards(kept, realMs)) if (c.quests.some((q) => q.stageId === id)) listed.push(kept);
+    for (const c of calendar.currentCards(eventIndex(), storyWeek(), realMs)) if (c.quests.some((q) => q.stageId === id)) listed.push(c.entry);
+    const n = Math.min(3, (stageRow(id) || {}).validSubmission || 0);
+    const open = listed.find((e) => { const m = runCleared(cleared, e.censusId, id); return m === undefined || !special.stageDone({ clearMissionIds: m, playStatus: 1 }, n); });
+    const e = open || listed[0] || entryOfStage(id);
+    return e ? e.censusId : null;
+  }
+
   // /stage/event category 2, after the raids: the kept event (its cards with the KEPT tab), then one card per built original
   // evStage row (Part 2 Task 5: own eventStageId, card, eventType) of the events of the week, with its open served quests. endTime: the end of the real day when the entry or one of its open quests has days (a short-window
   // event or quest; `days: []` is no days), else of the real week (as the raids).
   function events(realMs = realNow()) {
     const cleared = view().cleared || {};
-    const stageOf = (q) => {
+    const stageOf = (q, e) => {
       const st = stageState(q.stageId);
       // a High Score quest shows its HSC best in the «High Score» bar (hscBest, routes-hsc.js: null for any other quest)
       const hs = hscBest ? hscBest(q.stageId) : null;
-      return { stageId: q.stageId, useAp: Number(q.ap) || 0, score: hs == null ? st.score : hs, playStatus: st.playStatus, clearMissionIds: [...(cleared[q.stageId] || [])] };
+      const mine = runCleared(cleared, e && e.censusId, q.stageId);
+      // I-380: a rerun never cleared in its own run shows as new (NEW badge, no stars)
+      const fresh = multiRun(q.stageId) && mine === undefined;
+      return { stageId: q.stageId, useAp: Number(q.ap) || 0, score: fresh ? 0 : hs == null ? st.score : hs, playStatus: fresh ? 0 : st.playStatus, clearMissionIds: [...(mine || [])] };
     };
     const objectives = (id) => Math.min(3, (stageRow(id) || {}).validSubmission || 0);
     const hasDays = (x) => Array.isArray(x.days) && x.days.length > 0;
     const card = (e, row, quests, kept = false) => {
-      const stages = quests.map(stageOf);
+      const stages = quests.map((q) => stageOf(q, e));
       return {
         stages,
         eventStageId: row.evStageId,
