@@ -548,7 +548,7 @@ The **Riku & Moogle** 6★ Medal, a drop of the August and September 2019 coin e
 
 ### Boosters — rebuilt effects, timed from pickup
 
-The **Boosters** are back: **461 Boosters**, paid by 62 event quests, 267 Event Board cells, 3 Raid Board cells and 79 Avatar Board cells. As in the original game, a Booster raises the damage of the Medals it names, or the slot multipliers of the Keyblade it names, until it expires: you see it in your profile (**Boosters**, with its expiry), as the light-blue **+N%** plate on the Medal Details screen, and in battle. Different Boosters add up.
+The **Boosters** are back: **471 Boosters**, paid by 62 event quests, 267 Event Board cells, 3 Raid Board cells and 89 Avatar Board cells. As in the original game, a Booster raises the damage of the Medals it names, or the slot multipliers of the Keyblade it names, until it expires: you see it in your profile (**Boosters**, with its expiry), as the light-blue **+N%** plate on the Medal Details screen, and in battle. Different Boosters add up.
 
 No original Booster record with its effect values survives: each effect is **rebuilt from the Booster's original description** (the attribute, Upright or Reversed, the group of Medals or the Keyblade it names, and its value). The Medals of a group are the ones the original game data assigns to that Booster.
 
@@ -880,6 +880,8 @@ Limited **Avatar Boards** are back, following your Story week; a board you buy i
 
 The **Avatar Board Catalog** (in the **Game Catalog** of Events) lets you keep one past board (not original).
 
+The **Limited VIP Boards** are back, paid with **Limited VIP Coins** from a Weekly Mission and the Shop deals (not original).
+
 ### Avatar boards — weekly boards, bought ones kept
 
 The limited boards of **Avatar Boards** are back: **367 boards on sale for Jewels** (outfits, skills, Gems, Medals and Jewel Boosters) and **123 free boards** (the Avatar Coin boards, whose cells cost Avatar Coins, and 8 boards given when your player level reaches theirs). Like the Shop, each Story week lists the boards of the matching week of the original game, and «Offer ends in» counts down to the end of your Story week (not original) (the original counted to the board's own last day).
@@ -891,6 +893,16 @@ The **Start-Up Boost Board** (100 Jewels) is on sale in every Story week, with n
 6 skills of the skill boards were missing from the surviving game data and come from another copy of the original data: they work as in the original game, but their description is empty, because no text for them survives.
 
 Most board cards are the original pictures. 42 cards whose files did not survive are cut from screenshots of the original game and from the community wiki, with their corners cleaned and lightly sharpened (rebuilt).
+
+### Limited VIP Boards — Trait Medal sets, Limited VIP Coins
+
+The **Limited VIP Boards** are back: **1288 boards in 192 sets** (mostly Trait Medal boards of 2019-2021, many of their Medals obtainable nowhere else). Each set is handed out in **Avatar Boards** during its original dates, one board after the other: the next board appears when the one before is complete. Their cells are paid with **Limited VIP Coins**.
+
+You earn Limited VIP Coins **in two ways**: the new Weekly Mission **«Bonus: complete the other 10 Weekly Missions»** gives **150 Limited VIP Coins** each week (not original), and every **Shop deal** that gave them in the original game gives them again with each draw (10 for most deals, as printed on their banner). The **Banner Catalog** finds those deals: **Filters**, **DRAW BONUS**, **Limited VIP Coins**.
+
+In the original the coins came almost only with paid deals and the boards cost far more than a player could earn: here **every cell costs a quarter of its original price, and no board costs more than 300 Limited VIP Coins** (not original). The coins **never expire** (not original): the game still says they are lost when the event ends, but on this server they stay.
+
+Past sets can be found and kept in the Avatar Board Catalog like the other boards (**Filters**, **TYPE**, **Limited VIP Boards**).
 
 ### Avatar Board Catalog — list past boards, keep one
 

@@ -53,6 +53,7 @@ const SUMMARY = {
   'Avatar boards': [
     'Limited **Avatar Boards** are back, following your Story week; a board you buy is yours for good.',
     'The **Avatar Board Catalog** (in the **Game Catalog** of Events) lets you keep one past board {not original}.',
+    'The **Limited VIP Boards** are back, paid with **Limited VIP Coins** from a Weekly Mission and the Shop deals {not original}.',
   ],
   'SP Chip & Dale': [
     'The **SP Chip & Dale** 6★ Medal, an event reward, is back with a community render {rebuilt}.',
@@ -156,6 +157,7 @@ const ONELINER = {
   },
   'Avatar boards': {
     'Avatar boards': 'weekly boards, bought ones kept',
+    'Limited VIP Boards': 'Trait Medal sets, Limited VIP Coins',
     'Avatar Board Catalog': 'list past boards, keep one',
   },
   'SP Chip & Dale': {

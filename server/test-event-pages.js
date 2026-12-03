@@ -1078,7 +1078,8 @@ const tests = {
     const kb = Buffer.byteLength(raw, 'utf8') / 1024;
     // 125: +3 KB for the «How it works» section card CSS of the header (detail-cards.js HEAD_CSS, user 26-11)
     // 130: +3.2 KB for the PROGRESS icon of every row (In progress / Not started beside the crown, user 30-11)
-    assert.ok(kb < 130, `Avatar Board Catalog ${kb.toFixed(1)} KB packed (budget 130 KB)`);
+    // 230: +81 KB for the 192 Limited VIP Board entries (I-330, 03-12: 463 entries instead of 271)
+    assert.ok(kb < 230, `Avatar Board Catalog ${kb.toFixed(1)} KB packed (budget 230 KB)`);
   },
   // each board line of the Avatar Board page carries its card (a held board or a plain card: the neutral box)
   board_page_cards() {

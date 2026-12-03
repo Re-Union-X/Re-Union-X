@@ -777,6 +777,7 @@ const BOARD_LABEL_TEXT = {
   vipReturning: 'The same boards in every run',
   vipChainsAllWindows: 'More board chains in the game data than runs on khuxwiki: every chain is listed in every run',
   vipCostQuarter: 'Node costs are a quarter of the original (rounded up): the original costs were unfair without paying',
+  vipCostCap: 'No board costs more than 300 Limited VIP Coins: its node costs are lowered in proportion',
 };
 const num = (n) => Number(n).toLocaleString('en-US');
 const boardPrice = (b) => (b.type === 1 || b.type === 11 ? 'Handed out' : Number(b.price) > 0 ? `${num(b.price)} Jewels` : '—');
@@ -807,7 +808,7 @@ function avatarBoardsSection(e, ctx, onEventPage = false) {
     return `<script>${BOARD_NC_JS}</script><h2>Limited VIP Boards</h2>${cards.boardTable(rows, { currency: 'Limited VIP Coins', extraHeads: ['Dates', 'Price', 'Status'], cls: 'bt ab kc3 kg4' })}${notes}`
       + '<p class="n">Limited VIP Boards are handed out in Avatar Boards during their dates; their nodes are opened with Limited VIP Coins. '
       + 'You earn Limited VIP Coins by completing all the Weekly Missions of a week and with the Shop deals that gave them in the original game. '
-      + 'Each board opens after the one before it is complete. Node costs are a quarter of the original (not original: the original costs '
+      + 'Each board opens after the one before it is complete. Node costs are a quarter of the original, and no board costs more than 300 (not original: the original costs '
       + `could only be met by paying). A past entry can be kept in the ${onEventPage ? `<a href="${esc(boardLink)}">Avatar Board Catalog ›</a>` : 'Avatar Board Catalog'} `
       + 'and its boards are listed in Avatar Boards again (an addition of this server, not original).</p>';
   }

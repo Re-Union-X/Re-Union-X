@@ -202,7 +202,7 @@ function avatarBoardLines(f) {
     ...(f.vip ? ['## Limited VIP Boards',
       `The **Limited VIP Boards** are back: **${f.vip} boards in ${f.vipSeries} sets** (mostly Trait Medal boards of 2019-2021, many of their Medals obtainable nowhere else). Each set is handed out in **Avatar Boards** during its original dates, one board after the other: the next board appears when the one before is complete. Their cells are paid with **Limited VIP Coins**.`,
       'You earn Limited VIP Coins **in two ways**: the new Weekly Mission **«Bonus: complete the other 10 Weekly Missions»** gives **150 Limited VIP Coins** each week {not original}, and every **Shop deal** that gave them in the original game gives them again with each draw (10 for most deals, as printed on their banner). The **Banner Catalog** finds those deals: **Filters**, **DRAW BONUS**, **Limited VIP Coins**.',
-      'In the original the coins came almost only with paid deals and the boards cost far more than a player could earn: here **every cell costs a quarter of its original price** {not original}. The coins **never expire** {not original}: the game still says they are lost when the event ends, but on this server they stay.',
+      'In the original the coins came almost only with paid deals and the boards cost far more than a player could earn: here **every cell costs a quarter of its original price, and no board costs more than 300 Limited VIP Coins** {not original}. The coins **never expire** {not original}: the game still says they are lost when the event ends, but on this server they stay.',
       'Past sets can be found and kept in the Avatar Board Catalog like the other boards (**Filters**, **TYPE**, **Limited VIP Boards**).'] : []),
     '## Avatar Board Catalog',
     'The **Avatar Board Catalog** is {not original}: open it from the **Game Catalog** banner, the first of the **Events** tab (its **Details**, then **Avatar Board Catalog**). It lists every past board with its dates, prices and card. Its **Filters** find boards by group, by **Bought** / **Not bought** and by **Progress** (counted on the board cells).',
@@ -674,7 +674,7 @@ const EVENT_GROUPS = [
   { title: 'Bonus Times & login bonuses', sections: ['Bonus Times', 'Special login bonuses', 'Lux Boost'] },
   { title: 'Events of 2016-2018', sections: ['Events of 2016-2018', 'Gem quests', 'Org XIII events'] },
   { title: 'Event enemies', sections: ['Enemy graphics'] },
-  { title: 'Avatar boards', sections: ['Avatar boards', 'Avatar Board Catalog'] },
+  { title: 'Avatar boards', sections: ['Avatar boards', 'Limited VIP Boards', 'Avatar Board Catalog'] },
   { title: 'SP Chip & Dale', sections: ['SP Chip & Dale'] },
 ];
 function eventNotices() {
