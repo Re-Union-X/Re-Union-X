@@ -3005,3 +3005,48 @@ Remaining `dramaOff` after master rev 438: EV-0600 Halloween Scenario (2 lwf, ru
   (dramas 1906189..1906191, pictures 39489..39491); `event_config.json` quizDramas `after` (make-events.js `quizDramaOf`: one
   board per after scene of the record, every id available, else the run stops; test `quiz_after_board`). Label stays quizBoard.
 - **Served:** master rev 439 (stage rows 4000021 / 4000022 / 4000025 get `validAfterDrama 1`), resources 240 (`-Append`).
+
+### I-375e: the Halloween Scenario cutscenes 2321201 / 2321301 in English (03-12)
+
+User ruling 03-12: rebuild in English. EV-0600 «Find the Keyblade Wielders #1» (before 2321201) and «#10» (after 2321301), JP 4.3.1
+lwf only (no WW copy under any id).
+- **What the lwf shows.** The dialogue is not inside the lwf: events `dispString_2023212NN` / `2023213NN` make the client draw
+  `text/drama/<id>.txt` in the balloons (as the WW cutscenes, e.g. 202321401..416). Cited: 2321201 201-204, 207-213 (205 / 206 not
+  cited); 2321301 301-311 (JP has no 306 file: the original JP scene showed an empty box there, label «そうだね»). The Japanese
+  label / linkage strings («たすけて», «こわいよー» ...) are Flash names, never drawn. The only drawn words: the lettering «たすけて───»
+  of `80_etc_mc_txt_help_mov` (2321201, twice: wiki «???: Help...»), four glyph pictures (ビットマップ 6/5/4/3, 20 px cells,
+  24 px pitch, typed in with fades) and a dash picture (ビットマップ 2, three copies; no words, kept).
+- **English lines** (private `tmp/i375e/texts`, khuxwiki `/Script`, every word in order, split only at sentence boundaries):
+  2321201: 201 «It's scary in here.» 202 «Is this where you're meeting the others?» 203 «Maybe they're hiding somewhere waiting to
+  jump out and frighten you!» 204 «It is Halloween, after all.» 207 «See?» 208 «They're trying to scare you.» 209 «Help!» 210
+  «${PLAYER}, help me!» 211 «I'm so scared!» (JP こわいよー) 212 «Run, ${PLAYER}!» (JP 来ちゃダメよ; the wiki lists it before 211, the
+  two boxes open 5 frames apart, labels 1243 / 1248) 213 «...Maybe I was wrong.»; the two «Help...» = the lettering.
+  2321301: 301 «Thanks for coming to our rescue, ${PLAYER}.» 302 «The whole thing was Moogle Head's fault! He invited you here to
+  try to scare you.» 303 «Who knew this place would really be haunted?» 304 «Where is he anyway?» 305 «Let's wait outside. This
+  place gives me the creeps.» 306 «Okay!» 307 «Let's go outside and join in the Halloween fun!» 308 «Ha!» 309 «Gotcha, kupo!» 310
+  «Trick or Treat!» 311 «...Guys? Wait for me!» (the wiki line «Ha! Gotcha, kupo! Trick or Treat!» over the three Mog boxes
+  クポー！ / お菓子をくれないと…… / いたずらしちゃうクポ！). Manual line breaks at ~28 characters, as the WW cutscene texts.
+- **Lettering** {rebuilt}: H E L P in DFPSoGei-W5, the game's own font (user review 03-12), white, size 23 (the font's caps beside
+  its kana of the JP glyph height), strokes eroded at 8x until the ink of the four letters equals the four kana (385 px), each
+  letter centred in its JP cell, same texture sizes; private
+  `tmp/i375e/build_help_glyphs.py` -> `tmp/i375e/rebuilt/2321201`; the dash pictures stay.
+- **Textures the JP dump lacks.** The JP container stores identical files once: 2321201 declares 77 textures (36 absent, Chirithy
+  and the balloons among them), 2321301 414 (321 absent: the four Keyblade Wielders' parts). Private recovery (`tmp/i375e`
+  sig.py, recover.py / recover2b.py, recover3.py; result `tmp/i375e/recovered/<id>`): (1) the same placement signature (size +
+  every placement matrix of the bitmap) in another cutscene, WW 23xxxxx (served index) or JP (553 folders), identical pixels;
+  between pixel groups the one with most copies wins (user review 03-12: preferring a JP copy picked a light 97x24 ellipse of JP
+  2021501 for the characters' floor shadow, 1 copy, against the dark shadow of 162 cutscenes); (2) a texture whose size matches exactly one JP-present texture of the same lwf (Flash duplicates, e.g.
+  eight 62x70 head pieces); (3) the last four (Mog's held item 165x71, kira 50x50, 35x35, 136x55) by exact signature in JP
+  2400101. Every declared texture is now covered (515 files). Renders: `tmp/i375e/review` (r1201_v3_*, r1301_v3_*, help_lettering_jp_en). The Afro wielder's white afro, swirl glasses and
+  yellow nose are his worldwide look (identical in the WW cutscene 2340801, `r1301_v3_afro_vs_ww.png`). Uncertain textures (58, a
+  candidate group with other pixels exists: mostly face expression variants of the same slot) listed in `tmp/i375e/uncertain.tsv`.
+- **Served by** `recon/tools/event_lwf_scenes.py` (plan `event_lwf_scenes.json`, run by make_quiz_dramas.py, so by
+  build-resources.ps1; test `test_event_lwf_scenes.py`): JP lwf as it is, textures rebuilt > JP > recovered, English texts;
+  stops on any gap, on Japanese in a line, on a drama or text id the WW index serves. Sounds the lwf cites and WW lacks
+  (quest_se_1047event1_01/02, quest_se_1048event1_01 = AKB 512001790 / 512001800 / 512101810) come from jp_sound_effects.py
+  in the same build. Map background event `mapBG_3840_1560_DB_0025_00_00`: room DB_0025_00_00 is in rooms_gen (bench check).
+- **Wiring.** event_config.json wwScenes EV-0600/+0 before [2321201], EV-0600/+90 after [2321301], new label
+  `sceneLwfTranscript` (make-events.js WW_SCENE_LABELS / GENERATED_LABELS, reasonText, event-pages.js), Notices paragraph
+  (routes-info-album.js, {not original} / {rebuilt}). EV-0600 loses dramaOff at the next regen after make_quiz_dramas.py.
+
+- **User review 03-12:** renders approved (HELP in DFPSoGei-W5, floor shadow ranked by cutscene votes, the Afro wielder's head = the WW 2340801 one). Fetching the Dwarfs Pt. 1 (EV-1032/+0): the 19 before-quest lines of the khuxwiki script, one per JP box with the same speakers; the «During quest» line is map talk, not part of the scene (no reorder needed).

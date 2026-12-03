@@ -88,7 +88,7 @@ const NOT_SERVED = 'not served yet';
 const GENERATED_LABELS = ['boardArt', 'boosterEffect', 'wholeDay', 'communityBonus', 'completionReward', 'dramaOff', 'eventCoins', 'wwEnemy', 'wikiAp', 'boardsLater', 'noCoinSource', 'boosterLater', 'noBoardSet', 'quizBoard',
   'quizBoardFootage', 'quizBoardScreenshot', 'wikiRoom', 'dropsCalibrated', 'coinDropsRebuilt', 'originalDrops', 'jpTwinMap', 'levelShifted', 'mapPartShared', 'mapHeaderRebuilt', 'roomTilesRebuilt', 'mapPartRebuilt', 'seriesLayoutTwin', 'jpReplayLayoutTwin', 'wikiAreas',
   'hscThresholds', 'damageContest', 'chanceSpawns', 'materialSpots', 'raidSummonLater', 'openWindowsReconstructed', 'openAllDay', 'bonusHoursFactor', 'bonusHoursLater',
-  'sceneScreenshot', 'timeThresholds', 'sceneTranscript', 'sceneWwText', 'sceneFootage'];
+  'sceneScreenshot', 'timeThresholds', 'sceneTranscript', 'sceneWwText', 'sceneFootage', 'sceneLwfTranscript'];
 // the labels a sceneDramas entry may give its quest (I-348 part 1): the original scene's picture taken from a screenshot of the
 // original worldwide game (sceneScreenshot)
 const SCENE_LABELS = ['sceneScreenshot'];
@@ -97,7 +97,9 @@ const SCENE_LABELS = ['sceneScreenshot'];
 // original worldwide text files recovered from the 2018 WW download container, the script (identical) and some portraits from
 // the Japanese data (sceneWwText); I-375 The Hidden Menace: the JP board script with its picture's board replaced by the board of
 // footage of the worldwide game, fitted to the screen (sceneFootage, event_scenes.json "footage")
-const WW_SCENE_LABELS = ['sceneTranscript', 'sceneWwText', 'sceneFootage'];
+// I-375e (03-12-2026): a JP-only lwf cutscene (event_lwf_scenes.py) with the English lines of the khuxwiki transcript, the words
+// drawn in it rebuilt in English (sceneLwfTranscript)
+const WW_SCENE_LABELS = ['sceneTranscript', 'sceneWwText', 'sceneFootage', 'sceneLwfTranscript'];
 // the labels a quizDramas entry may give its board (Part 4 Task 6): rebuilt from the khuxwiki text (quizBoard, the default of
 // reconstructed true), redrawn from footage of the original (quizBoardFootage), taken from a screenshot of the original
 // (quizBoardScreenshot)

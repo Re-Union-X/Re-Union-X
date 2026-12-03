@@ -2586,6 +2586,9 @@ function userObject(now) {
     fleezedDatetime: now,
     isAdult: 1,
     nativeTagName: '', // max 14 byte; letto solo da GET /user (modo 1)
+    // I-018: «Save User Data» rebuilds this record from the stored GET /user and copies mbaasObjectId as a string with no check
+    // (null read at 0xed4234 when absent); the normal parsers ignore it
+    mbaasObjectId: '',
   };
 }
 

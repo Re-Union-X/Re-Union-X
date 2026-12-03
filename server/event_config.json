@@ -287,9 +287,11 @@
   "EV-0576/+102": {"after": [1000804], "afterTypes": [0], "label": "sceneTranscript"},
   "EV-0576/+104": {"after": [1000810, 1000815, 1000818, 1000819], "afterTypes": [0, 0, 0, 0], "label": "sceneTranscript"},
   "EV-0576/+105": {"after": [1000824, 1000845], "afterTypes": [0, 0], "label": "sceneTranscript"},
+  "EV-0600/+0": {"before": [2321201], "beforeTypes": [0], "label": "sceneLwfTranscript"},
   "EV-0600/+10": {"after": [1000101], "afterTypes": [0], "label": "sceneTranscript"},
   "EV-0600/+40": {"after": [1000104], "afterTypes": [0], "label": "sceneTranscript"},
   "EV-0600/+70": {"after": [1000107], "afterTypes": [0], "label": "sceneTranscript"},
+  "EV-0600/+90": {"after": [2321301], "afterTypes": [0], "label": "sceneLwfTranscript"},
   "EV-0764/+0": {"before": [1001201, 1001203], "beforeTypes": [0, 0], "label": "sceneTranscript"},
   "EV-0764/+50": {"before": [1001206], "beforeTypes": [0], "after": [1001208], "afterTypes": [0], "label": "sceneTranscript"},
   "EV-0764/+80": {"before": [1001210], "beforeTypes": [0], "after": [1001212], "afterTypes": [0], "label": "sceneTranscript"},
@@ -567,7 +569,8 @@
   "sceneScreenshot": "The worldwide picture of this explanation scene is not in the surviving game files: the original English board comes from a screenshot of the original worldwide game (khuxwiki), scaled to the game screen.",
   "sceneTranscript": "The worldwide files of this scene are not in the surviving game data: it plays the Japanese version's script and pictures with the English lines of the original worldwide game, from the transcript on its khuxwiki quest page.",
   "sceneWwText": "This scene plays the original English text files of the worldwide game, recovered from a worldwide resource container of 2018, with its scene script; the portraits and backgrounds the surviving worldwide files lack come from the Japanese version of the game files.",
-  "sceneFootage": "The worldwide picture of this hint board is not in the surviving game files: the original English board comes from footage of the original worldwide game, fitted to the screen; the scene script and the black margin around the board are those of the Japanese version of the game files."
+  "sceneFootage": "The worldwide picture of this hint board is not in the surviving game files: the original English board comes from footage of the original worldwide game, fitted to the screen; the scene script and the black margin around the board are those of the Japanese version of the game files.",
+  "sceneLwfTranscript": "The worldwide files of this animated scene are not in the surviving game data: it plays the animation of the Japanese version of the game files with the English lines of the original worldwide game, from the transcript on its khuxwiki quest page; the words drawn in the animation are rebuilt in English."
  },
  "roomWorldsNote": "make-events.js (Task 5 Step 2, fix round 1): the rooms of an imported event map must be of the quest's world: roomWorlds = world of a room prefix (as gen_tours_v2.py WIDX; a prefix missing here counts as another world). neutralRooms {prefix: home world}: DG (Corridor of Darkness DG_0200, arenas DG_0100) fits world 1 Daybreak Town, where the original quests stand on DG rooms alone, or any world when the map also has a room of the quest's world (the Beast's Castle quiz quests). worldExceptions {map key: why}: maps checked by hand, the quest keeps the donor world. Else the quest is worldMismatch.",
  "roomWorlds": { "DB": 1, "DW": 2, "WL": 3, "AG": 4, "OC": 5, "BC": 6, "CD": 7, "ED": 8, "CS": 11, "HD": 12, "NL": 13, "SR": 14, "KG": 15, "SA": 16 },

@@ -147,6 +147,7 @@ def main(argv=None):
     ap.add_argument('--served', default=SERVED, help='the worldwide resource index names_v4.tsv')
     ap.add_argument('--list', default=os.path.join(D, 'stage_gen', 'event_dramas.json'))
     ap.add_argument('--assign', action='store_true', help='add the stages of the boards manifest that the plan lacks')
+    ap.add_argument('--lwf-scenes', default=None, help='plan of the JP-only lwf cutscenes (default recon/tools/event_lwf_scenes.json, I-375e)')
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args(argv)
     whole = json.load(open(a.plan, encoding='utf-8')) if os.path.exists(a.plan) else {}
@@ -188,6 +189,11 @@ def main(argv=None):
         clash = {d for d, _, _ in jobs} & {int(k) for k in ev_scenes}
         if clash:
             raise SystemExit('event scenes %s are quiz or picture scenes too' % sorted(clash))
+    # I-375e: JP-only lwf cutscenes in English (event_lwf_scenes.py, plan event_lwf_scenes.json; private texts / rebuilt / recovered)
+    import event_lwf_scenes as els
+    lwf_plan = els.load_plan(a.lwf_scenes or els.PLAN)
+    lwf_items = els.jobs(lwf_plan, jp, os.path.join(els.WORK, 'texts'), os.path.join(els.WORK, 'rebuilt'),
+                         os.path.join(els.WORK, 'recovered'), els.served_names(a.served)) if lwf_plan else []
     seq_dir = os.path.join(a.out, 'img', 'light', 'SEQ')
     npc_dir = os.path.join(a.out, 'img', 'light', 'NPC')
     print('%d stages, %d boards, %d scenes; template %s; %d event scenes (%d files)' % (len(plan), quiz_n, len(jobs) - quiz_n,
@@ -204,6 +210,8 @@ def main(argv=None):
         fh.write(png_transparent(*HOLD_SIZE))
     if ev_items:
         print('event scenes: %d files written into %s' % (est.write(ev_items, a.out, a.ww, a.footage), a.out))
+    if lwf_items:
+        print('event lwf scenes: %d files written into %s' % (els.write(lwf_items, a.out), a.out))
     if a.list:
         os.makedirs(os.path.dirname(a.list), exist_ok=True)
         with open(a.list, 'w', encoding='utf-8', newline='\n') as fh:

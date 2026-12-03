@@ -1,0 +1,24 @@
+{
+ "_doc": "JP-only event cutscenes served in English (I-375e, user ruling 03-12-2026), recon/tools/event_lwf_scenes.py: drama id -> records, source, rebuilt (texture names of the lwf whose Japanese drawn words are redrawn in English: private tmp/i375e/rebuilt). The JP lwf is served as it is; English lines (private tmp/i375e/texts) from the khuxwiki transcript of the worldwide scene.",
+ "dramas": {
+  "2321201": {
+   "records": [
+    "EV-0600"
+   ],
+   "source": "khuxwiki: Find_the_Keyblade_Wielders_1/Script (before quest)",
+   "rebuilt": [
+    "2321201_e38393e38383e38388e3839ee38383e3839720362e706e67.png",
+    "2321201_e38393e38383e38388e3839ee38383e3839720352e706e67.png",
+    "2321201_e38393e38383e38388e3839ee38383e3839720342e706e67.png",
+    "2321201_e38393e38383e38388e3839ee38383e3839720332e706e67.png"
+   ]
+  },
+  "2321301": {
+   "records": [
+    "EV-0600"
+   ],
+   "source": "khuxwiki: Find_the_Keyblade_Wielders_10/Script (after quest)",
+   "rebuilt": []
+  }
+ }
+}
