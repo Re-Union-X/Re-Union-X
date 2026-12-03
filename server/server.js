@@ -2780,8 +2780,11 @@ function grantItem(type, id, num, ctx = {}) {
     // A new medal is never dated before one the player already has: the bench's fake clock (-RealNow differs in every session)
     // dated medals of an earlier session later than these, and the Medal List sorted by newest put the old ones on top.
     // With the real clock (monotonic) this is just realNow().
-    let got = realNow();
-    for (const m of player.medals) if (typeof m.getDatetime === 'number' && m.getDatetime > got) got = m.getDatetime;
+    // I-384: strictly after the latest one, by a whole second (the client gets the date to the second): equal to it, the new
+    // medals tied with every medal of that later session (a phone date moved ahead, a bench -RealNow) and «Newest» mixed them in
+    let got = realNow(), latest = -Infinity;
+    for (const m of player.medals) if (typeof m.getDatetime === 'number' && m.getDatetime > latest) latest = m.getDatetime;
+    if (latest + 1000 > got) got = latest + 1000;
     for (let k = 0; k < num; k++) {
       // mai riusare un id (vendite e Level Up tolgono medaglie; medalState resta per id)
       const used = [100, ...player.medals.map((m) => m.userMedalId), ...Object.keys(player.medalState || {}).map(Number)];
@@ -4895,13 +4898,20 @@ function respondMedalSell(res, body) {
 function respondMedalLock(res, body) {
   const ids = Array.isArray(body?.userMedalIds) ? body.userMedalIds : [];
   player.medalLocks = player.medalLocks || {};
+  // I-385: the id of a stack cell stands for every copy in it. Locking only the head copy split the stack (locked x1 + a new
+  // unlocked cell of the rest) and the client kept the old cell too (duplicated stacks, other copies shown locked). Lock or unlock
+  // every copy; cells that vanish (merged into another stack of the same medal) go in deleteUserMedalIds.
+  const cells = new Map(stackedMedalList().map((c) => [c.userMedalId, c.copies]));
+  const beforeIds = [...cells.keys()];
   ids.forEach((id, i) => {
-    if (Number(body.isLocks?.[i])) player.medalLocks[Number(id)] = 1;
-    else delete player.medalLocks[Number(id)];
+    for (const copy of cells.get(Number(id)) || [Number(id)]) {
+      if (Number(body.isLocks?.[i])) player.medalLocks[copy] = 1;
+      else delete player.medalLocks[copy];
+    }
   });
   savePlayer();
   console.log(`  [lucchetto] ${ids.map((id, i) => `${id}=${Number(body.isLocks?.[i]) ? 1 : 0}`).join(',')}`);
-  send(res, 200, { ret: ret(), userMedals: userMedalsData(serverTime()), deleteUserMedalIds: [],
+  send(res, 200, { ret: ret(), userMedals: userMedalsData(serverTime()), deleteUserMedalIds: goneCellIds(beforeIds),
     isSubslotUpdate: 0 });
 }
 
@@ -6953,6 +6963,7 @@ module.exports._test = {
   pvpOpponentCtx, // server/test-pvp-ctx.js (PvP Part 4)
   player, respondMedalEnhance, respondMedalShuffleSkill, respondUser, respondMedalEvolve, userMedalList, userMedalElement, userPointData, isGuiltUnlocked, userSkillsData,
   stackedMedalList, // server/test-medal-enhance.js (I-205 Evolve with a stack)
+  respondMedalLock, userMedalsData, // server/test-medal-lock-newest.js (I-384, I-385)
   // server/test-keyblades.js
   kbEvo, ownedKeyblades, grantKeyblade, grantMissingKeyblades, userKeybladesData, userDecksData, masterRows,
   // server/test-keyblade-unlock.js

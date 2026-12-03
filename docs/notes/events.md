@@ -285,7 +285,8 @@ are in the master (no substitute): 9 of 23 are served today. The Almighty Challe
   `server.js respondMedalSell` now credits `medal.sellJewel` to the Jewels (`freeStone`; no other medal of our master has it).
   Regen 08-11: 628 of 798 event quests (616 before); coin quests 94 of 114 (82): EV-0885, EV-0909, EV-0925 4 each; EV-0894
   still waits for the 1507 Sparkler (Task 7b). Board sets handed out 9 (6 before): + 2019-08, 2019-09, 2019-09b; 2019-08b is
-  EV-0894's. The «Subslot Medal» cells of those boards stay left off (268 cells, unchanged): they are I-169, not this medal.
+  EV-0894's. The 268 cells left off then were Booster cells (265) and 3 Halloween A cells, not Subslot cells (correction 03-12,
+  I-169: «Subslot Medal: Upright / Power ...» are board names; their cells are the Kyroo, served; the latest regen leaves 0 off).
 
 ## One card per original evStage row (Events Part 2, Task 5, 7 November 2026)
 
