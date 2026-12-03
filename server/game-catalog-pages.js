@@ -38,7 +38,7 @@ const HUB_CSS = SPECIAL_CSS + '.d{color:#d9e6ee;font-size:14px;margin:2px 0}.ct{
   + detailCards.CARD_CSS
   + '#sec-kept .csb{padding:4px 10px 6px}.kcount{background:#0d5f86;border:1px solid #39a7cf;border-radius:10px;padding:0 8px;font-size:13px;color:#fff;line-height:1.6}.kr{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid #1d5878}.kr:first-child{border-top:0}'
   + '.kr .ki{flex:0 0 160px;line-height:0}.kr .ki img{width:160px;height:35px;border-radius:4px;object-fit:cover}'
-  + '.kr .kt{flex:1 1 auto;min-width:0;line-height:1.3}.kr .kn{display:block;color:#fff;font-weight:bold;text-decoration:none;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+  + '.kr .kt{-webkit-flex:1 1 0;flex:1 1 0;min-width:0;overflow:hidden;line-height:1.3}.kr .kn{display:block;color:#fff;font-weight:bold;text-decoration:none;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
   + '.kr .kc{color:#00d4ed;font-size:13px}.kr .pk{flex:0 0 auto;margin:0 0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:2px 14px;font-size:13px;line-height:1.2;width:auto;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.5)}.kr .pk .ic{width:1.2em;height:1.2em;margin:0;vertical-align:0}'
   + '#sec-kept .mu{margin:4px 2px;font-size:14px}'
   + `@media ${PHONE_MQ}{.kr{gap:8px;padding:3px 0}.kr .ki{flex-basis:110px}.kr .ki img{width:110px;height:24px}.kr .kn{font-size:13px}.kr .kc{font-size:11px}`

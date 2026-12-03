@@ -1160,7 +1160,9 @@ function boardEntryName(windows) {
   return [...new Set(windows.map((w) => w.group))].map((g) => {
     const t = BOARD_GROUP_TITLE[g] || 'Avatar Boards';
     if (!BOARD_NAMED.has(g)) return t;
-    const names = [...new Set(windows.filter((w) => w.group === g).flatMap((w) => w.boards.map((b) => String(b.name))))];
+    // Limited VIP boards (I-330, user 03-12): the set's name once, not «Set 1, Set 2, ...» (it hid the Remove button of Kept now)
+    const short = (n) => (g === 'vipCoin' ? n.replace(/\s+\d+$/, '') : n);
+    const names = [...new Set(windows.filter((w) => w.group === g).flatMap((w) => w.boards.map((b) => short(String(b.name)))))];
     return `${t}: ${names.length > 4 ? `${names.slice(0, 4).join(', ')} and ${names.length - 4} more` : names.join(', ')}`;
   }).join(' & ');
 }

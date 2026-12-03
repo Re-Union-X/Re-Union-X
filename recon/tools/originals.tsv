@@ -25408,3 +25408,10 @@ img/tutorial/tutorial_61.png	loc	=relux/img/tutorial/tutorial_61.png	# WW origin
 #     A load failed and the icon kept its previous texture, so a Power slot showed the colour of the slot or Keyblade drawn
 #     before. Arrow-only JP art (same as the served publish A and the B/C revisions; JP img/ui A is the old bar art)
 img/ui/Minfo_Def04A.png	jp	cocostudio/publish/Minfo_Def04A.png	# red Power slot arrow (JP 4.3.1, arrow-only art)
+
+# 69. Limited VIP Coins obtained (I-330, 03-12-2026): after a draw that raises userPoint.vipPoint or limitedVipPoint the draw
+#     result scene plays the armature SpCoinGetAnim (SpCoinGet-in / -wait / -out, Vip2CoinGet-wait; text 102600066); the
+#     WW resources lack it and the client crashed on the null armature (Armature::init). JP 4.3.1 originals.
+cocostudio/publish/SpCoinGetAnim.ExportJson	jp
+cocostudio/publish/SpCoinGetAnim0.plist	jp
+cocostudio/publish/SpCoinGetAnim0.png	jp
