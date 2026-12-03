@@ -34,7 +34,7 @@ quiet(() => t.grantItem(3, solo.medalId, 2));
 const fresh = p.medals.filter((m) => m.userMedalId > 101);
 assert.equal(fresh.length, 2);
 for (const m of fresh) assert.ok(m.getDatetime >= future + 1000, `new medal ${m.userMedalId} dated after the latest by a second`);
-const sent = new Map(call(t.respondMedalLock, { userMedalIds: [], isLocks: [] }).userMedals.map((m) => [m.userMedalId, m.getDatetime]));
+const sent = new Map(quiet(() => t.userMedalsData(t.serverTime())).map((m) => [m.userMedalId, m.getDatetime]));
 assert.ok(sent.get(fresh[0].userMedalId) > sent.get(101), `client date of the new medal after the old one (${sent.get(fresh[0].userMedalId)} vs ${sent.get(101)})`);
 // the real clock: plain now
 p.medals = [{ userMedalId: 101, medalId: solo.medalId, level: 1, getDatetime: t.realNow() - 86400000 }];
@@ -56,6 +56,12 @@ assert.ok(cells()[0].copies.every((id) => p.medalLocks[id]), 'every copy locked'
 assert.deepEqual(r.deleteUserMedalIds, [], 'same cell id: nothing to delete');
 const cell = r.userMedals.find((m) => m.userMedalId === head);
 assert.equal(cell.lock, 1, 'the cell is sent locked');
+// I-386: only the touched cell, not the whole list (a full save sent ~1 MB and the client froze ~10 s)
+p.medals.push({ userMedalId: 900, medalId: solo.medalId, level: 1, getDatetime: t.realNow() });
+r = call(t.respondMedalLock, { userMedalIds: [head], isLocks: [0] });
+assert.deepEqual(r.userMedals.map((m) => m.userMedalId), [head], 'the answer carries only the unlocked cell');
+r = call(t.respondMedalLock, { userMedalIds: [head], isLocks: [1] });
+p.medals.pop();
 r = call(t.respondMedalLock, { userMedalIds: [head], isLocks: [0] });
 assert.equal(cells().length, 1, 'unlocking keeps one cell');
 assert.ok(!Object.keys(p.medalLocks).length, 'no copy left locked');

@@ -4903,6 +4903,8 @@ function respondMedalLock(res, body) {
   // every copy; cells that vanish (merged into another stack of the same medal) go in deleteUserMedalIds.
   const cells = new Map(stackedMedalList().map((c) => [c.userMedalId, c.copies]));
   const beforeIds = [...cells.keys()];
+  const now = serverTime();
+  const snap = inventorySnapshot(now); // I-386: only the cells this lock touched (the whole list took the client ~10 s)
   ids.forEach((id, i) => {
     for (const copy of cells.get(Number(id)) || [Number(id)]) {
       if (Number(body.isLocks?.[i])) player.medalLocks[copy] = 1;
@@ -4911,7 +4913,7 @@ function respondMedalLock(res, body) {
   });
   savePlayer();
   console.log(`  [lucchetto] ${ids.map((id, i) => `${id}=${Number(body.isLocks?.[i]) ? 1 : 0}`).join(',')}`);
-  send(res, 200, { ret: ret(), userMedals: userMedalsData(serverTime()), deleteUserMedalIds: goneCellIds(beforeIds),
+  send(res, 200, { ret: ret(), userMedals: inventoryDelta(now, snap).userMedals, deleteUserMedalIds: goneCellIds(beforeIds),
     isSubslotUpdate: 0 });
 }
 
