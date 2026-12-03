@@ -68,13 +68,15 @@ const FILTER_BUTTON = '<button type="button" class="fbtn" id="fbtn">⚙ Filters<
 const walletIcon = (w) => (w.img ? `<img class="ic" src="${esc(w.img)}" alt="">` : w.ic ? icon(w.ic) : '');
 // the label breaks only at « · » where a narrow card lets it wrap (the Game Catalog cards): «Coliseum Coins» / «Dec 2017» stay whole
 // a list of coins (I-330: the Avatar Board Catalog shows Avatar Coins and Limited VIP Coins): one chip each
-const walletChip = (w) => (Array.isArray(w) ? w.map(walletChip).join('') : w && Number.isFinite(Number(w.value)) ? `<span class="wal"${w.title ? ` title="${esc(w.title)}"` : ''}><small>${walletIcon(w)}${String(w.label).includes(' · ') ? `<span class="wt">${String(w.label).split(' · ').map((t) => `<span class="wp">${esc(t)}</span>`).join(' · ')}</span>` : esc(w.label)}</small>`
+// several coins (wal2): on a phone frame the header shows them as icon + amount only (the label in the title), else they do not fit
+const walletChip = (w, many = false) => (Array.isArray(w) ? w.map((x) => walletChip(x, w.length > 1)).join('') : w && Number.isFinite(Number(w.value)) ? `<span class="wal${many ? ' wal2' : ''}"${w.title || many ? ` title="${esc(w.title || w.label)}"` : ''}><small>${walletIcon(w)}${String(w.label).includes(' · ') ? `<span class="wt">${String(w.label).split(' · ').map((t) => `<span class="wp">${esc(t)}</span>`).join(' · ')}</span>` : many ? `<span class="wl">${esc(w.label)}</span>` : esc(w.label)}</small>`
   + `<b>${Number(w.value).toLocaleString('en-US')}</b></span>` : '');
 // label 14px and amount 15px bold (user 26-11): their capitals and digits have the same height, so they share both baseline and centre
 const WALLET_CSS = '.wal{margin-left:auto;display:inline-flex;align-items:stretch;border:1px solid #2f6f93;border-radius:12px;overflow:hidden;white-space:nowrap;line-height:1.3}'
   + '.wal small{background:#0a4466;color:#d9e6ee;font-size:14px;padding:3px 10px 3px 5px;display:flex;align-items:center;gap:6px}'
   + '.wal .wp{white-space:nowrap}.wal .ic{width:1.6em;height:1.6em;margin:0;display:block;max-width:none}'
   + '.wal b{background:#06283e;color:#ffcd4a;font-size:15px;font-weight:bold;padding:2px 12px;display:flex;align-items:center;justify-content:center;min-width:1.6em}.hdr .wal+.fbtn{margin-left:0}.wal+.wal{margin-left:8px}'
+  + '@media (max-height:480px) and (max-width:900px){.hdr .wal2 .wl{display:none}.hdr .wal2 small{padding-right:4px}.hdr .wal+.wal{margin-left:6px}}'
   // two coins side by side (I-330, user 03-12: Avatar Coins and Limited VIP Coins were glued together)
   + ''
   + '@media (max-width:700px) and (min-height:481px){.wal{-webkit-flex:1 1 100%;flex:1 1 100%;justify-content:center;min-height:40px;box-sizing:border-box}}';

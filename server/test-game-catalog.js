@@ -208,7 +208,7 @@ function wiring() {
     assert.ok(/id="c-colosseum"[^]*?<div class="ct">\d+ seasons<\/div><div class="pg"><img[^>]*>Kept: Coliseum · April 2016<\/div>[^]*?<small>(<img[^>]*>)?<span class="wt"><span class="wp">Coliseum Coins<\/span> · <span class="wp">Apr 2016<\/span><\/span><\/small>/.test(html), 'Coliseum card: seasons, kept season, its coins');
     assert.ok(/id="c-raid"[^]*?<div class="ct">[\d,]+ raids[^<]*<\/div><div class="pg no">No raid kept<\/div>[^]*?<small>(<img[^>]*>)?Raid Coins<\/small>/.test(html), 'Raid card');
     assert.ok(/id="c-event"[^]*?<div class="ct">[\d,]+ events<\/div>[^]*?<small>(<img[^>]*>)?Event Coins<\/small>/.test(html), 'Event card');
-    if (avatarId) assert.ok(/id="c-avatar"[^]*?<div class="ct">[\d,]+ entries · [\d,]+ boards<\/div>[^]*?<small>(<img[^>]*>)?Avatar Coins<\/small>/.test(html), 'Avatar Board card');
+    if (avatarId) assert.ok(/id="c-avatar"[^]*?<div class="ct">[\d,]+ entries · [\d,]+ boards<\/div>[^]*?<small>(<img[^>]*>)?<span class="wl">Avatar Coins<\/span><\/small>[^]*?<small>(<img[^>]*>)?<span class="wl">Limited VIP Coins<\/span><\/small>/.test(html), 'Avatar Board card: Avatar Coins and Limited VIP Coins (I-330)');
     assert.ok(/id="c-special"[^]*?<div class="ct">[\d,]+ quests · [\d,]+ campaigns<\/div><div class="pg no">No quest kept<\/div><\/div>/.test(html), 'Special card (no coins)');
     assert.ok(html.includes(`src="/web/special/img/v`) && html.includes(`/${special}.png"`), 'the Special Catalog banner picture');
     // the Special count is the catalogue's own summary line
@@ -238,7 +238,7 @@ function wiring() {
     assert.strictEqual(t.route('/web/coin/v7/raid.png'), 'coinweb');
     const html = web(t.respondGameCatalogWeb, '/web/catalog').body.toString('utf8');
     for (const k of ['coliseum', 'raid', 'event']) assert.ok(html.includes(`<span class="wal"`) && html.includes(`<img class="ic" src="/web/coin/v7/${k}.png" alt="">`), `${k}: the game's coin icon on the hub`);
-    if (avatarId) assert.ok(/id="c-avatar"[^]*?<span class="wal"><small>Avatar Coins<\/small>/.test(html), 'Avatar Coins without its icon file: no icon, no substitute');
+    if (avatarId) assert.ok(/id="c-avatar"[^]*?<span class="wal wal2" title="Avatar Coins"><small><span class="wl">Avatar Coins<\/span><\/small>/.test(html), 'Avatar Coins without its icon file: no icon, no substitute');
     assert.ok(!/class="wal"[^>]*><small><img class="ic" src="\/web\/special\/icon/.test(html), 'no drawn / substitute icon in a coin chip');
     const raidPage = web(t.respondRaidWeb, '/web/raid/catalog').body.toString('utf8');
     assert.ok(raidPage.includes('<span class="wal"><small><img class="ic" src="/web/coin/v7/raid.png" alt="">Raid Coins</small>'), 'the Raid Catalog header chip');
