@@ -668,7 +668,10 @@ const sessionRealMs = () => (sessionFixed() ? player.sessionRealMs : realNow());
 
 // Weekly A/B (make-weekly-series.js): 3001-3010 settimane pari (serie 0), 3011-3020 dispari (serie 1),
 // sull'ora reale. Unica regola, usata dal master servito e da missionActive.
-const weeklySeriesOf = (row) => (row.id >= 3011 ? 1 : 0);
+// I-330 (user 03-12): one more Weekly per series, «complete all the other Weekly Missions», paying Limited VIP Coins
+// (rewardType 36): 3030 in series 0, 3031 in series 1 (make-weekly-series.js); conditionId 90, progress derived (MISSION_DERIVED)
+const VIP_COIN_WEEKLY = new Map([[3030, 0], [3031, 1]]);
+const weeklySeriesOf = (row) => (VIP_COIN_WEEKLY.has(row.id) ? VIP_COIN_WEEKLY.get(row.id) : row.id >= 3011 ? 1 : 0);
 const weeklyActive = (row, realMs) => clock.weekIndex(realMs) % 2 === weeklySeriesOf(row);
 
 // Settimana reale in cui ogni banner dello Shop esce con la rotazione (stessa scelta di /gacha/list alla data realMs)
@@ -2785,6 +2788,7 @@ function grantItem(type, id, num, ctx = {}) {
   } else if (type === 2) player.freeStone = (player.freeStone || 0) + num;
   else if (type === 4) player.money = (player.money || 0) + num;
   else if (type === 14) player.spherePoint = (player.spherePoint || 0) + num;
+  else if (type === 36) player.limitedVipPoint = (player.limitedVipPoint || 0) + num; // Limited VIP Coins (I-330: client reward type 36, IncentiveIcon_36)
   else if (type === 16) player.raidSpherePoint = (player.raidSpherePoint || 0) + num; // Raid Coin: userPoint.raidSpherePoint
   // Event Coin: into the balance of a board set (ctx.coinSet: the event quest's, routes-event-boards.js); without one logged, not
   // paid, never as Raid Coins (raids pay 16 since Events Part 3 Task 4)
@@ -3635,6 +3639,14 @@ function limitedUnlocked(g) {
 // hanno ancora la funzione nel server (nessuno stage di quel tipo, tabelle evStage/colosseum vuote, Union Cross senza
 // Photon) e restano a 0. 3 e 6 (Raid Boss) sono il contatore 'raid', +1 a ogni boss sconfitto (routes-raid.js onDefeat).
 const MISSION_DERIVED = {
+  // I-330: the other Weekly Missions of the week done (reached or received); the client has no prerequisite field
+  90: () => {
+    const realMs = realNow();
+    return masterRows('mission').filter((r) => r.missionType === 3 && !VIP_COIN_WEEKLY.has(r.id) && missionActive(r, realMs)).filter((r) => {
+      const s = player.missions?.[r.id];
+      return s && s.period === missionPeriod(r, realMs) && (s.received || missionProgress(r, s) >= (r.targetNum?.[0] || 1));
+    }).length;
+  },
   // la storia piu' avanzata dagli stage superati (1-979), non lastClearStageId: i Tour (id 91xx) lo portano oltre la storia
   30: (r) => (stageNumber(lastStoryStageId()) >= (r.targetId?.[0] || 0) ? 1 : 0),
   31: () => keybladeDeckStats(favoriteKeybladeId()).attack || 0,
@@ -3769,7 +3781,8 @@ function missionCount(counter, n) {
 // completate; si registra subito (player.vip.earnedWeek), prima che il cambio di settimana azzeri i contatori.
 // KHUX_VIP=1 lo forza attivo e KHUX_VIP=0 spento (prove sul banco del lucchetto e delle tavole VIP).
 function vipRefresh(realMs = realNow()) {
-  const rows = masterRows('mission').filter((r) => r.missionType === 3 && missionActive(r, realMs));
+  // the Limited VIP Coin Weekly (I-330) is not one of the missions it counts
+  const rows = masterRows('mission').filter((r) => r.missionType === 3 && !VIP_COIN_WEEKLY.has(r.id) && missionActive(r, realMs));
   const cur = (r) => { const s = player.missions?.[r.id]; return s && s.period === missionPeriod(r, realMs) ? s : null; };
   if (vipBenefit.weekEarned(rows, cur)) player.vip = vipBenefit.markEarned(player.vip, clock.weekIndex(realMs));
 }

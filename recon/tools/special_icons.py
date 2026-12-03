@@ -23,6 +23,7 @@ BIG = SIZE * 4  # drawn at 4x, then reduced (smooth edges)
 ORIGINAL = {
     'booster': 'img/ui/emblem/Emblem_6.png',                # P Booster (Event Catalog TYPE «Booster Challenges», user 24-11)
     'ticket': 'img/incentive/draw_Ticket_41.00333865.png',   # Draw Ticket (Avatar Board Catalog TYPE «Draw Ticket Boards», user 30-11; the Shop's «draw» icon)
+    'vipcoin': 'img/incentive/IncentiveIcon_36.png',           # Limited VIP Coin (I-330, user 03-12: Avatar Board Catalog TYPE «Limited VIP Boards», Banner Catalog DRAW BONUS)
     'vip': 'cocostudio/publish/Hs_Ico_Crown.png',            # VIP crown (also the Shop's VIP icon)
     'daily': 'img/medal/Medal_S_90076.png',                  # Cid Medal (Daily Challenge: Cid)
     'mog': 'cocostudio/publish/LoginBonus_Mog.png',          # Moogle (Moogle O' Glory, Keyblade Materials)

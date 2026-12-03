@@ -65,7 +65,9 @@ check(evenWk.every((id) => id <= 3010), `serie A non attiva nella settimana pari
   delete t.player.party;
   const listed = (id) => quiet(() => t.missionsData()).find((m) => m.id === id);
   const activeIds = new Set(quiet(() => t.missionsData()).map((m) => m.id));
-  const weekly = t.masterRows('mission').filter((r) => r.missionType === 3 && activeIds.has(r.id));
+  // the 10 Weekly rows of the series, without the Limited VIP Coin Weekly (I-330, conditionId 90: checked below)
+  const vipW = t.masterRows('mission').find((r) => r.missionType === 3 && r.conditionId === 90 && activeIds.has(r.id));
+  const weekly = t.masterRows('mission').filter((r) => r.missionType === 3 && r.conditionId !== 90 && activeIds.has(r.id));
   const raidW = weekly.filter((r) => t.MISSION_COUNTER[r.conditionId] === 'raid').sort((a, b) => a.targetNum[0] - b.targetNum[0])[0];
   const raidD = t.masterRows('mission').find((r) => r.missionType === 2 && t.MISSION_COUNTER[r.conditionId] === 'raid' && activeIds.has(r.id));
   check(weekly.length === 10 && raidW && raidD, `righe Weekly/Daily raid: ${weekly.length} ${raidW?.id} ${raidD?.id}`);
@@ -109,6 +111,15 @@ check(evenWk.every((id) => id <= 3010), `serie A non attiva nella settimana pari
   call(t.respondParty, 'partyleave', {});
   call(t.respondParty, 'partycreate', { name: 'Solo 3' });
   check(listed(raidW2.id).numUpper === 0, `re-created party: counter zeroed (${listed(raidW2.id).numUpper})`);
+  // I-330: the Limited VIP Coin Weekly counts the other Weekly rows done (received or reached), pays reward type 36
+  check(vipW && vipW.rewardType === 36 && vipW.targetNum[0] === 10, `Limited VIP Coin Weekly row ${vipW && vipW.id}`);
+  const doneNow = listed(vipW.id).numUpper;
+  check(doneNow === 1, `VIP weekly: one row received so far (${doneNow})`);
+  for (const r of weekly) { const s = t.player.missions[r.id] || {}; t.player.missions[r.id] = { ...s, period: s.period ?? t.player.missions[raidW.id].period, count: r.targetNum[0] }; }
+  check(listed(vipW.id).status === 1 && listed(vipW.id).numUpper === 10, `VIP weekly complete (${JSON.stringify(listed(vipW.id))})`);
+  const coins = t.player.limitedVipPoint || 0;
+  call(t.respondMissionReceive, { receiveMissionIds: [vipW.id] });
+  check(t.player.missions[vipW.id].received && (t.player.limitedVipPoint || 0) - coins === vipW.itemNum, `VIP weekly paid ${(t.player.limitedVipPoint || 0) - coins} Limited VIP Coins`);
   call(t.respondParty, 'partyleave', {});
 }
 

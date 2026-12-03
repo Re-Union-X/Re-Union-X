@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(REPO, 'server', 'game_data', 'coin_icons')
 # key -> reward type of the coin (IncentiveIcon_<type>)
-COINS = {'avatar': 14, 'event': 15, 'raid': 16, 'coliseum': 17}
+COINS = {'avatar': 14, 'event': 15, 'raid': 16, 'coliseum': 17, 'vip': 36}  # vip: Limited VIP Coins (I-330)
 
 
 def local(name):
