@@ -10,5 +10,17 @@ assert.strictEqual(u.darkUser.userName, 'Sora');
 assert.ok(['userId', 'userName', 'nativeTagName', 'isAdult'].every((k) => k in u.darkUser));
 assert.deepStrictEqual(darkResponse('GET', '/dark/material', ctx).darkUserMaterials, [], 'an array, not an object');
 assert.strictEqual(darkResponse('PUT', '/dark/user', ctx), null, 'PUT keeps the generic answer');
-assert.strictEqual(darkResponse('GET', '/dark/stage', ctx), null);
+
 console.log('test-dark-save: OK');
+// round 2 (03-12): every Dark Road step of the save has its own shape; the tutorial status is the Dark Road one (GET and PUT)
+const t = darkResponse('PUT', '/dark/tutorial/status?m=2', ctx);
+assert.deepStrictEqual(Object.keys(t), ['ret', 'phase', 'popupFlag', 'isFinished', 'acquireTutorialJewel']);
+assert.ok(darkResponse('GET', '/dark/tutorial/status', ctx));
+assert.strictEqual(darkResponse('PUT', '/dark/stage/pve', ctx), null);
+const pve = darkResponse('GET', '/dark/stage/pve', ctx);
+assert.strictEqual(pve.endDate, '2026-12-03 10:00:00');
+assert.ok(Array.isArray(pve.rankRanges));
+for (const [m, p, k] of [['GET', '/dark/user/option', 'darkUserOption'], ['GET', '/dark/user/card', 'darkUserCards'], ['GET', '/dark/material/equip', 'darkUserMaterialEquips'],
+  ['GET', '/dark/user/deck', 'darkUserDecks'], ['PUT', '/dark/book', 'darkBooks'], ['GET', '/dark/stage', 'worldStageIds']]) assert.ok(k in darkResponse(m, p, ctx), `${m} ${p}`);
+assert.strictEqual(darkResponse('GET', '/tutorial/status', ctx), null, 'the KHUX tutorial is not touched');
+console.log('test-dark-save round 2: OK');

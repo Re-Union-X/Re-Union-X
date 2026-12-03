@@ -6386,6 +6386,10 @@ function handler(scheme) {
       // PvP week-end prizes (PvP Part 5): before any handler can prune the finished week
       if (player.created && player.pvp) { try { pvp().settleWeeks(); } catch (e) { console.log(`[pvp] settleWeeks: ${e.message}`); } }
 
+      // I-018: «Save User Data» records the Dark Road responses, each with its own shape (dark-save.js); first, so that
+      // /dark/tutorial/status never reaches the KHUX tutorial handler (route() matches «tutorial/status» anywhere)
+      const dark = darkSave.darkResponse(req.method, req.url, { ret, serverTime, userName: player.name });
+      if (dark) return send(res, 200, dark);
       if (kind === 'status') return respondStatus(res);
       if (kind === 'login') return respondLogin(res);
       if (kind === 'coppa') return respondCoppa(res);
@@ -6628,9 +6632,6 @@ function handler(scheme) {
 
       // PUT /emblem/list (188, login chain and the profile «Boosters» list): the owned Boosters; another player's profile: none
       if (req.url.split('?')[0].toLowerCase() === '/emblem/list') return send(res, 200, { ret: ret(), ...playerBoosters().list((entry.bodyDecoded || {}).userId) });
-      // I-018: «Save User Data» records the Dark Road responses: GET /dark/user and /dark/material need their own shape (dark-save.js)
-      const dark = darkSave.darkResponse(req.method, req.url, { ret, serverTime, userName: player.name });
-      if (dark) return send(res, 200, dark);
       const generated = schemaResponse(req.url.split('?')[0]);
       if (generated) return send(res, 200, generated);
 
