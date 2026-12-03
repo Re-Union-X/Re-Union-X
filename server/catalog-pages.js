@@ -67,7 +67,8 @@ const FILTER_BUTTON = '<button type="button" class="fbtn" id="fbtn">⚙ Filters<
 // darker label side, the amount in gold on its own side; the same chip in every catalogue header and on the Game Catalog hub cards.
 const walletIcon = (w) => (w.img ? `<img class="ic" src="${esc(w.img)}" alt="">` : w.ic ? icon(w.ic) : '');
 // the label breaks only at « · » where a narrow card lets it wrap (the Game Catalog cards): «Coliseum Coins» / «Dec 2017» stay whole
-const walletChip = (w) => (w && Number.isFinite(Number(w.value)) ? `<span class="wal"${w.title ? ` title="${esc(w.title)}"` : ''}><small>${walletIcon(w)}${String(w.label).includes(' · ') ? `<span class="wt">${String(w.label).split(' · ').map((t) => `<span class="wp">${esc(t)}</span>`).join(' · ')}</span>` : esc(w.label)}</small>`
+// a list of coins (I-330: the Avatar Board Catalog shows Avatar Coins and Limited VIP Coins): one chip each
+const walletChip = (w) => (Array.isArray(w) ? w.map(walletChip).join('') : w && Number.isFinite(Number(w.value)) ? `<span class="wal"${w.title ? ` title="${esc(w.title)}"` : ''}><small>${walletIcon(w)}${String(w.label).includes(' · ') ? `<span class="wt">${String(w.label).split(' · ').map((t) => `<span class="wp">${esc(t)}</span>`).join(' · ')}</span>` : esc(w.label)}</small>`
   + `<b>${Number(w.value).toLocaleString('en-US')}</b></span>` : '');
 // label 14px and amount 15px bold (user 26-11): their capitals and digits have the same height, so they share both baseline and centre
 const WALLET_CSS = '.wal{margin-left:auto;display:inline-flex;align-items:stretch;border:1px solid #2f6f93;border-radius:12px;overflow:hidden;white-space:nowrap;line-height:1.3}'

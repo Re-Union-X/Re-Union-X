@@ -382,7 +382,9 @@ const BOARD_TYPE_OPTS = [['all', 'All'], ['outfit', 'Outfit Boards', 'avatar'], 
   ['medal', 'Medal Boards', 'medal'], ['avatarCoin', 'Avatar Coin Boards', 'camp'], ['avatarCoinBooster', 'Avatar Coin Booster Boards', 'camp'], ['jewelBooster', 'Jewel Booster Boards', 'jewel'],
   // the five free «Draw Ticket» boards of spring 2019 (user 30-11: the chip showed the bare key «drawTicket»): make-events.js
   // BOARD_GROUP_TITLE's label and the original Draw Ticket icon, the Shop's Draw Ticket currency icon
-  ['drawTicket', 'Draw Ticket Boards', 'ticket']];
+  ['drawTicket', 'Draw Ticket Boards', 'ticket'],
+  // I-330 (user 03-12): the Limited VIP Coin boards, with the original Limited VIP Coin icon
+  ['vipCoin', 'Limited VIP Boards', 'vipcoin']];
 const boardTypeOf = (e) => String(((e.avatarBoards || [])[0] || boardsOf(e)[0] || {}).group || 'BOARD');
 // SHOW (Task 5c, user 15-11): Bought / Not bought (boardMarks, a partly bought entry is under both) beside the states, each of
 // which a board entry can have (boardStatusOf: now, kept, can, later, removed; «other» only under All entries)
@@ -770,9 +772,14 @@ const BOARD_LABEL_TEXT = {
   pairBySkills: 'Matched to its dates by the skills it gives',
   skillByEffect: 'A skill matched by its effect',
   medalVariantLetter: 'A medal variant matched by its letter',
+  // I-330 Limited VIP boards (build_avatar_boards.py vip_boards_part.py)
+  vipRunByOrder: 'One run of a returning board: its boards matched to the dates in order',
+  vipReturning: 'The same boards in every run',
+  vipChainsAllWindows: 'More board chains in the game data than runs on khuxwiki: every chain is listed in every run',
+  vipCostQuarter: 'Node costs are a quarter of the original (rounded up): the original costs were unfair without paying',
 };
 const num = (n) => Number(n).toLocaleString('en-US');
-const boardPrice = (b) => (b.type === 1 ? 'Handed out' : Number(b.price) > 0 ? `${num(b.price)} Jewels` : '—');
+const boardPrice = (b) => (b.type === 1 || b.type === 11 ? 'Handed out' : Number(b.price) > 0 ? `${num(b.price)} Jewels` : '—');
 // «Avatar Boards» of the details page: every board of the entry with its dates, price and status (bought, served, or not served
 // with the reason), the labels of its windows, the keep of past boards declared (not original). ctx.boardBought(sphereBoardId).
 // On the Event Catalog page of an event that also sold boards (Task 5b): the link to its Avatar Board Catalog page, where they are kept
@@ -782,8 +789,8 @@ function avatarBoardsSection(e, ctx, onEventPage = false) {
   if (!boards.length) return '';
   const status = (b) => {
     if (!b.served) return `<td class="r">Not served yet<small>${esc(boardWhyPlain(b.why))}</small></td>`;
-    if (!ownedOf(ctx, b)) return `<td>${b.type === 1 ? 'Served' : 'Served, for sale'}</td>`;
-    return `<td class="cd">${b.type === 1 ? 'Handed out to you' : 'Bought'}${CROWN}</td>`;
+    if (!ownedOf(ctx, b)) return `<td>${b.type === 2 ? 'Served, for sale' : 'Served'}</td>`;
+    return `<td class="cd">${b.type === 2 ? 'Bought' : 'Handed out to you'}${CROWN}</td>`;
   };
   // the boards table of every catalog detail page (detail-cards.js boardTable, user 26-11): its card (Task 5c: the picture of a
   // served board with a card, else the neutral box), name, dates, price, status, nodes unlocked and Avatar Coins still needed
@@ -794,6 +801,16 @@ function avatarBoardsSection(e, ctx, onEventPage = false) {
   });
   const codes = [...new Set((e.avatarBoards || []).flatMap((w) => w.labels || []))];
   const notes = codes.length ? `<ul class="pl">${codes.map((c) => `<li>${esc(BOARD_LABEL_TEXT[c] || c)}</li>`).join('')}</ul>` : '';
+  // I-330: an entry of Limited VIP boards counts and opens its nodes with Limited VIP Coins
+  const vip = boards.every((b) => b.type === 11);
+  if (vip) {
+    return `<script>${BOARD_NC_JS}</script><h2>Limited VIP Boards</h2>${cards.boardTable(rows, { currency: 'Limited VIP Coins', extraHeads: ['Dates', 'Price', 'Status'], cls: 'bt ab kc3 kg4' })}${notes}`
+      + '<p class="n">Limited VIP Boards are handed out in Avatar Boards during their dates; their nodes are opened with Limited VIP Coins. '
+      + 'You earn Limited VIP Coins by completing all the Weekly Missions of a week and with the Shop deals that gave them in the original game. '
+      + 'Each board opens after the one before it is complete. Node costs are a quarter of the original (not original: the original costs '
+      + `could only be met by paying). A past entry can be kept in the ${onEventPage ? `<a href="${esc(boardLink)}">Avatar Board Catalog ›</a>` : 'Avatar Board Catalog'} `
+      + 'and its boards are listed in Avatar Boards again (an addition of this server, not original).</p>';
+  }
   return `<script>${BOARD_NC_JS}</script><h2>Avatar Boards</h2>${cards.boardTable(rows, { currency: 'Avatar Coins', extraHeads: ['Dates', 'Price', 'Status'], cls: 'bt ab kc3 kg4' })}${notes}`
     + '<p class="n">A board on sale is bought once with Jewels and stays yours; its nodes are opened with Avatar Coins. In the original game these boards were sold '
     + `only in their dates: on this server a past entry can be kept in the ${onEventPage ? `<a href="${esc(boardLink)}">Avatar Board Catalog ›</a>` : 'Avatar Board Catalog'}, `

@@ -2203,6 +2203,9 @@ function respondGachaDraw(res, body) {
       const sk = skillId && skillRowsById().get(skillId)?.name;
       addPresent(type, itemId, n, 'Bonus: ' + banner.name + (sk ? ` (${sk})` : ''), skillId);
     }
+    // I-330: the Limited VIP Coins of the original deal, per draw, straight into the balance (userPoint.limitedVipPoint)
+    const vipCoins = gacha.vipCoinsOf(banner);
+    if (vipCoins) player.limitedVipPoint = (player.limitedVipPoint || 0) + vipCoins;
     missionCount('draw', 1); // Beginner «Draw Medal»: una per richiesta riuscita, non per medaglia
     price = gacha.payDraw(banner, player, realMs, draw.featured);
     // slot 3 dello Spirit Training: 5 Deal da 10 medaglie in Jewel (pet.js noteDraw)
@@ -2472,7 +2475,7 @@ function userPointData(now) {
     specialPoint: 0, stageSkipTicket: player.stageSkipTicket || 0, superSkipTicket: player.superSkipTicket || 0, vipPoint: 0,
     // livello del Burst (pulsante rosso in battaglia, una volta per missione; il client non
     // lo crea a 0): +1 alla prima guilt di ogni medaglia, +5 alla prima guilt massima
-    guiltBurstLv: guiltBurst().level(), multiPoint: 0, missionPoint: 0, limitedVipPoint: 0,
+    guiltBurstLv: guiltBurst().level(), multiPoint: 0, missionPoint: 0, limitedVipPoint: player.limitedVipPoint || 0, // Limited VIP Coins (I-330)
     // Bronze / Silver / Gold Tickets (prize types 37/38/39, grantItem; spent by the Ticket Draw, PvP Part 6)
     drawTicket1: player.drawTicket1 || 0, drawTicket2: player.drawTicket2 || 0, drawTicket3: player.drawTicket3 || 0,
     // biglietti dei banner a tempo (Shop, payType 7/8/9 -> limitedDrawTicket1-3); payType 8:
@@ -5542,7 +5545,7 @@ function gameCatalogCards() {
     const f = eventPages.catalogFacts(index, eventRoutes().boardCatalogCtx(), true);
     return { title: 'Avatar Board Catalog', href: '/web/avatar/catalog', img: `/web/event/img/v${routesEvents.EVENT_IMG_VERSION}/${index.avatarCatalog.evStageId}.png`,
       line: 'Every past limited Avatar Board, with its dates, price and card.', count: `${countOf(f.entries, 'entry', 'entries')} · ${countOf(f.boards, 'board')}`,
-      kept: f.kept, keptId: f.keptId, keptBoard: f.keptBoard, keptNone: 'No board kept', wallet: avatarWallet() };
+      kept: f.kept, keptId: f.keptId, keptBoard: f.keptBoard, keptNone: 'No board kept', wallet: avatarWallets() };
   });
   add('special', () => {
     const index = specialIndex();
@@ -5637,7 +5640,7 @@ function boardNodeProgress(sphereBoardId) {
 // {version, keys}, read at request time (a new run is seen without a restart; the version busts the WebView cache). Served at
 // /web/coin/v<version>/<key>.png (COIN_KEYS only, else 404); a coin without its icon: the chip shows none (no substitute).
 const COIN_ICONS = process.env.KHUX_COIN_ICONS || path.join(__dirname, 'game_data', 'coin_icons');
-const COIN_KEYS = ['avatar', 'event', 'raid', 'coliseum'];
+const COIN_KEYS = ['avatar', 'event', 'raid', 'coliseum', 'vip'];
 let coinIconsMemo = { mtime: -1, version: 1, keys: new Set() };
 function coinIcons() {
   const f = path.join(COIN_ICONS, 'icons.json');
@@ -5658,6 +5661,9 @@ const raidWallet = () => coinWallet('raid', 'Raid Coins', player.raidSpherePoint
 // every set, as the Event Boards screen
 const eventWallet = () => coinWallet('event', 'Event Coins', eventCoinPoint(), 'The Event Coins of the board set the Events tab plays now (one balance per set)');
 const avatarWallet = () => coinWallet('avatar', 'Avatar Coins', player.spherePoint);
+// I-330: the Limited VIP Coins (userPoint.limitedVipPoint) beside them, on the Avatar Board pages
+const vipWallet = () => coinWallet('vip', 'Limited VIP Coins', player.limitedVipPoint);
+const avatarWallets = () => [avatarWallet(), vipWallet()];
 function respondCoinIcon(res, url) {
   const m = /^\/web\/coin\/v\d+\/([a-z]+)\.png$/i.exec(url.split('?')[0]);
   const file = m && COIN_KEYS.includes(m[1].toLowerCase()) && path.join(COIN_ICONS, `${m[1].toLowerCase()}.png`);
@@ -5945,7 +5951,7 @@ const avatarPageCtx = (extra = {}) => ({ ...eventRoutes().boardCatalogCtx(), img
   unlockQuestOf: (row) => special.unlockQuest(gachaCatalog().story, { campaign: { start: row.start }, periods: [] }, special.PERIODS),
   boardBought: (id) => (player.avatarBoardsBought || []).map(Number).includes(Number(id)), ...boardCardCtx(),
   // the Avatar Coins owned (userPoint.spherePoint), on the Avatar Board Catalog header
-  wallet: avatarWallet(), ...extra });
+  wallet: avatarWallets(), ...extra });
 // Board cards and marks of the Avatar Board pages (Task 5c): game_data/avatar_img written by recon/tools/make_avatar_card_web.py
 // (git-ignored): <sphereBoardId>.png at most 160 px and cards.json {version, ids}, read at request time (a new run is seen without
 // a restart; the version busts the WebView cache). No cards.json: no card, every board shows the neutral box.

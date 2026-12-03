@@ -341,6 +341,31 @@ const tests = {
     assert.ok(/Avatar Coins/.test(w.r.update(w.player, c, 2, false, WEEK2).why));
     assert.strictEqual(w.player.spherePoint, 5);
   },
+  // I-330: a Limited VIP board (type 11) is handed out like type 1, served as type 11 and paid in Limited VIP Coins (limitedVipPoint)
+  vip_board_pays_limited_vip_coins() {
+    const V = 9501, V2 = 9502;
+    const recs = RECORDS();
+    recs.entries.push({ censusId: 'VIP-001', key: 'vip/001/1', group: 'vipCoin', type: 11, window: ['2017-04-10', '2017-04-16'], price: null, labels: ['vipCostQuarter'],
+      boards: [board(V, 'Test VIP 1', 4, { boardId: 11, kindId: 0, cost: 3 }), board(V2, 'Test VIP 1', 4, { boardId: 11, kindId: 0, cost: 3, openId: 5, openParam: V })] });
+    const out = ab.buildAvatarBoards({ records: recs, master: MASTER(), ids: {}, boosters: [] });
+    const v = idOf(out, V), v2 = idOf(out, V2);
+    const row = out.sphereRows.find((r) => r.sphereBoardId === v);
+    assert.deepStrictEqual([row.type, row.boardId, row.price], [11, 11, 0]);
+    assert.strictEqual(out.sphereRows.find((r) => r.sphereBoardId === v2).openParam, v, 'chained to the first');
+    const tables = { sphere: out.sphereRows, sphereArray: out.arrayRows, sphereMasu: out.masuRows };
+    const player = { spherePoint: 100, limitedVipPoint: 4 };
+    const r = ab.avatarBoardRoutes({ index: out.index, master: (t) => tables[t] || [], now: () => 1, nextUserSphereId: (() => { let n = 0; return () => ++n; })(), grantSphereReward: () => {} });
+    assert.ok(r.listedIds(player, WEEK2).includes(v) && !r.listedIds(player, WEEK2).includes(v2), 'the second waits for the first');
+    assert.strictEqual(r.isBuy(player, v), 1, 'never on sale');
+    assert.strictEqual(r.update(player, v, 1, false, WEEK2).ok, true);
+    assert.deepStrictEqual([player.limitedVipPoint, player.spherePoint], [1, 100], 'paid in Limited VIP Coins, Avatar Coins untouched');
+    assert.ok(/Limited VIP Coins 1 < 3/.test(r.update(player, v, 2, false, WEEK2).why));
+    player.limitedVipPoint = 9;
+    assert.strictEqual(r.update(player, v, 0, true, WEEK2).ok, true);
+    assert.ok(r.listedIds(player, WEEK2).includes(v2), 'complete: the next board is listed');
+    assert.ok(r.check(player, { checkTypes: [1, 2], boardTypes: [1, 2, 6, 8, 10, 11] }, WEEK2).add.includes(v2), 'handed out by the check');
+    assert.ok(!r.check(player, { checkTypes: [1], boardTypes: [1, 2] }, WEEK2).add.length, 'not for a check without type 11');
+  },
   skill_cell_grants_medal_with_skill() {
     const out = build(), m = out.masuRows.find((r) => r.masuId === idOf(out, A));
     assert.deepStrictEqual([m.rewardSelect[2], m.rewardId[2], m.rewardExpand[2], m.rewardExpandId[2], m.medalCategory[2]], [3, 900002, 3, 1100, 10]);

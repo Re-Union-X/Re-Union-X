@@ -40,6 +40,10 @@ const eventBoards = require('./event-boards');
 const ID_BASE = 5000000, ID_MAX = 5999999;
 const TWIN_BASE = 5500000; // KEPT twins: 5500001+, the originals 5000001-5499999
 const SALE = 2, HANDOUT = 1;
+// I-330 (user 03-12): the Limited VIP Coin boards, handed out like type 1 but paid with Limited VIP Coins (player.limitedVipPoint,
+// served as userPoint.limitedVipPoint); the records divide the original node costs by 4 (cell.origCost keeps the original)
+const VIP = 11;
+const currencyOf = (type) => (type === VIP ? { field: 'limitedVipPoint', name: 'Limited VIP Coins' } : { field: 'spherePoint', name: 'Avatar Coins' });
 const LEVEL_IDS = [2100119, 2100126]; // the level avatar boards keep their original ids (CENSUS.md, Task 1)
 const START = '2015-01-01 08:00:00';
 const GRID_KEYS = ['spCol4', 'spCol3', 'spCol2', 'spCol1', 'spCol0'];
@@ -193,7 +197,7 @@ function buildAvatarBoards({ records, master, ids, boosters = null }) {
     if (st.unpriced.length) out.report.held.push({ donorId, name: b.name, why: 'priceUnknown', keys: st.unpriced });
     const es = all.filter((e) => !st.unpriced.includes(e.key));
     const id = idOf(donorId), first = es[0], chained = b.openId === 5;
-    const type = first.type === SALE ? SALE : HANDOUT;
+    const type = first.type === SALE ? SALE : first.type === VIP ? VIP : HANDOUT;
     out.sphereRows.push({ sphereBoardId: id, boardName: String(b.name).slice(0, 128), kindId: b.kindId || 0, boardId: b.boardId || 1, arryId: id, masuId: id, type,
       openId: b.openId || 0, openParam: chained ? idOf(b.openParam) : first.group === 'level' ? Number(first.level) || 0 : 0,
       price: type === SALE ? Number(first.price) : 0, detailUrl: '', startDatetime: START, endDatetime: rb.END });
@@ -499,8 +503,9 @@ function avatarBoardRoutes({ index, master, grantSphereReward = () => {}, now = 
     const todo = allOpen ? nodes.filter((n) => !s.unlock.includes(n)) : [Number(releaseMasuId)].filter((n) => nodes.includes(n) && !s.unlock.includes(n));
     const cost = todo.reduce((t, n) => t + ((masu && masu.spherePoint[n - 1]) || 0), 0);
     if (!masu || !todo.length) return { ok: false, why: 'node', nodes: todo, cost };
-    if (cost > (player.spherePoint || 0)) return { ok: false, why: `Avatar Coins ${player.spherePoint || 0} < ${cost}`, nodes: todo, cost };
-    player.spherePoint = (player.spherePoint || 0) - cost;
+    const cur = currencyOf(info(asked).type);
+    if (cost > (player[cur.field] || 0)) return { ok: false, why: `${cur.name} ${player[cur.field] || 0} < ${cost}`, nodes: todo, cost };
+    player[cur.field] = (player[cur.field] || 0) - cost;
     const was = complete(player, id);
     for (const n of todo) { s.unlock.push(n); grantSphereReward(masu, n - 1); }
     if (!was && complete(player, id)) grantSphereReward(masu, CELLS - 1);
@@ -642,4 +647,4 @@ function patch(masterDir, opts = {}) {
 if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'));
 
 module.exports = { buildAvatarBoards, importDonorSkills, avatarBoardRoutes, catalogIndex, windowInWeek: inWeek, allocate, allocateTwins, checkRanges, matchCell, cellSkill, weekEndFake, patch,
-  ID_BASE, ID_MAX, TWIN_BASE, LEVEL_IDS, DONOR_SKILLS, SALE, HANDOUT };
+  ID_BASE, ID_MAX, TWIN_BASE, LEVEL_IDS, DONOR_SKILLS, SALE, HANDOUT, VIP, currencyOf };

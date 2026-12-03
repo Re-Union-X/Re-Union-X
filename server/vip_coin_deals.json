@@ -1,0 +1,1149 @@
+{
+ "note": "I-330 (user 03-12-2026): Limited VIP Coins paid per draw by the original Shop deals that gave them (bonus printed on the banner art as a pink heart coin xN, and/or stated in the notice; original master field drawMedalType.limitedvipcoinNumber). bannerId -> coins per draw (every step of a Falling Price deal). Source: research of 03-12 (notices + banner art). «likely» rows: one-day SN+ deals whose notice has only the standard coin paragraph; the same format states 10 elsewhere. Coins never expire on this server (in the original they expired at the end of the month).",
+ "deals": {
+  "B0356": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0357": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0361": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0385": {
+   "coins": 1,
+   "source": "art+notice"
+  },
+  "B0386": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0387": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0388": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0389": {
+   "coins": 7,
+   "source": "art+notice"
+  },
+  "B0390": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0391": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0393": {
+   "coins": 5,
+   "source": "art+notice"
+  },
+  "B0394": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0395": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0396": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0436": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0439": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0441": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0442": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0443": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0444": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0446": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0447": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0455": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0466": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0467": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0481": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0482": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0483": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0484": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0485": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0486": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0490": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0491": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0492": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0494": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0495": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0498": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0499": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0500": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0501": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0502": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0503": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0504": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0505": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0506": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0508": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0509": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0510": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0512": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0513": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0514": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0515": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0516": {
+   "coins": 5,
+   "source": "art+notice"
+  },
+  "B0517": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0518": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0519": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0520": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0523": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0524": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0525": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0526": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0527": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0528": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0529": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0530": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0531": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0532": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0533": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0534": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0535": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0538": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0539": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0540": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0541": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0542": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0543": {
+   "coins": 5,
+   "source": "art"
+  },
+  "B0544": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0545": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0546": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0547": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0548": {
+   "coins": 5,
+   "source": "art"
+  },
+  "B0549": {
+   "coins": 5,
+   "source": "art"
+  },
+  "B0550": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0551": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0552": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0553": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0554": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0555": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0556": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0557": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0558": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0559": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0560": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0561": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0562": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0563": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0564": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0565": {
+   "coins": 5,
+   "source": "art"
+  },
+  "B0566": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0567": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0568": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0569": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0570": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0571": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0572": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0573": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0574": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0575": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0576": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0579": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0580": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0581": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0582": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0583": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0584": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0585": {
+   "coins": 5,
+   "source": "art"
+  },
+  "B0586": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0587": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0588": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0589": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0590": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0591": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0592": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0593": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0594": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0595": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0596": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0597": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0598": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0599": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0600": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0601": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0602": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0603": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0605": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0606": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0607": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0608": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0609": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0610": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0611": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0612": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0613": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0614": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0615": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0616": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0617": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0618": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0619": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0620": {
+   "coins": 30,
+   "source": "art+notice"
+  },
+  "B0621": {
+   "coins": 10,
+   "source": "art+notice"
+  },
+  "B0622": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0625": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0626": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0627": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0628": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0629": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0630": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0632": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0633": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0634": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0635": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0636": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0637": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0638": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0640": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0641": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0642": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0643": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0644": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0645": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0646": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0647": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0648": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0649": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0650": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0651": {
+   "coins": 10,
+   "source": "notice"
+  },
+  "B0652": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0653": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0654": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0655": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0656": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0657": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0658": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0659": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0660": {
+   "coins": 10,
+   "source": "notice"
+  },
+  "B0661": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0664": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0665": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0666": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0667": {
+   "coins": 5,
+   "source": "art"
+  },
+  "B0668": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0670": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0671": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0672": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0673": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0674": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0675": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0676": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0677": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0678": {
+   "coins": 5,
+   "source": "art"
+  },
+  "B0679": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0681": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0682": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0683": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0684": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0685": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0686": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0687": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0688": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0689": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0690": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0691": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0692": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0693": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0694": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0695": {
+   "coins": 5,
+   "source": "art"
+  },
+  "B0696": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0699": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0704": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0705": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0706": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0708": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0709": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0710": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0714": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0715": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0716": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0717": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0718": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0719": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0720": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0722": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0723": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0724": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0728": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0730": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0733": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0736": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0738": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0740": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0742": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0743": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0744": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0747": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0749": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0750": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0751": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0752": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0753": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0754": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0755": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0756": {
+   "coins": 5,
+   "source": "art"
+  },
+  "B0760": {
+   "coins": 20,
+   "source": "art"
+  },
+  "B0761": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0763": {
+   "coins": 20,
+   "source": "art"
+  },
+  "B0764": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0765": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0767": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0768": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0770": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0771": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0774": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0777": {
+   "coins": 3,
+   "source": "art"
+  },
+  "B0778": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0780": {
+   "coins": 20,
+   "source": "art"
+  },
+  "B0781": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0782": {
+   "coins": 3,
+   "source": "art"
+  },
+  "B0784": {
+   "coins": 20,
+   "source": "art"
+  },
+  "B0785": {
+   "coins": 20,
+   "source": "art"
+  },
+  "B0788": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0789": {
+   "coins": 3,
+   "source": "art"
+  },
+  "B0791": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0792": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0793": {
+   "coins": 3,
+   "source": "art"
+  },
+  "B0796": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0797": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0798": {
+   "coins": 5,
+   "source": "art"
+  },
+  "B0802": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0803": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0804": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0806": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0807": {
+   "coins": 10,
+   "source": "likely (notice format): mention only"
+  },
+  "B0808": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0811": {
+   "coins": 10,
+   "source": "art"
+  },
+  "B0812": {
+   "coins": 10,
+   "source": "art"
+  }
+ }
+}

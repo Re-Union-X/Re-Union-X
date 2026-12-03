@@ -41,7 +41,9 @@ const SPECIAL_ICON_KEYS = ['weekday', 'daily', 'vip', 'mog', 'skill', 'camp', 'l
   // Event Catalog TYPE «Booster Challenges» (user 24-11): the original P Booster icon
   'booster',
   // Avatar Board Catalog TYPE «Draw Ticket Boards» (user 30-11): the original Draw Ticket icon
-  'ticket'];
+  'ticket',
+  // Avatar Board Catalog TYPE «Limited VIP Boards» and the Limited VIP Coin chips (I-330, user 03-12): the original Limited VIP Coin icon
+  'vipcoin'];
 const icon = (k) => `<img class="ic" src="/web/special/icon/${k}.png" alt="">`;
 // the crown of a completed row (PROGRESS filter, user 03-11): the client's gold crown of a completed event banner, after the name
 const CROWN = '<img class="ic cw" src="/web/special/icon/done.png" alt="Completed" title="Completed">';

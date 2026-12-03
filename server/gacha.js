@@ -851,6 +851,8 @@ const PAY_OPTS = [['all', 'All'], ['jewel', `${payIcon('jewel')}Jewels`], ['plat
 // BANNER TYPE (user request 03-11): medal banners or Spirit Blind Box deals (pet-draw-pages.catalogSection, rows
 // data-kind="spirit" in a .ksec section that hides when none of its rows is shown); only when ctx.spirit (KHUX_PET_DRAW)
 const KIND_OPTS = [['all', 'All'], ['medal', 'Medals'], ['spirit', 'Spirit parts']];
+// DRAW BONUS (I-330, user 03-12): the deals that gave Limited VIP Coins with each draw (vipCoinsOf), with the original coin icon
+const GIVES_OPTS = [['all', 'All'], ['vipcoin', '<img class="ic" src="/web/special/icon/vipcoin.png" alt="">Limited VIP Coins']];
 const SHOW_OPTS = [['all', 'All banners'], ['now', '▶ In the Shop now'], ['unl', 'Unlocked, not in the Shop now'], ['lock', '🔒 Still locked']];
 // date della riga: «Apr 7 – Apr 13, 2016», «Dec 16, 2016 – Jan 6, 2017» (come le bozze)
 function niceRange(b) {
@@ -916,26 +918,27 @@ const CATALOG_CSS = 'img.ic{display:inline-block;width:1.3em;height:1.3em;max-wi
 // diventerebbe uno spazio) con 300 ms di attesa dopo l'ultimo tasto e «Searching…» finche' non risponde; risultati in
 // cache per testo. Filtri ricordati in sessionStorage (facoltativo, spec 7.2) perche' BACK dai Details ritrovi la lista.
 const CATALOG_JS = `(function(){
-var Y=__YEARS__,LAB={pay:__PAY__,show:__SHOW__,kind:__KIND__};
+var Y=__YEARS__,LAB={pay:__PAY__,show:__SHOW__,kind:__KIND__,gives:__GIVES__};
 var SHOW={now:{now:1,pinned:1},unl:{later:1,size:1},lock:{locked:1}};
 var HINT='Shows the banners where this Medal can be drawn.',KEY='khuxCatalog';
 function $(id){return document.getElementById(id);}
 function attr(el,a){return el&&el.getAttribute?el.getAttribute(a):null;}
-var rows=[].map.call(document.querySelectorAll('.cat .b'),function(el){return {el:el,id:el.id.slice(1),y:attr(el,'data-year'),pay:attr(el,'data-pay'),vip:attr(el,'data-vip')==='1',free:attr(el,'data-free')==='1',st:attr(el,'data-state'),kind:attr(el,'data-kind')||'medal'};});
-var cur={y:'all',kind:'all',pay:'all',show:'all',q:'',ids:null},dr=null,cache={},timer=null,xhr=null,busy=false,err=false;
-function copy(s){return {y:s.y,kind:s.kind,pay:s.pay,show:s.show,q:s.q,ids:s.ids};}
+var rows=[].map.call(document.querySelectorAll('.cat .b'),function(el){return {el:el,id:el.id.slice(1),y:attr(el,'data-year'),pay:attr(el,'data-pay'),vip:attr(el,'data-vip')==='1',free:attr(el,'data-free')==='1',coin:attr(el,'data-coin')==='1',st:attr(el,'data-state'),kind:attr(el,'data-kind')||'medal'};});
+var cur={y:'all',kind:'all',pay:'all',gives:'all',show:'all',q:'',ids:null},dr=null,cache={},timer=null,xhr=null,busy=false,err=false;
+function copy(s){return {y:s.y,kind:s.kind,pay:s.pay,gives:s.gives,show:s.show,q:s.q,ids:s.ids};}
 function match(r,s,anyYear){
 if(!anyYear&&s.y!=='all'&&r.y!==s.y)return false;
 if(s.kind!=='all'&&r.kind!==s.kind)return false;
 if(s.pay==='vip'?!r.vip:s.pay==='free'?!r.free:(s.pay!=='all'&&r.pay!==s.pay))return false;
+if(s.gives==='vipcoin'&&!r.coin)return false;
 if(s.show!=='all'&&!SHOW[s.show][r.st])return false;
 return !s.q||!s.ids||!!s.ids[r.id];}
 function count(s){var n=0;for(var i=0;i<rows.length;i++)if(match(rows[i],s))n++;return n;}
-function nf(s){return (s.kind!=='all'?1:0)+(s.pay!=='all'?1:0)+(s.show!=='all'?1:0)+(s.q?1:0);}
+function nf(s){return (s.kind!=='all'?1:0)+(s.pay!=='all'?1:0)+(s.gives!=='all'?1:0)+(s.show!=='all'?1:0)+(s.q?1:0);}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function plural(n){return n+' banner'+(n===1?'':'s');}
 function tag(g,l){return '<span class="tag">'+l+'<a href="#" data-x="'+g+'" aria-label="Remove">×</a></span>';}
-function save(){try{sessionStorage.setItem(KEY,JSON.stringify({y:cur.y,kind:cur.kind,pay:cur.pay,show:cur.show,q:cur.q,ids:cur.ids?Object.keys(cur.ids):null}));}catch(e){}}
+function save(){try{sessionStorage.setItem(KEY,JSON.stringify({y:cur.y,kind:cur.kind,pay:cur.pay,gives:cur.gives,show:cur.show,q:cur.q,ids:cur.ids?Object.keys(cur.ids):null}));}catch(e){}}
 function render(){
 var c={all:0},n=0,i,r,on;for(i=0;i<6;i++)c[i]=0;
 for(i=0;i<rows.length;i++){r=rows[i];if(match(r,cur,true)){c.all++;c[r.y]++;}
@@ -947,6 +950,7 @@ if(!k)h+=y==='all'?' · all years, no filters':' · no filters';
 else{h+=y==='all'?' match:':' match your filters:';
 if(cur.kind!=='all')h+=' '+tag('kind',LAB.kind[cur.kind]);
 if(cur.pay!=='all')h+=' '+tag('pay',LAB.pay[cur.pay]);
+if(cur.gives!=='all')h+=' '+tag('gives',LAB.gives[cur.gives]);
 if(cur.show!=='all')h+=' '+tag('show',LAB.show[cur.show]);
 if(cur.q)h+=' '+tag('q','🔍 &quot;'+esc(cur.q)+'&quot;');
 h+=' <a href="#" class="clear" data-x="all">Clear all</a>';}
@@ -970,10 +974,10 @@ $('fq').oninput=function(){var q=this.value.replace(/\\s+/g,' ').replace(/^ | $/
 if(!q)dr.ids=null;else if(cache[q])dr.ids=cache[q];else{dr.ids=null;busy=true;timer=setTimeout(function(){find(q);},300);}sync();};
 $('fq').onkeydown=function(e){if(e.keyCode===13)this.blur();};
 [].forEach.call(document.querySelectorAll('.sheet .opts'),function(box){box.onclick=function(e){var v=attr(e.target,'data-v');if(!v||!dr)return;dr[attr(box,'data-g')]=v;sync();};});
-$('freset').onclick=function(e){e.preventDefault();stop();dr.kind='all';dr.pay='all';dr.show='all';dr.q='';dr.ids=null;$('fq').value='';sync();};
+$('freset').onclick=function(e){e.preventDefault();stop();dr.kind='all';dr.pay='all';dr.gives='all';dr.show='all';dr.q='';dr.ids=null;$('fq').value='';sync();};
 $('fok').onclick=function(){if(!dr||this.disabled)return;var s=dr;s.y=cur.y;closeF();cur=s;render();};
 $('sum').onclick=function(e){var x=attr(e.target,'data-x');if(!x)return;e.preventDefault();
-if(x==='kind'||x==='all')cur.kind='all';if(x==='pay'||x==='all')cur.pay='all';if(x==='show'||x==='all')cur.show='all';if(x==='q'||x==='all'){cur.q='';cur.ids=null;}render();};
+if(x==='kind'||x==='all')cur.kind='all';if(x==='pay'||x==='all')cur.pay='all';if(x==='gives'||x==='all')cur.gives='all';if(x==='show'||x==='all')cur.show='all';if(x==='q'||x==='all'){cur.q='';cur.ids=null;}render();};
 document.querySelector('.tabs').onclick=function(e){var t=e.target;while(t&&!attr(t,'data-y'))t=t.parentNode;if(!t)return;cur.y=attr(t,'data-y');render();};
 var K={},last=null;
 function kd(b){return attr(b,'data-k')||'medal';}
@@ -988,7 +992,7 @@ var kp=K[kd(b)];if(on){if(kp&&kp!==b){later(kp);kp.style.display='';boxOf(kp).st
 setSt(rowOf(attr(b,'data-id')),'pinned','\uD83D\uDCCC Kept in the Shop');khuxSet(b,attr(b,'data-id'),true);K[kd(b)]=b;}
 else{later(b);if(kp===b)K[kd(b)]=null;}
 b.style.display='none';last=b;render();});};});
-try{var s=null;if(/^#c/.test(location.hash))s=JSON.parse(sessionStorage.getItem(KEY)||'null');else sessionStorage.removeItem(KEY);if(s&&/^(all|[0-5])$/.test(s.y)&&document.querySelector('.tab[data-y="'+s.y+'"]')){cur.y=s.y;cur.kind=LAB.kind[s.kind]?s.kind:'all';cur.pay=LAB.pay[s.pay]?s.pay:'all';cur.show=LAB.show[s.show]?s.show:'all';
+try{var s=null;if(/^#c/.test(location.hash))s=JSON.parse(sessionStorage.getItem(KEY)||'null');else sessionStorage.removeItem(KEY);if(s&&/^(all|[0-5])$/.test(s.y)&&document.querySelector('.tab[data-y="'+s.y+'"]')){cur.y=s.y;cur.kind=LAB.kind[s.kind]?s.kind:'all';cur.pay=LAB.pay[s.pay]?s.pay:'all';cur.gives=LAB.gives[s.gives]?s.gives:'all';cur.show=LAB.show[s.show]?s.show:'all';
 if(s.q&&s.ids){cur.q=s.q;cur.ids={};s.ids.forEach(function(i){cur.ids[i]=1;});cache[s.q]=cur.ids;}}}catch(e){}
 render();
 var t=location.hash&&document.getElementById(location.hash.slice(1));if(t&&t.className.indexOf(' hide')<0&&t.scrollIntoView)t.scrollIntoView();
@@ -1000,7 +1004,7 @@ function catalogPage(banners, ctx) {
     const st = stateOf(b, ctx), y = gameYearOf(b.start), pay = payGroupOf(b), href = `/web/gacha/detail/${b.drawMedalTypeId}?from=catalog`;
     perYear[y]++;
     const pk = pinnable(b, ctx) ? (() => { const on = st.key !== 'pinned'; return `<div class="pkw"><button type="button" class="pk" data-id="${b.drawMedalTypeId}" data-pin="${on ? `/web/gacha/pin/${b.drawMedalTypeId}` : '/web/gacha/unpin'}" data-on="${on ? 1 : 0}">${on ? `${cards.KEEP_LABEL_ICON}Keep in the Shop` : 'Remove from the Shop'}</button><div class="pinmsg"></div></div>`; })() : '';
-    return `<div class="b ${st.key}" id="c${b.drawMedalTypeId}" data-year="${y}" data-pay="${pay}" data-vip="${isVip(b) ? 1 : 0}" data-free="${isFreeDaily(b) ? 1 : 0}" data-state="${st.key}" data-kind="medal" data-href="${href}">`
+    return `<div class="b ${st.key}" id="c${b.drawMedalTypeId}" data-year="${y}" data-pay="${pay}" data-vip="${isVip(b) ? 1 : 0}" data-free="${isFreeDaily(b) ? 1 : 0}" data-coin="${vipCoinsOf(b) ? 1 : 0}" data-state="${st.key}" data-kind="medal" data-href="${href}">`
       + `<a class="im" href="${href}"><img loading="lazy" width="640" height="140" src="/web/gacha/img/${b.drawMedalTypeId}.png" alt=""></a>`
       + `<div class="info"><a class="nm" href="${href}">${esc(b.name)}</a><div class="n">${esc(niceRange(b))}</div>`
       + `${priceLine(b) ? `<div class="pay">${PAY_ICON[pay]}${priceLine(b)}</div>` : ''}<span class="s s-${st.key}">${esc(st.text)}</span>${pk}</div></div>`;
@@ -1010,7 +1014,7 @@ function catalogPage(banners, ctx) {
   const n = sorted.length, nb = `${n} banner${n === 1 ? '' : 's'}`;
   const js = CATALOG_JS.replace('__YEARS__', JSON.stringify(GAME_YEARS.map(({ phrase, dates: d }) => ({ phrase, dates: d }))))
     .replace('__PAY__', JSON.stringify(Object.fromEntries(PAY_OPTS.slice(1)))).replace('__SHOW__', JSON.stringify(Object.fromEntries(SHOW_OPTS.slice(1))))
-    .replace('__KIND__', JSON.stringify(Object.fromEntries(KIND_OPTS.slice(1))));
+    .replace('__KIND__', JSON.stringify(Object.fromEntries(KIND_OPTS.slice(1)))).replace('__GIVES__', JSON.stringify(Object.fromEntries(GIVES_OPTS.slice(1))));
   const head = cards.catalogHead({ title: 'Banner Catalog', ic: 'jewel', side: '<button type="button" class="fbtn" id="fbtn">⚙ Filters<span class="dot" id="fdot"></span></button>', lines: [
     ['medal', `${cards.cyan(`${n} original banners`)}: tap one for its ${cards.val('Medals and draw rates')}.`],
     ['weekday', `Banners unlock as you ${cards.val('progress through the Story')}; in the original game they followed the calendar.`],
@@ -1030,12 +1034,23 @@ function catalogPage(banners, ctx) {
     + (ctx.spirit ? `<h4>BANNER TYPE</h4><div class="opts" data-g="kind">${opts(KIND_OPTS)}</div>` : '')
     + `<h4>SHOW</h4><div class="opts" data-g="show">${opts(SHOW_OPTS, (v) => (v === 'all' ? '' : ` st-${v}`))}</div>` // SHOW before PAID WITH (user 13-11)
     + `<h4>PAID WITH</h4><div class="opts" data-g="pay">${opts(PAY_OPTS)}</div>`
+    + `<h4>DRAW BONUS</h4><div class="opts" data-g="gives">${opts(GIVES_OPTS)}</div>`
     + `<div class="foot"><a href="#" class="reset" id="freset">Reset filters</a><button type="button" class="ok" id="fok">Show ${nb}</button></div></div>`
     // the whole row opens the banner page (user 26-11, as the Raid / Event Catalog rows): a tap anywhere but on a link or button
     + `<script>${PIN_JS}</script><script>${js}</script><script>[].forEach.call(document.querySelectorAll('.cat .b'),function(el){el.onclick=function(e){var t=e.target;while(t&&t!==el){if(t.tagName==='A'||t.tagName==='BUTTON'||t.tagName==='INPUT')return;t=t.parentNode;}var h=el.getAttribute('data-href');if(h)location.href=h;};});</script><style>.cat .b{cursor:pointer}</style>`, '', '', head);
 }
 
-module.exports = { spanDays,
+// I-330 (user 03-12): the Limited VIP Coins an original deal gave per draw (server/vip_coin_deals.json, from the notices and the
+// banner art); 0 for every other banner. They buy the nodes of the Limited VIP boards (avatar-boards.js, type 11)
+let vipCoinDeals = null;
+function vipCoinsOf(banner) {
+  if (!vipCoinDeals) {
+    try { vipCoinDeals = require('./vip_coin_deals.json').deals || {}; } catch { vipCoinDeals = {}; }
+  }
+  const d = banner && vipCoinDeals[banner.rowId];
+  return d ? Number(d.coins) || 0 : 0;
+}
+module.exports = { spanDays, vipCoinsOf,
   KIND_OPTS, niceRange, PAY_ICON, MEDAL_GALLERY_HREF,
   KEPT_STYLE, CATALOG_PLATE_STYLE, CATALOG_PAY_TYPE, PAY_ICON_KEYS, page, PIN_JS, esc,
   TUTORIAL_BANNER, tutorialOpen, tutorialRow, SHOP_MAX, WALLET, withTicketDraws, shopLeaveWeeks, TICKET_CURRENCIES, ticketCurrency, ticketsOf, walletName, balance, priceFor, drawable, ticketUnlockQuest, shopBanners, listedCurrency, catalogRow, catalogPlate,
