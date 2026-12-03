@@ -1119,7 +1119,8 @@ LAYOUTS = {
             L('Txt_Filter_Slash', 48, 15, 16, 28, '/', 22),
             L('Txt_Total_Label', 56, 15, 50, 28, '0', 22, opts=dict(anchorPointX=0, hAlignment=0))]),
         B('Button_Filter', 864, 96, 233, 68, 'But03', 'Filter', 30, label='Txt_Filter', opts=BUTS),
-        L('Txt_Caution', 950, 168, 400, 26, '', 18, opts=dict(anchorPointX=1, hAlignment=2)),
+        # x 960 as the original SphereBoard_CautionArea_ver140.json (JP 4.3.1; user 03-12: «Limited VIP Board unlocked!» is plain text there too)
+        L('Txt_Caution', 960, 168, 400, 26, '', 18, opts=dict(anchorPointX=1, hAlignment=2)),
         P('BoardDetail', 0, 0, 10, 10, [
             B('DetailButton', 480, 180, 200, 52, 'But16', 'Details', 22, label='Txt_Detail', opts=BUT9,
               visible=False)])])),
