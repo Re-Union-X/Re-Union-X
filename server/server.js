@@ -6700,7 +6700,7 @@ function handler(scheme) {
 var kbEvoInstance = null; // var: ownedKeyblades() puo' servire prima di questa riga
 function kbEvo() {
   return kbEvoInstance ??= makeKeybladeEvo({
-    ret, send, serverTime, masterRows, player, savePlayer, ownedKeyblades, userMedalList,
+    ret, send, serverTime, masterRows, player, savePlayer, ownedKeyblades, userMedalList, stackedMedalList,
     userKeybladesData, userDecksData, userMaterialsData, userTitlesData, USER_KEYBLADE_ID,
     luxLevel: () => luxRankFor(player.lux), // condizioni Lux delle passive (PUT /passive/list)
   });

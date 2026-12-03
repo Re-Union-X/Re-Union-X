@@ -156,12 +156,30 @@ function makeKeybladeEvo(ctx) {
   }
 
   // medaglie nei sub-slot: player.keybladeSubslots[userKeybladeId] = {slotNumber: userMedalId}
+  // I-169: a stackable medal (validPack, the Subslot Kyroo since ver 3.4.3) is one client cell whose id is its first copy. The slot
+  // keeps the id the client sent; when that copy is gone (sold, spent, locked apart) or is not the head any more, the slot shows the
+  // cell that now holds a copy of the same medal, at most as many slots of this Keyblade per cell as the cell has copies.
   function subslotMedals(k) {
     const saved = (player.keybladeSubslots || {})[k.userKeybladeId] || {};
-    const owned = new Set(ctx.userMedalList().map((m) => m.userMedalId));
+    const cells = ctx.stackedMedalList ? ctx.stackedMedalList()
+      : ctx.userMedalList().map((m) => ({ ...m, number: 1, copies: [m.userMedalId] }));
+    const cellOf = new Map(), byMedal = new Map();
+    for (const c of cells) {
+      for (const id of c.copies || [c.userMedalId]) cellOf.set(id, c);
+      if (!byMedal.has(c.medalId)) byMedal.set(c.medalId, []);
+      byMedal.get(c.medalId).push(c);
+    }
+    const medalOf = new Map((player.medals || []).map((m) => [m.userMedalId, m.medalId])); // removed copies too
+    const pack = new Set(ctx.masterRows('medal').filter((r) => r.validPack).map((r) => r.medalId)); // a normal medal is one copy
+    const used = new Map();
+    const room = (c) => c && (used.get(c.userMedalId) || 0) < (c.number || 1);
     return subslotRows(k.keybladeId).map((r) => {
       const id = Number(saved[r.slotNumber]) || 0;
-      return { slotNumber: r.slotNumber, userMedalId: owned.has(id) ? id : 0 };
+      let c = id ? cellOf.get(id) : null;
+      if (id && !room(c) && pack.has(medalOf.get(id))) c = (byMedal.get(medalOf.get(id)) || []).find(room) || null;
+      if (!room(c)) return { slotNumber: r.slotNumber, userMedalId: 0 };
+      used.set(c.userMedalId, (used.get(c.userMedalId) || 0) + 1);
+      return { slotNumber: r.slotNumber, userMedalId: c.userMedalId };
     });
   }
 

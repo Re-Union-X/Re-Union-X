@@ -989,6 +989,8 @@ fs.writeFileSync(path.join(OUT, 'reward.json'), JSON.stringify(rewards));
     if (!r) continue;
     const { sourceId, ...fields } = r;
     Object.assign(m, fields);
+    // I-169 (user 03-12): the Subslot Medals stack up to 99 as in the 2021 master (validPack 1; ver 3.4.3, notice 57832)
+    if (m.type === 10) m.validPack = 1;
     n++;
   }
   console.log(`medal: ${n} support medals (Puppies, Sea-Salt Ice Cream, Kyroo SAB 7-10) from the 2021 master`);
