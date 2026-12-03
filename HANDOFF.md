@@ -55,7 +55,11 @@ D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ld.exe -s 0 "sh /mnt/shared/Misc/p
   requests, logcat and screenshots. Taps only while the game is alive (`bench_lib` refuses taps with the game closed).
 
 ## State and next step
-- **03-12 night, I-330 benched (START HERE): master revision 445, resources 245, save maxpower (kept VIP-023 Master Xehanort).**
+- **03-12 late night (START HERE): I-330 DONE (user OK), master revision 445, resources 246, save maxpower.** 65 VIP cards recomposed
+  from original medal art (tmp/i330/cards/rebuild, loc files; Premium 21110001 = v1, PRIME 7★ graphic from the wiki). I-382 buff cap
+  3/7/15 by Story (misc 312, buff-cap.js; restart needed, main notice) TO VERIFY on the bench. Pending for the next build: Avatar Boards
+  caution label x 960 (make_layouts.py, committed). Next: tester pkg when the user asks; then I-169 (Subslot Medals), I-379 triage.
+- **03-12 night, I-330 benched (superseded): master revision 445, resources 245, save maxpower (kept VIP-023 Master Xehanort).**
   Served: 1,288 Limited VIP boards (192 sets, Avatar Board Catalog TYPE «Limited VIP Boards», keep, coin chips), costs /4 with a
   300-coin cap per board (user), kept sets list their runs one after the other (afterRun), Weekly bonus 3030/3031 (150 coins,
   reward type 36), 286 deals pay coins per draw (Banner Catalog DRAW BONUS filter), coin animation SpCoinGetAnim imported from
