@@ -3050,3 +3050,15 @@ lwf only (no WW copy under any id).
   (routes-info-album.js, {not original} / {rebuilt}). EV-0600 loses dramaOff at the next regen after make_quiz_dramas.py.
 
 - **User review 03-12:** renders approved (HELP in DFPSoGei-W5, floor shadow ranked by cutscene votes, the Afro wielder's head = the WW 2340801 one). Fetching the Dwarfs Pt. 1 (EV-1032/+0): the 19 before-quest lines of the khuxwiki script, one per JP box with the same speakers; the «During quest» line is map talk, not part of the scene (no reorder needed).
+
+### I-375f: map NPC talks still in Japanese (03-12)
+
+User bench 03-12: Snow White on the map of «Fetching the Dwarfs Pt. 1» spoke Japanese (text/drama/204000201). 39 text/drama
+files of the generated pack were JP 4.3.1 fallbacks of `recon/tools/import_npc_talk.py` (a scan that counts «ー» finds 45: the
+other 6 are English WW originals using that dash). English sources, none ours: EV-0131 Through the Maze (16 talks + 5 silent
+ones) = ReLux records at their 2018 WW container offset (private `tmp/i375f/ww2018`, `--ww`); EV-0600 / EV-1032 / A Massive
+Menace (6) and EV-0178 Colossal Creatures (18) = khuxwiki «During quest» lines (private `npc_talk_en.tsv`, kind wiki; 204900601
+/ 204900603 differ in meaning from the JP but match order and speaker). `import_npc_talk.py` stops when a talk stays Japanese;
+`--check-pack` (run by build-resources.ps1 after btf_fix) stops the build on any Japanese text/drama file in the pack. Still
+silent: 200000001 / 200000002 (no source). Notices: «Event Quests» paragraph. Served in resources 242 with the Halloween #10
+wing fix (I-375e v4: a missing texture takes the only JP-present same-size sibling of its sub-animation, 7 files).

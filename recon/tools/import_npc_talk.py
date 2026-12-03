@@ -3,7 +3,8 @@ the served resources: from the 2016 global package (English), otherwise from a l
 otherwise from the JP 4.3.1 data (Japanese, reported).
 
     python -I recon/tools/import_npc_talk.py <served names.tsv> <bundle2016> <jp text/drama> <stage folder> <output>
-        [--report r.json] [--en <english table.tsv>] [--kinds ww[,wiki][,reconstructed]]
+        [--report r.json] [--ww <folder>] [--en <english table.tsv>] [--kinds ww[,wiki][,reconstructed]] [--allow-japanese]
+    python -I recon/tools/import_npc_talk.py --check-pack <pack files folder>
 
 Format (client 4.3.1): the two ints at +0x14 and +0x18 of the npc record of the MAP are the texts;
 type 3 uses the first, type 1 the first or the second (the NPCTalkIcon bubble shows for types 1 and
@@ -24,6 +25,14 @@ transcribed by the community wiki), reconstructed (our translation of the JP ori
 declared in the Notices). Only the kinds in --kinds (default ww) are used. An entry replaces the
 JP text and a 2016 text that is itself Japanese (204052101), never an English 2016 original.
 Texts already in the served resources are skipped (e.g. 204010301 of the tutorial).
+
+--ww (I-375f, 03-12-2026): private folder of ORIGINAL worldwide files, <folder>/text/drama/<id>.txt: records of the 2018 WW
+download container kept in the donated ReLux pack, each at the offset the 2018 WW container index gives (provenance rule
+I-375c), bytes as they are. Used before the --en table and the JP text, never over an English 2016 original; a file there
+that is not UTF-8 or is Japanese stops the run.
+Japanese left: a text still written in Japanese stops the run (exit 1, after the report) unless --allow-japanese.
+--check-pack: lists the text/drama files of the generated pack with Japanese text (the long-vowel mark and the middle dot
+are dashes in English texts, not Japanese); exit 1 when any (run after every tool that writes text/drama).
 """
 import hashlib
 import json
@@ -94,7 +103,36 @@ def wanted(stagedir):
     return want, bad
 
 
-def run(served_tsv, b16, jpdir, stagedir, out, en_tsv=None, kinds=('ww',)):
+def ww_file(ww, n):
+    """bytes of the original worldwide text <ww>/text/drama/<n>.txt or None; SystemExit when not UTF-8 or Japanese"""
+    src = os.path.join(ww, 'text', 'drama', '%d.txt' % n) if ww else None
+    if not src or not os.path.isfile(src):
+        return None
+    with open(src, 'rb') as fh:
+        data = fh.read()
+    try:
+        data.decode('utf-8')
+    except UnicodeDecodeError:
+        raise SystemExit('%s: worldwide text not UTF-8' % src)
+    if not data.strip() or is_japanese(data):
+        raise SystemExit('%s: worldwide text empty or Japanese' % src)
+    return data
+
+
+def japanese_in_pack(files):
+    """sorted names of the text/drama files of the pack folder whose text is Japanese"""
+    d = os.path.join(files, 'text', 'drama')
+    out = []
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        p = os.path.join(d, f)
+        if os.path.isfile(p):
+            with open(p, 'rb') as fh:
+                if is_japanese(fh.read()):
+                    out.append(f)
+    return out
+
+
+def run(served_tsv, b16, jpdir, stagedir, out, en_tsv=None, kinds=('ww',), ww=None):
     served = set()
     with open(served_tsv, encoding='utf-8', errors='replace') as fh:
         for line in fh:
@@ -119,7 +157,7 @@ def run(served_tsv, b16, jpdir, stagedir, out, en_tsv=None, kinds=('ww',)):
 
     dst = os.path.join(out, 'text', 'drama')
     os.makedirs(dst, exist_ok=True)
-    res = {'maps_bad': bad, 'already_served': [], 'from_2016': [], 'from_en': [], 'from_jp': [],
+    res = {'maps_bad': bad, 'already_served': [], 'from_2016': [], 'from_ww': [], 'from_en': [], 'from_jp': [],
            'missing': [], 'en_unused': []}
     for n in sorted(want):
         maps = sorted(set(want[n]))
@@ -139,7 +177,11 @@ def run(served_tsv, b16, jpdir, stagedir, out, en_tsv=None, kinds=('ww',)):
             with open(os.path.join(jpdir, jp[n][1]), 'rb') as fh:
                 data = fh.read()
             entry = {'id': n, 'file': jp[n][1], 'maps': maps}
-        if (data is None or is_japanese(data)) and n in en and en[n][0] in kinds:
+        wwdata = ww_file(ww, n) if data is None or is_japanese(data) else None
+        if wwdata is not None:
+            data = wwdata
+            res['from_ww'].append({'id': n, 'maps': maps})
+        elif (data is None or is_japanese(data)) and n in en and en[n][0] in kinds:
             kind, source, data = en[n]
             res['from_en'].append({'id': n, 'kind': kind, 'source': source, 'maps': maps})
         elif data is None:
@@ -159,7 +201,18 @@ def run(served_tsv, b16, jpdir, stagedir, out, en_tsv=None, kinds=('ww',)):
 def main(argv):
     args = list(argv)
     opts = {}
-    for k in ('--report', '--en', '--kinds'):
+    if args[:1] == ['--check-pack']:
+        if len(args) != 2:
+            raise SystemExit(__doc__)
+        bad = japanese_in_pack(args[1])
+        for f in bad:
+            print('  Japanese: text/drama/%s' % f)
+        print('text/drama check: %d Japanese files in %s' % (len(bad), args[1]))
+        return 1 if bad else 0
+    allow_jp = '--allow-japanese' in args
+    if allow_jp:
+        args.remove('--allow-japanese')
+    for k in ('--report', '--ww', '--en', '--kinds'):
         if k in args:
             i = args.index(k)
             opts[k] = args[i + 1]
@@ -169,11 +222,11 @@ def main(argv):
         raise SystemExit('--kinds: use %s' % ','.join(KINDS))
     if len(args) != 5:
         raise SystemExit(__doc__)
-    res = run(*args, en_tsv=opts.get('--en'), kinds=kinds)
-    print('npc texts: %d referenced, %d already served, %d from 2016, %d English from the table (%s), '
+    res = run(*args, en_tsv=opts.get('--en'), kinds=kinds, ww=opts.get('--ww'))
+    print('npc texts: %d referenced, %d already served, %d from 2016, %d WW originals (--ww), %d English from the table (%s), '
           '%d JAPANESE, %d missing, %d unreadable maps'
-          % (sum(len(res[k]) for k in ('already_served', 'from_2016', 'from_en', 'from_jp', 'missing')),
-             len(res['already_served']), len(res['from_2016']), len(res['from_en']), ','.join(kinds),
+          % (sum(len(res[k]) for k in ('already_served', 'from_2016', 'from_ww', 'from_en', 'from_jp', 'missing')),
+             len(res['already_served']), len(res['from_2016']), len(res['from_ww']), len(res['from_en']), ','.join(kinds),
              len(res['from_jp']), len(res['missing']), len(res['maps_bad'])))
     for r in res['from_jp']:
         print('  Japanese: %d (%s, %s)' % (r['id'], r['file'], ', '.join(r['maps'])))
@@ -184,7 +237,11 @@ def main(argv):
         os.makedirs(os.path.dirname(os.path.abspath(report)), exist_ok=True)
         with open(report, 'w', encoding='utf-8') as fh:
             json.dump(res, fh, indent=1)
+    if res['from_jp'] and not allow_jp:
+        print('ERROR: %d NPC texts left in Japanese (give them an English source, or --allow-japanese)' % len(res['from_jp']))
+        return 1
+    return 0
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

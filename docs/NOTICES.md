@@ -498,13 +498,15 @@ For **Event Coins**, see **Event coins and boards** below. Each event's **Detail
 
 Event quests **never bring a Raid Boss** and do not fill the raid gauge. This is the original rule from January 24, 2019, when Raid Bosses began to appear only in raid events; before that date some event quests could bring one, so for older events it is (not original).
 
-The story scenes before and after some event quests are not shown yet.
-
 The story scenes of **A New Friend?**, **Keyblade Wielders Summer Adventure**, **The Dark-Winged Warrior** (Parts 1, 6 and 9), **Banish the Heartless**, **Tasty Treats**, the **Halloween Scenario Quest** and the **Time Attack Event** survive only in the Japanese version of the game files. They play here with the original Japanese scenes' pictures and the **English lines of the original game**, taken box by box from the transcripts of the community wiki (khuxwiki) (not original). Only one speaker name, the former leader of A New Friend?, has no surviving file and shows «Keyblade Wielder», as the other wielders.
 
 The story scenes of **Find the Way to Alice & Cheshire Cat!** and the **Tag Team Tournament** play with their **original English text files**, recovered from a worldwide resource container of 2018. Their scene scripts (the same in both versions where both survive) and a few portraits and backgrounds of the Tag Team Tournament that the surviving worldwide files lack come from the Japanese version of the game files (not original).
 
 Before each quest of **The Hidden Menace**, a hint board shows where the hidden enemies are («There are hidden enemies here!»). The worldwide picture files of these 28 boards are lost and the Japanese ones have Japanese words drawn in, so each board is taken from footage of the original game and fitted to the screen (rebuilt); the scene script and the black margin around the board are those of the Japanese version of the game files.
+
+The two animated scenes of the **Halloween Scenario Quest** («Find the Keyblade Wielders #1» and «#10») also survive only in the Japanese version of the game files. They play here with the **English lines of the original game** from the community wiki transcripts (not original); the word drawn in the first one («HELP») is redrawn in English (rebuilt), and the animation pieces the Japanese files kept only once are taken from their identical copies in the same or other scenes.
+
+Some characters standing on the event quest maps (in **Find the Way to Alice & Cheshire Cat!**, the **Halloween Scenario Quest**, **Banish the Heartless** and the **1st Anniversary** «Colossal Creatures» quests) had their lines only in Japanese in the surviving files. They now speak the **English lines of the original game**: from the original worldwide text files of a 2018 resource container where they survive, otherwise from the community wiki transcripts of each quest (not original).
 
 ### Tutorial Quests — six permanent «for Beginners» quests
 
@@ -566,7 +568,7 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - A reward of this quest is a Booster. Its effect is rebuilt from its original description (the original Booster data lost its effect values): which Medals or keyblade slots it strengthens and by how much are those of the description. It lasts as many days as in the original, counted from when you obtain it.
 
-- The original scenes before or after this quest are not shown yet.
+- The worldwide files of this animated scene are not in the surviving game data: it plays the animation of the Japanese version of the game files with the English lines of the original worldwide game, from the transcript on its khuxwiki quest page; the words drawn in the animation are rebuilt in English.
 
 - The worldwide files of this scene are not in the surviving game data: it plays the Japanese version's script and pictures with the English lines of the original worldwide game, from the transcript on its khuxwiki quest page.
 

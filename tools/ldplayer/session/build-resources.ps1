@@ -230,6 +230,9 @@ foreach ($t in Get-ChildItem "$D\layouts\ui_texts\text\ui" -File) {
 $npcTalkKinds = 'ww,wiki,reconstructed'   # user-approved 29-10 (Notice «Story Quests 526-979»)
 $npcTalkEn = @()
 if (Test-Path "$D\private\npc_talk_en.tsv") { $npcTalkEn = @('--en', "$D\private\npc_talk_en.tsv", '--kinds', $npcTalkKinds) }
+# I-375f: original WW NPC talks of the donated ReLux pack at their 2018 container offset (private, tmp\i375f\ww2018\text\drama);
+# a talk still Japanese after every source stops the run
+if (Test-Path "$D\tmp\i375f\ww2018\text\drama") { $npcTalkEn += @('--ww', "$D\tmp\i375f\ww2018") }
 python -I recon\tools\import_npc_talk.py "$D\resource_data\names_v4.tsv" "$refWork\bundle2016" `
   "$jpData\text\drama" `
   "$sg\files\stage" "$sg\files" --report "$sg\npc_talk.json" @npcTalkEn
@@ -481,6 +484,9 @@ $notBtf = foreach ($btfDir in 'img\ui', 'cocostudio\publish') {
     }
 }
 if ($notBtf) { throw ("not BTF after btf_fix: " + (($notBtf | Select-Object -First 10) -join ', ')) }
+# guard (I-375f): no Japanese text/drama file in the generated pack, whatever tool wrote it (NPC talks, story and event scenes)
+python -I recon\tools\import_npc_talk.py --check-pack "$sg\files"
+if ($LASTEXITCODE) { throw 'Japanese text/drama files in the generated pack (import_npc_talk --check-pack)' }
 # Raid boss models (I-221, Raids Part 2): lwf/character/raid and lwf/raid/demo (~210 MB) leave the generated pack for the
 # static pack raid_gen, built once with --cache (later versions do not rebuild it). A -Quick run takes them out of the
 # generated pack only if the installed version carries raid_gen; without it they stay where the installed version has them.

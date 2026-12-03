@@ -95,9 +95,45 @@ with tempfile.TemporaryDirectory() as t:
             check(why in str(e) or why in ('columns', 'kind'), (why, e))
     check(m.unescape(r'a\nb\fc\\n') == 'a\nb\fc\\n', m.unescape(r'a\nb\fc\\n'))
 
+    # --ww (I-375f): original WW files win over the table and JP, never over a 2016 English original
+    open(en, 'w', encoding='utf-8').write(EN)
+    ww = os.path.join(t, 'ww')
+    os.makedirs(os.path.join(ww, 'text', 'drama'))
+    wwt = {204310101: b"Original WW line.", 204210303: b'Hmm, could this be...?', 204220101: b'WW wins.',
+           204050101: b'never over 2016'}
+    for n, data in wwt.items():
+        open(os.path.join(ww, 'text', 'drama', '%d.txt' % n), 'wb').write(data)
+    r = m.run(served, b16, jp, st, out, en_tsv=en, kinds=m.KINDS, ww=ww)
+    check([x['id'] for x in r['from_ww']] == [204210303, 204220101, 204310101], r['from_ww'])
+    check(r['from_jp'] == [] and r['missing'] == [] and r['from_2016'] == [204050101], r)
+    check([x['id'] for x in r['from_en']] == [204052101, 204270101], r['from_en'])
+    check(rd(204310101) == wwt[204310101] and rd(204220101) == b'WW wins.' and rd(204050101) == b16t[204050101],
+          'ww precedence')
+    open(os.path.join(ww, 'text', 'drama', '204310101.txt'), 'wb').write('にほんご'.encode())
+    try:
+        m.run(served, b16, jp, st, out, en_tsv=en, kinds=m.KINDS, ww=ww)
+        check(False, 'Japanese ww file accepted')
+    except SystemExit as e:
+        check('Japanese' in str(e), e)
+    os.remove(os.path.join(ww, 'text', 'drama', '204310101.txt'))
+
+    # Japanese left stops the run (exit 1) unless --allow-japanese; the report is still written
+    rep = os.path.join(t, 'rep.json')
+    argv = [served, b16, jp, st, out, '--en', en, '--kinds', ','.join(m.KINDS), '--ww', ww, '--report', rep]
+    check(m.main(argv) == 1 and json.load(open(rep))['from_jp'][0]['id'] == 204310101, 'Japanese left must fail')
+    check(m.main(argv + ['--allow-japanese']) == 0, '--allow-japanese')
+
+    # --check-pack: Japanese text/drama files of the pack (katakana dash and a NUL box are not Japanese)
+    open(os.path.join(out, 'text', 'drama', '201010403.txt'), 'wb').write('jeepersーuh, giant'.encode())
+    open(os.path.join(out, 'text', 'drama', '201000001.txt'), 'wb').write(b'\x00')
+    check(m.japanese_in_pack(out) == ['204310101.txt'], m.japanese_in_pack(out))
+    check(m.main(['--check-pack', out]) == 1, 'check-pack must fail')
+    open(os.path.join(out, 'text', 'drama', '204310101.txt'), 'wb').write(b'Fixed.')
+    check(m.main(['--check-pack', out]) == 0 and m.japanese_in_pack(os.path.join(t, 'none')) == [], 'check-pack clean')
+
 if errors:
     print('ERRORS (%d)' % len(errors))
     for e in errors:
         print(' ', e)
     sys.exit(1)
-print('OK: import_npc_talk (2016 / English table by kind / JP flagged / missing, table checks)')
+print('OK: import_npc_talk (2016 / WW folder / English table by kind / JP stops the run / missing, table and pack checks)')
