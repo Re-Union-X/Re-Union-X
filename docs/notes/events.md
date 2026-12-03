@@ -3056,7 +3056,7 @@ lwf only (no WW copy under any id).
 User bench 03-12: Snow White on the map of «Fetching the Dwarfs Pt. 1» spoke Japanese (text/drama/204000201). 39 text/drama
 files of the generated pack were JP 4.3.1 fallbacks of `recon/tools/import_npc_talk.py` (a scan that counts «ー» finds 45: the
 other 6 are English WW originals using that dash). English sources, none ours: EV-0131 Through the Maze (16 talks + 5 silent
-ones) = ReLux records at their 2018 WW container offset (private `tmp/i375f/ww2018`, `--ww`); EV-0600 / EV-1032 / A Massive
+ones) = ReLux records at their 2018 WW container offset (private `private/npc_talk_ww2018`, `--ww`); EV-0600 / EV-1032 / A Massive
 Menace (6) and EV-0178 Colossal Creatures (18) = khuxwiki «During quest» lines (private `npc_talk_en.tsv`, kind wiki; 204900601
 / 204900603 differ in meaning from the JP but match order and speaker). `import_npc_talk.py` stops when a talk stays Japanese;
 `--check-pack` (run by build-resources.ps1 after btf_fix) stops the build on any Japanese text/drama file in the pack. Still
