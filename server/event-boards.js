@@ -42,6 +42,9 @@ function matchDonor(ix, c) {
       const alt = ix.idx.medal.get(`${o.rare}|${rb.norm(o.name)}`) || [];
       if (alt.length === 1) return { sel, id: alt[0].medalId, value };
     }
+    // two medal rows of the same name and rarity: the record names the one to use (label medalPicked, I-330: «7★ SN++ - Terra,
+    // Ven, Aqua», the row the events use)
+    if (hits.length > 1 && c.label === 'medalPicked' && hits.some((h) => h.medalId === Number(c.rewardId))) return { sel, id: Number(c.rewardId), value };
     if (hits.length > 1) return { why: `${hits.length} medals of that name and rarity` };
     return { why: 'no medal of that name and rarity' };
   }
