@@ -366,6 +366,25 @@ const tests = {
     assert.ok(r.check(player, { checkTypes: [1, 2], boardTypes: [1, 2, 6, 8, 10, 11] }, WEEK2).add.includes(v2), 'handed out by the check');
     assert.ok(!r.check(player, { checkTypes: [1], boardTypes: [1, 2] }, WEEK2).add.length, 'not for a check without type 11');
   },
+  // I-330: a kept Limited VIP set lists its runs one after the other (afterRun), each run alone in its own week
+  vip_kept_runs_in_order() {
+    const R1 = 9601, R2 = 9602;
+    const recs = RECORDS();
+    const vb = (id, extra = {}) => board(id, 'Test VIP Run 1', 2, { boardId: 11, kindId: 0, cost: 1, ...extra });
+    recs.entries.push({ censusId: 'VIP-002', key: 'vip/002/1', group: 'vipCoin', type: 11, window: ['2017-04-03', '2017-04-09'], price: null, labels: [], boards: [vb(R1)] },
+      { censusId: 'VIP-002', key: 'vip/002/2', group: 'vipCoin', type: 11, window: ['2018-03-19', '2018-03-25'], price: null, labels: [], boards: [vb(R2, { afterRun: R1 })] });
+    const out = ab.buildAvatarBoards({ records: recs, master: MASTER(), ids: {}, boosters: [] });
+    const r1 = idOf(out, R1), r2 = idOf(out, R2);
+    assert.strictEqual(out.index[r2].afterRun, r1);
+    const tables = { sphere: out.sphereRows, sphereArray: out.arrayRows, sphereMasu: out.masuRows };
+    const player = { limitedVipPoint: 100 };
+    const r = ab.avatarBoardRoutes({ index: out.index, master: (t) => tables[t] || [], now: () => 1, nextUserSphereId: (() => { let n = 0; return () => ++n; })(), grantSphereReward: () => {} });
+    const kept = (id) => r.listedIds(player, WEEK2, 'VIP-002').map((x) => r.origOf(x)).includes(id);
+    assert.ok(kept(r1) && !kept(r2), 'kept: the first run only');
+    assert.ok(r.listedIds(player, { shopFrom: '2018-03-19', shopTo: '2018-03-25' }).includes(r2), 'the second run in its own week');
+    assert.strictEqual(r.update(player, r.twinOf(r1) || r1, 0, true, WEEK2, 'VIP-002').ok, true);
+    assert.ok(kept(r2), 'first run complete: the second run is listed');
+  },
   skill_cell_grants_medal_with_skill() {
     const out = build(), m = out.masuRows.find((r) => r.masuId === idOf(out, A));
     assert.deepStrictEqual([m.rewardSelect[2], m.rewardId[2], m.rewardExpand[2], m.rewardExpandId[2], m.medalCategory[2]], [3, 900002, 3, 1100, 10]);

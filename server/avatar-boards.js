@@ -220,7 +220,9 @@ function buildAvatarBoards({ records, master, ids, boosters = null }) {
     const windows = es.map((e) => ({ key: e.key, censusId: e.censusId || null, window: e.window || null, price: type === SALE ? Number(e.price) : 0, labels: e.labels || [] }));
     out.index[id] = { key: first.key, group: first.group, type, window: first.window || null, price: windows[0].price, windows,
       ...(first.group === 'level' ? { level: Number(first.level) } : {}), ...(chained ? { chain: idOf(b.openParam) } : {}),
-      ...(es.every((e) => e.permanent === true) ? { permanent: true } : {}), donorId, name: b.name };
+      ...(es.every((e) => e.permanent === true) ? { permanent: true } : {}), donorId, name: b.name,
+      // I-330: a later run of a kept Limited VIP set waits for the run before it (afterRun = that run's last board)
+      ...(b.afterRun && boards.has(b.afterRun) ? { afterRun: idOf(b.afterRun) } : {}) };
     // the KEPT twin (Task 6c): the same rows under its own id; a chained twin opens after the twin of the board before it
     if (first.group !== 'level') {
       const t = twinIdOf(donorId), row = out.sphereRows[out.sphereRows.length - 1];
@@ -344,7 +346,9 @@ function avatarBoardRoutes({ index, master, grantSphereReward = () => {}, now = 
     if (e.chain && !complete(player, e.chain)) return week ? 'chain' : 'none';
     if (e.group === 'level') return Number(ctx.level) >= e.level ? 'level' : 'none';
     if (week) return 'week';
-    return windowNow(id, ctx, kept) ? 'kept' : 'none';
+    if (!windowNow(id, ctx, kept)) return 'none';
+    // I-330: through the keep, the runs of a Limited VIP set come one after the other (a run waits until the one before is complete)
+    return e.afterRun && !complete(player, e.afterRun) ? 'chain' : 'kept';
   }
   // in the master (a served row) and listed for this player now: a board 'kept' with a served twin is listed as the twin only
   function listed(player, id, ctx = {}, kept = null) {
