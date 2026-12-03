@@ -29,7 +29,8 @@ function darkResponse(method, apiPath, { ret, serverTime, userName }) {
   if (m === 'GET' && p === '/dark/material/equip') return body({ darkUserMaterialEquips: [] });
   // GET 266 / PUT 267: the Dark Road tutorial, never the KHUX one
   if (p === '/dark/tutorial/status') return body({ phase: 0, popupFlag: 0, isFinished: 0, acquireTutorialJewel: false });
-  if (m === 'GET' && p === '/dark/user/deck') return body({ darkUserDecks: [] });
+  // the save build reads decks[0] with no check (0xee7e88, I-018 capture i018c): one empty deck
+  if (m === 'GET' && p === '/dark/user/deck') return body({ darkUserDecks: [{ userDeckId: 1, deckCards: [] }] });
   if (m === 'PUT' && p === '/dark/book') return body({ darkBooks: [], receiveBookRewards: [], darkUserStatus: status });
   if (m === 'GET' && p === '/dark/stage') {
     return body({ worldStageIds: [], newBossStageId: 0, bossMissionNumUpper: 0, bossMissionNumLower: 0, clearedBossStageId: 0, lastBossStageId: 0 });

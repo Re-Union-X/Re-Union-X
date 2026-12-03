@@ -23,4 +23,5 @@ assert.ok(Array.isArray(pve.rankRanges));
 for (const [m, p, k] of [['GET', '/dark/user/option', 'darkUserOption'], ['GET', '/dark/user/card', 'darkUserCards'], ['GET', '/dark/material/equip', 'darkUserMaterialEquips'],
   ['GET', '/dark/user/deck', 'darkUserDecks'], ['PUT', '/dark/book', 'darkBooks'], ['GET', '/dark/stage', 'worldStageIds']]) assert.ok(k in darkResponse(m, p, ctx), `${m} ${p}`);
 assert.strictEqual(darkResponse('GET', '/tutorial/status', ctx), null, 'the KHUX tutorial is not touched');
+assert.deepStrictEqual(darkResponse('GET', '/dark/user/deck', ctx).darkUserDecks, [{ userDeckId: 1, deckCards: [] }], 'one deck: decks[0] is read with no check');
 console.log('test-dark-save round 2: OK');
