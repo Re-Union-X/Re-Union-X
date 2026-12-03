@@ -1828,7 +1828,8 @@ function apRecoverMs() {
 const playerHp = () => levelHp(luxRankFor(player.lux)) + sphereBonus().hp;
 
 function maxAp() {
-  return (masterRows('player').find((r) => r.lv === luxRankFor(player.lux))?.ap ?? 16) + sphereBonus().ap;
+  const lv = luxRankFor(player.lux); // once, not per row (I-383: one stat + copy of the table per row)
+  return (masterRows('player').find((r) => r.lv === lv)?.ap ?? 16) + sphereBonus().ap;
 }
 
 // AP attuale e istante (ms reali) da cui conta il prossimo punto
@@ -2879,12 +2880,13 @@ function playerTitleIds() {
 
 // userData.userDetail, in GET /user e POST /stage/clear.
 function userDetailData() {
+  const lv = luxRankFor(player.lux);
   return {
-    level: luxRankFor(player.lux), exp: 0, luxRank: luxRankFor(player.lux), luxGetRatio: 0,
+    level: lv, exp: 0, luxRank: lv, luxGetRatio: 0,
     // maxDeckCost: con 0 «Begin» apre il popup di costo superato (PopupNormal_Cost_Over,
     // assente dalle risorse): crash. Dal campo cost della tabella player.
     ...playerTitleIds(),
-    maxDeckCost: (masterRows('player').find((r) => r.lv === luxRankFor(player.lux))?.cost ?? 10) + sphereBonus().cost,
+    maxDeckCost: (masterRows('player').find((r) => r.lv === lv)?.cost ?? 10) + sphereBonus().cost,
     playTimezones: player.playTimezones || [], // int[], al massimo 6 (Play Style del Profilo)
     playFrequently: player.playFrequently || 0,
     partyId: 0, // uint64
@@ -3023,6 +3025,8 @@ function respondStageClear(res, req) {
   // userData.stageResumption e guiltBurstFirstUserMedalIds[],
   // guiltBurstMaxUserMedalIds[].
   const now = serverTime();
+  // I-383: only the inventory entries this clear touched (a full save sent 935 KB of userMedals at every clear)
+  const snap = inventorySnapshot(now);
   // il corpo non porta stageId (solo l'esito): lo stage e' quello di /stage/start
   // playedId = l'id giocato (POI, Steal); stageId = quello della riga master (la 18300 per le varianti della Q555)
   let playedId = Number(req?.stageId ?? player.currentStageId ?? START_STAGE_ID);
@@ -3155,12 +3159,13 @@ function respondStageClear(res, req) {
   const skillUps = training ? [] : grantDeckSkillExp(Number(req?.getPoint?.exp));
   if (skillUps.length) console.log(`[skill] salite di livello: userSkillId ${skillUps.join(', ')}`);
   savePlayer();
-  send(res, 200, { ret: ret(), ...stageClearInventory(now, { cleared, first, highScoreReward, lux, titlesBefore }) });
+  send(res, 200, { ret: ret(), ...stageClearInventory(now, { cleared, first, highScoreReward, lux, titlesBefore, snap }) });
 }
 
 // The /stage/clear answer without ret, in the client's key order (all mandatory, «200 ERROR :116» without one). Shared with
 // /pvp/clear (action 194, routes-pvp.js), which overwrites userPvpRanking / status / getLux in place.
-function stageClearInventory(now, { cleared = [], first = false, highScoreReward = [], lux = 0, titlesBefore = new Set(player.titles || []) } = {}) {
+function stageClearInventory(now, { cleared = [], first = false, highScoreReward = [], lux = 0, titlesBefore = new Set(player.titles || []), snap = null } = {}) {
+  const inv = inventoryDelta(now, snap); // userMaterials / userMedals / userSkills: whole lists without snap
   return {
     userData: { userPoint: userPointData(now), userDetail: userDetailData(), stageResumption: stageResumptionData() },
     stageRewardUserMedalIds: [],
@@ -3170,7 +3175,7 @@ function stageClearInventory(now, { cleared = [], first = false, highScoreReward
     clearMissionIds: cleared,
     userPvpRanking: { rank: 0, class: 0, point: 0 },
     status: 0,
-    userMaterials: userMaterialsData(),
+    userMaterials: inv.userMaterials,
     getLux: lux, // uint64
     // stage normale: anche pet.userPetParts[] ed
     // (emblemIds[]), entrambi obbligatori (senza: «200 ERROR :116»)
@@ -3179,8 +3184,8 @@ function stageClearInventory(now, { cleared = [], first = false, highScoreReward
     // poi, tutti obbligatori e in quest'ordine, l'inventario aggiornato:
     // userMaterials, userMedals, userSkills, userTitles, userKeyblades,
     // userDecks, userAvatarParts, subslot, infine getLux
-    userMedals: userMedalsData(now),
-    userSkills: userSkillsData(now),
+    userMedals: inv.userMedals,
+    userSkills: inv.userSkills,
     // solo i titoli nuovi di questa partita: la lista intera aprirebbe un popup per ogni titolo posseduto
     userTitles: userTitlesData().filter((t) => !titlesBefore.has(t.titleId) && (player.titles || []).includes(t.titleId)),
     userKeyblades: userKeybladesData(),
@@ -3515,7 +3520,9 @@ function inventorySnapshot(now) {
   return snap;
 }
 
-function inventoryBlocks(now, snap = null) {
+// userMaterials / userMedals / userSkills: with snap only the entries new or changed since it (a list where an entry vanished is
+// sent whole, the client's upsert cannot remove)
+function inventoryDelta(now, snap = null) {
   const lists = inventoryDeltaLists(now);
   if (snap) {
     for (const [k, id] of Object.entries(INVENTORY_DELTA)) {
@@ -3524,6 +3531,11 @@ function inventoryBlocks(now, snap = null) {
       lists[k] = lists[k].filter((e) => snap[k].get(e[id]) !== JSON.stringify(e));
     }
   }
+  return lists;
+}
+
+function inventoryBlocks(now, snap = null) {
+  const lists = inventoryDelta(now, snap);
   return {
     ...lists, // userMaterials, userMedals, userSkills
     userKeyblades: userKeybladesData(),
