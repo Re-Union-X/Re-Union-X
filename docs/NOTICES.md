@@ -74,6 +74,12 @@ Every **Monday** (08:00 UTC) they move on to the **next week of the same period*
 
 **Seasonal banners** (New Year, Halloween, Holidays...) follow the **real calendar** instead.
 
+### ⬆️ Buff and debuff limit
+
+As in the original game, Medal buffs and debuffs stack up to **±3** until Story Quest 570, **±7** from **Story Quest 571** (April 2017) and **±15** from **Story Quest 811** (December 2018).
+
+**After clearing Story Quest 570 and Story Quest 810, close the game and open it again**: the game reads the new limit only when it starts.
+
 ### 🔄 Resets (UTC) — daily, weekly and monthly at 08:00
 
 **Every day at 08:00**: Daily Missions, Login Bonus, the free draw of the day.

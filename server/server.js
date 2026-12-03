@@ -38,6 +38,7 @@ const infoAlbum = require('./routes-info-album');
 const routesRaid = require('./routes-raid'); // raid routes (docs/notes/raid.md)
 const routesEvents = require('./routes-events'); // event quest routes (docs/notes/events.md)
 const darkSave = require('./dark-save'); // Save User Data: Dark Road responses (I-018)
+const buffCap = require('./buff-cap'); // buff / debuff cap by Story (misc 312)
 const routesHsc = require('./routes-hsc'); // High Score Challenges (Events Part 8 Task 5)
 const routesSwift = require('./routes-swift'); // Swiftstriker Championships (I-352)
 const routesColosseum = require('./routes-colosseum'); // PvE Coliseum (Coliseum Part 1 Task 3)
@@ -701,6 +702,8 @@ function supernovaGroups() {
 // occorrenza), in ora finta con lo scostamento del mese della revisione
 function servedMasterRows(name, realMs) {
   const rows = masterRows(name);
+  // buff / debuff cap by Story (buff-cap.js, user 03-12): misc 312 = ±3 / ±7 / ±15
+  if (name === 'misc') return buffCap.servedMisc(rows, stageNumber(lastStoryStageId()));
   if (name === 'skill' && BENCH_SKILL_PROB !== null) {
     return rows.map((r) => ({ ...r, invokeProb: BENCH_SKILL_PROB * 100, invokeProbPerLv: 0 }));
   }
