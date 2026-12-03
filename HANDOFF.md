@@ -55,7 +55,26 @@ D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ld.exe -s 0 "sh /mnt/shared/Misc/p
   requests, logcat and screenshots. Taps only while the game is alive (`bench_lib` refuses taps with the game closed).
 
 ## State and next step
-- **03-12, START HERE: master revision 440, resources 242, bench save maxpower (EV-0600 Halloween Scenario kept).** Closed today
+- **03-12 evening, I-330 Limited VIP Coin boards IN PROGRESS (START HERE).** Rulings (user 03-12, memory khux-i330-vip-boards):
+  Avatar Board Catalog + keep + TYPE «Limited VIP Boards» filter, original coin icon, node costs / 4, coins from a Weekly bonus
+  mission (150) and from the original deals (per draw), coins never expire; Banner Catalog filter DRAW BONUS; Prime 7★ Booster
+  built + Emblem_40 fetched (user OK). **Done and pushed** (f440d2ca, 00299c18, 45b29e71, 51fe0891, 270aede6, agent 162ec988):
+  avatar-boards.js type 11 (VIP, paid with player.limitedVipPoint, served userPoint.limitedVipPoint), grantItem type 36,
+  server/vip_coin_deals.json (286 deals) + gacha.vipCoinsOf (draw grant, limitedvipcoinNumber on the deal rows, Banner
+  Catalog filter), Weekly 3030/3031 (make-weekly-series.js, conditionId 90 derived), catalog chips (two coins, phone compact),
+  Notices section «Limited VIP Boards», web icons vipcoin / coin vip. **Private data ready:** tmp/events/avatar_boards/
+  vip_boards_part.py (exec'd by build_avatar_boards.py: 192 series, 1,288 boards, 262 entries, held 0), Prime 7★ booster
+  (tmp/events/boosters, game_data/boosters.json bootstrapped), cards raid_loc/img/sphere_incentive_av/<donorId>.png
+  (1,286 + Premium 2 pending from the cards agent; review sheets tmp/i330/cards/sheet*.png, MoM King Mickey unconfirmed,
+  58 screenshot cuts enlarged). Research reports tmp/i330/{deals,client,prime_booster}. **Next:** (1) master regen (usual
+  command, KHUX_AVATAR_BOARDS points to the rebuilt avatar_boards.json) -> event_ids.json gets the VIP numbers; (2) originals.tsv
+  section 56 rows `img/sphere_incentive/<5000000+n>.png loc =img/sphere_incentive_av/<donorId>.png` from
+  tmp/i330/cards/card_rows_by_donor.tsv + event_ids.json, then make_avatar_kept_cards.py --write-tsv (twins), + Emblem_40 line
+  (done); (3) revision 441, build-resources -Append -Verify, update-resources, relogin -Save maxpower; (4) bench: a VIP board
+  in Avatar Boards (VIP2 coin icon, cost, unlock answer carries limitedVipPoint), Weekly bonus row (reward icon 36), a deal
+  draw +10 coins (and whether the client shows its Vip2Coin tag), Avatar Board Catalog VIP entries / keep / filter; (5) show
+  the user the card sheets (approval). Preview server for web pages: port 8088 with a save copy in tmp/i330/preview.
+- **03-12, master revision 440, resources 242, bench save maxpower (EV-0600 Halloween Scenario kept).** Closed today
   (benched by the user unless said): I-375 (every event quest scene served: 3rd Anniv. quiz after boards, Dark-Winged Warrior
   reruns, Fetching the Dwarfs Pt. 1, Halloween #1 / #10 lwf rebuilt in English with recovered textures (private tmp/i375e),
   I-375f map NPC talks in English from ReLux 2018 records (private/npc_talk_ww2018) and khuxwiki During-quest lines; the build
