@@ -55,7 +55,8 @@ D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ld.exe -s 0 "sh /mnt/shared/Misc/p
   requests, logcat and screenshots. Taps only while the game is alive (`bench_lib` refuses taps with the game closed).
 
 ## State and next step
-- **03-12 late night (START HERE): tester pkg 2026-12-03.1927 published + announced (rev 445 / res 247). I-330 and I-382 DONE.** Next: I-169 (Subslot Medals), I-379 triage. Small artefact: red mark top-right of the rebuilt card SP Attack Bonus LV 5 Prime Set (21110003).
+- **03-12 night (START HERE): I-383 CLOSED (d69fb571, server only): /stage/clear sends only the changed medals / skills / materials (1.09 MB -> 94 KB on a full save; tester report of a ~7 s black screen after battle), benched by the user. Bench save maxpower now keeps EV-0059 (was EV-0600; copy before the test in D:\Progetto_Restauro_KH_UX	mp\maxpower_before_i383.json). Not in a tester pkg yet.** Next: I-169 (Subslot Medals), I-379 triage, card 21110003 red mark.
+- **03-12 late night: tester pkg 2026-12-03.1927 published + announced (rev 445 / res 247). I-330 and I-382 DONE.** Next: I-169 (Subslot Medals), I-379 triage. Small artefact: red mark top-right of the rebuilt card SP Attack Bonus LV 5 Prime Set (21110003).
 - **03-12 late night (superseded): I-330 DONE (user OK), master revision 445, resources 246, save maxpower.** 65 VIP cards recomposed
   from original medal art (tmp/i330/cards/rebuild, loc files; Premium 21110001 = v1, PRIME 7★ graphic from the wiki). I-382 buff cap
   3/7/15 by Story (misc 312, buff-cap.js; restart needed, main notice) TO VERIFY on the bench. Pending for the next build: Avatar Boards
