@@ -230,12 +230,9 @@ foreach ($t in Get-ChildItem "$D\layouts\ui_texts\text\ui" -File) {
 $npcTalkKinds = 'ww,wiki,reconstructed'   # user-approved 29-10 (Notice «Story Quests 526-979»)
 $npcTalkEn = @()
 if (Test-Path "$D\private\npc_talk_en.tsv") { $npcTalkEn = @('--en', "$D\private\npc_talk_en.tsv", '--kinds', $npcTalkKinds) }
-# I-375f: original WW NPC talks of the donated ReLux pack at their 2018 container offset (private, private
-pc_talk_ww2018\text\drama);
+# I-375f: original WW NPC talks of the donated ReLux pack at their 2018 container offset (private, private\npc_talk_ww2018\text\drama);
 # a talk still Japanese after every source stops the run
-if (Test-Path "$D\private
-pc_talk_ww2018\text\drama") { $npcTalkEn += @('--ww', "$D\private
-pc_talk_ww2018") }
+if (Test-Path "$D\private\npc_talk_ww2018\text\drama") { $npcTalkEn += @('--ww', "$D\private\npc_talk_ww2018") }
 python -I recon\tools\import_npc_talk.py "$D\resource_data\names_v4.tsv" "$refWork\bundle2016" `
   "$jpData\text\drama" `
   "$sg\files\stage" "$sg\files" --report "$sg\npc_talk.json" @npcTalkEn
