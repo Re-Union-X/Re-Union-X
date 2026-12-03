@@ -902,6 +902,8 @@ You earn Limited VIP Coins **in two ways**: the new Weekly Mission **«Bonus: co
 
 In the original the coins came almost only with paid deals and the boards cost far more than a player could earn: here **every cell costs a quarter of its original price, and no board costs more than 300 Limited VIP Coins** (not original). The coins **never expire** (not original): the game still says they are lost when the event ends, but on this server they stay.
 
+After a draw that gives Limited VIP Coins, the draw result shows the original coin animation; its red «Board unlockable!» label survived only in Japanese and is lettered in English (rebuilt).
+
 Past sets can be found and kept in the Avatar Board Catalog like the other boards (**Filters**, **TYPE**, **Limited VIP Boards**).
 
 ### Avatar Board Catalog — list past boards, keep one

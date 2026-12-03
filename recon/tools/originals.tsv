@@ -25414,4 +25414,4 @@ img/ui/Minfo_Def04A.png	jp	cocostudio/publish/Minfo_Def04A.png	# red Power slot 
 #     WW resources lack it and the client crashed on the null armature (Armature::init). JP 4.3.1 originals.
 cocostudio/publish/SpCoinGetAnim.ExportJson	jp
 cocostudio/publish/SpCoinGetAnim0.plist	jp
-cocostudio/publish/SpCoinGetAnim0.png	jp
+cocostudio/publish/SpCoinGetAnim0.png	loc	=cocostudio/publish/SpCoinGetAnim0.png	# the JP sheet with the red plate lettered «Board unlockable!» in English (rebuilt, user 03-12; JP «ボード開放可能!»)
