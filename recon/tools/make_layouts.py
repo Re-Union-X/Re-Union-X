@@ -1739,6 +1739,9 @@ FORCED_TEXTS = {
     # expiry date.» (same blank line after the first sentence)
     103500013: 'Presents can be collected here.\n\nOn this server presents never expire\n'
                'and up to 500 of each kind are kept.',
+    # Limited VIP board caption (I-330, user 03-12): the coins never expire here (server.js limitedVipPoint); the original
+    # said «Use Limited VIP Coins to unlock nodes on the board. All Limited VIP Coins will be lost when the event ends.»
+    100620065: 'Use Limited VIP Coins to unlock nodes on the board. Limited VIP Coins never expire.',
 }
 TEXTS.update(FORCED_TEXTS)
 
