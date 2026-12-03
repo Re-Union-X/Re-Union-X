@@ -180,7 +180,8 @@ function avatarNoticeFacts(file = process.env.KHUX_AVATAR_INDEX || path.join(__d
   try { cards = new Set((JSON.parse(fs.readFileSync(cardsFile, 'utf8')).ids || []).map(Number)); } catch { /* no card list */ }
   const ix = Object.entries(x.index || {}), rec = (x.report && x.report.records) || {};
   const twinned = ix.filter(([, e]) => e && e.twin);
-  return { sale: ix.filter(([, e]) => e.type === 2).length, free: ix.filter(([, e]) => e.type === 1).length,
+  return { sale: ix.filter(([, e]) => e.type === 2).length, free: ix.filter(([, e]) => e.type === 1).length, vip: ix.filter(([, e]) => e.type === 11).length,
+    vipSeries: new Set(ix.filter(([, e]) => e.type === 11).map(([, e]) => (e.windows && e.windows[0] && e.windows[0].censusId) || e.key)).size,
     level: ix.filter(([, e]) => e.group === 'level').length, twins: twinned.length, held: (rec.held || []).length,
     unmapped: (rec.unmapped || []).map((u) => u.name), skills: Object.keys((x.report && x.report.skillsFromDonor) || {}).length,
     permanent: ix.filter(([, e]) => e.permanent).map(([, e]) => ({ name: e.name, price: e.price })),
@@ -198,6 +199,11 @@ function avatarBoardLines(f) {
       f.unmapped.length ? `**${nameList(f.unmapped)}** ${s(f.unmapped.length, 'is', 'are')} left out: no worldwide source names ${s(f.unmapped.length, 'it', 'them')}.` : ''].filter(Boolean).join(' ')] : []),
     ...(f.skills ? [`${f.skills} skills of the skill boards were missing from the surviving game data and come from another copy of the original data: they work as in the original game, but their description is empty, because no text for them survives.`] : []),
     'Most board cards are the original pictures. 42 cards whose files did not survive are cut from screenshots of the original game and from the community wiki, with their corners cleaned and lightly sharpened ({rebuilt}).',
+    ...(f.vip ? ['## Limited VIP Boards',
+      `The **Limited VIP Boards** are back: **${f.vip} boards in ${f.vipSeries} sets** (mostly Trait Medal boards of 2019-2021, many of their Medals obtainable nowhere else). Each set is handed out in **Avatar Boards** during its original dates, one board after the other: the next board appears when the one before is complete. Their cells are paid with **Limited VIP Coins**.`,
+      'You earn Limited VIP Coins **in two ways**: the new Weekly Mission **«Bonus: complete the other 10 Weekly Missions»** gives **150 Limited VIP Coins** each week {not original}, and every **Shop deal** that gave them in the original game gives them again with each draw (10 for most deals, as printed on their banner). The **Banner Catalog** finds those deals: **Filters**, **DRAW BONUS**, **Limited VIP Coins**.',
+      'In the original the coins came almost only with paid deals and the boards cost far more than a player could earn: here **every cell costs a quarter of its original price** {not original}. The coins **never expire** {not original}: the game still says they are lost when the event ends, but on this server they stay.',
+      'Past sets can be found and kept in the Avatar Board Catalog like the other boards (**Filters**, **TYPE**, **Limited VIP Boards**).'] : []),
     '## Avatar Board Catalog',
     'The **Avatar Board Catalog** is {not original}: open it from the **Game Catalog** banner, the first of the **Events** tab (its **Details**, then **Avatar Board Catalog**). It lists every past board with its dates, prices and card. Its **Filters** find boards by group, by **Bought** / **Not bought** and by **Progress** (counted on the board cells).',
     'One past entry at a time can be **kept** there {not original}, apart from the kept event of the Event Catalog. Leave and re-enter **Avatar Boards**: each kept board appears with «Unlocked an Avatar Board!», at its original price and with no countdown.',
