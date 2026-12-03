@@ -55,7 +55,15 @@ D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ld.exe -s 0 "sh /mnt/shared/Misc/p
   requests, logcat and screenshots. Taps only while the game is alive (`bench_lib` refuses taps with the game closed).
 
 ## State and next step
-- **03-12 evening, I-330 Limited VIP Coin boards IN PROGRESS (START HERE).** Rulings (user 03-12, memory khux-i330-vip-boards):
+- **03-12 night, I-330 benched (START HERE): master revision 445, resources 245, save maxpower (kept VIP-023 Master Xehanort).**
+  Served: 1,288 Limited VIP boards (192 sets, Avatar Board Catalog TYPE «Limited VIP Boards», keep, coin chips), costs /4 with a
+  300-coin cap per board (user), kept sets list their runs one after the other (afterRun), Weekly bonus 3030/3031 (150 coins,
+  reward type 36), 286 deals pay coins per draw (Banner Catalog DRAW BONUS filter), coin animation SpCoinGetAnim imported from
+  JP (crash fix; its label lettered «Board unlockable!», rebuilt, user approved), caption 100620065 «never expire», Prime 7★
+  Booster + Emblem_40. Bench-proven: VIP board unlock (3 coins/node, balance), Weekly row, deal draw +10 with the English label,
+  single run per kept set, caption. Still to look at: in-game Kept now / header after the fixes (user saw them before), card
+  sheet review (tmp/i330/cards/sheet*.png: MoM King Mickey unconfirmed), then close I-330 and a tester pkg.
+- **03-12 evening, I-330 Limited VIP Coin boards IN PROGRESS (superseded).** Rulings (user 03-12, memory khux-i330-vip-boards):
   Avatar Board Catalog + keep + TYPE «Limited VIP Boards» filter, original coin icon, node costs / 4, coins from a Weekly bonus
   mission (150) and from the original deals (per draw), coins never expire; Banner Catalog filter DRAW BONUS; Prime 7★ Booster
   built + Emblem_40 fetched (user OK). **Done and pushed** (f440d2ca, 00299c18, 45b29e71, 51fe0891, 270aede6, agent 162ec988):
