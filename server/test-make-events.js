@@ -60,6 +60,13 @@ const BOARD_MASTER = () => ({ medal: [{ medalId: 900001, name: 'Fixture Medal', 
 const entry = (out, id) => out.index.entries.find((e) => e.censusId === id);
 
 const tests = {
+  // an original drop row with no items (donor validReward 0: Proud Quest LV 45 boss 79010) is a known row: empty: true; rows: [] alone
+  // stays «unknown» (I-348 part 5, 04-12)
+  drop_rows_empty_original() {
+    const got = me.dropRows({ drops: { enemies: [{ enemy: 1, rewardId: 79010, rows: [], empty: true }, { enemy: 2, rewardId: 79020, rows: [] }], chests: [] } });
+    assert.ok(got.has(79010) && got.get(79010).rows.length === 0 && !got.get(79010).conflict, 'empty original row known');
+    assert.ok(!got.has(79020), 'rows [] without empty: unknown');
+  },
   ids_stable() {
     const a = build();
     const b = build(records(), a.ids, CONFIG, master(), a.anchors);

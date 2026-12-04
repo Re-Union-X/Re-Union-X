@@ -548,20 +548,23 @@ function swapEnemies(q, swaps, names) {
 // reward ids of a map POI (stage_poi.py format)
 const poiRewards = (poi) => [...new Set([...(poi.enemies || []).map((e) => e.reward), ...(poi.chests || []).map((c) => c.reward)])].sort((a, b) => a - b);
 // original drop rows of a quest (record drops: enemies [{rewardId, rows}], chests [{reward, rows}]) -> {rewardId: rows}
+// empty: true = the original row has no items (donor validReward 0: Proud Quest bosses, I-348 part 5); rows [] alone = unknown
 function dropRows(q) {
   const out = new Map();
-  const add = (id, rows) => {
-    if (!id || !rows || !rows.length) return;
+  const add = (id, rows, empty) => {
+    if (!id || !rows || (!rows.length && !empty)) return;
     const key = JSON.stringify(rows.map((r) => [r.type, r.id || 0, r.num, r.odds]));
     if (out.has(id) && out.get(id).key !== key) out.set(id, { conflict: true, key });
     else if (!out.has(id)) out.set(id, { rows, key });
   };
-  for (const e of (q.drops || {}).enemies || []) add(e.rewardId, e.rows);
-  for (const c of (q.drops || {}).chests || []) add(c.reward, c.rows);
+  for (const e of (q.drops || {}).enemies || []) add(e.rewardId, e.rows, e.empty === true);
+  for (const c of (q.drops || {}).chests || []) add(c.reward, c.rows, c.empty === true);
   return out;
 }
 // a reward row of the master layout (as rewardRow of make-game-tables.js) with the original contents and odds
-const rewardRowOf = (rewardId, rows) => ({ rewardId, validReward: rows.length, display: rows.map(() => 1), type: rows.map((r) => r.type), id: rows.map((r) => r.id || 0),
+// a row with no items keeps one zero position, as the original rows (validReward 0, type / id / num / odds 0)
+const rewardRowOf = (rewardId, items) => rewardRowOfItems(rewardId, items, items.length ? items : [{ type: 0, id: 0, num: 0, odds: 0 }]);
+const rewardRowOfItems = (rewardId, items, rows) => ({ rewardId, validReward: items.length, display: rows.map(() => (items.length ? 1 : 0)), type: rows.map((r) => r.type), id: rows.map((r) => r.id || 0),
   assignSkillType: rows.map(() => 0), assignSkillId: rows.map(() => 0), assignSkillLv: rows.map(() => 0), num: rows.map((r) => r.num), odds: rows.map((r) => r.odds) });
 
 // Serve selection: config.serve {censusIds, types} (a record is built when its id or its type is listed); the old onlyCensusIds

@@ -2530,12 +2530,12 @@ regen and bench pending.
   first day) rows 1035 / 1036 «Complete event "Tutorial" x 1 / x 6» (conditionId 45, counter tutorialEvent, same sortId) replace
   them, flagged as completed (received or reached) when the old row was (notice 25826 update). make-beginner-missions.js writes
   the two rows (36 Beginner rows). Tests: test-beginner-switch.js (pure + server wiring on a fixture index), test-beginner.js.
-- **Not served.** The notice 17717 prize (Timeless River Mickey for an LV 140 clear, 2016-04-25 .. 05-04): campaign-gifts.js has
-  no «clear an event quest» condition; it would need a new kind (stage ids from events.json). The «sequential order» unlock of
-  notice 25826 (no server rule; every listed quest playable).
+- **Notice 17717 prize (user 04-12: served).** Timeless River Mickey 5★ for clearing any LV 140 Proud Quest: campaign
+  `proud-timeless-2016` in campaign_gifts.json, new condition kind `quest` (stage names -> ids, cleared = player.stageScores).
+- **Not served.** The «sequential order» unlock of notice 25826 (no server rule; every listed quest playable).
 - **Deviations (Notices, «Event Quests: how they work» › Proud+ Quests).** AP applied as an AP Bonus Time; names and banners of the
   last version (2019, «Until Aug. 31!») for the whole period; donor rewards for the whole period (LV 45 Orichalcum of 2016); no
-  sequential unlock; the raid boss of the clear not summoned (general line); the 17717 prize not given yet.
+  sequential unlock; the raid boss of the clear not summoned (general line).
 - **Records.** Private driver `tmp/events/i348c/build_i348c.py` (idempotent, its own file `i348c_2016.json`; the four enemy rows
   frozen as «not in our master»; rerun after build_i348b.py in the rerun order).
 - **Dry regen** (`tmp/events/i348c/dry`, make-events.js on copies with and without the records, maps counted as imported, the four

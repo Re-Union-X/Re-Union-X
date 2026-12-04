@@ -16,6 +16,7 @@
 // - tiers:    tier k is reached when the copies passing the test are at least tiers[k].at; each tier its own reward
 // - draws:    draws of the listed Deals (player.gacha.count): every N -> one unit per N draws, at N -> one unit once
 // - story:    one unit once the Story Quest is cleared
+// - quest:    one unit once any listed quest (stage name) is cleared (17717: any LV 140 Proud Quest -> Timeless River Mickey)
 // - lux:      one unit per LUX level (51531: one Draw Ticket per level); with once: true the level is read only the
 //             first time the campaign is checked open (the original read it on a fixed date), never topped up later
 // - storage:  one unit once the Medal storage reaches `slots` (69125: 3,000 slots)
@@ -40,7 +41,7 @@ function load(file = FILE) {
 
 // Master tables -> compiled campaigns: Medal names become id sets, rewards become present rows
 // {type, id, num, dots?, skillId?}. Unknown names go to errors (the campaign is dropped, the others stay).
-function compile(campaigns, { medals = [], materials = [], titles = [], skills = [], drawIdOf = () => undefined, tickets = [] } = {}) {
+function compile(campaigns, { medals = [], materials = [], titles = [], skills = [], stages = [], drawIdOf = () => undefined, tickets = [] } = {}) {
   const errors = [];
   const idsByName = new Map();
   for (const m of medals) {
@@ -109,6 +110,14 @@ function compile(campaigns, { medals = [], materials = [], titles = [], skills =
       cond.drawIds = cond.banners.map((b) => drawIdOf(b));
       cond.banners.forEach((b, i) => { if (cond.drawIds[i] === undefined) errors.push(`${w}: Deal ${b} not in the catalogue`); });
     }
+    if (cond.quests) {
+      cond.stageIds = new Set();
+      for (const q of cond.quests) {
+        const ids = stages.filter((s) => s.name === q).map((s) => s.stageId);
+        if (!ids.length) errors.push(`${w}: quest «${q}» not in the stage table`);
+        for (const id of ids) cond.stageIds.add(id);
+      }
+    }
     if (cond.tiers) cond.tiers = cond.tiers.map((t) => ({ at: t.at, reward: rewardRows(t.reward, `${w} tier ${t.at}`) }));
     const reward = rewardRows(c.reward, w);
     if (errors.length === before) out.push({ ...c, condition: cond, reward });
@@ -116,7 +125,8 @@ function compile(campaigns, { medals = [], materials = [], titles = [], skills =
   return { campaigns: out, errors };
 }
 
-// state: {medals: [{userMedalId, medalId, guiltFactor, traits}], drawCount(drawMedalTypeId), storyQuest, luxLevel, medalSlots}
+// state: {medals: [{userMedalId, medalId, guiltFactor, traits}], drawCount(drawMedalTypeId), storyQuest, luxLevel, medalSlots,
+//         cleared (Set of cleared stage ids)}
 function passes(m, cond) {
   if (cond.test === 'saBonus') return (m.guiltFactor || 0) > 0 && (m.guiltFactor || 0) >= (cond.guilt || 0);
   if (cond.test === 'traits') return (m.traits || 0) >= (cond.traits || 1);
@@ -144,6 +154,7 @@ function earned(c, state) {
       return { units: cond.at ? (total >= cond.at ? 1 : 0) : Math.floor(total / (cond.every || 1)) };
     }
     case 'story': return { units: (state.storyQuest || 0) >= cond.quest ? 1 : 0 };
+    case 'quest': return { units: [...cond.stageIds].some((id) => state.cleared?.has(id)) ? 1 : 0 };
     case 'lux': return { units: Math.max(0, Number(state.luxLevel) || 0) };
     case 'storage': return { units: (state.medalSlots || 0) >= cond.slots ? 1 : 0 };
     case 'date': return { units: 1 };

@@ -478,7 +478,7 @@ Rewards are given once, drops keep their original chances, and **Event Coins** n
 
 The **Event Catalog** lists every event; keep one past event at a time.
 
-651 events · 5,055 of 5,055 quests · 139 Event Boards
+653 events · 5,102 of 5,103 quests · 139 Event Boards
 
 ### Overview — past events following your Story week
 
@@ -486,7 +486,7 @@ The **Event Quests** are back: the limited-time events of the original game, wit
 
 Events follow your Story like the Shop: each week shows the events whose original dates fall in the matching week of the original game. An event that ran for three weeks is listed in each of those weeks.
 
-Today **651 events** are served, with **5055 of their 5055 quests** (682 events are in the data so far, from May 2016 to February 2021). The others follow in later updates: the **Event Catalog** lists every event and, for each quest not served yet, the reason (a map or an enemy whose original files are still missing). A quest whose enemy is missing is not served: no other enemy stands in for it.
+Today **653 events** are served, with **5102 of their 5103 quests** (685 events are in the data so far, from April 2016 to February 2021). The others follow in later updates: the **Event Catalog** lists every event and, for each quest not served yet, the reason (a map or an enemy whose original files are still missing). A quest whose enemy is missing is not served: no other enemy stands in for it.
 
 ### Opening hours — open for the whole original day
 
@@ -537,6 +537,18 @@ Being meant for new players, it is listed in the **Events** tab **from the start
 The enemies have the HP of the last version of the game, after the adjustments of March 7 and July 11, 2019, for the whole period; the earlier HP is not recorded (not original).
 
 The Training Stage is not the **Training Grounds** of the Game Catalog banner, an addition of this server: both are served.
+
+### Proud+ Quests — 48 permanent quests of Power, Speed and Magic
+
+The **Power, Speed and Magic Proud+ Quests** are back: 16 quests each, from LV 45 to LV 500, with the original maps, objectives and rewards (30 Jewels for the first clear of each, titles, Avatar Coins, Power, Speed and Magic Gems, **Sun Gems** and Chip, Dale, Cid and Huey Medals). LV 45, 90 and 140 are there from the launch of the game, LV 280 from February 9, 2017, and LV 400 to LV 500 arrive **every two weeks** from February 23 to August 10, 2017, following your Story week. The event ends on August 31, 2019, as in the original; afterwards each card can be **kept** from the Event Catalog like any past event. The **Details** of each card show the original notice.
+
+They cost the AP of each period of the original: 15, 28, 35 and 40 AP (LV 45, 90, 140 and 280) at first, **10 AP** from February 23, 2017, and **no AP** from January 24, 2019. The lower costs of the later periods are applied the way the game applies an AP Bonus Time (not original).
+
+Before February 23, 2017 the quests were named «Power Quest: LV 45» and so on and had other banners; the later names and the last Proud+ banners (of 2019, «Until Aug. 31!») are used for the whole period (not original). The objectives pay the rewards of the last version of the quests for the whole period: in 2016 «Proud Quest: Power LV 45» paid an Orichalcum where it now pays a Huey Medal (not original). From February 23, 2017 the original unlocked the quests of each attribute in order; here every listed quest can be played at once (not original).
+
+The **Beginner Missions** «Complete event "Proud Quest" of all attributes x 1 / x 10» count every clear of a Proud+ quest. From the Story week of September 19, 2019 they become «Complete event "Tutorial" x 1 / x 6», as in the original, and a mission already completed before stays completed.
+
+The **Timeless River Mickey** Medal of the 2016 «Proud Quest Event!» is back: clear any **LV 140** Proud Quest (Power, Speed or Magic) and one arrives in your **Present Box**, once. As for the other campaigns (see «Campaign Rewards»), it opens with your Story week of April 25, 2016 and then stays open.
 
 ### Event coins and boards — coins never expire
 
@@ -716,7 +728,7 @@ Challenge, battle, quiz, Surprise and Time Missions events are back from 2016 to
 
 ### Challenge events — battle, quiz and Surprise events
 
-The **challenge and battle events** are back (Defeat events, Big Bonus Challenges, daily quests, time trials, **Keyblade Challenges** and **quizzes**): today **358 events** of 2016 to 2021 are served, with **3137 of their 3137 quests** (by year: 2016: 25 events, 221 quests; 2017: 40 events, 372 quests; 2018: 65 events, 789 quests; 2019: 66 events, 667 quests; 2020: 140 events, 989 quests; 2021: 22 events, 99 quests). The Event Catalog lists the others with the reason they are not here yet.
+The **challenge and battle events** are back (Defeat events, Big Bonus Challenges, daily quests, time trials, **Keyblade Challenges** and **quizzes**): today **361 events** of 2016 to 2021 are served, with **3185 of their 3185 quests** (by year: 2016: 28 events, 269 quests; 2017: 40 events, 372 quests; 2018: 65 events, 789 quests; 2019: 66 events, 667 quests; 2020: 140 events, 989 quests; 2021: 22 events, 99 quests). The Event Catalog lists the others with the reason they are not here yet.
 
 **Surprise events** and **Time Missions** are back: today 52 Surprise events and 6 Time Missions events (**175 quests**). As in the original game, each Surprise event is open for **one whole day** (12:00 a.m. to 11:59 p.m. Pacific time, on the real weekday of that day in your Story week) and is gone the next day. In the original game each target of a Time Missions event appeared only at four set hours a day; here every quest of a Time Missions event is open for its **whole original day** (not original), and the event lists all its quests on each of its days.
 
@@ -730,11 +742,11 @@ A **Spirit part** reward earned while your Spirit cannot receive it is **kept**,
 
 ### High Score Challenges — rank brackets became score goals
 
-The **High Score Challenges** are back: **74 High Score Challenges** of 2016 to 2021, with their target, their **Score Bonus Medals** and their original point milestones. As in the original game, your score in battle is multiplied by the score bonus of the Medals in your Keyblade (the red **SCORE +N%** plate of the Keyblade screen), and your best run counts.
+The **High Score Challenges** are back: **73 High Score Challenges** of 2016 to 2021, with their target, their **Score Bonus Medals** and their original point milestones. As in the original game, your score in battle is multiplied by the score bonus of the Medals in your Keyblade (the red **SCORE +N%** plate of the Keyblade screen), and your best run counts.
 
 In the original game the ranking rewards went to the players by **leaderboard position**. This server has one player, so each rank bracket became a **score threshold** (not original): reach it with your best run and you receive the original rewards of that bracket, **once** per event. Only the highest bracket you reach is paid; a better run later pays only the **difference**. The rank shown on the Rankings screen is the best rank of the bracket you reached.
 
-The thresholds are the **original scores** of each bracket, from the players' results of the time (leaderboard screens in videos, posts of the community), or estimated from the other events of the same years where an event left none. The brackets above **rank 1,000** were reached only by the best players in the world, so they are lowered to the score of rank 1,000 (not original): the rank 1 rewards need that score. The event's **Details** show each threshold, with the original score beside a lowered one («Original:»). This applies to **74** events. No threshold is lower than half of the event's first point milestone.
+The thresholds are the **original scores** of each bracket, from the players' results of the time (leaderboard screens in videos, posts of the community), or estimated from the other events of the same years where an event left none. The brackets above **rank 1,000** were reached only by the best players in the world, so they are lowered to the score of rank 1,000 (not original): the rank 1 rewards need that score. The event's **Details** show each threshold, with the original score beside a lowered one («Original:»). This applies to **73** events. No threshold is lower than half of the event's first point milestone.
 
 When a run reaches a new bracket, the original **Score Ranking Results** popup opens at your next visit to the Home screen, and the rewards are in your **Presents**.
 
@@ -766,7 +778,7 @@ The **Lux Boost** button gives 5% more Lux for 60 minutes, once a day.
 
 ### Bonus Times — original boosts, open all day
 
-The original **Bonus Times** are back on the days of your Story week: **0 AP**, **1 AP**, **Double Medal Drop Rate**, **Half AP**, **Sp. Atk Bonus («Limited-time bonus boost!»)**, **Lux x 3**, **Medal Fusion: EXP x 2**, **Medal Fusion: Half Munny Cost**, **Rare items drop rate up** (the Medal Fusion and Sp. Atk Bonus ones on the Level Up screen; during a Sp. Atk Bonus campaign the Special Attack Bonus never rolls below the campaign minimum). Today they fall on **721 original days** (2016-04-18 to 2019-09-16). The quest top and the Level Up screen show the yellow balloon of each one, as in the original game.
+The original **Bonus Times** are back on the days of your Story week: **0 AP**, **1 AP**, **10 AP**, **Double Medal Drop Rate**, **Half AP**, **Sp. Atk Bonus («Limited-time bonus boost!»)**, **Lux x 3**, **Medal Fusion: EXP x 2**, **Medal Fusion: Half Munny Cost**, **Rare items drop rate up** (the Medal Fusion and Sp. Atk Bonus ones on the Level Up screen; during a Sp. Atk Bonus campaign the Special Attack Bonus never rolls below the campaign minimum). Today they fall on **1755 original days** (2016-04-12 to 2021-06-29). The quest top and the Level Up screen show the yellow balloon of each one, as in the original game.
 
 Each Bonus Time is open for its **whole original day** (12:00 a.m. to 11:59 p.m. Pacific time, on the real weekday of that day in your Story week), where the original one often ran for an hour or two (not original).
 
@@ -822,11 +834,11 @@ In the original game **46 quests** of the period could make a **raid boss** appe
 
 The **1st Anniversary** quests («Colossal Creatures», 30 quests) are played on their **original Japanese maps**, but no record of their objectives and rewards survives: AP, objectives and rewards come from the community wiki (rebuilt) (not original); parts 16-30 open from April 20, 2017, as in the original notice.
 
-The events of **April to October 2016** are back too: today **33 events** with **173 of their 173 quests**, from the original 2016 game data (October from the donated game data only, whose event dates are taken from the original notices). Quests whose map survives are played on the **original Japanese map** (a few on the map of the same round of another trial, at the same level). **114 quests** are played on maps generated from the community wiki page of the quest, in the original rooms (not original). The original drop tables of the 2016 game data survive for **58** of them: every enemy of the page drops from them, the target from its own row (rebuilt) (on the original maps only some enemies of a group carried the drop, so these quests drop a little more often than the original); the other generated quests drop only what their notice or community wiki page names, or nothing.
+The events of **April to October 2016** are back too: today **35 events** with **220 of their 220 quests**, from the original 2016 game data (October from the donated game data only, whose event dates are taken from the original notices). Quests whose map survives are played on the **original Japanese map** (a few on the map of the same round of another trial, at the same level). **114 quests** are played on maps generated from the community wiki page of the quest, in the original rooms (not original). The original drop tables of the 2016 game data survive for **58** of them: every enemy of the page drops from them, the target from its own row (rebuilt) (on the original maps only some enemies of a group carried the drop, so these quests drop a little more often than the original); the other generated quests drop only what their notice or community wiki page names, or nothing.
 
 Their **Event Coins** go to **5 sets of Event Boards** of the original 2016 game data (the King Mickey, Sweetheart Beast, Arabian Scout, Event Support and Halloween boards); all boards of a set are open for the whole event (not original).
 
-In the original game **165 of these quests** could make a **raid boss** appear; no raid of those bosses with their strength of the time is served yet, so here they summon none.
+In the original game **213 of these quests** could make a **raid boss** appear; no raid of those bosses with their strength of the time is served yet, so here they summon none.
 
 **Last Halloween Challenge**: two of its enemies survive only in the version of the October 2017 event, used here (not original).
 
@@ -1080,9 +1092,11 @@ Each reward is given once, as soon as the condition is met.
 
 ### Overview — old rewards sent to your Present Box
 
-Some campaigns of the original game sent rewards to the **Present Box** when you met a condition: owning certain Medals, unlocking their Special Attack Bonus or their traits, drawing a Deal a number of times, clearing a Story Quest, your LUX level or your Medal storage, or a goal reached by the players on Twitter. They are back, so their Medals, titles, Gems, Jewels and Draw Tickets can be obtained again.
+Some campaigns of the original game sent rewards to the **Present Box** when you met a condition: owning certain Medals, unlocking their Special Attack Bonus or their traits, drawing a Deal a number of times, clearing a Story Quest or a Proud Quest, your LUX level or your Medal storage, or a goal reached by the players on Twitter. They are back, so their Medals, titles, Gems, Jewels and Draw Tickets can be obtained again.
 
 ### The campaigns — every campaign and its reward
+
+**Timeless River Mickey** (5★): for clearing any **LV 140 Proud Quest** (Power, Speed or Magic), once (April 2016).
 
 **600 Jewels**: for clearing Story Quest 200 (September 2016).
 
@@ -1294,13 +1308,23 @@ Tapping the **Game Catalog** banner (Events tab) starts a **training** quest: it
 
 ### Maps — original rooms, rebuilt enemy spots
 
-The rooms are the original ones, but the **enemies on the maps are placed by this restoration** (rebuilt), because the original quest files are lost: their number and positions differ from the original, and some enemies are added to carry the drops. For example, the original VIP! Mirror, Mirror had two enemies; here it has more. VIP! Skill of 2019 has its two original enemies.
+The rooms are the original ones, but the **enemies on the maps are placed by this restoration** (rebuilt), except the **Adamantite Ore Challenge**, which is on its original maps, because the original quest files are lost: their number and positions differ from the original, and some enemies are added to carry the drops. For example, the original VIP! Mirror, Mirror had two enemies; here it has more. VIP! Skill of 2019 has its two original enemies.
 
 The chests and the materials listed for the original quests are **not included**, because their exact contents are not known. The small picture on a quest card may show another room of the same world.
 
+### Adamantite Ore Challenge — 45 original quests, one keyblade a day
+
+The **Adamantite Ore Challenge** is back: five quests for each keyblade (Lady Luck, Treasure Trove, Three Wishes, Starlight, Olympia, Divine Rose, Moogle O' Glory, Stroke of Midnight, Fairy Stars), cleared with that keyblade equipped. They are the quests of the **original game data of 2021**, shared with their permission by the **ReLux Team**, on their **original maps** with their original enemies and drops.
+
+From **27 May** to **2 October 2016** they follow the original weekly rotation; from **3 October 2016** one keyblade a day: Monday Olympia, Tuesday Treasure Trove, Wednesday Three Wishes and (from 6 April 2017) Stroke of Midnight, Thursday Lady Luck, Friday Starlight and (from 5 October 2017) Fairy Stars, Saturday Divine Rose, Sunday Moogle O' Glory. They end with **Ver. 2.6.0 (25 May 2018)**; after that you can keep them in Special. As in the original game, the **VIP benefit does not open them on other days**, and a Story week that straddles two original weeks shows the keyblades of both.
+
+The objectives give **Dewey 6★ Medals** (1 to 4), titles and 20 Avatar Coins, the rewards of the 2021 data: in 2016-2018 they gave **Adamantite Ore**, which has no use in this version (not original, for those years). They cost **20 AP**, as in 2016-2018 (the 2021 data says 0).
+
+The day of **Fairy Stars** is not known: it opens on Fridays like its Keyblade Materials quest (rebuilt).
+
 ### Not available — the Adamantite and Mythril quests
 
-The **Adamantite Ore Challenge** and **Mythril Madness** are not available: their materials have **no use** in this version of the game.
+**Mythril Madness** is not available: its materials have **no use** in this version of the game.
 
 ### Other reconstructed parts — rebuilt drops and two banners
 

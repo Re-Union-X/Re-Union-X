@@ -1458,7 +1458,9 @@ function wiring() {
   assert.strictEqual(p.raid.points, 3000, '/stage/clear adds the points');
   // raid AP 0 campaign: none outside the bonus hours; the bench file save/raid_ap0.json lists the master's rows
   {
-    assert.deepStrictEqual(call(t.respondStageStart, { stageId: 1010, userKeybladeId: 0 }).campaigns, [], 'outside the bonus hours');
+    // only the raid AP 0 rows: other campaigns of the Story day (the Proud+ AP periods, I-348 part 5) may be listed
+    const raidAp0 = (ids) => ids.filter((id) => id >= evCampaign.RAID_AP0_BASE && id <= evCampaign.RAID_AP0_MAX);
+    assert.deepStrictEqual(raidAp0(call(t.respondStageStart, { stageId: 1010, userKeybladeId: 0 }).campaigns), [], 'outside the bonus hours');
     call(t.respondStageClear, { getEnemyDropItems: [], getMaterials: [], clearMissionIds: [], getPoint: { lux: 0 } });
     const readFile = fs.readFileSync;
     fs.readFileSync = (f, ...a) => (String(f).endsWith('evCampaign.json') ? JSON.stringify(evCampaign.raidAp0Rows([{ stageId: FAKE }])) : readFile(f, ...a));
@@ -1466,7 +1468,7 @@ function wiring() {
     try {
       const ids = t.raid().campaignIds();
       assert(ids.length >= 1 && ids.every((id) => id >= evCampaign.RAID_AP0_BASE && id <= evCampaign.RAID_AP0_MAX), `forced: ${ids}`);
-      assert.deepStrictEqual(call(t.respondStageStart, { stageId: 1010, userKeybladeId: 0 }).campaigns, ids, '/stage/start lists them');
+      assert.deepStrictEqual(raidAp0(call(t.respondStageStart, { stageId: 1010, userKeybladeId: 0 }).campaigns), ids, '/stage/start lists them');
       call(t.respondStageClear, { getEnemyDropItems: [], getMaterials: [], clearMissionIds: [], getPoint: { lux: 0 } });
     } finally { fs.readFileSync = readFile; fs.rmSync(path.join(dir, 'raid_ap0.json')); }
     assert.deepStrictEqual(t.raid().campaignIds(), [], 'file gone');

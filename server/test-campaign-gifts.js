@@ -93,6 +93,18 @@ const total = (rows) => rows.reduce((s, r) => s + r.num, 0);
   const s = comp(mk({ kind: 'story', quest: 50 }));
   check(total(sent(s, st([], { storyQuest: 49 }), {})) === 0 && total(sent(s, st([], { storyQuest: 50 }), {})) === 1, 'story: Q50');
 }
+{ // quest: one unit once any listed quest is cleared (notice 17717: Timeless River Mickey for any LV 140 Proud Quest)
+  const S = [{ stageId: 11, name: 'Q1' }, { stageId: 12, name: 'Q2' }, { stageId: 13, name: 'Q3' }];
+  const r = cg.compile([mk({ kind: 'quest', quests: ['Q1', 'Q2'] })], { medals: M, stages: S });
+  check(r.errors.length === 0, 'quest: compiles ' + r.errors.join('; '));
+  const g = {};
+  check(total(sent(r.campaigns, st([], { cleared: new Set([13]) }), g)) === 0, 'quest: another quest cleared = 0');
+  check(total(sent(r.campaigns, st([], { cleared: new Set([12]) }), g)) === 1, 'quest: Q2 cleared = 1');
+  check(total(sent(r.campaigns, st([], { cleared: new Set([11, 12]) }), g)) === 0, 'quest: never a second one');
+  check(total(sent(r.campaigns, st([]), {})) === 0, 'quest: no cleared set = 0');
+  const bad = cg.compile([mk({ kind: 'quest', quests: ['Nope'] })], { medals: M, stages: S });
+  check(bad.errors.length === 1 && bad.campaigns.length === 0, 'quest: unknown quest name is an error');
+}
 { // non-Medal rewards: Jewels and Draw Tickets (Shop currencies only), LUX level once, Medal storage
   const TK = ['draw', 'holiday', 'spooky', 'moogle'];
   const r = cg.compile([mk({ kind: 'story', quest: 1 }, [{ jewels: 600 }, { ticket: 'spooky', num: 10 }])], { medals: M, tickets: TK });
@@ -131,7 +143,7 @@ const MD = process.env.KHUX_MASTER_DIR || path.join(__dirname, 'master_data'); /
 const rd = (n) => JSON.parse(fs.readFileSync(path.join(MD, n + '.json'), 'utf8'));
 const gd = require('./gacha-data');
 const cat = gd.loadCatalog(path.join(__dirname, 'game_data', 'gacha_catalog.json'));
-const real = cg.compile(cg.load(), { medals: rd('medal'), materials: rd('material'), titles: rd('title'), skills: rd('skill'),
+const real = cg.compile(cg.load(), { medals: rd('medal'), materials: rd('material'), titles: rd('title'), skills: rd('skill'), stages: rd('stage'),
   drawIdOf: (rowId) => cat.banners.find((b) => b.rowId === rowId)?.drawMedalTypeId, tickets: require('./gacha').TICKET_CURRENCIES });
 check(real.errors.length === 0, 'campaign_gifts.json compiles: ' + real.errors.join('; '));
 check(real.campaigns.length === cg.load().length, 'every campaign kept');
@@ -146,6 +158,7 @@ check(byId.get('orgxiii-2017').reward.length === 14 && byId.get('orgxiii-2017').
 const flan = byId.get('flantastic-2020').condition.tiers;
 check(flan.length === 9 && flan[8].reward[0].id === 2302025, 'Flantastic Seven: 9 tiers, boosted at 110');
 check(flan[7].reward.some((r) => r.type === 7) && flan[0].reward.some((r) => r.type === 5), 'Flantastic Seven: title and gems');
+check(rewardIds('proud-timeless-2016')[0] === 32155 && byId.get('proud-timeless-2016').condition.stageIds.size === 3, 'Proud Quest LV 140: Timeless River Mickey 5★ (32155), 3 quests');
 check(JSON.stringify(byId.get('story-q200-2016')?.reward) === '[{"type":2,"id":0,"num":600}]', 'Story Quest 200: 600 Jewels');
 check(JSON.stringify(byId.get('lux-tickets-2019')?.reward) === '[{"type":41,"id":0,"num":1}]' && byId.get('lux-tickets-2019').condition.once, 'LUX campaign: one Draw Ticket per level, once');
 check(JSON.stringify(byId.get('storage-2020')?.reward) === '[{"type":41,"id":0,"num":30}]', 'storage campaign: 30 Draw Tickets');

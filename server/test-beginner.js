@@ -118,7 +118,7 @@ check(st(q6.id).numUpper === 1, 'storia 6: completata dallo stage 6');
 // senza funzione o senza partite: restano a 0 (3 Raid Boss, 36-37 quest speciali, 38 / 45 Proud+ / Tutorial Quest senza clear, 42 eventi, 43 Colosseo, 44 Union Cross;
 // 41 Proud Mode ha la sua prova in test-proud.js e resta a 0 senza Proud superate)
 for (const c of [3, 36, 37, 38, 41, 42, 43, 44, 45]) {
-  for (const x of t.masterRows('mission').filter((m) => m.missionType === 1 && m.conditionId === c)) check(st(x.id).numUpper === 0, `condizione ${c} deve restare a 0`);
+  for (const x of t.masterRows('mission').filter((m) => m.missionType === 1 && m.conditionId === c)) check(!st(x.id) || st(x.id).numUpper === 0, `condizione ${c} deve restare a 0`); // 1035 / 1036 (45) not shown before 2019-09-19
 }
 
 Date.now = realNowFn;

@@ -4096,7 +4096,7 @@ function campaignList() {
   let list = [];
   try {
     const banners = gachaCatalog().banners;
-    const r = campaignGifts.compile(campaignGifts.load(), { medals, materials: masterRows('material'), titles: masterRows('title'),
+    const r = campaignGifts.compile(campaignGifts.load(), { medals, materials: masterRows('material'), titles: masterRows('title'), stages: masterRows('stage'),
       skills: [...skillRowsById().values()], drawIdOf: (rowId) => banners.find((b) => b.rowId === rowId)?.drawMedalTypeId,
       tickets: gacha.TICKET_CURRENCIES });
     for (const e of r.errors) console.log(`  [campaign] ${e}`);
@@ -4117,6 +4117,7 @@ function checkCampaignGifts() {
     drawCount: (id) => player.gacha?.count?.[id] || 0,
     storyQuest: stageNumber(lastStoryStageId()),
     luxLevel: luxRankFor(player.lux), medalSlots: maxMedal(), // LUX level / Medal storage campaigns (51531, 69125)
+    cleared: new Set(Object.keys(player.stageScores || {}).map(Number)), // quest campaigns (17717)
   };
   let n = 0;
   for (const { campaign, rows } of campaignGifts.due(open, state, given)) {

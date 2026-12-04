@@ -45,7 +45,7 @@ check(n.NOTICES.some((x) => x.title === 'Campaign Rewards' && /about every two w
   check(/Royal Captain\*\*: for a Classic Goofy with a 100% Special Attack Bonus/.test(cr) && !/Royal Captain/.test(notHere), 'Campaign Rewards: Royal Captain served');
   check(/Royal Magician\*\*: for a \*\*Boosted Classic Donald\*\* with the Special Attack Bonus unlocked/.test(cr) && !/Royal Magician/.test(notHere), 'Campaign Rewards: Royal Magician served (02-12)');
   check(!/Toon Moogle/.test(notHere) && /\*\*1,000 Jewels\*\* for each \*\*Sora & Moogle\*\*.*\*\*Toon Moogle\*\*.*Present Box/.test(cr) && /\*\*3\*\* KH II Sora & Moogle \{not original\}/.test(cr), 'Campaign Rewards: the Moogle Jewels served (02-12)');
-  check(!/Timeless River Mickey/.test(notHere) && !/Proud Quest/.test(cr), 'Campaign Rewards: Timeless River Mickey is not missing');
+  check(!/Timeless River Mickey/.test(notHere) && /\*\*Timeless River Mickey\*\* \(5★\): for clearing any \*\*LV 140 Proud Quest\*\*/.test(cr), 'Campaign Rewards: Timeless River Mickey served (17717, 04-12)');
 }
 check(n.NOTICES.some((x) => x.title === 'Differences in detail' && /Present Box holds up to \*\*500\*\*/.test(x.body.join(' ')) && /\*\*they never expire\*\*/.test(x.body.join(' '))), 'Differences: Present Box limit 500 (user 23-11)');
 // Part 7 Task 7: player-facing text never says «restored» (project rule); the catalogue labels are «Not built yet»
@@ -151,7 +151,10 @@ check(n.NOTICES.some((x) => x.title === 'Differences in detail' && /maximum LV i
   check(/follows your Story/.test(t), 'Special: segue la storia');
   check(/Special Catalog/.test(t) && /one quest/.test(t), 'Special: catalogo, una quest');
   check(/Weekly Missions/.test(t), 'Special: VIP dalle missioni settimanali');
-  check(/Adamantite Ore Challenge/.test(t) && /Mythril Madness/.test(t) && /no use/.test(t), 'Special: sfide non ripristinate');
+  check(/Mythril Madness\*\* is not available/.test(t) && /no use/.test(t), 'Special: Mythril Madness not served');
+  // I-348 part 6 (04-12): the Adamantite Ore Challenge served on its original maps, VIP does not open it, AP 20, Fairy Stars day rebuilt
+  check(/\*\*Adamantite Ore Challenge\*\* is back/.test(t) && /VIP benefit does not open them/.test(t) && /\*\*20 AP\*\*/.test(t)
+    && /Fairy Stars\*\* is not known.*\{rebuilt\}/.test(t) && /except the \*\*Adamantite Ore Challenge\*\*, which is on its original maps/.test(t), 'Special: Adamantite Ore Challenge served');
   check(/Unlock All/.test(t) && /message/.test(t) && /Weekly Missions VIP/.test(t) && !/no function/.test(t), 'Special: Unlock All shows a message');
   check(/training/.test(t) && /Give Up/.test(t), 'Special: allenamento');
   check(/no Lux and no drops/.test(t) && /three objectives give a little Munny, once/.test(t) && !/no Lux and no rewards/.test(t), 'Special: allenamento, munny degli obiettivi una volta (31-10)');
