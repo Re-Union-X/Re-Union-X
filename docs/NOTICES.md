@@ -1542,7 +1542,7 @@ Black Friday / Cyber Monday: November 22 – December 9
 
 Winter Holidays: December 7 – January 6
 
-When two seasons overlap, both appear, unless they use different special tickets (Spooky Cookies, Moogle Points, Holiday Draw Tickets): then only the first one in the list above shows. A seasonal banner that is already in the week's rotation is not shown twice.
+When two seasons overlap, both appear: Spooky Cookies, Moogle Points and Holiday Draw Tickets are one seasonal currency, so their Deals can share the Shop. A seasonal banner that is already in the week's rotation is not shown twice.
 
 ### Keep one banner in the Shop — one past banner stays every week
 

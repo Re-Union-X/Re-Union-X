@@ -1211,7 +1211,7 @@ const RAW_NOTICES = [
       'During each of these windows of the **real calendar**, the most recent unlocked edition of that season\'s banners appears at the top of the Shop, right after the Banner Catalog (and the kept banner, if any), from the first time you log in inside the window until the first login after it ends. If no edition is unlocked yet, nothing appears.',
       'Windows (UTC):',
       ...seasonLines(),
-      'When two seasons overlap, both appear, unless they use different special tickets (Spooky Cookies, Moogle Points, Holiday Draw Tickets): then only the first one in the list above shows. A seasonal banner that is already in the week\'s rotation is not shown twice.',
+      'When two seasons overlap, both appear: Spooky Cookies, Moogle Points and Holiday Draw Tickets are one seasonal currency, so their Deals can share the Shop. A seasonal banner that is already in the week\'s rotation is not shown twice.',
       '## Keep one banner in the Shop',
       'In the Banner Catalog, tap **📌 Keep in the Shop** on a banner\'s row (or in its **Details**). It then stays in the Shop every week, right after the Banner Catalog plate and above the seasonal banners, marked with a **📌 KEPT IN SHOP** badge.',
       'You can keep only banners from a period you have already passed in the Story. Daily Free Deals can be kept too (see the Free Deals notice). Other free draws and seasonal banners cannot be kept.',
