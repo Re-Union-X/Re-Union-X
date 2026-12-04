@@ -204,7 +204,8 @@ function wiring() {
     const html = o.body.toString('utf8');
     assert.ok(html.includes('<h1><img class="ic" src="/web/special/icon/done.png" alt=""><span>Game Catalog</span><span class="ng">NOT ORIGINAL</span></h1>') && html.includes('<style data-phone>'));
     const keys = [...html.matchAll(/id="c-([a-z]+)"/g)].map((m) => m[1]);
-    assert.deepStrictEqual(keys, ['colosseum', 'raid', 'event', ...(avatarId ? ['avatar'] : []), 'special']);
+    const multiOn = t.gameCatalogCards().some((c) => c.key === 'multi'); // Union Cross Catalog (I-056): with game_data/multi_events.json
+    assert.deepStrictEqual(keys, ['colosseum', 'raid', 'event', ...(multiOn ? ['multi'] : []), ...(avatarId ? ['avatar'] : []), 'special']);
     assert.ok(/id="c-colosseum"[^]*?<div class="ct">\d+ seasons<\/div><div class="pg"><img[^>]*>Kept: Coliseum · April 2016<\/div>[^]*?<small>(<img[^>]*>)?<span class="wt"><span class="wp">Coliseum Coins<\/span> · <span class="wp">Apr 2016<\/span><\/span><\/small>/.test(html), 'Coliseum card: seasons, kept season, its coins');
     assert.ok(/id="c-raid"[^]*?<div class="ct">[\d,]+ raids[^<]*<\/div><div class="pg no">No raid kept<\/div>[^]*?<small>(<img[^>]*>)?Raid Coins<\/small>/.test(html), 'Raid card');
     assert.ok(/id="c-event"[^]*?<div class="ct">[\d,]+ events<\/div>[^]*?<small>(<img[^>]*>)?Event Coins<\/small>/.test(html), 'Event card');
@@ -256,7 +257,7 @@ function wiring() {
     // nothing kept: the muted line
     p.colosseum = { ...(p.colosseum || {}), kept: null };
     for (const [fn, u] of [[t.respondRaidPost, '/web/raid/unkeep'], [t.respondEventPost, '/web/event/unkeep'], [t.respondAvatarPost, '/web/avatar/unkeep'],
-      [t.respondSpecialPost, '/web/special/unpin'], [t.respondGachaPost, '/web/gacha/unpin']]) post(fn, u);
+      [t.respondSpecialPost, '/web/special/unpin'], [t.respondGachaPost, '/web/gacha/unpin'], [t.respondMultiPost, '/web/multi/unkeep']]) post(fn, u);
     assert.ok(hub().includes(`<p class="mu">${pages.KEPT_NONE}</p>`), 'empty state');
     p.colosseum.kept = 800;
     // a Story far enough (quest 900, 2020) that past events and Special quests can be kept

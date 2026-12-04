@@ -29,6 +29,7 @@ const { withPhone } = require('./phone-css');   // phone layout of the in-game p
 const { startDns } = require('./dns');
 const { makeMulti, routeMulti } = require('./multi');
 const multiRewards = require('./multi-rewards'); // Union Cross clear rewards (I-056)
+const multiPages = require('./multi-pages'); // Union Cross Catalog (I-056)
 const { makeKeybladeEvo, routeKeybladeEvo } = require('./keyblade-evo');
 const { makeGuiltBurst } = require('./guilt-burst');
 const medalGuilt = require('./medal-guilt');
@@ -234,6 +235,7 @@ function route(url) {
   if (p.startsWith('/web/colosseum/')) return 'colosseumweb'; // Coliseum Catalog page, cards, Keep / Remove (Coliseum Part 1 Task 6)
   if (p.startsWith('/web/event/')) return 'eventweb'; // Event Catalog, event details and notices, event cards
   if (p.startsWith('/web/avatar/')) return 'avatarweb'; // Avatar Board Catalog (Events Part 7 Task 5b)
+  if (p === '/web/multi' || p.startsWith('/web/multi/')) return 'multiweb'; // Union Cross Catalog, its banners, Keep / Remove (I-056)
   if (p === '/web/catalog' || p.startsWith('/web/catalog/')) return 'catalogweb'; // Game Catalog hub and its banner (user 26-11)
   if (p.startsWith('/web/coin/')) return 'coinweb'; // the game's coin icons of the catalogue coin chips (user 26-11)
   if (p.startsWith('/web/medals/')) return 'medalweb'; // Medal Gallery and its pictures (I-242)
@@ -1943,6 +1945,8 @@ let specialMemo = null;
 const RAID_INDEX = process.env.KHUX_RAID_INDEX || path.join(__dirname, 'game_data', 'raids.json');
 const RAID_MODELS = process.env.KHUX_RAID_MODELS || path.join(__dirname, 'game_data', 'raid_models.json');
 const RAID_IMG = process.env.KHUX_RAID_IMG || path.join(__dirname, 'game_data', 'raid_img');
+// Union Cross Catalog banners (/web/multi/img/v<N>/<eventKey>.png): game_data/multi_img/<eventKey>.png, 0.png the plate; none: 404
+const MULTI_IMG = process.env.KHUX_MULTI_IMG || path.join(__dirname, 'game_data', 'multi_img');
 // Coliseum Catalog cards (make_special_banners.py --section colosseum): 6000.png (the banner) and <colosseumStageId>.png (git-ignored)
 const COLOSSEUM_IMG = process.env.KHUX_COLOSSEUM_IMG || path.join(__dirname, 'game_data', 'colosseum_img');
 // Game Catalog banner (make_special_banners.py --section game): <GAME_CATALOG_EV>.png (git-ignored)
@@ -5653,6 +5657,8 @@ function gameCatalogKept(cards) {
     img: `/web/raid/img/v${routesRaid.RAID_IMG_VERSION}/${c.keptId}.png`, href: `/web/raid/raid/${c.keptId}?from=catalog` }; });
   add('event', () => { const c = ev('event'); return c && { catalog: 'Event Catalog', name: c.kept, where: 'Events', remove: '/web/event/unkeep',
     img: `/web/event/img/v${routesEvents.EVENT_IMG_VERSION}/${c.keptId}.png`, href: `/web/event/event/${c.keptId}?from=catalog` }; });
+  add('multi', () => { const c = ev('multi'); return c && { catalog: 'Union Cross Catalog', name: c.kept, where: 'Union Cross', remove: '/web/multi/unkeep',
+    img: `/web/multi/img/v${multiPages.MULTI_IMG_VERSION}/${encodeURIComponent(multiPages.imgKey(c.keptId))}.png`, href: '/web/multi' }; });
   add('avatar', () => { const c = ev('avatar'); return c && { catalog: 'Avatar Board Catalog', name: c.kept, where: 'Avatar Boards', remove: '/web/avatar/unkeep',
     // the card of the kept entry's first board (/web/avatar/img, as the Avatar Board Catalog rows); no card: the catalogue banner
     img: c.keptBoard ? `/web/avatar/img/v${avatarCards().version}/${c.keptBoard}.png` : c.img, href: `/web/avatar/board/${c.keptId}?from=catalog` }; });
@@ -5681,6 +5687,14 @@ function gameCatalogCards() {
     return { title: 'Event Catalog', href: '/web/event/catalog', img: `/web/event/img/v${routesEvents.EVENT_IMG_VERSION}/${(index.catalog || {}).evStageId || 20000}.png`,
       line: 'Every event of the game, with its quests, Event Boards and rewards.', count: countOf(f.entries, 'event'), kept: f.kept, keptId: f.keptId, keptNone: 'No event kept',
       wallet: eventWallet() };
+  });
+  add('multi', () => {
+    const events = multiEvents();
+    if (!events.length) return null;
+    const f = multiPages.catalogFacts(events, multiPageCtx());
+    return { title: 'Union Cross Catalog', href: '/web/multi', img: `/web/multi/img/v${multiPages.MULTI_IMG_VERSION}/${encodeURIComponent(multiPages.imgKey(f.keptId || events[0].eventKey))}.png`,
+      line: 'Every Union Cross event of the game, with its dates and quests.', count: countOf(f.events, 'event'), kept: f.kept, keptId: f.keptId, keptNone: 'No event kept',
+      wallet: crossWallet() };
   });
   add('avatar', () => {
     const index = eventIndex();
@@ -5784,7 +5798,7 @@ function boardNodeProgress(sphereBoardId) {
 // {version, keys}, read at request time (a new run is seen without a restart; the version busts the WebView cache). Served at
 // /web/coin/v<version>/<key>.png (COIN_KEYS only, else 404); a coin without its icon: the chip shows none (no substitute).
 const COIN_ICONS = process.env.KHUX_COIN_ICONS || path.join(__dirname, 'game_data', 'coin_icons');
-const COIN_KEYS = ['avatar', 'event', 'raid', 'coliseum', 'vip'];
+const COIN_KEYS = ['avatar', 'event', 'raid', 'coliseum', 'vip', 'cross'];
 let coinIconsMemo = { mtime: -1, version: 1, keys: new Set() };
 function coinIcons() {
   const f = path.join(COIN_ICONS, 'icons.json');
@@ -5808,6 +5822,8 @@ const avatarWallet = () => coinWallet('avatar', 'Avatar Coins', player.spherePoi
 // I-330: the Limited VIP Coins (userPoint.limitedVipPoint) beside them, on the Avatar Board pages
 const vipWallet = () => coinWallet('vip', 'Limited VIP Coins', player.limitedVipPoint);
 const avatarWallets = () => [avatarWallet(), vipWallet()];
+// the Cross Coins (Union Cross, I-056: player.multiPoint, userPoint.multiPoint), on the Union Cross Catalog and its hub card
+const crossWallet = () => coinWallet('cross', 'Cross Coins', player.multiPoint);
 function respondCoinIcon(res, url) {
   const m = /^\/web\/coin\/v\d+\/([a-z]+)\.png$/i.exec(url.split('?')[0]);
   const file = m && COIN_KEYS.includes(m[1].toLowerCase()) && path.join(COIN_ICONS, `${m[1].toLowerCase()}.png`);
@@ -6613,6 +6629,7 @@ function handler(scheme) {
       if (kind === 'colosseumweb') return req.method === 'POST' ? respondColosseumPost(res, req.url) : respondColosseumWeb(res, req.url);
       if (kind === 'eventweb') return req.method === 'POST' ? respondEventPost(res, req.url) : respondEventWeb(res, req.url);
       if (kind === 'avatarweb') return req.method === 'POST' ? respondAvatarPost(res, req.url) : respondAvatarWeb(res, req.url);
+      if (kind === 'multiweb') return req.method === 'POST' ? respondMultiPost(res, req.url) : respondMultiWeb(res, req.url);
       if (kind === 'catalogweb') return respondGameCatalogWeb(res, req.url);
       if (kind === 'coinweb') return respondCoinIcon(res, req.url);
       if (kind === 'medalweb') return respondMedalWeb(res, req.url, req);
@@ -6884,7 +6901,7 @@ function multi() {
     publicHost: () => (/^https?:\/\/([^/:]+)/.exec(PUBLIC_URL) || [])[1] || '127.0.0.1',
     schedule: multiScheduleData,
     storyDay: () => storyCtx().storyDay, // the Story week, as the other event modes
-    keptKey: () => player.multiKept || null, // written by the Union Cross Catalog (Keep)
+    keptKey: () => multiKeep().keptKey(), // written by the Union Cross Catalog (Keep); only while it is a past event of the Story
     endTime: () => serverTimeAt(clock.weekEnd(realNow())), // end of the Story / Shop week
     stageTreasures: (multiStageId) => { multiPoiFor(multiStageId); return startTreasures({ stageId: multiStageId }); }, // also player.chestDrops for the clear
   });
@@ -6900,6 +6917,50 @@ function multiPoiFor(multiStageId) {
   const st = masterRows('multiStage').find((r) => r.multiStageId === multiStageId);
   const poi = multiPoi[st?.stageBinId || multiStageId];
   if (poi) STAGE_POI[multiStageId] = poi;
+}
+
+// Union Cross Catalog (I-056, multi-pages.js): the events of multi_events.json, Keep / Remove of a past event (player.multiKept)
+const multiEvents = () => { const s = multiScheduleData(); return Array.isArray(s?.events) ? s.events : []; };
+const multiWeek = () => { const c = storyCtx(); return { storyDay: c.storyDay, shopFrom: c.shopFrom, shopTo: c.shopTo }; };
+let multiKeepMemo = null;
+const multiKeep = () => multiKeepMemo ??= multiPages.makeKeep({ events: multiEvents, week: multiWeek, player, savePlayer });
+function multiPageCtx() {
+  const served = masterRows('multiStage').map((r) => r.multiStageId), scores = player.stageScores || {};
+  return { ...multiWeek(), keptKey: multiKeep().keptKey(), wallet: crossWallet(),
+    // progress of an event: its served quests cleared (player.stageScores by multiStageId, respondMultiClear)
+    progress: (e) => { const ids = multiPages.stagesOf(e, served); return { cleared: ids.filter((id) => id in scores).length, total: ids.length }; } };
+}
+// GET /web/multi (Details of the Union Cross panel, the hub card) and /web/multi/img/v<N>/<eventKey>.png (its banner; none: 0.png,
+// then 404)
+function respondMultiWeb(res, url) {
+  const p = url.split('?')[0];
+  const notFound = () => { const b = Buffer.from('not found', 'utf8'); res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length }); return res.end(b); };
+  if (/^\/web\/multi\/?$/i.test(p)) {
+    const b = Buffer.from(withPhone(withHubBack(multiPages.catalogPage(multiEvents(), multiPageCtx()))), 'utf8');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length });
+    return res.end(b);
+  }
+  const m = /^\/web\/multi\/img\/(?:v\d+\/)?([A-Za-z0-9_-]{1,128})\.png$/.exec(p);
+  const file = m && [`${m[1]}.png`, '0.png'].map((n) => path.join(MULTI_IMG, n)).find((x) => fs.existsSync(x));
+  if (!file) return notFound();
+  const b = fs.readFileSync(file);
+  res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': b.length });
+  return res.end(b);
+}
+// POST /web/multi/keep/<eventKey> and /web/multi/unkeep (Keep / Remove of the Union Cross Catalog): JSON {ok, why?}
+function respondMultiPost(res, url) {
+  const p = url.split('?')[0];
+  const json = (code, o) => { const b = Buffer.from(JSON.stringify(o), 'utf8'); res.writeHead(code, { 'Content-Type': 'application/json', 'Content-Length': b.length }); res.end(b); };
+  const m = /^\/web\/multi\/keep\/([^/]+)$/i.exec(p);
+  if (m) {
+    let key = '';
+    try { key = decodeURIComponent(m[1]); } catch { key = ''; }
+    const r = multiKeep().keep(key);
+    if (r.ok) console.log(`[multi] Union Cross Catalog: ${key} kept`);
+    return json(r.ok ? 200 : r.why === 'unknown event' ? 404 : 409, r);
+  }
+  if (/^\/web\/multi\/unkeep$/i.test(p)) return json(200, multiKeep().unkeep());
+  return json(404, { ok: false, why: 'unknown route' });
 }
 
 // ---------------------------------------------------------------------------
@@ -7088,6 +7149,7 @@ module.exports._test = {
   eventBoards, // server/test-event-board-routes.js
   avatarBoards, avatarCtx, respondSphereBuy, grantSphereReward, // server/test-avatar-boards.js
   respondEventWeb, respondEventPost, respondAvatarWeb, respondAvatarPost, migrateAvatarKeep, // server/test-event-pages.js
+  respondMultiWeb, respondMultiPost, // server/test-multi-pages.js
   respondGameCatalogWeb, gameCatalogEvents, gameCatalogCards, gameCatalogOn, eventsTabNow, respondCoinIcon, coinWallet, // server/test-game-catalog.js
   raidIndex, respondSphereCheck, respondSphereUpdate, userSphereAll, raidPageCtx, // server/test-raid-boards.js
   storyCtx, // server/test-raid-routes.js, server/test-raid-boards.js (the Shop week the raids follow)

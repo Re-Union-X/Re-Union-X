@@ -1,5 +1,5 @@
 // Game Catalog hub page (user 26-11): GET /web/catalog, the Details of the Game Catalog banner (make-game-catalog.js, the first and
-// only catalogue banner of the Events tab). One card per catalogue of the game (Coliseum, Raid, Event, Avatar Board, Special; the
+// only catalogue banner of the Events tab). One card per catalogue of the game (Coliseum, Raid, Event, Union Cross, Avatar Board, Special; the
 // Banner Catalog stays in the Shop): its banner picture, a one-line description and its facts (how many seasons / raids / events /
 // boards / quests, what is kept now, the coin balance where the catalogue has one, as on its header). A card opens that catalogue
 // page as before; the catalogue pages then show a BACK bar to this hub (withHubBack), and the hub's BACK is the game's own.
@@ -16,7 +16,7 @@ const detailCards = require('./detail-cards'); // the section card of the «Kept
 
 const { CSS: SPECIAL_CSS, esc, icon } = special;
 const HUB_URL = '/web/catalog';
-const KEYS = ['colosseum', 'raid', 'event', 'avatar', 'special'];
+const KEYS = ['colosseum', 'raid', 'event', 'multi', 'avatar', 'special']; // multi: Union Cross Catalog (I-056)
 // the BACK bar look of the detail pages (special-pages.js DETAIL_CSS: .bar, .back, body.hb), for the catalogue pages that lack it
 const BAR_CSS = (() => {
   const d = special.DETAIL_CSS, a = d.indexOf('.bar{'), end = 'body.hb{padding-bottom:90px}', b = d.indexOf(end, a);

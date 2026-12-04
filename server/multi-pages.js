@@ -1,0 +1,201 @@
+// Union Cross Catalog web page (I-056, spec docs/superpowers/specs/2026-12-04-union-cross-part1-design.md «Catalog»): GET /web/multi,
+// the Details of the Union Cross panel (make-multi.js detailUrl) and a card of the Game Catalog hub (game-catalog-pages.js).
+// Pure HTML, no player or master access: server.js passes the events of game_data/multi_events.json (make-multi.js: one per
+// banner and run of weeks, oldest first) and the context. Same look and parts as the Coliseum Catalog (colosseum-pages.js
+// catalogPage; catalog-pages.js PAGE_HEAD, pill, Keep / Remove button and script, filter sheet; special-pages.js CSS and icons),
+// so the phone layout of phone-css.js (#rows>.row cards) applies unchanged.
+// One row per event: its banner (game_data/multi_img/<eventKey>.png, served at /web/multi/img/v<MULTI_IMG_VERSION>/<eventKey>.png;
+// a missing picture: the neutral box, kxNi), the dates of its first and last room, the quests served, the player's progress
+// (cleared quests of the event, player.stageScores by multiStageId), ONE status line and at most ONE Keep / Remove button.
+// The kept row carries the KEPT tab at the top LEFT of its banner (user 22-11: never moved right).
+// Keep (as the other catalogs): only an event that ended before the Story week (the week Monday..Sunday of storyDay) can be kept,
+// one at a time, keeping replaces the previous one: player.multiKept = eventKey, read by multi.js (the event Union Cross plays).
+// Filters: the year tabs (game year of the event's start), SHOW (state) and PROGRESS (Completed / Incomplete). World / boss: no
+// stage -> world / boss mapping in our data yet, left out (ledger).
+// ctx: {storyDay | shopFrom (YYYY-MM-DD, the Story week's Monday), shopTo?, keptKey, progress(event) -> {cleared, total},
+//   wallet (catalog-pages.js walletChip: the Cross Coins), imgVersion?}
+'use strict';
+const special = require('./special-pages');
+const parts = require('./catalog-pages');
+const cards = require('./detail-cards');
+
+const { CSS: SPECIAL_CSS, esc, niceDay, icon, MATCH_JS, gameYearOf, GAME_YEARS, YEAR_SPAN, hereMark, hereRow } = special;
+const { PAGE_HEAD, pill, keepJs, FILTER_BUTTON, filterOpts, optLabel, optLabels, filterSheet } = parts;
+const BASE = '/web/multi', WHERE = 'Union Cross';
+const MULTI_IMG_VERSION = 1; // 1: no card yet (Task 8 builds them)
+const DAY = 86400000;
+// an eventKey is the original banner id (make-multi.js); three of them end with a space in the original data («98XAN9p8u »):
+// the picture file and the row id use the trimmed key (imgKey), Keep / Remove the exact one
+const KEY_RE = /^[A-Za-z0-9_-]{1,128}$/;
+const imgKey = (key) => String(key || '').trim();
+
+const ymd = (ms) => new Date(ms).toISOString().slice(0, 10);
+const addDays = (d, n) => ymd(Date.parse(`${d}T00:00:00Z`) + n * DAY);
+// the Story week of the context: [Monday, Sunday]
+function weekOf(ctx = {}) {
+  const from = String(ctx.shopFrom || ctx.storyDay || '').slice(0, 10);
+  if (!/^\d{4}-\d\d-\d\d$/.test(from)) return null;
+  const to = /^\d{4}-\d\d-\d\d/.test(ctx.shopTo || '') ? String(ctx.shopTo).slice(0, 10) : addDays(from, 6);
+  return { from, to };
+}
+// kept (the kept past event), can (ended before the Story week), now (in the Story week), later
+function stateOf(event, ctx = {}) {
+  const w = weekOf(ctx);
+  if (!w) return 'later';
+  if (event.to < w.from) return ctx.keptKey && ctx.keptKey === event.eventKey ? 'kept' : 'can';
+  if (event.from <= w.to) return 'now';
+  return 'later';
+}
+// the served quests of an event: every served multiStageId inside a stage range of one of its rows
+function stagesOf(event, servedIds) {
+  const out = new Set();
+  for (const r of event.rows || []) {
+    for (let i = 0; i < (r.stageStartId || []).length; i++) {
+      const a = r.stageStartId[i], b = r.stageEndId[i];
+      for (const id of servedIds) if (id >= a && id <= b) out.add(id);
+    }
+  }
+  return [...out].sort((x, y) => x - y);
+}
+const firstStart = (e) => (e.rows || []).reduce((a, r) => (!a || r.start < a ? r.start : a), '') || e.from;
+const lastEnd = (e) => (e.rows || []).reduce((a, r) => (!a || r.end > a ? r.end : a), '') || e.to;
+const titleOf = (e) => `Union Cross · ${niceDay(firstStart(e))}`;
+// an event without an end (the last 2021 rotation runs to 2037 in the data): «from <day>»
+const dateRange = (e) => { const s = niceDay(firstStart(e)), end = lastEnd(e); return end >= '2030' ? `From ${s}` : `${s} – ${niceDay(end)}`; };
+const imgOf = (ctx, key) => `${BASE}/img/v${ctx.imgVersion || MULTI_IMG_VERSION}/${encodeURIComponent(imgKey(key))}.png`;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+// Keep / Remove (POST /web/multi/keep/<eventKey>, /web/multi/unkeep): {ok, why?}; why = the state of a refused event or
+// «unknown event». o: {events () -> list, week () -> {storyDay | shopFrom, shopTo?}, player, savePlayer}
+function makeKeep(o) {
+  const find = (key) => (o.events() || []).find((e) => e.eventKey === key) || null;
+  function keep(eventKey) {
+    const key = String(eventKey || ''), e = key && key.length <= 128 ? find(key) : null;
+    if (!e) return { ok: false, why: 'unknown event' };
+    const st = stateOf(e, { ...o.week(), keptKey: null });
+    if (st !== 'can') return { ok: false, why: st };
+    o.player.multiKept = e.eventKey;
+    o.savePlayer();
+    return { ok: true };
+  }
+  function unkeep() {
+    o.player.multiKept = null;
+    o.savePlayer();
+    return { ok: true };
+  }
+  // the kept key while it is a past event of the schedule, else null (multi.js plays the Story week's event)
+  function keptKey() {
+    const k = o.player.multiKept, e = k ? find(k) : null;
+    return e && stateOf(e, { ...o.week(), keptKey: k }) === 'kept' ? k : null;
+  }
+  return { keep, unkeep, keptKey };
+}
+
+const CSS = SPECIAL_CSS + '.pg{color:#ffcd4a;font-size:14px;margin-top:2px}.pg.no{color:#b9cfdc}'
+  // the banner box (its picture, or the neutral box when the picture is missing) and the KEPT tab at its top LEFT (user rule)
+  + '.row .im{position:relative}.row .im .ni{display:block;width:320px;max-width:100%;height:70px;box-sizing:border-box;border:1px solid #2f6f93;border-radius:6px;background:#06283e}'
+  + '.ktab{display:none;position:absolute;left:0;top:0;background:linear-gradient(#ffd75a,#b8860b);color:#3a2600;font-weight:bold;font-size:11px;line-height:1.6;padding:0 8px;border-radius:6px 0 6px 0;letter-spacing:.5px}'
+  + '.row.pinned .ktab{display:block}';
+const NI_JS = "function kxNi(im){var s=document.createElement('span');s.className='ni';im.parentNode.replaceChild(s,im);}";
+
+const PILLS = { kept: ['pinned', `${icon('pin')}Kept: Union Cross plays this event`], can: ['can', `${icon('pin')}Past event — can be kept`],
+  now: ['now', `${icon('now')}Event of your Story week`], nowKept: ['now', `${icon('now')}Event of your Story week (it plays again when you remove the kept event)`] };
+function statusOf(state, keptRow) {
+  if (state === 'kept') return { cls: 'pinned', pill: pill(PILLS.kept[0], '', PILLS.kept[1]), button: 0 };
+  if (state === 'can') return { cls: 'can', pill: pill(PILLS.can[0], '', PILLS.can[1]), button: 1 };
+  if (state === 'now') { const p = keptRow ? PILLS.nowKept : PILLS.now; return { cls: 'now', pill: pill(p[0], '', p[1]), button: null }; }
+  return { cls: 'off', pill: pill('off', 'later', 'Reached later in the Story'), button: null };
+}
+const progressText = (pr) => (pr.total ? `Cleared ${pr.cleared} of ${plural(pr.total, 'quest')}` : 'No quest served');
+
+// after a keep / remove: the kept row gold, the previous one back to «can» (catalog-pages.js kxRows), the line of the Story week
+const JS = "var PILL=__PILL__,R=[].slice.call(document.querySelectorAll('#rows .row'));"
+  + "kxRows(R,PILL,{after:function(){var k=false,i,s;for(i=0;i<R.length;i++)if(R[i].getAttribute('data-show')==='kept')k=true;"
+  + "for(i=0;i<R.length;i++)if(R[i].getAttribute('data-show')==='now'){s=R[i].querySelector('.s');if(s)s.innerHTML=PILL[k?'nowKept':'now'][1];}"
+  + "if(window.kxRender)window.kxRender();}});";
+
+// Filters (as the Coliseum Catalog FJS): FIND (dates), SHOW (the row's state, read live), PROGRESS (data-prog), the year tabs
+const SHOW_OPTS = [['all', 'All events'], ['now', 'Event of your Story week', 'now'], ['can', 'Can be kept now', 'pin'], ['kept', 'Kept', 'pin'], ['later', 'Later in the Story', 'later']];
+const PROG_OPTS = [['all', 'All'], ['done', 'Completed', 'done'], ['todo', 'Incomplete', 'todo']];
+const FJS = '(function(){var LAB=__LAB__,PN=__PN__;' + MATCH_JS
+  + 'function $(i){return document.getElementById(i);}function at(e,a){return e&&e.getAttribute?e.getAttribute(a):null;}'
+  + "if(!$('sum'))return;"
+  + "var R=[].slice.call(document.querySelectorAll('#rows .row')),cur=blank(),dr=null;"
+  + "function blank(){return {p:'all',show:'all',prog:'all',q:''};}function copy(s){return {p:s.p,show:s.show,prog:s.prog,q:s.q};}"
+  + "function ok(el,s,anyP){if(!anyP&&s.p!=='all'&&at(el,'data-p')!==s.p)return false;if(s.show!=='all'&&at(el,'data-show')!==s.show)return false;"
+  + "if(s.prog!=='all'&&at(el,'data-prog')!==s.prog)return false;return !s.q||khuxMatch(s.q,at(el,'data-search')||'');}"
+  + 'function count(s){var n=0,i;for(i=0;i<R.length;i++)if(ok(R[i],s))n++;return n;}'
+  + "function nf(s){return (s.show!=='all'?1:0)+(s.prog!=='all'?1:0)+(s.q?1:0);}"
+  + "function pl(n,w){return n+' '+w+(n===1?'':'s');}"
+  + "function esc(t){return String(t).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}"
+  + 'function tag(g,l){return \'<span class="tag">\'+l+\'<a href="#" data-x="\'+g+\'" aria-label="Remove">×</a></span>\';}'
+  + "function render(){var n=0,i,on,y,c={all:0};for(i=0;i<R.length;i++){on=ok(R[i],cur);R[i].className=R[i].className.replace(/ hide/g,'')+(on?'':' hide');if(on)n++;"
+  + "if(ok(R[i],cur,true)){c.all++;y=at(R[i],'data-p');c[y]=(c[y]||0)+1;}}"
+  + "[].forEach.call(document.querySelectorAll('#tabs .tab'),function(t){t.className='tab'+(at(t,'data-p')===cur.p?' on':'');});"
+  + "for(var k in PN)if($('tc'+k))$('tc'+k).textContent=c[k]||0;if($('tcall'))$('tcall').textContent=c.all;"
+  + "var f=nf(cur),h='<span class=\"n1\">'+pl(n,'event')+'</span>';if(cur.p!=='all')h+=' in <b>'+esc(PN[cur.p])+'</b>';if(!f)h+=' · no filters';else{h+=' match your filters:';"
+  + "if(cur.show!=='all')h+=' '+tag('show',LAB.show[cur.show]);if(cur.prog!=='all')h+=' '+tag('prog',LAB.prog[cur.prog]);"
+  + "if(cur.q)h+=' '+tag('q','Find: &quot;'+esc(cur.q)+'&quot;');h+=' <a href=\"#\" class=\"clear\" data-x=\"all\">Clear all</a>';}"
+  + "$('sum').innerHTML=h;$('fdot').textContent=f?f:'';var no=$('none');no.textContent=n?'':(cur.q?'No events match \"'+cur.q+'\"':'No events match your filters');no.style.display=n?'none':'';}"
+  + "function sync(){[].forEach.call(document.querySelectorAll('.sheet .opts'),function(box){var g=at(box,'data-g');[].forEach.call(box.children,function(o){o.className=o.className.replace(/ on/g,'')+(at(o,'data-v')===dr[g]?' on':'');});});"
+  + "$('fok').textContent='Show '+pl(count(dr),'result');}"
+  + "function openF(){dr=copy(cur);$('fq').value=dr.q;if(document.body.className.indexOf('fo')<0)document.body.className+=' fo';sync();}"
+  + "function closeF(){dr=null;document.body.className=document.body.className.replace(/ ?fo/g,'');}"
+  + "$('fbtn').onclick=openF;$('fx').onclick=closeF;$('dim').onclick=closeF;"
+  + "$('fq').oninput=function(){dr.q=this.value.replace(/\\s+/g,' ').replace(/^ | $/g,'');sync();};"
+  + "$('fq').onkeydown=function(e){if(e.keyCode===13)this.blur();};"
+  + "[].forEach.call(document.querySelectorAll('.sheet .opts'),function(box){box.onclick=function(e){var t=e.target;while(t&&t!==box&&!at(t,'data-v'))t=t.parentNode;var v=at(t,'data-v');if(!v||!dr)return;dr[at(box,'data-g')]=v;sync();};});"
+  + "$('freset').onclick=function(e){e.preventDefault();var p=dr.p;dr=blank();dr.p=p;$('fq').value='';sync();};"
+  + "$('fok').onclick=function(){if(!dr)return;var s=dr;s.p=cur.p;closeF();cur=s;render();};"
+  + "if($('tabs'))$('tabs').onclick=function(e){var t=e.target;while(t&&t!==this&&!at(t,'data-p'))t=t.parentNode;var p=at(t,'data-p');if(!p)return;cur.p=p;render();};"
+  + "$('sum').onclick=function(e){var t=e.target;while(t&&t!==this&&!at(t,'data-x'))t=t.parentNode;var x=at(t,'data-x');if(!x)return;e.preventDefault();"
+  + "if(x==='show'||x==='all')cur.show='all';if(x==='prog'||x==='all')cur.prog='all';if(x==='q'||x==='all')cur.q='';render();};"
+  + 'window.kxRender=render;render();})();';
+
+// Game Catalog hub (game-catalog-pages.js): the events and the kept one's name
+function catalogFacts(events, ctx = {}) {
+  const k = (events || []).find((e) => stateOf(e, ctx) === 'kept');
+  return { events: (events || []).length, kept: k ? titleOf(k) : null, keptId: k ? k.eventKey : null };
+}
+
+function catalogPage(events = [], ctx = {}) {
+  const list = (events || []).filter((e) => e && KEY_RE.test(imgKey(e.eventKey)));
+  const states = list.map((e) => stateOf(e, ctx));
+  const keptRow = list.find((e, i) => states[i] === 'kept');
+  const html = list.map((e, i) => {
+    const state = states[i], st = statusOf(state, keptRow), name = esc(titleOf(e)), key = esc(e.eventKey);
+    const pr = ctx.progress ? ctx.progress(e) || { cleared: 0, total: 0 } : { cleared: 0, total: 0 };
+    const done = pr.total > 0 && pr.cleared >= pr.total;
+    const replaces = parts.replacesLine(st, keptRow ? titleOf(keptRow) : null);
+    const button = st.button === null ? ''
+      : `<div>${parts.keepButton(BASE, key, st.button, ' onclick="var b=this;return kxKeep(b,function(on){kxRow(b.getAttribute(\'data-id\'),on);})"', '', WHERE)}</div>`;
+    return `<div class="row ${st.cls}" id="q-${esc(imgKey(e.eventKey))}" data-eid="${key}" data-show="${state}" data-name="${name}" data-base="${state === 'kept' ? 'can' : state}"`
+      + ` data-p="${gameYearOf(e.from)}" data-prog="${done ? 'done' : 'todo'}" data-search="${esc(`${dateRange(e)} | ${e.eventKey}`)}">`
+      + `<span class="im"><img width="320" height="70" src="${imgOf(ctx, e.eventKey)}" alt="" loading="lazy" onerror="kxNi(this)"><span class="ktab">KEPT</span></span>`
+      + `<div class="info"><span class="nm">${name}</span><div class="d">${esc(dateRange(e))} · ${plural((e.rows || []).length, 'room schedule')}</div>`
+      + `<div class="pg${done ? '' : ' no'}">${esc(progressText(pr))}</div>${st.pill}${replaces}${button}</div></div>\n`;
+  }).join('');
+  const js = JS.replace('__PILL__', () => JSON.stringify(PILLS));
+  const prefixed = (l, p) => Object.fromEntries(l.slice(1).map((o) => [o[0], `${p}${optLabel(o)}`]));
+  const fjs = FJS.replace('__LAB__', () => JSON.stringify({ show: JSON.parse(optLabels(SHOW_OPTS)), prog: prefixed(PROG_OPTS, 'Progress: ') }))
+    .replace('__PN__', () => JSON.stringify(Object.fromEntries(GAME_YEARS.map((g, i) => [i, g.name]))));
+  const w = weekOf(ctx), here = { shopFrom: w ? w.from : '' };
+  const perYear = GAME_YEARS.map((g, i) => list.filter((e) => gameYearOf(e.from) === i).length);
+  const tab = (p, name, sub, n) => `<button type="button" class="tab${p === 'all' ? ' on' : ''}" data-p="${p}">${hereMark(here, p)}<b>${esc(name)}</b><small>${esc(sub)}</small><span class="c" id="tc${p}">${n}</span></button>`;
+  const tabs = list.length ? `<div class="tabs${hereRow(here)}" id="tabs">${tab('all', 'All years', YEAR_SPAN, list.length)}${GAME_YEARS.map((g, i) => (perYear[i] ? tab(i, g.name, g.sub, perYear[i]) : '')).join('')}</div><div class="tabline"></div>` : '';
+  const cls = (p) => (v) => (v === 'all' ? '' : ` ${p}-${v}`);
+  const sheet = list.length ? filterSheet({ placeholder: 'Month or day', hint: 'Matches the start of words in the event dates (e.g. June, 2018).', n: list.length,
+    groups: [['SHOW', `<div class="opts" data-g="show">${filterOpts(SHOW_OPTS, cls('st'))}</div>`], ['PROGRESS', `<div class="opts" data-g="prog">${filterOpts(PROG_OPTS, cls('pr'))}</div>`]] }) : '';
+  return PAGE_HEAD('Union Cross Catalog', CSS) + '<body>'
+    + cards.catalogHead({ title: 'Union Cross Catalog', ic: 'camp', side: `${parts.walletChip(ctx.wallet)}${list.length ? FILTER_BUTTON : ''}`, lines: [
+      ['weekday', `Every Union Cross event of this server, ${cards.cyan('one schedule a week')} as in the original game: Union Cross plays the event of your Story week.`],
+      ['pin', `${cards.val('Keep a past event')} here, ${cards.cyan('one at a time')}: Union Cross plays it until you remove it.`],
+      ['done', `Rooms are ${cards.val('solo')}: the Cross Coins you earn are kept for the Cross Boards.`]] })
+    + tabs
+    + (list.length ? `<div class="sum" id="sum"><span class="n1">${plural(list.length, 'event')}</span> · no filters</div><div id="none" class="none" style="display:none"></div>` : '')
+    + `<script>${NI_JS}</script><div id="rows">${html || '<p class="n">No Union Cross event is served yet.</p>'}</div>`
+    + sheet
+    + `<div id="pinmsg" class="pinmsg"></div><script>${keepJs(BASE, 'event', WHERE)}</script><script>${js}</script>${list.length ? `<script>${fjs}</script>` : ''}</body></html>`;
+}
+
+module.exports = { BASE, MULTI_IMG_VERSION, KEY_RE, imgKey, stateOf, stagesOf, titleOf, catalogFacts, catalogPage, makeKeep, PILLS };

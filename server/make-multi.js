@@ -19,6 +19,7 @@ const FROM_MS = Date.UTC(2017, 0, 1);
 const TO_MS = Date.UTC(2022, 0, 1);
 const DAY = 86400000;
 const SLOTS = 10;
+const CATALOG_URL = '/web/multi'; // server.js respondMultiWeb
 
 const ms = (t) => Date.parse(String(t).replace(' ', 'T') + 'Z');
 const ymd = (d) => new Date(d).toISOString().slice(0, 10);
@@ -86,7 +87,8 @@ function build(src, have) {
   const served = new Set();
   const multi = rows.map(({ m, runs }) => {
     for (const [a, b] of runs) for (const id of stageIds) if (id >= a && id <= b && check(id) === null) served.add(id);
-    return Object.assign({}, m, {
+    // Details of the Union Cross panel: the Union Cross Catalog of this server (multi-pages.js), not the original notice host
+    return Object.assign({}, m, { detailUrl: CATALOG_URL,
       stageStartId: padTo(runs.map((r) => r[0])), stageEndId: padTo(runs.map((r) => r[1])), weight: padTo(runs.map((r) => r[2])),
     });
   });
@@ -169,7 +171,7 @@ function placeholder(masterDir) {
   const blank = (table) => { const r = {}; for (const [f, t] of schema[table]) r[f] = /\[\d+\]$/.test(t) ? [] : t.startsWith('string') ? '' : 0; return r; };
   const multi = [Object.assign(blank('multi'), {
     multiId: 1, coinId: 0, useAp: Number(process.env.KHUX_MULTI_AP || 5), valid: 1,
-    stageStartId: [1], stageEndId: [1], weight: [100], bannerUrl: '', detailUrl: '',
+    stageStartId: [1], stageEndId: [1], weight: [100], bannerUrl: '', detailUrl: CATALOG_URL,
     // I-130: starts before the fake clock's SAFE_FROM so the row is open in every twin month
     startTime: '2016-04-01 00:00:00', endTime: '2030-12-31 23:59:59', boardEndTime: '2030-12-31 23:59:59',
   })];
