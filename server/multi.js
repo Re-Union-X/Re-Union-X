@@ -149,8 +149,9 @@ function makeMulti(ctx) {
     const prev = Number(body?.prevMultiRoomId) || 0;
     p.multiRoomSeq = (p.multiRoomSeq || 0) + 1;
     const roomId = p.multiRoomSeq;
-    // one room at a time: a recreate (or a new create) drops the previous room
-    p.multiRoom = { roomId, multiId, multiStageId, eventKey: event?.eventKey || null, created: Date.now(), cleared: false };
+    // one room at a time: a recreate (or a new create) drops the previous room; timeMissionIds = the only ones /multi/clear pays
+    const tmIds = timeMissionIds(multiStageId);
+    p.multiRoom = { roomId, multiId, multiStageId, eventKey: event?.eventKey || null, created: Date.now(), cleared: false, timeMissionIds: tmIds };
     const userTreasures = ctx.stageTreasures ? ctx.stageTreasures(multiStageId) : [];
     ctx.savePlayer();
     console.log(`[multi] room ${roomId}${prev ? ` (replaces ${prev})` : ''}: multiId ${multiId}, event ${event?.eventKey || '-'}, `
@@ -158,7 +159,7 @@ function makeMulti(ctx) {
     return {
       ret: ctx.ret(),
       userRandomEnemies: [], userEnemyDropItems: [], userTreasures, userRandomEnemyLevel: [],
-      timeMissionIds: timeMissionIds(multiStageId),
+      timeMissionIds: tmIds,
       multiStageId, multiRoomId: roomId,
     };
   }
@@ -208,12 +209,7 @@ function makeMulti(ctx) {
         case 'multiretire': return ctx.send(res, 200, { ret: ctx.ret() });
         // POST /multi/continue (165): userKeyblades[]
         case 'multicontinue': return ctx.send(res, 200, { ret: ctx.ret(), userKeyblades: ctx.userKeybladesData() });
-        // POST /multi/clear (163): automatic schema (api_responses_auto_ww431.json) until the rewards (Task 5)
-        case 'multiclear': {
-          const r = ctx.schemaResponse('/multi/clear') || { ret: ctx.ret() };
-          if (r.userData?.userPoint) r.userData.userPoint = ctx.userPointData(ctx.serverTime());
-          return ctx.send(res, 200, r);
-        }
+        // POST /multi/clear (163) is answered by server.js respondMultiClear (the /stage/clear flow and the clear rewards)
         default: return ctx.send(res, 200, { ret: ctx.ret() });
       }
     },

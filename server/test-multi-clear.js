@@ -1,0 +1,159 @@
+// Union Cross clear rewards (I-056, plan 2026-12-04-union-cross-part1 Task 5): completion mission, time missions done, damage MVP
+// rank 1 and «No Support Needed» per clear; Cross Coins (type 32) into one balance (player.multiPoint = userPoint.multiPoint), other
+// prizes with their skill; paid once per room; the Union Cross missions (conditions 12 and 44) count the clear.
+//   node server/test-multi-clear.js [master folder]   (KHUX_SAVE is a temporary file)
+'use strict';
+const os = require('os');
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const { clearRewards, reportedTimeMissionIds } = require('./multi-rewards');
+
+let failed = 0;
+const run = (name, fn) => { try { fn(); console.log(`ok ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.message}`); } };
+
+// ---- pure: clearRewards ----
+const STAGE = {
+  multiStageId: 999001,
+  clearmissionRewardType: 32, clearmissionItemId: 0, clearmissionItemNum: 100, clearmissionSkillId: 0, clearmissionSkillLv: 0,
+  validDamagemvp: 3, damagemvpRewardType: [32, 32, 32], damagemvpItemId: [0, 0, 0], damagemvpItemNum: [150, 100, 50],
+  damagemvpSkillId: [0, 0, 0], damagemvpSkillLv: [0, 0, 0],
+  validHelpmvp: 3, helpmvpRewardType: [32, 32, 32], helpmvpItemId: [0, 0, 0], helpmvpItemNum: [150, 100, 50],
+  nohelpmvpRewardType: 32, nohelpmvpItemId: 0, nohelpmvpItemNum: 100, nohelpmvpSkillId: 0, nohelpmvpSkillLv: 0,
+};
+
+run('rewards_alone', () => {
+  const r = clearRewards(STAGE, [{ timemissionId: 7, rewardType: 32, itemId: 0, itemNum: 75, skillId: 0, skillLv: 0 }], {});
+  assert.strictEqual(r.coins, 425); // 100 completion + 150 damage MVP rank 1 + 100 No Support Needed + 75 time mission
+  assert.deepStrictEqual(r.items, []);
+});
+
+run('non_coin_items_paid', () => {
+  const st = { ...STAGE, damagemvpRewardType: [3, 3, 3], damagemvpItemId: [90123, 90124, 90125], damagemvpItemNum: [1, 1, 1],
+    damagemvpSkillId: [1100, 0, 0], damagemvpSkillLv: [10, 0, 0] };
+  const r = clearRewards(st, [], {});
+  assert.strictEqual(r.coins, 200);
+  assert.deepStrictEqual(r.items, [{ type: 3, id: 90123, num: 1, skillId: 1100, skillLv: 10 }]);
+});
+
+run('reported_time_missions', () => {
+  assert.deepStrictEqual(reportedTimeMissionIds({ timeMissions: [{ id: 5 }, { id: 6 }], clearTimeMissionIds: [6, 7] }), [5, 6, 7]);
+  assert.deepStrictEqual(reportedTimeMissionIds({}), []);
+});
+
+// ---- the real server (skipped without master_data) ----
+const MASTER = path.resolve(process.argv[2] || path.join(__dirname, 'master_data'));
+if (!fs.existsSync(path.join(MASTER, 'multiStage.json'))) {
+  console.log('skip server tests: no multiStage.json in', MASTER);
+} else {
+  process.env.KHUX_MASTER_DIR = MASTER;
+  process.env.KHUX_SAVE = path.join(os.tmpdir(), `khux-test-multiclear-${process.pid}.json`);
+  const log = console.log;
+  const quiet = (fn) => { console.log = () => {}; try { return fn(); } finally { console.log = log; } };
+  const { _test: t } = quiet(() => require('./server'));
+  const p = t.player;
+  // the answer as the client gets it (send -> res.end(JSON)); every clear, paid or not, must answer the /stage/clear shape
+  const clear = (body) => {
+    let raw = null;
+    quiet(() => t.respondMultiClear({ writeHead() {}, end(x) { raw = x; } }, body));
+    assert.ok(raw, 'an answer');
+    const out = JSON.parse(String(raw));
+    assert.ok(out.ret && out.userData?.userPoint, 'ret and userData.userPoint');
+    assert.ok(Array.isArray(out.userMedals) && Array.isArray(out.clearMissionIds), 'the /stage/clear lists');
+    return out;
+  };
+  const room = (multiStageId, extra = {}) => {
+    p.multiRoomSeq = (p.multiRoomSeq || 0) + 1;
+    p.multiRoom = { roomId: p.multiRoomSeq, multiId: 1, multiStageId, eventKey: null, created: Date.now(), cleared: false, ...extra };
+  };
+  const coinStage = t.masterRows('multiStage').find((r) => r.multiStageId === 17040600);
+  const tm = t.masterRows('multiTimemission').find((r) => r.timemissionId >= coinStage.timemissionStartId[0] && r.timemissionId <= coinStage.timemissionEndId[0]);
+
+  run('server_clear_pays_coins', () => {
+    p.multiPoint = 0;
+    room(17040600, { timeMissionIds: [tm.timemissionId] });
+    clear({ timeMissions: [{ id: tm.timemissionId }, { id: 123456 }], getPoint: { lux: 0, money: 0 } });
+    const want = coinStage.clearmissionItemNum + coinStage.damagemvpItemNum[0] + coinStage.nohelpmvpItemNum + tm.itemNum;
+    assert.strictEqual(p.multiPoint, want);
+    assert.strictEqual(p.multiRoom.cleared, true);
+    assert.ok(!p.materials || !p.materials['0'], 'coins are not a material');
+  });
+
+  run('paid_once', () => {
+    p.multiPoint = 0;
+    room(17040600, { timeMissionIds: [] });
+    clear({ getPoint: { lux: 0, money: 50 } });
+    const after = p.multiPoint;
+    const money = p.money;
+    assert.ok(after > 0);
+    clear({ getPoint: { lux: 0, money: 50 } });
+    assert.strictEqual(p.multiPoint, after, 'second clear of the same room pays no coins');
+    assert.strictEqual(p.money, money, 'second clear pays no munny');
+    // a new room pays again
+    room(17040600, { timeMissionIds: [] });
+    clear({ getPoint: { lux: 0, money: 0 } });
+    assert.strictEqual(p.multiPoint, after * 2);
+  });
+
+  run('time_mission_not_in_room_not_paid', () => {
+    p.multiPoint = 0;
+    room(17040600, { timeMissionIds: [] });
+    clear({ timeMissions: [{ id: tm.timemissionId }] });
+    assert.strictEqual(p.multiPoint, coinStage.clearmissionItemNum + coinStage.damagemvpItemNum[0] + coinStage.nohelpmvpItemNum);
+  });
+
+  run('non_coin_items_granted_by_server', () => {
+    const st = t.masterRows('multiStage').find((r) => r.multiStageId === 31009900);
+    const before = (p.medals || []).length;
+    room(31009900, { timeMissionIds: [] });
+    clear({});
+    // completion 90146, damage MVP rank 1 90056, No Support Needed 90146
+    const got = (p.medals || []).slice(before).map((m) => m.medalId).sort();
+    assert.deepStrictEqual(got, [st.clearmissionItemId, st.damagemvpItemId[0], st.nohelpmvpItemId].sort());
+  });
+
+  run('userpoint_multipoint', () => {
+    p.multiPoint = 0;
+    room(17040600, { timeMissionIds: [] });
+    clear({});
+    const bal = p.multiPoint;
+    assert.ok(bal > 0);
+    const now = t.serverTime();
+    assert.strictEqual(t.userPointData(now).multiPoint, bal);
+    quiet(() => t.settleClock && t.settleClock());
+    assert.strictEqual(t.userPointData(t.serverTime()).multiPoint, bal, 'a regen does not touch it');
+    // Cross Coins of grantItem (enemy drops, boards) go into the same balance
+    quiet(() => t.grantItem(32, 0, 5));
+    assert.strictEqual(t.userPointData(now).multiPoint, bal + 5);
+  });
+
+  run('missions_count', () => {
+    assert.strictEqual(t.MISSION_COUNTER[12], 'union');
+    assert.strictEqual(t.MISSION_COUNTER[44], 'union');
+    const rows = t.masterRows('mission').filter((r) => r.conditionId === 44 || r.conditionId === 12);
+    const count = (id) => (p.missions?.[id]?.count || 0);
+    const before = Object.fromEntries(rows.map((r) => [r.id, count(r.id)]));
+    room(17040600, { timeMissionIds: [] });
+    clear({});
+    const moved = rows.filter((r) => count(r.id) === before[r.id] + 1).map((r) => r.id);
+    assert.ok(moved.includes(1034), `Beginner «Complete Union Cross quest x 10» advanced (moved ${moved})`);
+    rows.forEach((r) => assert.ok(count(r.id) - before[r.id] <= 1, `row ${r.id} advanced by at most 1`));
+    // the same room again: no count
+    const mid = count(1034);
+    clear({});
+    assert.strictEqual(count(1034), mid);
+  });
+
+  run('chest_guard_multi_stage', () => {
+    // the room's treasures were rolled for the multiStageId (stageTreasures at /multi/create): /multi/clear keeps that stage
+    room(17040600, { timeMissionIds: [] });
+    p.chestDrops = { stageId: 17040600, types: { 1: [3] } };
+    clear({ getTreasures: [1] });
+    assert.strictEqual(p.chestDrops, null, 'the clear of the room\'s stage consumed its chest roll');
+  });
+
+  try { fs.unlinkSync(process.env.KHUX_SAVE); } catch { /* none */ }
+}
+
+if (failed) { console.log(`test-multi-clear: ${failed} FAIL`); process.exit(1); }
+console.log('test-multi-clear: OK');

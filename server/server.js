@@ -28,6 +28,7 @@ const codec = require('./khux-codec');
 const { withPhone } = require('./phone-css');   // phone layout of the in-game pages (I-309)
 const { startDns } = require('./dns');
 const { makeMulti, routeMulti } = require('./multi');
+const multiRewards = require('./multi-rewards'); // Union Cross clear rewards (I-056)
 const { makeKeybladeEvo, routeKeybladeEvo } = require('./keyblade-evo');
 const { makeGuiltBurst } = require('./guilt-burst');
 const medalGuilt = require('./medal-guilt');
@@ -2502,7 +2503,8 @@ function userPointData(now) {
     specialPoint: 0, stageSkipTicket: player.stageSkipTicket || 0, superSkipTicket: player.superSkipTicket || 0, vipPoint: 0,
     // livello del Burst (pulsante rosso in battaglia, una volta per missione; il client non
     // lo crea a 0): +1 alla prima guilt di ogni medaglia, +5 alla prima guilt massima
-    guiltBurstLv: guiltBurst().level(), multiPoint: 0, missionPoint: 0, limitedVipPoint: player.limitedVipPoint || 0, // Limited VIP Coins (I-330)
+    guiltBurstLv: guiltBurst().level(), multiPoint: player.multiPoint || 0, // Cross Coins (Union Cross, I-056)
+    missionPoint: 0, limitedVipPoint: player.limitedVipPoint || 0, // Limited VIP Coins (I-330)
     // Bronze / Silver / Gold Tickets (prize types 37/38/39, grantItem; spent by the Ticket Draw, PvP Part 6)
     drawTicket1: player.drawTicket1 || 0, drawTicket2: player.drawTicket2 || 0, drawTicket3: player.drawTicket3 || 0,
     // biglietti dei banner a tempo (Shop, payType 7/8/9 -> limitedDrawTicket1-3); payType 8:
@@ -2858,6 +2860,7 @@ function grantItem(type, id, num, ctx = {}) {
   else if (type === 20 && id) { player.avatarParts = [...new Set([...(player.avatarParts || []), id])]; markPartTime(id); }
   // 33 parte dello Spirit (itemId = petPartsId; immagine img/petParts/pi%d). Recorded in player.pet also with the pet system off
   // (a Coliseum / avatar board cell, Coliseum Part 3): never lost, shown once the pet is on
+  else if (type === 32) player.multiPoint = (player.multiPoint || 0) + num; // Cross Coins (Union Cross): one balance, userPoint.multiPoint, never expiring
   else if (type === 33 && id) { if (!pet().grantPart(id)) console.log(`  [inventario] parte dello Spirit ${id} gia' posseduta o assente`); }
   else console.log(`  [inventario] tipo ${type} (id ${id}, x${num}) non gestito`);
 }
@@ -3195,17 +3198,47 @@ function respondStageClear(res, req) {
   const skillUps = training ? [] : grantDeckSkillExp(Number(req?.getPoint?.exp));
   if (skillUps.length) console.log(`[skill] salite di livello: userSkillId ${skillUps.join(', ')}`);
   savePlayer();
-  send(res, 200, { ret: ret(), ...stageClearInventory(now, { cleared, first, highScoreReward, lux, titlesBefore, snap }) });
+  const clearTimeMissionIds = Array.isArray(req?.paidTimeMissionIds) ? req.paidTimeMissionIds : []; // set by respondMultiClear
+  send(res, 200, { ret: ret(), ...stageClearInventory(now, { cleared, first, highScoreReward, lux, titlesBefore, snap, clearTimeMissionIds }) });
+}
+
+// POST /multi/clear (163, I-056): the client parses the answer as a /stage/clear (StageClear class). The stage is the room's (picked at
+// /multi/create), the body's drops, chests, Lux and objectives go through respondStageClear (its chestDrops guard keys on the
+// multiStageId, the stage the room rolled its treasures for). On top, the clear rewards of the multiStage (multi-rewards.js:
+// completion mission, damage MVP rank 1, «No Support Needed», the time missions of the room the client reports): Cross Coins into
+// player.multiPoint, other prizes with their skill. Paid once per room: a second clear of the same room (a resent request) answers
+// the same shape and pays nothing. Origin of the flow: the ReLux Team's multiclear route (stageId from player.multiRoom).
+function respondMultiClear(res, body = {}) {
+  const room = player.multiRoom;
+  if (!room || room.cleared) {
+    console.log(`[multi] clear: ${room ? `room ${room.roomId} already paid` : 'no open room'}, nothing paid`);
+    const now = serverTime();
+    return send(res, 200, { ret: ret(), ...stageClearInventory(now, { snap: inventorySnapshot(now) }) });
+  }
+  room.cleared = true; // before paying: an error below never lets a resent clear pay twice
+  body.stageId = room.multiStageId;
+  const st = masterRows('multiStage').find((r) => r.multiStageId === room.multiStageId);
+  const allowed = new Set(room.timeMissionIds || []);
+  const done = new Set(multiRewards.reportedTimeMissionIds(body).filter((id) => allowed.has(id)));
+  const tmRows = masterRows('multiTimemission').filter((r) => done.has(r.timemissionId));
+  const r = multiRewards.clearRewards(st, tmRows, body);
+  for (const it of r.items) grantItem(it.type, it.id, it.num, { skillId: it.skillId || 0, skillLv: it.skillLv || 0 });
+  grantItem(multiRewards.CROSS_COIN, 0, r.coins);
+  missionCount('union', 1); // 12 (Weekly, party) and 44 (Beginner «Complete Union Cross quest x 10»)
+  body.paidTimeMissionIds = tmRows.map((x) => x.timemissionId);
+  console.log(`[multi] clear room ${room.roomId}: stage ${room.multiStageId}${st ? '' : ' (no multiStage row)'}, Cross Coin +${r.coins} `
+    + `(total ${player.multiPoint || 0}), items ${JSON.stringify(r.items)}, time missions ${JSON.stringify(body.paidTimeMissionIds)}`);
+  return respondStageClear(res, body);
 }
 
 // The /stage/clear answer without ret, in the client's key order (all mandatory, «200 ERROR :116» without one). Shared with
 // /pvp/clear (action 194, routes-pvp.js), which overwrites userPvpRanking / status / getLux in place.
-function stageClearInventory(now, { cleared = [], first = false, highScoreReward = [], lux = 0, titlesBefore = new Set(player.titles || []), snap = null } = {}) {
+function stageClearInventory(now, { cleared = [], first = false, highScoreReward = [], lux = 0, titlesBefore = new Set(player.titles || []), snap = null, clearTimeMissionIds = [] } = {}) {
   const inv = inventoryDelta(now, snap); // userMaterials / userMedals / userSkills: whole lists without snap
   return {
     userData: { userPoint: userPointData(now), userDetail: userDetailData(), stageResumption: stageResumptionData() },
     stageRewardUserMedalIds: [],
-    highScoreReward, clearTimeMissionIds: [], pvpPointReward: [],
+    highScoreReward, clearTimeMissionIds, pvpPointReward: [], // clearTimeMissionIds: the Union Cross time missions paid
     firstClearFlag: first ? 1 : 0,
     stageOpenNum: 1,
     clearMissionIds: cleared,
@@ -3603,11 +3636,11 @@ function userTitlesData() {
 // settimanali da startDate + k settimane, Beginner e Limited senza azzeramento (valgono
 // fino a beginnerLimitTime / endDate). conditionId: 1 quest completate, 3/6 Raid Boss,
 // 4/9 Lux, 12 Union Cross, 28 PVP (6, 9 e 12 sono del party: senza party si contano quelli
-// del giocatore).
+// del giocatore). 44 (Beginner «Complete Union Cross quest x 10») and 12: one per paid /multi/clear (respondMultiClear).
 // ---------------------------------------------------------------------------
 // 35 (Beginner «Draw Medal x N»): un'unita' per ogni POST /gacha/draw riuscita, di qualunque taglia (respondGachaDraw).
 // 38 / 45 (Beginner «Proud Quest» / «Tutorial», I-348 part 5): one per clear of a quest of those events (beginner-switch.js)
-const MISSION_COUNTER = { 1: 'quest', 3: 'raid', 6: 'raid', 4: 'lux', 9: 'lux', 12: 'union', 28: 'pvp', 50: 'enemy', 35: 'draw', ...beginnerSwitch.MISSION_COUNTERS };
+const MISSION_COUNTER = { 1: 'quest', 3: 'raid', 6: 'raid', 4: 'lux', 9: 'lux', 12: 'union', 44: 'union', 28: 'pvp', 50: 'enemy', 35: 'draw', ...beginnerSwitch.MISSION_COUNTERS };
 // Limited (missionType 4, make-limited-missions.js): una campagna mensile dei Lux e una breve
 // settimanale a rotazione, dall'ORA REALE (quella del server riparte dal 15-5-2021 a ogni avvio:
 // la rotazione resterebbe ferma). Il periodo di una riga = numero del mese/della settimana reale,
@@ -6748,6 +6781,7 @@ function handler(scheme) {
       }
       if (kind === 'session') return respondSession(res);
       if (kind === 'bootstrap') return respondBootstrap(res);
+      if (kind === 'multiclear') return respondMultiClear(res, entry.bodyDecoded || {}); // Union Cross clear (I-056)
       if (kind && kind.startsWith('multi')) return multi().respond(kind, res, entry.bodyDecoded);
 
       // PUT /emblem/list (188, login chain and the profile «Boosters» list): the owned Boosters; another player's profile: none
@@ -7070,7 +7104,7 @@ module.exports._test = {
   // server/test-keyblades.js
   kbEvo, ownedKeyblades, grantKeyblade, grantMissingKeyblades, userKeybladesData, userDecksData, masterRows,
   // server/test-keyblade-unlock.js
-  respondUserCreate, respondStageClear, grantDeckSkillExp,
+  respondUserCreate, respondStageClear, grantDeckSkillExp, respondMultiClear, // server/test-multi-clear.js
   // server/test-home-banners.js (home banner carousel)
   respondMyPage, homeBannersNow,
   // server/test-objective-skill.js (VIP! Skill, round 18)
