@@ -1194,9 +1194,16 @@
   "I-390": {
    "thread": "1578360789390074047",
    "msg": "1578360789390074047",
-   "group": "ON HOLD",
-   "hash": "1bd7aef4db6c5b2b",
+   "group": "OPEN",
+   "hash": "216ec216f63b8a7d",
    "name": "I-390 · Layouts the WW client may open that we do not serve"
+  },
+  "I-391": {
+   "thread": "1578386562876579892",
+   "msg": "1578386562876579892",
+   "group": "OPEN",
+   "hash": "b7e712119cb3e1fb",
+   "name": "I-391 · Title «x3 [ex tres]» button: endless «A server error has occurred (200 ERROR :235)» loop"
   }
  }
 }
