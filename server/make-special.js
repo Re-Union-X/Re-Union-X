@@ -179,12 +179,15 @@ function subsOf(objectives, rewardsOverride, target, L, report, where) {
   const ctx = { ...L, target: L.mapEnemyId(target, true), targetName: target, header: null };
   const subs = objectives.slice(0, 3).map((s, i) => {
     const o = splitObjective(s);
-    if (rewardsOverride && rewardsOverride[i]) Object.assign(o, splitObjective(`x -> ${rewardsOverride[i]}`), { text: o.text });
+    // I-348 part 4: a raw reward {raw: [type, id, num], skill: [type, id, lv]} (2021 master week versions) is written as it is
+    const raw = rewardsOverride && rewardsOverride[i] && typeof rewardsOverride[i] === 'object' ? rewardsOverride[i] : null;
+    if (rewardsOverride && rewardsOverride[i] && !raw) Object.assign(o, splitObjective(`x -> ${rewardsOverride[i]}`), { text: o.text });
     let c = /^Defeat the target enemy$/i.test(o.text)
       // training: «Defeat the target enemy» has no original code; 12 on the target with a turn limit no battle reaches
       ? { name: 'Defeat the target enemy', req: 12, dt: 4, it: 1, id: ctx.target, n: 99 }
       : objectiveCodes(o.text, ctx);
     if (!c) { report.stopgaps.push([where, i + 1, o.text]); c = { name: o.text, req: 10, dt: 1, it: 0, id: 0, n: 0 }; }
+    if (raw) return [c, raw.raw, raw.skill];
     const sp = skillPart(o.reward);
     o.reward = sp.reward;
     let rw = rewardOf(o, L);
@@ -405,7 +408,67 @@ function runsOf(weeks) {
   return out;
 }
 
-function weeklyEntries(rules, catalogue, L, report = { weeklyLeftOut: [], weeklyAliased: [], weeklySkills: [] }) {
+// I-348 part 4 (user 04-12): weeks 2020-12-21 .. 2021-02-22 of the recurring VIP sets from the 2021 WW master (private
+// extract KHUX_VIP_WEEKLY_2021, rows {week, quest, rewards [{type, id, num, skillType, skillId, skillLv, name, rare, gender,
+// skillName}]}): every donor quest is a week version of its set with the donor's three rewards, ids looked up by name in our
+// master. Currencies (docs/notes/events.md «Seasonal currency»): type 41 id 41 = the seasonal ticket of the Shop Deal
+// running that week (Holiday Draw Ticket 41/1, Moogle Point 41/3), else the Draw Ticket 41/0; type 40 (Platinum Ticket until
+// 2020-10-20) = Draw Ticket. A set present in the donor but missing in one of its weeks gets an absent version (no rows):
+// special.currentEntries then lists nothing for it that week instead of the set's fallback entry.
+const DONOR_WEEKLY_SRC = 'D:/Progetto_Restauro_KH_UX/private/donations/relux_2026-11/verified/vip_weekly_2021.json';
+const DONOR_SET = { 'VIP! Draw Ticket Quest': 'VIP! Draw Ticket' };
+const SEASONAL_TICKET = [['2020-12-07', '2021-01-05', 1], ['2021-02-08', '2021-03-06', 3]];
+function donorReward(r, week, L, where) {
+  const fail = (what) => { throw new Error(`special: ${where}: reward ${what} not in the master`); };
+  let rw;
+  if (r.type === 41) rw = [41, r.id === 41 ? (SEASONAL_TICKET.find(([a, b]) => week >= a && week <= b) || [0, 0, 0])[2] : r.id, r.num];
+  else if (r.type === 40) rw = [41, 0, r.num];
+  else if (r.type === 3) rw = [3, L.medalId(`${r.name} ${r.rare}★`) || fail(`medal «${r.name} ${r.rare}★»`), r.num];
+  else if (r.type === 20) rw = [20, L.avatarPartId(`${r.name} (${r.gender === 2 ? '♀' : '♂'})`) || fail(`avatar part «${r.name}»`), r.num];
+  else if (r.type === 5) rw = [5, L.materialId(r.name) || fail(`material «${r.name}»`), r.num];
+  else if (r.type === 2 || r.type === 4) rw = [r.type, r.id, r.num];
+  else fail(`type ${r.type}`);
+  let skill = [r.skillType || 0, 0, r.skillLv || 0];
+  if (r.skillId) {
+    const row = L.skillRow && L.skillRow(r.skillName);
+    if (!row) fail(`skill «${r.skillName}»`);
+    skill = [r.skillType, row.skillId, r.skillLv];
+  }
+  return { raw: rw, skill };
+}
+function donorWeeklyVersions(rules, catalogue, L, donor, { frozen, nextId, seenKeys }) {
+  const W = rules.weekly, out = [], keys = new Set(), present = new Map(); // entry -> weeks it has
+  const weeks = [...new Set(donor.rows.map((r) => r.week))].sort();
+  for (const row of donor.rows) {
+    const setName = DONOR_SET[row.quest] || row.quest, spec = W.sets[setName];
+    if (!spec) throw new Error(`special: 2021 master quest «${row.quest}» (${row.week}) has no weekly set`);
+    const en = rules.entries.find((x) => x.key === spec.entry);
+    const tpl = en && en.quests && catalogue.quests.find((q) => q.quest === en.quests[0]);
+    if (!tpl) throw new Error(`special: weekly set «${setName}»: entry ${spec.entry} or its catalogue quest missing`);
+    let key = weekKey(en.key, row.week);
+    for (let n = 2; keys.has(key); n++) key = `${weekKey(en.key, row.week)}#${n}`;
+    keys.add(key); seenKeys.add(key);
+    if (!present.has(en)) present.set(en, new Set());
+    present.get(en).add(row.week);
+    const fz = frozen[key] || {};
+    out.push({ key, evStageId: fz.evStageId || nextId(), name: en.name, family: en.family, periods: [periodOfDay(row.week, rules.periods)],
+      days: 'all', vip: true, replacedBy: null, removed: '', resetGroup: '', campaign: { start: row.week, end: addDays(row.week, 6) },
+      // the donor row's own banner (original notice image of evStage bannerUrl, fetched into reference\special_banners under this name)
+      banner: row.bannerKey ? `Special - VIP WW2021 ${row.bannerKey} banner KHUX.png` : fz.banner || en.banner || '', weekOf: en.key, weekTitle: row.quest, source: 'relux-2021', questObjs: [{ ...tpl, ...fz.quest }],
+      rewards: row.rewards.slice(0, 3).map((r, i) => donorReward(r, row.week, L, `${key} objective ${i + 1}`)), useAp: en.useAp, drops: en.drops || [] });
+  }
+  for (const [en, has] of present) {
+    if (en.weeklyOnly) continue;
+    for (const w of weeks.filter((x) => !has.has(x))) {
+      out.push({ key: weekKey(en.key, w), absent: true, name: en.name, family: en.family, periods: [periodOfDay(w, rules.periods)], days: 'all',
+        campaign: { start: w, end: addDays(w, 6) }, weekOf: en.key, source: 'relux-2021' });
+      seenKeys.add(weekKey(en.key, w));
+    }
+  }
+  return out;
+}
+
+function weeklyEntries(rules, catalogue, L, report = { weeklyLeftOut: [], weeklyAliased: [], weeklySkills: [] }, donor = null) {
   const W = rules.weekly;
   if (!W || !W.sets) return [];
   const table = catalogue.vip_recurring_weekly || {};
@@ -493,7 +556,20 @@ function weeklyEntries(rules, catalogue, L, report = { weeklyLeftOut: [], weekly
     }
   }
   if (unknown.length) throw new Error(`special: weekly rewards not in the master (add rules.weekly.aliases): ${unknown.join('; ')}`);
-  const stray = Object.keys(frozen).filter((k) => !seenKeys.has(k));
+  if (donor && donor.rows) {
+    const [w0, w1] = donor.window, wEnd = addDays(w1, 6);
+    // catalogue versions inside the window give way; one running into it stops the day before
+    for (let i = out.length - 1; i >= 0; i--) {
+      const c = out[i].campaign;
+      if (c.start >= w0 && c.start <= wEnd) out.splice(i, 1);
+      else if (c.start < w0 && c.end >= w0) c.end = addDays(w0, -1);
+    }
+    // frozen versions of the window the donor does not produce keep their ids reserved
+    for (const k of Object.keys(frozen)) { const d = (k.split('@')[1] || '').slice(0, 10); if (d >= w0 && d <= wEnd) seenKeys.add(k); }
+    out.push(...donorWeeklyVersions(rules, catalogue, L, donor, { frozen, nextId, seenKeys }));
+  }
+  // a version frozen for the 2021 master weeks (donor: true) has no row when the extract is missing (I-348 part 4)
+  const stray = Object.keys(frozen).filter((k) => !seenKeys.has(k) && !(frozen[k].donor && !(donor && donor.rows)));
   if (stray.length) throw new Error(`special: rules.weekly.versions without a table row: ${stray.join(', ')}`);
   return out;
 }
@@ -560,7 +636,16 @@ function build(rules, catalogue, masterRows, look = {}) {
   }
   // campaigns (Task 12) and the weekly versions of the recurring VIP sets (round 17) after the entries: the ids of the
   // entries' stage and drop rows do not move
-  for (const en of [...rules.entries.filter((x) => !x.weeklyOnly), ...campaignEntries(rules, catalogue), ...weeklyEntries(rules, catalogue, L, report)]) {
+  for (const en of [...rules.entries.filter((x) => !x.weeklyOnly), ...campaignEntries(rules, catalogue), ...weeklyEntries(rules, catalogue, L, report, look.donorWeekly)]) {
+    // I-348 part 4: an absent week version (no donor quest of its set that week) has no rows, only the index line
+    if (en.absent) {
+      if (seenKey.has(en.key)) throw new Error(`special: key ${en.key} repeated`);
+      seenKey.add(en.key);
+      entries.push({ key: en.key, evStageId: null, name: en.name, family: en.family, periods: en.periods, days: en.days, vip: true, replacedBy: null,
+        removed: '', campaign: en.campaign, resetGroup: '', banner: '', weekOf: en.weekOf, weekTitle: '', absent: true, source: en.source,
+        stageIds: [], useAp: [], stages: [], dropRewardIds: [] });
+      continue;
+    }
     if (!(en.evStageId > EV_FIRST && en.evStageId <= EV_LAST) || seenEv.has(en.evStageId)) throw new Error(`special: ${en.key}: evStageId ${en.evStageId} missing, out of range or repeated`);
     if (seenKey.has(en.key)) throw new Error(`special: key ${en.key} repeated`);
     seenEv.add(en.evStageId); seenKey.add(en.key);
@@ -577,6 +662,7 @@ function build(rules, catalogue, masterRows, look = {}) {
       resetGroup: en.resetGroup || '', banner: en.banner || '' };
     if (en.questObjs && !en.weekOf) Object.assign(base, { generic: en.generic, notice: en.notice });
     if (en.weekOf) Object.assign(base, { weekOf: en.weekOf, weekTitle: en.weekTitle }, en.clippedFrom ? { clippedFrom: en.clippedFrom } : {});
+    if (en.source) base.source = en.source;
     // optional days that split a period (special.currentEntries checks them against the Shop week)
     // I-353: a VIP entry whose original VIP banner is lost wears the free art plus the red «VIP Quest» tab
     // (recon/tools/make_special_banners.py reads vipTab from the index)
@@ -734,9 +820,13 @@ function patch(masterDir, opts = {}) {
   if (foreignEnemy.length) throw new Error(`special: enemy row ${foreignEnemy[0].enemyId} («${foreignEnemy[0].name}») is not a training enemy`);
   const enemy = allEnemy.filter((r) => !isOwnEnemy(r));
   const thumbOf = opts.thumbOf || defaultThumbOf();
+  // I-348 part 4: the 2021 master weeks of the recurring VIP sets (private extract; without it the catalogue weeks stay)
+  const donorPath = process.env.KHUX_VIP_WEEKLY_2021 || DONOR_WEEKLY_SRC;
+  const donorWeekly = opts.donorWeekly !== undefined ? opts.donorWeekly : readJson(donorPath, null);
+  if (!donorWeekly) console.log(`special: ${donorPath} not readable, VIP weeks of Dec. 2020 - Feb. 2021 from the catalogue`);
   const out = build(rules, catalogue, { stage, reward, enemy, medal: t('medal'), material: t('material'), skill: t('skill'),
     title: t('title'), keyblade: t('keyblade'), avatarParts: t('avatarParts'), enemyAttack: t('enemyAttack'), petParts: petPartsTable(masterDir) },
-    { thumbOf });
+    { thumbOf, donorWeekly });
   fs.writeFileSync(path.join(masterDir, 'stage.json'), JSON.stringify([...stage, ...out.stageRows]));
   fs.writeFileSync(path.join(masterDir, 'evStage.json'), JSON.stringify([...evStage, ...out.evStageRows]));
   fs.writeFileSync(path.join(masterDir, 'reward.json'), JSON.stringify([...reward, ...out.rewardRows]));

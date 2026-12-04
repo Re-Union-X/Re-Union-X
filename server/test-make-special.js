@@ -410,6 +410,60 @@ check(index.catalog.dummyEnemyId === ms.DUMMY_ENEMY_ID && (index.catalog.rewardI
     badS({ sets: { 'VIP! Skill': { ...weeklyS.sets['VIP! Skill'], skills: { ...weeklyS.sets['VIP! Skill'].skills, 'ATK B X Max & Lux++': 'No Such Skill' } } } }, 'unknown skill name rejected');
     badS({ sets: { 'VIP! Skill': { ...weeklyS.sets['VIP! Skill'], skillCarrier: undefined } } }, 'skills without a carrier rejected');
   }
+  // I-348 part 4 (04-12): weeks 2020-12-21 .. 2021-02-22 from the 2021 master extract (look.donorWeekly): the donor's
+  // quests of each week with their raw rewards (ids by name in our master), seasonal currencies, skills kept, a set the
+  // donor lacks in a week gets an absent version (no rows), catalogue versions inside the window give way
+  {
+    const rulesD = { ...rules,
+      periods: [...rules.periods, { n: 5, name: 'p5', from: '2020-11-16', to: '2021-06-30' }],
+      entries: [...rules.entries.filter((x) => x.key !== 'beta'),
+        ...['medal', 'gems', 'draw', 'skill'].map((k, i) => ({ key: k, evStageId: 7010 + i, quests: ['Beta'], name: `VIP! ${k}`, family: 'SQ22', periods: [5],
+          days: 'all', vip: true, replacedBy: null, removed: '', resetGroup: '', useAp: [0], rewards: ['Cid 6★ x1', 'Cid 6★ x1', 'Cid 6★ x1'], drops: [] })),
+        { key: 'mp', evStageId: 7020, quests: ['Beta'], name: 'VIP! Moogle Points Quest', family: 'SQ22', periods: [5], days: 'all', vip: true, weeklyOnly: true,
+          replacedBy: null, removed: '', resetGroup: '', useAp: [0], drops: [] }] };
+    const catD = { ...catalogue, vip_recurring_weekly: { 'VIP! Medal Quest': [
+      { banner: 'Old Jan', dates: '01/04/21 - 01/10/21', rewards: ['1 6★ Cid', '1 6★ Cid', '1 6★ Cid'] },
+      { banner: 'Old Dec', dates: '12/14/20 - 12/20/20', rewards: ['1 6★ Cid', '1 6★ Cid', '1 6★ Cid'] }] } };
+    const masterD = { ...master, medal: [...master.medal, { medalId: 90016, name: 'Moogle', rare: 6 }, { medalId: 90126, name: 'Scrooge', rare: 6 }, { medalId: 700, name: 'SN++ - 22', rare: 7 }],
+      material: [...master.material, { materialId: 48, name: 'Power Gem' }, { materialId: 49, name: 'Speed Gem' }],
+      avatarParts: [{ avatarPartsId: 5, name: 'Snowy Mickey Ears', gender: 1 }], skill: [{ skillId: 77, name: 'ATK B XI Max & Lux++', maxLv: 20 }] };
+    const R = (type, id, num, extra = {}) => ({ type, id, num, skillType: 0, skillId: 0, skillLv: 0, ...extra });
+    const moogle = R(3, 90016, 1, { name: 'Moogle', rare: 6 });
+    const rows = [
+      { week: '2020-12-21', quest: 'VIP! Medal Quest', rewards: [R(3, 9, 1, { name: 'SN++ - 22', rare: 7 }), moogle, moogle] },
+      { week: '2020-12-21', quest: 'VIP! Draw Ticket Quest', rewards: [R(41, 41, 20), moogle, moogle] },
+      { week: '2020-12-28', quest: 'VIP! Skill', rewards: [R(3, 90126, 1, { name: 'Scrooge', rare: 6, skillType: 3, skillId: 1265, skillLv: 20, skillName: 'ATK B XI Max & Lux++' }), moogle, moogle] },
+      { week: '2021-01-04', quest: 'VIP! Medal Quest', rewards: [R(3, 9, 1, { name: 'SN++ - 22', rare: 7 }), R(20, 201342, 1, { name: 'Snowy Mickey Ears', gender: 1 }), R(2, 0, 1400)] },
+      { week: '2021-01-25', quest: 'VIP! Draw Ticket Quest', rewards: [R(40, 40, 30), moogle, moogle] },
+      { week: '2021-02-08', quest: 'VIP! Gems', bannerKey: 'k9Gems', rewards: [R(5, 48, 10, { name: 'Power Gem' }), R(5, 49, 100, { name: 'Speed Gem' }), moogle] },
+      { week: '2021-02-08', quest: 'VIP! Gems', rewards: [R(5, 49, 10, { name: 'Speed Gem' }), moogle, moogle] },
+      { week: '2021-02-08', quest: 'VIP! Moogle Points Quest', rewards: [R(41, 41, 200), moogle, moogle] }];
+    const donorWeekly = { window: ['2020-12-21', '2021-02-22'], rows };
+    const weeklyD = { sets: { 'VIP! Medal Quest': { entry: 'medal' }, 'VIP! Gems': { entry: 'gems' }, 'VIP! Draw Ticket': { entry: 'draw' },
+      'VIP! Skill': { entry: 'skill', skillCarrier: 'Scrooge', skills: {} }, 'VIP! Moogle Points Quest': { entry: 'mp' } } };
+    weeklyD.versions = { 'gems@2021-02-08': { evStageId: 7790, donor: true, banner: 'Special - VIP Wiki Gems banner KHUX.png' } };
+    const od = ms.build({ ...rulesD, weekly: weeklyD }, catD, masterD, { donorWeekly });
+    const V = (k) => od.index.entries.find((x) => x.key === k);
+    const S = (k) => od.stageRows.find((r) => r.stageId === (V(k) || { stageIds: [] }).stageIds[0]) || {};
+    const trip = (k) => [0, 1, 2].map((i) => `${S(k).submissionRewardType?.[i]}/${S(k).submissionItemId?.[i]}/${S(k).submissionItemNum?.[i]}`).join(' ');
+    check(trip('medal@2021-01-04') === '3/700/1 20/5/1 2/0/1400', `donor week replaces catalogue version (${trip('medal@2021-01-04')})`);
+    check(V('medal@2020-12-14') && V('medal@2020-12-14').source !== 'relux-2021', 'a catalogue week before the window stays');
+    check(V('gems@2021-02-08') && V('gems@2021-02-08#2') && trip('gems@2021-02-08') === '5/48/10 5/49/100 3/90016/1', `two gems in one week (${trip('gems@2021-02-08')})`);
+    check(trip('draw@2020-12-21').startsWith('41/1/20') && trip('mp@2021-02-08').startsWith('41/3/200') && trip('draw@2021-01-25').startsWith('41/0/30'),
+      `currency rule (${trip('draw@2020-12-21')} | ${trip('mp@2021-02-08')} | ${trip('draw@2021-01-25')})`);
+    const sk = S('skill@2020-12-28');
+    check(sk.submissionItemId?.[0] === 90126 && sk.submissionSkillType?.[0] === 3 && sk.submissionSkillId?.[0] === 77 && sk.submissionSkillLv?.[0] === 20, `skill kept (${sk.submissionSkillType} ${sk.submissionSkillId} ${sk.submissionSkillLv})`);
+    check(V('gems@2021-02-08').evStageId === 7790, 'frozen id kept for a donor week version');
+    check(V('gems@2021-02-08').banner === 'Special - VIP WW2021 k9Gems banner KHUX.png' && V('gems@2021-02-08#2').banner === '', `banner: the donor row's original (${V('gems@2021-02-08').banner} / ${V('gems@2021-02-08#2').banner})`);
+    const ab = V('gems@2020-12-21');
+    check(ab && ab.absent === true && !(ab.stageIds || []).length && !od.evStageRows.some((r) => r.eventStageId === ab.evStageId), `absent version for a set missing in a donor week (${JSON.stringify(ab)})`);
+    check(!V('medal@2020-12-28#x') && V('medal@2020-12-28') && V('medal@2020-12-28').absent === true, 'medal absent on 2020-12-28');
+    let bad = '';
+    try { ms.build({ ...rulesD, weekly: weeklyD }, catD, masterD, { donorWeekly: { ...donorWeekly, rows: [{ ...rows[0], rewards: [R(3, 1, 1, { name: 'Nope', rare: 6 }), moogle, moogle] }] } }); } catch (e) { bad = e.message; }
+    check(/medal@2020-12-21/.test(bad) && /Nope/.test(bad), `unknown id throws naming key and reward (${bad})`);
+    const plain = ms.build({ ...rulesD, weekly: weeklyD }, catD, masterD);
+    check(plain.index.entries.filter((x) => x.weekOf).map((x) => x.key).join() === 'medal@2021-01-04,medal@2020-12-14', `no extract = catalogue only (${plain.index.entries.filter((x) => x.weekOf).map((x) => x.key)})`);
+  }
   check(ow.evStageRows.filter((r) => r.eventStageId >= 7700).map((r) => `${r.eventStageId}:${r.validStageId}`).join() === '7700:1,7705:1,7701:1', 'one evStage row per version');
   check(ow.maps.filter((m) => m.stageId >= 977000).length === 3 && ow.maps.filter((m) => m.stageId >= 977000).every((m) => m.targetReward === 1 && m.enemies.flat().every((x) => x.reward === 1) && m.level === 15), 'a map per version: row 1 on every enemy, level of the set\'s quest');
   check(ow.stageRows.every((r) => r.stageId < 980000 && ![95100, 95200].includes(r.stageId)), 'stage ids < 980000, never 95100 / 95200');
@@ -631,7 +685,7 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
   check(camp('C48231')[2] === 'S:Festive Fur|S:Turkey Leg|S:Festive Sled', `real build: C48231 Festive Spirit Parts (${camp('C48231')[2]})`);
   check(camp('C34678').slice(1).join(' / ') === 'S:Gold Reinstar Ears|S:Gold Reinstar Head|S:Gold Reinstar Body / S:Gold Reinstar Legs|S:Gold Reinstar Tail|3:90016', `real build: C34678 Gold Reinstar (${camp('C34678')})`);
   check(camp('C41613')[0] === '2:0|S:Balloon Moogle & Chirithy|3:90016' && camp('C38260')[0] === '2:0|S:Rose Flower Petals|3:90016', 'real build: campaign Spirit parts (Balloon Moogle & Chirithy, Rose Flower Petals)');
-  check(Object.keys(real.weekly.versions).filter((k) => !k.startsWith('_')).length === 201, 'real build: 201 frozen week-version ids (3 dropped, reserved)');
+  check(Object.keys(real.weekly.versions).filter((k) => !k.startsWith('_')).length === 225, 'real build: 225 frozen week-version ids (3 dropped, reserved; 24 of the 2021 master weeks, I-348 part 4)');
   // fix round 1 (ruling): the two clipped Medal Quest rows of 2019-03-04 are the campaigns' (C49538 / C49546, C50518): dropped, ids reserved
   const dropped = Object.entries(real.weekly.versions).filter(([k, v]) => !k.startsWith('_') && v.dropped).map(([k, v]) => `${k}:${v.evStageId}`);
   check(dropped.join() === 'vip-medal@2019-03-04:7700,vip-medal@2019-03-04#2:7701,vip-skill@2021-01-04#2:7893' && !all.evStageRows.some((r) => [7700, 7701, 7893].includes(r.eventStageId)), `real build: dropped versions ${dropped}`);

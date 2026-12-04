@@ -147,12 +147,12 @@ check(new Set(CAMP.map(([, c]) => c.evStageId)).size === CAMP.length, 'campaign 
 const WK = rules.weekly || {};
 const WV = Object.entries(WK.versions || {}).filter(([k]) => !k.startsWith('_'));
 const WS = Object.entries(WK.sets || {}).filter(([k]) => !k.startsWith('_'));
-check(WS.map(([, v]) => v.entry).sort().join() === 'vip-draw-ticket,vip-dual-meow-wow,vip-gems,vip-jewels-avatar,vip-medal,vip-skill,vip-spirit-part,vip-subslot', `weekly sets: ${WS.map(([, v]) => v.entry)}`);
+check(WS.map(([, v]) => v.entry).sort().join() === 'vip-draw-ticket,vip-dual-meow-wow,vip-gems,vip-jewels-avatar,vip-medal,vip-moogle-points,vip-skill,vip-spirit-part,vip-subslot', `weekly sets: ${WS.map(([, v]) => v.entry)}`);
 check(WS.every(([, v]) => { const en = byKey.get(v.entry); return en && en.vip && en.family === 'SQ22' && (en.quests || []).length === 1 && !en.removed; }), 'weekly sets on one-quest VIP SQ22 entries');
 const SKS = (WK.sets || {})['VIP! Skill'] || {};
 check(SKS.entry === 'vip-skill' && SKS.skillCarrier === 'Scrooge' && Object.keys(SKS.skills || {}).filter((k) => !k.startsWith('_')).length === 18, 'VIP! Skill: weekly set with carrier Scrooge and 18 skill texts (round 18)');
 check(Object.entries(SKS.skills || {}).every(([k, v]) => k.startsWith('_') || (typeof v === 'string' && v)), 'VIP! Skill: every skill text maps to a master skill name');
-check(WV.length === 201 && WV.every(([k, v]) => /^vip-[a-z-]+@\d{4}-\d\d-\d\d(#\d)?$/.test(k) && WS.some(([, s]) => k.startsWith(s.entry + '@')) && v.evStageId >= 7700 && v.evStageId <= 7999), `weekly versions: 201 keys <entry>@<Monday>, ids 7700-7999 (${WV.length})`);
+check(WV.length === 225 && WV.every(([k, v]) => /^vip-[a-z-]+@\d{4}-\d\d-\d\d(#\d)?$/.test(k) && WS.some(([, s]) => k.startsWith(s.entry + '@')) && v.evStageId >= 7700 && v.evStageId <= 7999), `weekly versions: 225 keys (24 of the 2021 master weeks, I-348 part 4) <entry>@<Monday>, ids 7700-7999 (${WV.length})`);
 const allIds = [...E.map((e) => e.evStageId), ...CAMP.map(([, c]) => c.evStageId), ...WV.map(([, v]) => v.evStageId)];
 check(new Set(allIds).size === allIds.length, 'evStageIds unique across entries, campaigns and week versions');
 check(WV.every(([k]) => new Date(k.slice(k.indexOf('@') + 1, k.indexOf('@') + 11) + 'T00:00:00Z').getUTCDay() === 1), 'week versions start on a Monday');
