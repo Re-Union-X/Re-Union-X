@@ -1268,6 +1268,8 @@ The **limited VIP campaigns** of the original game return as VIP quests in the w
 
 The **recurring VIP quests** (VIP! Medal Quest, VIP! Gems, VIP! Draw Ticket, VIP! Skill and the others) **change every week** with their original rewards (some weeks had two); in the weeks whose contents are not known they show the rewards of one known week (rebuilt).
 
+From **21 December 2020** to **28 February 2021** the weekly VIP quests are the ones of the **original game data of 2021**: every quest of each week (two **VIP! Gems** a week, the **Holiday Draw Tickets** quests at Christmas, the **VIP! Moogle Points Quest** in February) with its original rewards and banner. One quest of the community wiki is kept that the 2021 data lacks: the **Jewels & Avatar Parts** of 21 December 2020 (Chirithy Snowman).
+
 **VIP! Skill** gives its skill medals as in the original game: a **Scrooge 6★** that carries the skill of its week at the **maximum level** (for example ATK B X Max & Lux++ at LV 20). All its skills exist in this version, so none is replaced. VIP! Skill appears **only in its original weeks** (2019 and from September 2020): in the other weeks it is not offered.
 
 ### Rewards — objective rewards given once
