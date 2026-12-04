@@ -1204,6 +1204,13 @@
    "group": "ON HOLD",
    "hash": "bc6a8f87cde960cd",
    "name": "I-391 · Title «x3 [ex tres]» button: endless «A server error has occurred (200 ERROR :235)» loop"
+  },
+  "I-393": {
+   "thread": "1578499076117237842",
+   "msg": "1578499076117237842",
+   "group": "TO VERIFY",
+   "hash": "49ebb19afe6427bd",
+   "name": "I-393 · Generated event maps: no chests, starts / exits / arrivals off, spawns on enemies; 20 maps…"
   }
  }
 }
