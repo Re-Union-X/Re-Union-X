@@ -116,6 +116,8 @@ No purchases: **Jewels** come from quests, missions, the Login Bonus and Present
 
 All **Free Deals** share **one free draw a day**.
 
+**AP refill**: **100 Jewels**, as in the original. With the optional **free AP refill** setting on (off by default) it costs **0 Jewels** (not original).
+
 Draw rates that the original game never published are (rebuilt): each banner's Details say so.
 
 ### 👑 VIP — from Weekly Missions, locked for now
@@ -194,7 +196,7 @@ All Free Deals share one draw a day, and VIP Free Deals need the VIP benefit (se
 
 Free deals that could be drawn only once (or once per day) keep that limit.
 
-Spooky Cookies, Holiday Draw Tickets and Moogle Points are one seasonal currency, as in the original: one balance, spent on the seasonal Deal of the Shop, and the Shop shows one of these Deals at a time. Each reward shows the original icon and name of its event.
+Spooky Cookies, Holiday Draw Tickets and Moogle Points are one seasonal currency, as in the original: one balance, spent on the seasonal Deals of the Shop, which can be listed together. Each reward shows the original icon and name of its event.
 
 Some 2016-17 banners only drew Epic Medals; the game data no longer says which Medals were Epic, so these banners draw from their full sets.
 

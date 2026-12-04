@@ -645,7 +645,7 @@ const seasonTerm = (realMs) => 1000 * gachaSeasons.activeSeasons(realMs)
 
 // revisione del master calcolata (spec 3.3): BASE = KHUX_REVISION, piu' le scadenze passate
 const masterRevisionNow = () => clock.masterRevision(REVISION, realNow()) + storyTranche() + seasonTerm(realNow()) + (BENCH_ENEMY_ATK > 1 ? 90000 + BENCH_ENEMY_ATK : 0)
-  + (BENCH_SKILL_PROB !== null ? 80000 + BENCH_SKILL_PROB + 1 : 0) + (player.hscListRev || 0);
+  + (BENCH_SKILL_PROB !== null ? 80000 + BENCH_SKILL_PROB + 1 : 0) + (player.hscListRev || 0) + (player.apFreeRev || 0);
 // Revisione della sessione: fissata all'inizio di ogni login (POST /system/login, la prima risposta
 // con ret() della sequenza) e usata da ret(), /system/resourcesize e dal master servito per tutta la
 // sessione. Il master cambia cosi' solo al login successivo, e il contenuto servito (scadenze dei
@@ -660,6 +660,7 @@ function startSession() {
       .map((r) => r.eventStageId).sort((a, b) => a - b).join(',') : null;
     if (sig !== null && sig !== player.hscListSig) { player.hscListSig = sig; player.hscListRev = (player.hscListRev || 0) + 1; }
   }
+  if (player.created) freeApSession();
   player.sessionRevision = masterRevisionNow();
   player.sessionRealMs = realNow();
   player.sessionPet = petUnlocked() ? 1 : 0; // I-329: the Spirit as the client builds it in the startup chain (petOn)
@@ -706,7 +707,10 @@ const servedMasterRows = (name, realMs) => seasonalWallet.servedRows(name, serve
 function servedMasterRowsBase(name, realMs) {
   const rows = masterRows(name);
   // buff / debuff cap by Story (buff-cap.js, user 03-12): misc 312 = ±3 / ±7 / ±15
-  if (name === 'misc') return buffCap.servedMisc(rows, stageNumber(lastStoryStageId()));
+  if (name === 'misc') {
+    const m = buffCap.servedMisc(rows, stageNumber(lastStoryStageId()));
+    return FREE_AP_REFILL ? m.map((r) => (r.miscId === 112 ? { ...r, value: 0 } : r)) : m;
+  }
   if (name === 'skill' && BENCH_SKILL_PROB !== null) {
     return rows.map((r) => ({ ...r, invokeProb: BENCH_SKILL_PROB * 100, invokeProbPerLv: 0 }));
   }
@@ -1819,6 +1823,16 @@ function luxRankFor(lux) {
 // ap e l'istante reale da cui conta la ricarica (player.ap, player.apTime) e fa lo
 // stesso conto. maxAp = colonna ap della tabella player al rango Lux (16 al livello 1,
 // 160 dal 200) + i nodi AP degli Avatar Boards.
+// Optional free AP refill (tester request, user 04-12; off by default = the original 100 Jewels): KHUX_FREE_AP_REFILL=1 makes
+// POST /shop/ap/recover free and serves misc 112 (the price the AP popup shows) as 0. Declared in the Notices.
+const FREE_AP_REFILL = process.env.KHUX_FREE_AP_REFILL === '1';
+const apRefillCost = () => (FREE_AP_REFILL ? 0 : miscValue(112, 100));
+// the served misc changes with the option: each session whose option differs from the last one raises player.apFreeRev, which
+// enters the master revision (never lowered: the client keeps the highest revision it has seen)
+function freeApSession(on = FREE_AP_REFILL) {
+  const sig = on ? 1 : 0;
+  if (sig !== (player.apFreeSig ?? 0)) { player.apFreeSig = sig; player.apFreeRev = (player.apFreeRev || 0) + 1; }
+}
 function miscValue(id, def) {
   return masterRows('misc').find((r) => r.miscId === id)?.value ?? def;
 }
@@ -2950,7 +2964,7 @@ function respondStageContinue(res, path, body) {
 // e userKeyblades; i jewel li rilegge con GET /user/stone. Si aggiunge un
 // pieno (maxAp) all'AP attuale, come il level up.
 function respondApRecover(res) {
-  const cost = miscValue(112, 100);
+  const cost = apRefillCost();
   if ((player.freeStone || 0) >= cost) {
     player.freeStone -= cost;
     const st = apState();
@@ -7023,7 +7037,7 @@ module.exports._test = {
   // server/test-achievements.js (I-037)
   respondStageAchievements, raidEventsNow: (ms) => raid().events(ms),
   // server/test-special-server.js (scheda Special)
-  deckRemovals, respondStageEvent, respondStageContinue, specialCtx, isSpecialStage, specialEvents: specialEventsNow, specialIndex, respondSpecialWeb, respondSpecialPost, ret, WEB_BASE,
+  deckRemovals, respondApRecover, freeApSession, respondStageEvent, respondStageContinue, specialCtx, isSpecialStage, specialEvents: specialEventsNow, specialIndex, respondSpecialWeb, respondSpecialPost, ret, WEB_BASE,
   weekIndex: clock.weekIndex,
   // server/test-gacha-server.js
   sessionRealMs, handler, sanitizeBanners, gachaCatalog, gachaShopList, respondGachaList, respondGachaDraw, respondPetDraw, respondGachaWeb, respondGachaPost, reloadGachaBanners, grantItem, maxMedal, stackedMedalList, medalCells, inventoryBlocks,
