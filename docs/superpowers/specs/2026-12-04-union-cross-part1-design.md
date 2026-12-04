@@ -141,6 +141,8 @@ Cross Boards (coming), and any stage left out.
 - Union Cross Catalog inside the Game Catalog, with the others.
 - Alone in a room: the damage-MVP rank-1 reward and «No Support Needed» are paid.
 - Events open all day during their period.
-- One Cross Coin balance, never expiring (Part 2 boards spend it).
+- One Cross Coin balance, never expiring (Part 2 boards spend it). Confirmed again by the user after the board research
+  (04-12): the original had one coin pool per event (`coinId` = the event's header `multiId`), usable only during that
+  event (2017 notice); the single balance is a deviation declared in the Notices {not original}.
 - Several events in a week: the original time-of-day rotation, gaps filled by the nearest window; Keep picks any.
 - Story weeks before 2017-07-24: the first event is shown, with a Notice line.

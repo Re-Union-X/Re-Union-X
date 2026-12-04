@@ -187,7 +187,7 @@
 **Files:**
 - Modify: `server/routes-info-album.js` (+ `node server/export-notices.js`), `server/test-notices.js`, `docs/notes/union_cross.md`, `docs/ISSUES.md` (I-056), README / README.it / THIRD_PARTY_NOTICES (ReLux credit), `HANDOFF.md`
 
-- [ ] **Step 1: Failing test** in `test-notices.js`: a «Union Cross» notice (IMPORTANT) with: solo rooms, original data and maps (ReLux Team credit), all day + rotation, first event before 2017-07-24, Keep in the Game Catalog, one Cross Coin balance kept for the Cross Boards (coming), stages left out; one-liners ≤ 45 chars.
+- [ ] **Step 1: Failing test** in `test-notices.js`: a «Union Cross» notice (IMPORTANT) with: solo rooms, original data and maps (ReLux Team credit), all day + rotation, first event before 2017-07-24, Keep in the Game Catalog, one Cross Coin balance kept for the Cross Boards (coming) and marked {not original} (the original had one pool per event, spendable only during it), stages left out; one-liners ≤ 45 chars.
 - [ ] **Step 2:** Write the notice → test OK.
 - [ ] **Step 3: Bench** (copy of `maxpower`, `relogin.ps1 -Save <copy>`): Quest > Union Cross → panel with the event banner → Begin → deck → room alone → Start → battle → clear → result screen; Cross Coins balance up; catalog Keep of a past event → the panel shows it; Cross Board button → no crash; give up and continue once each. Screenshots to the user.
 - [ ] **Step 4: Commit** — «Union Cross Part 1: Notices, notes, bench (I-056)».
