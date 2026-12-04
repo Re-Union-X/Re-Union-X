@@ -336,6 +336,7 @@
    "SN++ - Key Art 8 7★": "SN++ - Key Art #8 7★",
    "Holiday Draw Tickets": "Draw Tickets"
   },
+  "keepCatalogue": ["_user 04-12 (I-348 part 4): khuxwiki weeks kept inside the 2021 master window; the 2021 master has no Jewels & Avatar Parts on 2020-12-21", "vip-jewels-avatar@2020-12-21"],
   "versions": {
    "_note": "frozen ids (and own banners) of the week versions; dropped = left out of the build, id reserved (fix round 1: the two clipped Medal Quest rows of 2019-03-04, whose 7★ medals the 2019 campaigns give); _note «two versions» = a week where two original banners of the set overlapped, both kept (ruling: faithful); generated once from the catalogue on 31-10 (round 17), keep them when the table changes",
    "vip-medal@2019-03-04": {"evStageId": 7700, "dropped": "fix round 1 ruling: KH III Sora [EX] + KH III Riku [EX+] 7★ are given by the 2019 campaigns C49538 / C49546 (the row started 2019-01-28); id 7700 reserved, never reused"},

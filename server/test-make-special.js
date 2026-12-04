@@ -463,6 +463,13 @@ check(index.catalog.dummyEnemyId === ms.DUMMY_ENEMY_ID && (index.catalog.rewardI
     let bad = '';
     try { ms.build({ ...rulesD, weekly: weeklyD }, catD, masterD, { donorWeekly: { ...donorWeekly, rows: [{ ...rows[0], rewards: [R(3, 1, 1, { name: 'Nope', rare: 6 }), moogle, moogle] }] } }); } catch (e) { bad = e.message; }
     check(/medal@2020-12-21/.test(bad) && /Nope/.test(bad), `unknown id throws naming key and reward (${bad})`);
+    // user 04-12: weekly.keepCatalogue lists catalogue weeks kept inside the window (Chirithy Snowman 2020-12-21): the version
+    // stays and its set gets no absent marker that week
+    const catK = { ...catD, vip_recurring_weekly: { ...catD.vip_recurring_weekly, 'VIP! Medal Quest': [...catD.vip_recurring_weekly['VIP! Medal Quest'],
+      { banner: 'Kept Dec 28', dates: '12/28/20 - 01/03/21', rewards: ['1 6★ Cid', '1 6★ Cid', '1 6★ Cid'] }] } };
+    const ok = ms.build({ ...rulesD, weekly: { ...weeklyD, keepCatalogue: ['medal@2020-12-28'] } }, catK, masterD, { donorWeekly });
+    const kv = ok.index.entries.find((x) => x.key === 'medal@2020-12-28');
+    check(kv && !kv.absent && kv.weekTitle === 'Kept Dec 28' && kv.source !== 'relux-2021', `keepCatalogue: the wiki week stays (${JSON.stringify(kv && { a: kv.absent, t: kv.weekTitle })})`);
     const plain = ms.build({ ...rulesD, weekly: weeklyD }, catD, masterD);
     check(plain.index.entries.filter((x) => x.weekOf).map((x) => x.key).join() === 'medal@2021-01-04,medal@2020-12-14', `no extract = catalogue only (${plain.index.entries.filter((x) => x.weekOf).map((x) => x.key)})`);
   }

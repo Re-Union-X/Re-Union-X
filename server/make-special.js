@@ -436,7 +436,7 @@ function donorReward(r, week, L, where) {
   }
   return { raw: rw, skill };
 }
-function donorWeeklyVersions(rules, catalogue, L, donor, { frozen, nextId, seenKeys }) {
+function donorWeeklyVersions(rules, catalogue, L, donor, { frozen, nextId, seenKeys, keep = new Set() }) {
   const W = rules.weekly, out = [], keys = new Set(), present = new Map(); // entry -> weeks it has
   const weeks = [...new Set(donor.rows.map((r) => r.week))].sort();
   for (const row of donor.rows) {
@@ -459,7 +459,7 @@ function donorWeeklyVersions(rules, catalogue, L, donor, { frozen, nextId, seenK
   }
   for (const [en, has] of present) {
     if (en.weeklyOnly) continue;
-    for (const w of weeks.filter((x) => !has.has(x))) {
+    for (const w of weeks.filter((x) => !has.has(x) && !keep.has(weekKey(en.key, x)))) {
       out.push({ key: weekKey(en.key, w), absent: true, name: en.name, family: en.family, periods: [periodOfDay(w, rules.periods)], days: 'all',
         campaign: { start: w, end: addDays(w, 6) }, weekOf: en.key, source: 'relux-2021' });
       seenKeys.add(weekKey(en.key, w));
@@ -558,15 +558,19 @@ function weeklyEntries(rules, catalogue, L, report = { weeklyLeftOut: [], weekly
   if (unknown.length) throw new Error(`special: weekly rewards not in the master (add rules.weekly.aliases): ${unknown.join('; ')}`);
   if (donor && donor.rows) {
     const [w0, w1] = donor.window, wEnd = addDays(w1, 6);
+    // rules.weekly.keepCatalogue (user 04-12): catalogue weeks kept inside the window, e.g. the khuxwiki «VIP! Jewels & Avatar
+    // Parts» of 2020-12-21 (Chirithy Snowman) that the 2021 master lacks
+    const keep = new Set((W.keepCatalogue || []).filter((k) => !k.startsWith('_')));
     // catalogue versions inside the window give way; one running into it stops the day before
     for (let i = out.length - 1; i >= 0; i--) {
       const c = out[i].campaign;
+      if (keep.has(out[i].key)) continue;
       if (c.start >= w0 && c.start <= wEnd) out.splice(i, 1);
       else if (c.start < w0 && c.end >= w0) c.end = addDays(w0, -1);
     }
     // frozen versions of the window the donor does not produce keep their ids reserved
     for (const k of Object.keys(frozen)) { const d = (k.split('@')[1] || '').slice(0, 10); if (d >= w0 && d <= wEnd) seenKeys.add(k); }
-    out.push(...donorWeeklyVersions(rules, catalogue, L, donor, { frozen, nextId, seenKeys }));
+    out.push(...donorWeeklyVersions(rules, catalogue, L, donor, { frozen, nextId, seenKeys, keep }));
   }
   // a version frozen for the 2021 master weeks (donor: true) has no row when the extract is missing (I-348 part 4)
   const stray = Object.keys(frozen).filter((k) => !seenKeys.has(k) && !(frozen[k].donor && !(donor && donor.rows)));
