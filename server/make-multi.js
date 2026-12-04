@@ -47,6 +47,7 @@ function build(src, have) {
   };
 
   const rows = [];
+  const slotsFull = [], lost = new Set();
   for (const m of src.multi || []) {
     if (!(m.valid >= 1 && m.valid <= 4)) continue;
     const t = ms(m.startTime);
@@ -66,8 +67,20 @@ function build(src, have) {
         last = k;
       }
     }
-    if (!runs.length) continue;
-    rows.push({ m, runs: runs.slice(0, SLOTS) });
+    // merge runs of equal weight that touch in multiStage order (the original may have split one range over two slots)
+    const merged = [];
+    for (const r of runs) {
+      const p = merged[merged.length - 1];
+      if (p && p[2] === r[2] && stageIds.indexOf(p[1]) + 1 === stageIds.indexOf(r[0])) p[1] = r[1];
+      else merged.push(r.slice());
+    }
+    if (merged.length > SLOTS) {
+      slotsFull.push(m.multiId);
+      for (const [a, b] of merged.slice(SLOTS)) for (const id of stageIds) if (id >= a && id <= b) lost.add(id);
+      console.warn(`multi: row ${m.multiId} has ${merged.length} stage runs, ${merged.length - SLOTS} beyond ${SLOTS} slots left out`);
+    }
+    if (!merged.length) continue;
+    rows.push({ m, runs: merged.slice(0, SLOTS) });
   }
 
   const served = new Set();
@@ -91,6 +104,7 @@ function build(src, have) {
     }
   }
 
+  for (const id of lost) if (!served.has(id) && !leftOut.has(id)) leftOut.set(id, 'row slots full');
   const servedIds = [...served].sort((a, b) => a - b);
   const multiStage = servedIds.map((id) => stageById.get(id));
   const tmList = src.multiTimemission || [];
@@ -115,14 +129,15 @@ function build(src, have) {
     list.sort((a, b) => ms(a.startTime) - ms(b.startTime) || a.multiId - b.multiId);
     let cur = null;
     for (const m of list) {
-      const wk = mondayMs(m.startTime);
+      const wk = mondayMs(m.startTime), wkEnd = Math.max(wk, mondayMs(m.endTime));
       if (!cur || wk - cur.last > 7 * DAY) {
-        cur = { first: wk, last: wk, ev: { eventKey: banner, banner, rows: [], from: '', to: '' } };
+        cur = { first: wk, last: wk, end: wk, ev: { eventKey: banner, banner, rows: [], from: '', to: '' } };
         events.push(cur.ev);
       }
       cur.last = Math.max(cur.last, wk);
+      cur.end = Math.max(cur.end || 0, wkEnd);
       cur.ev.from = ymd(cur.first);
-      cur.ev.to = ymd(cur.last + 6 * DAY);
+      cur.ev.to = ymd(cur.end + 6 * DAY);
       cur.ev.rows.push({ multiId: m.multiId, start: m.startTime, end: m.endTime, stageStartId: m.stageStartId.filter(Boolean),
         stageEndId: m.stageEndId.filter(Boolean), weight: m.weight.slice(0, m.stageStartId.filter(Boolean).length), useAp: m.useAp, coinId: m.coinId });
     }
@@ -132,7 +147,7 @@ function build(src, have) {
   return {
     rows: { multi, multiStage, multiTimemission, multiTalk: src.multiTalk || [] },
     events,
-    report: { served: servedIds, leftOut: [...leftOut].sort((a, b) => a[0] - b[0]) },
+    report: { served: servedIds, leftOut: [...leftOut].sort((a, b) => a[0] - b[0]), slotsFull },
   };
 }
 
@@ -193,6 +208,7 @@ function patch(masterDir, gameDir) {
   fs.writeFileSync(eventsFile, JSON.stringify({ events: out.events, first: FIRST }));
   fs.writeFileSync(reportFile, JSON.stringify(out.report));
   console.log(`multi: ${out.report.served.length} stages served, ${out.report.leftOut.length} left out (report game_data/multi_report.json), ${out.events.length} events`);
+  if (out.report.slotsFull.length) console.warn(`multi: ${out.report.slotsFull.length} rows had more than ${SLOTS} stage runs (stages in the report as 'row slots full')`);
   return out;
 }
 

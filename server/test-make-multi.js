@@ -87,5 +87,33 @@ run('talk_and_timemissions_copied', () => {
   assert.deepStrictEqual(r.rows.multiTalk, talk);
 });
 
+run('row_slots_full', () => {
+  // 12 stages with a map gap after each pair of weights: 11 non-touching runs of different weights
+  const ids = [], st = [], ss = [], ee = [], ww = [];
+  for (let i = 0; i < 11; i++) { ids.push(100 + 2 * i); ss.push(100 + 2 * i); ee.push(100 + 2 * i); ww.push(i + 1); }
+  const stages = []; for (let i = 100; i <= 121; i++) stages.push(stage(i));
+  const m = row(7, '2018-03-05 10:00:00', { stageStartId: ss.slice(0, 10), stageEndId: ee.slice(0, 10), weight: ww.slice(0, 10) });
+  // 11 runs need 11 slots: build them from two rows' worth of ranges folded into one by a wide range with holes
+  const wide = row(8, '2018-03-05 10:00:00', { stageStartId: [100], stageEndId: [121] });
+  wide.stageStartId = pad([100]); wide.stageEndId = pad([121]);
+  const keys = ids; // maps exist only for the even stages 100,102,...,120
+  const r = build(src([wide], stages), have(keys));
+  assert.deepStrictEqual(r.report.slotsFull, [8]);
+  assert.strictEqual(r.rows.multi[0].stageStartId.filter(Boolean).length, 10);
+  assert.deepStrictEqual(r.report.served, ids.slice(0, 10));
+  assert.ok(r.report.leftOut.some((x) => x[0] === 120 && x[1] === 'row slots full'));
+  // touching runs of equal weight in two slots merge into one
+  const two = row(9, '2018-03-05 10:00:00', { stageStartId: pad([100, 101]), stageEndId: pad([100, 101]), weight: pad([5, 5]) });
+  const r2 = build(src([two], [stage(100), stage(101)]), have([100, 101]));
+  assert.deepStrictEqual(r2.rows.multi[0].stageStartId.slice(0, 2), [100, 0]);
+  assert.deepStrictEqual(r2.rows.multi[0].stageEndId.slice(0, 2), [101, 0]);
+});
+
+run('event_to_uses_row_end_week', () => {
+  const r = build(src([row(1, '2018-03-07 10:00:00', { endTime: '2018-03-14 09:00:00' })], [stage(100)]), have([100]));
+  assert.strictEqual(r.events[0].from, '2018-03-05');
+  assert.strictEqual(r.events[0].to, '2018-03-18');
+});
+
 console.log(failed ? `test-make-multi: ${failed} FAILED` : 'test-make-multi: OK');
 process.exit(failed ? 1 : 0);
