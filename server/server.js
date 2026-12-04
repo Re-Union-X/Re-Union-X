@@ -740,6 +740,11 @@ function servedMasterRowsBase(name, realMs) {
   }
   // evStage (banner Special, make-special.js): come per drawMedalType bannerUrl/detailUrl sono percorsi
   // drawPetType (Spirit Blind Box, pet-draw.js): same paths; the client opens detailUrl as given (a path = «file not found»)
+  // multi (Union Cross, make-multi.js): bannerUrl = the event card, detailUrl = the Union Cross Catalog, both paths
+  if (name === 'multi') {
+    const abs = (u) => (String(u || '').startsWith('/') ? WEB_BASE + u : u);
+    return rows.map((r) => ({ ...r, bannerUrl: abs(r.bannerUrl), detailUrl: abs(r.detailUrl) }));
+  }
   if (name === 'evStage' || name === 'drawPetType') {
     const abs = (u) => (String(u || '').startsWith('/') ? WEB_BASE + u : u);
     // High Score Challenges (docs/notes/events.md «High Score Challenge: client behaviour», Deck): the client marks the score-bonus
@@ -6904,6 +6909,7 @@ function multi() {
     keptKey: () => multiKeep().keptKey(), // written by the Union Cross Catalog (Keep); only while it is a past event of the Story
     endTime: () => serverTimeAt(clock.weekEnd(realNow())), // end of the Story / Shop week
     stageTreasures: (multiStageId) => { multiPoiFor(multiStageId); return startTreasures({ stageId: multiStageId }); }, // also player.chestDrops for the clear
+    absUrl: (u) => (String(u || '').startsWith('/') ? WEB_BASE + u : u), // the card path of the multi row (make-multi.js)
   });
 }
 // POI of a Union Cross stage: game_data/multi_poi.json (the map import, keyed by map key = stageBinId || multiStageId, as

@@ -82,6 +82,20 @@ def event_rooms_from_list(path):
     return tuple(sorted(set(rooms)))
 
 
+# Union Cross maps (I-056 Task 8): rooms of the maps import_multi_stages.py could read (its --rooms-out), built with --story-only too
+MULTI_ROOMS_LIST = os.path.join(D, 'tmp', 'uc_maps', 'multi_rooms.json')
+
+
+def multi_rooms_from_list(path):
+    """rooms of multi_rooms.json -> sorted tuple; an absent list -> () with a warning (the Union Cross data is optional, and
+    import_multi_stages.py itself leaves out a map whose room is not served); a bad room name stops the run"""
+    if not os.path.exists(path):
+        print('WARNING: Union Cross rooms list not found: %s (python -I recon/tools/import_multi_stages.py writes it): no '
+              'Union Cross room added' % path)
+        return ()
+    return event_rooms_from_list(path)
+
+
 ap = argparse.ArgumentParser()
 ap.add_argument('--merged', default=private_tools.local_path('ref_work', 'rooms_merged'))
 ap.add_argument('--jp', default=JP_ROOT)
@@ -94,6 +108,7 @@ ap.add_argument('--rooms', help='solo queste stanze (elenco con virgole), per pr
 ap.add_argument('--dry', action='store_true', help='solo rapporto, nessuna scrittura in files')
 ap.add_argument('--jobs', type=int, default=0)
 ap.add_argument('--event-rooms', default=EVENT_ROOMS_LIST, help='rooms of the event maps (import_event_stages.py)')
+ap.add_argument('--multi-rooms', default=MULTI_ROOMS_LIST, help='rooms of the Union Cross maps (import_multi_stages.py)')
 # imported (tests, the Pool workers): the defaults, nothing read from the command line
 a = ap.parse_args(None if __name__ == '__main__' else [])
 a.index = a.index or [os.path.join(D, 'resource_data', 'names_v4.tsv'), os.path.join(D, 'ipa431', 'names_addnl.tsv')]
@@ -428,6 +443,7 @@ def main():
     # rooms of the event quest maps with no story door (Events Part 3 Task 7b: the four EV-0894 rooms by hand; Part 4 Task 2:
     # the list of import_event_stages.py, every room of an event map it could read); same original JP rooms as the rest
     story.update(event_rooms_from_list(a.event_rooms))
+    story.update(multi_rooms_from_list(a.multi_rooms))
     rooms = sorted(f for f in os.listdir(a.merged) if os.path.isdir(os.path.join(a.merged, f)))
     if a.rooms:
         rooms = [x for x in a.rooms.split(',') if x]

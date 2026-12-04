@@ -402,6 +402,21 @@ try:
         pass
     q1, q2 = m.raid_b_sheets(os.path.join(tmp, 'rbsheets'))
     check(Image.open(q1).size == (660, 5 * 168 + 10) and Image.open(q2).size[0] == 4 * 660 + 20, 'raid B sheets')
+    # Union Cross Catalog cards (--section multi, I-056): one 640x140 card per event of multi_events.json, named by the trimmed
+    # eventKey (three original keys end with a space); the original banner (row_<key>.png of reference/union_cross/banners, or
+    # *_<key>.png of the event banners) fitted, else a plate with the event's name; 0.png the plate of a missing card
+    ub, uo = os.path.join(tmp, 'ucb'), os.path.join(tmp, 'uco')
+    os.makedirs(ub)
+    Image.new('RGB', (900, 200), (10, 200, 10)).save(os.path.join(ub, 'row_KeyA.png'))
+    Image.new('RGB', (640, 140), (200, 10, 10)).save(os.path.join(ub, '73874_KeyB.png'))
+    evs = [{'eventKey': 'KeyA'}, {'eventKey': 'KeyB ', 'name': 'Get Moogle Avatar Parts!'}, {'eventKey': 'KeyC', 'name': 'Union Cross 4'}]
+    ur = m.build_multi(evs, [ub], uo)
+    check(ur['original'] == 2 and ur['missing'] == ['KeyC'], 'multi cards: %s' % ur)
+    check(sorted(os.listdir(uo)) == ['0.png', 'KeyA.png', 'KeyB.png', 'KeyC.png'], 'multi files %s' % sorted(os.listdir(uo)))
+    for f in os.listdir(uo):
+        check(Image.open(os.path.join(uo, f)).size == (640, 140), 'multi card size ' + f)
+    check(Image.open(os.path.join(uo, 'KeyA.png')).convert('RGB').getpixel((320, 70))[1] > 150, 'original fitted')
+    check(Image.open(os.path.join(uo, 'KeyC.png')).convert('RGB').getpixel((320, 70)) != (10, 200, 10), 'plate for a missing banner')
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

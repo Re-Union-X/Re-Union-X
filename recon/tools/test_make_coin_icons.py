@@ -30,14 +30,15 @@ def png(path, colour, size=(86, 86)):
 
 tmp = tempfile.mkdtemp(prefix='khux-coin-icons-')
 try:
-    check(m.COINS == {'avatar': 14, 'event': 15, 'raid': 16, 'coliseum': 17}, 'coin -> reward type')
+    # vip: Limited VIP Coins (I-330); cross: Cross Coins (Union Cross, I-056)
+    check(m.COINS == {'avatar': 14, 'event': 15, 'raid': 16, 'coliseum': 17, 'vip': 36, 'cross': 32}, 'coin -> reward type')
     b16, jp, out = os.path.join(tmp, 'b16'), os.path.join(tmp, 'jp'), os.path.join(tmp, 'out')
     png(os.path.join(b16, 'img', 'incentive', 'IncentiveIcon_17.png'), (250, 200, 40, 255))        # worldwide first
     png(os.path.join(jp, 'img', 'incentive', 'IncentiveIcon_17.png'), (1, 2, 3, 255))
     png(os.path.join(jp, 'img', 'incentive', 'IncentiveIcon_16.png'), (160, 80, 200, 255), (90, 90))
     png(os.path.join(jp, 'cocostudio', 'publish', 'IncentiveIcon_14.png'), (120, 150, 220, 255))   # JP: Avatar Coin only here
     r = m.build(out, b16, jp)
-    check(sorted(r['written']) == ['avatar', 'coliseum', 'raid'] and r['missing'] == ['event'], 'found / missing %s' % (r,))
+    check(sorted(r['written']) == ['avatar', 'coliseum', 'raid'] and r['missing'] == ['cross', 'event', 'vip'], 'found / missing %s' % (r,))
     check(r['written']['coliseum'].startswith(b16) and r['written']['avatar'].endswith(os.path.join('publish', 'IncentiveIcon_14.png')), 'source order')
     check(Image.open(os.path.join(out, 'coliseum.png')).convert('RGBA').getpixel((40, 40)) == (250, 200, 40, 255), 'the picture as it is')
     check(Image.open(os.path.join(out, 'raid.png')).size == (90, 90), 'its own size')

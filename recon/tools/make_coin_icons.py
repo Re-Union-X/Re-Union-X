@@ -6,7 +6,8 @@
 The coin chips of the Game Catalog hub and of the catalogue headers (server/catalog-pages.js walletChip) show the reward icons the
 game itself draws for these coins (reward type N -> img/incentive/IncentiveIcon_N.png, the picture of a result screen or a Present):
 avatar = Avatar Coin (type 14), event = Event Coin (type 15; one icon for every board set, as the Event Boards screen shows),
-raid = Raid Coin (type 16), coliseum = Coliseum Coin (type 17). Sources, first found wins: the worldwide 2016 bundle
+raid = Raid Coin (type 16), coliseum = Coliseum Coin (type 17), vip = Limited VIP Coin (type 36), cross = Cross Coin (type 32, Union
+Cross). Sources, first found wins: the worldwide 2016 bundle
 (--b16, ref_work/bundle2016/files), then the JP 4.3.1 data (--jp): img/incentive/, then cocostudio/publish/ (the JP data has the
 Avatar Coin only there). Each file is only decoded (PNG or BTF) and saved as PNG at its own size; nothing is drawn. A coin with no
 source on this PC is reported and left out (the chip then shows no icon); --strict exits with 2 then (build-resources.ps1).
@@ -27,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(REPO, 'server', 'game_data', 'coin_icons')
 # key -> reward type of the coin (IncentiveIcon_<type>)
-COINS = {'avatar': 14, 'event': 15, 'raid': 16, 'coliseum': 17, 'vip': 36}  # vip: Limited VIP Coins (I-330)
+COINS = {'avatar': 14, 'event': 15, 'raid': 16, 'coliseum': 17, 'vip': 36, 'cross': 32}  # vip: Limited VIP Coins (I-330); cross: Cross Coins (Union Cross, I-056)
 
 
 def local(name):

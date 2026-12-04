@@ -22,7 +22,7 @@ const cards = require('./detail-cards');
 const { CSS: SPECIAL_CSS, esc, niceDay, icon, MATCH_JS, gameYearOf, GAME_YEARS, YEAR_SPAN, hereMark, hereRow } = special;
 const { PAGE_HEAD, pill, keepJs, FILTER_BUTTON, filterOpts, optLabel, optLabels, filterSheet } = parts;
 const BASE = '/web/multi', WHERE = 'Union Cross';
-const MULTI_IMG_VERSION = 1; // 1: no card yet (Task 8 builds them)
+const MULTI_IMG_VERSION = 2; // 2: the event cards of make_special_banners.py --section multi (1: none yet)
 const DAY = 86400000;
 // an eventKey is the original banner id (make-multi.js); three of them end with a space in the original data («98XAN9p8u »):
 // the picture file and the row id use the trimmed key (imgKey), Keep / Remove the exact one
@@ -59,7 +59,8 @@ function stagesOf(event, servedIds) {
 }
 const firstStart = (e) => (e.rows || []).reduce((a, r) => (!a || r.start < a ? r.start : a), '') || e.from;
 const lastEnd = (e) => (e.rows || []).reduce((a, r) => (!a || r.end > a ? r.end : a), '') || e.to;
-const titleOf = (e) => `Union Cross · ${niceDay(firstStart(e))}`;
+// the event's name (make-multi.js: the khuxwiki list by date), else «Union Cross · <first day>»
+const titleOf = (e) => (e.name ? String(e.name) : `Union Cross · ${niceDay(firstStart(e))}`);
 // an event without an end (the last 2021 rotation runs to 2037 in the data): «from <day>»
 const dateRange = (e) => { const s = niceDay(firstStart(e)), end = lastEnd(e); return end >= '2030' ? `From ${s}` : `${s} – ${niceDay(end)}`; };
 const imgOf = (ctx, key) => `${BASE}/img/v${ctx.imgVersion || MULTI_IMG_VERSION}/${encodeURIComponent(imgKey(key))}.png`;

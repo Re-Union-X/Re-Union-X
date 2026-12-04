@@ -66,12 +66,16 @@ if (!fs.existsSync(path.join(MASTER, 'multiStage.json'))) {
     p.multiRoomSeq = (p.multiRoomSeq || 0) + 1;
     p.multiRoom = { roomId: p.multiRoomSeq, multiId: 1, multiStageId, eventKey: null, created: Date.now(), cleared: false, ...extra };
   };
-  const coinStage = t.masterRows('multiStage').find((r) => r.multiStageId === 17040600);
-  const tm = t.masterRows('multiTimemission').find((r) => r.timemissionId >= coinStage.timemissionStartId[0] && r.timemissionId <= coinStage.timemissionEndId[0]);
+  // a served stage with a time mission (the served set follows the map import: 17040600 is left out with Heartless Tsum, I-056 Task 8)
+  const tmRows = t.masterRows('multiTimemission');
+  const tmOf = (st) => tmRows.find((r) => r.timemissionId >= st.timemissionStartId[0] && r.timemissionId <= st.timemissionEndId[0]);
+  const coinStage = t.masterRows('multiStage').find((r) => r.validTimemission > 0 && tmOf(r));
+  const tm = tmOf(coinStage);
+  const SID = coinStage.multiStageId;
 
   run('server_clear_pays_coins', () => {
     p.multiPoint = 0;
-    room(17040600, { timeMissionIds: [tm.timemissionId] });
+    room(SID, { timeMissionIds: [tm.timemissionId] });
     clear({ timeMissions: [{ id: tm.timemissionId }, { id: 123456 }], getPoint: { lux: 0, money: 0 } });
     const want = coinStage.clearmissionItemNum + coinStage.damagemvpItemNum[0] + coinStage.nohelpmvpItemNum + tm.itemNum;
     assert.strictEqual(p.multiPoint, want);
@@ -81,7 +85,7 @@ if (!fs.existsSync(path.join(MASTER, 'multiStage.json'))) {
 
   run('paid_once', () => {
     p.multiPoint = 0;
-    room(17040600, { timeMissionIds: [] });
+    room(SID, { timeMissionIds: [] });
     clear({ getPoint: { lux: 0, money: 50 } });
     const after = p.multiPoint;
     const money = p.money;
@@ -90,14 +94,14 @@ if (!fs.existsSync(path.join(MASTER, 'multiStage.json'))) {
     assert.strictEqual(p.multiPoint, after, 'second clear of the same room pays no coins');
     assert.strictEqual(p.money, money, 'second clear pays no munny');
     // a new room pays again
-    room(17040600, { timeMissionIds: [] });
+    room(SID, { timeMissionIds: [] });
     clear({ getPoint: { lux: 0, money: 0 } });
     assert.strictEqual(p.multiPoint, after * 2);
   });
 
   run('time_mission_not_in_room_not_paid', () => {
     p.multiPoint = 0;
-    room(17040600, { timeMissionIds: [] });
+    room(SID, { timeMissionIds: [] });
     clear({ timeMissions: [{ id: tm.timemissionId }] });
     assert.strictEqual(p.multiPoint, coinStage.clearmissionItemNum + coinStage.damagemvpItemNum[0] + coinStage.nohelpmvpItemNum);
   });
@@ -114,7 +118,7 @@ if (!fs.existsSync(path.join(MASTER, 'multiStage.json'))) {
 
   run('userpoint_multipoint', () => {
     p.multiPoint = 0;
-    room(17040600, { timeMissionIds: [] });
+    room(SID, { timeMissionIds: [] });
     clear({});
     const bal = p.multiPoint;
     assert.ok(bal > 0);
@@ -133,7 +137,7 @@ if (!fs.existsSync(path.join(MASTER, 'multiStage.json'))) {
     const rows = t.masterRows('mission').filter((r) => r.conditionId === 44 || r.conditionId === 12);
     const count = (id) => (p.missions?.[id]?.count || 0);
     const before = Object.fromEntries(rows.map((r) => [r.id, count(r.id)]));
-    room(17040600, { timeMissionIds: [] });
+    room(SID, { timeMissionIds: [] });
     clear({});
     const moved = rows.filter((r) => count(r.id) === before[r.id] + 1).map((r) => r.id);
     assert.ok(moved.includes(1034), `Beginner «Complete Union Cross quest x 10» advanced (moved ${moved})`);
@@ -146,8 +150,8 @@ if (!fs.existsSync(path.join(MASTER, 'multiStage.json'))) {
 
   run('chest_guard_multi_stage', () => {
     // the room's treasures were rolled for the multiStageId (stageTreasures at /multi/create): /multi/clear keeps that stage
-    room(17040600, { timeMissionIds: [] });
-    p.chestDrops = { stageId: 17040600, types: { 1: [3] } };
+    room(SID, { timeMissionIds: [] });
+    p.chestDrops = { stageId: SID, types: { 1: [3] } };
     clear({ getTreasures: [1] });
     assert.strictEqual(p.chestDrops, null, 'the clear of the room\'s stage consumed its chest roll');
   });

@@ -80,6 +80,8 @@ function makeMulti(ctx) {
   }
 
   const masterRow = (multiId) => ctx.masterRows('multi').find((r) => r.multiId === multiId);
+  // the card path of make-multi.js (/web/multi/img/...) made absolute (ctx.absUrl: server.js WEB_BASE), as the master rows the client reads
+  const abs = (u) => (ctx.absUrl ? ctx.absUrl(u) : u);
 
   // GET /multi/status (158): serverAddress (string, required), multiEvents[] (required: the client reads only [0], an empty list
   // crashes the Quest screen; element multiId int, useAp int, endTime date, bannerUrl string), multiUsers[] (optional).
@@ -92,7 +94,7 @@ function makeMulti(ctx) {
       serverAddress: `${ctx.publicHost()}:${PHOTON_PORT}`,
       multiEvents: [{
         multiId: row.multiId, useAp: Number(row.useAp ?? m.useAp) || 0,
-        endTime: (ctx.endTime && ctx.endTime()) || '2030-12-31 23:59:59', bannerUrl: m.bannerUrl || '',
+        endTime: (ctx.endTime && ctx.endTime()) || '2030-12-31 23:59:59', bannerUrl: abs(m.bannerUrl || ''),
       }],
       multiUsers: [],
     };

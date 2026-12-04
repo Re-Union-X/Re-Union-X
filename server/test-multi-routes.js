@@ -49,6 +49,7 @@ function rig({ schedule = EVENTS, multi = MULTI, stages = STAGES, rnd = () => 0 
     player, savePlayer: () => { st.saves++; }, publicHost: () => '10.0.0.5',
     schedule: () => schedule, storyDay: () => st.day, keptKey: () => player.multiKept || null, endTime: () => '2021-05-17 08:00:00',
     stageTreasures: (id) => [{ uniqueTreasureId: id - 500, dropItemTypeIds: [3] }], rnd,
+    absUrl: (u) => (String(u).startsWith('/') ? `http://10.0.0.5:8080${u}` : u),
   };
   const m = makeMulti(ctx);
   const call = (kind, body) => { st.out = null; m.respond(kind, {}, body); return st.out; };
@@ -74,6 +75,14 @@ run('status_one_event', () => {
   // another Story week: the other event
   r.st.day = '2018-03-07';
   assert.strictEqual(r.call('multistatus').multiEvents[0].multiId, 21);
+});
+
+run('status_banner_absolute', () => {
+  // make-multi.js writes the card path (/web/multi/img/...): the client needs an absolute address (ctx.absUrl, server.js WEB_BASE)
+  const multi = MULTI.map((r) => ({ ...r, bannerUrl: `/web/multi/img/v2/${r.multiId}.png` }));
+  const r = rig({ multi });
+  const ctxAbs = r.call('multistatus').multiEvents[0].bannerUrl;
+  assert.strictEqual(ctxAbs, 'http://10.0.0.5:8080/web/multi/img/v2/11.png');
 });
 
 run('status_skips_unplayable_row', () => {

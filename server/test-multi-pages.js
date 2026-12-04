@@ -28,6 +28,14 @@ run('state_of', () => {
   assert.strictEqual(pages.stateOf(EVENTS[2], { ...WEEK, keptKey: 'evC' }), 'later', 'a future event is never kept');
 });
 
+run('title_is_the_event_name', () => {
+  // make-multi.js names the events from the khuxwiki list by date; an event with no name keeps «Union Cross · <first day>»
+  assert.strictEqual(pages.titleOf({ ...EVENTS[0], name: 'Get Moogle Avatar Parts!' }), 'Get Moogle Avatar Parts!');
+  assert.strictEqual(pages.titleOf(EVENTS[0]), 'Union Cross · Jun 26, 2017');
+  const html = pages.catalogPage([{ ...EVENTS[0], name: 'Get <Moogle>' }], { ...WEEK, progress: () => ({ cleared: 0, total: 1 }) });
+  assert.ok(html.includes('<span class="nm">Get &lt;Moogle&gt;</span>'), 'escaped name on the card');
+});
+
 run('stages_of', () => {
   assert.deepStrictEqual(pages.stagesOf(EVENTS[2], [501, 504, 505, 506]), [504, 505]);
   assert.deepStrictEqual(pages.stagesOf(EVENTS[0], [503]), []);
@@ -104,7 +112,7 @@ run('detail_url', () => {
   multiStage: [{ multiStageId: 100, stageBinId: 0, validTimemission: 0, timemissionStartId: pad([]), timemissionEndId: pad([]) }], multiTimemission: [], multiTalk: [] };
   let out;
   const log = console.log, warn = console.warn; console.log = () => {}; console.warn = () => {};
-  try { out = require('./make-multi').build(src, { mapKeys: new Set([100]), enemyIds: new Set(), poi: {} }); } finally { console.log = log; console.warn = warn; }
+  try { out = require('./make-multi').build(src, { mapKeys: new Set([100]), enemyIds: new Set(), poi: null }); } finally { console.log = log; console.warn = warn; }
   assert.ok(out.rows.multi.length && out.rows.multi.every((r) => r.detailUrl === '/web/multi'), JSON.stringify(out.rows.multi.map((r) => r.detailUrl)));
 });
 
@@ -154,7 +162,9 @@ function wiring() {
     // the hub: the card, the kept event, the Cross Coins
     const h = web(t.respondGameCatalogWeb, '/web/catalog').body.toString('utf8');
     if (t.gameCatalogOn()) {
-      assert.ok(/id="c-multi" data-href="\/web\/multi">[^]*?Union Cross Catalog[^]*?<div class="ct">[\d,]+ events<\/div><div class="pg"><img[^>]*>Kept: Union Cross[^]*?Cross Coins<\/small><b>4,321<\/b>/.test(h), 'hub card');
+      assert.ok(/id="c-multi" data-href="\/web\/multi">[^]*?Union Cross Catalog[^]*?<div class="ct">[\d,]+ events<\/div><div class="pg"><img[^>]*>Kept: [^<]+[^]*?Cross Coins<\/small><b>4,321<\/b>/.test(h), 'hub card');
+      // the kept event by its name (make-multi.js names the events from the khuxwiki list)
+      assert.ok(h.includes(`Kept: ${require('./special-pages').esc(pages.titleOf(events[1]))}`), 'hub card: the kept event name');
       assert.ok(h.includes('id="k-multi"') && h.includes('data-pin="/web/multi/unkeep"'), 'Kept now row');
     }
     assert.deepStrictEqual(post('/web/multi/unkeep').body, { ok: true });
@@ -165,6 +175,13 @@ function wiring() {
     assert.strictEqual(web(t.respondMultiWeb, '/web/multi/img/v1/../x.png').code, 404);
     const o = web(t.respondMultiWeb, `/web/multi/img/v1/${events[0].eventKey}.png`);
     assert.ok(o.code === 404 || o.type === 'image/png', 'a picture or 404, never a crash');
+  });
+  run('wiring_served_multi_urls', () => {
+    // the master multi rows hold paths (make-multi.js): served with the http address, as evStage / drawMedalType
+    const rows = t.servedMasterRows('multi', Date.now());
+    const rel = t.masterRows('multi').filter((r) => String(r.detailUrl).startsWith('/') || String(r.bannerUrl).startsWith('/'));
+    assert.ok(rows.length && rows.every((r) => /^https?:\/\//.test(r.detailUrl) || r.detailUrl === ''), rows[0] && rows[0].detailUrl);
+    assert.ok(!rel.length || rows.every((r) => !String(r.bannerUrl).startsWith('/')), 'bannerUrl absolute');
   });
 }
 wiring();

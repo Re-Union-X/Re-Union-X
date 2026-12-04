@@ -73,6 +73,40 @@
   room: a separate piece of work. The bench `[photon]` logs are the starting point.
 - NPC companions: in the client there is no trace of filling with AI (the members come from the room).
 
+<a id="mappe"></a>
+## Maps, enemies, rewards and banners (I-056 Task 8)
+
+- **Maps.** `recon/tools/import_multi_stages.py` imports the JP 4.3.1 `multi_stage/mp_stg<key>.bin` + `_NN.bin` + `.mwp` (the
+  client reads all three: WW 4.3.1 strings `multi_stage/mp_stg%08d.bin`, `_%02d.bin`, `.mwp`) of every `multiStage` row of the
+  donated master (key = `stageBinId || multiStageId`), byte for byte, highest JP revision, into `stage_gen\multi_stages\stage`
+  and, with `--stage-dir D:\Progetto_Restauro_KH_UX\stage_gen\files\multi_stage`, into the resource staging (build-resources.ps1
+  packs the whole `stage_gen\files`, so the client finds `multi_stage/...`). A map with a missing STG / part, an old format, an
+  incoherent stage or a room that is not served is left out (report `stage_gen\multi_stages\report.json`).
+- **Dedup stubs.** Two maps lack their part 01 in the JP extraction although the game had it as a byte copy of another map's
+  part (research `tmp\uc_missing\report.md`): 31013303 part 01 = `mp_stg31013301_01.bin`, 31013804 part 01 =
+  `mp_stg31009701_01.bin` (`PART_SOURCES`, listed under `partSources` in the report; declared in the Union Cross notice).
+- **Rooms.** The import writes the rooms of every map it could read to `tmp\uc_maps\multi_rooms.json`; `make_jp_rooms.py
+  --story-only` builds them too (`--multi-rooms`; an absent list adds no room). Order: import (list) -> `make_jp_rooms.py
+  --story-only` -> import again with `--stage-dir`.
+- **POI.** `server/game_data/multi_poi.json` (stage_poi.json format, keyed by map key): `make-multi.js` serves a stage only when
+  its key is there (a key the import left out = «map not imported»), every enemy is in `enemy.json` and every reward row its
+  enemies and chests name exists: a master row, else the donor 2021 row (appended to `reward.json`, arrays cut to
+  `validReward`; a donor row naming a medal we do not serve leaves the stage out). `server.js multiPoiFor` copies the POI under
+  the `multiStageId`.
+- **Enemies.** The rows the maps name and our master lacks come from the donated 2021 enemy table into the private event enemy
+  file (`tmp\uc_maps\add_uc_enemy_rows.py`, the add_i348c_rows.py procedure: `part: unionCross`, served models only); they enter
+  the master with `KHUX_EVENT_ENEMIES=1`. Two rows whose model is not drawn (Heartless Tsum 11528, Holiday Sleigh 201901641)
+  are not added: their stages stay out (never substituted).
+- **Names.** Event names from the khuxwiki «List of Union Cross Events» (`reference\union_cross\data`, `KHUX_MULTI_WIKI`): the
+  period (Pacific days) holding the event's first start; the banners of one period share its name; no period = the card keeps
+  «Union Cross · <first day>».
+- **Banners.** The original banners of the `bannerUrl` keys are fetched once into `reference\union_cross\banners\row_<key>.png`
+  (`tmp\uc_maps\fetch_uc_banners.py`: the make_event_banners.py fetch with `KHUX_NOTICE_IMG_BASE`; local only), then
+  `python -I recon/tools/make_special_banners.py --section multi` writes the 640x140 cards `game_data/multi_img/<trimmed
+  key>.png` (+ `0.png`). The master `multi.bannerUrl` is the card path (`/web/multi/img/v<MULTI_IMG_VERSION>/<key>.png`, made
+  absolute by server.js, in `/multi/status` too): the panel shows the original banner from our server, never the original host.
+- **Cross Coin icon.** `make_coin_icons.py` key `cross` = `IncentiveIcon_32` (JP 4.3.1 `img/incentive`), the catalogue chip.
+
 <a id="banco"></a>
 ## Test on the bench
 

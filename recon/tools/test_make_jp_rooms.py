@@ -55,6 +55,20 @@ with tempfile.TemporaryDirectory() as t:
     except SystemExit:
         pass
 
+# Union Cross maps (I-056 Task 8): the list of import_multi_stages.py (--multi-rooms) adds its rooms; an absent list adds none
+# (the Union Cross data is optional: the import then serves no map whose room is missing, it checks the served rooms itself)
+with tempfile.TemporaryDirectory() as t:
+    p = os.path.join(t, 'multi_rooms.json')
+    json.dump({'_doc': 'test', 'rooms': ['DB_0021_02_00'], 'by_room': {}}, open(p, 'w'))
+    check(mjr.multi_rooms_from_list(p) == ('DB_0021_02_00',), 'multi rooms of the list')
+    check(mjr.multi_rooms_from_list(os.path.join(t, 'none.json')) == (), 'absent multi list: no room')
+    json.dump(['../x'], open(p, 'w'))
+    try:
+        mjr.multi_rooms_from_list(p)
+        check(False, 'bad multi room name accepted')
+    except SystemExit:
+        pass
+
 # dedup-rule rebuild (Events Part 5, user decision 6): DB_0000_01_00 base1 013/026/039/052 come from one transparent 256x256 PNG,
 # which the conversion turns into the 45-byte placeholder of every transparent tile; no other tile is listed
 names = mjr.dedup_tile_names()

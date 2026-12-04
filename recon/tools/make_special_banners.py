@@ -9,6 +9,7 @@
         -> colosseum section: server/game_data/colosseum_img/6000.png (Coliseum Catalog banner) and <colosseumStageId>.png
            (the season cards of the catalogue page; git-ignored)
         -> game section: server/game_data/catalog_img/5000.png (Game Catalog banner, git-ignored)
+        -> multi section: server/game_data/multi_img/<eventKey>.png (Union Cross Catalog cards and panel banners) and 0.png
 
 Event section (Events Part 1, Task 6; run after make_event_banners.py, whose event cards it reads; not part of «all»): the
 Event Catalog banner (server/event_config.json catalogEvStage, 20000), its own design (user 06-11: never the Raid Catalog
@@ -1695,6 +1696,42 @@ def options_sheets(out_dir, combo=(('special', 'B'), ('raid', 'A'), ('event', 'A
     return p1, p2
 
 
+# ---- Union Cross Catalog cards (I-056 Task 8, --section multi) ----
+MULTI_SRC = [os.path.join(ROOT, 'reference', 'union_cross', 'banners'), os.path.join(ROOT, 'reference', 'event_banners_ww')]
+MULTI_PLATE = ((0x0d, 0x3a, 0x5a), (0x12, 0x7a, 0x9c))   # Union Cross cyan
+
+
+def multi_source(key, src_dirs):
+    """the original banner of a Union Cross event: row_<key>.png (fetched by its bannerUrl key) or any *_<key>.png, first folder first"""
+    for d in src_dirs:
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            if f.endswith('_%s.png' % key):
+                return os.path.join(d, f)
+    return None
+
+
+def build_multi(events, src_dirs, out):
+    """one 640x140 card per event of game_data/multi_events.json: game_data/multi_img/<trimmed eventKey>.png (multi-pages.js imgKey;
+    three original keys end with a space): the original banner (900x200 / 640x140, make_banner_images.fit), else a plate with the
+    event's name; 0.png = the plate of a missing card. -> {original, missing [keys]}"""
+    os.makedirs(out, exist_ok=True)
+    n, missing = 0, []
+    for e in events:
+        key = str(e['eventKey']).strip()
+        src = multi_source(key, src_dirs)
+        if src:
+            im = mbi.fit(Image.open(src)).convert('RGB')
+            n += 1
+        else:
+            im = mbi.plate(e.get('name') or 'Union Cross', *MULTI_PLATE)
+            missing.append(key)
+        im.save(os.path.join(out, key + '.png'), optimize=True)
+    mbi.plate('Union Cross', *MULTI_PLATE).save(os.path.join(out, '0.png'), optimize=True)
+    return {'original': n, 'missing': missing}
+
+
 def main():
     try:
         sys.stdout.reconfigure(encoding='utf-8')
@@ -1708,11 +1745,16 @@ def main():
     ap.add_argument('--rules', default=os.path.join(REPO, 'server', 'special_periods.json'),
                     help='campaigns[key].reconstruct: banners rebuilt from local sources (originals lost)')
     ap.add_argument('--mode', choices=['palette', 'full'], default='palette')
-    ap.add_argument('--section', choices=['all', 'special', 'raid', 'event', 'colosseum', 'game'], default='all',
+    ap.add_argument('--section', choices=['all', 'special', 'raid', 'event', 'colosseum', 'game', 'multi'], default='all',
                     help='special: the Special tab banners; raid: the Raid Catalog banner and the kept raid cards; '
                          'event (not in all): the Event Catalog banner and the kept event cards; '
                          'colosseum (not in all): the Coliseum Catalog banner and the season cards; '
-                         'game (not in all): the Game Catalog banner')
+                         'game (not in all): the Game Catalog banner; '
+                         'multi (not in all): the Union Cross Catalog cards (game_data/multi_img, the panel banner too)')
+    ap.add_argument('--multi-index', default=os.path.join(REPO, 'server', 'game_data', 'multi_events.json'))
+    ap.add_argument('--multi-src', action='append', help='folders of the original Union Cross banners (default: reference/union_cross/banners, '
+                    'reference/event_banners_ww)')
+    ap.add_argument('--multi-img', default=os.path.join(REPO, 'server', 'game_data', 'multi_img'))
     ap.add_argument('--raid-index', default=os.path.join(REPO, 'server', 'game_data', 'raids.json'))
     ap.add_argument('--raid-rigs', default=RAID_RIGS, help='raid boss rigs lwf/character/raid (LWF + textures) for the Raid Catalog banner')
     ap.add_argument('--catalog-only', action='store_true', help='raid section: only the Raid Catalog banner, not the kept raid cards')
@@ -1750,6 +1792,13 @@ def main():
         return
     if a.section == 'game':
         print('game catalog banner -> %s' % build_game(a.catalog_img))
+        return
+    if a.section == 'multi':
+        with open(a.multi_index, encoding='utf-8') as f:
+            evs = json.load(f).get('events') or []
+        mr = build_multi(evs, a.multi_src or MULTI_SRC, a.multi_img)
+        print('union cross cards: %d originals, %d plates (banner not found: %s) -> %s (bump multi-pages.js MULTI_IMG_VERSION after a '
+              'change, then the master revision)' % (mr['original'], len(mr['missing']), ', '.join(mr['missing']) or 'none', a.multi_img))
         return
     if a.section == 'colosseum':
         cr = build_colosseum(a.colosseum_img)

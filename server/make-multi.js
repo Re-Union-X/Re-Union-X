@@ -5,8 +5,14 @@
 // committed) and the JP map files (jp_data/multi_stage/mp_stg<key>.bin). Output:
 // - master_data multi, multiStage, multiTimemission, multiTalk (only what can be played);
 // - game_data/multi_events.json {events, first} and game_data/multi_report.json {served, leftOut} (generated, git-ignored).
-// A stage is served when its map exists (key = stageBinId || multiStageId) and, once game_data/multi_poi.json (the map import's
-// POI, {mapKey: {enemies: [{id}], chests}}) exists, every enemy of its map is in master_data/enemy.json. Without the source the
+// A stage is served when its map exists (key = stageBinId || multiStageId) and, once game_data/multi_poi.json (the map import of
+// recon/tools/import_multi_stages.py, stage_poi.json format {mapKey: {enemies: [{uid, enemyId, reward, map}], chests: [{uid,
+// reward, kind, map}]}}) exists: its key was imported (else «map not imported»: a map the import left out is never playable),
+// every enemy of its map is in master_data/enemy.json, and every reward row its enemies and chests name exists (the client
+// reads it after /multi/create: missing = crash): a master row, else the donor 2021 row (reward.json of the source, appended to
+// master_data/reward.json; its medals must be served). Event names: the khuxwiki list of the Union Cross events
+// (KHUX_MULTI_WIKI, reference/union_cross/data, local only) by date. The multi rows' bannerUrl is our card of the event
+// (/web/multi/img, recon/tools/make_special_banners.py --section multi), never the original host. Without the source the
 // old placeholder event stays (Prologue stage, always open, so the Union Cross panel does not crash).
 //   node server/make-multi.js   (normally called by make-game-tables.js; then raise KHUX_REVISION)
 'use strict';
@@ -20,6 +26,52 @@ const TO_MS = Date.UTC(2022, 0, 1);
 const DAY = 86400000;
 const SLOTS = 10;
 const CATALOG_URL = '/web/multi'; // server.js respondMultiWeb
+const DEFAULT_WIKI = 'D:/Progetto_Restauro_KH_UX/reference/union_cross/data/khuxwiki_Union_Cross_Quests_wikitext.txt';
+const PT_SHIFT = 7 * 3600000; // the wiki dates are Pacific days: a row start in UTC, 7 h back (rows start 07:00 UTC = midnight PDT, 08:00 UTC = 01:00 PST)
+const bannerKeyOf = (url) => String(url || '').split('/').pop();
+// the card of an event (multi-pages.js serves game_data/multi_img/<trimmed key>.png there)
+const cardUrl = (key) => {
+  const { BASE, MULTI_IMG_VERSION, imgKey } = require('./multi-pages');
+  return `${BASE}/img/v${MULTI_IMG_VERSION}/${encodeURIComponent(imgKey(key))}.png`;
+};
+
+// donor (WW 2021) medal ids -> ours: the same id when it names the same medal, else the one medal of ours with that name and rarity
+// (on a tie the row whose medalId == imageId, else the normal row: no groupId), as make-events.js itemResolver
+function medalMapOf(donorMedals, ourMedals) {
+  const ours = new Map(ourMedals.map((m) => [m.medalId, m])), byName = new Map();
+  for (const m of ourMedals) {
+    const k = `${m.name}|${m.rare}`;
+    if (!byName.has(k)) byName.set(k, []);
+    byName.get(k).push(m);
+  }
+  const out = new Map();
+  for (const d of donorMedals) {
+    const own = ours.get(d.medalId);
+    if (own && own.name === d.name && own.rare === d.rare) { out.set(d.medalId, d.medalId); continue; }
+    let rows = byName.get(`${d.name}|${d.rare}`) || [];
+    if (rows.length > 1) {
+      const same = rows.filter((m) => m.medalId === m.imageId);
+      rows = same.length ? same : rows.filter((m) => !m.groupId);
+    }
+    if (rows.length === 1) out.set(d.medalId, rows[0].medalId);
+  }
+  return out;
+}
+
+// khuxwiki «List of Union Cross Events» rows -> [{name, from, to}] (YYYY-MM-DD, Pacific days). A row with one date lasts a week;
+// the date may lack its second slash («02/2219»); the name is the banner file's without «Union Cross - » and « banner KHUX».
+function wikiPeriods(text) {
+  const out = [];
+  for (const line of String(text || '').split(/\r?\n/)) {
+    const m = /^\|\[\[File:(.+?) banner KHUX\.png[^\]]*\]\]\|\|(.*)$/.exec(line);
+    if (!m) continue;
+    const d = [...m[2].matchAll(/(\d\d)\/(\d\d)\/?(\d\d)\b/g)].slice(0, 2).map((x) => `20${x[3]}-${x[1]}-${x[2]}`);
+    if (!d.length) continue;
+    const to = d[1] || ymd(Date.parse(`${d[0]}T00:00:00Z`) + 6 * DAY);
+    out.push({ name: m[1].replace(/^Union Cross - /, '').trim(), from: d[0], to });
+  }
+  return out;
+}
 
 const ms = (t) => Date.parse(String(t).replace(' ', 'T') + 'Z');
 const ymd = (d) => new Date(d).toISOString().slice(0, 10);
@@ -31,17 +83,35 @@ function build(src, have) {
   const stageIds = stageList.map((s) => s.multiStageId);
   const stageIdSet = new Set(stageIds);
   const stageById = new Map(stageList.map((s) => [s.multiStageId, s]));
-  const poi = have.poi || {};
+  const poi = have.poi || null; // null: no map import yet, the map file is enough
+  const rewardIds = have.rewardIds || null, donorRewards = have.donorRewards || new Map();
+  // donor (WW) medal id -> ours or null (medalMapOf); else the id must be ours as it is (medalIds); neither: no check
+  const medalOf = have.medalOf || (have.medalIds ? (id) => (have.medalIds.has(id) ? id : null) : null);
   const why = new Map(); // stageId -> reason, or null when playable
+  const rewardsOf = (p) => [...new Set([...(p.enemies || []), ...(p.chests || [])].map((x) => x.reward))].sort((a, b) => a - b);
+  const rewardWhy = (p) => {
+    if (!rewardIds) return null;
+    const ids = rewardsOf(p).filter((id) => !rewardIds.has(id));
+    const lost = ids.filter((id) => !donorRewards.has(id));
+    if (lost.length) return `reward rows missing: ${lost.join(', ')}`;
+    for (const id of ids) {
+      const r = donorRewards.get(id);
+      for (let i = 0; i < (r.validReward || 0); i++) {
+        if (r.type[i] === 3 && medalOf && medalOf(r.id[i]) === null) return `reward ${id}: medal ${r.id[i]} not served`;
+      }
+    }
+    return null;
+  };
   const check = (id) => {
     if (why.has(id)) return why.get(id);
     const s = stageById.get(id);
     const key = s.stageBinId || s.multiStageId;
     let r = null;
     if (!have.mapKeys.has(key)) r = 'no map';
-    else if (poi[key]) {
-      const bad = (poi[key].enemies || []).find((e) => !have.enemyIds.has(e.id));
-      if (bad) r = `enemy ${bad.id} missing`;
+    else if (poi && !poi[key]) r = 'map not imported';
+    else if (poi) {
+      const bad = (poi[key].enemies || []).find((e) => !have.enemyIds.has(e.enemyId));
+      r = bad ? `enemy ${bad.enemyId} missing` : rewardWhy(poi[key]);
     }
     why.set(id, r);
     return r;
@@ -88,7 +158,7 @@ function build(src, have) {
   const multi = rows.map(({ m, runs }) => {
     for (const [a, b] of runs) for (const id of stageIds) if (id >= a && id <= b && check(id) === null) served.add(id);
     // Details of the Union Cross panel: the Union Cross Catalog of this server (multi-pages.js), not the original notice host
-    return Object.assign({}, m, { detailUrl: CATALOG_URL,
+    return Object.assign({}, m, { detailUrl: CATALOG_URL, bannerUrl: cardUrl(bannerKeyOf(m.bannerUrl)),
       stageStartId: padTo(runs.map((r) => r[0])), stageEndId: padTo(runs.map((r) => r[1])), weight: padTo(runs.map((r) => r[2])),
     });
   });
@@ -121,8 +191,9 @@ function build(src, have) {
 
   // events: one per banner and run of consecutive weeks
   const byBanner = new Map();
+  const srcBanner = new Map(rows.map(({ m }) => [m.multiId, bannerKeyOf(m.bannerUrl)]));
   for (const m of multi) {
-    const banner = String(m.bannerUrl || '').split('/').pop();
+    const banner = srcBanner.get(m.multiId);
     if (!byBanner.has(banner)) byBanner.set(banner, []);
     byBanner.get(banner).push(m);
   }
@@ -145,10 +216,30 @@ function build(src, have) {
     }
   }
   events.sort((a, b) => a.from.localeCompare(b.from) || a.eventKey.localeCompare(b.eventKey));
+  // name: the wiki period holding the event's first start (Pacific day); the latest such period when two overlap
+  for (const e of events) {
+    const day = ymd(Math.min(...e.rows.map((r) => ms(r.start))) - PT_SHIFT);
+    const hit = (have.wiki || []).filter((p) => p.from <= day && day <= p.to).sort((a, b) => b.from.localeCompare(a.from))[0];
+    if (hit) e.name = hit.name;
+  }
+
+  // reward rows of the served stages that the master lacks: the donor rows, arrays cut to validReward (junk tails in the donor)
+  const rewardRows = [];
+  if (poi && rewardIds) {
+    const need = new Set();
+    for (const s of multiStage) for (const id of rewardsOf(poi[s.stageBinId || s.multiStageId] || {})) if (!rewardIds.has(id)) need.add(id);
+    for (const id of [...need].sort((a, b) => a - b)) {
+      const r = donorRewards.get(id), n = r.validReward || 0, cut = {};
+      for (const [k, v] of Object.entries(r)) cut[k] = Array.isArray(v) ? v.slice(0, n) : v;
+      if (medalOf) cut.id = cut.id.map((x, i) => (cut.type[i] === 3 ? medalOf(x) : x));
+      rewardRows.push(cut);
+    }
+  }
 
   return {
     rows: { multi, multiStage, multiTimemission, multiTalk: src.multiTalk || [] },
     events,
+    rewardRows,
     report: { served: servedIds, leftOut: [...leftOut].sort((a, b) => a[0] - b[0]), slotsFull },
   };
 }
@@ -203,16 +294,33 @@ function patch(masterDir, gameDir) {
   if (!mapKeys.size) console.warn(`multi: no map files in ${mapDir}`);
   let enemyIds = new Set();
   try { enemyIds = new Set(readTable(masterDir, 'enemy').map((e) => e.enemyId)); } catch { /* none */ }
-  let poi = {};
-  try { poi = JSON.parse(fs.readFileSync(path.join(gameDir, 'multi_poi.json'), 'utf8')); } catch { /* none: map check only */ }
-  const out = build(src, { mapKeys, enemyIds, poi });
+  let poi = null;
+  try { poi = JSON.parse(fs.readFileSync(path.join(gameDir, 'multi_poi.json'), 'utf8')); } catch { console.warn('multi: game_data/multi_poi.json absent (recon/tools/import_multi_stages.py): map files only, no enemy / reward check'); }
+  let reward = [], donorRewards = new Map(), medalIds = null, wiki = [];
+  try { reward = readTable(masterDir, 'reward'); } catch { /* none */ }
+  try { donorRewards = new Map(readTable(srcDir, 'reward').map((r) => [r.rewardId, r])); } catch { console.warn(`multi: ${srcDir}/reward.json not readable: stages whose reward rows the master lacks are left out`); }
+  let medalOf = null;
+  try {
+    const ours = readTable(masterDir, 'medal');
+    medalIds = new Set(ours.map((r) => r.medalId));
+    let donorMedals = [];
+    try { donorMedals = readTable(srcDir, 'medal'); } catch { /* none: ids must be ours */ }
+    const map = medalMapOf(donorMedals, ours);
+    medalOf = (id) => (map.has(id) ? map.get(id) : medalIds.has(id) ? id : null);
+  } catch { /* no medal table */ }
+  const wikiFile = process.env.KHUX_MULTI_WIKI || DEFAULT_WIKI;
+  try { wiki = wikiPeriods(fs.readFileSync(wikiFile, 'utf8')); } catch { console.warn(`multi: ${wikiFile} not readable, events without names`); }
+  const rewardIds = new Set(reward.map((r) => r.rewardId));
+  const out = build(src, { mapKeys, enemyIds, poi, rewardIds, donorRewards, medalIds, medalOf, wiki });
   for (const [name, rows] of Object.entries(out.rows)) fs.writeFileSync(path.join(masterDir, name + '.json'), JSON.stringify(rows));
+  if (out.rewardRows.length) fs.writeFileSync(path.join(masterDir, 'reward.json'), JSON.stringify([...reward, ...out.rewardRows]));
   fs.writeFileSync(eventsFile, JSON.stringify({ events: out.events, first: FIRST }));
   fs.writeFileSync(reportFile, JSON.stringify(out.report));
-  console.log(`multi: ${out.report.served.length} stages served, ${out.report.leftOut.length} left out (report game_data/multi_report.json), ${out.events.length} events`);
+  const named = out.events.filter((e) => e.name).length;
+  console.log(`multi: ${out.report.served.length} stages served, ${out.report.leftOut.length} left out (report game_data/multi_report.json), ${out.events.length} events (${named} named), ${out.rewardRows.length} donor reward rows`);
   if (out.report.slotsFull.length) console.warn(`multi: ${out.report.slotsFull.length} rows had more than ${SLOTS} stage runs (stages in the report as 'row slots full')`);
   return out;
 }
 
-module.exports = { build, patch };
+module.exports = { build, patch, wikiPeriods, medalMapOf };
 if (require.main === module) patch(process.env.KHUX_MASTER_DIR || path.join(__dirname, 'master_data'));

@@ -2,7 +2,7 @@
 //   node server/test-make-multi.js
 'use strict';
 const assert = require('assert');
-const { build } = require('./make-multi');
+const { build, wikiPeriods } = require('./make-multi');
 
 let failed = 0;
 const run = (name, fn) => { try { fn(); console.log(`ok ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.message}`); } };
@@ -13,7 +13,7 @@ const stage = (id, extra = {}) => Object.assign({ multiStageId: id, stageBinId: 
 const row = (multiId, start, extra = {}) => Object.assign({ multiId, coinId: 5, useAp: 0, valid: 1,
   stageStartId: pad([100]), stageEndId: pad([100]), weight: pad([10000]), bannerUrl: 'https://x/img/AAA', detailUrl: '',
   startTime: start, endTime: start.replace(/\d\d:\d\d:\d\d$/, '23:59:59'), boardEndTime: '' }, extra);
-const have = (keys, enemies = [], poi = {}) => ({ mapKeys: new Set(keys), enemyIds: new Set(enemies), poi });
+const have = (keys, enemies = [], poi = null, extra = {}) => Object.assign({ mapKeys: new Set(keys), enemyIds: new Set(enemies), poi }, extra);
 const src = (multi, multiStage, multiTimemission = [], multiTalk = []) => ({ multi, multiStage, multiTimemission, multiTalk });
 
 run('only_valid_2017_2021', () => {
@@ -47,8 +47,10 @@ run('stage_needs_map', () => {
   assert.deepStrictEqual(r2.report.leftOut, [[100, 'no map']]);
 });
 
+// game_data/multi_poi.json is in the stage_poi.json format (import_multi_stages.py): enemies [{uid, enemyId, reward, map}]
+const en = (enemyId, reward = 1) => ({ uid: 1, enemyId, reward, map: 0 });
 run('stage_needs_enemies', () => {
-  const poi = { 100: { enemies: [{ id: 1 }, { id: 2 }], chests: [] }, 101: { enemies: [{ id: 1 }], chests: [] } };
+  const poi = { 100: { enemies: [en(1), en(2)], chests: [] }, 101: { enemies: [en(1)], chests: [] } };
   const m = row(1, '2018-03-05 10:00:00', { stageEndId: pad([101]) });
   const r = build(src([m], [stage(100), stage(101)]), have([100, 101], [1], poi));
   assert.deepStrictEqual(r.report.served, [101]);
@@ -113,6 +115,94 @@ run('event_to_uses_row_end_week', () => {
   const r = build(src([row(1, '2018-03-07 10:00:00', { endTime: '2018-03-14 09:00:00' })], [stage(100)]), have([100]));
   assert.strictEqual(r.events[0].from, '2018-03-05');
   assert.strictEqual(r.events[0].to, '2018-03-18');
+});
+
+run('poi_key_unknown', () => {
+  // once the map import ran (poi given), a map key it did not import (rooms not served, a part absent...) is not playable
+  const poi = { 100: { enemies: [en(1)], chests: [] } };
+  const m = row(1, '2018-03-05 10:00:00', { stageEndId: pad([101]) });
+  const r = build(src([m], [stage(100), stage(101)]), have([100, 101], [1], poi));
+  assert.deepStrictEqual(r.report.served, [100]);
+  assert.deepStrictEqual(r.report.leftOut, [[101, 'map not imported']]);
+  // without the import (poi null) the map file is enough
+  const r2 = build(src([m], [stage(100), stage(101)]), have([100, 101], [1], null));
+  assert.deepStrictEqual(r2.report.served, [100, 101]);
+});
+
+run('reward_rows_from_donor', () => {
+  const poi = {
+    100: { enemies: [en(1, 63100)], chests: [{ uid: 9, reward: 800001, kind: 1, map: 0 }] },
+    101: { enemies: [en(1, 63000)], chests: [] },             // row in no table
+    102: { enemies: [en(1, 63431)], chests: [] },             // donor row naming a medal we do not serve
+    103: { enemies: [en(1, 1)], chests: [{ uid: 9, reward: 80, kind: 1, map: 0 }] }, // master rows only
+  };
+  const donor = new Map([
+    [63100, { rewardId: 63100, validReward: 2, display: [2, 2, 7, 7], type: [32, 3, 99, 99], id: [0, 22525, 5, 5], assignSkillType: [1, 1, 9, 9],
+      assignSkillId: [0, 0, 9, 9], assignSkillLv: [1, 1, 9, 9], num: [10, 1, 9, 9], odds: [10000, 2500, 0, 0] }],
+    [800001, { rewardId: 800001, validReward: 1, display: [1], type: [32], id: [0], assignSkillType: [1], assignSkillId: [0], assignSkillLv: [1], num: [10], odds: [10000] }],
+    [63431, { rewardId: 63431, validReward: 2, display: [2, 2], type: [32, 3], id: [0, 21494], assignSkillType: [1, 1], assignSkillId: [0, 0], assignSkillLv: [1, 1], num: [50, 1], odds: [10000, 800] }],
+    [80, { rewardId: 80, validReward: 1, type: [8], id: [0], num: [1], odds: [1], display: [1], assignSkillType: [0], assignSkillId: [0], assignSkillLv: [0] }],
+  ]);
+  const m = row(1, '2018-03-05 10:00:00', { stageEndId: pad([103]) });
+  const r = build(src([m], [100, 101, 102, 103].map((i) => stage(i))), have([100, 101, 102, 103], [1], poi,
+    { rewardIds: new Set([1, 80]), donorRewards: donor, medalIds: new Set([22525]) }));
+  assert.deepStrictEqual(r.report.served, [100, 103]);
+  assert.deepStrictEqual(r.report.leftOut, [[101, 'reward rows missing: 63000'], [102, 'reward 63431: medal 21494 not served']]);
+  // donor rows only for the served stages' ids the master lacks, arrays cut to validReward (the donor tails are junk)
+  assert.deepStrictEqual(r.rewardRows.map((x) => x.rewardId), [63100, 800001]);
+  assert.deepStrictEqual(r.rewardRows[0].type, [32, 3]);
+  assert.deepStrictEqual(r.rewardRows[0].num, [10, 1]);
+});
+
+run('reward_medals_mapped_by_name', () => {
+  // the donor rows name WW medal ids; ours differ (Roboloid ids): mapped by name and rarity as make-events.js does
+  const { medalMapOf } = require('./make-multi');
+  const map = medalMapOf(
+    [{ medalId: 22525, name: 'Hayner B', rare: 5 }, { medalId: 21494, name: 'Winnie the Pooh B', rare: 4 }, { medalId: 777, name: 'Nobody', rare: 3 }],
+    [{ medalId: 301047, imageId: 301047, name: 'Hayner B', rare: 5 }, { medalId: 301048, imageId: 301048, name: 'Hayner B', rare: 6 },
+      { medalId: 301073, imageId: 301073, name: 'Winnie the Pooh B', rare: 4 }, { medalId: 1301073, imageId: 301073, name: 'Winnie the Pooh B', rare: 4, groupId: 301073 }]);
+  assert.deepStrictEqual([...map.entries()].sort((a, b) => a[0] - b[0]), [[21494, 301073], [22525, 301047]]);
+  const poi = { 100: { enemies: [en(1, 63100)], chests: [] }, 101: { enemies: [en(1, 63200)], chests: [] } };
+  const donor = new Map([
+    [63100, { rewardId: 63100, validReward: 2, display: [2, 2], type: [32, 3], id: [0, 22525], assignSkillType: [1, 1], assignSkillId: [0, 0], assignSkillLv: [1, 1], num: [10, 1], odds: [10000, 2500] }],
+    [63200, { rewardId: 63200, validReward: 1, display: [2], type: [3], id: [777], assignSkillType: [1], assignSkillId: [0], assignSkillLv: [1], num: [1], odds: [100] }],
+  ]);
+  const m = row(1, '2018-03-05 10:00:00', { stageEndId: pad([101]) });
+  const r = build(src([m], [stage(100), stage(101)]), have([100, 101], [1], poi, { rewardIds: new Set([1]), donorRewards: donor, medalOf: (id) => map.get(id) ?? null }));
+  assert.deepStrictEqual(r.report.served, [100]);
+  assert.deepStrictEqual(r.report.leftOut, [[101, 'reward 63200: medal 777 not served']]);
+  assert.deepStrictEqual(r.rewardRows[0].id, [0, 301047]);
+});
+
+run('banner_url_is_our_card', () => {
+  const r = build(src([row(1, '2018-03-05 10:00:00', { bannerUrl: 'https://gdl.example/img/98XAN9p8u ' })], [stage(100)]), have([100]));
+  // the original host is never served: the panel banner is our card of the event (/web/multi/img, trimmed key)
+  assert.ok(/^\/web\/multi\/img\/v\d+\/98XAN9p8u\.png$/.test(r.rows.multi[0].bannerUrl), r.rows.multi[0].bannerUrl);
+  assert.strictEqual(r.events[0].eventKey, '98XAN9p8u ');
+});
+
+run('names_from_wiki', () => {
+  const text = [
+    '|[[File:Union Cross - Get Moogle Avatar Parts! banner KHUX.png|300px]]||03/05/18 - 03/11/18||[[Moogle Doll]]||',
+    '|[[File:Union Cross 4 banner KHUX.png|300px]]||rowspan="2"|03/12/18 - 03/18/18||x||',
+    '|[[File:Union Cross - Vs Organization XIII\'s Larxene banner KHUX.png|300px]]||04/0218||[[Special Board]]||',
+    '|[[File:Union Cross - Defeat Flame Core! banner KHUX.png|300px]]||05/07/18||[[Completion Rewards]]||',
+  ].join('\n');
+  const w = wikiPeriods(text);
+  assert.deepStrictEqual(w.map((p) => [p.name, p.from, p.to]), [
+    ['Get Moogle Avatar Parts!', '2018-03-05', '2018-03-11'],
+    ['Union Cross 4', '2018-03-12', '2018-03-18'],
+    ["Vs Organization XIII's Larxene", '2018-04-02', '2018-04-08'],   // one date: a week
+    ['Defeat Flame Core!', '2018-05-07', '2018-05-13'],
+  ]);
+  const r = build(src([
+    row(1, '2018-03-05 08:00:00'),                                   // 00:00 PT on 03-05
+    row(2, '2018-03-13 10:00:00', { bannerUrl: 'https://x/img/BBB' }),
+    row(3, '2018-06-04 10:00:00', { bannerUrl: 'https://x/img/CCC' }), // no wiki period
+    row(4, '2018-05-07 07:00:00', { bannerUrl: 'https://x/img/DDD' }), // 07:00 UTC = midnight PDT: the Monday of the period
+  ], [stage(100)]), have([100], [], null, { wiki: w }));
+  const byKey = Object.fromEntries(r.events.map((e) => [e.eventKey, e.name]));
+  assert.deepStrictEqual(byKey, { AAA: 'Get Moogle Avatar Parts!', BBB: 'Union Cross 4', CCC: undefined, DDD: 'Defeat Flame Core!' });
 });
 
 console.log(failed ? `test-make-multi: ${failed} FAILED` : 'test-make-multi: OK');
