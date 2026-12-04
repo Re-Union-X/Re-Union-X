@@ -557,6 +557,8 @@ def build_all(index, src_dir, out_dir, mode, enemies=None, rules=None):
         save_catalog(special_option(CATALOG_CHOICE['special'], src_dir, enemies), os.path.join(out_dir, '%d.png' % cat['evStageId']))
         n['catalog'] += 1
     for e in index.get('entries', []):
+        if e.get('absent') or not e.get('evStageId'):   # I-348 part 4: absent week versions have no quest and no banner
+            continue
         p = os.path.join(src_dir, e['banner']) if e.get('banner') else None
         rc = (camps.get(e.get('key')) or {}).get('reconstruct')
         if p and os.path.exists(p):

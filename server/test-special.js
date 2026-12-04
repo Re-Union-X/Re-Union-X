@@ -267,5 +267,19 @@ check(!sp.resetDue(e('x', 9, {}), full, 10, 11, g1), 'resetDue no group false');
   check(sp.lockOf(cv, { weekday: 'Mon', vip: false, pinned: false }) === 1, 'I-353: cid-vip-mon locked on Monday without VIP');
   check(sp.lockOf(cv, { weekday: 'Mon', vip: true, pinned: false }) === 0, 'I-353: cid-vip-mon open on Monday with VIP');
 }
+// I-348 part 4: an absent week version (2021 master week without a quest of the set) hides the set's fallback in the Shop
+// weeks that start inside it; it never wins by overlap, so a Shop week straddling into it keeps today's listing
+{
+  const E = (key, extra = {}) => ({ key, name: key, family: 'SQ22', periods: [5], days: 'all', vip: true, removed: '', ...extra });
+  const W = (set, start, extra = {}) => E(`${set}@${start}`, { weekOf: set, campaign: { start, end: new Date(Date.parse(start + 'T00:00:00Z') + 6 * 864e5).toISOString().slice(0, 10) }, ...extra });
+  const ix = { entries: [E('gems'), E('jew'), W('gems', '2020-12-21', { absent: true }), W('gems', '2020-12-28'), W('jew', '2020-12-21'),
+    W('jew', '2020-12-28', { absent: true }), W('jew', '2021-02-22')] };
+  const at = (from, to) => keysOf(sp.currentEntries(ix, { period: 5, shopFrom: from, shopTo: to }));
+  check(at('2020-12-24', '2020-12-30') === 'jew@2020-12-21', `absent week hides the fallback (${at('2020-12-24', '2020-12-30')})`);
+  check(at('2020-12-31', '2021-01-06') === 'gems@2020-12-28', `absent jewels week: nothing; gems version listed (${at('2020-12-31', '2021-01-06')})`);
+  check(at('2021-02-25', '2021-03-03') === 'gems,jew@2021-02-22', `last donor week (${at('2021-02-25', '2021-03-03')})`);
+  check(at('2021-03-04', '2021-03-10') === 'gems,jew', `after the window: fallbacks (${at('2021-03-04', '2021-03-10')})`);
+  check(at('2020-12-17', '2020-12-23') === 'gems,jew@2020-12-21', `a Shop week straddling into an absent week keeps the fallback (${at('2020-12-17', '2020-12-23')})`);
+}
 if (errors.length) { console.error(`test-special: FAIL\n- ${errors.join('\n- ')}`); process.exit(1); }
 console.log('test-special: OK');

@@ -68,18 +68,23 @@ const currentEntries = (index, { period, shopFrom, shopTo, weekday }) => {
   const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
   const overlap = (en) => days(en.campaign.start > shopFrom ? en.campaign.start : shopFrom, en.campaign.end < shopTo ? en.campaign.end : shopTo);
   const keep = new Set();
-  for (const set of weekly) {
+  // I-348 part 4: an absent version (2021 master week without a quest of the set) counts only when it holds shopFrom: then
+  // the set shows nothing that week; it never wins by overlap (a Shop week only straddling into it keeps its listing)
+  for (const set of [...weekly]) {
     const vs = list.filter((en) => en.weekOf === set);
     const hold = vs.filter((en) => en.campaign.start <= shopFrom && en.campaign.end >= shopFrom);
+    const real = vs.filter((en) => !en.absent);
     if (hold.length) hold.forEach((en) => keep.add(en));
-    else keep.add(vs.reduce((a, b) => (overlap(b) > overlap(a) || (overlap(b) === overlap(a) && (b.campaign.start > a.campaign.start
+    else if (real.length) keep.add(real.reduce((a, b) => (overlap(b) > overlap(a) || (overlap(b) === overlap(a) && (b.campaign.start > a.campaign.start
       || (b.campaign.start === a.campaign.start && b.evStageId > a.evStageId))) ? b : a)));
+    else weekly.delete(set);
   }
   list = list.filter((en) => !en.weekOf || keep.has(en));
   // the versions take the place of their set's entry (the tab keeps its order)
   const listed = new Set(list.map((en) => en.key));
   return list.filter((en) => !(en.weekOf && listed.has(en.weekOf)))
-    .flatMap((en) => (weekly.has(en.key) ? list.filter((v) => v.weekOf === en.key) : [en]));
+    .flatMap((en) => (weekly.has(en.key) ? list.filter((v) => v.weekOf === en.key) : [en]))
+    .filter((en) => !en.absent);
 };
 
 // a quest can be pinned only when its period is already past, a campaign week also once its week is over (pinnable)

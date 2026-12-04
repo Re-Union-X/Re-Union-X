@@ -60,6 +60,14 @@ try:
         {'key': 'b', 'evStageId': 7302, 'name': 'Beta', 'family': 'SQ13', 'banner': 'Special - Beta banner KHUX.png', 'removed': ''},
         {'key': 'cv', 'evStageId': 7303, 'name': 'Beta', 'family': 'SQ13', 'banner': 'Special - Beta banner KHUX.png', 'removed': '', 'vip': True}]}
     m.build_all(vix, src, vout, 'full')
+    # I-348 part 4: an absent week version (evStageId null, no quest that week) gets no banner and does not stop the run
+    aout = os.path.join(tmp, 'aout')
+    try:
+        m.build_all({'catalog': {}, 'entries': [{'key': 'g@2020-12-21', 'evStageId': None, 'name': 'Beta', 'family': 'SQ22', 'banner': '',
+                                                 'removed': '', 'vip': True, 'absent': True}]}, src, aout, 'full')
+        check(not [f for f in os.listdir(aout) if f.endswith('.png')] if os.path.isdir(aout) else True, 'absent version: no banner file')
+    except Exception as ex:  # noqa: BLE001
+        errors.append('absent version stops build_all: %s' % ex)
     _d = lambda p, q: max(abs(a - b) for a, b in zip(p, q))
     vb, pb = (Image.open(os.path.join(vout, '%d.png' % i)).convert('RGB') for i in (7301, 7302))
     tr, tg, tb = vb.getpixel((4, 20))

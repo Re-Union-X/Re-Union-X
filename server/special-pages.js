@@ -333,11 +333,13 @@ function campaignStatus(en, ctx, { pinned, current }) {
 
 // shared by catalogue and details: entries of the catalogue, keys, the pinned entry and the quests of this Shop week
 function pageData(index, ctx) {
-  const entries = index.entries.filter((en) => en.periods && en.key !== 'catalog' && !en.training);
+  // absent week versions (I-348 part 4) hide their set in the current week like the Special tab, but are never shown
+  const listed = index.entries.filter((en) => en.periods && en.key !== 'catalog' && !en.training);
+  const entries = listed.filter((en) => !en.absent);
   const byKey = new Map(index.entries.map((en) => [en.key, en]));
   const pinned = byKey.get(ctx.pinnedKey || '');
   // quests of this Shop week, as the Special tab lists them (special.specialEvents): ctx.period / shopFrom / shopTo
-  const current = new Set(ctx.period === undefined ? [] : special.currentEntries({ entries }, ctx));
+  const current = new Set(ctx.period === undefined ? [] : special.currentEntries({ entries: listed }, ctx));
   return { entries, byKey, pinned, current };
 }
 const keepButton = (id, on, extra = '', cls = '') => `<a href="#" class="pk${cls}" data-id="${id}" data-on="${on}" data-pin="${on === 1 ? `/web/special/pin/${id}` : '/web/special/unpin'}"${extra}>${on === 1 ? KEEP_LABEL : REMOVE_LABEL}</a>`;
@@ -458,7 +460,8 @@ const isCampaignRow = (en) => en.campaign && !en.weekOf;
 const startOf = (en) => (en.campaign ? en.campaign.start : en.from || '');
 function familiesOf(entries) {
   const out = [], byTitle = new Map();
-  for (const en of entries.filter((x) => !isCampaignRow(x))) {
+  // I-348 part 4: absent week versions (no quest that week) are not quests of the catalogue
+  for (const en of entries.filter((x) => !isCampaignRow(x) && !x.absent)) {
     const t = familyTitle(en.name);
     if (!byTitle.has(t)) { const f = { title: t, list: [], campaign: false }; out.push(f); byTitle.set(t, f); }
     byTitle.get(t).list.push(en);

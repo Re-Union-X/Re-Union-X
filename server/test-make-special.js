@@ -455,6 +455,8 @@ check(index.catalog.dummyEnemyId === ms.DUMMY_ENEMY_ID && (index.catalog.rewardI
     check(sk.submissionItemId?.[0] === 90126 && sk.submissionSkillType?.[0] === 3 && sk.submissionSkillId?.[0] === 77 && sk.submissionSkillLv?.[0] === 20, `skill kept (${sk.submissionSkillType} ${sk.submissionSkillId} ${sk.submissionSkillLv})`);
     check(V('gems@2021-02-08').evStageId === 7790, 'frozen id kept for a donor week version');
     check(V('gems@2021-02-08').banner === 'Special - VIP WW2021 k9Gems banner KHUX.png' && V('gems@2021-02-08#2').banner === '', `banner: the donor row's original (${V('gems@2021-02-08').banner} / ${V('gems@2021-02-08#2').banner})`);
+    const famD = require('./special-pages').familiesOf(od.index.entries);
+    check(!famD.some((f) => f.list.some((x) => x.absent) || (f.versions || []).some((x) => x.absent)), 'catalogue page: absent versions left out');
     const ab = V('gems@2020-12-21');
     check(ab && ab.absent === true && !(ab.stageIds || []).length && !od.evStageRows.some((r) => r.eventStageId === ab.evStageId), `absent version for a set missing in a donor week (${JSON.stringify(ab)})`);
     check(!V('medal@2020-12-28#x') && V('medal@2020-12-28') && V('medal@2020-12-28').absent === true, 'medal absent on 2020-12-28');
