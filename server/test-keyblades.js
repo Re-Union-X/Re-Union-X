@@ -39,6 +39,9 @@ const L10 = (r) => r.lv10 ?? r.lv * 10;
 // id dei materiali senza id nella khuxwiki (Trophy NI/CS/CK -> 61/62/63, make-trophy-materials.js)
 const { materialIdOf, ensureTable } = require('./make-keyblade-levels');
 const wiki = ensureTable();
+// I-379: private extract of the 2021 WW master (optional: without it the khuxwiki check stays)
+const kb2021 = (() => { try { return JSON.parse(fs.readFileSync(process.env.KHUX_KEYBLADE_2021
+  || 'D:/Progetto_Restauro_KH_UX/private/donations/relux_2026-11/verified/keyblade_levels_2021.json', 'utf8')); } catch { return null; } })();
 
 // ---- 1. tabelle: catene +0..+60 per serie ---------------------------------------------------
 const chains = new Map();
@@ -84,7 +87,13 @@ for (const c of series) {
       check(materials.has(r.needMaterialId[i]), `${r.name}: materiale ${r.needMaterialId[i]} assente da material.json`);
       check(r.needMaterialNum[i] > 0, `${r.name}: quantita' ${r.needMaterialNum[i]}`);
     }
-    if (wl) {
+    const d21 = kb2021?.rows[r.name]; // I-379: the 2021 master (make-keyblade-levels.js overlay2021) rules over the khuxwiki
+    if (d21) {
+      const want = d21.needMaterialId.map((id, i) => `${id}x${d21.needMaterialNum[i]}`).join(' ');
+      const got = r.needMaterialId.slice(0, n).map((id, i) => `${id}x${r.needMaterialNum[i]}`).join(' ');
+      check(want === got, `${r.name}: materiali ${got} / 2021 ${want}`);
+      for (const k of ['partnerRate', 'lv']) check(r[k] === d21[k], `${r.name}: ${k} ${r[k]} / 2021 ${d21[k]}`);
+    } else if (wl) {
       const want = wl.mat.map((x) => [materialIdOf(x), x[1]]).filter(([id]) => id && materials.has(id)).map(([id, k]) => `${id}x${k}`).join(' ');
       const got = r.needMaterialId.slice(0, n).map((id, i) => `${id}x${r.needMaterialNum[i]}`).join(' ');
       check(want === got, `${r.name}: materiali ${got} / khuxwiki ${want}`);

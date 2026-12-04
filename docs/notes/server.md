@@ -561,6 +561,10 @@ The screens have their own APIs, described in the area files: medals
   Breaker +35: the 5.0.1 ones kept). Removed the Trophy NI/CS/CK of Bad Guy Breaker (missing from
   `material`). Beyond +35 (+35.1..+60 of the last version, with the passives) no: `lv` is an integer, 5.0.1
   ends at +35.
+  I-379 (04-12): after building the rows, `overlay2021` copies by name from the 2021 WW live master (private
+  extract `keyblade_levels_2021.json`, env `KHUX_KEYBLADE_2021`) `partnerRate` (the wiki formula was wrong; the 2017
+  SE master agrees with 2021), `lv` (36..285 above +35; `lv10` stays ours for the server), pose, `accord`/`dlaccord`
+  and the materials. Ids stay ours (Bad Guy Breaker +51..+60 = 16510..16600). Without the extract the wiki values stay.
 - `POST /keyblade/enhance` (action 54, «Strengthen»; body `{userKeybladeId}`):
   `server/keyblade-evo.js` removes the materials of the row,
   moves to `evolveId` (Starlight in `player.starlightKeybladeId`, the others in `player.keyblades`),

@@ -96,6 +96,31 @@ function ensureTable(refPath) {
   return table;
 }
 
+// I-379 (user 04-12): the 2021 WW live master (ReLux extract, matched by name) replaces the wiki-derived values of
+// partnerRate (the wiki formula is wrong: the 2017 SE master agrees with the 2021 one), lv above +35 (monotone index
+// 36..285; lv10 stays ours), pose (rotation/scaling/ofsX/ofsY), accord/dlaccord and the upgrade materials. keybladeId and
+// evolveId stay ours (Bad Guy Breaker +51..+60 keep series*1000 + lv*10: saves hold these ids)
+const KB_2021 = process.env.KHUX_KEYBLADE_2021
+  || 'D:\\Progetto_Restauro_KH_UX\\private\\donations\\relux_2026-11\\verified\\keyblade_levels_2021.json';
+function overlay2021(rows, materials) {
+  let data;
+  try { data = load(KB_2021); } catch { console.log(`! ${KB_2021} not readable: wiki values kept`); return 1; }
+  let n = 0, changed = 0, warn = 0;
+  for (const r of rows) {
+    const d = data.rows[r.name];
+    if (!d) { warn++; console.log(`! ${r.name}: not in the 2021 master`); continue; }
+    if (d.validConsist !== r.validConsist) { warn++; console.log(`! ${r.name}: slots ${r.validConsist} / 2021 ${d.validConsist}, kept`); continue; }
+    const bad = d.needMaterialId.filter((id) => !materials.has(id));
+    if (bad.length) { warn++; console.log(`! ${r.name}: 2021 materials ${bad} not in material.json, kept`); continue; }
+    const before = JSON.stringify(r);
+    for (const k of data.fields) r[k] = d[k];
+    if (JSON.stringify(r) !== before) changed++;
+    n++;
+  }
+  console.log(`2021 master (I-379): ${n} rows matched, ${changed} changed`);
+  return warn;
+}
+
 function main() {
   const args = process.argv.slice(2);
   const tableOnly = args.includes('--table-only');
@@ -203,6 +228,7 @@ function main() {
     for (const [n, a, d] of data.subslots) subslots.push({ subslotId: category * 1000 + n, category, slotNumber: n, attribute: a, darklight: d });
     console.log(`${base.name}: +0..+${ext.length ? ext[ext.length - 1].lv : top}, ${data.subslots.length} sub-slot`);
   }
+  warn += overlay2021(rows, materials);
   rows.sort((a, b) => a.category - b.category || (a.lv10 ?? a.lv * 10) - (b.lv10 ?? b.lv * 10));
   save(kbFile, rows);
   save(path.join(MASTER, 'keybladeSubslot.json'), subslots);
