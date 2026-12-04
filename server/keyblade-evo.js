@@ -191,12 +191,13 @@ function makeKeybladeEvo(ctx) {
     }
     return 0;
   }
-  function subslotRate(k) {
+  // skipId: the rate without that medal (preremove, I-038)
+  function subslotRate(k, skipId = 0) {
     const byId = new Map(ctx.masterRows('medal').map((r) => [r.medalId, r]));
     const byUser = new Map(ctx.userMedalList().map((m) => [m.userMedalId, m]));
     let sum = 0;
     for (const s of subslotMedals(k)) {
-      if (!s.userMedalId) continue;
+      if (!s.userMedalId || (skipId && s.userMedalId === skipId)) continue;
       sum += TIER_SUBSLOT[medalTier(byId, byId.get(byUser.get(s.userMedalId)?.medalId))] || 0;
     }
     return sum * SUBSLOT_SCALE;
@@ -208,6 +209,19 @@ function makeKeybladeEvo(ctx) {
       subslotRate: subslotRate(k), // uint
       subslots: subslotMedals(k), // {slotNumber, userMedalId uint64}, 0 = vuoto
     }));
+  }
+
+  // GET /user/medal/preremove (236) removeSubslots (I-038): {userKeybladeId, subslotNumber, subslotRate, updateSubslotRate} for every
+  // sub-slot holding the medal; the rates in the unit of userKeybladeSubslots[].subslotRate (the popup shows «+x -> +y»)
+  function subslotRemovals(userMedalId) {
+    const id = Number(userMedalId), out = [];
+    for (const k of ctx.ownedKeyblades()) {
+      const slots = subslotMedals(k).filter((s) => s.userMedalId === id);
+      if (!slots.length) continue;
+      const now = subslotRate(k), after = subslotRate(k, id);
+      for (const s of slots) out.push({ userKeybladeId: k.userKeybladeId, subslotNumber: s.slotNumber, subslotRate: now, updateSubslotRate: after });
+    }
+    return out;
   }
 
   // subslotRate di userKeyblades[]: il moltiplicatore dei sub-slot della riga keyblade
@@ -340,7 +354,7 @@ function makeKeybladeEvo(ctx) {
 
   return {
     respondEnhance, respondBurstMax, respondSubslot, userKeybladeSubslotsData, subslotMaxNum, keybladeSubslotRate,
-    starlightKeybladeId, removeMedal, respondPassiveList, respondPassivePage,
+    starlightKeybladeId, removeMedal, subslotRemovals, respondPassiveList, respondPassivePage,
   };
 }
 

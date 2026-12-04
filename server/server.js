@@ -4941,6 +4941,17 @@ function deckMedalIds() {
 // {"removeUserMedalId":2}. Lo slot del deck torna vuoto (0). Risposta:
 // userKeyblades, userDecks, petSubslots,
 // subslotMaxNum + userKeybladeSubslots.
+// GET /user/medal/preremove (236) removeDecks (I-038): {userKeybladeId, userDeckId, slotNumber 1-based, isRemovePetBaseSlot} for every
+// normal deck holding the medal, among the decks the client holds (userDecksData); the deck's pet 6th slot: slotNumber 6, flag 1
+function deckRemovals(userMedalId) {
+  const id = Number(userMedalId), out = [];
+  if (!(id > 0)) return out;
+  for (const d of userDecksData()) {
+    (d.deckMedals || []).forEach((x, i) => { if (Number(x) === id) out.push({ userKeybladeId: d.userKeybladeId, userDeckId: d.userDeckId, slotNumber: i + 1, isRemovePetBaseSlot: 0 }); });
+    if (Number(d.petBaseSlotMedal) === id) out.push({ userKeybladeId: d.userKeybladeId, userDeckId: d.userDeckId, slotNumber: 6, isRemovePetBaseSlot: 1 });
+  }
+  return out;
+}
 function respondMedalRemove(res, body) {
   const id = Number(body?.removeUserMedalId);
   player.deck = deckMedalIds().map((x) => (x === id ? 0 : x));
@@ -4948,6 +4959,8 @@ function respondMedalRemove(res, body) {
   for (const d of Object.values(player.keybladeDecks || {})) d.forEach((x, i) => { if (x === id) d[i] = 0; });
   for (const set of Object.values(player.keybladeDeckSets || {})) for (const n of [2, 3]) (set[n] || []).forEach((x, i) => { if (x === id) set[n][i] = 0; });
   if (PET_ENABLED) pet().onMedalRemoved(id); // Gear del pet e 6° slot dei deck
+  kbEvo().removeMedal(id); // I-038: the Keyblade sub-slots too
+  try { pvp().removeMedal(id); } catch (e) { console.log(`  [unequip] pvp: ${e.message}`); } // I-038: PvP setups and pet slots
   savePlayer();
   console.log(`  [unequip] ${id}: deck ${player.deck.join(',')}`);
   send(res, 200, {
@@ -6739,6 +6752,7 @@ function pet() {
     realNow, outTime, monthIndex: clock.monthIndex, weekEnd: clock.weekEnd, monthEnd: clock.monthEnd,
     medalResumption: medalResumptionData, vipUntil, monthlyUntil,
     pvpRemovals: (ids) => { try { return pvp().removals(ids); } catch (e) { return []; } },
+    deckRemovals, subslotRemovals: (id) => kbEvo().subslotRemovals(id), // I-038
   });
 }
 // I-329: the Spirit unlocks after Story Quest 14 «The Mine Pt. 2» (reference/pet/NOTE.md §1), not from the tutorial.
@@ -7009,7 +7023,7 @@ module.exports._test = {
   // server/test-achievements.js (I-037)
   respondStageAchievements, raidEventsNow: (ms) => raid().events(ms),
   // server/test-special-server.js (scheda Special)
-  respondStageEvent, respondStageContinue, specialCtx, isSpecialStage, specialEvents: specialEventsNow, specialIndex, respondSpecialWeb, respondSpecialPost, ret, WEB_BASE,
+  deckRemovals, respondStageEvent, respondStageContinue, specialCtx, isSpecialStage, specialEvents: specialEventsNow, specialIndex, respondSpecialWeb, respondSpecialPost, ret, WEB_BASE,
   weekIndex: clock.weekIndex,
   // server/test-gacha-server.js
   sessionRealMs, handler, sanitizeBanners, gachaCatalog, gachaShopList, respondGachaList, respondGachaDraw, respondPetDraw, respondGachaWeb, respondGachaPost, reloadGachaBanners, grantItem, maxMedal, stackedMedalList, medalCells, inventoryBlocks,

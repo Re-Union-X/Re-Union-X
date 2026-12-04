@@ -111,6 +111,9 @@ function routesPvp(deps) {
     return rules.removalsOf(state(), userMedalIds, answeredKeyblades().kbs);
   }
 
+  // POST /user/medal/remove (I-038): the removed medal leaves the PvP setups and pet slots
+  function removeMedal(userMedalId) { rules.removeMedalFrom(state(), userMedalId); }
+
   // ---- battle loop (Part 3) ----
   // the player's snapshot with the setups in play (the ones /pvp/keyblade answers)
   function snapshot() {
@@ -467,7 +470,7 @@ function routesPvp(deps) {
     return { rankingStatus: w ? STATUS_LIVE : STATUS_NO_EVENT, userPvpRanking: { rank: 0, class: 0, point: 0 } };
   }
 
-  return { respond, liveWeek, servedRows, achievementsRanking, removals, settleWeeks, pendingResult, rewardCheck };
+  return { respond, liveWeek, servedRows, achievementsRanking, removals, removeMedal, settleWeeks, pendingResult, rewardCheck };
 }
 const PAST = ['2015-01-01 00:00:00', '2015-01-07 23:59:59'];
 const STATUS_LIVE = 2, STATUS_NO_EVENT = 5;

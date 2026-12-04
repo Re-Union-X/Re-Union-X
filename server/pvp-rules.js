@@ -239,9 +239,24 @@ function removalsOf(state, userMedalIds, kbIds) {
   const out = [];
   for (const kb of Object.keys(state.decks).map(Number).filter((k) => !kbIds || kbIds.includes(k)).sort((a, b) => a - b)) {
     (state.decks[kb] || []).forEach((id, i) => { if (gone.has(id)) out.push({ userKeybladeId: kb, slotNumber: i + 1, isRemovePetBaseSlot: 0 }); });
+    // the PvP pet 6th slot (I-038: the popup shows slot 5 when isRemovePetBaseSlot is set; slotNumber 6 is ours)
+    if (gone.has(Number((state.pets || {})[kb]) || 0)) out.push({ userKeybladeId: kb, slotNumber: 6, isRemovePetBaseSlot: 1 });
   }
   return out;
 }
 
+// POST /user/medal/remove (I-038): the medal leaves every PvP setup and pet slot; a touched setup counts as saved by the player,
+// so deckSetups does not refill the emptied slot with the same medal at the next /pvp/keyblade (the client asks it right after)
+function removeMedalFrom(state, userMedalId) {
+  const id = Number(userMedalId);
+  for (const kb of Object.keys(state.decks || {})) {
+    const d = state.decks[kb] || [];
+    if (!d.some((x) => Number(x) === id)) continue;
+    state.decks[kb] = d.map((x) => (Number(x) === id ? 0 : x));
+    (state.saved ||= {})[kb] = true;
+  }
+  for (const kb of Object.keys(state.pets || {})) if (Number(state.pets[kb]) === id) state.pets[kb] = 0;
+}
+
 module.exports = { TRIES_PER_DAY, VIP_TRIES_BONUS, WIN_POINTS, OTHER_POINTS, newState, pickWeek, triesPerDay, triesLeft, useTry,
-  startBattle, clearBattle, scoreRowsDue, markPaid, NUM_PARTICIPANT, rankOf, topEnd, bracketOf, cutoffs, weeksToSettle, PVP_MISSIONS, PVP_WEEKLY, pvpMissionIds, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf };
+  startBattle, clearBattle, scoreRowsDue, markPaid, NUM_PARTICIPANT, rankOf, topEnd, bracketOf, cutoffs, weeksToSettle, PVP_MISSIONS, PVP_WEEKLY, pvpMissionIds, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf, removeMedalFrom };

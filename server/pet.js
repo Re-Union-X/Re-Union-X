@@ -485,6 +485,9 @@ function makePet(ctx) {
     body.updatePetRank = petSubslotData(ids.filter((x) => x !== id)).rank;
     // the PvP setups holding the medal (PvP Part 2, routes-pvp.js pvpRemovals; element {userKeybladeId, slotNumber, isRemovePetBaseSlot})
     if (ctx.pvpRemovals && id > 0) body.removePvpDecks = ctx.pvpRemovals([id]);
+    // the normal decks and the Keyblade sub-slots holding it (I-038: the popup listed only the Spirit and PvP rows)
+    if (ctx.deckRemovals && id > 0) body.removeDecks = ctx.deckRemovals(id);
+    if (ctx.subslotRemovals && id > 0) body.removeSubslots = ctx.subslotRemovals(id);
     ctx.send(res, 200, body);
   }
 
