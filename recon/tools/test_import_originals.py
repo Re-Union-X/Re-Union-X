@@ -194,8 +194,14 @@ for n in WW_TUTORIALS:
 for n in (52, 53, 54, 63):
     tr = [r for r in rows if r['dest'] == 'img/tutorial/tutorial_%d.png' % n]
     assert tr and tr[-1]['src'] == '=img/tutorial/tutorial_%d.png' % n, 'originals.tsv: Spirit page %d changed' % n
-assert not [r for r in rows if r['dest'] in ('img/tutorial/tutorial_%d.png' % n for n in (48, 49, 50, 51, 64, 65))], \
-    'originals.tsv: a tutorial with no trusted WW copy (48-51 not at the 2018 offset, 64/65 pack only) is served'
+# no trusted WW copy (48-51 not at the 2018 offset, 64/65 pack only): the pack copies are never served; 49-51 and 65 are the
+# English rebuilds of section 71 (user 04-12-2026), 48 and 64 stay unserved
+assert not [r for r in rows if r['dest'] in ('img/tutorial/tutorial_%d.png' % n for n in (48, 64))], \
+    'originals.tsv: tutorial 48 / 64 (no trusted WW copy) is served'
+for n in (49, 50, 51, 65):
+    tr = [r for r in rows if r['dest'] == 'img/tutorial/tutorial_%d.png' % n]
+    assert tr and tr[-1]['sources'] == ['loc'] and tr[-1]['src'] == '=img/tutorial/tutorial_%d.png' % n, \
+        'originals.tsv: tutorial %d must be the section 71 rebuild, never the pack copy' % n
 # I-378 (02-12-2026): the Equipment deck slot view (FUN_008c8904) loads img/ui/Minfo_Def04A / B / C (red Power, green
 # Speed, blue Magic arrow) into the slot icon when the medal matches the slot attribute but not its Upright/Reversed;
 # a failed load keeps the previous texture, so with Minfo_Def04A missing a Power slot showed the colour of the slot or

@@ -580,7 +580,7 @@ with its provenance, `x\<provenance>\` the extracted records, `story_cover.json`
 
 | Category | In the pack, unserved | Trusted (2018 offset / = 2016) | Served now | Reported only |
 |---|---|---|---|---|
-| `img/tutorial` | 13 (48-51, 55-59, 61, 62, 64, 65) | 7 (55, 56, 57, 58, 59, 61, 62) | 5: 55, 57, 58, 59, 61 (requested, no English source before) | 48-51 (named by the 2018 index at another offset), 64, 65 (pack only); 56, 62 trusted but not requested |
+| `img/tutorial` | 13 (48-51, 55-59, 61, 62, 64, 65) | 7 (55, 56, 57, 58, 59, 61, 62) | 5: 55, 57, 58, 59, 61 (requested, no English source before) | 48, 64 (pack only, not served); 49-51 and 65 REBUILT in English from JP 4.3.1 (originals.tsv section 71, user 04-12); 56, 62 trusted but not requested |
 | `img/light/SEQ` | 93 | 76 at 2018 + 4 = 2016 | 50 story dialogues (Quests 526-783) + 2 already served by I-375c (1640101/401) | 13 Quests 816-840 (pack only); 24 cited by no row; 4 = 2016 with Japanese texts |
 | `text/drama` | 586 | 514 | 188 (179 boxes + 9 speaker names of the 50 dialogues); 47 already I-375c | 50 boxes of 816-840 + 22 others (pack only); 48 of scripts no row cites; 236 cited by no script |
 | `img/Cutin` | 1,258 (891 not requested by the master) | 439 (= 2016) | 0 | all (see below) |

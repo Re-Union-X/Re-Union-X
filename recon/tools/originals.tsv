@@ -25395,7 +25395,8 @@ img/ui/medal/Medal_RL_0000000.png	b16,jp	# purple plate of a Reversed keyblade s
 #     missions to earn rewards), 58 (Equip Medals in subslots), 59 (The Coliseum (PVP) is here!), 61 (x3 (ex tres)) were served
 #     by no source (JP only, Japanese text). The ReLux Team donated pack holds the 2018 WW download container's records at the
 #     offsets of its index: the English originals, private copies in --loc relux/img/tutorial/. 48-51 (named by the 2018 index
-#     at another offset), 64/65 (pack only) are not served; the Spirit pages 52/53/54/63 have no WW copy (section 65 stays)
+#     at another offset), 64/65 (pack only) are not served from the pack (49-51 and 65 are rebuilt: section 71); the Spirit pages
+#     52/53/54/63 have no WW copy (section 65 stays)
 img/tutorial/tutorial_55.png	loc	=relux/img/tutorial/tutorial_55.png	# WW original «Dress up your Spirit!» (2018 container record)
 img/tutorial/tutorial_57.png	loc	=relux/img/tutorial/tutorial_57.png	# WW original «Clear missions to earn rewards!»
 img/tutorial/tutorial_58.png	loc	=relux/img/tutorial/tutorial_58.png	# WW original «Equip Medals in subslots to strengthen your Keyblades!»
@@ -25422,3 +25423,12 @@ cocostudio/publish/SpCoinGetAnim0.png	loc	=cocostudio/publish/SpCoinGetAnim0.png
 img/material/material_901.png	jp	=img/incentive/IncentiveIcon_41.00000070.png
 img/material/material_902.png	jp	=img/incentive/IncentiveIcon_41.png
 img/material/material_903.png	jp	=img/incentive/IncentiveIcon_41.00000041.png
+# 71. Union Cross / Traits / Passive tutorial pages (user 04-12-2026, I-159): tutorial_49 (Union Cross 1/2), 50 (Union Cross 2/2),
+#     51 (Medals & Traits), 65 (Passive Effects). Trusted sources hold them only in Japanese (JP 4.3.1, every revision); the ReLux
+#     pack copies are unproven. REBUILT in English from the JP 4.3.1 pictures (49 plain, 50 .00214037, 51 .00214038, 65 .00370889)
+#     as in section 65: title and captions lettered with the WW tutorial title glyphs (caption style of WW tutorial_58), labels =
+#     the WW strings of the same text ids / master rows; private files in --loc img/tutorial/ (made outside the repo)
+img/tutorial/tutorial_49.png	loc	=img/tutorial/tutorial_49.png	# REBUILT in English from JP tutorial_49 («Union Cross: Play with Friends!» 1/2)
+img/tutorial/tutorial_50.png	loc	=img/tutorial/tutorial_50.png	# REBUILT in English from JP tutorial_50 («Union Cross: Play with Friends!» 2/2)
+img/tutorial/tutorial_51.png	loc	=img/tutorial/tutorial_51.png	# REBUILT in English from JP tutorial_51 («Medals & Traits»)
+img/tutorial/tutorial_65.png	loc	=img/tutorial/tutorial_65.png	# REBUILT in English from JP tutorial_65 («Passive Effects»)
