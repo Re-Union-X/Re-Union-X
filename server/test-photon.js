@@ -110,5 +110,59 @@ run('bad_datagram', () => {
   r.h.onMessage(Buffer.alloc(30, 0xff), { address: '1.2.3.4', port: 4000 });
 });
 
+// a fragment header announcing a huge message is refused before any allocation; an offset past the total too
+const frag = (seq, start, cnt, num, total, off, data) => {
+  const h = Buffer.alloc(20); h.writeUInt32BE(start, 0); h.writeUInt32BE(cnt, 4); h.writeUInt32BE(num, 8); h.writeUInt32BE(total, 12); h.writeUInt32BE(off, 16);
+  return cmd(8, 0, 1, seq, Buffer.concat([h, data]));
+};
+run('fragment_limits', () => {
+  const r = rig(); r.connect();
+  r.send([frag(10, 10, 2, 0, 0x7fffffff, 0, Buffer.alloc(8))]);
+  assert.ok(!Object.keys(r.peer().frags || {}).length, 'huge total held');
+  r.send([frag(11, 11, 2, 0, 100, 96, Buffer.alloc(8))]);
+  assert.ok(!Object.keys(r.peer().frags || {}).length, 'offset past the total held');
+  assert.ok(r.logs.some((l) => /rejected/.test(l)), 'not logged');
+  // a real two-fragment message still reassembles
+  const msg = request(229, { 213: 'x'.repeat(30) });
+  const half = Math.ceil(msg.length / 2);
+  r.send([frag(12, 12, 2, 0, msg.length, 0, msg.subarray(0, half))]);
+  const m = r.msgs(r.send([frag(13, 12, 2, 1, msg.length, half, msg.subarray(half))]));
+  assert.ok(m.some((x) => x.kind === 'RESPONSE' && x.op === 229), 'reassembled request not answered');
+});
+
+run('fragment_stale_dropped', () => {
+  const r = rig(); r.connect();
+  const realNow = Date.now; let t = realNow();
+  Date.now = () => t;
+  try {
+    r.send([frag(20, 20, 3, 0, 300, 0, Buffer.alloc(100))]);
+    assert.strictEqual(Object.keys(r.peer().frags).length, 1);
+    t += 60000;
+    r.send([frag(30, 30, 3, 0, 300, 0, Buffer.alloc(100))]);
+    assert.deepStrictEqual(Object.keys(r.peer().frags), ['30'], 'stale message kept');
+    for (let i = 0; i < 20; i++) r.send([frag(40 + i * 3, 40 + i * 3, 3, 0, 300, 0, Buffer.alloc(100))]);
+    assert.ok(Object.keys(r.peer().frags).length <= 8, 'pending messages not capped');
+  } finally { Date.now = realNow; }
+});
+
+run('peers_capped', () => {
+  const r = rig();
+  for (let i = 0; i < 200; i++) r.h.onMessage(datagram([cmd(2, 0xff, 1, 1, Buffer.alloc(40))]), { address: '9.9.9.9', port: 1000 + i });
+  assert.ok(r.h.peers.size <= P.MAX_PEERS, `peers ${r.h.peers.size}`);
+  const realNow = Date.now; const t = realNow();
+  Date.now = () => t + 3600000;
+  try {
+    r.h.onMessage(datagram([cmd(2, 0xff, 1, 1, Buffer.alloc(40))]), { address: '8.8.8.8', port: 1 });
+    assert.strictEqual(r.h.peers.size, 1, 'quiet peers kept');
+  } finally { Date.now = realNow; }
+});
+
+run('send_error_logged', () => {
+  const logs = [];
+  const sock = { send: (buf, port, addr, cb) => cb(new Error('EHOSTUNREACH')) };
+  P.sendLogged(sock, (...a) => logs.push(a.join(' ')))(Buffer.alloc(1), 5, '1.1.1.1');
+  assert.ok(logs.length === 1 && /send to 1\.1\.1\.1:5 failed: EHOSTUNREACH/.test(logs[0]) && !/not started/.test(logs[0]), logs[0]);
+});
+
 if (failed) { console.log(`test-photon: ${failed} FAILED`); process.exit(1); }
 console.log('test-photon: OK');

@@ -6832,12 +6832,40 @@ function petSubslotNow() {
     : { subslotUserMedalIds: [], openSkillIds: [], rank: 0, pt: 0, magnification: 0 };
 }
 
+// Union Cross schedule (make-multi.js: game_data/multi_events.json = {events, first}); read once, null without the file
+let multiSchedule;
+function multiScheduleData() {
+  if (multiSchedule === undefined) {
+    try { multiSchedule = JSON.parse(fs.readFileSync(path.join(__dirname, 'game_data', 'multi_events.json'), 'utf8')); } catch (e) {
+      console.log(`[multi] game_data/multi_events.json not read (${e.code || e.message}): the placeholder event`);
+      multiSchedule = null;
+    }
+  }
+  return multiSchedule;
+}
 let multiInstance = null;
 function multi() {
   return multiInstance ??= makeMulti({
     ret, send, serverTime, masterRows, userPointData, userKeybladesData, schemaResponse, player, savePlayer,
     publicHost: () => (/^https?:\/\/([^/:]+)/.exec(PUBLIC_URL) || [])[1] || '127.0.0.1',
+    schedule: multiScheduleData,
+    storyDay: () => storyCtx().storyDay, // the Story week, as the other event modes
+    keptKey: () => player.multiKept || null, // written by the Union Cross Catalog (Keep)
+    endTime: () => serverTimeAt(clock.weekEnd(realNow())), // end of the Story / Shop week
+    stageTreasures: (multiStageId) => { multiPoiFor(multiStageId); return startTreasures({ stageId: multiStageId }); }, // also player.chestDrops for the clear
   });
+}
+// POI of a Union Cross stage: game_data/multi_poi.json (the map import, keyed by map key = stageBinId || multiStageId, as
+// make-multi.js) copied into STAGE_POI under the multiStageId the first time a room uses it; none = no chests
+let multiPoi;
+function multiPoiFor(multiStageId) {
+  if (STAGE_POI[multiStageId]) return;
+  if (multiPoi === undefined) {
+    try { multiPoi = JSON.parse(fs.readFileSync(path.join(__dirname, 'game_data', 'multi_poi.json'), 'utf8')); } catch { multiPoi = {}; }
+  }
+  const st = masterRows('multiStage').find((r) => r.multiStageId === multiStageId);
+  const poi = multiPoi[st?.stageBinId || multiStageId];
+  if (poi) STAGE_POI[multiStageId] = poi;
 }
 
 // ---------------------------------------------------------------------------
@@ -6900,7 +6928,7 @@ function start() {
     console.log('HTTPS disattivato: certificato assente. Generalo con server/make-cert.sh');
   }
 
-  multi().startPhotonLogger();
+  multi().startPhoton(); // Photon emulator for the Union Cross rooms (photon.js; KHUX_PHOTON=0 off, KHUX_PHOTON_PORT)
 
   if (DNS_ENABLED) {
     // L'IP da annunciare e' quello della nostra url pubblica.

@@ -49,17 +49,23 @@
 <a id="offline"></a>
 ## What works offline and what does not
 
-- `server/multi.js`: `/multi/status` with `serverAddress = <IP di KHUX_PUBLIC_URL>:5055` and one
-  event for each valid and open row of the `multi` master; 166 with `matchingMemberList: []`;
-  `/multi/create` and `/recreate` with the row's stage and a progressive `multiRoomId` (saved in
-  `player.multiRoom`); `/multi/start`, `/retire`, `/continue`, `/talk` minimal; `/clear` from the
-  automatic schema.
+- `server/multi.js` (I-056 Task 4, merged from the ReLux Team's version): `/multi/status` with `serverAddress =
+  <host of KHUX_PUBLIC_URL>:5055` and **one** event: the kept event (`player.multiKept`) or the Story week's row by time of day
+  (`multi-schedule.js` on `game_data/multi_events.json`); a row with no served stage gives way to another row of its event, then
+  to the nearest event, then to a master row (never an empty list); `endTime` = end of the Story / Shop week. `/multi/create` and
+  `/recreate` pick the stage once (row `weight`, served `multiStage` ids), one time mission per `validTimemission` slot (weighted by
+  `weight<slot>`), the POI chests, and save `player.multiRoom = {roomId, multiId, multiStageId, eventKey, created, cleared}`
+  (a recreate replaces the room); 166 with `matchingMemberList: []`; `/start`, `/retire`, `/continue`, `/talk`; `/clear` from the
+  automatic schema until Task 5.
 - `server/make-multi.js` (run by make-game-tables.js, I-056): master `multi`, `multiStage`, `multiTimemission`,
   `multiTalk` from the donated 2021 master (only stages with a JP map, and with POI enemies in `enemy.json` once
   `game_data/multi_poi.json` exists), `game_data/multi_events.json` (one event per banner and run of weeks) and
   `multi_report.json`. Without the donor source the old placeholder event (multiId 1 on stage 1010) is written.
-- UDP listener on port 5055 (`KHUX_PHOTON_PORT`, `KHUX_PHOTON=0` turns it off): it logs the
-  client's datagrams (`[photon]` in the console) and does not reply, so the connection times out.
+- Photon emulator (`server/photon.js`, the ReLux Team's) on UDP 5055 (`KHUX_PHOTON_PORT`, `KHUX_PHOTON=0` turns it off),
+  started with the server; game server address = the `/multi/status` one.
+- Cross Board button (`Button_Mu_Board`): the request is not captured yet. By the other board buttons of the same layout family
+  it should be `POST /user/sphere/reset` then `/user/sphere/check {checkTypes:[1,2], boardTypes:[9]}`: both answer a valid list
+  with no type-9 board (none served in Part 1). Bench check pending.
 - **Not possible offline: the room and the match.** `/multi/start` arrives only after entering
   the Photon room, and the battle is synchronized with Photon events. It needs an emulator of a
   Photon master/game server (UDP «Photon reliable UDP» + Protocol16 serialization, operations

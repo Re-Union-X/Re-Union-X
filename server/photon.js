@@ -217,6 +217,13 @@ function encryptWith(v, pt) {
 }
 
 let GAME_ADDRESS = '127.0.0.1:5055';
+// limits on what a client can make the server hold: a reassembled message, its fragments, pending messages, peers
+const MAX_MESSAGE = 1 << 20;          // 1 MB: the client's own messages are a few KB
+const MAX_FRAGMENTS = 2048;
+const MAX_PENDING = 8;                // messages being reassembled per peer
+const FRAG_TTL = 30000;               // ms: a message whose fragments stop coming is dropped
+const MAX_PEERS = 64;
+const PEER_TTL = 10 * 60000;          // ms without a datagram: the peer is forgotten
 // reliable message to the client: beyond ~1000 bytes it is split into SendFragment commands (the client receives 1200-byte MTU datagrams)
 function relCmds(peer, ch, msg) {
   const MAX = 1000;
@@ -255,6 +262,16 @@ function createHandler(logOut, transmit, address) {
       transmit(out, peer.port, peer.address);
     }
   }
+  // peers that went quiet (or said goodbye) are forgotten; past MAX_PEERS the oldest goes
+  function prunePeers() {
+    const t = Date.now();
+    for (const [k, p] of peers) if (t - (p.seen || p.hello || 0) > PEER_TTL || p.closed) peers.delete(k);
+    while (peers.size >= MAX_PEERS) {
+      let oldest = null;
+      for (const [k, p] of peers) if (!oldest || (p.seen || 0) < oldest[1]) oldest = [k, p.seen || 0];
+      peers.delete(oldest[0]);
+    }
+  }
   const ackFor = (c, pktTime) => { const p = Buffer.alloc(8); p.writeUInt32BE(c.seq, 0); p.writeUInt32BE(pktTime, 4); return cmd(T.ACK, c.channel, 0, 0, p); };
 
   function handle(msg, rinfo) {
@@ -263,6 +280,7 @@ function createHandler(logOut, transmit, address) {
     if (process.env.KHUX_PHOTON_TX) log(`[photon] RX ${key} (${now()} ms) ${msg.length} byte: ${msg.toString('hex').slice(0, 260)}`);
     const peerId = msg.readUInt16BE(0), count = msg[3], pktTime = msg.readUInt32BE(4), challenge = msg.readUInt32BE(8);
     let peer = peers.get(key);
+    if (peer) peer.seen = Date.now();
     const cmds = [];
     let o = 12;
     for (let i = 0; i < count && o + 12 <= msg.length; i++) {
@@ -275,7 +293,7 @@ function createHandler(logOut, transmit, address) {
     for (const c of cmds) {
       if (c.type === T.CONNECT) {
         if (!peer || peer.connectSeq !== c.seq || !peer.verified) {
-          peer = peer || { id: nextPeer++, address: rinfo.address, port: rinfo.port, outSeq: {}, inSeq: {}, hello: Date.now() };
+          if (!peer) { prunePeers(); peer = { id: nextPeer++, address: rinfo.address, port: rinfo.port, outSeq: {}, inSeq: {}, hello: Date.now(), seen: Date.now() }; }
           peers.set(key, peer);
           peer.connectSeq = c.seq; peer.verified = true;
           log(`\x1b[35m[photon]\x1b[0m ${key} CONNECT: peer ${peer.id} (client peerId ${peerId.toString(16)}), payload ${c.payload.toString('hex')}`);
@@ -303,9 +321,22 @@ function createHandler(logOut, transmit, address) {
         if (c.type === T.UNRELIABLE) body = body.subarray(4);
         if (c.type === T.FRAGMENT) {   // payload: startSeq(4) fragmentCount(4) fragmentNumber(4) totalLength(4) offset(4) data
           const ss = body.readUInt32BE(0), cnt = body.readUInt32BE(4), num = body.readUInt32BE(8), total = body.readUInt32BE(12), off = body.readUInt32BE(16);
+          const data = body.subarray(20);
+          if (total > MAX_MESSAGE || !cnt || cnt > MAX_FRAGMENTS || num >= cnt || off + data.length > total) {
+            log(`[photon] peer ${peer.id} fragment ${num}/${cnt} of ${total} bytes at ${off} rejected (limits: ${MAX_MESSAGE} bytes, ${MAX_FRAGMENTS} fragments)`);
+            continue;
+          }
           peer.frags = peer.frags || {};
-          const f = peer.frags[ss] = peer.frags[ss] || { buf: Buffer.alloc(total), got: new Set(), cnt };
-          body.subarray(20).copy(f.buf, off); f.got.add(num);
+          const tNow = Date.now();
+          for (const [k, x] of Object.entries(peer.frags)) if (tNow - x.at > FRAG_TTL) delete peer.frags[k];   // stale messages
+          let f = peer.frags[ss];
+          if (f && (f.total !== total || f.cnt !== cnt)) { delete peer.frags[ss]; f = null; }   // same start, another message
+          if (!f) {
+            const pending = Object.keys(peer.frags);
+            if (pending.length >= MAX_PENDING) delete peer.frags[pending.sort((a, b) => peer.frags[a].at - peer.frags[b].at)[0]];
+            f = peer.frags[ss] = { buf: Buffer.alloc(total), got: new Set(), cnt, total, at: tNow };
+          }
+          data.copy(f.buf, off); f.got.add(num);
           if (f.got.size < f.cnt) continue;
           delete peer.frags[ss];
           body = f.buf;
@@ -378,15 +409,22 @@ function createHandler(logOut, transmit, address) {
   return { onMessage, peers };
 }
 
+// transmit function of a socket: a failed send is logged as such (it used to surface as «not started»)
+function sendLogged(sock, log) {
+  return (buf, port, address) => sock.send(buf, port, address, (e) => { if (e) log(`[photon] send to ${address}:${port} failed: ${e.message}`); });
+}
+
 function startPhoton(port, logOut = console.log, address) {
   if (process.env.KHUX_PHOTON === '0') return null;
   const sock = dgram.createSocket('udp4');
-  const h = createHandler(logOut, (buf, p, a) => sock.send(buf, p, a), address);
   const log = (...x) => logOut(new Date().toISOString().slice(11, 23), ...x);
+  const h = createHandler(logOut, sendLogged(sock, log), address);
+  let bound = false;
   sock.on('message', h.onMessage);
-  sock.on('error', (e) => log('Photon UDP not started:', e.message));
-  sock.bind(port, '0.0.0.0', () => log(`listening on udp://0.0.0.0:${port} (Photon emulator, stage 1: handshake and log)`));
+  sock.on('error', (e) => log(bound ? `[photon] UDP error: ${e.message}` : `Photon UDP not started: ${e.message}`));
+  const host = process.env.KHUX_BIND_HOST || '0.0.0.0';
+  sock.bind(port, host, () => { bound = true; log(`listening on udp://${host}:${port} (Photon emulator, game server ${GAME_ADDRESS})`); });
   return sock;
 }
 
-module.exports = { startPhoton, createHandler, decodeMessage, opResponse, eventMsg, wParams, RESPONDERS, newDh, modPow, PRIME, cipherVariants, tryDecrypt, encryptWith };
+module.exports = { startPhoton, sendLogged, createHandler, MAX_MESSAGE, MAX_PEERS, decodeMessage, opResponse, eventMsg, wParams, RESPONDERS, newDh, modPow, PRIME, cipherVariants, tryDecrypt, encryptWith };
