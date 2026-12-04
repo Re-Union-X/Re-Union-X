@@ -438,7 +438,10 @@ function donorReward(r, week, L, where) {
 }
 function donorWeeklyVersions(rules, catalogue, L, donor, { frozen, nextId, seenKeys, keep = new Set() }) {
   const W = rules.weekly, out = [], keys = new Set(), present = new Map(); // entry -> weeks it has
-  const weeks = [...new Set(donor.rows.map((r) => r.week))].sort();
+  // absent versions only for the weeks of the window: a donor row before it (2020-12-07, the only «VIP! Gems» of that week,
+  // I-348 part 5) is one more version of a week whose other quests stay on the catalogue
+  const [w0, w1] = donor.window || ['', '9999'];
+  const weeks = [...new Set(donor.rows.map((r) => r.week))].filter((w) => w >= w0 && w <= w1).sort();
   for (const row of donor.rows) {
     const setName = DONOR_SET[row.quest] || row.quest, spec = W.sets[setName];
     if (!spec) throw new Error(`special: 2021 master quest «${row.quest}» (${row.week}) has no weekly set`);

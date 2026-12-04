@@ -460,6 +460,13 @@ check(index.catalog.dummyEnemyId === ms.DUMMY_ENEMY_ID && (index.catalog.rewardI
     const ab = V('gems@2020-12-21');
     check(ab && ab.absent === true && !(ab.stageIds || []).length && !od.evStageRows.some((r) => r.eventStageId === ab.evStageId), `absent version for a set missing in a donor week (${JSON.stringify(ab)})`);
     check(!V('medal@2020-12-28#x') && V('medal@2020-12-28') && V('medal@2020-12-28').absent === true, 'medal absent on 2020-12-28');
+    // a donor row before the window (2020-12-07: only «VIP! Gems», I-348 part 5): one more version that week, the catalogue
+    // weeks stay and no absent version is made for that week
+    const od7 = ms.build({ ...rulesD, weekly: weeklyD }, catD, masterD, { donorWeekly: { ...donorWeekly, rows: [{ week: '2020-12-14', quest: 'VIP! Gems', rewards: [R(5, 48, 10, { name: 'Power Gem' }), R(5, 49, 100, { name: 'Speed Gem' }), moogle] }, ...rows] } });
+    const V7 = (k) => od7.index.entries.find((x) => x.key === k);
+    check(V7('gems@2020-12-14') && !V7('gems@2020-12-14').absent && V7('gems@2020-12-14').source === 'relux-2021', `donor row before the window served (${JSON.stringify(V7('gems@2020-12-14') && { a: V7('gems@2020-12-14').absent, s: V7('gems@2020-12-14').source })})`);
+    check(V7('medal@2020-12-14') && !V7('medal@2020-12-14').absent && V7('medal@2020-12-14').source !== 'relux-2021', 'the catalogue week before the window stays');
+    check(!od7.index.entries.some((x) => x.absent && x.campaign && x.campaign.start === '2020-12-14'), 'no absent version before the window');
     let bad = '';
     try { ms.build({ ...rulesD, weekly: weeklyD }, catD, masterD, { donorWeekly: { ...donorWeekly, rows: [{ ...rows[0], rewards: [R(3, 1, 1, { name: 'Nope', rare: 6 }), moogle, moogle] }] } }); } catch (e) { bad = e.message; }
     check(/medal@2020-12-21/.test(bad) && /Nope/.test(bad), `unknown id throws naming key and reward (${bad})`);
@@ -694,7 +701,7 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
   check(camp('C48231')[2] === 'S:Festive Fur|S:Turkey Leg|S:Festive Sled', `real build: C48231 Festive Spirit Parts (${camp('C48231')[2]})`);
   check(camp('C34678').slice(1).join(' / ') === 'S:Gold Reinstar Ears|S:Gold Reinstar Head|S:Gold Reinstar Body / S:Gold Reinstar Legs|S:Gold Reinstar Tail|3:90016', `real build: C34678 Gold Reinstar (${camp('C34678')})`);
   check(camp('C41613')[0] === '2:0|S:Balloon Moogle & Chirithy|3:90016' && camp('C38260')[0] === '2:0|S:Rose Flower Petals|3:90016', 'real build: campaign Spirit parts (Balloon Moogle & Chirithy, Rose Flower Petals)');
-  check(Object.keys(real.weekly.versions).filter((k) => !k.startsWith('_')).length === 225, 'real build: 225 frozen week-version ids (3 dropped, reserved; 24 of the 2021 master weeks, I-348 part 4)');
+  check(Object.keys(real.weekly.versions).filter((k) => !k.startsWith('_')).length === 226, 'real build: 226 frozen week-version ids (3 dropped, reserved; 25 of the 2021 master weeks, I-348 parts 4-5)');
   // fix round 1 (ruling): the two clipped Medal Quest rows of 2019-03-04 are the campaigns' (C49538 / C49546, C50518): dropped, ids reserved
   const dropped = Object.entries(real.weekly.versions).filter(([k, v]) => !k.startsWith('_') && v.dropped).map(([k, v]) => `${k}:${v.evStageId}`);
   check(dropped.join() === 'vip-medal@2019-03-04:7700,vip-medal@2019-03-04#2:7701,vip-skill@2021-01-04#2:7893' && !all.evStageRows.some((r) => [7700, 7701, 7893].includes(r.eventStageId)), `real build: dropped versions ${dropped}`);
