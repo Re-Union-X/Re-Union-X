@@ -368,3 +368,7 @@ Colosseum_MainPanel.json
 BattleResultColosseumScene.json
 # 27-11 icon audit: the Incentive drop icon placeholder on the battle result (probable client reference, harmless otherwise)
 BattleResult_GetItem_ver131.json        rev=0 graft=Incentive
+# I-387 (tester aryna 03-12, benched 04-12 on her save): Evolve of a medal equipped in the current deck whose new cost
+#     takes the deck over the cost limit opens this confirm popup (text 101200030 «You will exceed your equipment cost.
+#     Do it anyway?», 106150500 / 106150501 normal / PvP deck); the WW resources lack it and the client crashed on the tap
+PopupNormal_CostOverCheck_ver270.json
