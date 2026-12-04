@@ -70,7 +70,7 @@ function helpPage() {
     ['Frequently asked questions', [
       ['Why does the game download data?', 'The first start downloads the game resources (a few GB). After an update of the server only the game data is downloaded again (some MB): tap Download when the popup asks.'],
       ['Why do events come back on their own dates?', 'Events, raids and campaigns return on a reconstructed calendar. The Notices explain how it works.'],
-      ['Can I play with other players?', 'No: the restoration is single player. Parties and Union Cross are not available yet, and PvP opponents are generated; the Notices say what changes in their place.'],
+      ['Can I play with other players?', 'No: the restoration is single player. You are the only member of your party, you are alone in your Union Cross rooms, and PvP opponents are generated; the Notices say what changes in their place.'],
       ['Is the Coliseum back?', 'Yes, the PvE Coliseum, from Story Quest 130: every season from April 2016 to June 2021, single player, with the ranking rewards as score thresholds. The PvP Coliseum is back too, against generated opponents (see the PvP notice). The Coliseum notice explains the differences.'],
       ['Where are the raid bosses?', 'In the Events tab: the Raid Catalog lists the raids you can keep and play again.'],
       ['Can I buy Jewels?', 'No. There are no real-money purchases: Jewels, Medals and items come from quests, missions, presents and events.']]],
@@ -127,7 +127,7 @@ function creditsPage() {
     + '<h2>With the help of</h2>'
     + row('Roboloid & Ultimadei', 'The KHUχ database: *Medal data, multipliers and special attack conditions*.')
     + row('KHUX Wiki & KH Wiki', '*Quests, Medals, special attacks and events* used as references.')
-    + row('ReLux Team', 'Research on the game\'s *events, raids, Union Cross and campaigns*, the *archive and index of the official notices*, player-made calculators and pointers to community references, guiding the restoration of the event modes, and their *index of the enemy graphics*, which rebuilt the enemy animations, special attacks and hit effects exactly as the game drew them.', '',
+    + row('ReLux Team', 'Research on the game\'s *events, raids, Union Cross and campaigns*, the *archive and index of the official notices*, player-made calculators and pointers to community references, guiding the restoration of the event modes, and their *index of the enemy graphics*, which rebuilt the enemy animations, special attacks and hit effects exactly as the game drew them. *Union Cross* plays on their data of the 2017-2021 events and on their *room server*, reused with their permission.', '',
       '<div class="members"><span class="mttl">TEAM MEMBERS</span>'
       + member('L', 'LuxHollow', 'Lead developer', '*A steady support to this project.* The ReLux companion package gave us *a late worldwide master snapshot*: the schedule, quest and enemy rows of the 2018-2021 events (Org XIII, The Keyblade War, challenge events), and the reference for Coliseum seasons and boards, Union Cross, PvP, rankings, event boards and Boosters.')
       + member('D', 'Drybomber', 'Team member', 'ReLux Team member and our *most prolific tester*: *dozens of detailed bug reports* on every build. Researched *events, Coliseum and Union Cross*, archived the official notices, and *brought the Re-Union X and ReLux projects together*.')

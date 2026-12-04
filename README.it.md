@@ -50,7 +50,7 @@ lavoro: senza questi modelli non saremmo mai arrivati fin qui in così poco temp
 | B | Server REST minimo → il client raggiunge la home screen | ✅ APK 4.3.1 **originale** su LDPlayer 9 (Android 9): nuovo giocatore, Prologue, home |
 | C | Schema dei campi delle 54 tabelle master | ✅ completata — 106 tabelle, 1.739 campi |
 | D | Popolamento master data, quest e combattimento single-player | 🔄 Storia, Raid, Eventi, Coliseum (PvE) e Coliseum PvP completi — [dettagli sotto](#fase-d-in-dettaglio) |
-| E | Photon self-hosted per Union Cross / raid / PvP | ⬜ |
+| E | Photon self-hosted per Union Cross / raid / PvP | 🔄 stanze Union Cross in solitario sul server delle stanze del ReLux Team (dicembre 2026), schermata di battaglia ancora da finire |
 
 Stato aggiornato al 1 dicembre 2026. Le schermate che il client 4.3.1 non trova più nelle
 risorse (layout CocoStudio, testi, animazioni) vengono **ricostruite**: dagli originali
@@ -191,6 +191,9 @@ Questo restauro si regge sul lavoro di chi ha conservato e documentato il gioco 
   - Il ReLux Team ci ha anche condiviso, con il suo permesso, il suo indice delle grafiche dei nemici: nomina il record
     originale di ogni texture dei nemici, cosi' animazioni, attacchi speciali ed effetti di colpo dei nemici sono ora
     ricostruiti esattamente come li disegnava il gioco.
+  - **Union Cross** poggia sul loro lavoro, riusato con il loro permesso: eventi, stage, premi e righe dei nemici
+    2017-2021 dai loro dati worldwide tardi, e il loro server delle stanze (l'emulatore Photon `server/photon.js` e le
+    route `/multi/*` di `server/multi.js`, adattati qui).
 - **SmellyOctopus** ([YouTube](https://www.youtube.com/@SmellyOctopus)) — grazie per aver insegnato a tanti di noi a
   essere giocatori F2P consapevoli e per averci tenuto compagnia all'epoca con video pieni di gioia. Quei video di
   KHUX oggi ci aiutano moltissimo come riferimento e fonte di informazioni per il restauro.

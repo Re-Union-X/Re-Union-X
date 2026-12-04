@@ -63,9 +63,8 @@
   `multi_report.json`. Without the donor source the old placeholder event (multiId 1 on stage 1010) is written.
 - Photon emulator (`server/photon.js`, the ReLux Team's) on UDP 5055 (`KHUX_PHOTON_PORT`, `KHUX_PHOTON=0` turns it off),
   started with the server; game server address = the `/multi/status` one.
-- Cross Board button (`Button_Mu_Board`): the request is not captured yet. By the other board buttons of the same layout family
-  it should be `POST /user/sphere/reset` then `/user/sphere/check {checkTypes:[1,2], boardTypes:[9]}`: both answer a valid list
-  with no type-9 board (none served in Part 1). Bench check pending.
+- Cross Board button (`Button_Mu_Board`), bench 04-12: `POST /user/sphere/reset`, `GET /user/point`, `POST /user/sphere/check`
+  (twice); with no type-9 board the client shows its own «No Cross Boards.» screen (no crash).
 - **Not possible offline: the room and the match.** `/multi/start` arrives only after entering
   the Photon room, and the battle is synchronized with Photon events. It needs an emulator of a
   Photon master/game server (UDP «Photon reliable UDP» + Protocol16 serialization, operations
@@ -106,6 +105,69 @@
   key>.png` (+ `0.png`). The master `multi.bannerUrl` is the card path (`/web/multi/img/v<MULTI_IMG_VERSION>/<key>.png`, made
   absolute by server.js, in `/multi/status` too): the panel shows the original banner from our server, never the original host.
 - **Cross Coin icon.** `make_coin_icons.py` key `cross` = `IncentiveIcon_32` (JP 4.3.1 `img/incentive`), the catalogue chip.
+
+<a id="part1"></a>
+## Part 1 state and rules (I-056, 04-12-2026)
+
+Spec `docs/superpowers/specs/2026-12-04-union-cross-part1-design.md`, plan `docs/superpowers/plans/2026-12-04-union-cross-part1.md`,
+master revision 451, resources 252. The in-game Notice «Union Cross» (server/routes-info-album.js, one-liners in
+server/notice-summaries.js) says only what a player notices; the server rules behind it:
+
+- **Clear = quest clear.** `/multi/clear` goes through `respondStageClear` with `stageId = multiStageId`: it counts as a quest clear
+  (mission condition 1), writes `stageScores` / `clearMissions` under the multiStageId, and gives the raid Eggcognito points as any
+  clear. The Lux Bonus factor comes from the Story current stage (`player.currentStageId`), not from the multi stage.
+- **Union Cross missions.** `missionCount('union', 1)` per paid clear: Beginner condition 44 («Complete Union Cross quest x 10») and
+  Weekly condition 12. The Weekly missions are party missions (I-365): condition 12 counts only inside a party (Other > Party, the
+  player alone), so a player without a party does not move it. With Union Cross back every Weekly can be completed, so the VIP benefit
+  (all the Weekly Missions) can be earned: the VIP lines of the Notices were updated (rules notice, VIP Draws, Special Quests, Raid
+  Bosses, Missions; the in-game FAQ of server/legal-pages.js).
+- **Solo rewards.** Completion mission, the time missions of the room the client reports, damage MVP rank 1 and «No Support Needed»
+  (as a host alone); the support MVP is not paid. Paid once per room (`player.multiRoom.cleared`).
+- **One Cross Coin balance** (`player.multiPoint`, `userPoint.multiPoint`), never expiring {not original}: the original had one pool per
+  event (`coinId` = the event's header multiId), spendable only during it (user decision 04-12, declared in the Notice).
+- **Copied map parts.** 31013303 and 31013804 use a part 01 copied byte for byte from an identical part of another stage
+  (`PART_SOURCES`, declared in the Notice like the event dedup fills).
+- **Left out** (game_data/multi_report.json, 04-12): 81 of 1,074 stages: 63 «no map», 6 «map not imported» (a part missing),
+  12 «enemy missing» (Heartless Tsum 11528: 17040600-03; Holiday Sleigh 201901641: 31009700-04, 31009750-52; their models are not
+  drawn, never substituted).
+- **First event.** The schedule's first row starts on 2017-06-26 («Get the Devious Gentleman and Lady Avatars!», banner 06/26-07/09);
+  Story weeks before it show it. `make-multi.js FIRST` (2017-07-24, written into multi_events.json `first`) is not read by the
+  schedule.
+- **Windows.** The banners name Bonus Times or extra hard bosses at given hours (e.g. «BONUS TIME AT 4AM, 10AM, 2PM, 7PM & 11PM PT»):
+  the short windows were the hours of those rows, the event stayed open. The served rotation picks the row of the time of day and
+  fills the gaps with the nearest window {not original}. Whether the row times are UTC or Pacific was not checked.
+
+### Bench 04-12 (resources 252, rev 451, save uc451 = copy of maxpower)
+
+Screenshots in `D:\Progetto_Restauro_KH_UX\tmp\uc_bench`.
+
+- OK: Quest > Union Cross panel with the original banner, AP 0, not shown closed (the `endTime` concern of Task 4); a Keep from the
+  Union Cross Catalog (POST /web/multi/keep/oSsqNebtx) makes the panel show the kept event (06/26-07/09 banner).
+- OK: **Cross Board** button: POST /user/sphere/reset, GET /user/point, POST /user/sphere/check (twice); the client shows its own
+  «No Cross Boards.» screen, no crash; BACK returns to the panel.
+- OK: Begin -> deck («Begin with Party» grey, «Begin Now») -> /multi/create (stage picked), Photon: Authenticate, JoinLobby,
+  JoinRandomGame (32760), redirect, Authenticate on the game server, JoinGame (226) with the join event; then /multi/start and
+  POST /user/sphere/reset. The client never shows a room: «Begin Now» goes straight to the battle load.
+- **CRASH** 2-3 s into the battle load, on every stage tried (31023000, 31023002, 20000003): SIGSEGV null pointer + 0x2c, GLThread.
+  Frames (Ghidra, image addresses): 0x1251ac8 in FUN_0125194c (ImageView::loadTexture, LOCAL) -> 0x126f988 FUN_0126f95c ->
+  0x12db038 FUN_012dafc0 (Sprite create: texture cache lookup FUN_01372560 returns NULL, the init reads it). The name string in
+  rbx was 46 characters long (e.g. `cocostudio/publish/Multi_TimeMisson_Panel0.png`).
+- Cause: the WW 4.3.1 resources (names_v4.tsv) lack the Union Cross battle HUD. Missing and present in JP 4.3.1:
+  - textures of the battle layouts: Multi_TimeMisson_Alert1 / EnemyPanel0 / Panel0 / TimeNum / TimePanel0-3 / title / Start06
+    (ActionMap_StatusField_Multi, ActionMap_Success_Treasure_Null), MultiInfo_AvatarMask1 / Panel1 / Panel2, MultiFever_Gauge0-2 /
+    Txt0 / btn0-2, Multi_NamePanel0 / 1 (ActionMap_PlayerNamePanel, PartnerNamePanel, MultiRevive), MultiComment_But2 / 3,
+    MultiComment_SelectBut1 / 2, Plate17, SphereMap_Mark (result layouts); `image.png` of three layouts is in no source;
+  - other JP files named for Union Cross: ActMapMultiAnim (ExportJson + plist + png), MultiBoss_Entry, MultiComment_Arrow1 /
+    SelectPanel, MultiInfo_AvatarPanel, MultiRevive_Eff3, Multi_Banner01, Multi_TimeMisson_Start / Success0-1 / TimeOver0-1,
+    Result_Multi_Win, the ver210 / ver220 result layouts, StartDeckEdit2_FieldMenu_Multi(_ver340), img/ui/Mu_Pa_Name1 / 2,
+    img/incentive/SpherePointIcon_Multi, img/adventure/stage/stage_select_ico_Multi, lwf/effects/Multi_Battle_Symbole,
+    _Symbole1, _Symbole3, _Symbole5 (with 30 textures), lwf/heading/Multi_target_battle_start2 / 3.
+  94 files in all (`D:\Progetto_Restauro_KH_UX\tmp\uc_bench\jp_multi_missing.py` lists them). Fix: a new originals.tsv section from
+  the JP root, then the resources build; then rebench clear (type-32 enemy / chest drops and medals paid once, balance before /
+  after, a second clear pays nothing), the client time-mission field, give up, continue (PopupNormal_Continue_Multi / Plate21).
+- Not reachable because of the crash: the result screen, the Cross Coin balance after a clear, give up and continue.
+- The Union Cross card of the Quest screen says «Progress: 0%»: `/stage/achievements` still sends multi 0/1 (server.js
+  ACHIEVEMENT_EMPTY); the ReLux server counted the multi stages with a stageScores entry (to decide).
 
 <a id="banco"></a>
 ## Test on the bench

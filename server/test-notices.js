@@ -160,7 +160,7 @@ check(n.NOTICES.some((x) => x.title === 'Differences in detail' && /maximum LV i
   check(/no Lux and no drops/.test(t) && /three objectives give a little Munny, once/.test(t) && !/no Lux and no rewards/.test(t), 'Special: allenamento, munny degli obiettivi una volta (31-10)');
   check(/VIP: all Special Quests open/.test(t) && /time left/.test(t), 'Special: VIP bar wording');
   check(/reconstructed|\{rebuilt\}/.test(t), 'Special: drop ricostruiti');
-  check(/\*\*For now VIP cannot be earned\*\*/.test(t) && /rest of that week and the whole next week/.test(t), 'Special: VIP not earnable yet, its duration');
+  check(/\*\*VIP is earned with the Weekly Missions\*\*/.test(t) && /rest of that week and the whole next week/.test(t), 'Special: VIP earned with the Weekly Missions (Union Cross back), its duration');
   check(/given \*\*once\*\*/.test(t) && /reset the following week/.test(t), 'Special: rewards once, Cid reset');
   check(/every \*\*Monday\*\*/i.test(t) && /go on with the Story/.test(t), 'Special: how the weeks and periods move');
   check(/period is over/.test(t) && /once that period has ended/.test(t), 'Special: keep rule');
@@ -773,5 +773,44 @@ for (const x of n.NOTICES) {
   check(c && /Tiers 2 to 7 have 400/.test(t) && !/Season complete» and no round/.test(t) && /This event is unavailable\.»/.test(t) && /Ranking, Tier Rewards and Coliseum Boards stay open/.test(t) && /Catalog says «Season complete»/.test(t), 'Coliseum notice: Tier sizes and the end-of-season wording');
   check(c && /ROUNDS UNLOCKED/.test(t) && /hundreds digit is \{rebuilt\}/.test(t) && !/to be fixed later/.test(t), 'Coliseum notice: the rebuilt hundreds digit of the one-turn banner is declared');
   check(c && !/no picture of it survives/.test(t) && /hand-made card \{not original\}/.test(t), 'Coliseum notice: hand-made card wording'); }
+// Union Cross Part 1 (I-056, plan 2026-12-04-union-cross-part1 Task 9): the IMPORTANT notice with solo rooms, original data and maps
+// (ReLux Team), all day + rotation, the first event, Keep in the Game Catalog, the one Cross Coin balance {not original}, the stages
+// left out (counts from game_data/multi_report.json when present), the two copied map parts, the solo rewards; VIP now earnable
+{
+  const fs = require('fs'), path = require('path');
+  const u = n.NOTICES.find((x) => x.title === 'Union Cross'), t = u ? u.body.join(' ') : '';
+  check(u && u.tag === 'IMPORTANT' && /^12\/0[0-9]$/.test(u.date), 'Union Cross: IMPORTANT notice');
+  check(/\*\*alone in the room\*\*/.test(t) && /nobody joined/.test(t) && /party play, public matching and invitations are not available \{not original\}/.test(t), 'Union Cross: solo rooms');
+  check(/ReLux Team/.test(t) && /room server/.test(t) && /original maps/.test(t) && /2021 worldwide data/.test(t), 'Union Cross: original data and maps, ReLux Team credit');
+  check(/\*\*Story week\*\*/.test(t) && /time of day/.test(t) && /nearest/.test(t) && /\*\*open all day\*\* \{not original\}/.test(t), 'Union Cross: rotation and all day');
+  let first = 'June 26, 2017';
+  try {
+    const ev = JSON.parse(fs.readFileSync(path.join(__dirname, 'game_data', 'multi_events.json'), 'utf8')).events;
+    const d = ev.flatMap((e) => e.rows.map((r) => r.start)).sort()[0];
+    first = new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' });
+  } catch { /* no generated schedule: the notice's own date */ }
+  check(t.includes(`Before **${first}**`), `Union Cross: the first event (${first})`);
+  check(/Game Catalog\*\* banner, the first of the Events tab \(its \*\*Details\*\*, then \*\*Union Cross Catalog\*\*\)/.test(t) && /\*\*one past event\*\*/.test(t) && /Union Cross Catalog\*\* is \{not original\}/.test(t), 'Union Cross: Keep in the Game Catalog');
+  check(/\*\*one balance\*\* that never expires \{not original\}/.test(t) && /own Cross Boards during that event/.test(t) && /Cross Boards are not back yet/.test(t) && /«No Cross Boards\.» for now/.test(t), 'Union Cross: one Cross Coin balance {not original}, the empty Cross Board screen');
+  check(/\*\*damage MVP\*\*/.test(t) && /\*\*No Support Needed\*\*/.test(t) && /support MVP is not paid/.test(t), 'Union Cross: solo rewards');
+  check(/31013303/.test(t) && /31013804/.test(t) && /identical/.test(t), 'Union Cross: the two copied map parts declared');
+  let rep = null;
+  try { rep = JSON.parse(fs.readFileSync(path.join(__dirname, 'game_data', 'multi_report.json'), 'utf8')); } catch { /* not generated */ }
+  if (rep) {
+    const out = rep.leftOut.length, served = rep.served.length ?? rep.served, all = Number(served) + out;
+    const why = (re) => rep.leftOut.filter((x) => re.test(x[1])).length;
+    check(t.includes(`**${served.toLocaleString('en-US')}** of the ${all.toLocaleString('en-US')} stages`) && t.includes(`**${out}** are left out`), `Union Cross: ${served} served, ${out} left out`);
+    check(t.includes(`${why(/^no map/)} have no surviving map`) && t.includes(`${why(/not imported/)} a map part`) && t.includes(`${why(/^enemy/)} an enemy whose model`), 'Union Cross: left-out reasons counted');
+  }
+  check(/Heartless Tsum/.test(t) && /Holiday Sleigh/.test(t) && /never replaced/.test(t), 'Union Cross: missing enemy models, no stand-ins');
+  // every section of the notice has its one-liner (also below 300 words)
+  for (const l of (u ? u.body : []).filter((y) => y.startsWith('## '))) {
+    const one = l.slice(3).split(' | ')[1];
+    check(one && one.length <= 45, `Union Cross: section «${l.slice(3)}» one-liner`);
+  }
+  // Union Cross is back: VIP (all the Weekly Missions, in a party) can be earned; no notice says otherwise
+  const all = n.NOTICES.map((x) => x.body.join(' ')).join(' ');
+  check(!/Union Cross, which is not (back|available) yet|until Union Cross (is|comes) back|cannot be earned until|For now VIP cannot be earned|VIP still cannot be earned/i.test(all), 'VIP: no «Union Cross not back» line left');
+}
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
 console.log('OK: notices');

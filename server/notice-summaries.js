@@ -27,6 +27,11 @@ const SUMMARY = {
     'A win gives **100 points**; the week’s ranking prizes are paid by your **wins** {not original}, in your Presents.',
     'Ticket Draws stay in the Shop; a few lost pictures are {rebuilt}. Thanks to the **ReLux Team**.',
   ],
+  'Union Cross': [
+    '**Union Cross** is back: the original events of 2017-2021, always **alone in the room**, no party play {not original}.',
+    'The event follows your **Story week**, open all day; keep one past event from the **Union Cross Catalog**.',
+    'Cross Coins go to **one balance** kept for the Cross Boards (coming) {not original}. Thanks to the **ReLux Team**.',
+  ],
   'Event Quests: how they work': [
     'The original **Event Quests** are back in Quests > Events, following your Story week.',
     'Rewards are given once, drops keep their original chances, and **Event Coins** never expire.',
@@ -68,7 +73,7 @@ const SUMMARY = {
   ],
   'Special Quests': [
     'The **Special** tab shows one week of your Story period at a time, moving on every Monday.',
-    'Most Special Quests need **VIP**, which cannot be earned until Union Cross is back.',
+    'Most Special Quests need **VIP**, earned with all the Weekly Missions inside a party.',
     'Keep one past quest from the **Special Catalog**; maps and drops are {rebuilt}.',
   ],
   'Story Quests 526-979': [
@@ -128,6 +133,16 @@ const ONELINER = {
     'Graphics': 'a few lost pictures rebuilt',
     'Thanks': 'ReLux Team',
   },
+  'Union Cross': {
+    'Overview': 'original events, you alone in the room',
+    'Rooms': 'you alone, a room server by ReLux',
+    'The event': 'follows your Story week, open all day',
+    'Union Cross Catalog': 'list every event, keep one past event',
+    'Rewards': 'original stage rewards, MVP when alone',
+    'Cross Coins': 'one balance, kept for the Cross Boards',
+    'Stages': '993 stages on original maps, 81 left out',
+    'Thanks': 'ReLux Team',
+  },
   'Event Quests: how they work': {
     'Overview': 'past events following your Story week',
     'Opening hours': 'open for the whole original day',
@@ -177,7 +192,7 @@ const ONELINER = {
     'Overview': 'opens after Story Quest 6',
     'What the tab shows': 'one week of your Story period',
     'Padlocks and weekdays': 'weekday quests on their own days',
-    'VIP': 'earned by Weekly Missions, locked now',
+    'VIP': 'earned by the Weekly Missions, in a party',
     'Rewards': 'objective rewards given once',
     'Special Catalog': 'list every quest, keep one',
     'Maps': 'original rooms, rebuilt enemy spots',
@@ -202,7 +217,7 @@ const ONELINER = {
     '⚔️ Raids': 'solo, free and doubled Lux on weekends',
     '🎉 Events': 'open all day, coins never expire',
     '💎 Shop and Jewels': 'no purchases, one free draw a day',
-    '👑 VIP': 'from Weekly Missions, locked for now',
+    '👑 VIP': 'from the Weekly Missions, in a party',
     '🎁 Nothing is lost': 'campaigns, coins and points last',
     '🧩 Reconstructed parts': 'lost parts rebuilt and marked',
   },

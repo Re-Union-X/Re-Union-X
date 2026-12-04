@@ -97,6 +97,10 @@ confirmed independently from the client and re-implemented in our own code (`ser
 - **luxenvulpies/KHUX_Medal_Website**: medal list, consulted as a reference.
 - **ReLux Team**: index of the enemy graphics, shared with their permission and kept locally; the repository holds
   only the file names and paths it maps (`recon/tools/extra_donors_exact.tsv`, `recon/tools/originals.tsv` section 53).
+  Their Union Cross code is reused and adapted with their permission (04-12-2026): the Photon room server
+  `server/photon.js`, the `/multi/*` routes of `server/multi.js` and the reading of the clear rewards in
+  `server/multi-rewards.js` (each file names its origin). The Union Cross data of 2017-2021 (events, stages, rewards,
+  enemy rows) comes from their late worldwide data, read locally at build time and not in this repository.
 - Screenshots and videos of the original game by many players, used as visual references only (kept
   locally).
 
