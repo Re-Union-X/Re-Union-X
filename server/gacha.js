@@ -184,7 +184,8 @@ function shopBanners(banners, { storyQuest, storyDay, shopFrom, shopTo, sizes, s
   const out = [];
   for (const b of [...top, ...rest]) {
     if (out.length >= room) break;
-    if (b.payType === 8) { if (currency && currency !== b.currency) continue; currency = b.currency; }
+    // never two payType 8 WALLETS together (the plate shows one balance); the seasonal Deals share one wallet (I-389)
+    if (b.payType === 8) { if (currency && currency !== walletKey(b.currency)) continue; currency = walletKey(b.currency); }
     out.push(b);
   }
   for (const b of always) if (out.length < SHOP_MAX) out.push(b);

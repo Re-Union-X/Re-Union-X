@@ -542,6 +542,9 @@ try {
   check(r.includes(spooky.drawMedalTypeId) && !r.includes(draw.drawMedalTypeId), 'payType 8: la stagione batte il fissato');
   r = ids(g.shopBanners([...rot3, draw, holiday], { ...o3, pinned: draw }));
   check(r.includes(draw.drawMedalTypeId) && !r.includes(holiday.drawMedalTypeId), 'payType 8: il fissato batte la rotazione');
+  // I-389: the seasonal currencies are one wallet, so their Deals may share the Shop; the Draw Ticket stays apart
+  r = ids(g.shopBanners([...rot3, spooky, holiday], { ...o3, seasonal: [spooky], pinned: holiday }));
+  check(r.includes(spooky.drawMedalTypeId) && r.includes(holiday.drawMedalTypeId), 'payType 8: two seasonal Deals together (one wallet)');
   const many = Array.from({ length: 25 }, () => mk({ unlockQuest: 525 }));
   const s2 = [mk({ unlockQuest: 525 }), mk({ unlockQuest: 525 })], p1 = mk({ unlockQuest: 525 });
   r = g.shopBanners([...many, ...s2, p1], { ...o3, seasonal: s2, pinned: p1 });
