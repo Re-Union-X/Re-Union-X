@@ -75,8 +75,13 @@ const currentEntries = (index, { period, shopFrom, shopTo, weekday }) => {
     const hold = vs.filter((en) => en.campaign.start <= shopFrom && en.campaign.end >= shopFrom);
     const real = vs.filter((en) => !en.absent);
     if (hold.length) hold.forEach((en) => keep.add(en));
-    else if (real.length) keep.add(real.reduce((a, b) => (overlap(b) > overlap(a) || (overlap(b) === overlap(a) && (b.campaign.start > a.campaign.start
-      || (b.campaign.start === a.campaign.start && b.evStageId > a.evStageId))) ? b : a)));
+    else if (real.length) {
+      const win = real.reduce((a, b) => (overlap(b) > overlap(a) || (overlap(b) === overlap(a) && (b.campaign.start > a.campaign.start
+        || (b.campaign.start === a.campaign.start && b.evStageId > a.evStageId))) ? b : a));
+      // final review I-1 (04-12): the versions with the winner's same window come along (two VIP! Gems in one week); versions
+      // that only start the same day but run longer did not run together (2019-06-03 vip-medal) and stay out
+      real.filter((en) => en.campaign.start === win.campaign.start && en.campaign.end === win.campaign.end).forEach((en) => keep.add(en));
+    }
     else weekly.delete(set);
   }
   list = list.filter((en) => !en.weekOf || keep.has(en));

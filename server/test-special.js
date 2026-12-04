@@ -281,5 +281,14 @@ check(!sp.resetDue(e('x', 9, {}), full, 10, 11, g1), 'resetDue no group false');
   check(at('2021-03-04', '2021-03-10') === 'gems,jew', `after the window: fallbacks (${at('2021-03-04', '2021-03-10')})`);
   check(at('2020-12-17', '2020-12-23') === 'gems,jew@2020-12-21', `a Shop week straddling into an absent week keeps the fallback (${at('2020-12-17', '2020-12-23')})`);
 }
+// final review I-1 (04-12): two real versions of one set in the same week, straddled by the Shop week (no version holds
+// shopFrom): both are listed, not only the one with the higher id
+{
+  const E = (key, extra = {}) => ({ key, name: key, family: 'SQ22', periods: [5], days: 'all', vip: true, removed: '', ...extra });
+  const W = (set, start, extra = {}) => E(`${set}@${start}`, { weekOf: set, campaign: { start, end: new Date(Date.parse(start + 'T00:00:00Z') + 6 * 864e5).toISOString().slice(0, 10) }, ...extra });
+  const ix = { entries: [E('gems'), W('gems', '2020-12-21', { evStageId: 7902 }), { ...W('gems', '2020-12-21', { evStageId: 7903 }), key: 'gems@2020-12-21#2' }] };
+  const at = (from, to) => keysOf(sp.currentEntries(ix, { period: 5, shopFrom: from, shopTo: to }));
+  check(at('2020-12-17', '2020-12-23') === 'gems@2020-12-21,gems@2020-12-21#2', `two versions of the same week, straddled: both (${at('2020-12-17', '2020-12-23')})`);
+}
 if (errors.length) { console.error(`test-special: FAIL\n- ${errors.join('\n- ')}`); process.exit(1); }
 console.log('test-special: OK');
