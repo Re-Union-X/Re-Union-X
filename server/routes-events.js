@@ -190,7 +190,10 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
         // a built Booster (type 34, Part 6): boosters.js grants it once for this item (same key as a Booster recorded before)
         if (type === BOOSTER_TYPE && grantBooster) { grantBooster(row.clearGetItemId[i], { stageId: id, objective: 0, slot: i }); continue; }
         if (!payable(type, row.clearGetItemId[i])) { recordPending(id, 0, i, type, row.clearGetItemId[i], row.clearGetItemNum[i]); continue; }
-        pay(type, 'first-clear item', () => grantItem(type, row.clearGetItemId[i], row.clearGetItemNum[i]), row.clearGetItemNum[i]);
+        // a medal carries its skill (clearGetAssignSkillId / Lv, server.js grantItem ctx)
+        const skillId = (row.clearGetAssignSkillId || [])[i] || 0;
+        const skill = skillId ? [{ skillId, skillLv: (row.clearGetAssignSkillLv || [])[i] || 0 }] : [];
+        pay(type, 'first-clear item', () => grantItem(type, row.clearGetItemId[i], row.clearGetItemNum[i], ...skill), row.clearGetItemNum[i]);
       }
     }
     // no stage row (a master not rebuilt yet): nothing paid and nothing recorded, so the first-clear items and the objectives

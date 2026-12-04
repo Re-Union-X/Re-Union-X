@@ -52,6 +52,15 @@ const tests = {
     w.ev.onStageClear(S1, [1]);
     assert.strictEqual(got.length, 2, 'replay: no second grant');
   },
+  // first-clear medal with its skill (bench 04-12): the stage row's clearGetAssignSkillId / Lv go with the item
+  first_clear_skill_medal() {
+    const w = world();
+    const got = [];
+    w.tables.stage[0] = stageRow(S1, { validClearGetItem: 1, clearGetItemType: [3], clearGetItemId: [90123], clearGetItemNum: [1], clearGetAssignSkillType: [3], clearGetAssignSkillId: [1100], clearGetAssignSkillLv: [10] });
+    w.ev = routesEvents({ ...w.opts, grantItem: (type, id, num, ctx) => got.push([type, id, num, ctx]) });
+    w.ev.onStageClear(S1, []);
+    assert.deepStrictEqual(got, [[3, 90123, 1, { skillId: 1100, skillLv: 10 }]]);
+  },
   list_shape() {
     const w = world();
     const list = w.ev.events();

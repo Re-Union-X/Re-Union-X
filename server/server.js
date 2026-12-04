@@ -2789,6 +2789,13 @@ function respondUserProfile(res) {
 // 3 medaglia (id della tabella medal: es. 90041 = Dewey ★ in The Dark Forest Pt. 2,
 // riconosciuta confrontando la tabella stage con khuxwiki; una userMedal per copia).
 // Gli altri tipi non sono ancora ricavati: si annotano nel log.
+// The first-clear items of a stage row; a medal carries its skill (clearGetAssignSkillId / Lv: quest 120 «Killing Time Pt. 6»,
+// 3★ Scrooge with Attack Boost I LV 10; bench 04-12, the medal came without it)
+function grantClearItems(stage) {
+  stage.clearGetItemType.forEach((t, i) => grantItem(t, stage.clearGetItemId[i], stage.clearGetItemNum[i],
+    { skillId: stage.clearGetAssignSkillId?.[i] || 0, skillLv: stage.clearGetAssignSkillLv?.[i] || 0 }));
+}
+// ctx.skillId (+ ctx.skillLv): the new medals (type 3) get that skill (giveSkill)
 function grantItem(type, id, num, ctx = {}) {
   num = Number(num) || 0;
   if (!type || !num) return;
@@ -2808,6 +2815,7 @@ function grantItem(type, id, num, ctx = {}) {
       const userMedalId = Math.max(...used) + 1;
       player.medals.push({ userMedalId, medalId: id, level: 1, getDatetime: got });
     }
+    if (ctx.skillId) giveSkill(player.medals.slice(-num), ctx.skillId, ctx.skillLv);
     if (!masterRows('medal').some((m) => m.medalId === id)) console.log(`  [inventario] medaglia ${id} assente dalla tabella medal`);
   } else if (type === 2) player.freeStone = (player.freeStone || 0) + num;
   else if (type === 4) player.money = (player.money || 0) + num;
@@ -3118,9 +3126,7 @@ function respondStageClear(res, req) {
   // premio del primo completamento («Quest Complete!»: es. Combat 101, 300 jewel)
   // an event quest (routes-events.js) pays its first-clear items and objectives itself, once per quest, without Event Coins
   const eventStage = eventRoutes().isEventStage(stageId);
-  if (first && !training && !eventStage && stage?.validClearGetItem) {
-    stage.clearGetItemType.forEach((t, i) => grantItem(t, stage.clearGetItemId[i], stage.clearGetItemNum[i]));
-  }
+  if (first && !training && !eventStage && stage?.validClearGetItem) grantClearItems(stage);
   if (first && !training && stage?.validClearGetTitle && stage.clearGetTitle) grantItem(7, stage.clearGetTitle, 1);
   // clearMissionIds: le missioni compiute in questa partita, come le riporta il corpo
   // della richiesta; il client le spunta nella schermata RESULTS. Vuoto = nessuna spunta.
@@ -6975,6 +6981,7 @@ module.exports = { SESSION, parseBody, start, route, multi };
 module.exports._test = {
   checkCampaignGifts, respondUserPresent, respondPresentReceive, livePresents, // server/test-campaign-gifts.js (I-234)
   respondCoppa, // server/test-coppa.js (I-322)
+  grantClearItems, // server/test-clear-skill.js
   respondTutorialStatus, SPIRIT_TUTORIAL_ENABLED, setSpiritTutorial: (on) => { spiritTutorialEnabled = !!on; }, // server/test-spirit-tutorial.js
   addBattleLux, luxRankFor, // server/test-level-coins.js (I-325)
   userDetailData, petSubslotNow, notePetProfile, // server/test-pet-unlock.js (I-329)
