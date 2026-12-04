@@ -2247,6 +2247,47 @@ const tests = {
     assert.deepStrictEqual(out2.genMaps[0].areas[0].chestRewards, { i2: 69330 });
     assert.ok(out2.reward.some((r) => r.rewardId === 69330));
   },
+  // generated maps 04-12-2026 (tester: Going the Distance R1 «Open all treasure chests» with no chest): an objective that needs
+  // chests (code 17) on a generated map whose entry has none (a flat entry, or areas with 0 chests) holds the quest (mapUnusable,
+  // listed with its cause); with chests in its areas it is served
+  gen_chest_objective_needs_chests() {
+    const obj = [{ code: 17, num: 0, text: 'Open all treasure chests' }];
+    const ga = (n) => ({ areas: [{ label: 'Room', room: 'DG_0200_27_00', groups: [{ members: [{ name: 'Foe B', n: 1 }] }, { target: true, members: [{ name: 'Foe A', n: 1 }] }],
+      chests: n }], backExits: false, source: null, why: 'w' });
+    const run = (cid, sid, extra) => {
+      const out = me.buildEvents([record(cid, [genQuest(sid, { objectives: obj, wikiEnemies: { 'Foe B': 1, 'Foe A': 1 }, ...extra })])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+      return entry(out, cid).quests[0];
+    };
+    const none = run('E-OC1', 702350, { genAreas: ga(0) });
+    assert.deepStrictEqual([none.served, none.reason], [false, 'mapUnusable'], JSON.stringify(none));
+    assert.match(none.why, /no chests for «Open all treasure chests»/);
+    const flat = run('E-OC2', 702351, {});
+    assert.deepStrictEqual([flat.served, flat.reason], [false, 'mapUnusable'], JSON.stringify(flat));
+    const ok = run('E-OC3', 702352, { genAreas: ga(2) });
+    assert.ok(ok.served, JSON.stringify(ok));
+  },
+  // generated maps 04-12-2026 (tester: Going the Distance pages list «pre-emptive strike» teams): the khuxwiki {{caution}} rows
+  // (record genAreas groups caution: true) reach the entry as the area's team kinds (2 = CAUTION, 0 = the default; one per normal
+  // group, in the entry's group order) and targetKind for the target's team; no caution row: no kinds key
+  gen_caution_kinds() {
+    const ga = { areas: [{ label: 'Room', room: 'DG_0200_27_00', groups: [{ members: [{ name: 'Foe B', n: 1 }] }, { caution: true, members: [{ name: 'Foe B', n: 2 }] },
+      { target: true, caution: true, members: [{ name: 'Foe A', n: 1 }] }], chests: 0 }, { label: 'Room 2', room: 'DG_0200_27_00', groups: [{ members: [{ name: 'Foe B', n: 1 }] }],
+      chests: 0 }], backExits: false, source: null, why: 'w' };
+    // the target area must be the last: move the target group there
+    ga.areas[1].groups.push(ga.areas[0].groups.pop());
+    const out = me.buildEvents([record('E-CK', [genQuest(702360, { genAreas: ga, wikiEnemies: { 'Foe B': 4, 'Foe A': 1 } })])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+    const e = out.genMaps[0];
+    assert.ok(e, JSON.stringify(entry(out, 'E-CK').quests[0]));
+    assert.deepStrictEqual([e.areas[0].kinds, e.areas[0].targetKind, e.areas[1].kinds, e.areas[1].targetKind], [[0, 2], undefined, undefined, 2]);
+  },
+  // EV-1433 / EV-1501 «Daily Event: Avatar Coins» (user 04-12-2026): the WW master names stageBinId 743680 for these quests, so the
+  // copy under their own key is their own original map: a layoutTwin with label null carries no map label
+  layout_twin_without_label() {
+    const lt = { fromKey: 743680, swaps: [], label: null, why: 'x' };
+    const q1 = quest(743950, 1, [501], { map: { key: 743950, stageBinId: 0, status: 'ok', layoutTwin: lt }, label: 'original' });
+    const a = entry(build([record('E-LT0', [q1])]), 'E-LT0').quests[0];
+    assert.deepStrictEqual([a.served, a.labels], [true, []]);
+  },
   // random squads of the original maps (server/random_squads.json {stageBinId: {uids, target, source}}, opts.randomSquads): put on
   // the served map's POI as random / target; a uid equal to the target is dropped with a warning; maps not served get nothing
   random_squads_merged() {
@@ -2420,7 +2461,9 @@ const tests = {
   },
   // user decision 6 (10-11-2026): a map restored beyond its own files is declared. Import report partSources: an exact copy ->
   // mapPartShared, a nearest candidate -> partSourceLabels[basis] (stgCandidate -> mapHeaderRebuilt) else mapPartRebuilt; a room
-  // of rebuiltRooms -> its label (DB_0000_01_00 -> roomTilesRebuilt). Every label has its text
+  // of rebuiltRooms -> its label (roomTilesRebuilt). Every label has its text. 04-12-2026: the two original parts of the same room
+  // that fit an EV-0051 header (basis nearestSameRoom) -> mapPartNearest; DB_0000_01_00's 4 missing tiles are the original WW 2018
+  // bytes now (ReLux package, user 04-12): no room of the real config is rebuilt
   map_restore_labels() {
     const ex = { 'mappoi_stg722810_00.bin': { from: 'mappoi_stg722900_00.bin', reconstructed: false, basis: 'dedupStub' } };
     const hd = { 'mappoi_stg735820.bin': { from: 'mappoi_stg735810.bin', reconstructed: true, basis: 'stgCandidate' } };
@@ -2429,11 +2472,16 @@ const tests = {
     assert.deepStrictEqual(me.mapRestoreLabels(st(['DG_0100_02_00'], ex), REAL_CONFIG), ['mapPartShared']);
     assert.deepStrictEqual(me.mapRestoreLabels(st(['DB_0004_00_00'], hd), REAL_CONFIG), ['mapHeaderRebuilt']);
     assert.deepStrictEqual(me.mapRestoreLabels(st(['DB_0004_00_00'], lb), REAL_CONFIG), ['mapPartRebuilt']);
-    assert.deepStrictEqual(me.mapRestoreLabels(st(['DB_0000_01_00', 'DB_0000_00_00']), REAL_CONFIG), ['roomTilesRebuilt']);
+    const nr = { 'mappoi_stg63910_00.bin': { from: 'mappoi_stg63860_00.bin', reconstructed: true, basis: 'nearestSameRoom' } };
+    assert.deepStrictEqual(me.mapRestoreLabels(st(['DB_0001_00_00'], nr), REAL_CONFIG), ['mapPartNearest']);
+    assert.ok(REAL_CONFIG.reconstructedWhy.mapPartNearest, 'mapPartNearest text');
+    const RB = { ...REAL_CONFIG, rebuiltRooms: { DB_0000_01_00: 'roomTilesRebuilt' } };
+    assert.deepStrictEqual(me.mapRestoreLabels(st(['DB_0000_01_00', 'DB_0000_00_00']), RB), ['roomTilesRebuilt']);
+    assert.deepStrictEqual(me.mapRestoreLabels(st(['DB_0000_01_00', 'DB_0000_00_00']), REAL_CONFIG), [], 'DB_0000_01_00 tiles original (WW 2018)');
     assert.deepStrictEqual(me.mapRestoreLabels(st(['DB_0004_00_00']), REAL_CONFIG), []);
     const maps = { status: new Map([[701301, st(['DB_0004_00_00'], ex)], [701302, st(['DB_0000_01_00'])], [701303, st(['DB_0004_00_00'])]]), poi: {} };
     const qq = (id) => quest(id, 1, [501], { map: { key: id, status: 'ok' } });
-    const out = me.buildEvents([record('MR-1', [qq(701301), qq(701302), qq(701303)], { type: 'GEM' })], CONFIG, master(), undefined, undefined, maps);
+    const out = me.buildEvents([record('MR-1', [qq(701301), qq(701302), qq(701303)], { type: 'GEM' })], { ...CONFIG, rebuiltRooms: RB.rebuiltRooms }, master(), undefined, undefined, maps);
     const q = entry(out, 'MR-1').quests;
     assert.deepStrictEqual(q.map((x) => [x.served, x.labels]), [[true, ['mapPartShared']], [true, ['roomTilesRebuilt']], [true, []]], JSON.stringify(q));
     assert.ok(out.index.reasons.mapPartShared && out.index.reasons.roomTilesRebuilt && REAL_CONFIG.reconstructedWhy.mapHeaderRebuilt);

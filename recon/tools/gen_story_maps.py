@@ -476,13 +476,22 @@ def material_spots(mats, cands):
     return [cands[min(len(cands) - 1, int(len(cands) * (k + 0.5) / len(items)))] + (mid, q) for k, (mid, q) in enumerate(items)]
 
 
-def build_part(folder, start, dist, groups, nchests, level=1, layout=None, zero_arena=False, chance=(), materials=(), extra=None):
+def build_part(folder, start, dist, groups, nchests, level=1, layout=None, zero_arena=False, chance=(), materials=(), extra=None, keep=None):
     """chance: indexes of the normal groups that are chance squads, materials: [{materialId, n}] (event entries, plan
     2026-11-23-chance-spawns-materials); extra (dict) receives random (their squad uids), target (the target squad uid) and
     mats (the material spots). layout (optional, an event entry's «layout», see apply_layout): fixed centres of the normal groups ("groups", in order;
     a null keeps the rule), fixed member positions of the target team ("target": target first, then its escorts) and the
     arena polygon ("arena"); without it every position follows the rules below, byte for byte as before"""
     layout = layout or {}
+    if keep:
+        # keep [(point, radius)] (generated event maps, 04-12-2026): no placement within radius of the start; a pool of fewer than 12
+        # points is accepted down to 3 (members share them), then the radius shrinks to 160 / 110 (layout points unchanged)
+        pool = {}
+        for f_, least in ((None, 12), (None, 3), (160, 3), (110, 1)):
+            pool = {p: v for p, v in dist.items() if all(math.hypot(p[0] - q[0], p[1] - q[1]) >= (min(r, f_) if f_ else r) for q, r in keep)}
+            if len(pool) >= least:
+                break
+        dist = pool or dist
     far = max(dist, key=lambda p: (dist[p], -p[1]))
     maxd = dist[far] or 1
     by_d = sorted(dist, key=lambda p: dist[p])
@@ -843,6 +852,78 @@ if WLINKS:
 
 def wl_area(world, name):
     return AREA.get((world, norm(name)))
+
+
+# ---------------------------------------------------------------- original room points (generated event maps, 04-12-2026)
+# cfg['orig_points'] (recon/tools/orig_room_points.py, read from the original maps, kept outside the repo): per room the starts and
+# the doors (destination room, door, arrow angle, arrival and its facing), most common first, and the starts per room chain. The
+# generated event maps take from it the start of area 0 (the start of an original map with the same room chain, else the most
+# common start of the room) and, for areas R -> D, the original door of R toward D with its arrival in D (R -> R for a repeated
+# room); without one the world_links.json doors (cfg['world_links']); the old rules (leftmost walk point, farthest point, arrival
+# next to the walk start) only where neither exists. No key: every map as before.
+ORIG = json.load(open(cfg['orig_points'], encoding='utf-8')) if cfg.get('orig_points') else None
+# keep-out around the start and every arrival of a generated event map: no enemy within max(hitRadius, START_KEEP) (tester report
+# 04-12: starts / arrivals 40 units from an enemy); the enemies' hitRadius from the master (event rows included)
+START_KEEP = 200
+_HIT = {e['enemyId']: e.get('hitRadius') or 150 for e in json.load(open(cfg['enemies'], encoding='utf-8'))}
+SNAP_MAX = 150              # an original / world_links door outside the walkable component is snapped at most this far
+
+
+def keep_levels(rh):
+    """(exit radius, entry radius, least pool points) tried in order: the exits' KEEP_OUT shrinks first; a small room (DW_0004_03_00:
+    24 walk points) keeps the entries' radius with a pool of a few points (members share them) before that radius shrinks"""
+    return [(r, rh, 12) for r in KEEP_OUT] + [(KEEP_OUT[-1], rh, 3), (KEEP_OUT[-1], 160, 3), (KEEP_OUT[-1], 110, 1)]
+
+
+def keep_radius(ids):
+    return max([START_KEEP] + [_HIT.get(i, 150) for i in ids if i])
+
+
+def orig_start(folders_, ok):
+    """(x, y, facing) of an original start for a map whose parts are in folders_: an original map with the same room chain first,
+    then the most common start of the first room; only points ok(x, y) (walkable, in the walk component). None: no such start."""
+    if not ORIG:
+        return None
+    chain = ORIG.get('chains', {}).get('|'.join(folders_), [])
+    room = ORIG.get('rooms', {}).get(folders_[0], {}).get('starts', [])
+    return next(((s[0], s[1], s[2]) for s in chain + room if ok(s[0], s[1])), None)
+
+
+def orig_doors(src, dst):
+    """original doors of room src toward room dst, most common first: [(door, angle, arrival, facing)]"""
+    if not ORIG:
+        return []
+    return [((e[1], e[2]), e[3], (e[4], e[5]), e[6]) for e in ORIG.get('rooms', {}).get(src, {}).get('exits', []) if e[0] == dst]
+
+
+def wl_door_pair(src, dst):
+    """world_links.json: (door of room src toward room dst, door of dst toward src), None where absent"""
+    if src not in BY_CODE or dst not in BY_CODE:
+        return None, None
+    a, b = BY_CODE[src][1], BY_CODE[dst][1]
+    fw, bw = (a.get('doors') or {}).get(b['name']), (b.get('doors') or {}).get(a['name'])
+    return (tuple(fw) if fw else None), (tuple(bw) if bw else None)
+
+
+_comp_px = {}
+
+
+def snap_in(folder, label, p, lim=SNAP_MAX):
+    """p if it is a pixel of component `label` of the room, else the nearest such pixel within lim (None if farther)"""
+    import numpy as np
+    pc = _pc_all[folder]
+    H, W = pc.lab.shape
+    if 0 <= p[1] < H and 0 <= p[0] < W and pc.lab[p[1], p[0]] == label:
+        return tuple(p)
+    if (folder, label) not in _comp_px:
+        ys, xs = np.nonzero(pc.lab == label)
+        _comp_px[(folder, label)] = (xs, ys)
+    xs, ys = _comp_px[(folder, label)]
+    if not len(xs):
+        return None
+    j = int(np.argmin((xs - p[0]) ** 2 + (ys - p[1]) ** 2))
+    q = (int(xs[j]), int(ys[j]))
+    return q if dd(q, p) <= lim else None
 
 
 def wl_path(world, a, b):
@@ -1483,7 +1564,7 @@ def build_event_areas(sp):
         f = next((c for c in a.get('roomCodes', []) if usable_room(c)), None)
         assert f, 'stage %s: area «%s» has no room with a collision file (%s)' % (sid, a.get('room'), a.get('roomCodes'))
         folders_.append(f)
-    lays = [a.get('layout') or {} for a in areas]
+    lays = [dict(a.get('layout') or {}) for a in areas]
     for k, lay in enumerate(lays):
         assert not lay.get('room') or lay['room'] == folders_[k], 'stage %s: area %d layout read on room %s, the area resolves to %s' % (sid, k, lay['room'], folders_[k])
     grids = [walk_grid(f) for f in folders_]
@@ -1491,7 +1572,80 @@ def build_event_areas(sp):
     cents = [centroid(p) for p in pts]
     doubts = []
     tp = lambda v: tuple(v) if v else None  # noqa: E731
-    entry = [tp(lays[0].get('start')) or grids[0][0]] + [tp(lays[k].get('arrive')) or arrival_near(grids[k][0], pts[k], folders_[k]) for k in range(1, R)]
+    # original room points (ORIG, 04-12-2026): what the layout leaves out comes from the original maps of the same rooms, then the
+    # world_links doors; a point must be walkable in the room's walk component (a door is snapped at most SNAP_MAX), else the next
+    # candidate; none -> the old rules below. Sources in the report: start, doors (forward edges in order), backDoors
+    main = [_pc_all[f](*grids[k][0]) for k, f in enumerate(folders_)]
+    ok_in = lambda k, p: bool(main[k]) and _pc_all[folders_[k]](*p) == main[k]  # noqa: E731
+    src_start = 'layout' if lays[0].get('start') else 'rule'
+    if not lays[0].get('start'):
+        s0 = orig_start(folders_, lambda x, y: ok_in(0, (x, y)))
+        if s0:
+            lays[0]['start'] = [s0[0], s0[1]]
+            if 'startFacing' not in lays[0] and s0[2] in (0, 1, 2):
+                lays[0]['startFacing'] = s0[2]
+            src_start = 'original'
+    arrived = {k for k in range(1, R) if lays[k].get('arrive')}
+    src_doors, src_back, branch_pts = [], [], {}
+
+    def door_cands(k, n, avoid=()):
+        """[(source, door, angle, arrival, facing)] for a door of area k toward area n: the original doors (arrival walkable in n),
+        then the world_links door (arrival next to the door of n toward k); every door snapped into k's walk component"""
+        out_ = []
+        for d, ang, arr, fac in orig_doors(folders_[k], folders_[n]):
+            q = snap_in(folders_[k], main[k], d)
+            if q and ok_in(n, arr) and all(dd(q, a_) >= HUB_GAP for a_ in avoid):
+                out_.append(('original', q, ang, arr, fac))
+        wf, wb = wl_door_pair(folders_[k], folders_[n]) if folders_[k] != folders_[n] else (None, None)
+        q = snap_in(folders_[k], main[k], wf) if wf else None
+        if q and all(dd(q, a_) >= HUB_GAP for a_ in avoid):
+            qb = snap_in(folders_[n], main[n], wb) if wb else None
+            g_ = min(pts[n], key=lambda p_: (dd(p_, qb), p_)) if qb else None    # arrival_near walks the grid from a grid point
+            out_.append(('world_links', q, None, arrival_near(g_, pts[n], folders_[n]) if g_ else None, None))
+        return out_
+    for k in range(R):
+        taken = []
+        for j, n in enumerate(nxt[k]):
+            if j == 0 and lays[k].get('exit'):
+                src_doors.append('layout')
+                taken.append(tuple(lays[k]['exit']))
+                continue
+            c = next(iter(door_cands(k, n, taken)), None)
+            if not c:
+                src_doors.append('rule')
+                continue
+            src_doors.append(c[0])
+            taken.append(c[1])
+            if j == 0:
+                lays[k]['exit'] = list(c[1])
+                if c[2] is not None:
+                    lays[k]['exitAngle'] = c[2]
+            else:
+                branch_pts[(k, j)] = c[1]
+            if n not in arrived and c[3]:
+                lays[n]['arrive'] = list(c[3])
+                if c[4] in (1, 2) and 'arriveFacing' not in lays[n]:
+                    lays[n]['arriveFacing'] = c[4]
+                arrived.add(n)
+    if back:
+        for k in range(1, R):
+            if lays[k].get('back'):
+                src_back.append('layout')
+                continue
+            fwd_k = [tuple(lays[k]['exit'])] if lays[k].get('exit') else []
+            c = next((c for c in door_cands(k, k - 1, fwd_k) if c[3]), None)
+            if not c:
+                src_back.append('rule')
+                continue
+            src_back.append(c[0])
+            lays[k]['back'] = list(c[1])
+            if c[2] is not None:
+                lays[k]['backAngle'] = c[2]
+            if not lays[k].get('backArrive'):
+                lays[k]['backArrive'] = list(c[3])
+                if c[4] in (1, 2):
+                    lays[k]['backArriveFacing'] = c[4]
+    entry =[tp(lays[0].get('start')) or grids[0][0]] + [tp(lays[k].get('arrive')) or arrival_near(grids[k][0], pts[k], folders_[k]) for k in range(1, R)]
     dists = []
     for k in range(R):
         pc = _pc_all[folders_[k]]
@@ -1521,7 +1675,10 @@ def build_event_areas(sp):
     doors = []
     for k in range(R):
         ds = [(fwd[k], nxt[k][0])] if nxt[k] else []
-        for n in nxt[k][1:]:
+        for j, n in enumerate(nxt[k][1:], 1):
+            if (k, j) in branch_pts:
+                ds.append((branch_pts[(k, j)], n))
+                continue
             taken = [d for d, _ in ds]
             cand = sorted(dists[k], key=lambda p: (-dists[k][p], p))
             q = next((c for c in cand if all(dd(c, t) >= HUB_GAP for t in taken)), None) or next(
@@ -1535,10 +1692,17 @@ def build_event_areas(sp):
     for k in range(R):
         f, dist, lay = folders_[k], dists[k], lays[k]
         ex_pts = [p for p in (fwd[k], bdoor[k]) if p] + [d for d, _ in doors[k][1:]]
+        # keep-out (04-12-2026): no enemy within max(hitRadius, START_KEEP) of the area's entry (start / arrival) and of the arrival
+        # of the way back into it; the exits keep KEEP_OUT; keep_levels: the exits' radius shrinks first (KEEP_OUT fallback)
+        ids_k = [x.get('enemyId') for g in areas[k].get('enemies', []) for x in g]
+        if k == tk:
+            ids_k += [sp.get('targetId')] + [x.get('enemyId') for x in sp.get('targetWith', [])]
+        rh = keep_radius(ids_k)
+        keep_pts = [entry[k]] + ([barr[k]] if barr[k] else [])
         pool = dict(dist)
-        for r in KEEP_OUT:
-            pool = {p: v for p, v in dist.items() if all(dd(p, e) >= r for e in ex_pts)}
-            if len(pool) >= 12:
+        for r, rk, least in keep_levels(rh):
+            pool = {p: v for p, v in dist.items() if all(dd(p, e) >= r for e in ex_pts) and all(dd(p, e) >= rk for e in keep_pts)}
+            if len(pool) >= least:
                 break
         pool = pool or dict(dist)
         far = max(pool, key=lambda p: (pool[p], -p[1]))
@@ -1577,8 +1741,9 @@ def build_event_areas(sp):
             # team kind (record +0x18, default 1): 1 + bit 1 CAUTION (label over the enemy on the field, red-purple swirl, the team
             # strikes first) + bit 2 hidden; khuxwiki {{caution}} teams are 2 / 4 in the JP story maps (bench 11-11). layout
             # 'kinds' gives one value per normal group, 'targetKind' the target team's
-            kinds = lay.get('kinds') or []
-            kind = lay.get('targetKind') if is_t else (kinds[i] if i < len(kinds) else None)
+            # (the area's own `kinds` / `targetKind`: make-events.js genAreasOf from the khuxwiki {{caution}} rows, 04-12-2026)
+            kinds = lay.get('kinds') or areas[k].get('kinds') or []
+            kind = (lay.get('targetKind') or areas[k].get('targetKind')) if is_t else (kinds[i] if i < len(kinds) else None)
             if kind:
                 struct.pack_into('<i', rec, 0x18, int(kind))
             # team polygon of a normal group from the original layout ('polys', 4 points per group, as JP 706830: the guard teams
@@ -1682,7 +1847,8 @@ def build_event_areas(sp):
     hdr = struct.pack('<16i', 4674643, 16, R, entry[0][0], entry[0][1], lays[0]['startFacing'] if lays[0].get('startFacing') in (0, 1, 2) else 2, target_id, 1, tot_a, tot_e,
                       0, level, tk, 0, tot_c, sum(len(p[3]) for p in placed))
     return hdr, parts, {'parts': R, 'folders': folders_, 'groups_per_room': [len(p[0]) for p in placed],
-                        'chests_per_room': [len(p[2]) for p in placed], 'doubts': doubts}, tot_e, tot_c
+                        'chests_per_room': [len(p[2]) for p in placed], 'doubts': doubts, 'start': src_start, 'doors': src_doors,
+                        **({'backDoors': src_back} if back else {})}, tot_e, tot_c
 
 
 # Special quests (cfg['special'], docstring): one part per stage, as the one-room story quests above. Event quests with no
@@ -1693,8 +1859,13 @@ generated += [(sp, True) for sp in (json.load(open(cfg['events'], encoding='utf-
 if generated:
     for sp, is_event in generated:
         sid = sp['stageId']
-        if is_event and len(sp.get('areas') or []) > 1:
-            # several areas (make-events.js genAreasOf): one part per area, build_event_areas
+        if is_event and sp.get('areas') and len(sp['areas']) == 1 and not any(usable_room(c) for c in sp['areas'][0].get('roomCodes', [])):
+            # one area whose codes name no usable room: the room of the flat rule below (khuxwiki room name, else a stable pick)
+            rn = re.sub(r'\s+x\d+$', '', sp.get('room') or sp['name'])
+            sp = dict(sp, areas=[dict(sp['areas'][0], roomCodes=[named_room(rn, sp['world'], special_rooms, rooms) or hash_folder(rn, sp['world'])])])
+        if is_event and sp.get('areas'):
+            # areas (make-events.js genAreasOf): one part per area, build_event_areas; one area too since 04-12-2026 (its chests, chest
+            # codes, kinds and layout: the old one-part path dropped them, Going the Distance R1 «Open all treasure chests» had none)
             hdr, parts, info, ne, nc = build_event_areas(sp)
             open(os.path.join(out, 'mappoi_stg%05d.bin' % sid), 'wb').write(hdr)
             for k, p in enumerate(parts):
@@ -1722,6 +1893,7 @@ if generated:
         # targetWith (event entries, make-events.js genMapOf from the record's genLayout): members that fight in the target's own
         # team (one «Begin Target Battle» with the target), after the target in its group
         groups[-1]['members'] += [(x['name'], x.get('n', 1), x.get('reward', 1), x.get('enemyId')) for x in sp.get('targetWith', [])]
+        facing, src_start = 2, None
         if sp.get('training'):
             # two paths: target (path A) and dummy + chests (path B), docstring
             tgt = groups.pop()
@@ -1732,17 +1904,28 @@ if generated:
             groups.append(tgt)
         else:
             start, dist, lay = apply_layout(folder, sp) if is_event else (*walk_grid(folder), None)
+            keep, src_start = None, 'layout' if lay else 'rule'
+            if is_event and not lay:
+                # original start of the room (ORIG, 04-12-2026), the walk distances from it (as apply_layout)
+                pc_, lm_ = _pc_all[folder], _pc_all[folder](*start)
+                s0 = orig_start([folder], lambda x, y: bool(lm_) and pc_(x, y) == lm_)
+                if s0:
+                    start, dist, src_start = (s0[0], s0[1]), geodesic(pc_, set(dist), (s0[0], s0[1])), 'original'
+                    if s0[2] in (0, 1, 2):
+                        facing = s0[2]
+            if is_event:
+                keep = [(start, keep_radius([m[3] for g in groups for m in g['members']]))]
             extra = {}
             part, areas, ens, chests = build_part(folder, start, dist, groups, len(sp.get('treasures', [])), sp.get('level', 1), lay,
                                                   zero_arena=is_event, chance=set(sp.get('chance') or ()) if is_event else (),
-                                                  materials=sp.get('materials') or (), extra=extra)  # raid maps too (I-346)
+                                                  materials=sp.get('materials') or (), extra=extra, keep=keep)  # raid maps too (I-346)
         # the target group is placed last (arena), the target first in it (then its targetWith escorts)
         target_id = ens[struct.unpack_from('<i', areas[-1], 0)[0]][2]
         # STG [11] = quest level, as every story stage (import_orig_stages.py: [11] = wiki Lv = enemy record level): the
         # client shows it on the quest card («LV») and the enemies fight at it; [11] 1 showed LV 1 (MOG, bench 30-10)
         if sp.get('training'):
             extra = {}
-        hdr = struct.pack('<16i', 4674643, 16, 1, start[0], start[1], 2, target_id, 1, len(areas), len(ens),
+        hdr = struct.pack('<16i', 4674643, 16, 1, start[0], start[1], facing, target_id, 1, len(areas), len(ens),
                           0, sp.get('level', 1), 0, 0, len(chests), len(extra.get('mats', [])))
         open(os.path.join(out, 'mappoi_stg%05d.bin' % sid), 'wb').write(hdr)
         open(os.path.join(out, 'mappoi_stg%05d_00.bin' % sid), 'wb').write(part)
@@ -1753,7 +1936,7 @@ if generated:
                             'exact_room': bool(coded) or named is not None, 'enemies': len(ens), 'chests': len(chests),
                             'drops': sum(e[6] != 1 for e in ens),
                             'unknown_enemies': sorted({n for n in names if n.lower().strip() not in by_name})},
-                           **({'event': True, 'censusId': sp.get('censusId')} if is_event else {'special': True}),
+                           **({'event': True, 'censusId': sp.get('censusId'), 'start': src_start} if is_event else {'special': True}),
                            **({'layout': sp['layout'].get('source')} if is_event and sp.get('layout') else {})))
         print('event' if is_event else 'special', sid, folder, len(ens), 'nemici')
 # Missioni «zoo» per provare i nemici: tutti gli enemyId di zoo_enemies, zoo_per_stage per

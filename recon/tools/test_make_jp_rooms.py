@@ -74,6 +74,26 @@ with tempfile.TemporaryDirectory() as t:
     finally:
         mjr.TRANSPARENT_SRC = src0
 
+# 04-12-2026 (user decision 3): the WW 2018 resource container of the ReLux package (donated 18-11) holds the 4 missing tiles: their
+# exact original bytes (45-byte empty BTF, field +0x11 = 4, not our placeholder's 0) win over the rebuilt transparent tile when the
+# private copy is present; the room report lists them under original_tiles, not rebuilt_tiles
+with tempfile.TemporaryDirectory() as t:
+    orig0 = mjr.ORIGINAL_TILES
+    mjr.ORIGINAL_TILES = t
+    try:
+        nm = 'map/DB_0000_01_00/DB_0000_01_00_base1/DB_0000_01_00_base1_026.png'
+        ww = bytes.fromhex('894254460000010000000000000000000104000000000001000100000000010001000100050000000000000000')
+        open(os.path.join(t, 'DB_0000_01_00_base1_026.png'), 'wb').write(ww)
+        src, original = mjr.dedup_tile_source(nm)
+        check(original and src == os.path.join(t, 'DB_0000_01_00_base1_026.png'), 'original tile source: %s %s' % (src, original))
+        dst = os.path.join(t, 'out', 'x_026.png')
+        n2, how, size = mjr.convert((nm, src, dst))
+        check(how == 'scritto' and open(dst, 'rb').read() == ww, 'original tile copied byte for byte: %s %s' % (how, size))
+        src2, original2 = mjr.dedup_tile_source(nm.replace('_026', '_013'))
+        check(not original2 and src2 == mjr.transparent_source(), 'no original copy: the rebuilt transparent tile (%s)' % src2)
+    finally:
+        mjr.ORIGINAL_TILES = orig0
+
 if errors:
     print('FAIL')
     for e in errors:

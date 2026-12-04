@@ -86,7 +86,7 @@ const RAID_SPECIAL = [970000, 989999], EGGCOGNITO = 100;
 const NOT_SERVED = 'not served yet';
 // labels this generator sets (the record labels come through labelPhrases)
 const GENERATED_LABELS = ['boardArt', 'boosterEffect', 'wholeDay', 'communityBonus', 'completionReward', 'dramaOff', 'eventCoins', 'wwEnemy', 'wikiAp', 'boardsLater', 'noCoinSource', 'boosterLater', 'noBoardSet', 'quizBoard',
-  'quizBoardFootage', 'quizBoardScreenshot', 'wikiRoom', 'dropsCalibrated', 'coinDropsRebuilt', 'originalDrops', 'jpTwinMap', 'levelShifted', 'mapPartShared', 'mapHeaderRebuilt', 'roomTilesRebuilt', 'mapPartRebuilt', 'seriesLayoutTwin', 'jpReplayLayoutTwin', 'wikiAreas',
+  'quizBoardFootage', 'quizBoardScreenshot', 'wikiRoom', 'dropsCalibrated', 'coinDropsRebuilt', 'originalDrops', 'jpTwinMap', 'levelShifted', 'mapPartShared', 'mapHeaderRebuilt', 'roomTilesRebuilt', 'mapPartRebuilt', 'mapPartNearest', 'seriesLayoutTwin', 'jpReplayLayoutTwin', 'wikiAreas',
   'hscThresholds', 'damageContest', 'chanceSpawns', 'materialSpots', 'raidSummonLater', 'openWindowsReconstructed', 'openAllDay', 'bonusHoursFactor', 'bonusHoursLater',
   'sceneScreenshot', 'timeThresholds', 'sceneTranscript', 'sceneWwText', 'sceneFootage', 'sceneLwfTranscript'];
 // the labels a sceneDramas entry may give its quest (I-348 part 1): the original scene's picture taken from a screenshot of the
@@ -1018,6 +1018,9 @@ function genMapOf(q, stageId, look) {
 // = the number of areas (recon/tools/gen_story_maps.py build_event_areas: one MAP part per area). A group's (or member's) level
 // (the page's «LV n», HSC 16-11-2026) is written on each member of the entry ({..., level}) and on the record-shape enemies; members
 // of one id at two levels are not merged; without it the quest level, as before.
+// khuxwiki {{caution}} row = a CAUTION team (squad record +0x18 = 2: the label over the enemy, the team strikes first; JP 706830
+// guard teams, bench 11-11-2026)
+const CAUTION_KIND = 2;
 function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous, look }) {
   const ga = q.genAreas;
   const queue = new Map();
@@ -1082,10 +1085,12 @@ function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous,
   });
   let targetWith = [];
   const areas = ga.areas.map((a) => {
-    const groups = [], chance = [];
+    const groups = [], chance = [], kinds = [];
+    let targetKind;
     for (const g of a.groups || []) {
       if (g.chance && !g.target) {
         chance.push(groups.length);
+        kinds.push(g.caution ? CAUTION_KIND : 0);
         groups.push(merge((g.members || []).map((x) => ({ name: x.name, enemyId: x.enemyId, n: Number(x.n) || 1, level: Number(x.level || g.level) || 0 }))));
         continue;
       }
@@ -1096,13 +1101,15 @@ function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous,
         if (!tSeen && x.name === target) { tSeen = true; n -= 1; }
         list = list.concat(take(x.name, n, x.level || g.level, x.enemyId));
       }
-      if (g.target) targetWith = merge(list);
-      else if (list.length) groups.push(merge(list));
+      if (g.target) { targetWith = merge(list); if (g.caution) targetKind = CAUTION_KIND; } else if (list.length) { kinds.push(g.caution ? CAUTION_KIND : 0); groups.push(merge(list)); }
     }
     return { room: a.label, roomCodes: [a.room], enemies: groups, chests: Number(a.chests) || 0, ...(a.layout ? { layout: a.layout } : {}),
       ...(Array.isArray(a.next) ? { next: a.next } : {}), ...(chance.length ? { chance } : {}), ...(a.materials ? { materials: a.materials } : {}),
       // khuxwiki treasure codes of the area's chests (a1-a3 orange, h1-h3 green: gen_story_maps.py CHEST_OF_CODE), bench 25-11
-      ...(Array.isArray(a.chestCodes) && a.chestCodes.length ? { chestCodes: a.chestCodes } : {}) };
+      ...(Array.isArray(a.chestCodes) && a.chestCodes.length ? { chestCodes: a.chestCodes } : {}),
+      // team kinds of the khuxwiki {{caution}} rows (04-12-2026: «pre-emptive strike» teams; gen_story_maps.py writes them on the
+      // squad record +0x18), one per group of the area in order (0 = the default), targetKind for the target's team
+      ...(kinds.some((k) => k) ? { kinds } : {}), ...(targetKind ? { targetKind } : {}) };
   });
   const entry = { stageId, world: q.worldId, name: q.name, room: areas[0].room, roomCodes: areas[0].roomCodes, target, targetId, level: q.level || 1,
     enemies: areas.flatMap((a) => a.enemies), treasures: [], rooms: areas.length, areas, targetArea: tGroups[0], targetWith,
@@ -1506,7 +1513,9 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       // copied under the quest's own key with the enemy id of that run replaced by this run's own row (recon/tools/import_event_stages.py
       // enemySwaps). Layout reconstructed, enemy row original: label seriesLayoutTwin; served only once the import marks it layoutTwin
       const lt = (q0.map || {}).layoutTwin || null;
-      if (lt) ensure(lt.label || 'seriesLayoutTwin'); // jpReplayLayoutTwin: the JP replay map of the same stage (Org XIII 2016-17)
+      // label null (EV-1433 / EV-1501, user 04-12-2026): the WW master names the copied map as the quest's own (stageBinId 743680),
+      // so the copy under the quest's key is its original map: no label
+      if (lt && lt.label !== null) ensure(lt.label || 'seriesLayoutTwin'); // jpReplayLayoutTwin: the JP replay map of the same stage (Org XIII 2016-17)
       const swaps = (config.mapEnemySwaps || {})[String(fromKey || mapKey)];
       const swapped = swapEnemies(q0, swaps, names);
       // a swap may name its own label (I-344 Part F 29-11: 740249, the target swapped to its April row read from footage, hpCupFootage)
@@ -1564,6 +1573,11 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
         const chests = (q.objectives || []).filter((o) => o.code === 18);
         const hasSpots = (g.entry.areas || []).some((a) => Array.isArray(a.materials) && a.materials.length);
         if (chests.length && !hasSpots) { item.reason = 'mapUnusable'; item.why = `map not usable: a generated map has no materials for «${chests[0].text}» (no treasure on the khuxwiki page)`; continue; }
+        // «Open all treasure chests» (code 17) needs chests on the map (04-12-2026, tester: Going the Distance R1 had none): a generated
+        // map gets them only from the khuxwiki areas (genAreas areas[].chests); none (a flat entry, or a page listing no treasure) holds it
+        const open = (q.objectives || []).filter((o) => o.code === 17);
+        const nChests = (g.entry.areas || []).reduce((n, a) => n + (Number(a.chests) || 0), 0);
+        if (open.length && !nChests) { item.reason = 'mapUnusable'; item.why = `map not usable: a generated map has no chests for «${open[0].text}» (no treasure on the khuxwiki page)`; continue; }
         genEntry = g.entry;
         // Events Part 10b: calibrated drops of a generated map (record genDrops {byName {name: rewardId}, target, rows {rewardId: rows}})
         const gd = q.genDrops;

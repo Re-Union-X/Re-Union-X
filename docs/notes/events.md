@@ -2653,6 +2653,58 @@ regen and bench pending.
 - **Serving.** `build-resources.ps1 -Append` runs the event map generator itself (event_gen_cfg, no `jumps` key -> on), so the
   next -Append version carries the 145 changed parts; no master regen is needed (report and POI unchanged).
 
+## Generated maps from the original rooms (I-393, 04-12-2026)
+
+Tester reports on build 2026-12-04.1716 (Zootopia «Going the Distance» R1 «Open all treasure chests» with no chest, R15 start and
+exit, Wonderland exits, an exit where none should be, spawning on an enemy). Audit of the 929 generated maps (private
+`tmp\genmaps_audit`, re-runnable): 24 quests with a chest objective and no chest, 47 with an enemy inside the hitRadius of a start
+or arrival, 98 multi-part quests with misplaced exits, 274 starts away from every original start. User decisions 04-12:
+
+- **One-area entries** (make-events.js genAreasOf with one area, 486 maps) go through `build_event_areas` like the multi-area ones:
+  their chests, khuxwiki chest codes, kinds and layout were dropped by the old one-part path (Going the Distance R1, R8, R14).
+- **Chest objective held**: make-events.js holds a generated quest with «Open all treasure chests» (code 17) whose entry has no
+  chest (`mapUnusable`, «a generated map has no chests for ...»): EV-0204 / EV-0298 Daily Challenge (their pages list none).
+- **Keep-out**: no enemy within max(hitRadius, 200) of the start and of every arrival (`START_KEEP`, `keep_levels`): the exits'
+  `KEEP_OUT` shrinks first; a pool of fewer than 12 points is accepted down to 3; then the entry radius falls to 160 / 110. Layout
+  points stay where the layout puts them. Flat entries: `build_part(keep=...)`.
+- **Original starts, doors and arrivals** (`recon/tools/orig_room_points.py` -> `stage_gen\orig_room_points.json`, local, read
+  once from the JP 4.3.1 maps: 4,505 maps, 354 rooms, 812 room chains; `gen_story_maps.py` config key `orig_points`, set by
+  build-resources.ps1, which builds the file when missing). Start of area 0: the start of an original map with the same room chain,
+  else the most common start of the room (with its facing). Areas R -> D: the most common original door of R toward D and its
+  arrival in D (R -> R for a repeated room); the way back of a backExits map the same way; branch doors distinct (HUB_GAP).
+  Without one, the world_links.json doors (arrival ~240 inside from D's door toward R); the old rules (leftmost walk point,
+  farthest point) only where neither exists. A candidate counts only if it lies in the room's walk component (a door snapped at most
+  150): an original door on a part of the room our collision file does not join to the walk component is skipped. Report keys
+  `start` (layout / original / rule), `doors` (per forward edge: layout / original / world_links / rule), `backDoors`.
+- **CAUTION teams**: the khuxwiki {{caution}} rows (pre-emptive strike teams) become genAreas groups `caution: true` (private record
+  patch #26 `tmp\events\genmaps_fix\patch_caution.py`, 71 areas of 49 quests, 1 area unmatched: EV-0182 705260 Entrance, its rows
+  differ from the record's groups); make-events.js genAreasOf writes the area's `kinds` (2 per caution group, 0 otherwise) and
+  `targetKind`; build_event_areas writes them on the squad record +0x18 (layout kinds still win). «Hidden» rows are not done.
+- **20 maps from the JP originals** (private record patch #25 `tmp\events\genmaps_fix\patch_genmaps_originals.py`, sources
+  `tmp\genmaps_sources`): own JP STG + part 00 = the byte copy of the identical JP part (dedup stub; import_event_stages.py
+  partSources). EV-0410 [Power] R1-R4 <- 718750_00, [Speed] R1-R4 <- 718800_00 (their own STG targets Werewolf 18011505 / Blitz
+  Spear 18011523 replace Behemoth Ω / Gargoyle of the JP twin maps 719750 / 719800, decision 2), [Magic] R1 / R2 / R4 <- 718850_00
+  (Blizzard Lord 18011541; generated before); EV-0051 Trials 63880 ... 64000 (jpTwin before) and EV-0986 741501 <- 741500_00: label
+  mapPartShared; EV-0051 63910 / 63960: two parts of the same room fit, the nearer quest's (63860_00) taken, basis
+  `nearestSameRoom` -> new label **mapPartNearest** (Notice text in event_config.json). EV-1433 / EV-1501 «Daily Event: Avatar
+  Coins»: layoutTwin `label: null` (the WW master names 743680 as their own map: no jpTwinMap label).
+- **DB_0000_01_00 tiles**: make_jp_rooms.py takes the 4 missing base1 tiles (013 / 026 / 039 / 052) from the private copy of the
+  ReLux WW 2018 container (`private\donations\relux_2026-11\verified\tiles`, PROVENANCE.json; decision 3), byte for byte (45-byte
+  empty BTF, +0x11 = 4 as the room's 52 other empty tiles there): room report `original_tiles`; event_config.json `rebuiltRooms`
+  is empty, so the 35 quests lose roomTilesRebuilt once rooms_gen is rebuilt.
+- **Notices**: the generated-map sentences of the 2016-2018 sections say «with the starts and doors taken from the original maps
+  of the same rooms».
+- **Private patches order**: #25 then #26, after #24 and the Part G drivers (both idempotent, backups `*.pre25` / `*.pre26`).
+- **Verification** (scratch regen of the 924 entries the next master run lists, `tmp\genmaps_fix`, audit re-run): chest objective
+  without chests 24 -> 0 quests; enemy inside hitRadius of a start / arrival 47 -> 1 (4005315: DW_0004_03_00 has 24 walk points
+  for 11 enemies and 3 chests, the fallback keeps 171); start off the originals 274 -> 1 (4003333, a layout start read on the
+  footage); exits 98 -> 59 quests (159 rows: 48 rooms the originals never join, 4 backExits by design, the rest pairs with no
+  original / world_links door or with original doors outside our collision component). validate_maps: no new error class (the 58
+  stages with errors already had them: the `--jmp` landing reading of I-371).
+- Tests: `test_gen_event_maps_orig.py` (a-e on fixtures with their original points), `test_orig_room_points.py`,
+  `test_make_jp_rooms.py` (original tiles), test-make-events.js `gen_chest_objective_needs_chests`, `gen_caution_kinds`,
+  `layout_twin_without_label`, `map_restore_labels` (mapPartNearest, empty rebuiltRooms), test-notices.js.
+
 ## I-359: event kind filter proposal (02-12-2026) - implemented
 
 **Implemented 02-12-2026** (user rulings of 02-12 on the proposal below). Tester request (#trusted-chat 30-11): finer Event

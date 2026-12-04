@@ -1,0 +1,181 @@
+"""Test of the generated event maps fixes of 04-12-2026 (tester reports on build 2026-12-04.1716, audit tmp\\genmaps_audit):
+
+    python -I recon/tools/test_gen_event_maps_orig.py      -> «OK: ...» or «ERRORS (n)», exit 1
+
+Needs the local map data (maps_x, a real MAP template, server/master_data/enemy.json); skipped when missing.
+a) a one-area entry (make-events.js genAreasOf, one area) places the chests of its area (count, khuxwiki codes) like a multi-area one
+   (Going the Distance R1: «Open all treasure chests» with no chest on the map);
+b) no enemy within max(hitRadius, 200) of the start or of any arrival (generated starts / arrivals 40 units from an enemy);
+c) doors and arrivals from the original maps (config key `orig_points`, orig_room_points.py): for areas R -> D the original door of
+   R toward D and its arrival in D (R -> R for a repeated room); without one, the world_links.json doors; the farthest-point rule only
+   when neither exists;
+d) the start of area 0 at an original start of the room: the start of an original map with the same room chain first, else the most
+   common start of the room; the leftmost walk point only for a room with no original map;
+e) team kinds of the area (`kinds`, khuxwiki {{caution}} = 2) on one-area and multi-area entries.
+"""
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import mapfile  # noqa: E402
+
+try:
+    sys.stdout.reconfigure(encoding='utf-8')
+except AttributeError:
+    pass
+
+CLS = 'D:/Progetto_Restauro_KH_UX/maps_x'
+TEMPLATE = 'D:/Progetto_Restauro_KH_UX/stage_gen/files/stage/mappoi_stg01040_00.bin'
+ENEMIES = os.path.join(ROOT, 'server', 'master_data', 'enemy.json')
+TMP = os.environ.get('KHUX_TMP', 'D:/Progetto_Restauro_KH_UX/tmp')
+R27, FS, D1 = 'DG_0200_27_00', 'DB_0000_00_00', 'DB_0004_00_00'
+if not all(os.path.exists(p) for p in (CLS, TEMPLATE, ENEMIES)) or not all(
+        os.path.exists(os.path.join(CLS, 'map', r, r + '_cls.bin')) for r in (R27, FS, D1)):
+    print('SKIP: local map data missing')
+    sys.exit(0)
+
+errors = []
+
+
+def check(cond, msg):
+    if not cond:
+        errors.append(msg)
+
+
+dd = lambda a, b: math.hypot(a[0] - b[0], a[1] - b[1])  # noqa: E731
+S = lambda n: {'name': 'Shadow', 'enemyId': 80001, 'n': n, 'reward': 1}  # noqa: E731
+base = {'world': 1, 'name': 'Test', 'target': 'Shadow', 'targetId': 10001, 'level': 50, 'treasures': [], 'censusId': 'EV-TEST',
+        'backExits': False, 'layoutSource': None, 'targetWith': []}
+# a) + e): one area, two chests (a1, h1), team kinds [0, 2] (the second group pre-emptive), target team caution too
+ONE = dict(base, stageId=4009901, room='Corridor', roomCodes=[R27], rooms=1, targetArea=0, enemies=[[S(1)], [S(3)]], areas=[
+    {'room': 'Corridor', 'roomCodes': [R27], 'enemies': [[S(1)], [S(3)]], 'chests': 2, 'chestCodes': ['a1', 'h1'], 'kinds': [0, 2], 'targetKind': 2}])
+# b) a flat entry (no areas) with many enemies in a corridor: none within 200 of the start
+FLAT = dict(base, stageId=4009902, room='Corridor', roomCodes=[R27], rooms=1, enemies=[[S(4)], [S(4)], [S(4)]])
+# c) + d): R27 x2 (index door R27 -> R27, chain start), FS -> D1 (no index pair: world_links doors)
+TWO = dict(base, stageId=4009903, room='C1', roomCodes=[R27], rooms=2, targetArea=1, enemies=[[S(2)], [S(2)]], areas=[
+    {'room': 'C1', 'roomCodes': [R27], 'enemies': [[S(2)]], 'chests': 0},
+    {'room': 'C2', 'roomCodes': [R27], 'enemies': [[S(2)]], 'chests': 0}])
+WL = dict(base, stageId=4009904, room='Fountain Square', roomCodes=[FS], rooms=2, targetArea=1, enemies=[[S(2)], [S(2)]], areas=[
+    {'room': 'Fountain Square', 'roomCodes': [FS], 'enemies': [[S(2)]], 'chests': 0},
+    {'room': '1st District', 'roomCodes': [D1], 'enemies': [[S(2)]], 'chests': 0}])
+# d) a room with no original map in the index: the old rule (leftmost walk point)
+NOIDX = dict(base, stageId=4009905, room='Fountain Square', roomCodes=[FS], rooms=1, enemies=[[S(1)]])
+# b) the crowded rooms of the audit (tmp\genmaps_audit b_start_enemy.tsv: 4003976 / 4001773 / 4005359 had an enemy 40-80 units from
+# the start or the arrival), same rooms and group sizes, Shadows only
+DW43, AG18, DW56 = 'DW_0004_03_00', 'AG_0001_08_00', 'DW_0005_06_00'
+CROWD1 = dict(base, stageId=4009906, world=2, room='Crowd', roomCodes=[DW43], rooms=1, targetArea=0, targetWith=[S(2)],
+              enemies=[[S(1)], [S(3)], [S(1)], [S(1)], [S(1)], [S(1)]], areas=[
+                  {'room': 'Crowd', 'roomCodes': [DW43], 'enemies': [[S(1)], [S(3)], [S(1)], [S(1)], [S(1)], [S(1)]], 'chests': 3}])
+CROWD2 = dict(base, stageId=4009907, world=4, room='Crowd', roomCodes=[AG18], rooms=1, enemies=[[S(5)], [S(5)], [S(5)], [S(5)], [S(5)], [S(2)]])
+CROWD3 = dict(base, stageId=4009908, world=2, room='A', roomCodes=[DW56], rooms=2, targetArea=1, targetWith=[S(3)],
+              enemies=[[S(1)], [S(1)], [S(1)], [S(2)], [S(3)], [S(1)]], areas=[
+                  {'room': 'A', 'roomCodes': [DW56], 'enemies': [[S(1)]], 'chests': 1},
+                  {'room': 'B', 'roomCodes': [DW43], 'enemies': [[S(1)], [S(1)], [S(2)], [S(3)], [S(1)]], 'chests': 1}])
+EXTRA = 'D:/Progetto_Restauro_KH_UX/rooms_gen/files'
+CROWDS = [CROWD1, CROWD2, CROWD3] if all(any(os.path.exists(os.path.join(d, 'map', r, r + '_cls.bin')) for d in (CLS, EXTRA))
+                                         for r in (DW43, AG18, DW56)) else []
+INDEX = {'maps': 3, 'rooms': {
+    R27: {'starts': [[445, 988, 1, 9], [432, 988, 2, 3]], 'exits': [[R27, 1308, 952, 90, 475, 978, 1, 4], ['XX_0000_00_00', 900, 980, 0, 0, 0, 1, 9]]}},
+    'chains': {R27 + '|' + R27: [[432, 988, 2, 1]]}}
+# the crowded rooms with their points in the JP 4.3.1 maps (orig_room_points.py): DW_0004_03_00 (24 walk points) is entered at its
+# left end (406, 1238) from DW_0005_06_00, not in its middle as the old arrival rule did (no 200 free there)
+INDEX['rooms'].update({DW43: {'starts': [[526, 1198, 0, 3]], 'exits': []},
+                       DW56: {'starts': [[714, 726, 0, 1]], 'exits': [[DW43, 1534, 688, 80, 406, 1238, 0, 2]]},
+                       AG18: {'starts': [[350, 850, 0, 2]], 'exits': []}})
+
+tmp = tempfile.mkdtemp(prefix='khux_event_fix_', dir=TMP)
+try:
+    out = os.path.join(tmp, 'stage')
+    poi = os.path.join(tmp, 'poi.json')
+    json.dump({}, open(poi, 'w'))
+    json.dump([ONE, FLAT, TWO, WL, NOIDX] + CROWDS, open(os.path.join(tmp, 'events.json'), 'w'))
+    json.dump(INDEX, open(os.path.join(tmp, 'orig.json'), 'w'))
+    cfg = {'rooms': os.path.join(HERE, 'story_rooms.json'), 'template': TEMPLATE, 'cls_dir': CLS, 'enemies': ENEMIES, 'out': out,
+           'report': os.path.join(tmp, 'report.json'), 'poi': poi, 'events': os.path.join(tmp, 'events.json'),
+           'orig_points': os.path.join(tmp, 'orig.json'), 'world_links': os.path.join(HERE, 'world_links.json')}
+    # the room data of the live build (build-resources.ps1 event_gen_cfg): rooms_gen's collision files and the incomplete rooms
+    for k, v in (('extra_cls_dir', 'D:/Progetto_Restauro_KH_UX/rooms_gen/files'), ('rooms_check', 'D:/Progetto_Restauro_KH_UX/stage_gen/rooms_check.json')):
+        if os.path.exists(v):
+            cfg[k] = v
+    json.dump(cfg, open(os.path.join(tmp, 'cfg.json'), 'w'))
+    r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'gen_story_maps.py'), os.path.join(tmp, 'cfg.json')],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
+    check(r.returncode == 0, 'generator exit %d: %s' % (r.returncode, r.stderr[-800:]))
+    f = lambda sid, part='': os.path.join(out, 'mappoi_stg%d%s.bin' % (sid, part))  # noqa: E731
+
+    def load(sid):
+        if not os.path.exists(f(sid)):
+            check(False, 'map %d written' % sid)
+            return None, []
+        s = mapfile.parse_stg(open(f(sid), 'rb').read())
+        return s, [mapfile.parse_map(open(f(sid, '_%02d' % k), 'rb').read(), k) for k in range(s['parts'])]
+
+    def keep_out(sid, least=200):
+        s, ps = load(sid)
+        if not s:
+            return
+        pts = [(0, s['start'])] + [(e['dest_part'], (e['arrive_x'], e['arrive_y'])) for p in ps for e in p['exits']]
+        for k, pt in pts:
+            for e in ps[k]['enemies']:
+                check(dd(pt, (e['x'], e['y'])) >= least, '%d: enemy %s at %d from the start/arrival %s of part %d' % (sid, (e['x'], e['y']), dd(pt, (e['x'], e['y'])), pt, k))
+    # a) chests of the one area, with their khuxwiki codes; e) kinds
+    s, ps = load(ONE['stageId'])
+    if s:
+        check(s['chests_total'] == 2 and [(c['reward'], c['kind']) for c in ps[0]['chests']] == [(80, 13), (90, 7)],
+              'one-area entry: 2 chests a1 / h1 (%s)' % ps[0]['chests'])
+        check([t['f6'] for t in ps[0]['teams']] == [1, 2, 2], 'team kinds 1 / 2 (caution) / target 2 (%s)' % [t['f6'] for t in ps[0]['teams']])
+        # d) no chain «R27» alone: the most common room start (445, 988), its facing 1
+        check(tuple(s['start']) == (445, 988) and s['start_facing'] == 1, 'one-area start = the most common original start (%s %s)' % (s['start'], s['start_facing']))
+    # b) keep-out on every map
+    for sid in [ONE['stageId'], FLAT['stageId'], TWO['stageId'], WL['stageId'], NOIDX['stageId']] + [c['stageId'] for c in CROWDS[1:]]:
+        keep_out(sid)
+    # 14 enemies and 3 chests in DW_0004_03_00 (24 walk points) started at the original (526, 1198): 200 leaves fewer than 3 points,
+    # the KEEP_OUT fallback keeps 160 (over the 150 hitRadius of the audit)
+    if CROWDS:
+        keep_out(CROWD1['stageId'], 160)
+    s, ps = load(FLAT['stageId'])
+    if s:
+        check(tuple(s['start']) == (445, 988), 'flat entry: original start (%s)' % (s['start'],))
+    # c) + d) index door R27 -> R27 and the start of the same room chain
+    s, ps = load(TWO['stageId'])
+    if s:
+        check(tuple(s['start']) == (432, 988) and s['start_facing'] == 2, 'chain start (%s %s)' % (s['start'], s['start_facing']))
+        ex = ps[0]['exits']
+        check(len(ex) == 1 and (ex[0]['x'], ex[0]['y'], ex[0]['arrive_x'], ex[0]['arrive_y'], ex[0]['arrive_facing'], ex[0]['arrow_deg']) == (1308, 952, 475, 978, 1, 90),
+              'original door R27 -> R27 and its arrival (%s)' % ex)
+    # c) world_links fallback: FS door toward 1st District (500, 2388), arrival next to the 1st District door (2500, 564)
+    s, ps = load(WL['stageId'])
+    if s:
+        ex = ps[0]['exits'][0]
+        check(dd((ex['x'], ex['y']), (500, 2388)) <= 150, 'world_links door of FS toward 1st District (%s)' % ex)
+        check(dd((ex['arrive_x'], ex['arrive_y']), (2500, 564)) <= 400, 'arrival near the 1st District door toward FS (%s)' % ex)
+    # d) a room with no original map: leftmost walk point as before
+    s, ps = load(NOIDX['stageId'])
+    if s:
+        rep = {x['stageId']: x for x in json.load(open(os.path.join(tmp, 'report.json'), encoding='utf-8'))}
+        check(tuple(s['start']) == (560, 2360), 'no original start: the walk start of the room as before (%s)' % (s['start'],))
+        check(rep.get(ONE['stageId'], {}).get('start') == 'original' and rep.get(NOIDX['stageId'], {}).get('start') == 'rule',
+              'report: start source (%s, %s)' % (rep.get(ONE['stageId'], {}).get('start'), rep.get(NOIDX['stageId'], {}).get('start')))
+        check(rep.get(TWO['stageId'], {}).get('doors') == ['original'] and rep.get(WL['stageId'], {}).get('doors') == ['world_links'],
+              'report: door sources (%s, %s)' % (rep.get(TWO['stageId'], {}).get('doors'), rep.get(WL['stageId'], {}).get('doors')))
+    v = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'validate_maps.py'), out, CLS, '--json', os.path.join(tmp, 'v.json')],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
+    vr = json.load(open(os.path.join(tmp, 'v.json'), encoding='utf-8')) if os.path.exists(os.path.join(tmp, 'v.json')) else {}
+    for sid in [ONE['stageId'], FLAT['stageId'], TWO['stageId'], WL['stageId'], NOIDX['stageId']] + [c['stageId'] for c in CROWDS]:
+        check(vr.get(str(sid), {}).get('errors') == [], 'validate_maps %d: no errors (%s)' % (sid, vr.get(str(sid)) or v.stderr[-400:]))
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
+if errors:
+    print('ERRORS (%d)' % len(errors))
+    for e in errors:
+        print(' -', e)
+    sys.exit(1)
+print('OK: generated event map fixes (one-area chests, keep-out of starts/arrivals, original doors/arrivals/starts, world_links doors, team kinds)')

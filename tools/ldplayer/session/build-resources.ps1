@@ -342,10 +342,19 @@ if (Test-Path server\game_data\event_gen_maps.json) {
     $evPoi = 'server\game_data\stage_poi.json'
   }
   New-Item -ItemType Directory -Force $evMaps | Out-Null
+  # starts, doors and arrivals of the rooms in the original JP maps (04-12-2026, recon\tools\orig_room_points.py; local, read from
+  # the JP data once): the generated maps start where the originals of the same rooms start and leave by their doors (world_links
+  # doors where no original map joins the two rooms). Delete the file to read the JP maps again.
+  $origPts = "$D\stage_gen\orig_room_points.json"
+  if (-not (Test-Path $origPts)) {
+    python -I recon\tools\orig_room_points.py --out $origPts
+    if ($LASTEXITCODE) { throw 'orig_room_points fallito' }
+  }
   $evCfg = [ordered]@{
     rooms = 'recon/tools/story_rooms.json'; template = "$D\stage_gen\files\stage\mappoi_stg01040_00.bin"; cls_dir = "$D\maps_x"
     enemies = 'server/master_data/enemy.json'; rooms_check = "$D\stage_gen\rooms_check.json"; extra_cls_dir = "$D\rooms_gen\files"
     out = "$sg\files\stage"; report = "$evMaps\gen_report.json"; poi = $evPoi; events = 'server/game_data/event_gen_maps.json'
+    orig_points = $origPts; world_links = 'recon/tools/world_links.json'
   }
   $evCfg | ConvertTo-Json | Set-Content -Encoding utf8 "$sg\event_gen_cfg.json"
   python -I recon\tools\gen_story_maps.py "$sg\event_gen_cfg.json"

@@ -190,17 +190,31 @@ INFO_ALIAS = {'SR_0009_01_00': 'SR_0009_00_00'}
 # 1-4, a band that is fully transparent in the other 12 columns and in DB_0000_00_00 at the same indexes. They are rebuilt as a
 # transparent 256x256 tile (the same file every transparent tile becomes: the 45-byte placeholder), listed in the room report
 # (rebuilt_tiles) and declared in the Notices (server/event_config.json rebuiltRooms -> label roomTilesRebuilt). Rebuilt, not original.
+# Since 04-12-2026 the original bytes of the 4 tiles are known (ORIGINAL_TILES below): rebuiltRooms no longer lists the room.
 DEDUP_TILES = {
     'DB_0000_01_00': {'layer': 'base1', 'tiles': (13, 26, 39, 52),
                       'why': 'dedup stubs of a transparent tile: rows 1-4 transparent in all other columns and in DB_0000_00_00'},
 }
 TRANSPARENT_SRC = os.path.join(D, 'tmp', 'rooms_dedup_tiles', 'transparent_256.png')
+# 04-12-2026 (user decision 3): the WW 2018 resource container of the ReLux package (donated 18-11, accepted as a source) holds the
+# 4 DB_0000_01_00 tiles at their WW 2018 index offsets: 45-byte empty BTF tiles like the 52 empty tiles of the room in that
+# container. Their exact bytes, copied out once into this private folder (<room>_<layer>_<nnn>.png, never in the repo), win over
+# the rebuilt transparent tile: listed in the room report as original_tiles (the map is then original, no roomTilesRebuilt label)
+ORIGINAL_TILES = os.path.join(D, 'private', 'donations', 'relux_2026-11', 'verified', 'tiles')
 
 
 def dedup_tile_names():
     """{client name: room} of the tiles DEDUP_TILES rebuilds"""
     return {'map/{0}/{0}_{1}/{0}_{1}_{2:03d}.png'.format(room, v['layer'], i): room
             for room, v in DEDUP_TILES.items() for i in v['tiles']}
+
+
+def dedup_tile_source(name):
+    """(path, original) of a DEDUP_TILES tile: the private original copy (ORIGINAL_TILES) when present, else the rebuilt transparent tile"""
+    p = os.path.join(ORIGINAL_TILES, name.rsplit('/', 1)[-1])
+    if os.path.isfile(p):
+        return p, True
+    return transparent_source(), False
 
 
 def transparent_source():
@@ -326,12 +340,16 @@ def plan_room(room):
     r['required'] = len(fatal)
     if n != room:
         r['graphics_of'] = n
-    rebuilt = sorted(m for m in miss if m in dedup_tile_names())   # dedup-rule rebuild (DEDUP_TILES)
+    dedup = sorted(m for m in miss if m in dedup_tile_names())   # dedup-rule tiles (DEDUP_TILES): original copy, else rebuilt
+    rebuilt, original = [], []
+    for m in dedup:
+        todo[m], is_orig = dedup_tile_source(m)
+        (original if is_orig else rebuilt).append(m)
+        miss.remove(m)
     if rebuilt:
-        for m in rebuilt:
-            todo[m] = transparent_source()
-            miss.remove(m)
         r['rebuilt_tiles'] = rebuilt
+    if original:
+        r['original_tiles'] = original
     if miss:
         r.update(status='scartata', why='file obbligatori assenti (tessere o .bin): %d' % len(miss), missing_fatal=miss[:20])
         return r, {}
@@ -461,6 +479,7 @@ def main():
            'files': len(jobs), 'bytes': size, 'write_stats': stats, 'errors': errors,
            'lwf_textures_filled': [{'name': m, 'from': p} for m, p in FILLED],
            'rebuilt_tiles': {r['room']: r['rebuilt_tiles'] for r in results if r.get('rebuilt_tiles') and r['status'] != 'scartata'},
+           'original_tiles': {r['room']: r['original_tiles'] for r in results if r.get('original_tiles') and r['status'] != 'scartata'},
            'story_rooms': len(story),'story_not_in_merged': missing_story,
            'story_by_status': {s: sorted(r['room'] for r in st_rooms if r['status'] == s)
                                for s in sorted({r['status'] for r in st_rooms})},
