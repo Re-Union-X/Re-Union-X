@@ -93,14 +93,11 @@ Check on `catalog\layouts.tsv`/`textures.tsv` (68 layouts, sub-layouts included,
 `BattleResultMultiScene_ver150`, `ActionMap_*Multi*`): **all present** in the resources; no
 layout to generate for panel, deck, matching and connection error.
 
-- Missing textures (only after entering the room or in battle, so not reachable
-  offline): `ActionMap_MultiBoss_EnemyCount` (MultiBoss_EnemyCount01, TimeAttack_num1),
-  `ActionMap_MultiBoss_EntryGauge` (MultiBoss_EntryGauge01/02), `BattleResult_MultiBattle_Win_ver150`
-  (Result_Clear_Raid), `StartDeckEdit2_FieldMenu_Multi_ver350` (But32_*, Multi_Info_title,
-  Multi_Member_Panel0), `PartyTop_MultiMemberList_ver150` (Bg_Shade_Top, Conpane_Top3).
-- **Certain crash if reached**: `PopupNormal_Continue_Multi` has `Countdown_panel` with 9-slice on
-  Plate21, missing (crash, I-049): to be replaced like `NO_PLATE21` of `make_layouts.py`
-  (but keeping the countdown visible) when the multi battle becomes possible.
+- Textures missing from the WW resources (cited by those layouts) now imported from the JP 4.3.1 root by `recon/tools/originals.tsv`
+  section 72 (`recon/tools/test_union_cross_layouts.py`): `MultiBoss_EnemyCount01`, `TimeAttack_num1`, `MultiBoss_EntryGauge01/02`,
+  `But32_Disable/Off/On`, `Multi_Info_title`, `Multi_Member_Panel0`, `Bg_Shade_Top`, `Conpane_Top3`. `Plate21` (the 9-slice
+  `Countdown_panel` of `PopupNormal_Continue_Multi`, the I-049 crash) and `Result_Clear_Raid` were already imported there. The countdown
+  keeps the original Plate21 art, so no `NO_PLATE21`-style replacement is applied to this layout. Takes effect with the resources build.
 - In `catalog\missing_layouts.txt`: `PopupNormal_Party_General`/`_JoinRequest` (join
   request by tapping a member of the list: with an empty list it does not
   open), `PopupNormal_Invitation_NotJoin`/`_Invitation_Jewel`/`PopupNormal_Party_Jewel`

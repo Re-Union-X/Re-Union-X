@@ -25432,3 +25432,17 @@ img/tutorial/tutorial_49.png	loc	=img/tutorial/tutorial_49.png	# REBUILT in Engl
 img/tutorial/tutorial_50.png	loc	=img/tutorial/tutorial_50.png	# REBUILT in English from JP tutorial_50 («Union Cross: Play with Friends!» 2/2)
 img/tutorial/tutorial_51.png	loc	=img/tutorial/tutorial_51.png	# REBUILT in English from JP tutorial_51 («Medals & Traits»)
 img/tutorial/tutorial_65.png	loc	=img/tutorial/tutorial_65.png	# REBUILT in English from JP tutorial_65 («Passive Effects»)
+# 72. Union Cross room / battle / result textures (I-056, Task 7): the served WW layouts ActionMap_MultiBoss_EnemyCount/_EntryGauge,
+#     StartDeckEdit2_FieldMenu_Multi_ver350 and PartyTop_MultiMemberList_ver150 cite these, in no WW resource (Plate21 and
+#     Result_Clear_Raid of PopupNormal_Continue_Multi / BattleResult_MultiBattle_Win_ver150 are already imported above): the JP 4.3.1 originals
+cocostudio/publish/MultiBoss_EnemyCount01.png	jp
+cocostudio/publish/TimeAttack_num1.png	jp
+cocostudio/publish/MultiBoss_EntryGauge01.png	jp
+cocostudio/publish/MultiBoss_EntryGauge02.png	jp
+cocostudio/publish/But32_Disable.png	jp
+cocostudio/publish/But32_Off.png	jp
+cocostudio/publish/But32_On.png	jp
+cocostudio/publish/Multi_Info_title.png	jp
+cocostudio/publish/Multi_Member_Panel0.png	jp
+cocostudio/publish/Bg_Shade_Top.png	jp
+cocostudio/publish/Conpane_Top3.png	jp
