@@ -39,7 +39,16 @@ const skillCited = new Set(storyRows.flatMap((e) => e.skillId || []));
 const storyCited = skillCited;
 const storyStatus = atts.filter((a) => storyCited.has(a.enemyAttackId) && !donorAtt.has(a.enemyAttackId)
   && !(a.enemyAttackId >= 992070000 && a.enemyAttackId < 992080000) && (a.poison || a.deepPoison || a.sleep || a.paralysis));
-check(storyStatus.length === 39, `attacchi originali con stato ${storyStatus.length} != 39 (le righe 9920700xx delle mosse a 0, gli eventi e le mosse donate a parte)`);
+// Since I-351 / I-366 (02-12) the story rows take whole donor rows, whose skills bring more original status attacks than the
+// 39 of thethiny's story rows: every status attack cited by a story row must equal the donated 2021 WW master (private: skipped
+// when absent). An invented status (a value no original row has) fails here.
+const donor = (() => { try { return require('./enemy-counters-2021').readDonor(); } catch (e) { return null; } })();
+if (donor && donor.attacks) {
+  const dAtt = donor.attacks instanceof Map ? donor.attacks : new Map((Array.isArray(donor.attacks) ? donor.attacks : Object.values(donor.attacks)).map((a) => [a.enemyAttackId, a]));
+  const ST = ['poison', 'deepPoison', 'sleep', 'paralysis'];
+  const bad = storyStatus.filter((a) => { const d = dAtt.get(a.enemyAttackId); return !d || ST.some((k) => (d[k] || 0) !== (a[k] || 0)); });
+  check(storyStatus.length >= 39 && bad.length === 0, `attacchi con stato delle righe storia: ${storyStatus.length}, diversi dal master donato: ${bad.map((a) => a.enemyAttackId).join(',')}`);
+} else console.log('  (master donato assente: controllo degli attacchi con stato saltato)');
 // solo risorse servite: effetto di colpo servito, animazione atk1_o o atkSp
 const badHit = atts.filter((a) => !served.has(a.hitEffect)).map((a) => `${a.enemyAttackId}:${a.hitEffect}`);
 check(badHit.length === 0, `hitEffect non serviti: ${badHit.slice(0, 5).join(', ')} (${badHit.length})`);
