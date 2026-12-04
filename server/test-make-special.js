@@ -454,6 +454,36 @@ check(index.catalog.dummyEnemyId === ms.DUMMY_ENEMY_ID && (index.catalog.rewardI
     const sk = S('skill@2020-12-28');
     check(sk.submissionItemId?.[0] === 90126 && sk.submissionSkillType?.[0] === 3 && sk.submissionSkillId?.[0] === 77 && sk.submissionSkillLv?.[0] === 20, `skill kept (${sk.submissionSkillType} ${sk.submissionSkillId} ${sk.submissionSkillLv})`);
     check(V('gems@2021-02-08').evStageId === 7790, 'frozen id kept for a donor week version');
+    // M-3 .. M-6 (04-12, part 4 deferred minors)
+    {
+      const B = (opts) => ms.build({ ...rulesD, ...(opts.rules || {}), weekly: { ...weeklyD, ...(opts.weekly || {}) } }, opts.cat || catD, masterD, { donorWeekly: { ...donorWeekly, ...(opts.donor || {}) } });
+      // M-3: a donor week whose frozen key is `dropped` is left out, its id stays reserved
+      const o3 = B({ weekly: { versions: { ...weeklyD.versions, 'gems@2021-02-08#2': { evStageId: 7791, dropped: 'test' } } } });
+      check(!o3.index.entries.some((x) => x.key === 'gems@2021-02-08#2' || x.evStageId === 7791), 'M-3: dropped donor week left out, id not reused');
+      // M-6: a frozen key inside the window that the donor does not produce keeps its id (no stray error, id not reused)
+      const o6 = B({ weekly: { versions: { ...weeklyD.versions, 'draw@2021-02-15': { evStageId: 7792 } } } });
+      check(!o6.index.entries.some((x) => x.evStageId === 7792), 'M-6: in-window frozen key reserved');
+      // M-6: a skill on a reward that is not a medal stops the run
+      let e6 = '';
+      try { B({ donor: { rows: [{ week: '2021-02-08', quest: 'VIP! Gems', rewards: [R(5, 48, 10, { name: 'Power Gem', skillType: 3, skillId: 1265, skillLv: 20, skillName: 'ATK B XI Max & Lux++' }), moogle, moogle] }] } }); } catch (e) { e6 = e.message; }
+      check(/skill on a type 5 reward/.test(e6), `M-6: skill on a non-medal rejected (${e6})`);
+      // M-5: a seasonal ticket in a week the Deal does not cover whole (Holiday Deal ends Tue 2021-01-05) stops the run
+      let e5 = '';
+      try { B({ donor: { rows: [{ week: '2021-01-04', quest: 'VIP! Draw Ticket Quest', rewards: [R(41, 41, 20), moogle, moogle] }] } }); } catch (e) { e5 = e.message; }
+      check(/seasonal ticket.*2021-01-04/.test(e5), `M-5: straddling week rejected (${e5})`);
+      // M-4: a catalogue run starting in the window and running past it keeps its weeks after the window; a set without donor rows keeps its versions
+      const rulesX = { entries: [...rulesD.entries, { key: 'extra', evStageId: 7030, quests: ['Beta'], name: 'VIP! Extra', family: 'SQ22', periods: [5], days: 'all', vip: true, replacedBy: null, removed: '', resetGroup: '', useAp: [0], rewards: ['Cid 6★ x1', 'Cid 6★ x1', 'Cid 6★ x1'], drops: [] }] };
+      const catX = { ...catD, vip_recurring_weekly: { ...catD.vip_recurring_weekly,
+        'VIP! Medal Quest': [...catD.vip_recurring_weekly['VIP! Medal Quest'], { banner: 'Late', dates: '02/15/21 - 03/07/21', rewards: ['1 6★ Cid', '1 6★ Cid', '1 6★ Cid'] }],
+        'VIP! Extra': [{ banner: 'Extra Jan', dates: '01/11/21 - 01/17/21', rewards: ['1 6★ Cid', '1 6★ Cid', '1 6★ Cid'] }] } };
+      const o4 = B({ rules: rulesX, cat: catX, weekly: { sets: { ...weeklyD.sets, 'VIP! Extra': { entry: 'extra' } } } });
+      const late = o4.index.entries.find((x) => x.weekOf === 'medal' && x.weekTitle === 'Late');
+      check(late && late.campaign.start === '2021-03-01' && late.campaign.end === '2021-03-07', `M-4: run past the window clipped (${JSON.stringify(late && late.campaign)})`);
+      check(o4.index.entries.some((x) => x.weekOf === 'extra' && x.campaign.start === '2021-01-11'), 'M-4: a set without donor rows keeps its versions');
+    }
+    // M-2 (04-12): two quests of the same name in one week read apart by their rewards (the text of their original banners)
+    check(V('gems@2021-02-08').weekTitle === 'VIP! Gems: Power Gem x10, Speed Gem x100, Moogle 6★' && V('gems@2021-02-08#2').weekTitle === 'VIP! Gems: Speed Gem x10, Moogle 6★, Moogle 6★'
+      && V('medal@2021-01-04').weekTitle === 'VIP! Medal Quest', `week titles of a pair (${V('gems@2021-02-08').weekTitle} / ${V('gems@2021-02-08#2').weekTitle})`);
     check(V('gems@2021-02-08').banner === 'Special - VIP WW2021 k9Gems banner KHUX.png' && V('gems@2021-02-08#2').banner === '', `banner: the donor row's original (${V('gems@2021-02-08').banner} / ${V('gems@2021-02-08#2').banner})`);
     const famD = require('./special-pages').familiesOf(od.index.entries);
     check(!famD.some((f) => f.list.some((x) => x.absent) || (f.versions || []).some((x) => x.absent)), 'catalogue page: absent versions left out');

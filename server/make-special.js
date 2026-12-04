@@ -422,7 +422,12 @@ const SEASONAL_TICKET = [['2020-12-07', '2021-01-05', 1], ['2021-02-08', '2021-0
 function donorReward(r, week, L, where) {
   const fail = (what) => { throw new Error(`special: ${where}: reward ${what} not in the master`); };
   let rw;
-  if (r.type === 41) rw = [41, r.id === 41 ? (SEASONAL_TICKET.find(([a, b]) => week >= a && week <= b) || [0, 0, 0])[2] : r.id, r.num];
+  if (r.type === 41 && r.id === 41) {
+    // M-5 (04-12): the Deal must cover the whole week (Monday to Sunday), else a ruling is needed, never a guess
+    const end = addDays(week, 6), part = SEASONAL_TICKET.find(([a, b]) => a <= end && b >= week && !(a <= week && b >= end));
+    if (part) throw new Error(`special: ${where}: seasonal ticket in the week ${week}, which the ${part[0]}..${part[1]} Deal covers only in part`);
+    rw = [41, (SEASONAL_TICKET.find(([a, b]) => week >= a && end <= b) || [0, 0, 0])[2], r.num];
+  } else if (r.type === 41) rw = [41, r.id, r.num];
   else if (r.type === 40) rw = [41, 0, r.num];
   else if (r.type === 3) rw = [3, L.medalId(`${r.name} ${r.rare}★`) || fail(`medal «${r.name} ${r.rare}★»`), r.num];
   else if (r.type === 20) rw = [20, L.avatarPartId(`${r.name} (${r.gender === 2 ? '♀' : '♂'})`) || fail(`avatar part «${r.name}»`), r.num];
@@ -430,6 +435,7 @@ function donorReward(r, week, L, where) {
   else if (r.type === 2 || r.type === 4) rw = [r.type, r.id, r.num];
   else fail(`type ${r.type}`);
   let skill = [r.skillType || 0, 0, r.skillLv || 0];
+  if (r.skillId && r.type !== 3) throw new Error(`special: ${where}: skill on a type ${r.type} reward (only medals carry a skill)`);
   if (r.skillId) {
     const row = L.skillRow && L.skillRow(r.skillName);
     if (!row) fail(`skill «${r.skillName}»`);
@@ -455,12 +461,20 @@ function donorWeeklyVersions(rules, catalogue, L, donor, { frozen, nextId, seenK
     if (!present.has(en)) present.set(en, new Set());
     present.get(en).add(row.week);
     const fz = frozen[key] || {};
+    // M-3 (04-12): a `dropped` frozen key is left out (its id stays reserved), as on the catalogue path
+    if (fz.dropped) { out.push(null); continue; }
     out.push({ key, evStageId: fz.evStageId || nextId(), name: en.name, family: en.family, periods: [periodOfDay(row.week, rules.periods)],
       days: 'all', vip: true, replacedBy: null, removed: '', resetGroup: '', campaign: { start: row.week, end: addDays(row.week, 6) },
       // the donor row's own banner (original notice image of evStage bannerUrl, fetched into reference\special_banners under this name)
       banner: row.bannerKey ? `Special - VIP WW2021 ${row.bannerKey} banner KHUX.png` : fz.banner || en.banner || '', weekOf: en.key, weekTitle: row.quest, source: 'relux-2021', questObjs: [{ ...tpl, ...fz.quest }],
       rewards: row.rewards.slice(0, 3).map((r, i) => donorReward(r, row.week, L, `${key} objective ${i + 1}`)), useAp: en.useAp, drops: en.drops || [] });
   }
+  // M-2 (04-12): quests of the same name in one week (two «VIP! Gems») read apart by their rewards, the text of their banners
+  const label = (r) => (r.type === 3 ? `${r.name} ${r.rare}★${r.num > 1 ? ` x${r.num}` : ''}` : r.type === 2 ? `Jewels x${r.num}` : `${r.name || `item ${r.type}/${r.id}`} x${r.num}`);
+  const twins = new Map();
+  donor.rows.forEach((row, i) => { const k = `${row.week}|${row.quest}`; twins.set(k, [...(twins.get(k) || []), i]); });
+  for (const list of twins.values()) if (list.length > 1) for (const i of list) if (out[i]) out[i].weekTitle = `${donor.rows[i].quest}: ${donor.rows[i].rewards.slice(0, 3).map(label).join(', ')}`;
+  for (let i = out.length - 1; i >= 0; i--) if (!out[i]) out.splice(i, 1);
   for (const [en, has] of present) {
     if (en.weeklyOnly) continue;
     for (const w of weeks.filter((x) => !has.has(x) && !keep.has(weekKey(en.key, x)))) {
@@ -565,11 +579,13 @@ function weeklyEntries(rules, catalogue, L, report = { weeklyLeftOut: [], weekly
     // rules.weekly.keepCatalogue (user 04-12): catalogue weeks kept inside the window, e.g. the khuxwiki «VIP! Jewels & Avatar
     // Parts» of 2020-12-21 (Chirithy Snowman) that the 2021 master lacks
     const keep = new Set((W.keepCatalogue || []).filter((k) => !k.startsWith('_')));
-    // catalogue versions inside the window give way; one running into it stops the day before
+    // catalogue versions inside the window give way; one running into it stops the day before, one running past it starts
+    // the day after (M-4, 04-12); a set the donor has no row of keeps its versions
+    const donorSets = new Set(donor.rows.map((r) => (W.sets[DONOR_SET[r.quest] || r.quest] || {}).entry));
     for (let i = out.length - 1; i >= 0; i--) {
       const c = out[i].campaign;
-      if (keep.has(out[i].key)) continue;
-      if (c.start >= w0 && c.start <= wEnd) out.splice(i, 1);
+      if (keep.has(out[i].key) || !donorSets.has(out[i].weekOf)) continue;
+      if (c.start >= w0 && c.start <= wEnd) { if (c.end > wEnd) c.start = addDays(wEnd, 1); else out.splice(i, 1); }
       else if (c.start < w0 && c.end >= w0) c.end = addDays(w0, -1);
     }
     // frozen versions of the window the donor does not produce keep their ids reserved
