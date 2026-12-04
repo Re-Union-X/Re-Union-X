@@ -13,7 +13,7 @@
   },
   {
    "title": "Missions",
-   "hash": "fb4a082e5efadf5c",
+   "hash": "ddd2ff364ad2d032",
    "thread": "1569381113338794152",
    "ids": [
     "1569381113338794152"
@@ -131,7 +131,7 @@
   },
   {
    "title": "VIP Draws",
-   "hash": "47e6fa6ecbea399e",
+   "hash": "eeebbf4c02e174d6",
    "thread": "1569381190522380440",
    "ids": [
     "1569381190522380440"
@@ -158,7 +158,7 @@
   },
   {
    "title": "Special Quests",
-   "hash": "bede89b1eaeda6f3",
+   "hash": "328d8f69fbb49a3b",
    "thread": "1569381203411210381",
    "ids": [
     "1569381203411210381",
@@ -214,7 +214,7 @@
   },
   {
    "title": "Raid Bosses",
-   "hash": "ae4f497ea9eeba93",
+   "hash": "49161347412024f5",
    "thread": "1569381234348658763",
    "ids": [
     "1569381234348658763",
@@ -253,7 +253,7 @@
   },
   {
    "title": "Events of 2016-2018",
-   "hash": "ff41b8ee7ec05adf",
+   "hash": "636332704ad9d756",
    "date": "11/16",
    "thread": "1574499399512494124",
    "ids": [
@@ -272,7 +272,7 @@
   },
   {
    "title": "Event Challenges & High Scores",
-   "hash": "41e8ab9ad1d04d4f",
+   "hash": "926e8e827d3de474",
    "date": "11/16",
    "thread": "1574499411428376790",
    "ids": [
@@ -282,7 +282,7 @@
   },
   {
    "title": "Event Quests: how they work",
-   "hash": "e2004b5274827664",
+   "hash": "c9615fae5e0ca922",
    "date": "11/16",
    "thread": "1574499419833892980",
    "ids": [
@@ -338,6 +338,16 @@
    ]
   },
   {
+   "title": "Union Cross",
+   "hash": "8148467361c13823",
+   "date": "12/04",
+   "thread": "1578537574106931221",
+   "ids": [
+    "1578537574106931221",
+    "1578537580545318986"
+   ]
+  },
+  {
    "title": "Differences in detail",
    "hash": "bd140a43baa72b7b",
    "date": "10/16",
@@ -349,7 +359,7 @@
   },
   {
    "title": "Differences from the original game",
-   "hash": "46b1f5a8edb8173f",
+   "hash": "27180cedca59b355",
    "thread": "1569381118124499130",
    "ids": [
     "1569381118124499130",
