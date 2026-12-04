@@ -1556,7 +1556,7 @@ Keep one banner at a time: keeping another replaces the first, and **Remove from
 
 The banner's own draw limits still apply.
 
-The Shop never shows two different special tickets at once. When they clash, the seasonal banner wins, then the kept banner, then the weekly rotation; the banner that loses steps aside until the season ends. A clash means a different special ticket (for example Spooky Cookies, Moogle Points or Holiday Draw Tickets).
+The Shop never shows Draw Ticket Deals and seasonal Deals (Spooky Cookies, Moogle Points, Holiday Draw Tickets) at once, because the Shop shows one ticket balance. When they clash, the seasonal banner wins, then the kept banner, then the weekly rotation; the banner that loses steps aside until the season ends.
 
 ### Catalog filters — find banners by year, Medal or price
 

@@ -1218,7 +1218,7 @@ const RAW_NOTICES = [
       'Keep one banner at a time: keeping another replaces the first, and **Remove from the Shop** takes it out whenever you like.',
       '**Leave and re-enter the Shop** after keeping a banner to see it.',
       'The banner\'s own draw limits still apply.',
-      'The Shop never shows two different special tickets at once. When they clash, the seasonal banner wins, then the kept banner, then the weekly rotation; the banner that loses steps aside until the season ends. A clash means a different special ticket (for example Spooky Cookies, Moogle Points or Holiday Draw Tickets).',
+      'The Shop never shows Draw Ticket Deals and seasonal Deals (Spooky Cookies, Moogle Points, Holiday Draw Tickets) at once, because the Shop shows one ticket balance. When they clash, the seasonal banner wins, then the kept banner, then the weekly rotation; the banner that loses steps aside until the season ends.',
       '## Catalog filters',
       'The **GAME YEAR** tabs split the Banner Catalog by year, each year running from one anniversary (April 7) to the next.',
       'The **Filters** panel has three parts: **Find a Medal** (the banners where it can be drawn), **Paid with** (Jewels, Tickets and so on) and **Show** (all banners, those in the Shop now, unlocked or still locked ones).',
