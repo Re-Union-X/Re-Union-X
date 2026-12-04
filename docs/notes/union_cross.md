@@ -2,7 +2,7 @@
 
 «Union Cross» section of the Quest screen, unlocked after Quest 24. Server:
 `server/multi.js` (hooked in by `server.js`: routes `/multi/*` -> `multi().respond`), tables
-`server/make-multi-tables.js`.
+`server/make-multi.js` (was make-multi-tables.js).
 
 <a id="api"></a>
 ## `/multi/*` actions
@@ -54,8 +54,10 @@
   `/multi/create` and `/recreate` with the row's stage and a progressive `multiRoomId` (saved in
   `player.multiRoom`); `/multi/start`, `/retire`, `/continue`, `/talk` minimal; `/clear` from the
   automatic schema.
-- `server/make-multi-tables.js`: master `multi` (multiId 1, always open, `useAp` 5,
-  multiStage 1) and `multiStage` (1, `stageBinId` 1010). Real rows not found.
+- `server/make-multi.js` (run by make-game-tables.js, I-056): master `multi`, `multiStage`, `multiTimemission`,
+  `multiTalk` from the donated 2021 master (only stages with a JP map, and with POI enemies in `enemy.json` once
+  `game_data/multi_poi.json` exists), `game_data/multi_events.json` (one event per banner and run of weeks) and
+  `multi_report.json`. Without the donor source the old placeholder event (multiId 1 on stage 1010) is written.
 - UDP listener on port 5055 (`KHUX_PHOTON_PORT`, `KHUX_PHOTON=0` turns it off): it logs the
   client's datagrams (`[photon]` in the console) and does not reply, so the connection times out.
 - **Not possible offline: the room and the match.** `/multi/start` arrives only after entering
@@ -68,7 +70,7 @@
 <a id="banco"></a>
 ## Test on the bench
 
-1. `node server\make-multi-tables.js`, then server restart with master revision + 1
+1. `node server\make-game-tables.js` (regen line of the HANDOFF), then server restart with master revision + 1
    (`relogin.ps1 -Revision <n+1>`).
 2. Quest -> Union Cross: no more «200 ERROR :166»; the panel shows the event. If it crashes,
    look at the panel (`multiEvents`, `multi` row) and the images of `Mu_Banner`/`Mu_Ground` (empty

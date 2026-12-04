@@ -226,7 +226,6 @@ node server\import-master.js D:\Progetto_Restauro_KH_UX\apk501\extra_files `
 $env:KHUX_MEDALS_ALL='1'; $env:KHUX_WORLDTOUR='0'   # required (without them: 522 medals, stop in make-special)
 node server\make-game-tables.js D:\Progetto_Restauro_KH_UX\wiki\medals.json
 node server\make-moogleshop.js
-node server\make-multi-tables.js                # Union Cross: multi, multiStage
 node server\make-keyblade-levels.js             # keyblade +0..+35 and keybladeSubslot (after import-master)
 node server\make-passives.js                    # passive and passiveSetting (after make-keyblade-levels)
 ```

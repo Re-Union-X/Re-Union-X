@@ -1176,6 +1176,8 @@ require('./make-emblems').patch(OUT);
 require('./make-raid').patch(OUT);
 // Event quests: stage rows 4000000+, evStage 20000+, game_data/events.json and event_maps.json from server/event_config.json and the
 // private event quest records (KHUX_EVENT_SRC; without it nothing is written). KHUX_EVENTS=0 turns it off (make-events.js)
+// Union Cross: multi, multiStage, multiTimemission, multiTalk and game_data/multi_events.json from the donated 2021 master (make-multi.js, I-056)
+require('./make-multi').patch(OUT);
 require('./make-events').patch(OUT);
 // the original notices of the events (Details of a card) follow the event index just written (git-ignored, private texts)
 require('./make-event-notices').write();
