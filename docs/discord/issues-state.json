@@ -1145,8 +1145,8 @@
   "I-379": {
    "thread": "1577771463539171359",
    "msg": "1577771463539171359",
-   "group": "OPEN",
-   "hash": "b5271458de243cfc",
+   "group": "CLOSED",
+   "hash": "f50f494bda21a3d7",
    "name": "I-379 · Keyblade level rows differ from the donated 2021 WW master in some fields"
   },
   "I-380": {
@@ -1169,6 +1169,13 @@
    "group": "CLOSED",
    "hash": "b2aba4c1c6c09130",
    "name": "I-382 · Buff / debuff cap follows the Story"
+  },
+  "I-387": {
+   "thread": "1578305485918969887",
+   "msg": "1578305485918969887",
+   "group": "OPEN",
+   "hash": "8317334f1b95ca2a",
+   "name": "I-387 · Evolve crash: KH Sora Ver. B and Wisdom Form Sora 5★ -> 6★"
   }
  }
 }
