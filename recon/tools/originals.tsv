@@ -25415,3 +25415,10 @@ img/ui/Minfo_Def04A.png	jp	cocostudio/publish/Minfo_Def04A.png	# red Power slot 
 cocostudio/publish/SpCoinGetAnim.ExportJson	jp
 cocostudio/publish/SpCoinGetAnim0.plist	jp
 cocostudio/publish/SpCoinGetAnim0.png	loc	=cocostudio/publish/SpCoinGetAnim0.png	# the JP sheet with the red plate lettered «Board unlockable!» in English (rebuilt, user 03-12; JP «ボード開放可能!»)
+
+# 70. Seasonal currency rewards (I-389, 04-12-2026): server/seasonal-wallet.js serves type 41 id 1 / 2 / 3 as our material
+#     rows 901 Holiday Draw Ticket, 902 Spooky Cookie, 903 Moogle Point, so the reward shows img/material/material_<id>:
+#     the JP 4.3.1 revisions of IncentiveIcon_41 (the original seasonal art; 90x90, materials are 80x90)
+img/material/material_901.png	jp	=img/incentive/IncentiveIcon_41.00000070.png
+img/material/material_902.png	jp	=img/incentive/IncentiveIcon_41.png
+img/material/material_903.png	jp	=img/incentive/IncentiveIcon_41.00000041.png

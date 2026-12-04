@@ -194,7 +194,7 @@ All Free Deals share one draw a day, and VIP Free Deals need the VIP benefit (se
 
 Free deals that could be drawn only once (or once per day) keep that limit.
 
-Seasonal draw currencies (Spooky Cookies, Moogle Points, Holiday Draw Tickets) are kept separately; the Shop shows one of them at a time. When you earn one of them, the reward message calls it a Draw Ticket, but it goes to its own currency.
+Spooky Cookies, Holiday Draw Tickets and Moogle Points are one seasonal currency, as in the original: one balance, spent on the seasonal Deal of the Shop, and the Shop shows one of these Deals at a time. Each reward shows the original icon and name of its event.
 
 Some 2016-17 banners only drew Epic Medals; the game data no longer says which Medals were Epic, so these banners draw from their full sets.
 

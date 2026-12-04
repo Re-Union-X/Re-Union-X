@@ -81,7 +81,7 @@ check(n.NOTICES.some((x) => x.title === 'Differences in detail' && /maximum LV i
   for (const s of ['Shop draw rates are reconstructed where the original game did not publish them (Medal rarities, guarantees and Skill rates are original): Draw Odds and each banner\'s Details say so.',
     'Bonus items of a draw (Magic Mirror, Gems...) arrive in your Presents.',
     'All Free Deals share one draw a day, and VIP Free Deals need the VIP benefit (see the Free Deals and VIP Draws notices).',
-    'Seasonal draw currencies (Spooky Cookies, Moogle Points, Holiday Draw Tickets) are kept separately; the Shop shows one of them at a time. When you earn one of them, the reward message calls it a Draw Ticket, but it goes to its own currency.',
+    'Spooky Cookies, Holiday Draw Tickets and Moogle Points are one seasonal currency, as in the original: one balance, spent on the seasonal Deal of the Shop, and the Shop shows one of these Deals at a time. Each reward shows the original icon and name of its event.',
     'Some 2016-17 banners only drew Epic Medals; the game data no longer says which Medals were Epic, so these banners draw from their full sets.',
     'Blue Fairy Deal banners are in the Banner Catalog but cannot be drawn yet: Blue Fairies will come with a future update.',
     'Trait Medals are back: a deal that guaranteed a Trait Medal gives it (all 313 Trait Medals, matched to their Medals from the community wiki).',

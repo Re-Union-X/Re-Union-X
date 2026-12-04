@@ -88,13 +88,13 @@ check(g.drawable(inside, sizes) && g.drawable(mk({ payType: 9, currency: 'points
 // valute
 const old = { limitedDrawTicket2: 7 };
 const tk = g.ticketsOf(old);
-check(JSON.stringify(tk) === '{"draw":7,"holiday":0,"spooky":0,"moogle":0}' && !('limitedDrawTicket2' in old), 'migrazione di limitedDrawTicket2');
+check(JSON.stringify(tk) === '{"draw":7,"seasonal":0}' && !('limitedDrawTicket2' in old), 'migrazione di limitedDrawTicket2');
 old.limitedDrawTicket2 = 3;
 check(g.ticketsOf(old).draw === 7, 'migrazione una volta sola');
 check(['draw', 'holiday', 'spooky', 'moogle', 'draw', 'draw'].join() === [0, 1, 2, 3, 9, undefined].map(g.ticketCurrency).join(), 'ticketCurrency: item id of reward 41');
 const pw = { drawTickets: { draw: 1, holiday: 0, spooky: 4, moogle: 0 }, freeStone: 50 };
 check(g.balance(pw, tSpooky) === 4 && g.balance(pw, inside) === 50, 'balance');
-check(g.walletName(tSpooky) === 'drawTickets.spooky' && g.walletName(inside) === 'freeStone' && g.walletName(mk({ payType: 7 })) === 'limitedDrawTicket1', 'walletName');
+check(g.walletName(tSpooky) === 'drawTickets.seasonal' && g.walletName(inside) === 'freeStone' && g.walletName(mk({ payType: 7 })) === 'limitedDrawTicket1', 'walletName');
 // Draw Points (payType 9): player.drawPoints, served as userPoint.limitedDrawTicket3 (client 4.3.1: the payType 9 plate reads it)
 check(g.walletName(mk({ payType: 9 })) === 'drawPoints' && g.balance({ drawPoints: 250 }, mk({ payType: 9 })) === 250 && g.balance({}, mk({ payType: 9 })) === 0, 'Draw Points: wallet and balance');
 
@@ -193,7 +193,7 @@ check(pp.gacha.count[fall.drawMedalTypeId] === 2, 'count incrementato');
 check(pp.gacha.sinceFeatured[fall.drawMedalTypeId] === 0, 'sinceFeatured azzerato con la vetrina');
 g.payDraw(fall, pp, t0, false);
 check(JSON.stringify(g.drawState(pp, fall)) === '{"draws":3,"sinceFeatured":1}', 'drawState');
-check(g.payDraw(tSpooky, pp, t0, false) === 1 && pp.drawTickets.spooky === 2 && pp.drawTickets.draw === 2, 'spooky: scala la valuta giusta');
+check(g.payDraw(tSpooky, pp, t0, false) === 1 && pp.drawTickets.seasonal === 2 && pp.drawTickets.draw === 2, 'spooky: scala il portafoglio stagionale (I-389)');
 check(JSON.stringify(g.drawState({}, fall)) === '{"draws":0,"sinceFeatured":0}', 'drawState vuoto');
 const dpDeal = mk({ payType: 9, currency: 'points', prices: [100], lotCount: 1 });
 check(g.checkDraw(dpDeal, { drawPoints: 99 }, { count: 1 }, dopt) === 'drawPoints 99 < 100', 'Draw Points: 99 are not enough');
@@ -225,7 +225,7 @@ check(g.catalogRow().bannerUrl === `/web/gacha/img/9001-v${g.CATALOG_PLATE_STYLE
 check((() => { try { return g.shopBanners([inside], { storyQuest: 525, storyDay: '2016-12-08', sizes }).length === 1; } catch { return false; } })(), 'shopBanners senza show');
 const pNan = { drawTickets: {} };
 g.payDraw(tSpooky, pNan, t0, false);
-check(pNan.drawTickets.spooky === -1, 'spend su valuta assente: -1, non NaN');
+check(pNan.drawTickets.seasonal === -1, 'spend su valuta assente: -1, non NaN');
 
 // stato di un banner (spec 4.4)
 check(g.RESTORED_QUEST === 979, 'RESTORED_QUEST 979 (storia fino alla 979, piano 526-979)');

@@ -61,6 +61,7 @@ const medalSkill = require('./medal-skill');
 const gachaData = require('./gacha-data');
 const proudReleases = require('./proud-releases'); // Proud Mode release schedule (I-354)
 const gacha = require('./gacha');
+const seasonalWallet = require('./seasonal-wallet'); // I-389: seasonal rewards served as material rows 901-903
 const shopNoticePages = require('./shop-notice-pages'); // original notices of the Shop banners (Details)
 const homePlaza = require('./home-plaza');
 const homeBanners = require('./home-banners'); // home banner carousel, openBanners of /mypage (user 15-11)
@@ -700,7 +701,9 @@ function supernovaGroups() {
 
 // righe servite: per «mission» le scadenze delle Weekly A/B e dei gruppi Limited (prossima
 // occorrenza), in ora finta con lo scostamento del mese della revisione
-function servedMasterRows(name, realMs) {
+// I-389: the seasonal currencies (type 41 id 1-3) reach the client as our material rows 901-903 (own name and icon)
+const servedMasterRows = (name, realMs) => seasonalWallet.servedRows(name, servedMasterRowsBase(name, realMs));
+function servedMasterRowsBase(name, realMs) {
   const rows = masterRows(name);
   // buff / debuff cap by Story (buff-cap.js, user 03-12): misc 312 = ±3 / ±7 / ±15
   if (name === 'misc') return buffCap.servedMisc(rows, stageNumber(lastStoryStageId()));
@@ -2489,7 +2492,7 @@ function userPointData(now) {
     // la valuta stagionale elencata nello Shop (player.drawTickets, server/gacha.js ticketsOf; spec 9.7).
     // premi 40 Platinum Ticket e 41 Draw Ticket (anche Holiday Draw Ticket, Moogle Point, Spooky
     // Cookie: stessa valuta rinominata dall'evento); reference/missions/limited_rewards_map.md
-    limitedDrawTicket1: player.limitedDrawTicket1 || 0, limitedDrawTicket2: gacha.ticketsOf(player)[listedCurrencyNow()] || 0,
+    limitedDrawTicket1: player.limitedDrawTicket1 || 0, limitedDrawTicket2: gacha.ticketsOf(player)[gacha.walletKey(listedCurrencyNow())] || 0,
     // Draw Points (payType 9, Draw Points Deal; 4.3.1 client: the payType 9 plate reads limitedDrawTicket3 with icon 42)
     limitedDrawTicket3: player.drawPoints || 0,
   };
@@ -2809,6 +2812,7 @@ function grantItem(type, id, num, ctx = {}) {
     player.lux = (player.lux || 0) + num;
     payLevelUpCoins(rankBefore);
   }
+  else if (type === 5 && seasonalWallet.ticketIdOf(id)) gacha.addTickets(player, seasonalWallet.ticketIdOf(id), num); // I-389: never a material
   else if (type === 5 && id) {
     player.materials = player.materials || {};
     player.materials[id] = (player.materials[id] || 0) + num;
@@ -2820,7 +2824,7 @@ function grantItem(type, id, num, ctx = {}) {
   // point prizes, kept for the Ticket Draw of PvP Part 6 (PvP Part 3 final review I1: they were logged and lost)
   else if (type >= 37 && type <= 39) { const k = `drawTicket${type - 36}`; player[k] = (player[k] || 0) + num; }
   // 41: Draw Ticket; id 1/2/3 = Holiday Draw Ticket, Spooky Cookie, Moogle Point (gacha.ticketCurrency, ours)
-  else if (type === 41) { const t = gacha.ticketsOf(player), c = gacha.ticketCurrency(id); t[c] = (t[c] || 0) + num; }
+  else if (type === 41) gacha.addTickets(player, id, num); // the three seasonal ones share one wallet (I-389)
   // 42: Draw Points (4.4.0 texts «Premium Ticket»; the client draws icon 42 for payType 9 = limitedDrawTicket3), e.g. the
   // 2021 Draw Points campaigns in the Present Box
   else if (type === 42) player.drawPoints = (player.drawPoints || 0) + num;
@@ -4089,10 +4093,12 @@ function userPresentData() {
   const shownLimit = new Date(clock.fake(realNow(), clockOffset()) + PRESENT_SHOWN_DAYS * 86400000).toISOString().slice(0, 19).replace('T', ' ');
   return {
     // i piu' recenti in alto
-    userPresentDatas: list.slice().reverse().map((p) => ({
-      userPresentId: p.userPresentId, resourceType: p.resourceType, resourceId: p.resourceId || 0,
-      number: p.number, limitDatetime: shownLimit, comment: p.comment || '', created: outTime(p.created),
-    })),
+    // a seasonal currency (type 41 id 1-3) shows as its material row 901-903 (I-389); receiving still pays the stored type
+    userPresentDatas: list.slice().reverse().map((p) => {
+      const [resourceType, resourceId] = seasonalWallet.servedReward(p.resourceType, p.resourceId || 0);
+      return { userPresentId: p.userPresentId, resourceType, resourceId,
+        number: p.number, limitDatetime: shownLimit, comment: p.comment || '', created: outTime(p.created) };
+    }),
     presentCount: list.length - stones, presentCountMax: PRESENT_MAX,
     stonePresentCount: stones, stonePresentCountMax: PRESENT_MAX,
   };

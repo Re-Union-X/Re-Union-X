@@ -83,30 +83,38 @@ function withTicketDraws(catalog) {
 }
 const TICKET_CURRENCIES = ['draw', 'holiday', 'spooky', 'moogle'];
 // Item id of a type 41 reward (Draw Ticket) -> payType 8 currency: 0 Draw Ticket, 1 Holiday Draw Ticket, 2 Spooky Cookie,
-// 3 Moogle Point. Ours: the original had one currency renamed by the event (itemId 0); the server keeps them apart.
+// 3 Moogle Point. The original had one currency renamed by the event: the three seasonal ones share one wallet (I-389,
+// user 04-12: player.drawTickets.seasonal); the Deal's currency only names it and picks its icon.
 const ticketCurrency = (itemId) => TICKET_CURRENCIES[Number(itemId) || 0] || 'draw';
+const SEASONAL_WALLET = new Set(['holiday', 'spooky', 'moogle']);
+const walletKey = (currency) => (SEASONAL_WALLET.has(currency) ? 'seasonal' : currency);
 const VIP_FREE = 'vipFree'; // chiave del limite condiviso delle Free Deal (spec 9.5; nome storico dei salvataggi)
 // Free Deal giornaliera: gratuita (tutti i prezzi 0) con una estrazione al giorno, VIP o no, senza limite totale. Tutte
 // insieme danno UNA sola estrazione al giorno (decisione dell'utente 26-10, non originale: si sceglie su quale), fissate
 // o no; prima valeva solo per le Free Deal VIP.
 const isFreeDaily = (b) => !!b.vipFree || (b.dayLimit === 1 && !b.totalLimit && (b.prices || []).length > 0 && b.prices.every((x) => x === 0));
 
-// Contatori delle valute payType 8: crea player.drawTickets e migra limitedDrawTicket2 una volta.
+// Contatori delle valute payType 8 {draw, seasonal}: crea player.drawTickets, migra limitedDrawTicket2 una volta e (I-389)
+// somma i tre contatori stagionali di prima (holiday, spooky, moogle) nel portafoglio unico.
 function ticketsOf(player) {
   if (!player.drawTickets) {
-    player.drawTickets = Object.fromEntries(TICKET_CURRENCIES.map((c) => [c, 0]));
-    player.drawTickets.draw = player.limitedDrawTicket2 || 0; // salvataggi del sotto-progetto 1
+    player.drawTickets = { draw: player.limitedDrawTicket2 || 0, seasonal: 0 }; // limitedDrawTicket2: salvataggi del sotto-progetto 1
     delete player.limitedDrawTicket2;
   }
-  return player.drawTickets;
+  const t = player.drawTickets;
+  for (const c of SEASONAL_WALLET) if (c in t) { t.seasonal = (t.seasonal || 0) + (Number(t[c]) || 0); delete t[c]; }
+  if (!('seasonal' in t)) t.seasonal = 0;
+  return t;
 }
-const walletName = (b) => (b.payType === 8 ? `drawTickets.${b.currency}` : WALLET[b.payType]);
+// reward type 41 with item id `itemId`: into its wallet
+function addTickets(player, itemId, n) { const t = ticketsOf(player), k = walletKey(ticketCurrency(itemId)); t[k] = (t[k] || 0) + n; }
+const walletName = (b) => (b.payType === 8 ? `drawTickets.${walletKey(b.currency)}` : WALLET[b.payType]);
 function balance(player, b) {
-  if (b.payType === 8) return ticketsOf(player)[b.currency] || 0;
+  if (b.payType === 8) return ticketsOf(player)[walletKey(b.currency)] || 0;
   return player[WALLET[b.payType]] || 0;
 }
 function spend(player, b, n) {
-  if (b.payType === 8) { const t = ticketsOf(player); t[b.currency] = (t[b.currency] || 0) - n; }
+  if (b.payType === 8) { const t = ticketsOf(player), k = walletKey(b.currency); t[k] = (t[k] || 0) - n; }
   else player[WALLET[b.payType]] = (player[WALLET[b.payType]] || 0) - n;
 }
 // player.gacha = {day, used: {id: n, vipFree: n}, count: {id: n}, sinceFeatured: {id: n}, listedCurrency}
@@ -1053,6 +1061,6 @@ function vipCoinsOf(banner) {
 module.exports = { spanDays, vipCoinsOf,
   KIND_OPTS, niceRange, PAY_ICON, MEDAL_GALLERY_HREF,
   KEPT_STYLE, CATALOG_PLATE_STYLE, CATALOG_PAY_TYPE, PAY_ICON_KEYS, page, PIN_JS, esc,
-  TUTORIAL_BANNER, tutorialOpen, tutorialRow, SHOP_MAX, WALLET, withTicketDraws, shopLeaveWeeks, TICKET_CURRENCIES, ticketCurrency, ticketsOf, walletName, balance, priceFor, drawable, ticketUnlockQuest, shopBanners, listedCurrency, catalogRow, catalogPlate,
+  TUTORIAL_BANNER, tutorialOpen, tutorialRow, SHOP_MAX, WALLET, withTicketDraws, shopLeaveWeeks, TICKET_CURRENCIES, ticketCurrency, walletKey, addTickets, ticketsOf, walletName, balance, priceFor, drawable, ticketUnlockQuest, shopBanners, listedCurrency, catalogRow, catalogPlate,
   dayLeft, drawsLeft, gachaListData, warrantFields, guardWarrant, warrantDedupe, warrantStripBytes, WARRANT_LIST_MAX, WARRANT_HARD_MAX, checkDraw, payDraw, drawState, drawEffect, drawResultFields, detailPage, oddsPage, catalogPage, gameYearOf, GAME_YEARS, hereYear, hereMark, hereRow, HERE_CSS, payGroupOf, isVip, medalSearch, stateOf, RESTORED_QUEST, isFreeLike, isFreeDaily, pinnable, pinnedBanner,
 };

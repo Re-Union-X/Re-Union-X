@@ -184,13 +184,17 @@ function typesOf(en) {
 // the icon of a drop by its reward type (special-pages.js icons): medals, materials, the rest
 const DROP_ICON = { 3: 'medal', 5: 'material', 2: 'jewel', 20: 'avatar', 33: 'avatar' };
 const ITEM_NAMES = { 2: 'Jewels', 4: 'Munny', 11: 'Lux', 14: 'Avatar Coin', 26: 'Skip Ticket', 28: 'Skip Ticket+', 41: 'Draw Ticket' };
+const seasonalWallet = require('./seasonal-wallet');
+const SEASONAL_NAMES = new Map(seasonalWallet.MATERIAL_ROWS.map((r) => [r.materialId, r.name]));
 const TABLES = { 3: ['medal', 'medalId'], 5: ['material', 'materialId'], 20: ['avatarParts', 'avatarPartsId'], 33: ['petParts', 'petPartsId'] };
 // objective ids (submissionIdType): 1 enemy, 5 Keyblade, 6 skill
 const ID_TABLES = { 1: ['enemy', 'enemyId'], 5: ['keyblade', 'keybladeId'], 6: ['skill', 'skillId'] };
 function buildNames(rows) {
   const maps = {};
   const table = ([t, key]) => (maps[t] ??= new Map((rows(t) || []).map((m) => [m[key], m])));
-  const name = (type, id) => (TABLES[type] ? table(TABLES[type]).get(id)?.name : ITEM_NAMES[type]);
+  // type 41 id 1-3: the seasonal currency by its own name (I-389), not «Draw Ticket»
+  const seasonal = (type, id) => (type === 41 ? SEASONAL_NAMES.get(seasonalWallet.materialOf(id)) : undefined);
+  const name = (type, id) => seasonal(type, id) || (TABLES[type] ? table(TABLES[type]).get(id)?.name : ITEM_NAMES[type]);
   const stageRow = (sid) => table(['stage', 'stageId']).get(sid);
   // objective reward i of a stage row; a medal with an assigned skill (VIP! Skill, round 18): «Scrooge (ATK B X Max & Lux++ LV 20)»
   const objName = (r, i) => {
