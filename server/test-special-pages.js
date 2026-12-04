@@ -652,5 +652,33 @@ var p=document.createElement('pre');p.id='probe';p.textContent=JSON.stringify(R)
     check(can.filter(multi).every((x) => { const ids = /data-eid="([^"]*)"/.exec(x)[1].split(' '); const d = pages.detailPage(real, Number(ids[0]), ctx2); return ids.every((id) => d.includes(`data-pin="/web/special/pin/${id}"`)); }), 'real period 2: merged keepable cards, a Keep per week on the details page');
   }
 }
+// I-348 Adamantite Ore Challenge: the daily entry is not opened by VIP on another day (vipUnlock false), its weeks of the weekly
+// rotation are free week versions (no VIP wording, never kept on their own: the daily entry is), its drops are the original rows
+{
+  const ad = e('ad', 7091, { periods: [2], days: ['Thu'], family: 'SQ08', vipUnlock: false, name: 'Adamantite Ore Challenge (Lady Luck)',
+    stages: [{ stageId: 970910, quest: 'Lady Luck Pt. 1', wikiLv: 120, world: 'Daybreak Town', room: 'Boardwalk', dropRewardIds: [1], originalDrops: true }], stageIds: [970910] });
+  const wk = (start, end) => e(`ad@${start}`, 7110, { periods: [1], days: 'all', family: 'SQ08', name: ad.name, replacedBy: 'ad', weekOf: 'ad', weekTitle: `${ad.name} Pt. 1`,
+    campaign: { start, end }, stages: ad.stages, stageIds: [970910] });
+  const ixA = { catalog: { evStageId: 7000 }, entries: [ad, wk('2016-05-27', '2016-06-05')] };
+  const P2 = special.PERIODS;
+  // period 2, Monday, VIP: the Thursday quest stays locked
+  const hA = pages.catalogPage(ixA, { period: 2, pinnedKey: '', vip: true, periods: P2, names, shopFrom: '2016-10-03', shopTo: '2016-10-09', weekday: 'Mon' });
+  const rA = itemOf(hA, 7091);
+  check(rA.includes('Opens on Thursday') && !rA.includes('Open today with VIP'), `Adamantite: locked on another day even with VIP (${rA.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200)})`);
+  const dA = pages.detailPage(ixA, 7091, { period: 2, pinnedKey: '', vip: true, periods: P2, names, shopFrom: '2016-10-03', shopTo: '2016-10-09', weekday: 'Mon', fromCatalog: true });
+  check(/VIP benefit does not open/.test(dA) && !/or every day with the VIP benefit/.test(dA), 'Adamantite details: the VIP exception said, not the generic VIP line');
+  check(dA.includes('Drops</h4>') && !dA.includes('Drops<span class="ng">NOT ORIGINAL</span>') && !/drop data is lost/.test(dA) && /original drops/i.test(dA), 'Adamantite details: original drops, no NOT ORIGINAL badge');
+  // the week of 2016-05-27 in period 1: «This week», free, no VIP words
+  const hW = pages.catalogPage(ixA, { period: 1, pinnedKey: '', vip: false, periods: P2, names, shopFrom: '2016-05-27', shopTo: '2016-06-02', weekday: 'Fri' });
+  const rW = itemOf(hW, 7110);
+  check(rW.includes('This week') && !/VIP/.test(rW.replace(/<[^>]+>/g, ' ')), `Adamantite week: this week, no VIP words (${rW.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200)})`);
+  // period 3 (after Ver 2.6.0): the week is not keepable on its own, its text points to the daily quest
+  const dW = pages.detailPage(ixA, 7110, { period: 3, pinnedKey: '', vip: false, periods: P2, names, shopFrom: '2018-06-01', shopTo: '2018-06-07', weekday: 'Fri', fromCatalog: true });
+  check(!dW.includes('data-pin="/web/special/pin/7110"') && !/needs VIP|VIP benefit/.test(dW.replace(/<[^>]+>/g, ' ').replace(/Weekly Missions/g, '')), 'Adamantite week: no Keep of its own, no VIP wording');
+  check(dW.includes('data-pin="/web/special/pin/7091"'), 'Adamantite: the daily quest is kept (Keep on its version)');
+  // not built (no private extract / map): its own text, not «no use»
+  const dN = pages.detailPage({ catalog: { evStageId: 7000 }, entries: [{ ...ad, removed: 'no-source', stages: [], stageIds: [] }] }, 7091, { period: 2, periods: P2, names, fromCatalog: true });
+  check(dN && /not built/i.test(dN) && !/no use/.test(dN), 'Adamantite not built: its own reason');
+}
 if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); }
 console.log('test-special-pages: OK');

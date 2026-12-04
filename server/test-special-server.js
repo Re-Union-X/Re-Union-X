@@ -371,6 +371,17 @@ delete p.special.pinned;
   check(p.keybladeBurst === 55000, `quest vera: Give Up gauge ${p.keybladeBurst} (expected the pre-quest 55000)`);
 }
 
+// I-348 Adamantite Ore Challenge: a Special quest on its ORIGINAL map (make-special.js donorStages: stageBinId = the JP map key,
+// outside 970000-979999) reads the POI of that key, as the client loads mappoi_stg<stageBinId>; a generated Special map keeps its own id
+{
+  const rows = t.masterRows('stage').filter((r) => r.stageKind === 2 && r.stageId >= 970001 && r.stageId <= 979999);
+  const own = rows.find((r) => r.stageBinId === r.stageId), orig = rows.find((r) => r.stageBinId && r.stageBinId < 970000);
+  check(!own || t.poiStageId(own.stageId) === own.stageId, 'generated Special map: its own id');
+  // the rule itself (special.originalMapKey) is tested in test-special.js; here the wiring, once the master has such a row
+  if (orig) check(t.poiStageId(orig.stageId) === orig.stageBinId, `Special quest on an original map: POI key ${t.poiStageId(orig.stageId)} (expected ${orig.stageBinId})`);
+  else console.log('(no Special quest on an original map in this master: poiStageId wiring check skipped)');
+}
+
 try { fs.unlinkSync(SAVE); } catch { /* gia' tolto */ }
 if (errors.length) { log(`FAIL (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
 log('test-special-server: OK');

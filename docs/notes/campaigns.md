@@ -70,6 +70,9 @@ Screens accept: story 2, 4, 5, 9-19; event 2, 4, 6; co-op 4, 20; Coliseum 2, 4, 
   - Each day lists its AP rows first, lowest power first.
 - `server/campaigns.js`: the ids of the story day (`weekDateAt` of the Shop week on today's Pacific weekday), the AP charged, and
   the server-side factors.
+- AP by period of event quests (I-348 part 5, the Proud+ Quests): a quest's `apPeriods` (game_data/events.json, make-events.js)
+  become AP rows on every day of each period (`apPeriodKinds`: power 0 for 0 AP, else the largest power whose rounding gives
+  that AP on the stage useAp); see [events.md «I-348 part 5»](events.md).
 - Served today (revision 352): «0 AP!» on event quests, «Lux x 3» on every story quest, Medal Fusion EXP x 2 / Half Munny
   Cost and the Sp. Atk Bonus campaign, on 600 original days (2016-08-11 to 2019-09-16). The Half AP, 5 AP, Lux x 2 and
   drop-boost kinds of the calendar name Special quests or events we do not serve, so no row is written for them. The Events

@@ -34,6 +34,7 @@ const medalGuilt = require('./medal-guilt');
 const medalTrait = require('./medal-trait');
 const loginBonus = require('./login-bonus');
 const vipBenefit = require('./vip-benefit');
+const beginnerSwitch = require('./beginner-switch'); // Beginner «Proud Quest» -> «Tutorial» rows (I-348 part 5)
 const infoAlbum = require('./routes-info-album');
 const routesRaid = require('./routes-raid'); // raid routes (docs/notes/raid.md)
 const routesEvents = require('./routes-events'); // event quest routes (docs/notes/events.md)
@@ -1707,6 +1708,8 @@ function poiStageId(stageId) {
   if (row && id >= 980000 && id <= 989999 && row.stageBinId >= 980000 && row.stageBinId <= 989999 && row.stageBinId !== id) return row.stageBinId;
   // an event quest (make-events.js) plays on the map of its record: stageBinId = the map key, as the client loads mappoi_stg<stageBinId>
   if (row && row.stageBinId && eventRoutes().isEventStage(id)) return row.stageBinId;
+  // a Special quest on its original map (I-348 Adamantite Ore Challenge, make-special.js donorStages): stageBinId = the JP map key
+  if (special.originalMapKey(row)) return row.stageBinId;
   return id;
 }
 const poiOf = (stageId) => STAGE_POI[poiStageId(stageId)];
@@ -3139,6 +3142,12 @@ function respondStageClear(res, req) {
   console.log(`[stage] ${stageId} lux: client getPoint ${JSON.stringify(req?.getPoint || {})} x${clearLuxFactor(player.currentStageId)} -> getLux ${lux}`);
   if (!training) {
     missionCount('quest', 1);
+    // Beginner «Proud Quest» / «Tutorial» rows (I-348 part 5): a clear of a quest of those events
+    if (eventStage) {
+      let counter = null;
+      try { counter = beginnerSwitch.counterOf((eventRoutes().entryOfStage(stageId) || {}).censusId); } catch (e) { console.log(`[missions] event of ${stageId}: ${e.message}`); }
+      if (counter) missionCount(counter, 1);
+    }
     missionCount('lux', lux);
     missionCount('enemy', Number(req?.enemyDeadNumber) || 0); // Limited «Defeat 100 enemies»
     weeklyLux(lux);
@@ -3597,7 +3606,8 @@ function userTitlesData() {
 // del giocatore).
 // ---------------------------------------------------------------------------
 // 35 (Beginner «Draw Medal x N»): un'unita' per ogni POST /gacha/draw riuscita, di qualunque taglia (respondGachaDraw).
-const MISSION_COUNTER = { 1: 'quest', 3: 'raid', 6: 'raid', 4: 'lux', 9: 'lux', 12: 'union', 28: 'pvp', 50: 'enemy', 35: 'draw' };
+// 38 / 45 (Beginner «Proud Quest» / «Tutorial», I-348 part 5): one per clear of a quest of those events (beginner-switch.js)
+const MISSION_COUNTER = { 1: 'quest', 3: 'raid', 6: 'raid', 4: 'lux', 9: 'lux', 12: 'union', 28: 'pvp', 50: 'enemy', 35: 'draw', ...beginnerSwitch.MISSION_COUNTERS };
 // Limited (missionType 4, make-limited-missions.js): una campagna mensile dei Lux e una breve
 // settimanale a rotazione, dall'ORA REALE (quella del server riparte dal 15-5-2021 a ogni avvio:
 // la rotazione resterebbe ferma). Il periodo di una riga = numero del mese/della settimana reale,
@@ -3739,6 +3749,8 @@ function missionActive(row, realMs) {
   if (fakeMs < masterDateMs(row.startDate) || fakeMs >= masterDateMs(row.endDate)) return false;
   if (row.missionType === 1) {
     beginnerLimitTime(); // fissa beginnerSince al primo elenco
+    // I-348 part 5: the «Proud Quest» rows before the Story day 2019-09-19, the «Tutorial» rows from it (beginner-switch.js)
+    if (!beginnerSwitch.shownOn(row.id, beginnerStoryDay(realMs))) return false;
     return realMs < player.beginnerSince + BEGINNER_DAYS * 86400000;
   }
   // PvP missions (PvP Part 5 Task 5): the ones of the live PvP week's original period (pvp-rules pvpMissionIds)
@@ -3746,6 +3758,20 @@ function missionActive(row, realMs) {
   if (row.missionType === 4 && LIMITED_GROUP.size) return limitedActive(row.id, realMs) && !limitedGone(row, realMs);
   if (row.missionType === 3) return weeklyActive(row, realMs);
   return true;
+}
+
+// the Story day of the Beginner rows (I-348 part 5): the first day of the Shop week (storyCtx().shopFrom, as the Limited
+// missions), looked up once a real minute; null before any Shop week. Tests force it (forceBeginnerStoryDay)
+let beginnerStoryDayForced, beginnerStoryMemo = { minute: null, day: null };
+function beginnerStoryDay(realMs = realNow()) {
+  if (beginnerStoryDayForced !== undefined) return beginnerStoryDayForced;
+  const minute = Math.floor(realMs / 60000);
+  if (beginnerStoryMemo.minute !== minute) {
+    let day = null;
+    try { const c = player.created ? storyCtx() : null; day = c && c.shopFrom ? String(c.shopFrom) : null; } catch { day = null; }
+    beginnerStoryMemo = { minute, day };
+  }
+  return beginnerStoryMemo.day;
 }
 
 // beginnerLimitTime di /user/mission/list e /receive: null senza righe Beginner (il client lo
@@ -3763,7 +3789,12 @@ function missionState(row, realMs) {
   const period = missionPeriod(row, realMs);
   let s = player.missions[row.id];
   if (s && s.period !== period && s.received && limitedUnique(row)) markLimitedOnce(row.id);
-  if (!s || s.period !== period) s = player.missions[row.id] = { period, count: 0, received: false };
+  if (!s || s.period !== period) {
+    s = player.missions[row.id] = { period, count: 0, received: false };
+    // a Beginner «Tutorial» row starts as the «Proud Quest» row it replaces ended (notice 25826: «flagged as completed»)
+    const c = beginnerSwitch.carried(row.id, player.missions, (id) => masterRows('mission').find((r) => r.id === id)?.targetNum?.[0] || 1);
+    if (c && c.reached) Object.assign(s, { count: row.targetNum?.[0] || 1, received: c.received });
+  }
   return s;
 }
 
@@ -7031,6 +7062,7 @@ module.exports._test = {
   missionsData, missionCount, respondMissionReceive, // server/test-mission-settle.js (I-365: respondParty)
   respondParty: (res, kind, body) => respondPartyRanking(partyDeps(), res, kind, `/party/${kind.replace(/^party/, '')}`, body), limitedActive, LIMITED_ROTATION, pet, limitedGroupQuest, forceStoryQuest: (q) => { storyQuestForced = q; },
   monthlySlot, limitedStoryMonth, forceLimitedStoryDay: (d) => { limitedStoryDayForced = d; },
+  forceBeginnerStoryDay: (d) => { beginnerStoryDayForced = d; }, // server/test-beginner-switch.js (I-348 part 5)
   missionPeriod, limitedUnique, forcePvpWeekStart: (d) => { pvpWeekStartForced = d; pvpWeekMemo = { minute: null, start: null }; },
   pvpWeekLookups: () => pvpWeekLookupCount,
   // server/test-mission-settle.js

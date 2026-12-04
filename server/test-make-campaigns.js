@@ -90,4 +90,42 @@ assert.ok(Object.values(out.days).every((l) => l.length && l.every((x) => ids.ha
 // overflow
 const many = { kinds: Array.from({ length: 2001 }, (_, i) => kind({ type: 1, stageIds: [1010], displayText: `x${i}` })) };
 assert.throws(() => mc.buildCampaigns(many, ctx), /overflow/);
+// I-348 part 5 (Proud+ Quests): AP by period of the index quests (make-events.js apPeriods) -> AP rows (type 7, explicit lists) on
+// every day of each period, power such that the client's rounding gives exactly the period's AP (0 -> power 0)
+{
+  const ev = { entries: [{ censusId: 'E-P', rows: [], quests: [
+    { served: true, donorStageId: 79010, stageId: 4006001, ap: 15, apPeriods: [{ from: '2017-02-23', to: '2017-02-25', ap: 10 }, { from: '2017-02-26', to: '2017-02-27', ap: 0 }] },
+    { served: true, donorStageId: 79020, stageId: 4006002, ap: 28, apPeriods: [{ from: '2017-02-23', to: '2017-02-25', ap: 10 }, { from: '2017-02-26', to: '2017-02-27', ap: 0 }] },
+    { served: true, donorStageId: 79050, stageId: 4006005, ap: 10, apPeriods: [{ from: '2017-02-26', to: '2017-02-27', ap: 0 }] },
+    { served: false, donorStageId: 79060, stageId: 4006006, ap: 10, apPeriods: [{ from: '2017-02-26', to: '2017-02-27', ap: 0 }] }] }] };
+  const pctx = mc.contextOf([], ev);
+  assert.deepStrictEqual(pctx.apPeriods.map((p) => [p.stageId, p.base, p.from, p.ap]), [[4006001, 15, '2017-02-23', 10], [4006001, 15, '2017-02-26', 0],
+    [4006002, 28, '2017-02-23', 10], [4006002, 28, '2017-02-26', 0], [4006005, 10, '2017-02-26', 0]], 'served quests only');
+  const pout = mc.buildCampaigns({ kinds: [kind({ stageType: 6, days: ['2017-02-26'] })] }, { ...ctx, ...pctx, eventStagesOn: (iso) => (iso === '2017-02-26' ? [4006001] : []) });
+  const ap = (r) => r.type === 7;
+  const listed = (iso) => (pout.days[iso] || []).map((id) => pout.rows[id - mc.CAMPAIGN_BASE]);
+  for (const iso of ['2017-02-23', '2017-02-24', '2017-02-25']) {
+    const day = listed(iso).filter(ap);
+    assert.strictEqual(day.length, 2, `${iso}: one 10 AP row per AP at release`);
+    for (const [id, base] of [[4006001, 15], [4006002, 28]]) {
+      const r = day.find((x) => x.stageId.slice(0, x.validStageId).includes(id));
+      assert.ok(r && r.stageType === 2 && r.displayText === '10 AP' && c.apWith(base, r.power) === 10, `${iso}: ${base} AP -> 10 (power ${r && r.power})`);
+    }
+  }
+  for (const iso of ['2017-02-26', '2017-02-27']) {
+    const ids = listed(iso).filter((r) => ap(r) && r.power === 0).flatMap((r) => r.stageId.slice(0, r.validStageId));
+    for (const id of [4006001, 4006002, 4006005]) assert.ok(ids.includes(id), `${iso}: ${id} costs 0`);
+    assert.ok(!ids.includes(4006006), 'a quest not served gets no row');
+    assert.ok(!listed(iso).some((r) => ap(r) && r.power > 0 && r.stageId.includes(4006001)), `${iso}: no 10 AP row after its period`);
+  }
+  assert.ok(!pout.days['2017-02-22'] && !pout.days['2017-02-28'], 'nothing outside the periods');
+  // a calendar «0 AP!» row of the day and the period row may both list a quest: AP rows lowest power first, both 0
+  const d26 = listed('2017-02-26');
+  assert.deepStrictEqual(d26.filter(ap).map((r) => r.power), [0, 0], 'the 0 AP! calendar row and the period row');
+  // an AP above the AP at release, or a base of 0, stops the run (a campaign cannot raise the cost)
+  for (const q of [{ ap: 5, apPeriods: [{ from: '2017-02-23', to: '2017-02-23', ap: 10 }] }, { ap: 0, apPeriods: [{ from: '2017-02-23', to: '2017-02-23', ap: 0 }] }]) {
+    const bad = mc.contextOf([], { entries: [{ censusId: 'E-B', rows: [], quests: [{ served: true, donorStageId: 1, stageId: 4006009, ...q }] }] });
+    assert.throws(() => mc.buildCampaigns({ kinds: [] }, { ...ctx, ...bad }), /apPeriods/);
+  }
+}
 console.log(`test-make-campaigns: OK (${out.rows.length} rows)`);

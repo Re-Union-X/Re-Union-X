@@ -557,6 +557,72 @@ bad([{ ...rules.entries[0], series: ['Nope'] }], 'entry without quests rejected'
 bad([{ ...rules.entries[0], drops: [{ type: 3, id: 12345, num: 1 }] }], 'drop not in the medal table rejected');
 bad([{ ...rules.entries[0], objectives: { 'Alpha III': ['a -> Munny x1', 'b -> Munny x1', 'c -> Munny x1'] } }], 'objectives override for a quest the entry does not pick rejected');
 
+// I-348 Adamantite Ore Challenge (user 04-12): an entry on ORIGINAL stage rows and JP maps (donorStages): the private extract
+// (stages, drops) and the map import report (import_event_stages.py: status per map key, POI of the imported maps)
+const AD_SUB = (o) => ({ validSubmission: 3, submissionRequire: [10, 10, 25], submissionName: ['Complete without having to continue', 'Complete without having to continue', 'Equip the %s Keyblade'],
+  submissionDataType: [1, 1, 3], submissionIdType: [0, 0, 5], submissionId: [0, 0, 3000], submissionNum: [0, 0, 0], submissionRewardType: [3, 7, 14],
+  submissionItemId: [90076, 12006, 0], submissionSkillType: [0, 0, 0], submissionSkillId: [0, 0, 0], submissionSkillLv: [0, 0, 0], submissionItemNum: [1, 1, 20], ...o });
+const adStage = (stageId, part, o = {}) => ({ stageId, keyblade: 'Lady Luck', part, name: `Lady Luck Pt. ${part}`, mapName: 'Boardwalk', worldId: 1, thumbId: 70000,
+  useAp1x: 20, disableContinue: 0, ...AD_SUB(o.sub || {}), clearGetItem: [{ type: 2, id: 0, num: 30 }], bgmField: 21, bgmBattle: 22, bgmBoss: 23,
+  map: { target: 11003, targetName: 'King Pretender', cardLevel: 110 + part * 10 }, ...o.row });
+const AD_EXT = { stages: [adStage(60410, 1), adStage(60411, 2, { sub: { submissionRewardType: [3, 14, 14], submissionItemId: [90076, 0, 0], submissionItemNum: [2, 20, 20] } }), adStage(60412, 3)],
+  drops: [{ rewardId: 60410, validReward: 2, display: [1, 1], type: [3, 3], id: [90076, 90076], assignSkillType: [0, 0], assignSkillId: [0, 0], assignSkillLv: [0, 0], num: [1, 1], odds: [10000, 4000] }] };
+const AD_MAPS = { report: { stages: [{ key: 60410, status: 'imported' }, { key: 60411, status: 'imported' }, { key: 60412, status: 'skipped', why: 'enemies not in the master: [1609110097]' }] },
+  poi: { 60410: { chests: [{ uid: 9, reward: 1, kind: 0, map: 0 }], enemies: [{ uid: 1, enemyId: 11003, reward: 60410, map: 0 }, { uid: 2, enemyId: 1003, reward: 1, map: 0 }] },
+    60411: { chests: [], enemies: [{ uid: 1, enemyId: 1003, reward: 60410, map: 0 }] } } };
+const AD_ENTRY = { key: 'ad-ll', evStageId: 7091, donorStages: [60410, 60411, 60412], name: 'Adamantite Ore Challenge (Lady Luck)', family: 'SQ08', periods: [4],
+  from: '2020-06-04', days: ['Thu'], vip: false, vipUnlock: false, replacedBy: null, removed: '', resetGroup: '', useAp: [20], banner: 'Special - Adamantite Ore Challenge banner KHUX.png', drops: [] };
+const AD_RULES = { ...rules, entries: [...rules.entries, AD_ENTRY],
+  donorWeeks: [{ of: 'ad-ll', evStageId: 7110, start: '2020-05-25', end: '2020-05-31', parts: 1 }, { of: 'ad-ll', evStageId: 7111, start: '2020-06-01', end: '2020-06-03', parts: 3 }] };
+const AD_MASTER = { ...master, title: [{ titleId: 12006, title: 'Proficient' }] };
+{
+  const ad = ms.build(AD_RULES, catalogue, AD_MASTER, { donorStages: { extract: AD_EXT, ...AD_MAPS } });
+  const row = (id) => ad.stageRows.find((r) => r.stageId === id);
+  const r1 = row(970910), r2 = row(970911);
+  check(r1 && r2 && !row(970912), `Adamantite: stage rows of the imported maps only (${ad.stageRows.filter((r) => r.stageId >= 970910 && r.stageId <= 970914).map((r) => r.stageId)})`);
+  check(r1 && r1.stageBinId === 60410 && r1.name === 'Lady Luck Pt. 1' && r1.mapName === 'Boardwalk' && r1.useAp === 20 && r1.stageKind === 2 && r1.worldId === 1
+    && r1.chapterId === 970 && r1.raidBoss === 0 && r1.addLevel === 0 && r1.validBeforeDrama === 0 && r1.bgmField === 21 && r1.bgmBoss === 23,
+  `Adamantite: stage row on the original map (stageBinId 60410, AP 20, music of the row): ${JSON.stringify(r1 && [r1.stageBinId, r1.name, r1.useAp, r1.chapterId, r1.raidBoss, r1.bgmField])}`);
+  check(r1 && r1.submissionRequire.join() === '10,10,25' && r1.submissionName[2] === 'Equip the %s Keyblade' && r1.submissionId.join() === '0,0,3000'
+    && r1.submissionRewardType.join() === '3,7,14' && r1.submissionItemId.join() === '90076,12006,0' && r1.submissionItemNum.join() === '1,1,20',
+  'Adamantite: objectives and rewards of the 2021 row as they are (Equip the Lady Luck Keyblade = keyblade 3000)');
+  check(r1 && r1.validClearGetItem === 1 && r1.clearGetItemType.join() === '2' && r1.clearGetItemNum.join() === '30' && r1.clearGetAssignSkillType.length === 1,
+    'Adamantite: first clear Jewel x30 of the original row');
+  check(r2 && r2.submissionItemNum[0] === 2, 'Adamantite: each row its own rewards');
+  const ev = (id) => ad.evStageRows.find((r) => r.eventStageId === id);
+  check(ev(7091) && ev(7091).stageId.join() === '970910,970911' && ev(7091).validStageId === 2, `Adamantite: evStage 7091 lists the served parts (${ev(7091) && ev(7091).stageId})`);
+  check(ev(7110) && ev(7110).stageId.join() === '970910' && ev(7111) && ev(7111).stageId.join() === '970910,970911',
+    'Adamantite: a week of the weekly rotation lists its first parts (shared stage rows: objectives once, as the original reused 60410)');
+  const en = ad.index.entries.find((e) => e.key === 'ad-ll');
+  check(en && en.vipUnlock === false && en.from === '2020-06-04' && en.stageIds.join() === '970910,970911' && en.useAp.join() === '20,20', 'Adamantite: index entry (vipUnlock, from, stages, AP)');
+  const s1 = en && en.stages[0];
+  check(s1 && s1.mapKey === 60410 && s1.originalDrops === true && s1.wikiLv === 120 && s1.target === 'King Pretender' && s1.room === 'Boardwalk' && s1.world === 'Daybreak Town'
+    && s1.quest === 'Lady Luck Pt. 1' && s1.dropRewardIds.join() === '60410', `Adamantite: index stage (map key, level, target, original drops): ${JSON.stringify(s1)}`);
+  const wk = ad.index.entries.filter((e) => e.weekOf === 'ad-ll');
+  check(wk.map((e) => `${e.key}:${e.evStageId}:${e.stageIds.join('+')}`).join() === 'ad-ll@2020-05-25:7110:970910,ad-ll@2020-06-01:7111:970910+970911',
+    `Adamantite: week versions (${wk.map((e) => e.key)})`);
+  check(wk.every((e) => e.replacedBy === 'ad-ll' && e.days === 'all' && !e.vip && e.family === 'SQ08' && e.periods.join() === '4' && e.name === AD_ENTRY.name && e.campaign && e.stages.length === e.stageIds.length),
+    'Adamantite: week versions every day, free, replaced by (kept through) the daily entry');
+  check(wk[0] && wk[0].weekTitle === 'Adamantite Ore Challenge (Lady Luck) Pt. 1' && wk[1].weekTitle === 'Adamantite Ore Challenge (Lady Luck) Pt. 1-3', `Adamantite: week titles (${wk.map((e) => e.weekTitle)})`);
+  check(!ad.maps.some((m) => [970910, 970911].includes(m.stageId)), 'Adamantite: no generated map for a quest on its original map');
+  check(Object.keys(ad.poi || {}).join() === '60410,60411' && ad.index.own && ad.index.own.poi.join() === '60410,60411' && ad.index.own.reward.join() === '60410',
+    `Adamantite: POI of the served maps and own lists (${JSON.stringify(ad.index.own)})`);
+  check((ad.donorRewardRows || []).map((r) => r.rewardId).join() === '60410' && ad.donorRewardRows[0].odds.join() === '10000,4000', 'Adamantite: original drop rows of the maps');
+  check(ad.report.donorLeftOut.map((x) => x[0]).join() === '60412', `Adamantite: a part whose map is not imported is left out and reported (${JSON.stringify(ad.report.donorLeftOut)})`);
+  // a map reward row in neither the master nor the extract: the part is left out (the client reads that row after /stage/start)
+  const bad = ms.build(AD_RULES, catalogue, AD_MASTER, { donorStages: { extract: AD_EXT, report: AD_MAPS.report, poi: { ...AD_MAPS.poi, 60411: { chests: [], enemies: [{ uid: 1, enemyId: 1003, reward: 60499, map: 0 }] } } } });
+  check(!bad.stageRows.some((r) => r.stageId === 970911) && bad.report.donorLeftOut.some(([k, why]) => k === 60411 && /60499/.test(why)), 'Adamantite: a part with a missing reward row is left out');
+  // without the private extract (clean PC): the entry stays in the catalogue as not built, no rows, no weeks
+  const none = ms.build(AD_RULES, catalogue, AD_MASTER);
+  const en0 = none.index.entries.find((e) => e.key === 'ad-ll');
+  check(en0 && en0.removed === 'no-source' && !en0.stageIds.length && !none.evStageRows.some((r) => [7091, 7110, 7111].includes(r.eventStageId))
+    && !none.index.entries.some((e) => e.weekOf === 'ad-ll') && !none.stageRows.some((r) => r.stageId >= 970910 && r.stageId <= 970914), 'Adamantite without the extract: not built');
+  // a week of an unknown entry, or with a repeated id, stops the run
+  let threw = false;
+  try { ms.build({ ...AD_RULES, donorWeeks: [{ of: 'nope', evStageId: 7112, start: '2020-05-25', end: '2020-05-31', parts: 1 }] }, catalogue, AD_MASTER, { donorStages: { extract: AD_EXT, ...AD_MAPS } }); } catch { threw = true; }
+  check(threw, 'Adamantite: a week of an unknown entry stops the run');
+}
+
 // patch: twice on a temp master copy gives identical files; old 970123 row dropped
 const dir = fs.mkdtempSync(path.join(TMP, 'special-'));
 try {
@@ -605,6 +671,31 @@ try {
   }
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 
+// I-348 Adamantite: patch merges the POI of the original maps into game_data/stage_poi.json under their map keys (the other keys
+// stay) and writes the original drop rows (a row with the same id written before, e.g. by make-game-tables from the POI, is
+// replaced); a second run gives the same files; a run without the extract takes its own keys and rows away again
+{
+  const d2 = fs.mkdtempSync(path.join(TMP, 'special-ad-'));
+  try {
+    for (const [k, v] of Object.entries(AD_MASTER)) fs.writeFileSync(path.join(d2, k + '.json'), JSON.stringify(v));
+    fs.writeFileSync(path.join(d2, 'evStage.json'), '[]');
+    fs.writeFileSync(path.join(d2, 'reward.json'), JSON.stringify([...AD_MASTER.reward, { ...AD_MASTER.reward[0], rewardId: 60410, num: [9] }]));
+    fs.writeFileSync(path.join(d2, 'stage_poi.json'), JSON.stringify({ 1010: { chests: [], enemies: [{ uid: 1, enemyId: 1, reward: 1, map: 0 }] } }));
+    const opts = { rules: AD_RULES, catalogue, gameDataDir: d2, donorStages: { extract: AD_EXT, ...AD_MAPS } };
+    const snap = () => ['stage', 'evStage', 'reward', 'special', 'stage_poi'].map((f) => fs.readFileSync(path.join(d2, f + '.json'), 'utf8'));
+    ms.patch(d2, opts);
+    const a = snap();
+    ms.patch(d2, opts);
+    check(JSON.stringify(a) === JSON.stringify(snap()), 'Adamantite patch is idempotent');
+    const poi = JSON.parse(a[4]), rw = JSON.parse(a[2]);
+    check(Object.keys(poi).join() === '1010,60410,60411', `Adamantite patch: POI keys ${Object.keys(poi)}`);
+    check(rw.filter((r) => r.rewardId === 60410).length === 1 && rw.find((r) => r.rewardId === 60410).odds.join() === '10000,4000', 'Adamantite patch: the original drop row replaces the old 60410');
+    ms.patch(d2, { ...opts, donorStages: null });
+    const b = snap();
+    check(Object.keys(JSON.parse(b[4])).join() === '1010' && !JSON.parse(b[2]).some((r) => r.rewardId === 60410), 'Adamantite patch without the extract: own POI keys and drop rows taken away');
+  } finally { fs.rmSync(d2, { recursive: true, force: true }); }
+}
+
 // --- authored rules (server/special_periods.json) -----------------------------------------------------------
 const real = require('./special_periods.json');
 check(Array.isArray(real.periods) && real.periods.length === 5 && real.periods.every((p) => p.n && p.name && p.from && p.to), 'periods {n, name, from, to}');
@@ -613,7 +704,7 @@ check(Array.isArray(require('./special').PERIODS) && require('./special').PERIOD
 const p4 = real.entries.filter((e) => e.periods.includes(4) && !e.weeklyOnly);
 check(p4.filter((e) => e.resetGroup === 'cid').length === 7, '7 Daily Cid entries');
 check(p4.filter((e) => e.vip).length === 9, '9 VIP entries (6 + VIP! Materials 1-2 and VIP! Jewels & Spirit Part, Task 12; VIP! Skill is weeklyOnly)');
-check(real.entries.filter((e) => e.removed === 'no-use').length === 2, 'Mythril Madness and Adamantite removed');
+check(real.entries.filter((e) => e.removed === 'no-use').length === 1, 'Mythril Madness removed (the Adamantite Ore Challenge is served again, I-348)');
 // I-353: a VIP entry wears VIP art: an original «Special - VIP ...» banner, or the free weekday art with vipTab (the red
 // «VIP Quest» tab drawn by recon/tools/make_special_banners.py); campaigns have their own VIP art (rules.campaigns)
 const vipArt = (e) => /^Special - VIP /.test(e.banner || '') || e.vipTab === true;
@@ -632,10 +723,13 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
   const all = ms.build(real, JSON.parse(fs.readFileSync(SRC, 'utf8')), { stage: t('stage'), enemy: t('enemy'), medal: t('medal'),
     // reward rows as the regen hands them to Special: master_data also holds the rows later steps add (1905xxx events)
     material: t('material'), reward: t('reward').filter((r) => r.rewardId < 970000), skill: t('skill'), title: t('title'), avatarParts: t('avatarParts'), keyblade: t('keyblade'), enemyAttack: t('enemyAttack'),
-    petParts: JSON.parse(fs.readFileSync(path.join(__dirname, 'tables', 'petParts.json'), 'utf8')) });
+    petParts: JSON.parse(fs.readFileSync(path.join(__dirname, 'tables', 'petParts.json'), 'utf8')) }, { donorStages: ms.readDonorStages() });
   const live = real.entries.filter((e) => !e.removed && !e.weeklyOnly);
-  const weeklyV = all.index.entries.filter((e) => e.weekOf);
-  check(all.evStageRows.length === 1 + live.length + 121 + 198, `real build: ${all.evStageRows.length} evStage rows (1 + ${live.length} + 121 campaigns + 198 week versions)`);
+  // I-348: the Adamantite Ore Challenge (SQ08) entries and their weeks have rows only when the private extract and the map import are on
+  // disk (each built one: one evStage row); the VIP week versions are the other weekOf entries
+  const adBuilt = all.index.entries.filter((e) => e.family === 'SQ08' && e.stageIds.length);
+  const weeklyV = all.index.entries.filter((e) => e.weekOf && e.family !== 'SQ08');
+  check(all.evStageRows.length === 1 + live.length - 9 + adBuilt.length + 121 + 198, `real build: ${all.evStageRows.length} evStage rows (1 + ${live.length - 9} + ${adBuilt.length} Adamantite + 121 campaigns + 198 week versions)`);
   // the 120 WW week-limited VIP campaigns (Task 12)
   const sp = require('./special');
   const camps = all.index.entries.filter((e) => e.campaign && !e.weekOf);
@@ -821,7 +915,26 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
     check(r && r.validClearGetItem === 1 && JSON.stringify(r.clearGetItemType) === '[13]' && JSON.stringify(r.clearGetItemId) === '[7000]'
       && JSON.stringify(r.clearGetItemNum) === '[1]', `real build: ${id} first clear gives Moogle O' Glory 7000: ${JSON.stringify(r && [r.validClearGetItem, r.clearGetItemType, r.clearGetItemId, r.clearGetItemNum])}`);
   }
-  check(all.stageRows.filter((r) => r.validClearGetItem).length === 2, 'real build: only the two MoG quests give a clear item');
+  const adRows = all.stageRows.filter((r) => r.stageBinId >= 60410 && r.stageBinId <= 60494);
+  check(all.stageRows.filter((r) => r.validClearGetItem && !adRows.includes(r)).length === 2, 'real build: only the two MoG quests (and the Adamantite rows) give a clear item');
+  // I-348 Adamantite Ore Challenge (when the private extract and the map import are on disk): the 2021 rows on the original maps
+  if (adRows.length) {
+    check(adRows.every((r) => r.useAp === 20 && r.stageKind === 2 && r.raidBoss === 0 && r.validClearGetItem === 1 && r.clearGetItemType.join() === '2' && r.clearGetItemNum.join() === '30'
+      && r.submissionRequire[2] === 25 && r.submissionRewardType[0] === 3 && r.submissionItemId[0] === 90046 && r.submissionRewardType[2] === 14 && r.submissionItemNum[2] === 20),
+    'real build: Adamantite rows = AP 20, first clear 30 Jewels, Dewey 6★ (90046) on objective 1, Equip the Keyblade -> 20 Avatar Coins');
+    const kbIds = new Set(t('keyblade').map((k) => k.keybladeId));
+    check(adRows.every((r) => kbIds.has(r.submissionId[2])), 'real build: Adamantite «Equip the %s Keyblade» names served keyblade ids');
+    const lady = all.index.entries.find((e) => e.key === 'adamantite-lady-luck');
+    check(lady && lady.stageIds.join() === '970910,970911,970912,970913,970914' && lady.stages.every((s) => s.mapKey === s.stageId - 970910 + 60410), 'real build: Lady Luck 970910-970914 on maps 60410-60414');
+    check(!all.maps.some((m) => adRows.some((r) => r.stageId === m.stageId)), 'real build: no generated map for the Adamantite quests');
+    const adAt = (from, weekday) => sp.currentEntries(all.index, { period: sp.periodOf(from, real.periods), shopFrom: from, shopTo: addD(from, 6), weekday })
+      .filter((e) => e.family === 'SQ08').map((e) => e.key).join();
+    check(adAt('2016-05-30') === 'adamantite-lady-luck@2016-05-27,adamantite-three-wishes@2016-05-30', `real build: Adamantite week of 2016-05-30 (${adAt('2016-05-30')})`);
+    // a Shop week straddling two original weeks lists the keyblades of both (as the VIP campaign weeks)
+    check(adAt('2016-06-02').split(',').length === 4, `real build: Shop week 2016-06-02 .. 06-08 (${adAt('2016-06-02')})`);
+    check(adAt('2016-04-14') === '' && adAt('2018-06-01') === '', 'real build: no Adamantite before 2016-05-27 or after Ver 2.6.0');
+    check(adAt('2017-04-13').split(',').length === 8 && adAt('2017-10-12').split(',').length === 9, 'real build: 8 keyblades from 2017-04-06, 9 from 2017-10-05');
+  }
   check(all.stageRows.every((r) => r.addLevel === 0), 'real build: addLevel 0 on every Special stage row');
   check(all.maps.find((m) => m.stageId === 970000)?.level === 1, 'real build: training at Lv 1');
   // training (bench 30-10, «Munny 131» in CONGRATULATIONS): the client adds up the enemy rows, all at 0 on path A

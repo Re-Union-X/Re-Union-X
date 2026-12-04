@@ -3,8 +3,11 @@
 // 9-11-2017, id 34271; reference\missions\beginner_limited.md). I conditionId originali non sono
 // noti: si usano id da 30 in su, che il client non tratta in modo speciale (nessun blocco su
 // Challenge ne' formato del nome). Avanzamento in server.js (MISSION_DERIVED / MISSION_COUNTER).
-// Riscrive le righe 1001-1034 in server/tables/mission.json e master_data/mission.json.
-//   node server/make-beginner-missions.js
+// Riscrive le righe 1001-1036 in server/tables/mission.json e master_data/mission.json (or only the files given).
+//   node server/make-beginner-missions.js [mission.json ...]
+// I-348 part 5 (user ruling 04-12-2026): conditionId 38 counts the Proud+ Quest clears and 45 the Tutorial Quest clears; rows
+// 1035 / 1036 «Complete event "Tutorial" x 1 / x 6» replace 1013 / 1014 from the Story day 2019-09-19 (notice 25826 update),
+// in their place (same sortId), shown by server.js through beginner-switch.js.
 const fs = require('fs');
 const path = require('path');
 
@@ -13,8 +16,9 @@ const path = require('path');
 // preferito), 32 keyblade della serie targetId (category) a +N, 33 Lux totali, 34 medaglie con lo Special Attack
 // Bonus al massimo, 35 Draw Medal (contatore 'draw': una per estrazione riuscita, non retroattivo), 39 Nova (livello
 // del Guilt Burst, derivato), 40 rango dello Spirit (rango della Gear, derivato), 41 Proud superate fino alla 3 (derivato, I-200). Restano a 0 finche' non c'e' la
-// funzione: 3 Raid Boss (contatore 'raid' mai chiamato, niente Raid), 36-38 quest speciali e Proud Quest (eventi),
+// funzione: 3 Raid Boss (contatore 'raid' mai chiamato, niente Raid), 36-37 quest speciali,
 // 42 eventi, 43 Colosseo, 44 Union Cross (nessuno stage/tabella/partita di quel tipo nel server).
+// 38 Proud+ Quest clears (counter 'proudEvent'), 45 Tutorial Quest clears ('tutorialEvent'): beginner-switch.js (I-348 part 5).
 // rewardType 2 Jewel; 28 Skip Ticket+ (client 4.3.1, icona e testo per tipo: 26 = «Skip Ticket» 102600058, 28 = «Skip
 // Ticket+» 102600065, JP スキップチケットⅡ; la wiki da' «Skip Ticket+» alle Beginner 9-10).
 const J = 2, SKIP = 28;
@@ -55,17 +59,33 @@ const ROWS = [
   [44, 'Complete Union Cross quest x 10', 0, 10, 16, J, 50],
 ];
 
-const rows = ROWS.map(([conditionId, missionName, targetId, targetNum, page, rewardType, itemNum], i) => ({
-  id: 1001 + i, missionType: 1, sortId: i + 1, conditionId, page, missionName,
+// the «Tutorial» rows (conditionId 45) that replace rows 13 / 14 from 2019-09-19: ids 1035 / 1036, the sortId of the row replaced
+const LATER = [
+  [45, 'Complete event "Tutorial" x 1', 0, 1, 10, J, 50, 13],
+  [45, 'Complete event "Tutorial" x 6', 0, 6, 10, J, 50, 14],
+];
+
+const row = ([conditionId, missionName, targetId, targetNum, page, rewardType, itemNum], id, sortId) => ({
+  id, missionType: 1, sortId, conditionId, page, missionName,
   validTarget: 1, targetType: [0], targetId: [targetId], targetNum: [targetNum],
   validStages: 0, targetStageType: [0, 0], targetStageStartId: [0, 0], targetStageEndId: [0, 0],
   rewardType, itemId: 0, skillType: 0, skillId: 0, skillLv: 0, burstUpperNumber: 0, itemNum,
   startDate: '2015-01-01 08:00:00', endDate: '2099-12-31 23:59:59', rewardEndTime: '2099-12-31 23:59:59',
-}));
+});
+const ROWS_OUT = [...ROWS.map((r, i) => row(r, 1001 + i, i + 1)), ...LATER.map((r, i) => row(r, 1001 + ROWS.length + i, r[7]))];
 
-for (const file of [path.join(__dirname, 'tables', 'mission.json'), path.join(__dirname, 'master_data', 'mission.json')]) {
-  const keep = JSON.parse(fs.readFileSync(file, 'utf8')).filter((r) => r.missionType !== 1);
-  const all = [...rows, ...keep].sort((a, b) => a.id - b.id);
-  fs.writeFileSync(file, JSON.stringify(all, null, 1) + '\n');
-  console.log(`${file}: ${rows.length} Beginner + ${keep.length} altre`);
+function write(files) {
+  for (const file of files) {
+    const keep = JSON.parse(fs.readFileSync(file, 'utf8')).filter((r) => r.missionType !== 1);
+    const all = [...ROWS_OUT, ...keep].sort((a, b) => a.id - b.id);
+    fs.writeFileSync(file, JSON.stringify(all, null, 1) + '\n');
+    console.log(`${file}: ${ROWS_OUT.length} Beginner + ${keep.length} altre`);
+  }
 }
+
+if (require.main === module) {
+  const files = process.argv.slice(2);
+  write(files.length ? files : [path.join(__dirname, 'tables', 'mission.json'), path.join(__dirname, 'master_data', 'mission.json')]);
+}
+
+module.exports = { ROWS_OUT, write };

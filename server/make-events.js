@@ -505,6 +505,24 @@ function questSubs(q, where) {
     submissionItemId: each((o) => rw(o).id || 0), submissionSkillType: each((o) => (rw(o).skillId ? rw(o).skillType || 1 : 0)), submissionSkillId: each((o) => rw(o).skillId || 0),
     submissionSkillLv: each((o) => (rw(o).skillId ? rw(o).skillLv || 0 : 0)), submissionItemNum: each((o) => rw(o).num || 0) };
 }
+// AP by period (I-348 part 5, user ruling 04-12-2026, Proud+ Quests): a record quest whose AP changed over time keeps its AP at release
+// in `ap` (the stage row's useAp) and lists the later values in apPeriods [{from, to, ap}] (Pacific days, inclusive, in order, not
+// overlapping, each AP an integer 0..ap: an AP campaign can lower the cost, never raise it). The index item gets {from, to, ap}; make-campaigns.js
+// serves each period as AP campaign rows on its days (campaigns.js: the client shows and the server charges that AP). Anything else stops.
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+function apPeriodsOf(q, where) {
+  const list = q.apPeriods, base = Number(q.ap);
+  const bad = (why) => new Error(`events: ${where}: apPeriods ${why}`);
+  if (!Array.isArray(list) || !list.length) throw bad('must be a non-empty list');
+  let prev = null;
+  return list.map((p) => {
+    if (!p || !ISO_DAY.test(p.from) || !ISO_DAY.test(p.to) || p.to < p.from) throw bad(`${JSON.stringify(p)}: from / to must be days, from <= to`);
+    if (!Number.isInteger(p.ap) || p.ap < 0 || p.ap > base) throw bad(`${JSON.stringify(p)}: ap must be an integer from 0 to the AP at release (${base})`);
+    if (prev && p.from <= prev.to) throw bad(`${JSON.stringify(p)}: periods out of order or overlapping`);
+    prev = p;
+    return { from: p.from, to: p.to, ap: p.ap };
+  });
+}
 function firstClearOf(q) {
   const list = q.firstClear || [];
   const each = (f) => list.map(f);
@@ -1501,6 +1519,7 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       const item = { key, donorStageId: q.stageId, donorRow: donorRow ? donorRow.eventStageId : null, ...(rowGuess ? { rowGuess: true } : {}), stageId, name: q.displayName || q.name, ap: q.ap, level: q.level, window: q.window || null, served: false, status: NOT_SERVED,
         why: null, labels: qLabels, mapKey, mapStatus: gen ? 'generated' : (q.map || {}).status || null };
       if (q.window && isShort(q.window, config.shortWindowHours)) item.days = daysOf(q.window);
+      if (q0.apPeriods !== undefined) item.apPeriods = apPeriodsOf(q0, `${rec.censusId} quest ${q0.stageId}`);
       if (unionOfStage.has(q0.stageId)) item.union = unionOfStage.get(q0.stageId);
       // a quest of a datesOf target that the line does not name opens on its own original day (applyDatesOf)
       if (rec.datesOfQuests && !rec.datesOfQuests.includes(q0.stageId)) item.openFrom = rec.origStart;

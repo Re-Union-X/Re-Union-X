@@ -2485,6 +2485,122 @@ they are the weekly raid quests of January 2021, already served by our raids.
   Serving the four rows as event quests would duplicate those raids with a 2018 date they never had. Proposed: close part 3
   with no build (user to confirm).
 
+## I-348 part 5: Proud / Proud+ Quests (04-12-2026)
+
+The 48 permanent **Proud / Proud+ Quests** (16 per attribute, «Proud Quest: Power / Speed / Magic LV 45 .. 500»; not the story
+Proud Mode of make-proud.js) are served as three records, one card each (user rulings 04-12-2026). Built, dry-regenerated; live
+regen and bench pending.
+
+| Record | Donor evStage | Stages | Banner |
+|---|---|---|---|
+| EV-1518 «Power Proud+ Quests» | 211000 | 79010-79097 | 9lIuNA8jz |
+| EV-1519 «Speed Proud+ Quests» | 211001 | 79110-79197 | 9lIpNmLCL |
+| EV-1517 «Magic Proud+ Quests» | 211002 | 79210-79297 | 9lIONzU22 |
+
+- **Sources.** The donor evStage rows (category 3, type 3, by range, 2017-02-23 08:00 UTC .. 2019-09-01 06:59:59, every weekday,
+  detailUrl notice 25826; no other donor row lists these stages) and the 48 donor stage rows (objectives, rewards, first clear 30
+  Jewels, raidBoss, music; AP 0); the JP 4.3.1 maps 79010-79297 (all complete). Rewards: titles 16001-16012, Avatar Coins,
+  Power / Speed / Magic Gem, Sun Gem, Chip / Dale / Cid / Huey medals, all ours by id and name. The khuxwiki pages agree on level,
+  world, AP, jewels and (but for spelling) targets; recorded conflicts: Power LV 45 objective 3 (2016 Orichalcum, donor Huey 6★),
+  LV 430 Sun Gem x1 (wiki) / x2 (donor), the LV 495 objectives (wiki «Complete without having to continue»), one enemy name
+  spelling; the donor is served. Room names from khuxwiki (our area list has none or a wrong one for 4 rooms).
+- **Census.** The undated khuxwiki rows EV-1517 / 1518 / 1519 (dropped 28-11 with EV-1514..1528 as served duplicates: they were
+  not) are dated 2016-04-07 .. 2019-09-01 with notices 25826 / 25358 / 49535 / 17717 (private `tmp/events/i348c/add_i348c_census.py`).
+- **Enemies.** Four ids in no master of ours: 1609110097 Ringmaster, 17011233 / 17012233 Wandering Spook, 10245 Jack in the Box;
+  their donated WW rows go into the private event enemy file (`add_i348c_rows.py`, the add_i348b_rows.py procedure, models drawn).
+- **Window (ruling 1).** The record runs 2016-04-07 (LV 45 / 90 / 140, «available from start») to 2019-09-01 (notice 25826 update:
+  ending Aug. 31, 2019 11:59 p.m. PT); the later quests open on their EN release day (quest `openFrom`): LV 280 2017-02-09 (notice
+  25358), LV 400 2017-02-23 (notice 25826), then 410 03-09, 420 03-23, 430 04-06, 440 04-20, 450 05-11, 460 05-25, 470 06-08, 480
+  06-22, 490 07-06, 495 07-20, 500 08-10 (khuxwiki series pages; Power and Speed agree, the Magic page gives LV 495 on July 22, a
+  Saturday: 07-20 served, conflict recorded). No notice of each two-week release is in our notice texts.
+- **After the end (ruling 2).** Out of the Shop weeks after 2019-09-01 like every finished event; the Event Catalog offers Keep
+  (calendar-util.js rowState «can», checked on the dry index). No new mechanism.
+- **AP by period (ruling 3).** Record quest `ap` = the AP at release (khuxwiki «cost N AP prior to February 23, 2017»: 15 / 28 / 35
+  / 40 for LV 45 / 90 / 140 / 280; LV 400+ released at 10) and `apPeriods` [{from, to, ap}]: 10 from 2017-02-23 (notice 25826), 0
+  from 2019-01-24 (notice 49535) to 2021-06-29 (kept plays). `make-events.js apPeriodsOf` checks them (days in order, not
+  overlapping, AP 0..ap) and copies them to the index quest; the stage row keeps the AP at release. `make-campaigns.js
+  apPeriodKinds` serves each period as AP rows (type 7, explicit lists) on every Pacific day of it, power 0 for 0 AP, else the
+  largest power whose client rounding gives exactly the period's AP (15 -> 6666, 28 -> 3571, 35 -> 2857, 40 -> 2500). The client
+  shows and the server charges that AP (campaigns.js, as every AP Bonus Time). Days with an original «0 AP!» event campaign keep
+  0; the April 2016 «Half AP» event campaign halves the launch AP (both original). Tests: test-make-events ap_periods_to_index,
+  test-make-campaigns (AP periods block).
+- **KIND.** event-kinds.js: «Proud+ Quests» -> boss (Boss Battles, with the Proud Event bosses).
+- **Beginner Missions (ruling 5).** `beginner-switch.js`: conditionId 38 («Complete event "Proud Quest" of all attributes x 1 /
+  x 10», rows 1013 / 1014) counts every clear of a Proud+ quest (counter proudEvent); from the Story day 2019-09-19 (the Shop week's
+  first day) rows 1035 / 1036 «Complete event "Tutorial" x 1 / x 6» (conditionId 45, counter tutorialEvent, same sortId) replace
+  them, flagged as completed (received or reached) when the old row was (notice 25826 update). make-beginner-missions.js writes
+  the two rows (36 Beginner rows). Tests: test-beginner-switch.js (pure + server wiring on a fixture index), test-beginner.js.
+- **Not served.** The notice 17717 prize (Timeless River Mickey for an LV 140 clear, 2016-04-25 .. 05-04): campaign-gifts.js has
+  no «clear an event quest» condition; it would need a new kind (stage ids from events.json). The «sequential order» unlock of
+  notice 25826 (no server rule; every listed quest playable).
+- **Deviations (Notices, «Event Quests: how they work» › Proud+ Quests).** AP applied as an AP Bonus Time; names and banners of the
+  last version (2019, «Until Aug. 31!») for the whole period; donor rewards for the whole period (LV 45 Orichalcum of 2016); no
+  sequential unlock; the raid boss of the clear not summoned (general line); the 17717 prize not given yet.
+- **Records.** Private driver `tmp/events/i348c/build_i348c.py` (idempotent, its own file `i348c_2016.json`; the four enemy rows
+  frozen as «not in our master»; rerun after build_i348b.py in the rerun order).
+- **Dry regen** (`tmp/events/i348c/dry`, make-events.js on copies with and without the records, maps counted as imported, the four
+  rows added to the copied enemy table): 1,164 entries, 5,218 of 5,218 quests served; +48 stage (4005426..4005473, stageBinId =
+  donor stage id, AP 15 / 28 / 35 / 40 / 10), +3 evStage (23757 / 23758 / 23759), +4 enemy, +0 reward (the 11 drop rows
+  79010 .. 79240 of the map POI come with the live import + second regen); no other entry or row changed. Campaigns on the dry index:
+  the period rows give 15/28/35/40/10 AP until 2017-02-22, 10 from 2017-02-23, 0 from 2019-01-24. Cards: the three original
+  banners, fetched (private `tmp/events/i348c/cards`).
+
+## I-348 part 6: Adamantite Ore Challenge (04-12-2026)
+
+User ruling 04-12-2026: the **Adamantite Ore Challenge** (Special quests SQ08, «<Keyblade> Pt. 1-5», 45 quests) is served again
+with the rewards of the donated 2021 rows, reopening the 30-10 removal («Adamantite Ore feeds no keyblade upgrade in 4.3.1»: the
+2021 rows pay Dewey 6★ instead). Mythril Madness stays removed: the 2021 master has no Mythril Madness row (only the 1.x rows
+71010-71030, whose rewards are Mythril materials), so the reason for its removal still holds. Built, dry-regenerated; live import,
+regen and bench pending.
+
+| Keyblade | Entry (evStage) | Stages (map keys) | Day from 2016-10-03 |
+|---|---|---|---|
+| Lady Luck | adamantite-lady-luck (7091) | 970910-970914 (60410-60414) | Thu |
+| Treasure Trove | adamantite-treasure-trove (7101) | 971010-971014 (60420-60424) | Tue |
+| Three Wishes | adamantite-three-wishes (7094) | 970940-970944 (60430-60434) | Wed |
+| Starlight | adamantite-starlight (7095) | 970950-970954 (60440-60444) | Fri |
+| Olympia | adamantite-olympia (7096) | 970960-970964 (60450-60454) | Mon |
+| Divine Rose | adamantite-divine-rose (7097) | 970970-970974 (60460-60464) | Sat |
+| Moogle O' Glory | adamantite-moogle-o-glory (7098) | 970980-970984 (60470-60474) | Sun |
+| Stroke of Midnight | adamantite-stroke-of-midnight (7099) | 970990-970994 (60480-60484) | Wed from 2017-04-06 |
+| Fairy Stars | adamantite-fairy-stars (7100) | 971000-971004 (60490-60494) | Fri from 2017-10-05 (rebuilt) |
+
+- **Sources.** Stage rows 60410-60494 of the donated 2021 master (ReLux Team) in the private extract
+  `private\donations\relux_2026-11\verified\adamantite_2021.json` (`_provenance`; driver `tmp\i348a\build_adamantite_extract.py`):
+  objectives and rewards (objective 1 Dewey 6★ x1 / x1 / x2 / x3 / x4 by part, Pt. 1 and Pt. 5 a title «Adamantite Quest Reward»,
+  20 Avatar Coins for «Equip the %s Keyblade»), first clear 30 Jewels, room, music; the 65 drop rows 60410-60478 the maps name
+  (2021 values: 60430 / 60431 have Moogle 3★ / Louie 6★ where the 1.x rows had Mythril Stone / Crystal). The 1.x master gives the
+  AP of 2016 (20 on every row) and the schedule (evStage rows 104-147); the JP 4.3.1 maps give target and level (card level
+  120-160 for the 2016 series, MOG 140-220, Stroke of Midnight 140-260, Fairy Stars 150-350). The 2021 master has no evStage row.
+- **Maps.** The original JP 4.3.1 maps, imported with `recon/tools/import_event_stages.py` on the list `make-special.js --donor-maps`
+  (output `stage_gen\special_stages`: report.json + stage_poi_events.json, the files copied into `stage_gen\files\stage` with
+  `--stage-dir`). Stage row `stageBinId` = the original stage id (the client loads `mappoi_stg<stageBinId>`); `server.js poiStageId`
+  reads the POI of that key (`special.originalMapKey`); `make-special.js` merges the POI into `game_data/stage_poi.json` and writes the
+  drop rows (special.json `own.poi` / `own.reward`, dropped first by the next run). No generated map for these quests. Dry import:
+  44 of 45 imported; **60484 «Stroke of Midnight Pt. 5»** is left out until the Ringmaster row 1609110097 (also needed by part 5) is
+  in the master.
+- **Rulings (04-12, builder's calls with reasons, to confirm).**
+  - Dates: the original weekly rotation 2016-05-27 .. 10-02 (37 week versions `rules.donorWeeks`, ids 7110-7146 = 7110 + row - 104,
+    each listing the parts of its 1.x row: Pt. 1 only at first, Pt. 1-5 from 2016-08-22), then the fixed weekday rotation of notice
+    21483 from 2016-10-03 to the end of period 2 (Ver 2.6.0 removed them on 2018-05-25, notices 40371 / 40729). Stroke of Midnight:
+    Wednesdays from 2017-04-06 (notice 27148). Fairy Stars: no notice or row dates its Adamantite quest (notice 33002 only says the
+    keyblade uses Adamantite Ore): Fridays from 2017-10-05 like its Keyblade Materials quest (rebuilt).
+  - Week versions share the stage rows of their keyblade's daily entry (the original reused stage 60410 in every week): objectives
+    and first clear are paid once. They are never kept on their own (replacedBy = the daily entry, which holds every part). The
+    Special tab follows the Story's Shop week, so a Shop week straddling two original weeks lists the keyblades of both.
+  - AP 20 for all 45 (the 1.x value of 2016-2018; the 2021 rows say 0, a value written after the quests were removed). khuxwiki
+    says 10 for Treasure Trove Pt. 1 and Fairy Stars Pt. 1; the 1.x master contradicts it for Treasure Trove, so 20 everywhere.
+  - Levels: those of the original maps (nothing to choose). Raid boss 0 (no raid summon, as every event quest).
+  - VIP: the Weekly Jewels Extravaganza did not open the Adamantite challenges on other days (catalogue SQ08, khuxwiki): entry flag
+    `vipUnlock: false` (special.lockOf); a kept quest opens every day, as the other kept weekday quests.
+  - «Equip the %s Keyblade» (submissionRequire 25, idType 5): the donor ids 1000 .. 14000 are our keyblade ids (same table); code 25
+    is already served on story and event rows and was benched ticked on an event quest («Equip the Starlight Keyblade»).
+  - Banner: the one original «Adamantite Ore Challenge» banner for all nine (the per-keyblade khuxwiki banners are not on disk).
+- **Dry regen** (`tmp\i348a\dry`, make-special.js on a copy of master_data with the dry import): +44 stage rows, +46 evStage (9
+  entries + 37 weeks), +64 reward rows 60410-60478 (60424 already written by make-events.js for an event map: same contents), +44
+  POI keys; special.json 411 -> 457 entries (the removed `adamantite` entry replaced); a second run changes nothing. All map reward
+  rows, objective medals / titles and keyblade ids resolve.
+
 ## Assessment of I-348 / I-352 / I-359 (02-12-2026, read-only)
 
 - **I-348** (donor WW master + JP 4.3.1 maps): «for Beginners» evStage 210000, 6 stages 78510-78560, maps 6/6 (S);

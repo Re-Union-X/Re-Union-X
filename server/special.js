@@ -30,15 +30,22 @@ const weekdayOf = (realMs) => WEEKDAYS[((clock.dayIndex(realMs) % 7) + 7) % 7];
 
 const ownDay = (entry, weekday) => entry.days === 'all' || (Array.isArray(entry.days) && entry.days.includes(weekday));
 
-// lock state: 0 open on its own day (or always), 2 open only thanks to VIP or the pin, 1 closed
+// lock state: 0 open on its own day (or always), 2 open only thanks to VIP or the pin, 1 closed. vipUnlock false (I-348, the
+// Adamantite Ore Challenge): the VIP benefit does not open it on another day (the WJE exception of the original), the pin does
 const lockOf = (entry, { weekday, vip, pinned }) => {
   if (entry.vip) return vip ? 0 : 1;
   if (ownDay(entry, weekday)) return 0;
-  if (vip || (pinned && !entry.replacedBy)) return 2;
+  if ((vip && entry.vipUnlock !== false) || (pinned && !entry.replacedBy)) return 2;
   return 1;
 };
 
 const isOpen = (entry, st) => lockOf(entry, st) !== 1;
+
+// the JP map key of a Special quest served on its ORIGINAL map (I-348 Adamantite Ore Challenge, make-special.js donorStages): a
+// Special stage row (970000-979999) whose stageBinId is outside that range; null for a generated Special map (stageBinId = its own
+// id) and for any other row. server.js poiStageId reads the POI of that key, as the client loads mappoi_stg<stageBinId>
+const originalMapKey = (row) => (row && row.stageKind === 2 && row.stageId >= 970000 && row.stageId <= 979999 && row.stageBinId
+  && (row.stageBinId < 970000 || row.stageBinId > 979999) ? row.stageBinId : null);
 
 const isCatalog = (entry) => !entry.periods || entry.key === 'catalog' || entry.training === true;
 
@@ -179,5 +186,5 @@ const resetDue = (entry, done, lastResetWeek, week, group) => {
 
 module.exports = {
   get PERIODS() { return loadPeriods(); },
-  SPECIAL_IMG_VERSION, imgPath, periodOf, isDailyCid, unlockQuest, weekdayOf, isOpen, lockOf, currentEntries, pinnable, specialEvents, stageDone, resetDue,
+  SPECIAL_IMG_VERSION, imgPath, periodOf, isDailyCid, originalMapKey, unlockQuest, weekdayOf, isOpen, lockOf, currentEntries, pinnable, specialEvents, stageDone, resetDue,
 };

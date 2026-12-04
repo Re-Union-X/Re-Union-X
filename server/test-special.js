@@ -290,5 +290,29 @@ check(!sp.resetDue(e('x', 9, {}), full, 10, 11, g1), 'resetDue no group false');
   const at = (from, to) => keysOf(sp.currentEntries(ix, { period: 5, shopFrom: from, shopTo: to }));
   check(at('2020-12-17', '2020-12-23') === 'gems@2020-12-21,gems@2020-12-21#2', `two versions of the same week, straddled: both (${at('2020-12-17', '2020-12-23')})`);
 }
+// I-348 Adamantite Ore Challenge (user 04-12): the Weekly Jewels Extravaganza opened the weekday quests of other days, except the
+// Adamantite challenges (catalogue SQ08, khuxwiki): vipUnlock false -> its own day, or the pin (a kept quest), never VIP
+{
+  const ad = { key: 'adamantite-lady-luck', family: 'SQ08', periods: [2], days: ['Thu'], vip: false, vipUnlock: false, replacedBy: null };
+  check(sp.lockOf(ad, { weekday: 'Thu', vip: false, pinned: false }) === 0, 'Adamantite: open on its own day');
+  check(sp.lockOf(ad, { weekday: 'Mon', vip: true, pinned: false }) === 1, 'Adamantite: VIP does not open another day');
+  check(sp.lockOf(ad, { weekday: 'Mon', vip: true, pinned: true }) === 2, 'Adamantite: kept, open every day');
+  check(sp.lockOf({ ...ad, vipUnlock: undefined }, { weekday: 'Mon', vip: true, pinned: false }) === 2, 'other weekday quests: VIP opens another day');
+  // a week of the weekly rotation (2016-05-27 .. 10-02): one version per keyblade and Shop week, listed alone (its keyblade's
+  // daily entry starts 2016-10-03)
+  const D = { key: 'ad-ll', name: 'LL', family: 'SQ08', periods: [2], from: '2016-10-03', days: ['Thu'], vip: false, vipUnlock: false, removed: '' };
+  const W = (start, end) => ({ key: `ad-ll@${start}`, name: 'LL', family: 'SQ08', periods: [1], days: 'all', vip: false, removed: '', replacedBy: 'ad-ll', weekOf: 'ad-ll', campaign: { start, end } });
+  const ix = { entries: [D, W('2016-08-11', '2016-08-21'), W('2016-08-22', '2016-08-28')] };
+  const at = (period, from, to) => keysOf(sp.currentEntries(ix, { period, shopFrom: from, shopTo: to }));
+  check(at(1, '2016-08-18', '2016-08-24') === 'ad-ll@2016-08-11', `Adamantite week: one version per Shop week (${at(1, '2016-08-18', '2016-08-24')})`);
+  check(at(2, '2016-10-06', '2016-10-12') === 'ad-ll', `Adamantite: the daily entry from 2016-10-03 (${at(2, '2016-10-06', '2016-10-12')})`);
+  check(!sp.pinnable(W('2016-08-11', '2016-08-21'), 3, { shopFrom: '2018-06-01' }).ok, 'Adamantite week versions are not kept (their daily entry is)');
+  check(sp.pinnable({ ...D, replacedBy: null }, 3).ok, 'Adamantite daily entry kept after Ver 2.6.0');
+  // a Special quest on its original JP map (stageBinId = the map key, outside 970000-979999): server.js poiStageId reads that key
+  check(sp.originalMapKey({ stageId: 970914, stageKind: 2, stageBinId: 60414 }) === 60414, 'original map key of a Special quest');
+  check(sp.originalMapKey({ stageId: 970600, stageKind: 2, stageBinId: 970600 }) === null, 'a generated Special map has none');
+  check(sp.originalMapKey({ stageId: 4000100, stageKind: 2, stageBinId: 60414 }) === null, 'not a Special stage id: none');
+  check(sp.originalMapKey(null) === null && sp.originalMapKey({ stageId: 970914, stageKind: 2, stageBinId: 0 }) === null, 'no row / no stageBinId: none');
+}
 if (errors.length) { console.error(`test-special: FAIL\n- ${errors.join('\n- ')}`); process.exit(1); }
 console.log('test-special: OK');

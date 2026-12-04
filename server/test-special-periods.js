@@ -34,12 +34,29 @@ for (const e of E.filter((x) => x.replacedBy)) {
 
 // JP-only families are not restored (spec 2)
 check(!E.some((e) => ['SQ10', 'SQ20', 'SQ25'].includes(e.family)), 'no JP-only family (SQ10, SQ20, SQ25)');
-// Mythril Madness and Adamantite: removed everywhere (spec 6)
-const gone = E.filter((e) => ['SQ06', 'SQ08'].includes(e.family));
-check(gone.length >= 2 && gone.every((e) => e.removed === 'no-use'), 'SQ06/SQ08 entries all removed «no-use»');
+const DAY = /^\d{4}-\d\d-\d\d$/;
+// Mythril Madness: removed everywhere (spec 6)
+const gone = E.filter((e) => e.family === 'SQ06');
+check(gone.length >= 1 && gone.every((e) => e.removed === 'no-use'), 'SQ06 entries all removed «no-use»');
+// I-348 Adamantite Ore Challenge (user 04-12, reopening the 30-10 removal): 9 keyblades, 5 original stages each, daily rotation
+// from 2016-10-03 (notice 21483) in period 2, Stroke of Midnight on Wednesdays from 2017-04-06 (notice 27148), Fairy Stars on
+// Fridays from 2017-10-05; AP 20 (1.x master); not opened by VIP on other days; no replacement (pinnable after Ver 2.6.0)
+const ad = E.filter((e) => e.family === 'SQ08');
+const AD_DAYS = { 'Olympia': 'Mon', 'Treasure Trove': 'Tue', 'Three Wishes': 'Wed', 'Lady Luck': 'Thu', 'Starlight': 'Fri', 'Divine Rose': 'Sat',
+  "Moogle O' Glory": 'Sun', 'Stroke of Midnight': 'Wed', 'Fairy Stars': 'Fri' };
+check(ad.length === 9 && ad.every((e) => !e.removed && !e.vip && e.vipUnlock === false && e.replacedBy === null && e.periods.join() === '2'
+  && String(e.useAp) === '20' && Array.isArray(e.donorStages) && e.donorStages.length === 5), `Adamantite: 9 live entries, period 2, AP 20, 5 original stages (${ad.length})`);
+check(ad.every((e) => { const kb = /\((.+)\)$/.exec(e.name)[1]; return String(e.days) === AD_DAYS[kb]; }), 'Adamantite: weekday of each keyblade (notice 21483)');
+check(ad.every((e) => e.from === ({ 'adamantite-stroke-of-midnight': '2017-04-06', 'adamantite-fairy-stars': '2017-10-05' }[e.key] || '2016-10-03')), 'Adamantite: from 2016-10-03 (SoM 2017-04-06, Fairy Stars 2017-10-05)');
+check(ad.map((e) => e.donorStages[0]).sort().join() === '60410,60420,60430,60440,60450,60460,60470,60480,60490' && ad.every((e) => e.donorStages.every((id, i) => id === e.donorStages[0] + i)),
+  'Adamantite: stages 604x0-604x4');
+const DW = (rules.donorWeeks || []).filter((w) => w.of);
+check(DW.length === 37 && DW.every((w) => byKey.get(w.of) && byKey.get(w.of).family === 'SQ08' && w.evStageId === 7110 + w.row - 104 && DAY.test(w.start) && DAY.test(w.end)
+  && w.start <= w.end && w.end < '2016-10-03' && w.start >= '2016-05-27' && w.parts >= 1 && w.parts <= 5), `Adamantite: 37 weeks of the weekly rotation (1.x rows 104-140), ids 7110-7146 (${DW.length})`);
+check(DW.filter((w) => w.of === 'adamantite-lady-luck').map((w) => `${w.start}/${w.parts}`).join() === '2016-05-27/1,2016-06-13/1,2016-06-27/2,2016-07-18/3,2016-08-01/4,2016-08-11/4,2016-08-22/5,2016-09-12/5',
+  'Adamantite: Lady Luck weeks (notice 18468: from May 27)');
 
 // from / to: dates inside the entry's periods
-const DAY = /^\d{4}-\d\d-\d\d$/;
 for (const e of E) {
   const lo = P.get(first(e)).from, hi = P.get(Math.max(...e.periods)).to;
   if (e.from !== undefined) check(DAY.test(e.from) && e.from >= lo && e.from <= hi, `${e.key}: from ${e.from} outside ${lo}..${hi}`);
@@ -111,7 +128,7 @@ check(vip3.length >= 6 && vip3.every((e) => e.vip && e.from && e.from >= '2018-1
 // every entry carries the fields make-special / gen_story_maps / make_special_banners read
 for (const e of live) {
   check(typeof e.name === 'string' && e.name && typeof e.family === 'string' && typeof e.banner === 'string' && Array.isArray(e.drops)
-    && (Array.isArray(e.quests) || Array.isArray(e.series)) && typeof e.vip === 'boolean' && 'replacedBy' in e && typeof e.resetGroup === 'string',
+    && (Array.isArray(e.quests) || Array.isArray(e.series) || Array.isArray(e.donorStages)) && typeof e.vip === 'boolean' && 'replacedBy' in e && typeof e.resetGroup === 'string',
   `${e.key}: missing fields`);
 }
 
@@ -153,7 +170,7 @@ const SKS = (WK.sets || {})['VIP! Skill'] || {};
 check(SKS.entry === 'vip-skill' && SKS.skillCarrier === 'Scrooge' && Object.keys(SKS.skills || {}).filter((k) => !k.startsWith('_')).length === 18, 'VIP! Skill: weekly set with carrier Scrooge and 18 skill texts (round 18)');
 check(Object.entries(SKS.skills || {}).every(([k, v]) => k.startsWith('_') || (typeof v === 'string' && v)), 'VIP! Skill: every skill text maps to a master skill name');
 check(WV.length === 226 && WV.every(([k, v]) => /^vip-[a-z-]+@\d{4}-\d\d-\d\d(#\d)?$/.test(k) && WS.some(([, s]) => k.startsWith(s.entry + '@')) && v.evStageId >= 7700 && v.evStageId <= 7999), `weekly versions: 226 keys (25 of the 2021 master weeks, I-348 parts 4-5) <entry>@<Monday>, ids 7700-7999 (${WV.length})`);
-const allIds = [...E.map((e) => e.evStageId), ...CAMP.map(([, c]) => c.evStageId), ...WV.map(([, v]) => v.evStageId)];
+const allIds = [...E.map((e) => e.evStageId), ...CAMP.map(([, c]) => c.evStageId), ...WV.map(([, v]) => v.evStageId), ...DW.map((w) => w.evStageId)];
 check(new Set(allIds).size === allIds.length, 'evStageIds unique across entries, campaigns and week versions');
 check(WV.every(([k]) => new Date(k.slice(k.indexOf('@') + 1, k.indexOf('@') + 11) + 'T00:00:00Z').getUTCDay() === 1), 'week versions start on a Monday');
 check(WV.every(([, v]) => !v.banner || BANNER_RE.test(v.banner)), 'week version banners are khuxwiki names');
@@ -182,7 +199,7 @@ if (fs.existsSync(SRC)) {
     for (const s of e.series || []) check(series.has(s), `${e.key}: series «${s}» not in the catalogue`);
   }
   // a catalogue quest without objectives needs reconstructed ones in the entry
-  for (const e of live) {
+  for (const e of live.filter((x) => !x.donorStages)) {
     const qs = e.quests ? cat.quests.filter((q) => e.quests.includes(q.quest)) : cat.quests.filter((q) => e.series.includes(q.series));
     check(qs.length <= 5, `${e.key}: ${qs.length} quests (max 5)`);
     for (const q of qs) check(q.objectives.length === 3 || (e.objectives && (e.objectives[q.quest] || []).length === 3), `${e.key}: ${q.quest} has no objectives`);

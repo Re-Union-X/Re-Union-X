@@ -15,11 +15,13 @@
 //   co-op (20) scope is not served; Coliseum (7, the 1 AP / 0 AP Coliseum campaigns of 2016, Coliseum Part 1), fusion (1)
 //   and Lux on every story quest (5) are kept.
 // - each day lists its AP rows first, lowest power first (the client takes the first AP row that matches).
+// - AP by period of event quests (game_data/events.json quests[].apPeriods, I-348 part 5): AP rows on the days of each period.
 // Wired at the end of make-game-tables.js after make-events and make-ev-campaign. On its own (then raise the revision):
 //   node server/make-campaigns.js [master folder]
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { apWith } = require('./campaigns');
 
 const CAMPAIGN_BASE = 96000, CAMPAIGN_MAX = 97999;
 const PER_ROW = 5;
@@ -94,6 +96,8 @@ function buildCampaigns(calendar, ctx) {
       add(k, k.stageType, [], k.days);
     }
   }
+  // AP by period of the event quests (make-events.js apPeriods, I-348 part 5): one AP kind per (power, period), its quests listed
+  for (const [k, ids, days] of apPeriodKinds(ctx.apPeriods)) for (const c of chunks(ids)) add(k, LIST, c, days);
   const entries = [...content.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   if (CAMPAIGN_BASE + entries.length - 1 > CAMPAIGN_MAX) throw new Error(`make-campaigns: ${entries.length} rows overflow ${CAMPAIGN_BASE}-${CAMPAIGN_MAX}`);
   const rows = [], days = {};
@@ -109,17 +113,42 @@ function buildCampaigns(calendar, ctx) {
   return { rows, days: sortedDays, dropped };
 }
 
+// AP by period (I-348 part 5, user ruling 04-12-2026: the Proud+ Quests cost 15 / 28 / 35 / 40 at release, 10 from 2017-02-23, 0 from
+// 2019-01-24). The stage row keeps the AP at release (base); each later period {from, to, ap} of a served quest becomes an AP kind
+// (type 7, explicit list) on every Pacific day from..to. Power: 0 for 0 AP, else the largest power whose client rounding
+// (campaigns.js apWith: ceil(base x power / 10000), at least 1) gives exactly that AP. An AP above the base, or a base of 0, stops.
+// -> [[kind, stageIds, days]] grouped by (power, text, from, to), stage ids sorted
+const dayList = (from, to) => {
+  const out = [];
+  for (let t = Date.parse(`${from}T12:00:00Z`), end = Date.parse(`${to}T12:00:00Z`); t <= end; t += 86400000) out.push(new Date(t).toISOString().slice(0, 10));
+  return out;
+};
+function apPeriodKinds(periods) {
+  const groups = new Map();
+  for (const p of periods || []) {
+    if (!(p.base > 0) || !Number.isInteger(p.ap) || p.ap < 0 || p.ap > p.base) throw new Error(`make-campaigns: apPeriods of stage ${p.stageId}: AP ${p.ap} on a base of ${p.base}`);
+    const power = p.ap === 0 ? 0 : Math.floor((p.ap * 10000) / p.base);
+    if (apWith(p.base, power) !== p.ap) throw new Error(`make-campaigns: apPeriods of stage ${p.stageId}: no power gives ${p.ap} AP on ${p.base}`);
+    const displayText = p.ap === 0 ? '0 AP!' : `${p.ap} AP`;
+    const key = JSON.stringify([power, displayText, p.from, p.to]);
+    if (!groups.has(key)) groups.set(key, { k: { type: AP, power, displayText }, ids: new Set(), days: dayList(p.from, p.to) });
+    groups.get(key).ids.add(p.stageId);
+  }
+  return [...groups.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([, g]) => [g.k, [...g.ids].sort((a, b) => a - b), g.days]);
+}
+
 // ctx from the served tables: our story stages, game_data/events.json (quests and rows of every entry)
 function contextOf(stages, events) {
   const storyStageIds = new Set((stages || []).map((s) => s.stageId).filter((id) => id >= STORY_FIRST && id <= STORY_LAST));
   const eventStageOf = new Map();
-  const runs = [];
+  const runs = [], apPeriods = [];
   for (const e of (events && events.entries) || []) {
     for (const q of e.quests || []) if (q.served && q.donorStageId && q.stageId && !eventStageOf.has(q.donorStageId)) eventStageOf.set(q.donorStageId, q.stageId);
+    for (const q of e.quests || []) if (q.served && q.stageId && Array.isArray(q.apPeriods)) for (const p of q.apPeriods) apPeriods.push({ stageId: q.stageId, base: Number(q.ap), from: p.from, to: p.to, ap: p.ap });
     for (const r of e.rows || []) if (r.available && (r.stageIds || []).length) runs.push(r);
   }
   const eventStagesOn = (iso) => runs.filter((r) => r.start <= iso && iso <= r.end && (!r.days || r.days.includes(iso))).flatMap((r) => r.stageIds);
-  return { storyStageIds, eventStageOf, eventStagesOn };
+  return { storyStageIds, eventStageOf, eventStagesOn, apPeriods };
 }
 
 function patch(masterDir, calendarFile = CALENDAR) {
@@ -142,4 +171,4 @@ function patch(masterDir, calendarFile = CALENDAR) {
 
 if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'));
 
-module.exports = { buildCampaigns, contextOf, patch, CAMPAIGN_BASE, CAMPAIGN_MAX, COLOSSEUM_ONE_AP };
+module.exports = { buildCampaigns, contextOf, apPeriodKinds, patch, CAMPAIGN_BASE, CAMPAIGN_MAX, COLOSSEUM_ONE_AP };

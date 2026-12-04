@@ -29,7 +29,7 @@ const NAME_RULES = [
   ['time', /Time Attack|Time Trial|Time Mission|Swiftstriker|Clock.s Ticking|Decathlon|Time Challenge/i],
   ['cup', /Hades Cup|Chasm of Challenges|Gauntlet|Corridor of Darkness|Tag Team|Coliseum|Ultimate Trial|Consecutive Battle|Winning Streak|^New Challenge Event!$|All-New Challenge/i],
   ['daily', /Daily|Every Day/i],
-  ['boss', /^(\[[^\]]*\] )?Defeat |Battle Event|Banish|Weapon Master|Summon Rush|Mysterious Sir|Proud Event|Heartless Hunt|Dark-Winged|Sweeping Shadows|Metal & Steel|Big Bad|SN\+\+ - TR Mickey|Lure Gift|Release Campaign Event|New Heartless|Upright & the Reversed/i],
+  ['boss', /^(\[[^\]]*\] )?Defeat |Battle Event|Banish|Weapon Master|Summon Rush|Mysterious Sir|Proud Event|Proud\+ Quests|Heartless Hunt|Dark-Winged|Sweeping Shadows|Metal & Steel|Big Bad|SN\+\+ - TR Mickey|Lure Gift|Release Campaign Event|New Heartless|Upright & the Reversed/i],
   ['rule', /Tier \d|Medal Challenge|Attribute|Limited Gauge|Special Attack|Equipment Cost|One-Shot|One-Turn|Take No Damage|Status Effects|Buff|Reflect|Critical Event|10-turn|Masters of Magic|Lux Challenge|Keyblade Challenge|Super Challenge|Powerful Enemies|Challenge Quests are Here|New Challenge Event Arrives|Flower Snuggly|Sleeping Lion|Evade/i],
   ['world', /Seven Dwarfs|Alice|Nick and Judy|Jungle|Beauty and the Beast|Classic (Goofy|Donald)|Happi|Maleficent.s Villainous|Coco|Fireworks|hidden enemies|Dwarf Woodlands|Hidden Mickey|A New Friend|WORLD OF FINAL FANTASY/i],
 ];

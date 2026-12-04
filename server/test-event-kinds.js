@@ -42,6 +42,8 @@ const tests = {
     assert.strictEqual(k('[Updated] Defeat Titan!'), 'boss');
     assert.strictEqual(k('Dragon Maleficent Battle Event'), 'boss');
     assert.strictEqual(k('Get SN++ - TR Mickey!'), 'boss');
+    // I-348 part 5: the Proud / Proud+ Quests («the mightiest enemies around», notice 17717) with the Proud Event bosses
+    for (const n of ['Power Proud+ Quests', 'Speed Proud+ Quests', 'Magic Proud+ Quests']) assert.strictEqual(k(n), 'boss', n);
     assert.strictEqual(k('Tier 4 or Below Challenge!'), 'rule');
     assert.strictEqual(k('One-Shot Damage Challenge!'), 'rule');
     assert.strictEqual(k('Help the Seven Dwarfs!'), 'world');

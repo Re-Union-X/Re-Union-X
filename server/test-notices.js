@@ -532,6 +532,12 @@ for (const web of [false, true]) {
   for (const s of ['Tutorial Quests', 'Training Stage']) {
     check(/from the start/.test(sec(s)) && /new players/.test(sec(s)) && /before (their|its) original date \{not original\}/.test(sec(s)), `${s}: listed from the start, not original`);
   }
+  // I-348 part 5 (user rulings 04-12-2026): the Proud+ Quests, their dates, AP by period, the Beginner Missions, the deviations declared
+  const pq = sec('Proud+ Quests');
+  check(body.some((y) => y.startsWith('## Proud+ Quests')), 'Proud+ Quests: a section of the notice');
+  check(/every two weeks/.test(pq) && /August 31, 2019/.test(pq) && /kept/.test(pq) && /10 AP/.test(pq) && /January 24, 2019/.test(pq)
+    && /Complete event "Tutorial" x 1 \/ x 6/.test(pq) && /September 19, 2019/.test(pq) && (pq.match(/\{not original\}/g) || []).length >= 3,
+  `Proud+ Quests section: ${pq.slice(0, 600)}`);
 }
 // Events Part 9a final review: the Bonus Times lines name only the kinds actually served
 {

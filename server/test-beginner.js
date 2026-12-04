@@ -37,7 +37,11 @@ const p = t.player;
 const row = (cond, num) => t.masterRows('mission').find((r) => r.missionType === 1 && r.conditionId === cond && r.targetNum[0] === num);
 const st = (id) => quiet(() => t.missionsData()).find((m) => m.id === id);
 
-check(t.masterRows('mission').filter((r) => r.missionType === 1).length === 34, '34 righe Beginner');
+// 34 rows + the two «Tutorial» rows 1035 / 1036 of I-348 part 5 (make-beginner-missions.js ROWS_OUT): the master has all of them
+// once regenerated, the 34 before (the «Tutorial» rows are shown only from the Story day 2019-09-19, test-beginner-switch.js)
+const generated = new Map(require('./make-beginner-missions').ROWS_OUT.map((r) => [r.id, JSON.stringify(r)]));
+const beginnerRows = t.masterRows('mission').filter((r) => r.missionType === 1);
+check(generated.size === 36 && [34, 36].includes(beginnerRows.length) && beginnerRows.every((r) => generated.get(r.id) === JSON.stringify(r)), 'righe Beginner = make-beginner-missions.js');
 
 // 35 Draw Medal: una per richiesta riuscita, di qualunque taglia
 const d3 = row(35, 3), d7 = row(35, 7);
@@ -111,9 +115,9 @@ const story = t.masterRows('stage').find((s) => s.id === 6);
 p.stageScores[story.stageId] = 0;
 check(st(q6.id).numUpper === 1, 'storia 6: completata dallo stage 6');
 
-// senza funzione: restano a 0 (3 Raid Boss, 36-38 quest speciali/Proud Quest, 42 eventi, 43 Colosseo, 44 Union Cross;
+// senza funzione o senza partite: restano a 0 (3 Raid Boss, 36-37 quest speciali, 38 / 45 Proud+ / Tutorial Quest senza clear, 42 eventi, 43 Colosseo, 44 Union Cross;
 // 41 Proud Mode ha la sua prova in test-proud.js e resta a 0 senza Proud superate)
-for (const c of [3, 36, 37, 38, 41, 42, 43, 44]) {
+for (const c of [3, 36, 37, 38, 41, 42, 43, 44, 45]) {
   for (const x of t.masterRows('mission').filter((m) => m.missionType === 1 && m.conditionId === c)) check(st(x.id).numUpper === 0, `condizione ${c} deve restare a 0`);
 }
 

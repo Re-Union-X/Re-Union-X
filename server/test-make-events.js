@@ -2901,6 +2901,21 @@ const tests = {
     assert.ok(!('alwaysListed' in entry(out, 'E-1')));
     assert.strictEqual(entry(out, 'E-2').start, '2019-04-01', 'its dates unchanged');
   },
+  ap_periods_to_index() {
+    // I-348 part 5 (user ruling 04-12-2026, Proud+ Quests): a quest whose AP changed over time keeps its AP at release on the stage
+    // row (useAp) and lists the later values by Pacific day (apPeriods {from, to, ap}); make-campaigns.js serves them as AP rows
+    const periods = [{ from: '2017-02-23', to: '2019-01-23', ap: 10, source: 'notice 25826' }, { from: '2019-01-24', to: '2021-06-29', ap: 0, source: 'notice 49535' }];
+    const out = build([record('E-AP', [quest(700050, 1, [501], { ap: 15, apPeriods: periods }), quest(700060, 1, [501])])]);
+    const e = entry(out, 'E-AP');
+    assert.deepStrictEqual(e.quests[0].apPeriods, [{ from: '2017-02-23', to: '2019-01-23', ap: 10 }, { from: '2019-01-24', to: '2021-06-29', ap: 0 }]);
+    assert.ok(!('apPeriods' in e.quests[1]), 'no apPeriods without the record field');
+    assert.strictEqual(out.stage.find((s) => s.stageId === e.quests[0].stageId).useAp, 15, 'the stage row keeps the AP at release');
+    // a period above the AP at release (a campaign cannot raise it), out of order or overlapping, a bad day or AP stops the run
+    const bad = [[{ from: '2017-02-23', to: '2017-03-01', ap: 20 }], [{ from: '2019-01-24', to: '2019-02-01', ap: 0 }, { from: '2017-02-23', to: '2017-03-01', ap: 10 }],
+      [{ from: '2017-02-23', to: '2017-03-01', ap: 10 }, { from: '2017-03-01', to: '2017-04-01', ap: 0 }], [{ from: '2017-2-23', to: '2017-03-01', ap: 10 }],
+      [{ from: '2017-03-01', to: '2017-02-23', ap: 10 }], [{ from: '2017-02-23', to: '2017-03-01', ap: 1.5 }], []];
+    for (const p of bad) assert.throws(() => build([record('E-AB', [quest(700050, 1, [501], { ap: 15, apPeriods: p })])]), /E-AB.*apPeriods/, JSON.stringify(p));
+  },
   ranking_tables_from_record() {
     const BONUS = [{ medalId: 90011, rate: 2600, display: 1, source: 'donor', name: '6★ Quest Medal' }, { medalId: 90012, rate: 2300, display: 2, source: 'donor' },
       { medalId: 90013, rate: 1500, display: 0, source: 'donor' }];

@@ -249,8 +249,10 @@ function statusOf(en, ctx, data) {
   const cur = ctx.period, isPinned = en.key === (ctx.pinnedKey || '');
   if (Math.min(...en.periods) > cur) return laterStatus(en, ctx, 'Its period');
   if (en.removed) {
+    // I-348: an entry on original rows and maps whose private data or map is missing on this server (no-source / no-map)
     return { show: 'removed', cls: 'off', pill: pill('off', 'removed', 'Not built'), button: null,
-      why: 'This quest is not built: the materials it gave have no use in this version.' };
+      why: en.removed === 'no-use' ? 'This quest is not built: the materials it gave have no use in this version.'
+        : 'This quest is not built on this server: its original data or map is missing.' };
   }
   // replaced only once the entry is in the past for the player (as special.pinnable): in its own periods it is a current
   // quest with the normal statuses (bench k5: the free Daily Cid in period 4, replaced from period 5)
@@ -296,8 +298,10 @@ function statusOf(en, ctx, data) {
       why: `Not its day (${esc(daysText(en))}): it is open today thanks to the VIP benefit.` };
   }
   if (lock === 1) {
+    // I-348: the Adamantite Ore Challenge (vipUnlock false) was the exception of the original weekly pass
     return { show: 'now', cls: 'locked', pill: pill('locked', 'lock', `Opens on ${esc(dayWords(en.days))}`), button: null,
-      why: `It is in Special with a padlock today: it opens on ${esc(daysText(en))}, or every day with the VIP benefit of the Weekly Missions.` };
+      why: en.vipUnlock === false ? `It is in Special with a padlock today: it opens on ${esc(daysText(en))} only. As in the original game, the VIP benefit does not open it on other days.`
+        : `It is in Special with a padlock today: it opens on ${esc(daysText(en))}, or every day with the VIP benefit of the Weekly Missions.` };
   }
   return { show: 'now', cls: 'now', pill: pill('now', 'now', `Open today${Array.isArray(en.days) && ctx.weekday ? ` (${ctx.weekday})` : ''}`), button: null, why: 'It is in Special now.' };
 }
@@ -317,9 +321,12 @@ function laterStatus(en, ctx, what) {
 // a VIP campaign week (round 14): «This week · VIP» / «This week · VIP only — locked», «Kept in Special», «June 2017 ·
 // can be kept · needs VIP to play» (kept without VIP, played with it: user 01-12), «Unlocks at Story Quest N», another week
 // of the period
-function campaignStatus(en, ctx, { pinned, current }) {
+function campaignStatus(en, ctx, data) {
+  const { pinned, current } = data;
   const cur = ctx.period, my = monthYear(en.campaign.start);
   if (Math.min(...en.periods) > cur) return laterStatus(en, ctx, 'Its week');
+  // I-348: a free week of a weekday quest's weekly rotation (Adamantite Ore Challenge 2016): no VIP; kept through its quest (replacedBy)
+  if (!en.vip && en.weekOf) return freeWeekStatus(en, ctx, data, my);
   const what = en.weekOf ? 'week' : 'campaign';
   if (en.key === (ctx.pinnedKey || '')) return { show: 'kept', cls: 'pinned', pill: pill(...PILLS.kept), button: 0, why: `You keep this ${what} in Special (it needs the VIP benefit).` };
   if (special.pinnable(en, cur, ctx).ok) {
@@ -333,6 +340,16 @@ function campaignStatus(en, ctx, { pinned, current }) {
   return en.campaign.start > (ctx.shopTo || '')
     ? laterStatus(en, ctx, 'Its week')
     : { show: 'other', cls: 'other', pill: pill('other', '', `${my} · not in Special now`), button: null, why: 'A week of the current period not listed in Special now: it can be kept once its week is over.' };
+}
+
+// I-348: a free week version (the weekly rotation of the Adamantite Ore Challenge, 2016-05-27 .. 10-02): «This week», open every day;
+// never kept on its own (replacedBy = its daily quest, which holds every part and is the one to keep)
+function freeWeekStatus(en, ctx, { byKey, current }, my) {
+  const of = byKey.get(en.replacedBy || en.weekOf), ofName = esc((of && of.name) || en.name);
+  if (current.has(en)) return { show: 'now', cls: 'now', pill: pill('now', 'now', 'This week'), button: null, why: 'It is in Special this week, open every day.' };
+  if (en.campaign.start > (ctx.shopTo || '')) return laterStatus(en, ctx, 'Its week');
+  return { show: 'other', cls: 'other', pill: pill('other', '', `${my} · not in Special now`), button: null,
+    why: `A week of the original weekly rotation. Its quests are those of ${ofName}${of && of.days !== 'all' && Array.isArray(of.days) ? ` (${esc(daysText(of))})` : ''}, which is the quest you can keep once its period is over.` };
 }
 
 // shared by catalogue and details: entries of the catalogue, keys, the pinned entry and the quests of this Shop week
@@ -760,9 +777,10 @@ function detailPage(index, evStageId, ctx = {}) {
       const seen = new Set(), rows = (s.dropRewardIds || []).flatMap((rid) => (names.dropRows ? names.dropRows(rid) : names.drop(rid).map((name) => ({ name }))))
         .filter((d) => d.name && !seen.has(`${d.name}|${d.num}|${d.odds}`) && seen.add(`${d.name}|${d.num}|${d.odds}`));
       const rate = (o) => (o == null ? '—' : `${(o / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}%`);
-      const drops = rows.length ? ['medal', 'Drops', '<p class="n">The original drop data is lost. These drops and their rates are reconstructed.</p>'
+      // I-348: a quest on its original map (originalDrops) drops the original rows of that map: no NOT ORIGINAL badge
+      const drops = rows.length ? ['medal', 'Drops', (s.originalDrops ? '<p class="n">The original drops of this quest’s map.</p>' : '<p class="n">The original drop data is lost. These drops and their rates are reconstructed.</p>')
         + `<table class="tt qtt dt"><tr><th>Drop</th><th>Amount</th><th>Rate</th></tr>${rows.map((d) => `<tr><td>${icon(DROP_ICON[d.type] || 'medal')}${cards.tn(esc(d.name))}</td>`
-          + `<td>${d.num ? cards.val(`x${d.num}`) : '—'}</td><td>${cards.cyan(rate(d.odds))}</td></tr>`).join('')}</table>`, cards.NG] : null;
+          + `<td>${d.num ? cards.val(`x${d.num}`) : '—'}</td><td>${cards.cyan(rate(d.odds))}</td></tr>`).join('')}</table>`, ...(s.originalDrops ? [] : [cards.NG])] : null;
       return cards.questBlock(esc(s.quest || en.name), stats, [obj, drops].filter(Boolean));
     }).join('');
   };

@@ -44,6 +44,7 @@
 // catalogue it is skipped with a warning (clean PC). After a run: raise the master revision.
 //
 //   node server/make-special.js [master folder]
+//   node server/make-special.js --donor-maps [file]   (I-348: the original-map list for import_event_stages.py)
 'use strict';
 
 const fs = require('fs');
@@ -581,10 +582,36 @@ function weeklyEntries(rules, catalogue, L, report = { weeklyLeftOut: [], weekly
   return out;
 }
 
+// I-348 Adamantite Ore Challenge (user 04-12, reopening the 30-10 removal): an entry with `donorStages` [original stage ids] is
+// served on the ORIGINAL rows and maps, not on the catalogue and a generated map. Inputs (look.donorStages; patch reads them):
+// - extract: the private extract (KHUX_SPECIAL_DONOR_STAGES, default DONOR_STAGES_SRC, built from the 2021 master by the private
+//   driver tmp\i348a\build_adamantite_extract.py): stages [{stageId, part, name, mapName, worldId, disableContinue, validSubmission,
+//   the submission* arrays, clearGetItem [{type, id, num}], bgmField / bgmBattle / bgmBoss, map {target, targetName, cardLevel}}] and
+//   drops [the original reward rows the maps name];
+// - report / poi: the map import of recon/tools/import_event_stages.py run on game_data/special_donor_maps.json (KHUX_SPECIAL_MAPS,
+//   default SPECIAL_MAPS_DIR: report.json + stage_poi_events.json).
+// A part is served when its map is imported and every reward row its map names is in the extract or in the master (else it is left
+// out: report.donorLeftOut). Its stage row: stageId = stageIdOf(evStageId, part - 1); stageBinId = the original stage id (the map key:
+// the client loads mappoi_stg<stageBinId>, server.js poiStageId reads that key, special.originalMapKey); objectives, rewards,
+// first-clear items, room and music of the original row; AP = the entry's useAp (the value of its period); raidBoss 0 (no raid
+// summon, as every event quest). The extract's drop rows are written as they are (out.donorRewardRows, replacing a row with the same
+// id) and the POI of the served maps goes into game_data/stage_poi.json (out.poi; index.own lists both for the next run).
+// rules.donorWeeks [{of, evStageId, start, end, parts}]: the weeks of the original weekly rotation (1.x master evStage rows
+// 104-140): a week version of entry `of` (weekOf, campaign week, every day, replacedBy = of: kept through the daily entry, not on
+// its own) listing its first `parts` parts. The stage rows are shared, as the original reused 60410 in every week (objectives paid
+// once). Without the extract the entries stay in the catalogue as not built (removed 'no-source'): no rows, no weeks.
+const DONOR_STAGES_SRC = 'D:/Progetto_Restauro_KH_UX/private/donations/relux_2026-11/verified/adamantite_2021.json';
+const SPECIAL_MAPS_DIR = 'D:/Progetto_Restauro_KH_UX/stage_gen/special_stages';
+const WORLD_NAME = Object.fromEntries(Object.entries(WIKI_WORLD).map(([n, id]) => [id, n]));
+const SUB_KEYS = ['submissionRequire', 'submissionName', 'submissionDataType', 'submissionIdType', 'submissionId', 'submissionNum',
+  'submissionRewardType', 'submissionItemId', 'submissionSkillType', 'submissionSkillId', 'submissionSkillLv', 'submissionItemNum'];
+// the map list for the import (game_data/special_donor_maps.json, import_event_stages.py --maps): one item per original stage
+const donorMapList = (rules) => rules.entries.filter((e) => e.donorStages).flatMap((e) => e.donorStages.map((sid) => ({ stageId: sid, key: sid, name: e.key, enemies: [] })));
+
 function build(rules, catalogue, masterRows, look = {}) {
   // petParts not given (older callers): server/tables/petParts.json
   const L = lookups(masterRows.petParts ? masterRows : { ...masterRows, petParts: petPartsTable(path.join(__dirname, 'master_data')) });
-  const report = { stopgaps: [], titleFallbacks: [], weeklyLeftOut: [], weeklyAliased: [], weeklySkills: [] };
+  const report = { stopgaps: [], titleFallbacks: [], weeklyLeftOut: [], weeklyAliased: [], weeklySkills: [], donorLeftOut: [] };
   // reference rows: last story row 1-525 of each world, then the last story row of all
   const story = (masterRows.stage || []).filter((r) => r.stageKind === 1 && r.stageId < 100000 && r.id <= 525).sort((a, b) => a.id - b.id);
   if (!story.length) throw new Error('special: no story rows in the stage table');
@@ -614,6 +641,57 @@ function build(rules, catalogue, masterRows, look = {}) {
     stageRows.push(row);
     return { stageId, quest: q.quest, world: q.world, worldId, room: q.room, target: q.target, targetId: L.mapEnemyId(q.target, true),
       attribute: q.attribute || '', wikiLv: wikiLv({ lvl: q.level }), ...(q.mapEnemies ? { mapEnemies: q.mapEnemies } : {}) };
+  };
+
+  // I-348: the parts of a donorStages entry (comment above DONOR_STAGES_SRC) -> served index stages; rows into stageRows
+  const masterRewardIds = new Set(others.map((r) => r.rewardId));
+  const titles = new Set((masterRows.title || []).map((r) => r.titleId));
+  const donorPoi = {}, donorRewards = new Map();
+  const donorStagesOf = (en, src, useAp) => {
+    const status = new Map((((src.report || {}).stages) || []).map((s) => [Number(s.key), s]));
+    const drops = new Map((src.extract.drops || []).map((r) => [r.rewardId, r]));
+    const out = [];
+    en.donorStages.forEach((sid, i) => {
+      const d = (src.extract.stages || []).find((x) => x.stageId === sid);
+      if (!d) throw new Error(`special: ${en.key}: stage ${sid} not in the private extract`);
+      const st = status.get(sid), poi = (src.poi || {})[sid];
+      if (!st || st.status !== 'imported' || !poi) {
+        report.donorLeftOut.push([sid, `map ${st ? `${st.status}${st.why ? `: ${st.why}` : ''}` : 'not in the import report'}`]);
+        return;
+      }
+      const ids = [...new Set([...(poi.enemies || []), ...(poi.chests || [])].map((x) => x.reward))].sort((a, b) => a - b);
+      const missing = ids.filter((id) => !drops.has(id) && !masterRewardIds.has(id));
+      if (missing.length) { report.donorLeftOut.push([sid, `reward rows missing: ${missing.join(', ')}`]); return; }
+      const n = Math.min(3, d.validSubmission || 0);
+      const sub = Object.fromEntries(SUB_KEYS.map((k) => [k, [0, 1, 2].map((j) => (j < n ? d[k][j] : k === 'submissionName' ? '' : 0))]));
+      sub.submissionRewardType.slice(0, n).forEach((t, j) => {
+        const id = sub.submissionItemId[j];
+        if ((t === 3 && !medals.has(id)) || (t === 7 && !titles.has(id)) || (t === 5 && !materials.has(id)) || ![2, 3, 4, 5, 7, 14].includes(t)) {
+          throw new Error(`special: ${en.key}: stage ${sid} objective ${j + 1}: reward ${t}/${id} not in the master`);
+        }
+      });
+      const stageId = stageIdOf(en.evStageId, (d.part || i + 1) - 1), worldId = d.worldId;
+      const row = JSON.parse(JSON.stringify(refByWorld.get(worldId) || story[story.length - 1]));
+      const cg = d.clearGetItem || [];
+      Object.assign(row, { stageId, stageBinId: sid, id: stageId, name: d.name, mapName: d.mapName, useAp, chapterId: Math.floor(stageId / 1000), worldId,
+        onlyDrama: 0, stageKind: STAGE_KIND, validBeforeDrama: 0, beforeDramaId: [], beforeDramaType: [], validAfterDrama: 0, afterDramaId: [], afterDramaType: [],
+        branchType: 0, disableContinue: d.disableContinue || 0, addLevel: 0, holdKeyblade: 0, validClearGetTitle: 0, clearGetTitle: 0, validClearGetSphere: 0,
+        clearGetSphere: 0, resetClearGet: 0, validClearGetItem: cg.length, clearGetItemType: cg.map((x) => x.type), clearGetItemId: cg.map((x) => x.id),
+        // as story row 1110 (the MoG clear item above): assign skill type 1, id 0, LV 1
+        clearGetAssignSkillType: cg.map(() => 1), clearGetAssignSkillId: cg.map(() => 0), clearGetAssignSkillLv: cg.map(() => 1), clearGetItemNum: cg.map((x) => x.num),
+        resetSubMission: 0, combinedSubmissionFlag: 0, raidBoss: 0, validSubmission: n, ...sub,
+        ...(d.bgmField ? { bgmField: d.bgmField, bgmBattle: d.bgmBattle, bgmBoss: d.bgmBoss } : {}) });
+      const th = look.thumbOf ? look.thumbOf(d.mapName, worldId) : null;
+      if (th !== null && th !== undefined) row.thumbId = th;
+      stageRows.push(row);
+      donorPoi[sid] = poi;
+      for (const id of ids) if (drops.has(id)) donorRewards.set(id, drops.get(id));
+      const m = d.map || {};
+      out.push({ stageId, quest: d.name, world: WORLD_NAME[worldId] || '', worldId, room: d.mapName, target: m.targetName || '', targetId: m.target || 0,
+        attribute: '', wikiLv: m.cardLevel || 1, mapKey: sid, originalDrops: true, part: d.part || i + 1,
+        dropRewardIds: [...new Set((poi.enemies || []).map((x) => x.reward))].filter((id) => id !== 1).sort((a, b) => a - b) });
+    });
+    return out;
   };
 
   // training quest behind the catalogue banner
@@ -656,6 +734,21 @@ function build(rules, catalogue, masterRows, look = {}) {
     if (!(en.evStageId > EV_FIRST && en.evStageId <= EV_LAST) || seenEv.has(en.evStageId)) throw new Error(`special: ${en.key}: evStageId ${en.evStageId} missing, out of range or repeated`);
     if (seenKey.has(en.key)) throw new Error(`special: key ${en.key} repeated`);
     seenEv.add(en.evStageId); seenKey.add(en.key);
+    // I-348: an entry on the original rows and maps (donorStages, comment above DONOR_STAGES_SRC)
+    if (en.donorStages) {
+      const base = { key: en.key, evStageId: en.evStageId, name: en.name, family: en.family, periods: en.periods, days: en.days, vip: !!en.vip,
+        replacedBy: en.replacedBy || null, removed: en.removed || '', campaign: null, resetGroup: en.resetGroup || '', banner: en.banner || '',
+        ...(en.vipUnlock === false ? { vipUnlock: false } : {}), ...(en.from ? { from: en.from } : {}), ...(en.to ? { to: en.to } : {}) };
+      const src = look.donorStages;
+      if (!base.removed && !(src && src.extract)) { base.removed = 'no-source'; report.donorLeftOut.push([en.key, 'no private extract']); }
+      const ap = (en.useAp || [0])[0];
+      const stages = base.removed ? [] : donorStagesOf(en, src, ap);
+      if (!base.removed && !stages.length) base.removed = 'no-map';
+      const stageIds = stages.map((s) => s.stageId);
+      if (stages.length) evStageRows.push(evStageRow(en.evStageId, stageIds));
+      entries.push({ ...base, stageIds, useAp: stages.map(() => ap), stages, dropRewardIds: [...new Set(stages.flatMap((s) => s.dropRewardIds))].sort((a, b) => a - b) });
+      continue;
+    }
     // en.objectives {quest name: three «text -> reward» lines}: reconstructed objectives for a catalogue quest without
     // any (Keyblade Materials: Divine Rose) or with a typo the objective codes cannot read
     const quests = en.questObjs || (en.quests ? en.quests.map((n) => catalogue.quests.find((q) => q.quest === n)).filter(Boolean)
@@ -712,23 +805,54 @@ function build(rules, catalogue, masterRows, look = {}) {
     evStageRows.push(evStageRow(en.evStageId, stageIds, { resetFlag: base.resetGroup ? 1 : 0 }));
     entries.push({ ...base, stageIds, useAp, stages, dropRewardIds });
   }
+  // I-348: the weeks of the original weekly rotation of a donorStages entry (rules.donorWeeks, comment above DONOR_STAGES_SRC)
+  for (const w of (rules.donorWeeks || []).filter((x) => x.of)) {
+    const ruleEn = rules.entries.find((x) => x.key === w.of && x.donorStages);
+    if (!ruleEn) throw new Error(`special: donorWeeks: «${w.of}» is not an entry with donorStages`);
+    const key = `${w.of}@${w.start}`;
+    if (!(w.evStageId > EV_FIRST && w.evStageId < CAMPAIGN_EV_FIRST) || seenEv.has(w.evStageId)) throw new Error(`special: ${key}: evStageId ${w.evStageId} missing, out of ${EV_FIRST + 1}-${CAMPAIGN_EV_FIRST - 1} or repeated`);
+    if (seenKey.has(key)) throw new Error(`special: key ${key} repeated`);
+    if (!(w.start <= w.end) || !(w.parts >= 1 && w.parts <= 5)) throw new Error(`special: ${key}: window ${w.start}..${w.end} or parts ${w.parts}`);
+    seenEv.add(w.evStageId); seenKey.add(key);
+    const of = entries.find((x) => x.key === w.of);
+    const stages = of && !of.removed ? of.stages.filter((s) => s.part <= w.parts) : [];
+    if (!stages.length) continue; // not built (no extract / map): no week either
+    const stageIds = stages.map((s) => s.stageId);
+    evStageRows.push(evStageRow(w.evStageId, stageIds));
+    entries.push({ key, evStageId: w.evStageId, name: of.name, family: of.family, periods: [periodOfDay(w.start, rules.periods)], days: 'all', vip: false,
+      replacedBy: w.of, removed: '', campaign: { start: w.start, end: w.end }, resetGroup: '', banner: of.banner, weekOf: w.of,
+      weekTitle: `${of.name} Pt. ${w.parts === 1 ? 1 : `1-${w.parts}`}`, stageIds, useAp: stages.map((s) => of.useAp[of.stageIds.indexOf(s.stageId)]),
+      stages, dropRewardIds: [...new Set(stages.flatMap((s) => s.dropRewardIds))].sort((a, b) => a - b) });
+  }
   if (rewardRows.some((r) => r.rewardId >= CP_REWARD_ID)) throw new Error(`special: drop rows reach the CP chest row ${CP_REWARD_ID}`);
   rewardRows.push({ rewardId: CP_REWARD_ID, validReward: 1, display: [1], type: [8], id: [0], assignSkillType: [0], assignSkillId: [0],
     assignSkillLv: [0], num: [CP_PER_CHEST], odds: [10000] });
   const index = { catalog: { evStageId: CATALOG_EV, stageIds: [TRAINING_STAGE], useAp: [0], stages: [{ ...training, training: true }],
     dummyEnemyId: DUMMY_ENEMY_ID, rewardIds: [CP_REWARD_ID] }, entries };
+  // I-348: the map keys and drop rows of the quests on original maps, for the next run (patch drops them first)
+  const poi = Object.fromEntries(Object.entries(donorPoi).sort((a, b) => Number(a[0]) - Number(b[0])));
+  // contents and odds of the original row in the master layout of make-events.js rewardRowOf (display 1, no assigned skill: the same
+  // row 60424 is also an event quest's drop, written by make-events.js later in the run)
+  const donorRewardRows = [...donorRewards.values()].sort((a, b) => a.rewardId - b.rewardId).map((r) => {
+    const n = r.validReward, cut = (k) => r[k].slice(0, n);
+    return { rewardId: r.rewardId, validReward: n, display: cut('type').map(() => 1), type: cut('type'), id: cut('id'), assignSkillType: cut('type').map(() => 0),
+      assignSkillId: cut('type').map(() => 0), assignSkillLv: cut('type').map(() => 0), num: cut('num'), odds: cut('odds') };
+  });
+  index.own = { poi: Object.keys(poi).map(Number), reward: donorRewardRows.map((r) => r.rewardId) };
   const maps = mapsOf(index, stageRows, rewardRows, masterRows, L);
   // training map (gen_story_maps.py build_training): path B with the dummy group and the CP chests
   Object.assign(maps.find((m) => m.stageId === TRAINING_STAGE), { training: true,
     dummy: [{ name: DUMMY_NAME, enemyId: DUMMY_ENEMY_ID, n: 1, reward: 1 }], chests: Array(cpChests).fill(CP_REWARD_ID) });
-  return { stageRows, evStageRows, rewardRows, enemyRows, index, maps, report };
+  return { stageRows, evStageRows, rewardRows, enemyRows, index, maps, report, poi, donorRewardRows, donorMaps: donorMapList(rules) };
 }
 
 // stage list for gen_story_maps.py (header comment): one map part per stage
 function mapsOf(index, stageRows, rewardRows, masterRows, L) {
   const enemyName = new Map((masterRows.enemy || []).map((e) => [e.enemyId, e.name]));
   const medalName = new Map((masterRows.medal || []).map((r) => [r.medalId, r.name]));
-  const stages = [...index.catalog.stages, ...index.entries.flatMap((e) => e.stages)];
+  // a quest on its original map (I-348 donorStages, mapKey) has no generated map; its stages are listed once per week version too
+  const seen = new Set();
+  const stages = [...index.catalog.stages, ...index.entries.flatMap((e) => e.stages)].filter((s) => !s.mapKey && !seen.has(s.stageId) && seen.add(s.stageId));
   return stages.map((s) => {
     const row = stageRows.find((r) => r.stageId === s.stageId);
     // reward of each enemy: the entry's drop rows round-robin; row 1 for an entry without drops and for training
@@ -798,6 +922,18 @@ function thumbForSpecial(specialRooms, storyRooms, thumbs) {
   return f;
 }
 
+// I-348: {extract, report, poi} of the donorStages entries, or null when the private extract is not readable (clean PC). The map
+// import (report.json + stage_poi_events.json of KHUX_SPECIAL_MAPS) missing leaves every part «not in the import report»
+function readDonorStages() {
+  const src = process.env.KHUX_SPECIAL_DONOR_STAGES || DONOR_STAGES_SRC;
+  const extract = readJson(src, null);
+  if (!extract) { console.log(`special: ${src} not readable, the Adamantite Ore Challenge is not built`); return null; }
+  const dir = process.env.KHUX_SPECIAL_MAPS || SPECIAL_MAPS_DIR;
+  const report = readJson(path.join(dir, 'report.json'), null);
+  if (!report) console.warn(`special: ${dir}\\report.json not readable (import_event_stages.py not run): no quest on an original map`);
+  return { extract, report: report || { stages: [] }, poi: readJson(path.join(dir, 'stage_poi_events.json'), {}) };
+}
+
 function patch(masterDir, opts = {}) {
   if (process.env.KHUX_SPECIAL === '0') { console.log('special: off (KHUX_SPECIAL=0)'); return null; }
   const t = (name, dflt = []) => readJson(path.join(masterDir, name + '.json'), dflt);
@@ -820,7 +956,9 @@ function patch(masterDir, opts = {}) {
   const allReward = t('reward');
   const foreign = allReward.filter((r) => r.rewardId >= REWARD_FIRST && !(isOwnReward(r) && prevOwn.has(r.rewardId)));
   if (foreign.length) throw new Error(`special: reward rows ${foreign.map((r) => r.rewardId).join(', ')} at or above ${REWARD_FIRST} are not ours`);
-  const reward = allReward.filter((r) => !isOwnReward(r));
+  // I-348: the original drop rows written by the previous run (special.json own.reward) are dropped first, as the own range
+  const prevDonor = new Set(((prev.own || {}).reward) || []);
+  const reward = allReward.filter((r) => !isOwnReward(r) && !prevDonor.has(r.rewardId));
   // enemy row DUMMY_ENEMY_ID: ours when it is the training dummy of a previous run, otherwise foreign
   const allEnemy = t('enemy');
   const foreignEnemy = allEnemy.filter((r) => isOwnEnemy(r) && r.name !== (r.enemyId === DUMMY_ENEMY_ID ? DUMMY_NAME : TRAINING.target));
@@ -831,16 +969,32 @@ function patch(masterDir, opts = {}) {
   const donorPath = process.env.KHUX_VIP_WEEKLY_2021 || DONOR_WEEKLY_SRC;
   const donorWeekly = opts.donorWeekly !== undefined ? opts.donorWeekly : readJson(donorPath, null);
   if (!donorWeekly) console.log(`special: ${donorPath} not readable, VIP weeks of Dec. 2020 - Feb. 2021 from the catalogue`);
+  // I-348: the original rows and maps of the donorStages entries (private extract + map import; without them: not built)
+  const donorStages = opts.donorStages !== undefined ? opts.donorStages : readDonorStages();
   const out = build(rules, catalogue, { stage, reward, enemy, medal: t('medal'), material: t('material'), skill: t('skill'),
     title: t('title'), keyblade: t('keyblade'), avatarParts: t('avatarParts'), enemyAttack: t('enemyAttack'), petParts: petPartsTable(masterDir) },
-    { thumbOf, donorWeekly });
+    { thumbOf, donorWeekly, donorStages });
+  const donorIds = new Set(out.donorRewardRows.map((r) => r.rewardId));
   fs.writeFileSync(path.join(masterDir, 'stage.json'), JSON.stringify([...stage, ...out.stageRows]));
   fs.writeFileSync(path.join(masterDir, 'evStage.json'), JSON.stringify([...evStage, ...out.evStageRows]));
-  fs.writeFileSync(path.join(masterDir, 'reward.json'), JSON.stringify([...reward, ...out.rewardRows]));
+  fs.writeFileSync(path.join(masterDir, 'reward.json'), JSON.stringify([...reward.filter((r) => !donorIds.has(r.rewardId)), ...out.rewardRows, ...out.donorRewardRows]));
   fs.writeFileSync(path.join(masterDir, 'enemy.json'), JSON.stringify([...enemy, ...out.enemyRows]));
   fs.mkdirSync(gameData, { recursive: true });
+  // I-348: POI of the original maps into stage_poi.json under their map keys (own keys of the previous run dropped first; a key of
+  // another stage stops the run, as make-events.js); untouched when neither run has one
+  const prevPoi = ((prev.own || {}).poi || []).map(String);
+  if (prevPoi.length || Object.keys(out.poi).length) {
+    const poiFile = path.join(gameData, 'stage_poi.json');
+    const poiAll = readJson(poiFile, {});
+    for (const k of prevPoi) delete poiAll[k];
+    for (const k of Object.keys(out.poi)) if (k in poiAll) throw new Error(`special: stage_poi.json key ${k} is not ours (map of another stage)`);
+    fs.writeFileSync(poiFile, JSON.stringify(Object.fromEntries(Object.entries({ ...poiAll, ...out.poi }).sort((a, b) => Number(a[0]) - Number(b[0])))));
+  }
   fs.writeFileSync(path.join(gameData, 'special.json'), JSON.stringify(out.index, null, 1));
   fs.writeFileSync(path.join(gameData, 'special_maps.json'), JSON.stringify(out.maps, null, 1));
+  // the map list of the original maps for recon/tools/import_event_stages.py --maps (I-348)
+  fs.writeFileSync(path.join(gameData, 'special_donor_maps.json'), JSON.stringify(out.donorMaps, null, 1));
+  if (out.report.donorLeftOut.length) console.log(`special: original-map quests left out: ${out.report.donorLeftOut.map(([k, why]) => `${k} (${why})`).join('; ')}`);
   // I-317: icons of rooms of another world copied under the row's world (tools/ldplayer/session/build-resources.ps1)
   fs.writeFileSync(path.join(gameData, 'special_thumbs.tsv'), require('./quest-thumbs').copyLines(thumbOf.copies, 'Special quest'));
   console.log(`special: +${out.stageRows.length} stage (stageKind ${STAGE_KIND}), +${out.evStageRows.length} evStage, +${out.rewardRows.length} reward, `
@@ -849,6 +1003,13 @@ function patch(masterDir, opts = {}) {
   return out;
 }
 
-if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'));
+// --donor-maps <file>: only write the map list of the donorStages entries (I-348) for recon/tools/import_event_stages.py --maps,
+// before the first master run (the master run writes the same list into game_data/special_donor_maps.json)
+if (require.main === module && process.argv[2] === '--donor-maps') {
+  const out = process.argv[3] || path.join(__dirname, 'game_data', 'special_donor_maps.json');
+  const list = donorMapList(JSON.parse(fs.readFileSync(path.join(__dirname, 'special_periods.json'), 'utf8')));
+  fs.writeFileSync(out, JSON.stringify(list, null, 1));
+  console.log(`special: ${list.length} original maps listed in ${out}`);
+} else if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'));
 
-module.exports = { lookups, build, patch, thumbForSpecial, weeksOf, weeklyLabel, runsOf, skillPart, WEEKLY_EV_FIRST, STAGE_KIND, TRAINING_STAGE, CATALOG_EV, DUMMY_ENEMY_ID, DUMMY_HP, TRAINING_SHADOW_ID, TRAINING_TARGET_ID, CP_REWARD_ID, apOf, splitObjective };
+module.exports = { lookups, build, patch, readDonorStages, thumbForSpecial, weeksOf, weeklyLabel, runsOf, skillPart, WEEKLY_EV_FIRST, STAGE_KIND, TRAINING_STAGE, CATALOG_EV, DUMMY_ENEMY_ID, DUMMY_HP, TRAINING_SHADOW_ID, TRAINING_TARGET_ID, CP_REWARD_ID, apOf, splitObjective };
