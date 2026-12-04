@@ -344,11 +344,14 @@ if (Test-Path server\game_data\event_gen_maps.json) {
   New-Item -ItemType Directory -Force $evMaps | Out-Null
   # starts, doors and arrivals of the rooms in the original JP maps (04-12-2026, recon\tools\orig_room_points.py; local, read from
   # the JP data once): the generated maps start where the originals of the same rooms start and leave by their doors (world_links
-  # doors where no original map joins the two rooms). Delete the file to read the JP maps again.
+  # doors where no original map joins the two rooms). Delete the file to read the JP maps again. A file with 0 maps (built without
+  # the JP data) is built again, and the build stops if it still holds none: never a silent fallback to the old rules
   $origPts = "$D\stage_gen\orig_room_points.json"
-  if (-not (Test-Path $origPts)) {
+  $origMaps = { if (Test-Path $origPts) { [int](python -I -c "import json,sys; print(json.load(open(sys.argv[1], encoding='utf-8')).get('maps', 0))" $origPts) } else { 0 } }
+  if ((& $origMaps) -eq 0) {
     python -I recon\tools\orig_room_points.py --out $origPts
     if ($LASTEXITCODE) { throw 'orig_room_points fallito' }
+    if ((& $origMaps) -eq 0) { throw "orig_room_points: $origPts holds 0 maps (JP 4.3.1 stage data missing: private_tools jp_data)" }
   }
   $evCfg = [ordered]@{
     rooms = 'recon/tools/story_rooms.json'; template = "$D\stage_gen\files\stage\mappoi_stg01040_00.bin"; cls_dir = "$D\maps_x"

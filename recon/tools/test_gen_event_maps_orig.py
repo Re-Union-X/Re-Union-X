@@ -67,6 +67,12 @@ WL = dict(base, stageId=4009904, room='Fountain Square', roomCodes=[FS], rooms=2
     {'room': '1st District', 'roomCodes': [D1], 'enemies': [[S(2)]], 'chests': 0}])
 # d) a room with no original map in the index: the old rule (leftmost walk point)
 NOIDX = dict(base, stageId=4009905, room='Fountain Square', roomCodes=[FS], rooms=1, enemies=[[S(1)]])
+# review 04-12: one area whose codes name no usable room -> the flat rule's room; its report keeps exact_room / drops as the flat
+# path (named room: exact; a drop row other than 1 counted); an area layout read on another room skips that quest only (a line)
+D = lambda n: dict(S(n), reward=5)  # noqa: E731
+FALLB = dict(base, stageId=4009910, room='Fountain Square', roomCodes=['XX_9999_99_99'], rooms=1, targetArea=0, enemies=[[D(2)]], areas=[
+    {'room': 'Fountain Square', 'roomCodes': ['XX_9999_99_99'], 'enemies': [[D(2)]], 'chests': 0}])
+SKIP = dict(FALLB, stageId=4009911, areas=[dict(FALLB['areas'][0], layout={'room': 'DB_0005_00_00', 'start': [100, 100]})])
 # b) the crowded rooms of the audit (tmp\genmaps_audit b_start_enemy.tsv: 4003976 / 4001773 / 4005359 had an enemy 40-80 units from
 # the start or the arrival), same rooms and group sizes, Shadows only
 DW43, AG18, DW56 = 'DW_0004_03_00', 'AG_0001_08_00', 'DW_0005_06_00'
@@ -95,7 +101,7 @@ try:
     out = os.path.join(tmp, 'stage')
     poi = os.path.join(tmp, 'poi.json')
     json.dump({}, open(poi, 'w'))
-    json.dump([ONE, FLAT, TWO, WL, NOIDX] + CROWDS, open(os.path.join(tmp, 'events.json'), 'w'))
+    json.dump([ONE, FLAT, TWO, WL, NOIDX, FALLB, SKIP] + CROWDS, open(os.path.join(tmp, 'events.json'), 'w'))
     json.dump(INDEX, open(os.path.join(tmp, 'orig.json'), 'w'))
     cfg = {'rooms': os.path.join(HERE, 'story_rooms.json'), 'template': TEMPLATE, 'cls_dir': CLS, 'enemies': ENEMIES, 'out': out,
            'report': os.path.join(tmp, 'report.json'), 'poi': poi, 'events': os.path.join(tmp, 'events.json'),
@@ -108,6 +114,22 @@ try:
     r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'gen_story_maps.py'), os.path.join(tmp, 'cfg.json')],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     check(r.returncode == 0, 'generator exit %d: %s' % (r.returncode, r.stderr[-800:]))
+    # review 04-12: the original points are named on every run (maps / rooms)
+    check('orig_points: 3 maps' in r.stdout, 'orig_points counts logged (%s)' % r.stdout[:300])
+    check('skipped 4009911' in r.stdout and not os.path.exists(os.path.join(out, 'mappoi_stg4009911.bin')), 'layout of another room: that quest skipped (%s)' % r.stdout[-400:])
+    rep0 = {x['stageId']: x for x in json.load(open(os.path.join(tmp, 'report.json'), encoding='utf-8'))} if os.path.exists(os.path.join(tmp, 'report.json')) else {}
+    check(4009911 not in rep0, 'skipped quest not in the report (never served without its map)')
+    check(rep0.get(FALLB['stageId'], {}).get('exact_room') is True and rep0.get(FALLB['stageId'], {}).get('drops') == 2
+          and rep0.get(ONE['stageId'], {}).get('drops') == 0, 'one-area report exact_room / drops (%s)' % rep0.get(FALLB['stageId']))
+    # review 04-12: an empty index (maps 0) is never silent: a WARNING on stderr, the run goes on with the old rules
+    json.dump({'maps': 0, 'rooms': {}, 'chains': {}}, open(os.path.join(tmp, 'orig0.json'), 'w'))
+    json.dump([NOIDX], open(os.path.join(tmp, 'events0.json'), 'w'))
+    json.dump(dict(cfg, orig_points=os.path.join(tmp, 'orig0.json'), events=os.path.join(tmp, 'events0.json'), out=os.path.join(tmp, 'stage0'),
+                   report=os.path.join(tmp, 'report0.json')), open(os.path.join(tmp, 'cfg0.json'), 'w'))
+    r0 = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'gen_story_maps.py'), os.path.join(tmp, 'cfg0.json')],
+                        capture_output=True, text=True, encoding='utf-8', errors='replace')
+    check(r0.returncode == 0 and 'orig_points: 0 maps' in r0.stdout and 'WARNING' in r0.stderr and 'orig_points' in r0.stderr,
+          'empty index: loud warning (%d, %s / %s)' % (r0.returncode, r0.stdout[:200], r0.stderr[-300:]))
     f = lambda sid, part='': os.path.join(out, 'mappoi_stg%d%s.bin' % (sid, part))  # noqa: E731
 
     def load(sid):

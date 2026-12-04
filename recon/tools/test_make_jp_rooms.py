@@ -82,7 +82,9 @@ with tempfile.TemporaryDirectory() as t:
     mjr.ORIGINAL_TILES = t
     try:
         nm = 'map/DB_0000_01_00/DB_0000_01_00_base1/DB_0000_01_00_base1_026.png'
-        ww = bytes.fromhex('894254460000010000000000000000000104000000000001000100000000010001000100050000000000000000')
+        ww = bytearray(mjr.PLACEHOLDER)
+        ww[0x11] = 4                       # the WW 2018 empty tile: our placeholder with +0x11 = 4
+        ww = bytes(ww)
         open(os.path.join(t, 'DB_0000_01_00_base1_026.png'), 'wb').write(ww)
         src, original = mjr.dedup_tile_source(nm)
         check(original and src == os.path.join(t, 'DB_0000_01_00_base1_026.png'), 'original tile source: %s %s' % (src, original))

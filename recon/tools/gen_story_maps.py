@@ -862,6 +862,12 @@ def wl_area(world, name):
 # room); without one the world_links.json doors (cfg['world_links']); the old rules (leftmost walk point, farthest point, arrival
 # next to the walk start) only where neither exists. No key: every map as before.
 ORIG = json.load(open(cfg['orig_points'], encoding='utf-8')) if cfg.get('orig_points') else None
+if ORIG is not None:
+    # named on every run; an empty index (no JP data when it was built) is never silent (review 04-12-2026)
+    print('orig_points: %d maps, %d rooms, %d chains (%s)' % (ORIG.get('maps', 0), len(ORIG.get('rooms', {})), len(ORIG.get('chains', {})), cfg['orig_points']))
+    if not ORIG.get('maps'):
+        print('WARNING orig_points: %s holds 0 maps: the generated event maps fall back to the old start / door rules (rebuild it with '
+              'recon/tools/orig_room_points.py and the JP data)' % cfg['orig_points'], file=sys.stderr)
 # keep-out around the start and every arrival of a generated event map: no enemy within max(hitRadius, START_KEEP) (tester report
 # 04-12: starts / arrivals 40 units from an enemy); the enemies' hitRadius from the master (event rows included)
 START_KEEP = 200
@@ -1856,13 +1862,34 @@ def build_event_areas(sp):
 special_rooms = json.load(open(cfg['special_rooms'], encoding='utf-8')) if cfg.get('special_rooms') else {}
 generated = [(sp, False) for sp in (json.load(open(cfg['special'], encoding='utf-8')) if cfg.get('special') else [])]
 generated += [(sp, True) for sp in (json.load(open(cfg['events'], encoding='utf-8')) if cfg.get('events') else [])]
+skipped = []
+
+
+def drops_of(sp):
+    """enemy records with a drop row (reward != 1) of an areas entry, as the flat path's report counts them"""
+    n = sum(int(x.get('n', 1)) for a in sp['areas'] for g in a.get('enemies', []) for x in g if x.get('reward', 1) != 1)
+    n += int(sp.get('targetReward', 1) != 1) + sum(int(x.get('n', 1)) for x in sp.get('targetWith', []) if x.get('reward', 1) != 1)
+    return n
+
+
 if generated:
     for sp, is_event in generated:
         sid = sp['stageId']
+        exact_one = True
         if is_event and sp.get('areas') and len(sp['areas']) == 1 and not any(usable_room(c) for c in sp['areas'][0].get('roomCodes', [])):
             # one area whose codes name no usable room: the room of the flat rule below (khuxwiki room name, else a stable pick)
             rn = re.sub(r'\s+x\d+$', '', sp.get('room') or sp['name'])
-            sp = dict(sp, areas=[dict(sp['areas'][0], roomCodes=[named_room(rn, sp['world'], special_rooms, rooms) or hash_folder(rn, sp['world'])])])
+            named1 = named_room(rn, sp['world'], special_rooms, rooms)
+            fb = named1 or hash_folder(rn, sp['world'])
+            exact_one = named1 is not None
+            lroom = (sp['areas'][0].get('layout') or {}).get('room')
+            if lroom and lroom != fb:
+                # a layout read on another room than the fallback: this quest only is skipped (not in the report: never served
+                # without its map), the run goes on (review 04-12-2026)
+                skipped.append(sid)
+                print('skipped %d: area layout read on room %s, the fallback room is %s' % (sid, lroom, fb))
+                continue
+            sp = dict(sp, areas=[dict(sp['areas'][0], roomCodes=[fb])])
         if is_event and sp.get('areas'):
             # areas (make-events.js genAreasOf): one part per area, build_event_areas; one area too since 04-12-2026 (its chests, chest
             # codes, kinds and layout: the old one-part path dropped them, Going the Distance R1 «Open all treasure chests» had none)
@@ -1872,7 +1899,7 @@ if generated:
                 open(os.path.join(out, 'mappoi_stg%05d_%02d.bin' % (sid, k)), 'wb').write(p)
             names = [x['name'] for a in sp['areas'] for g in a.get('enemies', []) for x in g if not x.get('enemyId')]
             report.append(dict({'mission': 0, 'stageId': sid, 'name': sp['name'], 'room': sp['areas'][0]['room'], 'folder': info['folders'][0],
-                                'exact_room': True, 'enemies': ne, 'chests': nc, 'drops': 0, 'event': True, 'censusId': sp.get('censusId'),
+                                'exact_room': exact_one, 'enemies': ne, 'chests': nc, 'drops': drops_of(sp), 'event': True, 'censusId': sp.get('censusId'),
                                 'unknown_enemies': sorted({n for n in names if n.lower().strip() not in by_name}),
                                 'rooms': [a['room'] for a in sp['areas']]}, **info,
                                **({'layout': sp['layoutSource']} if sp.get('layoutSource') else {})))
@@ -2166,4 +2193,5 @@ if cfg.get('poi'):
               separators=(',', ':'))
 json.dump(report, open(cfg['report'], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('missioni generate:', len(report), '| stanza esatta:', sum(r['exact_room'] for r in report),
-      '| nemici sconosciuti:', len({n for r in report for n in r['unknown_enemies']}))
+      '| nemici sconosciuti:', len({n for r in report for n in r['unknown_enemies']}),
+      *(['| skipped (layout of another room):', ' '.join(map(str, skipped))] if skipped else []))
