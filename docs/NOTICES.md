@@ -267,7 +267,7 @@ Union Cross quests cost **0 AP**, as in the original data.
 
 The event on the Union Cross panel follows your **Story week**, like the other events. In the original the events of a week took turns in daily time windows (some banners name the hours of their Bonus Times or extra hard bosses); here the panel shows the event whose window holds the current time of day, and where the original left a gap between two windows, the nearest one, so Union Cross is **open all day** (not original).
 
-Before **June 26, 2017**, the date of the first Union Cross event, the panel shows that first event (not original). After the last event, the final one of March 2021 stays.
+Before **March 20, 2017**, the date of the first Union Cross event (the **Union Cross β Ver** event, whose data opens before the launch of Union Cross on April 6, 2017), the panel shows that first event (not original). After the last event, the final one of March 2021 stays.
 
 The boss of a room is picked as in the original: by the original weights, among the stages of the event shown.
 
@@ -305,7 +305,7 @@ The **FINAL FANTASY**, **Organization XIII** and **7★ R Booster** Cross Boards
 
 The stages play on their **original maps**: the map files of each stage from the Japanese version of the game, which used the same maps. Their enemies, rewards and schedule come from the **2021 worldwide data**.
 
-**993** of the 1,074 stages are here. **81** are left out: 63 have no surviving map, 6 a map part that is not in the game data, and 12 an enemy whose model is not drawn in this version, the **Heartless Tsum** (4 stages) and the **Holiday Sleigh** (8 stages). They are never replaced by another map or enemy.
+**1,025** of the 1,098 stages are here. **73** are left out: 60 have no surviving map, 0 a map part that is not in the game data, and 13 an enemy whose model is not drawn in this version, the **Heartless Tsum** (5 stages) and the **Holiday Sleigh** (8 stages). They are never replaced by another map or enemy.
 
 Two stages, **31013303** and **31013804**, lack one map part that the game stored as a copy of an identical part of another stage: they use that identical part (rebuilt).
 
@@ -641,11 +641,11 @@ The **Riku & Moogle** 6★ Medal, a drop of the August and September 2019 coin e
 
 ### Boosters — rebuilt effects, timed from pickup
 
-The **Boosters** are back: **546 Boosters**, paid by 62 event quests, 267 Event Board cells, 78 Raid Board cells and 89 Avatar Board cells. As in the original game, a Booster raises the damage of the Medals it names, or the slot multipliers of the Keyblade it names, until it expires: you see it in your profile (**Boosters**, with its expiry), as the light-blue **+N%** plate on the Medal Details screen, and in battle. Different Boosters add up.
+The **Boosters** are back: **555 Boosters**, paid by 62 event quests, 267 Event Board cells, 87 Raid Board cells and 89 Avatar Board cells. As in the original game, a Booster raises the damage of the Medals it names, or the slot multipliers of the Keyblade it names, until it expires: you see it in your profile (**Boosters**, with its expiry), as the light-blue **+N%** plate on the Medal Details screen, and in battle. Different Boosters add up.
 
 No original Booster record with its effect values survives: each effect is **rebuilt from the Booster's original description** (the attribute, Upright or Reversed, the group of Medals or the Keyblade it names, and its value). The Medals of a group are the ones the original game data assigns to that Booster; for **Booster [FINAL FANTASY]** and **Booster [Organization XIII]** (Union Cross) no group record survives and their Medals are **deduced** (not original) from the original notice and the community wiki list (see the **Union Cross** notice).
 
-In the original every Booster expired on a fixed date. Here a Booster lasts, **from the moment you get it**, as many days as it lasted in the original from the start of its event to its expiry (**7 to 32 days**) (not original) (in the original a Booster obtained late in its event lasted less). So a Booster from a past event, a kept event or an older board set works for its full time too. For 250 Boosters whose expiry notice did not survive, the end of their event or board is used as the expiry.
+In the original every Booster expired on a fixed date. Here a Booster lasts, **from the moment you get it**, as many days as it lasted in the original from the start of its event to its expiry (**7 to 38 days**) (not original) (in the original a Booster obtained late in its event lasted less). So a Booster from a past event, a kept event or an older board set works for its full time too. For 250 Boosters whose expiry notice did not survive, the end of their event or board is used as the expiry.
 
 Each quest objective and each board cell gives its Booster **once**, ever: a replay does not give it again, not even after it expired. The same Booster from another quest or cell extends the one you have.
 
