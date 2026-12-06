@@ -156,6 +156,40 @@ if (!fs.existsSync(path.join(MASTER, 'multiStage.json'))) {
     assert.strictEqual(p.chestDrops, null, 'the clear of the room\'s stage consumed its chest roll');
   });
 
+  // bench 06-12 (res 253): the client opened three Cross Coin chests («Cross Coin x3» on the result) and the clear paid none of them;
+  // the original Union Cross reward rows (800003-800030, type 32) are the enemy and chest drops of the multi maps
+  const DROP_SID = 20000015;
+  const dropPoi = t.masterRows('multiStage').some((r) => r.multiStageId === DROP_SID) && t.multiPoiFor(DROP_SID);
+  const rowNums = (id) => t.rewardRowById(id).num;
+  run('chest_and_enemy_cross_coins_paid', () => {
+    if (!dropPoi) return console.log('  (no POI for 20000015: skipped)');
+    const st = t.masterRows('multiStage').find((r) => r.multiStageId === DROP_SID);
+    const chest = dropPoi.chests.find((c) => t.rewardRowById(c.reward)?.type.includes(32));
+    const foe = dropPoi.enemies.find((e) => t.rewardRowById(e.reward)?.type.includes(32));
+    p.multiPoint = 0;
+    room(DROP_SID, { timeMissionIds: [] });
+    p.chestDrops = { stageId: DROP_SID, types: { [chest.uid]: [32, 0, 32] } };
+    p.enemyDrops = { stageId: DROP_SID, types: { [foe.uid]: [32] } };
+    clear({ getTreasures: [chest.uid], getEnemyDropItems: [foe.uid] });
+    const base = st.clearmissionItemNum + st.damagemvpItemNum[0] + st.nohelpmvpItemNum;
+    const c = rowNums(chest.reward), e = rowNums(foe.reward);
+    assert.strictEqual(p.multiPoint, base + c[0] + c[2] + e[0], 'clear rewards + rolled chest positions + the enemy bag');
+    // a chest the client did not open and an enemy bag not rolled pay nothing
+    p.multiPoint = 0;
+    room(DROP_SID, { timeMissionIds: [] });
+    p.chestDrops = { stageId: DROP_SID, types: { [chest.uid]: [32] } };
+    p.enemyDrops = { stageId: DROP_SID, types: {} };
+    clear({ getTreasures: [], getEnemyDropItems: [foe.uid] });
+    assert.strictEqual(p.multiPoint, base);
+  });
+
+  run('room_sends_enemy_cross_coin_drops', () => {
+    if (!dropPoi) return console.log('  (no POI for 20000015: skipped)');
+    const drops = quiet(() => t.multiEnemyDrops(DROP_SID));
+    assert.ok(drops.some((d) => d.dropItemTypeIds.includes(32)), 'some enemy rolls a Cross Coin bag');
+    assert.strictEqual(p.enemyDrops.stageId, DROP_SID, 'kept for the clear');
+  });
+
   try { fs.unlinkSync(process.env.KHUX_SAVE); } catch { /* none */ }
 }
 

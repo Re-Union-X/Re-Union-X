@@ -1646,7 +1646,8 @@ function rewardRowById(rewardId) {
 // dropItemTypeIds di un nemico: per ogni premio della riga il suo tipo se e' un materiale (5) o una medaglia (3, quest
 // Special), 0 altrove, senza gli 0 in coda (le righe della storia, tutte di tipo 5, danno [5] come prima).
 // /stage/clear da' solo queste posizioni (banco 30-10: prima dava ogni tipo 5 della riga anche dove il client aveva 0)
-const ENEMY_DROP_TYPES = [ENEMY_DROP_TYPE, 3, 15]; // 15: Event Coins of an event quest (Events Part 3 Task 5; no other row has 15)
+// 32: Cross Coins of the Union Cross maps (original rows 800003-800030; no other map cites a type-32 row; bench 06-12)
+const ENEMY_DROP_TYPES = [ENEMY_DROP_TYPE, 3, 15, 32]; // 15: Event Coins of an event quest (Events Part 3 Task 5; no other row has 15)
 function enemyDropTypes(rewardId) {
   const row = rewardRowById(rewardId);
   if (!row) return [];
@@ -3131,7 +3132,8 @@ function respondStageClear(res, req) {
   const chestRolled = player.chestDrops?.stageId === playedId ? player.chestDrops.types : null;
   for (const uid of training || !chestRolled ? [] : req?.getTreasures || []) {
     const row = rewardRowById(chestRows.get(uid));
-    if (row) (chestRolled[uid] || []).forEach((ty, i) => { if (ty === 3) grantItem(3, row.id[i], row.num[i]); });
+    // medals, and the Cross Coins of a Union Cross chest (type 32, one balance: bench 06-12, «Cross Coin x3» shown and not paid)
+    if (row) (chestRolled[uid] || []).forEach((ty, i) => { if (ty === 3 || ty === 32) grantItem(ty, row.id[i], row.num[i]); });
   }
   player.steal = null;
   player.enemyDrops = null;
@@ -6922,6 +6924,7 @@ function multi() {
     keptKey: () => multiKeep().keptKey(), // written by the Union Cross Catalog (Keep); only while it is a past event of the Story
     endTime: () => serverTimeAt(clock.weekEnd(realNow())), // end of the Story / Shop week
     stageTreasures: (multiStageId) => { multiPoiFor(multiStageId); return startTreasures({ stageId: multiStageId }); }, // also player.chestDrops for the clear
+    stageEnemyDrops: multiEnemyDrops, // also player.enemyDrops for the clear
     absUrl: (u) => (String(u || '').startsWith('/') ? WEB_BASE + u : u), // the card path of the multi row (make-multi.js)
   });
 }
@@ -6936,6 +6939,15 @@ function multiPoiFor(multiStageId) {
   const st = masterRows('multiStage').find((r) => r.multiStageId === multiStageId);
   const poi = multiPoi[st?.stageBinId || multiStageId];
   if (poi) STAGE_POI[multiStageId] = poi;
+  return STAGE_POI[multiStageId] || null;
+}
+// the enemy drops of a Union Cross room (their Cross Coin bags, original rows 800003-800030), rolled at /multi/create and kept in
+// player.enemyDrops for the clear, as /stage/start; no pet Steal (a solo room)
+function multiEnemyDrops(multiStageId) {
+  multiPoiFor(multiStageId);
+  const drops = startEnemyDrops({ stageId: multiStageId });
+  player.steal = null;
+  return drops;
 }
 
 // Union Cross Catalog (I-056, multi-pages.js): the events of multi_events.json, Keep / Remove of a past event (player.multiKept)
@@ -7187,6 +7199,7 @@ module.exports._test = {
   // server/test-keyblade-unlock.js
   respondUserCreate, respondStageClear, grantDeckSkillExp, respondMultiClear, // server/test-multi-clear.js
   multiAchievement, multi, // server/test-achievements.js (Union Cross Progress)
+  multiPoiFor, multiEnemyDrops, // server/test-multi-clear.js (Cross Coin drops)
   // server/test-home-banners.js (home banner carousel)
   respondMyPage, homeBannersNow,
   // server/test-objective-skill.js (VIP! Skill, round 18)

@@ -155,12 +155,14 @@ function makeMulti(ctx) {
     const tmIds = timeMissionIds(multiStageId);
     p.multiRoom = { roomId, multiId, multiStageId, eventKey: event?.eventKey || null, created: Date.now(), cleared: false, timeMissionIds: tmIds };
     const userTreasures = ctx.stageTreasures ? ctx.stageTreasures(multiStageId) : [];
+    // the enemies' Cross Coin bags (bench 06-12: the ReLux flow sent none, the original rows give every enemy one)
+    const userEnemyDropItems = ctx.stageEnemyDrops ? ctx.stageEnemyDrops(multiStageId) : [];
     ctx.savePlayer();
     console.log(`[multi] room ${roomId}${prev ? ` (replaces ${prev})` : ''}: multiId ${multiId}, event ${event?.eventKey || '-'}, `
       + `multiStageId ${multiStageId} (the client now connects to Photon, UDP ${PHOTON_PORT})`);
     return {
       ret: ctx.ret(),
-      userRandomEnemies: [], userEnemyDropItems: [], userTreasures, userRandomEnemyLevel: [],
+      userRandomEnemies: [], userEnemyDropItems, userTreasures, userRandomEnemyLevel: [],
       timeMissionIds: tmIds,
       multiStageId, multiRoomId: roomId,
     };
