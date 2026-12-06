@@ -111,4 +111,15 @@ function multiBoardRoutes({ player, master, boards, shownCoin, grantSphereReward
 
 module.exports = multiBoardRoutes;
 module.exports.TYPE = TYPE;
+// The Cross Boards of an event for the catalog card: the same coin rule as the panel (shownCoinOf), with the Story week of the
+// event's first row (its Monday, the weekCoin key) in place of the current week. 0 without a file, a coin or boards.
+function boardCountOf({ event, boards }) {
+  if (!event || !boards) return 0;
+  const first = (event.rows || []).map((r) => String((r && r.start) || '').slice(0, 10)).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort()[0];
+  let weekStart = null;
+  if (first) { const t = Date.parse(`${first}T00:00:00Z`); weekStart = new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10); }
+  const coin = shownCoinOf({ event, boards, weekStart });
+  return coin ? ((boards.coins || {})[coin] || []).length : 0;
+}
 module.exports.shownCoinOf = shownCoinOf;
+module.exports.boardCountOf = boardCountOf;

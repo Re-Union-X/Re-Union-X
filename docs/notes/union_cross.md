@@ -173,6 +173,29 @@ Screenshots in `D:\Progetto_Restauro_KH_UX\tmp\uc_bench`.
 - Battle HUD (06-12): the 94 JP 4.3.1 files the battle lacked are in originals.tsv section 73 (resources 253); the textures
   lettered in Japanese are to be checked after the rebench.
 
+<a id="part2"></a>
+## Part 2: Cross Boards (I-056, 06-12-2026)
+
+Spec `docs/superpowers/specs/2026-12-06-union-cross-part2-cross-boards-design.md`. Boards are sphere type 9.
+
+- **Data.** `server/make-multi-boards.js` copies the original type-9 rows (sphere / sphereArray / sphereMasu, ids 2900001..2911102) of
+  the donated 2021 master (`KHUX_MULTI_BOARDS_SRC`, the master folder) into the generated tables, with the board -> coin table of the
+  private builder (`KHUX_CROSS_BOARDS`), and writes `server/game_data/multi_boards.json` = `{coins, weekCoin, eventCoin, openAfter,
+  labels, report}`. The server reads that file, or the path in `KHUX_MULTI_BOARDS` (tests). Without the file there is no Cross Board
+  anywhere («No Cross Boards.»). `node server/make-game-tables.js` runs the builder.
+- **Costs and rewards.** The original ones, unchanged. One Cross Coin balance (`player.multiPoint`), never expiring {not original}.
+- **Coin rule** (`routes-multi-boards.js` `shownCoinOf`): the coin of the shown event's rows, else `eventCoin[eventKey]`, else
+  `weekCoin[Monday of the Story week]`, else none. Only the boards of that coin are handed out. The catalog card count
+  (`boardCountOf`, «N Cross Boards») applies the same rule with the Story week of the event's first row.
+- **Timed boards.** `openAfter` (openId 5): a board opens when another board is complete; they open together with their event.
+- **Chat phrases.** Reward type 31 (chat phrase) is recorded only: alone, every phrase is already unlocked.
+- **Held boards.** `report.held`: FINAL FANTASY, Organization XIII and the 7★ R Booster Cross Boards wait for proof of their Booster
+  (`heldBoards` in `multi_boards_config.json`); they are in no coin list.
+- **Save keys.** `player.multiSphere {boardId: {id, unlock[], getDatetime}}` (kept for good: progress returns with the coin) and
+  `player.multiSphereSent [boardId]` (the type-9 boards the client holds as far as the server knows).
+- **Notice / catalog.** Notice «Union Cross» section «Cross Boards»; each Union Cross Catalog card shows its board count.
+- Bench: pending.
+
 <a id="banco"></a>
 ## Test on the bench
 

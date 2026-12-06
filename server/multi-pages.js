@@ -170,6 +170,7 @@ function catalogPage(events = [], ctx = {}) {
     const state = states[i], st = statusOf(state, keptRow), name = esc(titleOf(e)), key = esc(e.eventKey);
     const pr = ctx.progress ? ctx.progress(e) || { cleared: 0, total: 0 } : { cleared: 0, total: 0 };
     const done = pr.total > 0 && pr.cleared >= pr.total;
+    const nb = ctx.boardsOf ? Number(ctx.boardsOf(e)) || 0 : 0;
     const replaces = parts.replacesLine(st, keptRow ? titleOf(keptRow) : null);
     const button = st.button === null ? ''
       : `<div>${parts.keepButton(BASE, key, st.button, ' onclick="var b=this;return kxKeep(b,function(on){kxRow(b.getAttribute(\'data-id\'),on);})"', '', WHERE)}</div>`;
@@ -177,7 +178,7 @@ function catalogPage(events = [], ctx = {}) {
       + ` data-p="${gameYearOf(e.from)}" data-prog="${done ? 'done' : 'todo'}" data-search="${esc(`${dateRange(e)} | ${e.eventKey}`)}">`
       + `<span class="im"><img width="320" height="70" src="${imgOf(ctx, e.eventKey)}" alt="" loading="lazy" onerror="kxNi(this)"><span class="ktab">KEPT</span></span>`
       + `<div class="info"><span class="nm">${name}</span><div class="d">${esc(dateRange(e))} · ${plural((e.rows || []).length, 'room schedule')}</div>`
-      + `<div class="pg${done ? '' : ' no'}">${esc(progressText(pr))}</div>${st.pill}${replaces}${button}</div></div>\n`;
+      + `<div class="pg${done ? '' : ' no'}">${esc(progressText(pr))}</div>${nb ? `<div class="pg">${plural(nb, 'Cross Board')}</div>` : ''}${st.pill}${replaces}${button}</div></div>\n`;
   }).join('');
   const js = JS.replace('__PILL__', () => JSON.stringify(PILLS));
   const prefixed = (l, p) => Object.fromEntries(l.slice(1).map((o) => [o[0], `${p}${optLabel(o)}`]));
@@ -194,7 +195,7 @@ function catalogPage(events = [], ctx = {}) {
     + cards.catalogHead({ title: 'Union Cross Catalog', ic: 'camp', side: `${parts.walletChip(ctx.wallet)}${list.length ? FILTER_BUTTON : ''}`, lines: [
       ['weekday', `Every Union Cross event of this server, ${cards.cyan('one schedule a week')} as in the original game: Union Cross plays the event of your Story week.`],
       ['pin', `${cards.val('Keep a past event')} here, ${cards.cyan('one at a time')}: Union Cross plays it until you remove it.`],
-      ['done', `Rooms are ${cards.val('solo')}: the Cross Coins you earn are kept for the Cross Boards.`]] })
+      ['done', `Rooms are ${cards.val('solo')}: the Cross Coins you earn go to one balance, spent on the Cross Boards of the event.`]] })
     + tabs
     + (list.length ? `<div class="sum" id="sum"><span class="n1">${plural(list.length, 'event')}</span> · no filters</div><div id="none" class="none" style="display:none"></div>` : '')
     + `<script>${NI_JS}</script><div id="rows">${html || '<p class="n">No Union Cross event is served yet.</p>'}</div>`

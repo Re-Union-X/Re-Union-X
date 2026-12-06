@@ -7022,6 +7022,8 @@ const multiKeep = () => multiKeepMemo ??= multiPages.makeKeep({ events: multiEve
 function multiPageCtx() {
   const served = masterRows('multiStage').map((r) => r.multiStageId), scores = player.stageScores || {};
   return { ...multiWeek(), keptKey: multiKeep().keptKey(), wallet: crossWallet(),
+    // Cross Boards of the event's coin (routes-multi-boards.js boardCountOf: the panel's coin rule)
+    boardsOf: (e) => multiBoardRoutes.boardCountOf({ event: e, boards: multiBoardsData() }),
     // progress of an event: its served quests cleared (player.stageScores by multiStageId, respondMultiClear)
     progress: (e) => { const ids = multiPages.stagesOf(e, served); return { cleared: ids.filter((id) => id in scores).length, total: ids.length }; } };
 }

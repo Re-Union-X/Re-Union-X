@@ -791,7 +791,9 @@ for (const x of n.NOTICES) {
   } catch { /* no generated schedule: the notice's own date */ }
   check(t.includes(`Before **${first}**`), `Union Cross: the first event (${first})`);
   check(/Game Catalog\*\* banner, the first of the Events tab \(its \*\*Details\*\*, then \*\*Union Cross Catalog\*\*\)/.test(t) && /\*\*one past event\*\*/.test(t) && /Union Cross Catalog\*\* is \{not original\}/.test(t), 'Union Cross: Keep in the Game Catalog');
-  check(/\*\*one balance\*\* that never expires \{not original\}/.test(t) && /own Cross Boards during that event/.test(t) && /Cross Boards are not back yet/.test(t) && /«No Cross Boards\.» for now/.test(t), 'Union Cross: one Cross Coin balance {not original}, the empty Cross Board screen');
+  check(/\*\*one balance\*\* that never expires \{not original\}/.test(t) && /own Cross Boards during that event/.test(t), 'Union Cross: one Cross Coin balance {not original}');
+  // Part 2 (Cross Boards, plan 2026-12-06-union-cross-part2 Task 4)
+  check(/original costs/.test(t) && /one Cross Coin balance|one balance/.test(t) && /only the boards of the event the panel shows/i.test(t) && /same Story week/.test(t) && /open together with their event/.test(t) && /every chat phrase is already unlocked/.test(t) && /FINAL FANTASY/.test(t) && /Organization XIII/.test(t) && /7★ R Booster/.test(t) && !/not back yet|\(coming\)/.test(t + ' ' + (n.NOTICES.find((x) => x.title === 'Union Cross').summary || '')), 'union_cross_boards_paragraph');
   check(/\*\*damage MVP\*\*/.test(t) && /\*\*No Support Needed\*\*/.test(t) && /support MVP is not paid/.test(t), 'Union Cross: solo rewards');
   check(/31013303/.test(t) && /31013804/.test(t) && /identical/.test(t), 'Union Cross: the two copied map parts declared');
   let rep = null;

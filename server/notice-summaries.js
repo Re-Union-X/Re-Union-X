@@ -30,7 +30,7 @@ const SUMMARY = {
   'Union Cross': [
     '**Union Cross** is back: the original events of 2017-2021, always **alone in the room**, no party play {not original}.',
     'The event follows your **Story week**, open all day; keep one past event from the **Union Cross Catalog**.',
-    'Cross Coins go to **one balance** kept for the Cross Boards (coming) {not original}. Thanks to the **ReLux Team**.',
+    'Cross Coins go to **one balance** that never expires {not original}, spent on the **Cross Boards** of the event shown. Thanks to the **ReLux Team**.',
   ],
   'Event Quests: how they work': [
     'The original **Event Quests** are back in Quests > Events, following your Story week.',
@@ -139,7 +139,8 @@ const ONELINER = {
     'The event': 'follows your Story week, open all day',
     'Union Cross Catalog': 'list every event, keep one past event',
     'Rewards': 'original stage rewards, MVP when alone',
-    'Cross Coins': 'one balance, kept for the Cross Boards',
+    'Cross Coins': 'one balance that never expires',
+    'Cross Boards': 'original costs, the shown event',
     'Stages': '993 stages on original maps, 81 left out',
     'Thanks': 'ReLux Team',
   },

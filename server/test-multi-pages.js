@@ -71,6 +71,23 @@ run('catalog_page', () => {
   assert.ok(pages.catalogPage([], WEEK).includes('No Union Cross event is served yet.'), 'empty');
 });
 
+run('card_shows_board_count', () => {
+  const boardsOf = (e) => ({ evA: 6, evB: 1, evC: 0 }[e.eventKey]);
+  const html = pages.catalogPage(EVENTS, { ...WEEK, progress: () => ({ cleared: 0, total: 1 }), boardsOf });
+  const card = (k) => html.slice(html.indexOf(`id="q-${k}"`)).split('<div class="row ')[0];
+  assert.ok(card('evA').includes('6 Cross Boards'), 'six boards');
+  assert.ok(card('evB').includes('1 Cross Board<') || /1 Cross Board(?!s)/.test(card('evB')), 'one board, singular');
+  assert.ok(!card('evC').includes('Cross Board'), 'no coin or no boards: nothing shown');
+  assert.ok(!pages.catalogPage(EVENTS, { ...WEEK }).includes('Cross Boards</'), 'no boardsOf in the ctx: no count');
+  // the server rule: coin of the rows, else eventCoin, else the week coin of the Monday of the first row, else none
+  const B = { coins: { '17001': [1, 2, 3, 4, 5, 6] }, weekCoin: { '2017-06-26': '17001' }, eventCoin: {} };
+  const r = require('./routes-multi-boards');
+  assert.strictEqual(r.boardCountOf({ event: { eventKey: 'x', rows: [{ coinId: 17001, start: '2017-07-05 07:00:00' }] }, boards: B }), 6);
+  assert.strictEqual(r.boardCountOf({ event: { eventKey: 'y', rows: [{ coinId: 0, start: '2017-06-28 07:00:00' }] }, boards: B }), 6, 'week coin (Monday 06-26)');
+  assert.strictEqual(r.boardCountOf({ event: { eventKey: 'z', rows: [{ coinId: 0, start: '2017-07-05 07:00:00' }] }, boards: B }), 0, 'coinless, no week coin');
+  assert.strictEqual(r.boardCountOf({ event: { eventKey: 'z', rows: [] }, boards: null }), 0, 'no file');
+});
+
 run('catalog_facts', () => {
   assert.deepStrictEqual(pages.catalogFacts(EVENTS, { ...WEEK, keptKey: 'evA' }), { events: 3, kept: pages.titleOf(EVENTS[0]), keptId: 'evA' });
   assert.deepStrictEqual(pages.catalogFacts(EVENTS, { ...WEEK, keptKey: 'evC' }), { events: 3, kept: null, keptId: null }, 'a future key is not kept');
