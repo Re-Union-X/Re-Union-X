@@ -66,6 +66,27 @@ check(before() === n0, `unopened chest paid: ${n0} -> ${before()}`);
 n0 = before(); clear([3]);
 check(before() === n0, `chest paid twice: ${n0} -> ${before()}`);
 
+// 4. every story chest whose row survives in the 2021 worldwide master (private extract) serves that row, never the generated default
+//    (tester 05-12: the large chests of Q108 / Q111 gave gauge orbs, Q121 / Q124 nothing: rows 9000xx of the JP story maps were missing)
+{
+  const EX = process.env.KHUX_REWARD_2021 || 'D:/Progetto_Restauro_KH_UX/private/donations/relux_2026-11/verified/reward_story_2021.json';
+  if (fs.existsSync(EX)) {
+    const orig = new Map(JSON.parse(fs.readFileSync(EX, 'utf8')).rows.map((r) => [r.rewardId, r]));
+    const served = new Map(t.masterRows('reward').map((r) => [r.rewardId, r]));
+    const storyIds = new Set(t.masterRows('stage').filter((r) => r.stageKind === 1).map((r) => String(r.stageId)));
+    const poi = JSON.parse(fs.readFileSync(path.join(__dirname, 'game_data', 'stage_poi.json'), 'utf8'));
+    for (const [k, s] of Object.entries(poi)) {
+      if (!storyIds.has(k)) continue;
+      for (const c of s.chests || []) {
+        const o = orig.get(c.reward), r = served.get(c.reward);
+        if (c.reward === 1 || !o || !(o.validReward > 0) || !o.type.slice(0, o.validReward).includes(3)) continue;
+        const want = JSON.stringify(o.id.slice(0, o.validReward)), got = JSON.stringify(r ? r.id.slice(0, o.validReward) : null); // our rows keep validReward 1, every position is paid
+        check(want === got, `story ${k} chest ${c.uid} row ${c.reward}: served ${got}, original ${want}`);
+      }
+    }
+  } else console.log('(no private 2021 reward extract: original chest rows not checked)');
+}
+
 try { fs.unlinkSync(SAVE); } catch { /* gone */ }
 if (errors.length) { console.error(`test-chest-medals: ${errors.length} errors\n  ${errors.join('\n  ')}`); process.exit(1); }
 console.log('test-chest-medals: OK');

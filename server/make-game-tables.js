@@ -623,7 +623,9 @@ for (const id of [...new Set([...chestRewards, ...enemyRewards])].sort((a, b) =>
   const prizes = [];
   // enemies: the ORIGINAL drop row when the master has one (user 22-11: 414 story rows drop medals and Mythril materials with
   // their odds and display, e.g. 10110 = four 1-2★ medals at 1.5-3.2%); the generic material only where no row survived
-  const realEnemy = enemyRewards.has(id) && !chestRewards.has(id) && id !== 1 ? realRewards.get(id) : null;
+  // a row named by enemies AND chests (45 rows 900xxx of the JP story maps, 06-12-2026: Q121's large chest gave nothing) is the same
+  // original row for both: the enemy drops it, the chest holds it (server.js keeps a material out of a chest)
+  const realEnemy = enemyRewards.has(id) && id !== 1 ? realRewards.get(id) : null;
   const realDrops = realEnemy && realEnemy.validReward > 0
     ? realEnemy.type.slice(0, realEnemy.validReward).map((t, i) => ({ type: t, id: realEnemy.id[i], num: realEnemy.num[i], odds: realEnemy.odds[i], display: realEnemy.display[i] }))
     : null;
