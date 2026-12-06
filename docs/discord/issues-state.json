@@ -1225,6 +1225,13 @@
    "group": "CLOSED",
    "hash": "01c6037f4d1c1245",
    "name": "I-395 · Cross Board pictures"
+  },
+  "I-396": {
+   "thread": "1579208096574869669",
+   "msg": "1579208096574869669",
+   "group": "OPEN",
+   "hash": "aaff666d93736fe5",
+   "name": "I-396 · Bench: the game crashes on the first start after a new resources version is installed"
   }
  }
 }
