@@ -1,0 +1,240 @@
+#!/usr/bin/env node
+// Cross Boards (Union Cross Part 2, spec docs/superpowers/specs/2026-12-06-union-cross-part2-cross-boards-design.md): the
+// original type-9 rows sphere / sphereArray / sphereMasu of the donated 2021 master, and game_data/multi_boards.json.
+// Inputs (private, local only, never committed; read through env with these defaults):
+// - KHUX_MULTI_BOARDS_SRC: the donated master folder (sphere, sphereArray, sphereMasu; medal and emblem for the name checks);
+// - KHUX_CROSS_BOARDS: the board -> coin table of the private builder (Task 1): {coins: {"<coinId>" | "event:<key>": [boardId]},
+//   weekCoin: {"YYYY-MM-DD": coin}, eventCoin: {"<eventKey>": coin}, unassigned, judgements}.
+// Rows:
+// - Only the boards listed in `coins` get rows; each one gets its sphere row and its sphereArray / sphereMasu rows, copied as they
+//   are (original ids 2900001..2911102, arryId / masuId, layout, costs, rewards), with detailUrl "" (no detail popup) and price 0.
+//   As in the original, boards share layouts and cells (83 arryIds, 88 masuIds are used by more than one board): a shared row is
+//   written once, so a masu row's own sphereBoardId names only the first board of it (look rows up by board.masuId). A collision
+//   with a row of our master stops the build.
+// - Every reward cell must pay something of ours: 2 Jewels, 40 Draw Ticket (limitedDrawTicket1) and 41 tickets need no row; 3 medal,
+//   5 material, 7 title, 20 / 23 avatar part, 31 chat phrase (multiTalk talkId), 33 Spirit part, 34 Booster (game_data/boosters.json)
+//   need the id in our table of that kind. Resolutions that change an id, each a board label:
+//   medalByName (a donor medal id we lack: our one medal of that name and rarity, copies excluded, as make-events / event-boards),
+//   boosterIdByName (a Booster id we did not build: a built copy of the same name, each donor id its own copy, as raid-boards),
+//   ticketByBoardName (41: the currency named by the board, Holiday Draw Ticket / Spooky Cookie / Moogle Points, else Draw
+//   Ticket; the original had one currency renamed by the event, ours are separate wallets: gacha.js TICKET_CURRENCIES).
+// - Anything else stops the build with the list of board / cell / reward, unless multi_boards_config.json `standIn` declares the
+//   reward ({"<sel>:<id>": {sel, id, value?, why}}): then the cell pays that existing item, the board gets the label boardStandIn
+//   and the report lists it (for the Notice line). Never silent.
+// game_data/multi_boards.json = {coins, weekCoin, eventCoin, openAfter: {boardId: openParam} (openId 5: opens when board openParam is
+// complete), labels: {boardId: [label]}, report}.
+// Run by make-game-tables.js (patch) after the Boosters and avatar boards, before the reward medal renumbering.
+//   node server/make-multi-boards.js [master folder]
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const DEFAULT_SRC = 'D:/Progetto_Restauro_KH_UX/Reddit Donators/ReLux Team/KHUX_pacchetto_18_11_2026/pkg/server_master';
+const DEFAULT_TABLE = 'D:/Progetto_Restauro_KH_UX/private/events/uc_boards/cross_boards.json';
+const CONFIG_FILE = process.env.KHUX_MULTI_BOARDS_CONFIG || path.join(__dirname, 'multi_boards_config.json');
+const TYPE = 9, ID_MIN = 2900001, ID_MAX = 2911102;
+const MASU = 23;
+const ID_FREE = new Set([2, 40]); // Jewels; Draw Ticket of limitedDrawTicket1 (server.js grantItem 40)
+const TABLE_OF = { 3: 'medal', 5: 'material', 7: 'title', 20: 'avatarParts', 23: 'avatarParts', 31: 'multiTalk', 33: 'petParts' };
+const KEY_OF = { medal: 'medalId', material: 'materialId', title: 'titleId', avatarParts: 'avatarPartsId', multiTalk: 'talkId', petParts: 'petPartsId' };
+// 41: rewardId = index of gacha.js TICKET_CURRENCIES, by the board name
+const TICKET_BOARDS = [[/holiday draw ticket/i, 1], [/spooky cookie/i, 2], [/moogle point/i, 3]];
+
+const ticketOf = (boardName) => (TICKET_BOARDS.find(([re]) => re.test(String(boardName || ''))) || [null, 0])[1];
+
+// rows: donor {sphere, sphereArray, sphereMasu} (type 9 rows and theirs); master: our tables (also sphere* for the collision check);
+// boosters: game_data/boosters.json; donorMedals / donorBoosters: the donor medal and emblem tables (name checks); config: standIn
+function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = [], donorBoosters = [], config = {} }) {
+  const sphereOf = new Map(rows.sphere.filter((r) => r.type === TYPE).map((r) => [r.sphereBoardId, r]));
+  const arrayOf = new Map(rows.sphereArray.map((r) => [r.arryId, r]));
+  const masuOf = new Map(rows.sphereMasu.map((r) => [r.masuId, r]));
+  const ids = {};
+  for (const [t, k] of Object.entries(KEY_OF)) ids[t] = new Set((master[t] || []).map((r) => r[k]));
+  const ourMedal = new Map((master.medal || []).map((r) => [r.medalId, r]));
+  const donorMedal = new Map(donorMedals.map((r) => [r.medalId, r]));
+  const donorBooster = new Map(donorBoosters.map((r) => [r.emblemId, r]));
+  const boosterIds = new Set(Object.keys((boosters && boosters.byId) || {}).map(Number));
+  const boosterByName = (boosters && boosters.byName) || {};
+  const medalByName = new Map();
+  for (const m of master.medal || []) {
+    if (m.groupId && m.groupId !== m.medalId) continue; // a copy (boosted, trait) of another row
+    const k = `${m.rare}|${m.name}`;
+    (medalByName.get(k) || medalByName.set(k, []).get(k)).push(m);
+  }
+  const boosterCopy = new Map(), copiesUsed = new Map();
+  const standIn = config.standIn || {};
+
+  // {sel, id, value, label?} or {why}
+  function resolve(sel, id, value, boardName) {
+    if (ID_FREE.has(sel)) return { sel, id, value };
+    if (sel === 41) { const t = ticketOf(boardName); return { sel, id: t, value, ...(t !== id ? { label: 'ticketByBoardName' } : {}) }; }
+    if (sel === 3) {
+      const own = ourMedal.get(id), d = donorMedal.get(id);
+      if (own && (!d || (d.name === own.name && Number(d.rare) === Number(own.rare)))) return { sel, id, value };
+      if (!d) return { why: 'medal not in our master nor in the donor medal table' };
+      const hits = medalByName.get(`${d.rare}|${d.name}`) || [];
+      if (hits.length !== 1) return { why: `medal «${d.name}» ${d.rare}★: ${hits.length} rows of ours match` };
+      return { sel, id: hits[0].medalId, value, label: 'medalByName' };
+    }
+    if (sel === 34) {
+      if (boosterIds.has(id)) return { sel, id, value };
+      if (boosterCopy.has(id)) return { sel, id: boosterCopy.get(id), value, label: 'boosterIdByName' };
+      const d = donorBooster.get(id);
+      if (!d) return { why: 'Booster not built and not in the donor emblem table' };
+      const copies = boosterByName[d.name] || [], k = copiesUsed.get(d.name) || 0;
+      if (k >= copies.length) return { why: `Booster «${d.name}»: ${copies.length ? `only ${copies.length} built copies` : 'not built'}` };
+      copiesUsed.set(d.name, k + 1);
+      boosterCopy.set(id, copies[k]);
+      return { sel, id: copies[k], value, label: 'boosterIdByName' };
+    }
+    const t = TABLE_OF[sel];
+    if (!t) return { why: `no item type for rewardSelect ${sel}` };
+    return ids[t].has(id) ? { sel, id, value } : { why: `no ${t} row ${id}` };
+  }
+
+  // collisions with our master (rows of this generator from an earlier run are expected to be removed by the caller)
+  const taken = {
+    sphere: new Set((master.sphere || []).map((r) => r.sphereBoardId)),
+    sphereArray: new Set((master.sphereArray || []).map((r) => r.arryId)),
+    sphereMasu: new Set((master.sphereMasu || []).map((r) => r.masuId)),
+  };
+  const out = { sphere: [], sphereArray: [], sphereMasu: [], coins: {}, weekCoin: table.weekCoin || {}, eventCoin: table.eventCoin || {},
+    openAfter: {}, labels: {} };
+  const report = { boards: 0, cellsBySelect: {}, completionBySelect: {}, labelCounts: {}, medalByName: [], boosterIdByName: [], ticketByBoardName: [],
+    standIn: [], notInCoins: [] };
+  const problems = [];
+  const inCoins = new Set();
+  for (const [coin, list] of Object.entries(table.coins || {})) {
+    out.coins[coin] = [...list];
+    for (const id of list) {
+      if (inCoins.has(id)) problems.push(`board ${id}: listed twice in coins`);
+      inCoins.add(id);
+    }
+  }
+  const masuDone = new Map(), arryDone = new Set();
+  const pushBoard = (s, a, masu, labels) => {
+    const id = s.sphereBoardId;
+    out.sphere.push({ ...s, detailUrl: '', price: 0 });
+    if (!arryDone.has(s.arryId)) { arryDone.add(s.arryId); out.sphereArray.push(JSON.parse(JSON.stringify(a))); }
+    if (masu) out.sphereMasu.push(masu);
+    if (s.openId === 5) {
+      out.openAfter[id] = s.openParam;
+      if (!inCoins.has(s.openParam)) problems.push(`board ${id}: opens after ${s.openParam}, which is in no coin`);
+    }
+    if (labels.size) {
+      out.labels[id] = [...labels].sort();
+      for (const l of labels) report.labelCounts[l] = (report.labelCounts[l] || 0) + 1;
+    }
+  };
+  for (const id of [...inCoins].sort((a, b) => a - b)) {
+    const s = sphereOf.get(id);
+    if (!s) { problems.push(`board ${id}: not a type-${TYPE} row of the source`); continue; }
+    if (id < ID_MIN || id > ID_MAX) problems.push(`board ${id}: outside ${ID_MIN}..${ID_MAX}`);
+    const a = arrayOf.get(s.arryId), m = masuOf.get(s.masuId);
+    if (!a) problems.push(`board ${id}: no sphereArray row ${s.arryId}`);
+    if (!m) problems.push(`board ${id}: no sphereMasu row ${s.masuId}`);
+    if (taken.sphere.has(id)) problems.push(`board ${id}: sphereBoardId already in our master`);
+    if (taken.sphereArray.has(s.arryId)) problems.push(`board ${id}: arryId ${s.arryId} already in our master`);
+    if (taken.sphereMasu.has(s.masuId)) problems.push(`board ${id}: masuId ${s.masuId} already in our master`);
+    if (!a || !m) continue;
+    // boards may share their layout (arryId) and their cells (masuId), as in the original: each shared row is emitted and
+    // resolved once, every board sharing it gets its labels
+    const done = masuDone.get(s.masuId);
+    if (done) {
+      if (done.ticket !== ticketOf(s.boardName) && done.masu.rewardSelect.includes(41)) problems.push(`board ${id}: shares masu ${s.masuId} with board ${done.board}, whose name names another ticket`);
+      pushBoard(s, a, null, done.labels);
+      continue;
+    }
+    const masu = JSON.parse(JSON.stringify(m));
+    const labels = new Set();
+    for (let i = 0; i < MASU; i++) {
+      const sel = masu.rewardSelect[i], rid = masu.rewardId[i], value = masu.rewardValue[i];
+      if (!sel) continue;
+      const by = i === MASU - 1 ? report.completionBySelect : report.cellsBySelect;
+      by[sel] = (by[sel] || 0) + 1;
+      let r = resolve(sel, rid, value, s.boardName);
+      if (r.why) {
+        const decl = standIn[`${sel}:${rid}`];
+        if (!decl) { problems.push(`board ${id} cell ${i}: rewardSelect ${sel} id ${rid}: ${r.why}`); continue; }
+        const v = resolve(Number(decl.sel), Number(decl.id), decl.value ?? value, s.boardName);
+        if (v.why || v.label) { problems.push(`board ${id} cell ${i}: stand-in ${decl.sel}:${decl.id} for ${sel}:${rid} does not resolve as it is (${v.why || v.label})`); continue; }
+        r = { ...v, label: 'boardStandIn' };
+        report.standIn.push({ board: id, cell: i, from: `${sel}:${rid}`, to: `${v.sel}:${v.id}`, why: decl.why || '' });
+      } else if (r.label) report[r.label].push({ board: id, cell: i, from: `${sel}:${rid}`, to: `${r.sel}:${r.id}` });
+      if (r.label) labels.add(r.label);
+      masu.rewardSelect[i] = r.sel;
+      masu.rewardId[i] = r.id;
+      masu.rewardValue[i] = r.value;
+    }
+    masuDone.set(s.masuId, { board: id, masu, labels, ticket: ticketOf(s.boardName) });
+    pushBoard(s, a, masu, labels);
+  }
+  if (problems.length) {
+    throw new Error(`multi boards: ${problems.length} problem(s) (resolve them, or declare the reward in standIn of multi_boards_config.json):\n  ${problems.join('\n  ')}`);
+  }
+  report.boards = out.sphere.length;
+  report.notInCoins = [...sphereOf.keys()].filter((id) => !inCoins.has(id)).sort((a, b) => a - b);
+  out.report = report;
+  return out;
+}
+
+const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+function readTable(dir, name) {
+  const j = readJson(path.join(dir, name + '.json'));
+  return Array.isArray(j) ? j : j.rows;
+}
+const readOr = (f, dflt) => { try { return readJson(f); } catch { return dflt; } };
+
+// the inputs of buildMultiBoards from the files (throws when the source or the table is missing)
+function loadInputs({ masterDir, gameDir, src = process.env.KHUX_MULTI_BOARDS_SRC || DEFAULT_SRC, tableFile = process.env.KHUX_CROSS_BOARDS || DEFAULT_TABLE, configFile = CONFIG_FILE }) {
+  const table = readJson(tableFile);
+  const sphere = readTable(src, 'sphere').filter((r) => r.type === TYPE);
+  const arryIds = new Set(sphere.map((r) => r.arryId)), masuIds = new Set(sphere.map((r) => r.masuId));
+  const rows = { sphere, sphereArray: readTable(src, 'sphereArray').filter((r) => arryIds.has(r.arryId)),
+    sphereMasu: readTable(src, 'sphereMasu').filter((r) => masuIds.has(r.masuId)) };
+  const master = {};
+  for (const t of ['medal', 'material', 'title', 'avatarParts', 'multiTalk', 'petParts', 'sphere', 'sphereArray', 'sphereMasu']) {
+    try { master[t] = readTable(masterDir, t); } catch { master[t] = []; }
+  }
+  const inRange = (id) => id >= ID_MIN && id <= ID_MAX;
+  // our own rows of an earlier run (type-9 boards in the range and their array / masu rows) do not collide
+  const prev = master.sphere.filter((r) => r.type === TYPE && inRange(r.sphereBoardId));
+  const prevArry = new Set(prev.map((r) => r.arryId)), prevMasu = new Set(prev.map((r) => r.masuId));
+  master.sphere = master.sphere.filter((r) => !prev.includes(r));
+  master.sphereArray = master.sphereArray.filter((r) => !prevArry.has(r.arryId));
+  master.sphereMasu = master.sphereMasu.filter((r) => !prevMasu.has(r.masuId));
+  let donorMedals = [], donorBoosters = [];
+  try { donorMedals = readTable(src, 'medal'); } catch { console.warn(`multi boards: ${src}/medal.json not readable: medal names not checked`); }
+  try { donorBoosters = readTable(src, 'emblem'); } catch { console.warn(`multi boards: ${src}/emblem.json not readable: Boosters by id only`); }
+  return { table, rows, master, boosters: readOr(path.join(gameDir, 'boosters.json'), null), donorMedals, donorBoosters, config: readOr(configFile, {}) };
+}
+
+// in place on a master folder: appends the rows and writes game_data/multi_boards.json. A missing private source or table: a warning,
+// no type-9 rows and an empty index (the client then shows «No Cross Boards.»)
+function patch(masterDir, gameDir = path.join(__dirname, 'game_data')) {
+  fs.mkdirSync(gameDir, { recursive: true });
+  const outFile = path.join(gameDir, 'multi_boards.json');
+  let inp;
+  try { inp = loadInputs({ masterDir, gameDir }); } catch (e) {
+    console.warn(`multi boards: private source or board table not readable (${e.code || e.message}): no Cross Boards`);
+    fs.writeFileSync(outFile, JSON.stringify({ coins: {}, weekCoin: {}, eventCoin: {}, openAfter: {}, labels: {}, report: { missing: String(e.code || e.message) } }));
+    return null;
+  }
+  const r = buildMultiBoards(inp);
+  const drop = { sphere: new Set(r.sphere.map((x) => x.sphereBoardId)), sphereArray: new Set(r.sphereArray.map((x) => x.arryId)),
+    sphereMasu: new Set(r.sphereMasu.map((x) => x.masuId)) };
+  const key = { sphere: 'sphereBoardId', sphereArray: 'arryId', sphereMasu: 'masuId' };
+  for (const t of ['sphere', 'sphereArray', 'sphereMasu']) {
+    const f = path.join(masterDir, t + '.json');
+    const old = fs.existsSync(f) ? readTable(masterDir, t) : [];
+    fs.writeFileSync(f, JSON.stringify([...old.filter((x) => !drop[t].has(x[key[t]])), ...r[t]]));
+  }
+  const { coins, weekCoin, eventCoin, openAfter, labels, report } = r;
+  fs.writeFileSync(outFile, JSON.stringify({ coins, weekCoin, eventCoin, openAfter, labels, report }));
+  console.log(`multi boards: ${report.boards} Cross Boards (${Object.keys(coins).length} coins), labels ${JSON.stringify(report.labelCounts)}, ${report.standIn.length} stand-in cell(s), ${report.notInCoins.length} source boards in no coin`);
+  return r;
+}
+
+if (require.main === module) patch(process.argv[2] || process.env.KHUX_MASTER_DIR || path.join(__dirname, 'master_data'));
+
+module.exports = { buildMultiBoards, loadInputs, patch, ticketOf, DEFAULT_SRC, DEFAULT_TABLE, TYPE, ID_MIN, ID_MAX };

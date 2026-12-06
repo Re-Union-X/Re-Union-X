@@ -1,0 +1,4 @@
+{
+  "_doc": "Cross Boards (make-multi-boards.js). standIn: {\"<rewardSelect>:<rewardId>\": {sel, id, value?, why}} = a donor reward with no item of ours paid by this existing item instead; the board gets the label boardStandIn and the report lists the cell (Notice line). Empty: every reward must resolve.",
+  "standIn": {}
+}

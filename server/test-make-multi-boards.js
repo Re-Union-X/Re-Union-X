@@ -1,0 +1,158 @@
+// Cross Boards generator (make-multi-boards.js, Union Cross Part 2 Task 2): a synthetic table, then the real private files
+// read-only when present (no file is written).
+//   node server/test-make-multi-boards.js
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const { buildMultiBoards, ID_MIN, ID_MAX } = require('./make-multi-boards');
+
+let failed = 0;
+const run = (name, fn) => { try { fn(); console.log(`ok ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.message}`); } };
+
+const N = 23;
+const arr = (cells) => { const a = Array(N).fill(0); for (const [i, v] of Object.entries(cells)) a[i] = v; return a; };
+// one donor board: id, cells {index: [cost, sel, rewardId, value]}
+function board(id, cells, extra = {}) {
+  const sphere = Object.assign({ sphereBoardId: id, boardName: `Board ${id}`, kindId: 0, boardId: 9, arryId: id + 1000000, masuId: id + 2000000,
+    type: 9, openId: 3, openParam: 0, price: 0, detailUrl: '', startDatetime: '2015-01-01 08:00:00', endDatetime: '2099-12-31 23:59:59' }, extra);
+  const pick = (k) => arr(Object.fromEntries(Object.entries(cells).map(([i, c]) => [i, c[k]])));
+  const masu = { masuId: sphere.masuId, sphereBoardId: id, spherePoint: pick(0), rewardSelect: pick(1), medalCategory: arr({}), rewardId: pick(2),
+    rewardExpand: arr({}), rewardExpandId: arr({}), rewardValue: pick(3), burstUpperNumber: arr({}) };
+  const array = { arryId: sphere.arryId, spCol4: [1000, 1002, 1, 0, 0, 0, 0, 0, 0], spCol3: Array(9).fill(0), spCol2: Array(9).fill(0), spCol1: Array(9).fill(0), spCol0: Array(9).fill(0) };
+  return { sphere, masu, array };
+}
+const rowsOf = (boards) => ({ sphere: boards.map((b) => b.sphere), sphereArray: boards.map((b) => b.array), sphereMasu: boards.map((b) => b.masu) });
+const master = () => ({
+  medal: [{ medalId: 90016, name: 'Magic Mirror', rare: 5 }, { medalId: 301495, name: 'Blue Fairy [SA Bonus LV 1]', rare: 6 }],
+  material: [{ materialId: 50 }], title: [{ titleId: 12132 }], avatarParts: [{ avatarPartsId: 202042 }, { avatarPartsId: 71 }],
+  multiTalk: [{ talkId: 337 }], petParts: [{ petPartsId: 402098 }], sphere: [], sphereArray: [], sphereMasu: [],
+});
+const boosters = { byId: { 1804001: { name: 'Booster [X] +5%' } }, byName: { 'Booster [X] +5%': [1804001] } };
+const table = (coins, extra = {}) => Object.assign({ coins, weekCoin: { '2020-01-02': 17 }, eventCoin: { abc: 17 } }, extra);
+
+const plain = () => board(2910001, {
+  0: [0, 0, 0, 0], 1: [200, 2, 0, 10], 2: [250, 3, 90016, 0], 3: [100, 5, 50, 3], 4: [120, 7, 12132, 0], 5: [130, 20, 202042, 0],
+  6: [140, 23, 71, 0], 7: [150, 31, 337, 0], 8: [160, 33, 402098, 0], 9: [170, 34, 1804001, 0], 10: [180, 40, 40, 1], 11: [190, 41, 0, 10],
+  22: [0, 3, 90016, 0],
+});
+
+run('rows_copied_unchanged', () => {
+  const b = plain();
+  const r = buildMultiBoards({ table: table({ 17: [2910001] }), rows: rowsOf([b]), master: master(), boosters });
+  const m = r.sphereMasu[0];
+  assert.deepStrictEqual(m.spherePoint, b.masu.spherePoint);
+  assert.deepStrictEqual(m.rewardSelect, b.masu.rewardSelect);
+  assert.deepStrictEqual(m.rewardId, b.masu.rewardId);
+  assert.deepStrictEqual(m.rewardValue, b.masu.rewardValue);
+  assert.deepStrictEqual(r.sphereArray[0], b.array);
+  assert.deepStrictEqual(r.sphere[0], { ...b.sphere, detailUrl: '', price: 0 });
+  assert.deepStrictEqual(r.labels, {});
+});
+
+run('three_rows_per_board', () => {
+  const a = plain(), b = board(2910002, { 1: [10, 2, 0, 5], 22: [0, 3, 90016, 0] }), c = board(2910003, { 1: [10, 2, 0, 5], 22: [0, 2, 0, 5] });
+  const r = buildMultiBoards({ table: table({ 17: [2910001, 2910002] }), rows: rowsOf([a, b, c]), master: master(), boosters });
+  assert.deepStrictEqual(r.sphere.map((x) => x.sphereBoardId), [2910001, 2910002]); // 2910003 is in no coin: no row
+  for (const s of r.sphere) {
+    assert.strictEqual(r.sphereArray.filter((x) => x.arryId === s.arryId).length, 1);
+    assert.strictEqual(r.sphereMasu.filter((x) => x.masuId === s.masuId).length, 1);
+  }
+  assert.deepStrictEqual(r.coins, { 17: [2910001, 2910002] });
+  assert.deepStrictEqual(r.weekCoin, { '2020-01-02': 17 });
+  assert.deepStrictEqual(r.eventCoin, { abc: 17 });
+  assert.deepStrictEqual(r.report.notInCoins, [2910003]);
+});
+
+run('shared_rows_written_once', () => {
+  // two boards on one layout and one set of cells (as 83 / 88 groups of the original): one array row, one masu row, both labelled
+  const a = board(2910010, { 1: [10, 3, 90206, 0], 22: [0, 2, 0, 5] });
+  const b = board(2910011, { 1: [10, 3, 90206, 0], 22: [0, 2, 0, 5] }, { arryId: a.sphere.arryId, masuId: a.sphere.masuId });
+  const donorMedals = [{ medalId: 90206, name: 'Blue Fairy [SA Bonus LV 1]', rare: 6 }];
+  const r = buildMultiBoards({ table: table({ 17: [2910010], 18: [2910011] }), rows: { ...rowsOf([a, b]), sphereArray: [a.array], sphereMasu: [a.masu] },
+    master: master(), boosters, donorMedals });
+  assert.deepStrictEqual([r.sphere.length, r.sphereArray.length, r.sphereMasu.length], [2, 1, 1]);
+  assert.deepStrictEqual(r.labels, { 2910010: ['medalByName'], 2910011: ['medalByName'] });
+  assert.strictEqual(r.sphereMasu[0].rewardId[1], 301495);
+  // a shared masu with ticket cells under two board names that name different tickets stops
+  const c = board(2910012, { 1: [10, 41, 41, 1], 22: [0, 2, 0, 5] }, { boardName: 'Spooky Cookie' });
+  const d = board(2910013, {}, { boardName: 'Draw Ticket', arryId: c.sphere.arryId, masuId: c.sphere.masuId });
+  assert.throws(() => buildMultiBoards({ table: table({ 17: [2910012, 2910013] }), rows: { ...rowsOf([c, d]), sphereArray: [c.array], sphereMasu: [c.masu] },
+    master: master(), boosters }), /shares masu/);
+});
+
+run('unresolved_reward_stops', () => {
+  const b = board(2910004, { 1: [10, 3, 777, 0], 22: [0, 2, 0, 5] });
+  assert.throws(() => buildMultiBoards({ table: table({ 17: [2910004] }), rows: rowsOf([b]), master: master(), boosters }),
+    (e) => /2910004/.test(e.message) && /cell 1\b/.test(e.message) && /777/.test(e.message));
+  const t = board(2910005, { 1: [10, 31, 999, 0], 22: [0, 2, 0, 5] });
+  assert.throws(() => buildMultiBoards({ table: table({ 17: [2910005] }), rows: rowsOf([t]), master: master(), boosters }), /2910005 cell 1/);
+  // a coin that names a board missing from the source stops too
+  assert.throws(() => buildMultiBoards({ table: table({ 17: [2910099] }), rows: rowsOf([]), master: master(), boosters }), /2910099/);
+});
+
+run('declared_unresolved_labelled', () => {
+  const b = board(2910006, { 1: [10, 34, 1712001, 0], 2: [20, 2, 0, 5], 22: [0, 2, 0, 5] });
+  const config = { standIn: { '34:1712001': { sel: 34, id: 1804001, value: 1, why: 'Booster [Darkside] +25% not built' } } };
+  const r = buildMultiBoards({ table: table({ 17: [2910006] }), rows: rowsOf([b]), master: master(), boosters, config });
+  const m = r.sphereMasu[0];
+  assert.strictEqual(m.rewardSelect[1], 34);
+  assert.strictEqual(m.rewardId[1], 1804001);
+  assert.deepStrictEqual(r.labels, { 2910006: ['boardStandIn'] });
+  assert.strictEqual(r.report.standIn.length, 1);
+  assert.deepStrictEqual(r.report.standIn[0], { board: 2910006, cell: 1, from: '34:1712001', to: '34:1804001', why: 'Booster [Darkside] +25% not built' });
+  // a stand-in that does not resolve itself stops the build
+  const bad = { standIn: { '34:1712001': { sel: 3, id: 5555, why: 'x' } } };
+  assert.throws(() => buildMultiBoards({ table: table({ 17: [2910006] }), rows: rowsOf([b]), master: master(), boosters, config: bad }), /stand-in/);
+});
+
+run('resolved_by_name_labelled', () => {
+  // a donor medal id our master lacks, matched by name + rarity (donor medal table); a Booster copy by name; a seasonal ticket by
+  // the board name
+  const b = board(2910007, { 1: [10, 3, 90206, 0], 2: [10, 34, 1804006, 0], 3: [10, 41, 41, 10], 22: [0, 2, 0, 5] }, { boardName: 'Spooky Cookie' });
+  const donorMedals = [{ medalId: 90206, name: 'Blue Fairy [SA Bonus LV 1]', rare: 6 }];
+  const donorBoosters = [{ emblemId: 1804006, name: 'Booster [X] +5%' }];
+  const r = buildMultiBoards({ table: table({ 17: [2910007] }), rows: rowsOf([b]), master: master(), boosters, donorMedals, donorBoosters });
+  const m = r.sphereMasu[0];
+  assert.deepStrictEqual([m.rewardId[1], m.rewardId[2], m.rewardId[3]], [301495, 1804001, 2]);
+  assert.deepStrictEqual(r.labels, { 2910007: ['boosterIdByName', 'medalByName', 'ticketByBoardName'] });
+});
+
+run('open_after_from_openId5', () => {
+  const a = plain(), b = board(2910008, { 1: [10, 2, 0, 5], 22: [0, 2, 0, 5] }, { openId: 5, openParam: 2910001 });
+  const c = board(2910009, { 1: [10, 2, 0, 5], 22: [0, 2, 0, 5] }, { openId: 3, openParam: 2910001 }); // stray param: open at start
+  const r = buildMultiBoards({ table: table({ 17: [2910001, 2910008, 2910009] }), rows: rowsOf([a, b, c]), master: master(), boosters });
+  assert.deepStrictEqual(r.openAfter, { 2910008: 2910001 });
+});
+
+run('id_collision_stops', () => {
+  const m = master();
+  m.sphereArray = [{ arryId: 3910001 }];
+  assert.throws(() => buildMultiBoards({ table: table({ 17: [2910001] }), rows: rowsOf([plain()]), master: m, boosters }), /3910001/);
+});
+
+// the real private files, read-only
+const { DEFAULT_SRC, DEFAULT_TABLE, loadInputs } = require('./make-multi-boards');
+const SRC = process.env.KHUX_MULTI_BOARDS_SRC || DEFAULT_SRC, TABLE = process.env.KHUX_CROSS_BOARDS || DEFAULT_TABLE;
+if (fs.existsSync(path.join(SRC, 'sphere.json')) && fs.existsSync(TABLE)) {
+  run('real_files', () => {
+    const inp = loadInputs({ masterDir: path.join(__dirname, 'master_data'), gameDir: path.join(__dirname, 'game_data'), src: SRC, tableFile: TABLE });
+    assert.strictEqual(inp.rows.sphere.filter((r) => r.type === 9).length, 1102);
+    const r = buildMultiBoards(inp);
+    const handed = Object.values(r.coins).flat();
+    assert.strictEqual(r.sphere.length, handed.length);
+    assert.strictEqual(new Set(r.sphereArray.map((x) => x.arryId)).size, r.sphereArray.length, 'a sphereArray row written twice');
+    assert.strictEqual(new Set(r.sphereMasu.map((x) => x.masuId)).size, r.sphereMasu.length, 'a sphereMasu row written twice');
+    for (const id of handed) {
+      const s = r.sphere.find((x) => x.sphereBoardId === id);
+      assert.ok(s, `board ${id} has no sphere row`);
+      assert.ok(id >= ID_MIN && id <= ID_MAX, `board ${id} outside ${ID_MIN}..${ID_MAX}`);
+      assert.strictEqual(r.sphereArray.filter((x) => x.arryId === s.arryId).length, 1, `board ${id}: sphereArray`);
+      assert.strictEqual(r.sphereMasu.filter((x) => x.masuId === s.masuId).length, 1, `board ${id}: sphereMasu`);
+    }
+    console.log(`  real: ${r.sphere.length} boards, cells by rewardSelect ${JSON.stringify(r.report.cellsBySelect)}, labels ${JSON.stringify(r.report.labelCounts)}`);
+  });
+} else console.log('skip real_files (private source or cross_boards.json absent)');
+
+if (failed) { console.log(`${failed} FAILED`); process.exit(1); }
+console.log('all ok');
