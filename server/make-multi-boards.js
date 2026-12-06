@@ -21,6 +21,8 @@
 // - Anything else stops the build with the list of board / cell / reward, unless multi_boards_config.json `standIn` declares the
 //   reward ({"<sel>:<id>": {sel, id, value?, why}}): then the cell pays that existing item, the board gets the label boardStandIn
 //   and the report lists it (for the Notice line). Never silent.
+// - multi_boards_config.json `heldBoards` ({"<boardId>": reason}): boards not handed out (no rows, out of `coins`), listed in
+//   report.held (controller 06-12: the FINAL FANTASY, Organization XIII and 7★ R Booster boards, whose Boosters cannot be built).
 // game_data/multi_boards.json = {coins, weekCoin, eventCoin, openAfter: {boardId: openParam} (openId 5: opens when board openParam is
 // complete), labels: {boardId: [label]}, report}.
 // Run by make-game-tables.js (patch) after the Boosters and avatar boards, before the reward medal renumbering.
@@ -101,12 +103,15 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
   const out = { sphere: [], sphereArray: [], sphereMasu: [], coins: {}, weekCoin: table.weekCoin || {}, eventCoin: table.eventCoin || {},
     openAfter: {}, labels: {} };
   const report = { boards: 0, cellsBySelect: {}, completionBySelect: {}, labelCounts: {}, medalByName: [], boosterIdByName: [], ticketByBoardName: [],
-    standIn: [], notInCoins: [] };
+    standIn: [], held: [], notInCoins: [] };
   const problems = [];
-  const inCoins = new Set();
+  const inCoins = new Set(), heldIds = new Set();
+  const heldBoards = config.heldBoards || {};
   for (const [coin, list] of Object.entries(table.coins || {})) {
-    out.coins[coin] = [...list];
+    out.coins[coin] = list.filter((id) => !(String(id) in heldBoards));
+    if (!out.coins[coin].length) delete out.coins[coin];
     for (const id of list) {
+      if (String(id) in heldBoards) { heldIds.add(id); report.held.push({ board: id, coin, why: String(heldBoards[id]) }); continue; }
       if (inCoins.has(id)) problems.push(`board ${id}: listed twice in coins`);
       inCoins.add(id);
     }
@@ -169,6 +174,7 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
     masuDone.set(s.masuId, { board: id, masu, labels, ticket: ticketOf(s.boardName) });
     pushBoard(s, a, masu, labels);
   }
+  for (const id of Object.keys(heldBoards).map(Number)) if (!heldIds.has(id)) problems.push(`board ${id}: in heldBoards but in no coin`);
   if (problems.length) {
     throw new Error(`multi boards: ${problems.length} problem(s) (resolve them, or declare the reward in standIn of multi_boards_config.json):\n  ${problems.join('\n  ')}`);
   }
@@ -231,7 +237,7 @@ function patch(masterDir, gameDir = path.join(__dirname, 'game_data')) {
   }
   const { coins, weekCoin, eventCoin, openAfter, labels, report } = r;
   fs.writeFileSync(outFile, JSON.stringify({ coins, weekCoin, eventCoin, openAfter, labels, report }));
-  console.log(`multi boards: ${report.boards} Cross Boards (${Object.keys(coins).length} coins), labels ${JSON.stringify(report.labelCounts)}, ${report.standIn.length} stand-in cell(s), ${report.notInCoins.length} source boards in no coin`);
+  console.log(`multi boards: ${report.boards} Cross Boards (${Object.keys(coins).length} coins), labels ${JSON.stringify(report.labelCounts)}, ${report.standIn.length} stand-in cell(s), ${report.held.length} held board(s), ${report.notInCoins.length} source boards in no coin`);
   return r;
 }
 

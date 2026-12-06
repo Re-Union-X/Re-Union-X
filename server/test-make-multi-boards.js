@@ -118,6 +118,18 @@ run('resolved_by_name_labelled', () => {
   assert.deepStrictEqual(r.labels, { 2910007: ['boosterIdByName', 'medalByName', 'ticketByBoardName'] });
 });
 
+run('held_boards_left_out', () => {
+  // a held board: no rows, out of coins (a coin left empty disappears), in report.held; its unresolved reward does not stop
+  const a = plain(), h = board(2910020, { 1: [10, 34, 1802013, 0], 22: [0, 2, 0, 5] });
+  const config = { heldBoards: { 2910020: 'group code unproven' } };
+  const r = buildMultiBoards({ table: table({ 17: [2910001, 2910020], 18: [2910020] }), rows: rowsOf([a, h]), master: master(), boosters, config });
+  assert.deepStrictEqual(r.sphere.map((x) => x.sphereBoardId), [2910001]);
+  assert.deepStrictEqual(r.coins, { 17: [2910001] });
+  assert.deepStrictEqual(r.report.held, [{ board: 2910020, coin: '17', why: 'group code unproven' }, { board: 2910020, coin: '18', why: 'group code unproven' }]);
+  // a held id that is in no coin is a typo: stop
+  assert.throws(() => buildMultiBoards({ table: table({ 17: [2910001] }), rows: rowsOf([a]), master: master(), boosters, config }), /2910020: in heldBoards but in no coin/);
+});
+
 run('open_after_from_openId5', () => {
   const a = plain(), b = board(2910008, { 1: [10, 2, 0, 5], 22: [0, 2, 0, 5] }, { openId: 5, openParam: 2910001 });
   const c = board(2910009, { 1: [10, 2, 0, 5], 22: [0, 2, 0, 5] }, { openId: 3, openParam: 2910001 }); // stray param: open at start
