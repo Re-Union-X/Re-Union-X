@@ -202,7 +202,7 @@ Spec `docs/superpowers/specs/2026-12-06-union-cross-part2-cross-boards-design.md
   (`boardCountOf`, «N Cross Boards») applies the same rule with the Story week of the event's first row.
 - **Chained boards.** `openAfter` (openId 5): a board opens when its `openParam` board is complete.
 - **Timed boards.** The timed openings (Thumper 8-9, Darkgnaw, Booster [Org XIII]) are simply handed out with their coin.
-- **Gender boards.** kindId 0 / 1 / 2 are all handed out (the client does not filter; the card shows a gender icon).
+- **Gender boards.** kindId 0 / 1 / 2 are all handed out (the client does not filter; the card shows a gender icon). Confirmed by the user 06-12.
 - **Chat phrases (user 06-12 «like the original»).** `/multi/talk` answers the phrases the player owns (`multiTalkIds`, as the ReLux
   server): `talkStart` of `multi_boards.json` (make-multi-boards: the `multiTalk` phrases no type-9 board of the source pays = talkIds
   1-20, the starting set, never a reward, plus 16 phrases on no board, unlocked {not original}) and `player.multiTalk` (a bought type-31

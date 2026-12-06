@@ -93,7 +93,7 @@ Cross Coins, so the mode is complete: play the event, earn coins, spend them on 
   coin event, a coinless event taking the coin event of its week), filtered by openings: `openId` 3 always; `openId` 5 when board
   `openParam` is complete in the save. Timed openings (Thumper 8-9, Darkgnaw, Booster [Org XIII]) open with their event
   (no mid-event date wait: the event week is replayed out of its original dates) — declared in the Notice (my call).
-- **Gender boards.** `kindId` 0 / 1 / 2 are all handed out (ruling 06-12, after the bench): the client does NOT filter by the
+- **Gender boards.** `kindId` 0 / 1 / 2 are all handed out (ruling 06-12, after the bench; confirmed by the user 06-12): the client does NOT filter by the
   avatar's gender (it popped male, female and shared boards at login) and the card carries a gender icon, as the original client UI
   implies; Raid / Coliseum / Avatar boards hand out both as well. No filter; the Notice says so. (The tentative «only the player's
   gender» line is dropped; a filter would be one check in `active()`.)
