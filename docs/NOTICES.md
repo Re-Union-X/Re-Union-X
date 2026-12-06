@@ -305,7 +305,7 @@ The **FINAL FANTASY**, **Organization XIII** and **7★ R Booster** Cross Boards
 
 The stages play on their **original maps**: the map files of each stage from the Japanese version of the game, which used the same maps. Their enemies, rewards and schedule come from the **2021 worldwide data**.
 
-**1,025** of the 1,098 stages are here. **73** are left out: 60 have no surviving map, 0 a map part that is not in the game data, and 13 an enemy whose model is not drawn in this version, the **Heartless Tsum** (5 stages) and the **Holiday Sleigh** (8 stages). They are never replaced by another map or enemy.
+**1,038** of the 1,098 stages are here. **60** are left out: 60 have no surviving map, 0 a map part that is not in the game data, and 0 an enemy whose model is not drawn in this version. They are never replaced by another map or enemy.
 
 Two stages, **31013303** and **31013804**, lack one map part that the game stored as a copy of an identical part of another stage: they use that identical part (rebuilt).
 
