@@ -2735,6 +2735,39 @@ or arrival, 98 multi-part quests with misplaced exits, 274 starts away from ever
   `test_make_jp_rooms.py` (original tiles), test-make-events.js `gen_chest_objective_needs_chests`, `gen_caution_kinds`,
   `layout_twin_without_label`, `map_restore_labels` (mapPartNearest, empty rebuiltRooms), test-notices.js.
 
+### Going the Distance from the original footage (06-12-2026)
+
+Tester report 04-12 (starts and exits wrong, R15 starting by the sewer stairs with the stairs as exit, «there should not even be
+an exit here»). The five original playthroughs of EV-0029 (rounds 1-16, local copies, never published) were read frame by frame:
+1 fps frames registered on the stitched base layer of each room (SIFT matches, similarity fit with RANSAC; field zoom 0.5633
+frame px per map unit on 640 x 360, battle zoom 0.676), mosaics of each round in map units, then start, groups, target, chests
+and doors read on them. Private record patch #29 (`tmp\events\genmaps_fix\patch_gtd_footage_layout.py`, data
+`gtd_layout.json`, backups `*.pre29`) writes the points as `genAreas.areas[k].layout` (start / arrive, exit + exitAngle, groups
+with null = rule, target, chests) and `backExits`; no code change (make-events.js genAreasOf and gen_story_maps.py
+build_event_areas already carry them).
+
+- **Starts.** The served starts came from the most common original start of each room, not this event's: R1 (414, 1052) ->
+  (700, 1200), R3 -> by the arched door (1360, 1710), R4 -> right end of the market (4120, 800), R5 -> right side of the warehouse,
+  R6 / R7 / R8 / R10 / R11 / R12 / R13 / R14 -> the footage point (several were at the opposite end of the room).
+- **R2** (Attic -> Moogle Shop): the player goes back and forth twice; the shop's stairs door leads back to the attic: backExits
+  on (original doors on both sides). The footage start is on the attic's upper floor, which our DB_0002_00_00 collision does not
+  join to the lower floor (stairs not walkable): the original room start (lower floor) is kept.
+- **R15** (sewer): start on the stairs (unchanged), Invisible at their foot, Soldiers further right; the target pointer points
+  right and the player leaves by the right end of the walkway: exit 3242,820 -> DB_0018_02_00 arrival 495,848 (an original door
+  of this pair, 1 of 3 JP maps; the generator had taken the left door 248,824, 2 of 3); in the second room the Neoshadow and the
+  target team to the right of the arrival (served: mirrored).
+- **R5**: the third Neoshadow, the target and two chests stand on the warehouse's upper walkway, which our DB_0009_00_00 collision
+  does not join to the floor: kept on the floor, target at its far (left) end.
+- **Not changed.** R9 (whole round on the upper bridge of DB_0008_01_00, which uses the art of DB_0008_00_00): the bridge is a
+  walk component apart from the garden; build_event_areas takes its placement pool from the room's main component, so with the
+  start on the bridge the second member of a group, the target escorts and the rule chests fall in the garden (validate_maps: 6
+  unreachable). Needs the pool to follow the entry's component; the measured points wait in the data file (`apply: false`).
+  R16: the footage starts in the middle of the battle (no field view).
+- **Validation** (scratch regen of the 16 entries, `tmp\footage_gtd\regen`): before, 33 of 34 files byte-identical to the served
+  ones; after, validate_maps with every room's collision: only the errors the served maps already had (R1 rooftops, R14 without
+  `--jmp`: the jump landing reading of I-371), none new; with maps_x as the build uses it: 0 errors. Review images (footage |
+  served | after) in `tmp\footage_gtd\review`.
+
 ## I-359: event kind filter proposal (02-12-2026) - implemented
 
 **Implemented 02-12-2026** (user rulings of 02-12 on the proposal below). Tester request (#trusted-chat 30-11): finer Event
