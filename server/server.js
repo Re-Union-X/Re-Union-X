@@ -51,6 +51,7 @@ const pvpOpponents = require('./pvp-opponents'); // PvP opponent generator (Part
 const { eventsTabOrder } = require('./events-tab-order'); // Events tab order (user 10-11)
 const eventBoardRoutes = require('./routes-event-boards'); // Event Coins and Event Boards (type 4)
 const colosseumBoardRoutes = require('./routes-colosseum-boards'); // Coliseum boards (type 3, Coliseum Part 1 Task 5)
+const multiBoardRoutes = require('./routes-multi-boards'); // Cross Boards (type 9, Union Cross Part 2)
 const raidPages = require('./raid-pages'); // Raid Catalog web pages (Task 9)
 const colosseumPages = require('./colosseum-pages'); // Coliseum Catalog web page (Coliseum Part 1 Task 6)
 const makeColosseum = require('./make-colosseum'); // BONUS_TIER of the Coliseum Catalog board cards
@@ -3360,10 +3361,10 @@ function sphereBoards() {
   }
   return player.sphere;
 }
-// userSphereBoardId: one sequence for the standard, Raid (type 5), Event (type 4) and Coliseum boards (type 3, per season)
-// (an avatar board's state also holds the userSphereBoardId of its KEPT twin, twinId: Task 6c)
+// userSphereBoardId: one sequence for the standard, Raid (type 5), Event (type 4), Coliseum (type 3, per season) and Cross boards
+// (type 9) (an avatar board's state also holds the userSphereBoardId of its KEPT twin, twinId: Task 6c)
 const nextUserSphereId = () => Math.max(0, ...[...Object.values(player.sphere || {}), ...Object.values(player.raidSphere || {}),
-  ...Object.values(player.eventSphere || {}), ...Object.values(player.avatarSphere || {}),
+  ...Object.values(player.eventSphere || {}), ...Object.values(player.avatarSphere || {}), ...Object.values(player.multiSphere || {}),
   ...Object.values(player.colosseumSphere || {}).flatMap((box) => Object.values(box))].map((s) => Math.max(s.id, s.twinId || 0))) + 1;
 
 // Raid Boards (type 5, master rows of make-raid.js / raid-boards.js; client path docs/notes/bacheche.md «Raid Boards»).
@@ -3381,7 +3382,7 @@ function raidSphereBoards() {
 }
 // an avatar board's KEPT twin answers with the original's progress under its own userSphereBoardId (avatar-boards.js sphereOf)
 const sphereState = (sphereBoardId) => sphereBoards()[sphereBoardId] || (player.raidSphere || {})[sphereBoardId] || (player.eventSphere || {})[sphereBoardId]
-  || colosseumBoards().stateOf(sphereBoardId) || avatarBoards().sphereOf(player, sphereBoardId);
+  || colosseumBoards().stateOf(sphereBoardId) || (player.multiSphere || {})[sphereBoardId] || avatarBoards().sphereOf(player, sphereBoardId);
 
 function userSphereData(sphereBoardId) {
   const s = sphereState(sphereBoardId);
@@ -3406,7 +3407,11 @@ function userSphereAll({ setSent = false } = {}) {
   // the Coliseum boards of the live season (routes-colosseum-boards.js)
   let colosseumIds = [];
   try { colosseumIds = colosseumBoards().list({ setSent }); } catch (e) { console.log(`[colosseum boards] list: ${e.message}`); }
-  return { userSphereDatas: [...Object.keys(sphereBoards()).map(Number), ...raidIds, ...eventIds, ...avatarIds, ...colosseumIds].map(userSphereData), notChargedSphereBoardIds: [] };
+  // the Cross Boards of the coin of the Union Cross panel's event (routes-multi-boards.js)
+  let crossIds = [];
+  try { crossIds = multiBoards().list({ setSent }); } catch (e) { console.log(`[cross boards] list: ${e.message}`); }
+  return { userSphereDatas: [...Object.keys(sphereBoards()).map(Number), ...raidIds, ...eventIds, ...avatarIds, ...colosseumIds, ...crossIds].map(userSphereData),
+    notChargedSphereBoardIds: [] };
 }
 
 // POST /user/sphere/check (azioni 60/61): ogni voce di userSphereDatas e' per il client una
@@ -3447,16 +3452,22 @@ function respondSphereCheck(res, req) {
   let co = { add: [], close: [] };
   try { co = colosseumBoards().check(req || {}); } catch (e) { console.log(`[colosseum boards] check: ${e.message}`); }
   if (co.add.length || co.close.length) console.log(`[colosseum boards] check ${JSON.stringify(req)}: +${co.add.join(',') || '-'} closed ${co.close.join(',') || '-'}`);
+  // Cross Boards (type 9): the shown coin's, as the Event Boards (routes-multi-boards.js check)
+  let cr = { add: [], close: [] };
+  try { cr = multiBoards().check(req || {}); } catch (e) { console.log(`[cross boards] check: ${e.message}`); }
+  if (cr.add.length || cr.close.length) console.log(`[cross boards] check ${JSON.stringify(req)}: +${cr.add.join(',') || '-'} closed ${cr.close.join(',') || '-'}`);
   savePlayer();
   const userSphere = { userSphereDatas: [...fresh.map(userSphereData), ...add.map(userSphereData), ...ev.add.map(userSphereData), ...av.add.map(userSphereData),
-    ...co.add.map(userSphereData)], notChargedSphereBoardIds: [] };
-  send(res, 200, { ret: ret(), userSphere, closeEventSphereBoardIds: [...close, ...ev.close, ...av.close, ...co.close] });
+    ...co.add.map(userSphereData), ...cr.add.map(userSphereData)], notChargedSphereBoardIds: [] };
+  send(res, 200, { ret: ret(), userSphere, closeEventSphereBoardIds: [...close, ...ev.close, ...av.close, ...co.close, ...cr.close] });
 }
 
 // premio di un nodo (rewardSelect di sphereMasu): 12 HP, 21 AP, 22 costo del deck (bonus sommati
 // in userPointData/userDetailData), 3 medaglia, 19/20/23 parti dell'avatar; Raid Boards also 5 material, 7 title,
-// 33 Spirit part, 41 Draw Ticket (the item types of grantItem)
-function grantSphereReward(masu, i) {
+// 33 Spirit part, 41 Draw Ticket (the item types of grantItem); Cross Boards also 31 chat phrase (recorded only: every phrase is
+// already in /multi/talk, spec decision 6) and 40 Draw Ticket (limitedDrawTicket1). boardId: the board handing the cell out (Cross
+// Boards share masu rows, whose own sphereBoardId names only the first board); absent = masu.sphereBoardId as before
+function grantSphereReward(masu, i, boardId) {
   const sel = masu.rewardSelect[i], id = masu.rewardId[i], val = masu.rewardValue[i] || 1;
   const bonus = player.sphereBonus = player.sphereBonus || { hp: 0, ap: 0, cost: 0 };
   if (sel === 12) bonus.hp += val;
@@ -3471,8 +3482,12 @@ function grantSphereReward(masu, i) {
   else if (sel === 2) grantItem(2, 0, val);
   else if (sel === 5 || sel === 7 || sel === 33 || sel === 41) grantItem(sel, id, val);
   // a Booster cell (Event or Raid Board, Events Part 6): once per board cell, ever (boosters.js)
-  else if (sel === 34) playerBoosters().grant(id, { board: masu.sphereBoardId, cell: i });
-  else console.log(`  [sphere] premio rewardSelect ${sel} (id ${id}) non gestito`);
+  else if (sel === 34) playerBoosters().grant(id, { board: boardId === undefined ? masu.sphereBoardId : Number(boardId), cell: i });
+  else if (sel === 40) grantItem(40, id, val);
+  else if (sel === 31) {
+    player.multiTalkCells = [...new Set([...(player.multiTalkCells || []), id])];
+    console.log(`  [sphere] chat phrase ${id} recorded (every phrase is already unlocked in solo play)`);
+  } else console.log(`  [sphere] premio rewardSelect ${sel} (id ${id}) non gestito`);
 }
 
 // POST /user/sphere/update (azione 44): {sphereBoardId, releaseMasuId} o {releaseMasuId 0, allOpen 1}.
@@ -3523,6 +3538,22 @@ function respondSphereUpdate(res, req) {
       ret: ret(),
       userData: { userPoint: userPointData(now), userDetail: userDetailData() },
       userSphere: { userSphereDatas: cs ? [userSphereData(boardId)] : [], notChargedSphereBoardIds: [] },
+      ...inventoryBlocks(now, snap),
+    });
+  }
+  // Cross Boards (type 9): routes-multi-boards.js update (the shown coin's boards, the one Cross Coin balance, each reward once);
+  // userPoint.multiPoint carries the new balance
+  if (board?.type === 9) {
+    let r;
+    try { r = multiBoards().update(boardId, req?.releaseMasuId, !!req?.allOpen); } catch (e) { r = { ok: false, why: e.message }; }
+    console.log(r.ok ? `[sphere] Cross Board ${boardId}: nodes ${r.nodes.join(',')} (-${r.spent} Cross Coins${r.completed ? ', complete' : ''})`
+      : `[sphere] unlock refused: Cross Board ${boardId} (${r.why})`);
+    const xs = (player.multiSphere || {})[boardId];
+    savePlayer();
+    return send(res, 200, {
+      ret: ret(),
+      userData: { userPoint: userPointData(now), userDetail: userDetailData() },
+      userSphere: { userSphereDatas: xs ? [userSphereData(boardId)] : [], notChargedSphereBoardIds: [] },
       ...inventoryBlocks(now, snap),
     });
   }
@@ -5790,7 +5821,7 @@ function respondBoardCard(res, kind, p) {
 // The node progress of any board for the boards tables of the detail pages (detail-cards.js boardTable): {nodes, unlocked,
 // coinsLeft, coinsTotal} from the master (sphereNodes, sphereMasu.spherePoint) and the save's unlocked nodes, read only (an
 // avatar board's KEPT twin reads its original); null for a board not in the master
-const BOARD_STORES = () => [player.sphere, player.raidSphere, player.eventSphere, ...Object.values(player.colosseumSphere || {}), player.avatarSphere];
+const BOARD_STORES = () => [player.sphere, player.raidSphere, player.eventSphere, ...Object.values(player.colosseumSphere || {}), player.avatarSphere, player.multiSphere];
 function boardNodeProgress(sphereBoardId) {
   const ix = raidBoardIndex(), id = Number(sphereBoardId), board = ix.sphere.get(id);
   if (!board) return null;
@@ -5909,6 +5940,37 @@ var colosseumBoardsMemo = null; // var: userSphereAll and nextUserSphereId can r
 function colosseumBoards() {
   return colosseumBoardsMemo ??= colosseumBoardRoutes({
     player, master: masterRows, colosseum, grantSphereReward, now: realNow, nextUserSphereId,
+    medalCount: medalCells, medalCap: maxMedal,
+    addPresent: (r, text) => addPresent(r.type, r.id || 0, r.num, text, r.skillId || undefined),
+    log: (l) => console.log(l),
+  });
+}
+// Cross Boards (type 9, Union Cross Part 2, routes-multi-boards.js): the boards of the coin of the Union Cross panel's event
+// (shownCoin), bought with the Cross Coins (player.multiPoint); game_data/multi_boards.json (make-multi-boards.js) read once,
+// none = no Cross Board («No Cross Boards.»)
+let multiBoardsFile;
+function multiBoardsData() {
+  if (multiBoardsFile === undefined) {
+    try { multiBoardsFile = JSON.parse(fs.readFileSync(path.join(__dirname, 'game_data', 'multi_boards.json'), 'utf8')); } catch (e) {
+      console.log(`[cross boards] game_data/multi_boards.json not read (${e.code || e.message}): no Cross Board`);
+      multiBoardsFile = null;
+    }
+  }
+  return multiBoardsFile;
+}
+// the coin whose boards are shown (decisions 4-5): the shown event's coin, else eventCoin of its key, else the Story week's coin
+function shownCoin() {
+  const boards = multiBoardsData();
+  if (!boards) return null;
+  let event = null, weekStart = null;
+  try { event = (multi().current() || {}).event || null; } catch (e) { console.log(`[cross boards] current event: ${e.message}`); }
+  try { weekStart = storyCtx().shopFrom; } catch { weekStart = null; }
+  return multiBoardRoutes.shownCoinOf({ event, boards, weekStart });
+}
+var multiBoardsMemo = null; // var: userSphereAll can run before this line
+function multiBoards() {
+  return multiBoardsMemo ??= multiBoardRoutes({
+    player, master: masterRows, boards: multiBoardsData, shownCoin, grantSphereReward, now: realNow, nextUserSphereId,
     medalCount: medalCells, medalCap: maxMedal,
     addPresent: (r, text) => addPresent(r.type, r.id || 0, r.num, text, r.skillId || undefined),
     log: (l) => console.log(l),
@@ -7177,6 +7239,7 @@ module.exports._test = {
   raid, respondRaidWeb, respondRaidPost, // server/test-raid-routes.js
   eventRoutes, eventIndex, // server/test-event-routes.js
   hsc, // server/test-hsc-routes.js
+  multiBoards, // server/test-multi-boards.js
   colosseum, colosseumBoards, inventoryBlocks, serverTime, respondColosseumWeb, respondColosseumPost, // server/test-colosseum-routes.js, test-colosseum-boards.js
   eventBoards, // server/test-event-board-routes.js
   avatarBoards, avatarCtx, respondSphereBuy, grantSphereReward, // server/test-avatar-boards.js
