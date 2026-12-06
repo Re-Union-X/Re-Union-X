@@ -48,4 +48,15 @@ for ($t = 0; $t -lt 900; $t += 10) {
 # installed fine once Download was tapped)
 if ($data -ne $wantData -or $index -ne $wantIndex) { throw "installazione incompleta: dati $data/$wantData, indice $index/$wantIndex (toccato Download (1220,715)?)" }
 Start-Sleep 5
+# I-396: the game dies right after the install (06-12, resources 258: no pid, tombstone_04) and relogin's launch clears
+# logcat and /data/tombstones: keep them first in D:\Progetto_Restauro_KH_UX\tmp\first_start_crash\<time>_install
+$tomb = ShRoot 'ls /data/tombstones 2>/dev/null'
+if (-not (AppAlive) -or ($tomb -match 'tombstone_')) {
+    $dir = Join-Path 'D:\Progetto_Restauro_KH_UX\tmp\first_start_crash' ((Get-Date -Format 'yyyyMMdd_HHmmss') + '_install'); New-Item -ItemType Directory -Force $dir | Out-Null
+    Sh 'logcat -d -b main,system,crash -v threadtime' 120 | Set-Content -Encoding utf8 (Join-Path $dir 'logcat.txt')
+    ShRoot 'ls -l /data/tombstones; for f in /data/tombstones/tombstone_*; do echo "== $f"; head -400 $f; done' | Set-Content -Encoding utf8 (Join-Path $dir 'tombstones.txt')
+    Copy-Item $log (Join-Path $dir 'server.log') -ErrorAction SilentlyContinue
+    ("alive: {0}; resources {1} installed" -f [bool](AppAlive), $ver.Name) | Set-Content (Join-Path $dir 'when.txt')
+    "I-396 evidence kept in $dir"
+}
 & "$PSScriptRoot\relogin.ps1" -Tag 'upd_home' -Revision $Revision | Select-Object -Last 1
