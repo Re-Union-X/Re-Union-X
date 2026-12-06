@@ -25545,3 +25545,9 @@ lwf/effects/Multi_Battle_Symbole5/Multi_Battle_Symbole5_e6898be69bb8e3818de382a2
 lwf/effects/Multi_Battle_Symbole5/Multi_Battle_Symbole5_e6898be69bb8e3818de382a2e3838be383a1e785995f506e675fe6898be5898d32642e706e67.png	jp
 lwf/heading/Multi_target_battle_start2/Multi_target_battle_start2.lwf	jp
 lwf/heading/Multi_target_battle_start3/Multi_target_battle_start3_e3839ee383abe38381e38081e3839ce382b9e799bbe5a0b4e794a8e383ade382b45f4ae789882e706e67.png	jp
+# 74. Cross Board pictures (I-056 Part 2, 06-12-2026): the board card of the Cross Board list / board screen / unlock popup is
+#     img/sphere_incentive/<sphereBoardId>.png; the worldwide pictures were event downloads, absent from every WW / JP source we
+#     hold (the JP ones are other boards). The ReLux Team donated pack (12-11-2026) holds the records of the WW 2018 download
+#     container: the 1,102 type-9 pictures 2900001..2911102 are there, extracted as data (private tmp\uc_board_art\extract_all.py)
+#     into the --loc root (raid_loc, outside the repo). Original WW art, credited to the ReLux Team
+img/sphere_incentive/29*.png	loc
