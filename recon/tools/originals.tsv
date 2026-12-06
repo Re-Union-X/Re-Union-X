@@ -25557,3 +25557,15 @@ img/sphere_incentive/29*.png	loc
 img/ui/emblem/Emblem_22.png	loc
 img/ui/emblem/Emblem_38.png	loc
 img/ui/emblem/Emblem_39.png	loc
+# 76. Union Cross hit effects (I-056, user decision C 06-12-2026; user-approved 06-12 on the rendered review
+#     tmp\uc_ww_import\enemy_review): eff_2050 / eff_2051 of the Heartless Tsum (1528) attacks 1528010 / 1528020. Same
+#     rules as sections 53 / 54: the present JP 4.3.1 files + per missing texture the pixel-identical JP file the enemy
+#     graphics index donated by the ReLux Team names (dedup twin). eff_2078 / eff_2079 of the Holiday Sleigh (1641) are
+#     already in section 53. enemy-attack-fix.js servedHitEffects() reads these rows.
+lwf/character/enemy/hit_effect_fla/eff_2050/	jp	# eff_2050: present JP files (Union Cross 1528 atk1_o (1528010))
+lwf/character/enemy/hit_effect_fla/eff_2051/	jp	# eff_2051: present JP files (Union Cross 1528 atkSp (1528020))
+lwf/character/enemy/hit_effect_fla/eff_2051/eff_2051_345f6231372e706e67.png	jp	=lwf/character/enemy/hit_effect_fla/eff_2144/eff_2144_e38393e38383e38388e3839ee38383e3839720312d312d312d312d312d312d312e706e67.png	# dedup twin (pixel-identical; ReLux index)
+lwf/character/enemy/hit_effect_fla/eff_2051/eff_2051_6231352e706e67.png	jp	=lwf/character/enemy/hit_effect_fla/eff_2144/eff_2144_e38393e38383e38388e3839ee38383e3839720322d312e706e67.png	# dedup twin (pixel-identical; ReLux index)
+lwf/character/enemy/hit_effect_fla/eff_2051/eff_2051_345f6231382e706e67.png	jp	=lwf/character/enemy/hit_effect_fla/eff_2145/eff_2145_e38393e38383e38388e3839ee38383e3839720312d312d312d312d312d312d312e706e67.png	# dedup twin (pixel-identical; ReLux index)
+lwf/character/enemy/hit_effect_fla/eff_2051/eff_2051_e38393e38383e38388e3839ee38383e3839720392e706e67.png	jp	=lwf/burst/effect/eff_10416/eff_10416_14.png	# dedup twin (pixel-identical; ReLux index)
+lwf/character/enemy/hit_effect_fla/eff_2051/eff_2051_e38393e38383e38388e3839ee38383e383972031392e706e67.png	jp	=lwf/burst/effect/eff_10255/eff_10255_18.png	# dedup twin (pixel-identical; ReLux index)

@@ -607,13 +607,13 @@
   "1528": {
    "name": "Heartless Tsum",
    "model": "new",
-   "approved": false,
+   "approved": true,
    "review": "Union Cross (I-056, 06-12): pending the rendered review tmp/uc_ww_import/enemy_review (exact table extra_donors_exact.tsv: wait, atk1_o, atkSp, knockback, dead; move = copy of wait; hit effects eff_2050 / eff_2051)"
   },
   "1641": {
    "name": "Holiday Sleigh",
    "model": "new",
-   "approved": false,
+   "approved": true,
    "review": "Union Cross (I-056, 06-12): pending the rendered review tmp/uc_ww_import/enemy_review (exact table extra_donors_exact.tsv: wait, atk1_o, atkSp, knockback, dead; move = copy of wait; hit effects eff_2078 / eff_2079)"
   }
  }
