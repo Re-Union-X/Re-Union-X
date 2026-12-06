@@ -185,16 +185,18 @@ Spec `docs/superpowers/specs/2026-12-06-union-cross-part2-cross-boards-design.md
   anywhere («No Cross Boards.»). `node server/make-game-tables.js` runs the builder.
 - **Costs and rewards.** The original ones, unchanged. One Cross Coin balance (`player.multiPoint`), never expiring {not original}.
 - **Coin rule** (`routes-multi-boards.js` `shownCoinOf`): the coin of the shown event's rows, else `eventCoin[eventKey]`, else
-  `weekCoin[Monday of the Story week]`, else none. Only the boards of that coin are handed out. The catalog card count
+  `weekCoin[start of the Story week]` (the date part of `storyCtx().shopFrom`: a Thursday, Wednesday or Friday), else none. Only the boards of that coin are handed out. The catalog card count
   (`boardCountOf`, «N Cross Boards») applies the same rule with the Story week of the event's first row.
-- **Timed boards.** `openAfter` (openId 5): a board opens when another board is complete; they open together with their event.
+- **Chained boards.** `openAfter` (openId 5): a board opens when its `openParam` board is complete.
+- **Timed boards.** The timed openings (Thumper 8-9, Darkgnaw, Booster [Org XIII]) are simply handed out with their coin.
+- **Gender boards.** kindId 0 / 1 / 2 are all handed out (the client does not filter; the card shows a gender icon).
 - **Chat phrases.** Reward type 31 (chat phrase) is recorded only: alone, every phrase is already unlocked.
 - **Held boards.** `report.held`: FINAL FANTASY, Organization XIII and the 7★ R Booster Cross Boards wait for proof of their Booster
   (`heldBoards` in `multi_boards_config.json`); they are in no coin list.
 - **Save keys.** `player.multiSphere {boardId: {id, unlock[], getDatetime}}` (kept for good: progress returns with the coin) and
   `player.multiSphereSent [boardId]` (the type-9 boards the client holds as far as the server knows).
 - **Notice / catalog.** Notice «Union Cross» section «Cross Boards»; each Union Cross Catalog card shows its board count.
-- Bench: pending.
+- Bench done 06-12 (save uc451): login popups for 3 boards with gender icons, list, balance, one node bought (-100), Unlock All (-3400) -> COMPLETE with the chat phrase «Kupo!», chain opened (2910051). Board pictures added from the donated WW 2018 container (originals.tsv section 74, resources 255): I-395.
 
 <a id="banco"></a>
 ## Test on the bench

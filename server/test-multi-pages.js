@@ -79,11 +79,11 @@ run('card_shows_board_count', () => {
   assert.ok(/1 Cross Board(?!s)/.test(card('evB')), 'one board, singular');
   assert.ok(!card('evC').includes('Cross Board'), 'no coin or no boards: nothing shown');
   assert.ok(!pages.catalogPage(EVENTS, { ...WEEK }).includes('Cross Boards</'), 'no boardsOf in the ctx: no count');
-  // the server rule: coin of the rows, else eventCoin, else the week coin of the Monday of the first row, else none
+  // the server rule: coin of the rows, else eventCoin, else the week coin of the Story week of the first row, else none
   const B = { coins: { '17001': [1, 2, 3, 4, 5, 6] }, weekCoin: { '2017-06-26': '17001' }, eventCoin: {} };
   const r = require('./routes-multi-boards');
   assert.strictEqual(r.boardCountOf({ event: { eventKey: 'x', rows: [{ coinId: 17001, start: '2017-07-05 07:00:00' }] }, boards: B }), 6);
-  assert.strictEqual(r.boardCountOf({ event: { eventKey: 'y', rows: [{ coinId: 0, start: '2017-06-28 07:00:00' }] }, boards: B }), 6, 'week coin (Monday 06-26)');
+  assert.strictEqual(r.boardCountOf({ event: { eventKey: 'y', rows: [{ coinId: 0, start: '2017-06-28 07:00:00' }] }, boards: B }), 6, 'week coin (week key 06-26)');
   assert.strictEqual(r.boardCountOf({ event: { eventKey: 'z', rows: [{ coinId: 0, start: '2017-07-05 07:00:00' }] }, boards: B }), 0, 'coinless, no week coin');
   assert.strictEqual(r.boardCountOf({ event: { eventKey: 'z', rows: [] }, boards: null }), 0, 'no file');
   // weekCoin keys are Story week starts on any weekday (real file: Thursday / Wednesday / Friday)

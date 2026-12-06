@@ -91,9 +91,10 @@ Cross Coins, so the mode is complete: play the event, earn coins, spend them on 
   coin event, a coinless event taking the coin event of its week), filtered by openings: `openId` 3 always; `openId` 5 when board
   `openParam` is complete in the save. Timed openings (Thumper 8-9, Darkgnaw, Booster [Org XIII]) open with their event
   (no mid-event date wait: the event week is replayed out of its original dates) — declared in the Notice (my call).
-- **Gender boards.** `kindId` 1 / 2 are handed out as the client receives them (it shows the gender icon itself); to confirm on
-  the bench whether the client filters by the avatar's gender; if it does not, hand out only the player's gender (my call,
-  as the Avatar Board Catalog does).
+- **Gender boards.** `kindId` 0 / 1 / 2 are all handed out (ruling 06-12, after the bench): the client does NOT filter by the
+  avatar's gender (it popped male, female and shared boards at login) and the card carries a gender icon, as the original client UI
+  implies; Raid / Coliseum / Avatar boards hand out both as well. No filter; the Notice says so. (The tentative «only the player's
+  gender» line is dropped; a filter would be one check in `active()`.)
 - **Pay.** `sphere/update` spends `player.multiPoint`; rewards through `grantSphereReward` / `grantItem`: add the missing cases
   31 (recorded only, decision 6) and 40 (ticket; today only logged «non gestito»). Completion node 23 pays its bonus once.
 - **Progress** per board id in the save, kept across event changes.

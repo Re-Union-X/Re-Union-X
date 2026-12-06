@@ -60,6 +60,17 @@ function world(opts = {}) {
 }
 
 const tests = {
+  // ruling 06-12: the client does not filter gender boards; kindId 0 / 1 / 2 are all handed out
+  gender_boards_all_handed_out() {
+    const w = world();
+    w.tables.sphere.find((r) => r.sphereBoardId === A1).kindId = 0;
+    for (const [id, kindId] of [[2900007, 1], [2900008, 2]]) {
+      w.tables.sphere.push(row(id, 'Cross A avatar ' + kindId, { kindId }));
+      w.tables.sphereArray.push(rb.gridRow(id, 1)); w.tables.sphereMasu.push(masu(id, [[5, 2, 0, 1]], [2, 0, 1]));
+    }
+    w.boards.coins['17001'] = [A1, 2900007, 2900008];
+    assert.deepStrictEqual(w.mb.list(), [A1, 2900007, 2900008], 'kindId 0, 1 and 2 are all listed');
+  },
   // only the boards of the shown event's coin are listed (state made for good); A2 waits for A1
   list_shown_coin_only() {
     const w = world();

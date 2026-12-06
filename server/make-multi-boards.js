@@ -17,7 +17,7 @@
 //   medalByName (a donor medal id we lack: our one medal of that name and rarity, copies excluded, as make-events / event-boards),
 //   boosterIdByName (a Booster id we did not build: a built copy of the same name, each donor id its own copy, as raid-boards),
 //   ticketByBoardName (41: the currency named by the board, Holiday Draw Ticket / Spooky Cookie / Moogle Points, else Draw
-//   Ticket; the original had one currency renamed by the event, ours are separate wallets: gacha.js TICKET_CURRENCIES).
+//   Ticket; the original had one currency renamed by the event, ours are separate currencies: gacha.js TICKET_CURRENCIES).
 // - Anything else stops the build with the list of board / cell / reward, unless multi_boards_config.json `standIn` declares the
 //   reward ({"<sel>:<id>": {sel, id, value?, why}}): then the cell pays that existing item, the board gets the label boardStandIn
 //   and the report lists it (for the Notice line). Never silent.
@@ -215,13 +215,14 @@ function loadInputs({ masterDir, gameDir, src = process.env.KHUX_MULTI_BOARDS_SR
   return { table, rows, master, boosters: readOr(path.join(gameDir, 'boosters.json'), null), donorMedals, donorBoosters, config: readOr(configFile, {}) };
 }
 
-// in place on a master folder: appends the rows and writes game_data/multi_boards.json. A missing private source or table: a warning,
+// in place on a master folder: appends the rows and writes game_data/multi_boards.json. A missing (ENOENT) private source or table: a warning,
 // no type-9 rows and an empty index (the client then shows «No Cross Boards.»)
 function patch(masterDir, gameDir = path.join(__dirname, 'game_data')) {
   fs.mkdirSync(gameDir, { recursive: true });
   const outFile = path.join(gameDir, 'multi_boards.json');
   let inp;
   try { inp = loadInputs({ masterDir, gameDir }); } catch (e) {
+    if (e.code !== 'ENOENT') throw e; // corrupt or unreadable source: stop the build, never ship a master without Cross Boards
     console.warn(`multi boards: private source or board table not readable (${e.code || e.message}): no Cross Boards`);
     fs.writeFileSync(outFile, JSON.stringify({ coins: {}, weekCoin: {}, eventCoin: {}, openAfter: {}, labels: {}, report: { missing: String(e.code || e.message) } }));
     return null;

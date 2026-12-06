@@ -1024,6 +1024,7 @@ const RAW_NOTICES = [
       'The balance is shown on the Union Cross Catalog, where each event card says how many **Cross Boards** it has.',
       '## Cross Boards',
       'The **Cross Boards** are back, with their **original costs** and rewards: the **Cross Board** button of the panel opens the boards of the event it shows, bought with the **one Cross Coin balance**. Only the boards of the event the panel shows are open: the boards of its coin, and for a week without coin of its own, those of the coin event of the same Story week {not original}. Timed boards open together with their event.',
+      'The avatar boards of **both genders** are listed; the icon on the card shows which avatar they fit.',
       'Playing **alone**, every chat phrase is already unlocked: the cells that give a chat phrase are recorded only {not original}.',
       'Three boards wait for proof of their Booster and are not handed out yet: **FINAL FANTASY**, **Organization XIII** and the **7★ R Booster** Cross Board.',
       '## Stages',

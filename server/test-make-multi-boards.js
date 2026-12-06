@@ -169,5 +169,25 @@ if (fs.existsSync(path.join(SRC, 'sphere.json')) && fs.existsSync(TABLE)) {
   });
 } else console.log('skip real_files (private source or cross_boards.json absent)');
 
+run('patch_missing_warns_corrupt_throws', () => {
+  const { patch } = require('./make-multi-boards');
+  const os = require('os');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mmb-'));
+  const old = process.env.KHUX_CROSS_BOARDS; const warn = console.warn; let warned = 0;
+  try {
+    console.warn = () => { warned++; };
+    process.env.KHUX_CROSS_BOARDS = path.join(tmp, 'absent.json');
+    assert.strictEqual(patch(tmp, path.join(tmp, 'g1')), null);
+    assert.ok(warned > 0, 'warning');
+    assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(tmp, 'g1', 'multi_boards.json'), 'utf8')).coins, {}, 'no rows');
+    const bad = path.join(tmp, 'bad.json'); fs.writeFileSync(bad, '{not json');
+    process.env.KHUX_CROSS_BOARDS = bad;
+    assert.throws(() => patch(tmp, path.join(tmp, 'g2')), /JSON|position|Unexpected/i);
+  } finally {
+    console.warn = warn; if (old === undefined) delete process.env.KHUX_CROSS_BOARDS; else process.env.KHUX_CROSS_BOARDS = old;
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 if (failed) { console.log(`${failed} FAILED`); process.exit(1); }
 console.log('all ok');
