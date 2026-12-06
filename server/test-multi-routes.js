@@ -195,18 +195,22 @@ if (!fs.existsSync(path.join(MASTER, 'multi.json')) || !fs.existsSync(path.join(
 
   // Button_Mu_Board («Cross Board»): the client request is not captured yet (bench, Task 9). The other board buttons of the same
   // layout family (Raid / Event Boards) send POST /user/sphere/reset {} then /user/sphere/check {checkTypes:[1,2], boardTypes:[n]}
-  // (docs/notes/bacheche.md, events.md); for the Cross Boards n = 9. No type-9 board is served in Part 1: a valid empty list.
+  // (docs/notes/bacheche.md, events.md); for the Cross Boards n = 9. Part 1 served none; since Part 2 (make-multi-boards.js) the check
+  // hands out Cross Boards: only boards of game_data/multi_boards.json coins (never a held or unlisted type-9 row).
   run('board_safe', () => {
     assert.strictEqual(t.route('/user/sphere/reset'), 'userpoint');
     assert.strictEqual(t.route('/user/sphere/check/170119'), 'spherecheck');
     const type9 = new Set(JSON.parse(fs.readFileSync(path.join(MASTER, 'sphere.json'), 'utf8')).filter((x) => x.type === 9).map((x) => x.sphereBoardId));
+    let listed = new Set();
+    try { listed = new Set(Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, 'game_data', 'multi_boards.json'), 'utf8')).coins || {}).flat()); } catch { /* none: no Cross Board may be handed out */ }
+    const stray = (d) => type9.has(d.sphereBoardId) && !listed.has(d.sphereBoardId);
     for (const body of [{ checkTypes: [3], boardTypes: [9] }, { checkTypes: [1, 2], boardTypes: [9] }]) {
       const a = call(t.respondSphereCheck, body);
       assert.ok(a && a.ret && Array.isArray(a.userSphere.userSphereDatas) && Array.isArray(a.closeEventSphereBoardIds), JSON.stringify(a));
-      assert.ok(!a.userSphere.userSphereDatas.some((d) => type9.has(d.sphereBoardId)), 'no Cross Board handed out');
+      assert.ok(!a.userSphere.userSphereDatas.some(stray), 'no Cross Board outside multi_boards.json handed out');
     }
     const list = quiet(() => t.userSphereAll({ setSent: true })).userSphereDatas;
-    assert.ok(!list.some((d) => type9.has(d.sphereBoardId)), 'GET /user/sphere: no Cross Board');
+    assert.ok(!list.some(stray), 'GET /user/sphere: no Cross Board outside multi_boards.json');
   });
 }
 

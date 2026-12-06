@@ -57,6 +57,36 @@ function raidNoticeFacts(file = process.env.KHUX_RAID_INDEX || path.join(__dirna
       ids: new Set(jpOn.map((e) => e.censusId)), from: jpOn.map((e) => e.start).sort()[0] || null, to: jpOn.map((e) => e.end || e.start).sort().pop() || null } : null,
   };
 }
+// Union Cross facts for its notice (I-056, 06-12): the first event's start (game_data/multi_events.json) and the stage counts
+// (game_data/multi_report.json) of make-multi.js, so the text follows the data; the values of the 06-12 build without the files.
+const MULTI_ENEMY_NAMES = { 11528: 'Heartless Tsum', 201901641: 'Holiday Sleigh' };
+function multiNoticeFacts(evFile = path.join(__dirname, 'game_data', 'multi_events.json'), repFile = path.join(__dirname, 'game_data', 'multi_report.json')) {
+  const f = { first: '2017-03-20', served: 1003, out: 95, noMap: 64, notImported: 19, enemies: [[11528, 4], [201901641, 8]] };
+  try {
+    const d = JSON.parse(fs.readFileSync(evFile, 'utf8')).events.flatMap((e) => e.rows.map((r) => r.start)).sort()[0];
+    if (d) f.first = d.slice(0, 10);
+  } catch { /* not generated */ }
+  try {
+    const r = JSON.parse(fs.readFileSync(repFile, 'utf8')), why = (re) => r.leftOut.filter((x) => re.test(x[1])).length;
+    const en = new Map();
+    for (const [, w] of r.leftOut) { const m = /^enemy (\d+)/.exec(w); if (m) en.set(Number(m[1]), (en.get(Number(m[1])) || 0) + 1); }
+    Object.assign(f, { served: r.served.length, out: r.leftOut.length, noMap: why(/^no map/), notImported: why(/not imported/), enemies: [...en] });
+  } catch { /* not generated */ }
+  return f;
+}
+// the stage line of the Union Cross notice
+function multiStageLine(f = multiNoticeFacts()) {
+  const enemy = f.enemies.reduce((a, [, n]) => a + n, 0);
+  const who = f.enemies.map(([id, n]) => `the **${MULTI_ENEMY_NAMES[id] || `enemy ${id}`}** (${n} stage${n === 1 ? '' : 's'})`);
+  const names = who.length > 1 ? `${who.slice(0, -1).join(', ')} and ${who[who.length - 1]}` : who.join('');
+  return `**${f.served.toLocaleString('en-US')}** of the ${(f.served + f.out).toLocaleString('en-US')} stages are here. **${f.out}** are left out: ${f.noMap} have no surviving map, ${f.notImported} a map part that is not in the game data, and ${enemy} an enemy whose model is not drawn in this version${names ? `, ${names}` : ''}. They are never replaced by another map or enemy.`;
+}
+// the first-event line: the first row of the data (the launch row «Union Cross β Ver» opens on 2017-03-20; the game launched Union
+// Cross on April 6, 2017, report 06-12)
+function multiFirstLine(f = multiNoticeFacts()) {
+  const launch = f.first < '2017-04-06' ? ' (the **Union Cross β Ver** event, whose data opens before the launch of Union Cross on April 6, 2017)' : '';
+  return `Before **${usDay(f.first)}**, the date of the first Union Cross event${launch}, the panel shows that first event {not original}. After the last event, the final one of March 2021 stays.`;
+}
 // Event counts and labels for the Events notice (Events Part 1 Task 8), read from the served events.json (make-events.js) and
 // event_config.json (the label texts), so the text follows the data: a quest served later changes the numbers at the next build.
 function eventNoticeFacts(file = process.env.KHUX_EVENT_INDEX || path.join(__dirname, 'game_data', 'events.json')) {
@@ -1011,7 +1041,7 @@ const RAW_NOTICES = [
       'Union Cross quests cost **0 AP**, as in the original data.',
       '## The event',
       'The event on the Union Cross panel follows your **Story week**, like the other events. In the original the events of a week took turns in daily time windows (some banners name the hours of their Bonus Times or extra hard bosses); here the panel shows the event whose window holds the current time of day, and where the original left a gap between two windows, the nearest one, so Union Cross is **open all day** {not original}.',
-      'Before **June 26, 2017**, the date of the first Union Cross event, the panel shows that first event {not original}. After the last event, the final one of March 2021 stays.',
+      multiFirstLine(),
       'The boss of a room is picked as in the original: by the original weights, among the stages of the event shown.',
       '## Union Cross Catalog',
       'The **Union Cross Catalog** is {not original}: it is an addition of this server, like the other catalogs. Open it from the **Game Catalog** banner, the first of the Events tab (its **Details**, then **Union Cross Catalog**), or with **Details** on the Union Cross panel. It lists every event with its original banner, dates and your progress; the year tabs and **Filters** find events by date, state and progress.',
@@ -1025,11 +1055,12 @@ const RAW_NOTICES = [
       '## Cross Boards',
       'The **Cross Boards** are back, with their **original costs** and rewards: the **Cross Board** button of the panel opens the boards of the event it shows, bought with the **one Cross Coin balance**. Only the boards of the event the panel shows are open: the boards of its coin, and for a week without coin of its own, those of the coin event of the same Story week {not original}. Timed boards open together with their event.',
       'The avatar boards of **both genders** are listed; the icon on the card shows which avatar they fit.',
+      'The ticket cells pay the currency their event named: Draw Tickets, Holiday Draw Tickets, Spooky Cookies or Moogle Points (the **Completion Rewards** boards of the February 2021 challenges pay **50 Moogle Points**, as their notices say). The seven launch events of April to June 2017 have their own boards, as their notices list them.',
       'Playing **alone**, every chat phrase is already unlocked: the cells that give a chat phrase are recorded only {not original}.',
       'Three boards wait for proof of their Booster and are not handed out yet: **FINAL FANTASY**, **Organization XIII** and the **7★ R Booster** Cross Board.',
       '## Stages',
       'The stages play on their **original maps**: the map files of each stage from the Japanese version of the game, which used the same maps. Their enemies, rewards and schedule come from the **2021 worldwide data**.',
-      '**993** of the 1,074 stages are here. **81** are left out: 63 have no surviving map, 6 a map part that is not in the game data, and 12 an enemy whose model is not drawn in this version, the **Heartless Tsum** (4 stages) and the **Holiday Sleigh** (8 stages). They are never replaced by another map or enemy.',
+      multiStageLine(),
       'Two stages, **31013303** and **31013804**, lack one map part that the game stored as a copy of an identical part of another stage: they use that identical part {rebuilt}.',
       '## Thanks',
       'The Union Cross data of 2017-2021 (events, stages, rewards, enemies) and the room server come from the **ReLux Team**, who shared their work with their permission: thank you.'] },
@@ -1475,4 +1506,4 @@ function albumData(owned, medalRows, maxGuilt) {
   };
 }
 
-module.exports = { NOTICES, monthOfKey, byDate, boosterFacts, updateBody, noticesUrl, informationList, informationPopup, noticesPage, albumData, raidNoticeFacts, raidNoticeLines, raidJpLines, eventNoticeFacts, eventChallengeLines, eventHscLines, swiftNoticeFacts, eventSwiftLines, eventOrgxiiiLines, avatarNoticeFacts, avatarBoardLines, eventBoosterLines, bonusTimeFacts, bonusTimeLines, loginSpecialFacts, loginSpecialLines, luxBoostLines, eventHoleFacts, eventHoleLines };
+module.exports = { NOTICES, monthOfKey, byDate, boosterFacts, updateBody, noticesUrl, informationList, informationPopup, noticesPage, albumData, raidNoticeFacts, raidNoticeLines, raidJpLines, eventNoticeFacts, eventChallengeLines, eventHscLines, swiftNoticeFacts, eventSwiftLines, eventOrgxiiiLines, avatarNoticeFacts, avatarBoardLines, eventBoosterLines, bonusTimeFacts, bonusTimeLines, loginSpecialFacts, loginSpecialLines, luxBoostLines, eventHoleFacts, eventHoleLines, multiNoticeFacts, multiStageLine, multiFirstLine };

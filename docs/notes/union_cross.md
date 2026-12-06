@@ -129,10 +129,23 @@ server/notice-summaries.js) says only what a player notices; the server rules be
   (`PART_SOURCES`, declared in the Notice like the event dedup fills).
 - **Left out** (game_data/multi_report.json, 04-12): 81 of 1,074 stages: 63 «no map», 6 «map not imported» (a part missing),
   12 «enemy missing» (Heartless Tsum 11528: 17040600-03; Holiday Sleigh 201901641: 31009700-04, 31009750-52; their models are not
-  drawn, never substituted).
-- **First event.** The schedule's first row starts on 2017-06-26 («Get the Devious Gentleman and Lady Avatars!», banner 06/26-07/09);
-  Story weeks before it show it. `make-multi.js FIRST` (2017-07-24, written into multi_events.json `first`) is not read by the
-  schedule.
+  drawn, never substituted). After the 06-12 launch fix (scratch run): 1,003 of 1,098 served, 95 left out (64 «no map», 19 «map
+  not imported», 12 «enemy missing»). The Notice reads the counts from multi_report.json (`multiStageLine`).
+- **Launch events (fix 06-12, research `tmp\uc_rewards_research\report.md` §2).** In the donor `valid` is the number of stage
+  slots of a `multi` row: (2,2) 747, (3,3) 348, (4,4) 60, and 5..10 only on the 7 launch events 2017-03-20..06-25. The old filter
+  `valid 1..4` dropped them; `make-multi.js` now reads every row with `valid 1..SLOTS` (10). A `stageEndId` 0 means the start stage
+  only (rows 17032301 / 17032302, slot 17040600 of 17040601 / 17042001 / 17051701, and 30000020 of the September 2017 rows, now
+  reported as «no map»). Served stages per launch event (scratch run 06-12): β Ver 17032301 (03-20) 3, Get Moogle Avatar Parts!
+  17032302 (04-12) 6, Union Cross 17040601 (04-28) 12, Water Samurai 17042001 (05-17) 13, Beat Adventurer 17051701 (05-31) 14,
+  Challenge Boss 17052501 (06-12) 18, Challenge Boss 2 17052502 (06-19) 21 (10 stages new to the served set). Left out from their
+  ranges: 17032300 / 02 / 03 / 04 / 10 / 12 / 13 / 16, 17040604 / 08, 17042000-04, 20000001 / 02 «map not imported» (a JP map part
+  missing), 17040600-03 Heartless Tsum. The β Ver row starts before its wiki period (04-06): its name is the first wiki period
+  starting inside the row. Their cards need `make_special_banners.py --section multi`; no original banner of the 7 keys is local
+  yet (plates until fetched).
+- **First event.** The schedule's first row starts on 2017-03-20 (launch row 17032301, «Union Cross β Ver»; Union Cross launched on
+  2017-04-06); before the 06-12 fix it was 2017-06-26. Story weeks before it show it. The Notice line takes the date from
+  multi_events.json (`multiFirstLine`, the launch date declared). `make-multi.js FIRST` (2017-07-24, written into
+  multi_events.json `first`) is not read by the schedule.
 - **Windows.** The banners name Bonus Times or extra hard bosses at given hours (e.g. «BONUS TIME AT 4AM, 10AM, 2PM, 7PM & 11PM PT»):
   the short windows were the hours of those rows, the event stayed open. The served rotation picks the row of the time of day and
   fills the gaps with the nearest window {not original}. Whether the row times are UTC or Pacific was not checked.
@@ -191,6 +204,15 @@ Spec `docs/superpowers/specs/2026-12-06-union-cross-part2-cross-boards-design.md
 - **Timed boards.** The timed openings (Thumper 8-9, Darkgnaw, Booster [Org XIII]) are simply handed out with their coin.
 - **Gender boards.** kindId 0 / 1 / 2 are all handed out (the client does not filter; the card shows a gender icon).
 - **Chat phrases.** Reward type 31 (chat phrase) is recorded only: alone, every phrase is already unlocked.
+- **Ticket cells (41).** The currency named by the board (`ticketByBoardName`), else `ticketByBoard` in `multi_boards_config.json`
+  (label `ticketByBoard`): the «Completion Rewards» boards 2911064 / 2911075 / 2911085 of the Monday challenges of 2021-02-08 / 15 / 22
+  pay 50 **Moogle Points** (notices: «Complete the challenge and receive 50 Moogle Points»), not Draw Tickets. 2911064 and 2911085
+  share masu 4911064: boards sharing a masu row must resolve to the same ticket, else the build stops.
+- **Launch boards (06-12).** The 7 launch events have `coinId` 0 and the 2017-04-06 notice says one coin pool per event: the private
+  builder (`tmp\uc_boards\build_cross_boards.py`, fix round 2; `KHUX_MULTI_EVENTS` = a scratch schedule for test runs) gives each its
+  own coin `event:<eventKey>` (as `event:oTSUNaweb`) with its 49 boards (2900001-05, 2900006-13, 2900014-23, 2910024-31, 2910032-41,
+  2910042-45, 2910046-49). Unassigned 101 -> 52 (Faline / Baymax / Pascal / Gems / New Year's Chirithy Hat: no maps; Starry Ribbon:
+  Holiday Sleigh not drawn). Built with a schedule lacking the launch events the boards stay unassigned.
 - **Held boards.** `report.held`: FINAL FANTASY, Organization XIII and the 7★ R Booster Cross Boards wait for proof of their Booster
   (`heldBoards` in `multi_boards_config.json`); they are in no coin list.
 - **Save keys.** `player.multiSphere {boardId: {id, unlock[], getDatetime}}` (kept for good: progress returns with the coin) and

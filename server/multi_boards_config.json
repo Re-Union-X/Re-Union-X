@@ -1,9 +1,23 @@
 {
-  "_doc": "Cross Boards (make-multi-boards.js). standIn: {\"<rewardSelect>:<rewardId>\": {sel, id, value?, why}} = a donor reward with no item of ours paid by this existing item instead; the board gets the label boardStandIn and the report lists the cell (Notice line). Empty: every reward must resolve. heldBoards: {\"<boardId>\": reason} = boards not handed out (no rows, out of coins, report.held).",
+  "_doc": "Cross Boards (make-multi-boards.js). standIn: {\"<rewardSelect>:<rewardId>\": {sel, id, value?, why}} = a donor reward with no item of ours paid by this existing item instead; the board gets the label boardStandIn and the report lists the cell (Notice line). Empty: every reward must resolve. heldBoards: {\"<boardId>\": reason} = boards not handed out (no rows, out of coins, report.held). ticketByBoard: {\"<boardId>\": {ticket, why}} = the currency of the board's type-41 ticket cells (gacha.js TICKET_CURRENCIES index: 0 Draw Ticket, 1 Holiday Draw Ticket, 2 Spooky Cookie, 3 Moogle Points) when the board name does not say it (label ticketByBoard); boards sharing a masu row must agree.",
   "standIn": {},
   "heldBoards": {
     "2910187": "Booster [FINAL FANTASY] +25/+5/+10%: the FINAL FANTASY medal group code is unproven (Booster records MISSING.md); controller 06-12, not handed out",
-    "2910283": "7\u2605 R Booster +25/+5/+10%: the 7\u2605 rarity condition of the Booster has no known client encoding; controller 06-12, not handed out",
+    "2910283": "7★ R Booster +25/+5/+10%: the 7★ rarity condition of the Booster has no known client encoding; controller 06-12, not handed out",
     "2910290": "Booster [Organization XIII] +25/+5/+10%: the Organization XIII medal group code is unproven (Booster records MISSING.md); controller 06-12, not handed out"
+  },
+  "ticketByBoard": {
+    "2911064": {
+      "ticket": 3,
+      "why": "Completion Rewards of the Monday challenge «Defeat Flame Core!» (coin 17102774): notice 2021-02-08 «Complete the challenge and receive 50 Moogle Points, Brilliant Gem»; shares its cells (masu 4911064) with 2911085"
+    },
+    "2911075": {
+      "ticket": 3,
+      "why": "Completion Rewards of the Monday challenge «Defeat Volcanic Lord and Blizzard Lord!» (coin 17102836): notice 2021-02-15 «Complete the challenge and receive 50 Moogle Points, Rainbow Gem»"
+    },
+    "2911085": {
+      "ticket": 3,
+      "why": "Completion Rewards of the Monday challenge «Defeat Closehanded Captain!» (coin 17102898): notice 2021-02-22 «Complete the challenge and receive 50 Moogle Points, Brilliant Gem»; shares its cells (masu 4911064) with 2911064"
+    }
   }
 }

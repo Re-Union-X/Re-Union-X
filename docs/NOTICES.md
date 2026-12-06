@@ -295,11 +295,13 @@ The **Cross Boards** are back, with their **original costs** and rewards: the **
 
 The avatar boards of **both genders** are listed; the icon on the card shows which avatar they fit.
 
+The ticket cells pay the currency their event named: Draw Tickets, Holiday Draw Tickets, Spooky Cookies or Moogle Points (the **Completion Rewards** boards of the February 2021 challenges pay **50 Moogle Points**, as their notices say). The seven launch events of April to June 2017 have their own boards, as their notices list them.
+
 Playing **alone**, every chat phrase is already unlocked: the cells that give a chat phrase are recorded only (not original).
 
 Three boards wait for proof of their Booster and are not handed out yet: **FINAL FANTASY**, **Organization XIII** and the **7★ R Booster** Cross Board.
 
-### Stages — 993 stages on original maps, 81 left out
+### Stages — original maps; the missing ones left out
 
 The stages play on their **original maps**: the map files of each stage from the Japanese version of the game, which used the same maps. Their enemies, rewards and schedule come from the **2021 worldwide data**.
 

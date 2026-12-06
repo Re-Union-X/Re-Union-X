@@ -118,6 +118,34 @@ run('resolved_by_name_labelled', () => {
   assert.deepStrictEqual(r.labels, { 2910007: ['boosterIdByName', 'medalByName', 'ticketByBoardName'] });
 });
 
+// ticketByBoard (06-12): a board whose name does not say its currency («Completion Rewards», Feb 2021: Moogle Points by the notices);
+// boards sharing the masu row must agree, else stop (an override never changes another board's cell silently)
+run('ticket_by_board_override', () => {
+  let k = 0;
+  const at = (f, re) => { k++; try { assert.throws(f, re); } catch (e) { throw new Error(`throw #${k}: ${e.message}`); } };
+  const cells = { 1: [10, 5, 50, 1], 2: [10, 41, 41, 50], 22: [0, 2, 0, 5] };
+  const a = board(2911064, cells, { boardName: 'Completion Rewards' });
+  const b = board(2911085, cells, { boardName: 'Completion Rewards', masuId: a.sphere.masuId, arryId: a.sphere.arryId });
+  const c = board(2911053, { 1: [10, 41, 41, 10], 22: [0, 2, 0, 5] }, { boardName: 'Completion Rewards' });
+  const why = 'notice: 50 Moogle Points';
+  const config = { ticketByBoard: { 2911064: { ticket: 3, why }, 2911085: { ticket: 3, why } } };
+  const r = buildMultiBoards({ table: table({ 17: [2911053, 2911064, 2911085] }), rows: rowsOf([a, b, c]), master: master(), boosters, config });
+  const masu = (id) => r.sphereMasu.find((x) => x.masuId === r.sphere.find((y) => y.sphereBoardId === id).masuId);
+  assert.deepStrictEqual([masu(2911064).rewardSelect[2], masu(2911064).rewardId[2], masu(2911064).rewardValue[2]], [41, 3, 50]);
+  assert.strictEqual(masu(2911085), masu(2911064)); // one shared row
+  assert.strictEqual(masu(2911053).rewardId[1], 0);  // no override: the name, Draw Ticket
+  assert.deepStrictEqual(r.labels, { 2911053: ['ticketByBoardName'], 2911064: ['ticketByBoard'], 2911085: ['ticketByBoard'] });
+  assert.deepStrictEqual(r.report.ticketByBoard, [{ board: 2911064, cell: 2, from: '41:41', to: '41:3' }]);
+  // an override on one board only of a shared masu row: stop
+  const one = { ticketByBoard: { 2911064: { ticket: 3, why } } };
+  at(() => buildMultiBoards({ table: table({ 17: [2911064, 2911085] }), rows: rowsOf([a, b]), master: master(), boosters, config: one }), /2911085: shares masu/);
+  // a board not handed out, a ticket out of range, a board without a ticket cell: stop
+  at(() => buildMultiBoards({ table: table({ 17: [2911053] }), rows: rowsOf([c]), master: master(), boosters, config: one }), /2911064: in ticketByBoard but not handed out/);
+  at(() => buildMultiBoards({ table: table({ 17: [2911053] }), rows: rowsOf([c]), master: master(), boosters, config: { ticketByBoard: { 2911053: { ticket: 4 } } } }), /ticket 4 is not 0\.\.3/);
+  const d = board(2910002, { 1: [10, 2, 0, 5], 22: [0, 2, 0, 5] });
+  at(() => buildMultiBoards({ table: table({ 17: [2910002] }), rows: rowsOf([d]), master: master(), boosters, config: { ticketByBoard: { 2910002: { ticket: 3 } } } }), /no ticket \(41\) cell/);
+});
+
 run('held_boards_left_out', () => {
   // a held board: no rows, out of coins (a coin left empty disappears), in report.held; its unresolved reward does not stop
   const a = plain(), h = board(2910020, { 1: [10, 34, 1802013, 0], 22: [0, 2, 0, 5] });

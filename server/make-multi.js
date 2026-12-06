@@ -24,6 +24,8 @@ const FIRST = '2017-07-24';
 const FROM_MS = Date.UTC(2017, 0, 1);
 const TO_MS = Date.UTC(2022, 0, 1);
 const DAY = 86400000;
+// `valid` of a donor multi row = the number of its stage slots (2..4 from 2017-06-26 on; 5..10 only on the 7 launch events of
+// 2017-03-20..06-19, which a 1..4 filter used to drop): every slot of a row with valid 1..SLOTS is read
 const SLOTS = 10;
 const CATALOG_URL = '/web/multi'; // server.js respondMultiWeb
 const DEFAULT_WIKI = 'D:/Progetto_Restauro_KH_UX/reference/union_cross/data/khuxwiki_Union_Cross_Quests_wikitext.txt';
@@ -120,14 +122,14 @@ function build(src, have) {
   const rows = [];
   const slotsFull = [], lost = new Set();
   for (const m of src.multi || []) {
-    if (!(m.valid >= 1 && m.valid <= 4)) continue;
+    if (!(m.valid >= 1 && m.valid <= SLOTS)) continue;
     const t = ms(m.startTime);
     if (!(t >= FROM_MS && t < TO_MS)) continue;
     const runs = []; // [startId, endId, weight]
     for (let i = 0; i < SLOTS; i++) {
       const a = m.stageStartId[i];
       if (!stageIdSet.has(a)) continue;
-      const b = m.stageEndId[i];
+      const b = m.stageEndId[i] || a; // end 0: the start stage only (launch rows 2017-03-20 / 04-12, slot 17040600)
       let last = -2;
       for (let k = 0; k < stageIds.length; k++) {
         const id = stageIds[k];
@@ -166,13 +168,14 @@ function build(src, have) {
   // stages named by kept rows but not playable (a range may span stages of dropped rows only, so look at the ranges again)
   const leftOut = new Map();
   for (const m of src.multi || []) {
-    if (!(m.valid >= 1 && m.valid <= 4)) continue;
+    if (!(m.valid >= 1 && m.valid <= SLOTS)) continue;
     const t = ms(m.startTime);
     if (!(t >= FROM_MS && t < TO_MS)) continue;
     for (let i = 0; i < SLOTS; i++) {
       const a = m.stageStartId[i];
       if (!stageIdSet.has(a)) continue;
-      for (const id of stageIds) if (id >= a && id <= m.stageEndId[i] && check(id) !== null) leftOut.set(id, why.get(id));
+      const b = m.stageEndId[i] || a;
+      for (const id of stageIds) if (id >= a && id <= b && check(id) !== null) leftOut.set(id, why.get(id));
     }
   }
 
@@ -219,7 +222,13 @@ function build(src, have) {
   // name: the wiki period holding the event's first start (Pacific day); the latest such period when two overlap
   for (const e of events) {
     const day = ymd(Math.min(...e.rows.map((r) => ms(r.start))) - PT_SHIFT);
-    const hit = (have.wiki || []).filter((p) => p.from <= day && day <= p.to).sort((a, b) => b.from.localeCompare(a.from))[0];
+    let hit = (have.wiki || []).filter((p) => p.from <= day && day <= p.to).sort((a, b) => b.from.localeCompare(a.from))[0];
+    // none (the first launch row starts 2017-03-20, the wiki period of «Union Cross β Ver» 2017-04-06): the earliest period that
+    // starts inside the event's first row
+    if (!hit) {
+      const r0 = e.rows.slice().sort((a, b) => ms(a.start) - ms(b.start))[0], endDay = ymd(ms(r0.end) - PT_SHIFT);
+      hit = (have.wiki || []).filter((p) => day <= p.from && p.from <= endDay).sort((a, b) => a.from.localeCompare(b.from))[0];
+    }
     if (hit) e.name = hit.name;
   }
 

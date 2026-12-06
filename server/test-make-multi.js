@@ -28,6 +28,23 @@ run('only_valid_2017_2021', () => {
   assert.deepStrictEqual(r.rows.multi.map((x) => x.multiId), [1, 5]);
 });
 
+// donor `valid` = the number of stage slots: the 7 launch events of 2017 have 5..10 slots, every slot is read (report 06-12 §2);
+// a stageEndId 0 = the start stage only (rows 17032301 / 17032302)
+run('launch_rows_valid_5_to_10', () => {
+  const ids = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
+  const r = build(src([
+    row(1, '2017-03-20 07:00:00', { valid: 10, coinId: 0, stageStartId: ids, stageEndId: ids.map(() => 0), weight: ids.map((_, i) => i + 1) }),
+    row(2, '2017-04-28 07:00:00', { valid: 5, coinId: 0, stageStartId: pad(ids.slice(0, 5)), stageEndId: pad(ids.slice(0, 5)), weight: pad([5, 4, 3, 2, 1]), bannerUrl: 'https://x/img/BBB' }),
+    row(3, '2017-05-01 07:00:00', { valid: 11, bannerUrl: 'https://x/img/CCC' }),
+  ], ids.map((id) => stage(id))), have(ids));
+  assert.deepStrictEqual(r.rows.multi.map((x) => x.multiId), [1, 2]);
+  assert.deepStrictEqual(r.rows.multi[0].stageStartId, ids);
+  assert.deepStrictEqual(r.rows.multi[0].weight, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.deepStrictEqual(r.rows.multi[1].stageStartId, ids.slice(0, 5).concat([0, 0, 0, 0, 0]));
+  assert.deepStrictEqual(r.report.served, ids);
+  assert.deepStrictEqual(r.events.map((e) => [e.eventKey, e.from, e.rows[0].coinId]), [['AAA', '2017-03-20', 0], ['BBB', '2017-04-24', 0]]);
+});
+
 run('stage_needs_map', () => {
   const m = row(1, '2018-03-05 10:00:00', { stageStartId: pad([100, 200]), stageEndId: pad([102, 200]), weight: pad([5, 7]) });
   const stages = [stage(100), stage(101, { stageBinId: 555 }), stage(102), stage(200)];
@@ -200,9 +217,11 @@ run('names_from_wiki', () => {
     row(2, '2018-03-13 10:00:00', { bannerUrl: 'https://x/img/BBB' }),
     row(3, '2018-06-04 10:00:00', { bannerUrl: 'https://x/img/CCC' }), // no wiki period
     row(4, '2018-05-07 07:00:00', { bannerUrl: 'https://x/img/DDD' }), // 07:00 UTC = midnight PDT: the Monday of the period
+    // no period holds its start (the launch row 2017-03-20 vs «Union Cross β Ver» 04-06): the first period starting inside the row
+    row(5, '2018-02-20 07:00:00', { bannerUrl: 'https://x/img/EEE', endTime: '2018-03-12 06:59:59' }),
   ], [stage(100)]), have([100], [], null, { wiki: w }));
   const byKey = Object.fromEntries(r.events.map((e) => [e.eventKey, e.name]));
-  assert.deepStrictEqual(byKey, { AAA: 'Get Moogle Avatar Parts!', BBB: 'Union Cross 4', CCC: undefined, DDD: 'Defeat Flame Core!' });
+  assert.deepStrictEqual(byKey, { AAA: 'Get Moogle Avatar Parts!', BBB: 'Union Cross 4', CCC: undefined, DDD: 'Defeat Flame Core!', EEE: 'Get Moogle Avatar Parts!' });
 });
 
 console.log(failed ? `test-make-multi: ${failed} FAILED` : 'test-make-multi: OK');

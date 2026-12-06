@@ -17,7 +17,10 @@
 //   medalByName (a donor medal id we lack: our one medal of that name and rarity, copies excluded, as make-events / event-boards),
 //   boosterIdByName (a Booster id we did not build: a built copy of the same name, each donor id its own copy, as raid-boards),
 //   ticketByBoardName (41: the currency named by the board, Holiday Draw Ticket / Spooky Cookie / Moogle Points, else Draw
-//   Ticket; the original had one currency renamed by the event, ours are separate currencies: gacha.js TICKET_CURRENCIES).
+//   Ticket; the original had one currency renamed by the event, ours are separate currencies: gacha.js TICKET_CURRENCIES), unless
+//   multi_boards_config.json `ticketByBoard` ({"<boardId>": {ticket, why}}) names the currency of that board (label ticketByBoard;
+//   06-12: the «Completion Rewards» boards of February 2021 paid Moogle Points, as their notices say). Boards sharing one masu row
+//   must resolve to the same ticket, else the build stops (an override never changes the cell of another board silently).
 // - Anything else stops the build with the list of board / cell / reward, unless multi_boards_config.json `standIn` declares the
 //   reward ({"<sel>:<id>": {sel, id, value?, why}}): then the cell pays that existing item, the board gets the label boardStandIn
 //   and the report lists it (for the Notice line). Never silent.
@@ -43,6 +46,7 @@ const KEY_OF = { medal: 'medalId', material: 'materialId', title: 'titleId', ava
 const TICKET_BOARDS = [[/holiday draw ticket/i, 1], [/spooky cookie/i, 2], [/moogle point/i, 3]];
 
 const ticketOf = (boardName) => (TICKET_BOARDS.find(([re]) => re.test(String(boardName || ''))) || [null, 0])[1];
+const TICKETS = 4; // gacha.js TICKET_CURRENCIES: draw, holiday, spooky, moogle
 
 // rows: donor {sphere, sphereArray, sphereMasu} (type 9 rows and theirs); master: our tables (also sphere* for the collision check);
 // boosters: game_data/boosters.json; donorMedals / donorBoosters: the donor medal and emblem tables (name checks); config: standIn
@@ -65,11 +69,17 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
   }
   const boosterCopy = new Map(), copiesUsed = new Map();
   const standIn = config.standIn || {};
+  const ticketByBoard = config.ticketByBoard || {};
+  // the ticket currency of a board's type-41 cells: the config override, else the board name
+  const ticketFor = (s) => (String(s.sphereBoardId) in ticketByBoard ? Number(ticketByBoard[s.sphereBoardId].ticket) : ticketOf(s.boardName));
 
   // {sel, id, value, label?} or {why}
-  function resolve(sel, id, value, boardName) {
+  function resolve(sel, id, value, s) {
     if (ID_FREE.has(sel)) return { sel, id, value };
-    if (sel === 41) { const t = ticketOf(boardName); return { sel, id: t, value, ...(t !== id ? { label: 'ticketByBoardName' } : {}) }; }
+    if (sel === 41) {
+      const t = ticketFor(s);
+      return { sel, id: t, value, ...(String(s.sphereBoardId) in ticketByBoard ? { label: 'ticketByBoard' } : t !== id ? { label: 'ticketByBoardName' } : {}) };
+    }
     if (sel === 3) {
       const own = ourMedal.get(id), d = donorMedal.get(id);
       if (own && (!d || (d.name === own.name && Number(d.rare) === Number(own.rare)))) return { sel, id, value };
@@ -102,7 +112,7 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
   };
   const out = { sphere: [], sphereArray: [], sphereMasu: [], coins: {}, weekCoin: table.weekCoin || {}, eventCoin: table.eventCoin || {},
     openAfter: {}, labels: {} };
-  const report = { boards: 0, cellsBySelect: {}, completionBySelect: {}, labelCounts: {}, medalByName: [], boosterIdByName: [], ticketByBoardName: [],
+  const report = { boards: 0, cellsBySelect: {}, completionBySelect: {}, labelCounts: {}, medalByName: [], boosterIdByName: [], ticketByBoardName: [], ticketByBoard: [],
     standIn: [], held: [], notInCoins: [] };
   const problems = [];
   const inCoins = new Set(), heldIds = new Set();
@@ -115,6 +125,12 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
       if (inCoins.has(id)) problems.push(`board ${id}: listed twice in coins`);
       inCoins.add(id);
     }
+  }
+  for (const [id, o] of Object.entries(ticketByBoard)) {
+    const t = Number(o && o.ticket);
+    if (!(Number.isInteger(t) && t >= 0 && t < TICKETS)) problems.push(`board ${id}: ticketByBoard ticket ${o && o.ticket} is not 0..${TICKETS - 1}`);
+    if (!inCoins.has(Number(id))) problems.push(`board ${id}: in ticketByBoard but not handed out`);
+    else if (!(sphereOf.get(Number(id)) && (masuOf.get(sphereOf.get(Number(id)).masuId) || { rewardSelect: [] }).rewardSelect.includes(41))) problems.push(`board ${id}: in ticketByBoard but has no ticket (41) cell`);
   }
   const masuDone = new Map(), arryDone = new Set();
   const pushBoard = (s, a, masu, labels) => {
@@ -146,7 +162,7 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
     // resolved once, every board sharing it gets its labels
     const done = masuDone.get(s.masuId);
     if (done) {
-      if (done.ticket !== ticketOf(s.boardName) && done.masu.rewardSelect.includes(41)) problems.push(`board ${id}: shares masu ${s.masuId} with board ${done.board}, whose name names another ticket`);
+      if (done.ticket !== ticketFor(s) && done.masu.rewardSelect.includes(41)) problems.push(`board ${id}: shares masu ${s.masuId} with board ${done.board}, whose ticket (name or ticketByBoard) is another one`);
       pushBoard(s, a, null, done.labels);
       continue;
     }
@@ -157,11 +173,11 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
       if (!sel) continue;
       const by = i === MASU - 1 ? report.completionBySelect : report.cellsBySelect;
       by[sel] = (by[sel] || 0) + 1;
-      let r = resolve(sel, rid, value, s.boardName);
+      let r = resolve(sel, rid, value, s);
       if (r.why) {
         const decl = standIn[`${sel}:${rid}`];
         if (!decl) { problems.push(`board ${id} cell ${i}: rewardSelect ${sel} id ${rid}: ${r.why}`); continue; }
-        const v = resolve(Number(decl.sel), Number(decl.id), decl.value ?? value, s.boardName);
+        const v = resolve(Number(decl.sel), Number(decl.id), decl.value ?? value, s);
         if (v.why || v.label) { problems.push(`board ${id} cell ${i}: stand-in ${decl.sel}:${decl.id} for ${sel}:${rid} does not resolve as it is (${v.why || v.label})`); continue; }
         r = { ...v, label: 'boardStandIn' };
         report.standIn.push({ board: id, cell: i, from: `${sel}:${rid}`, to: `${v.sel}:${v.id}`, why: decl.why || '' });
@@ -171,7 +187,7 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
       masu.rewardId[i] = r.id;
       masu.rewardValue[i] = r.value;
     }
-    masuDone.set(s.masuId, { board: id, masu, labels, ticket: ticketOf(s.boardName) });
+    masuDone.set(s.masuId, { board: id, masu, labels, ticket: ticketFor(s) });
     pushBoard(s, a, masu, labels);
   }
   for (const id of Object.keys(heldBoards).map(Number)) if (!heldIds.has(id)) problems.push(`board ${id}: in heldBoards but in no coin`);

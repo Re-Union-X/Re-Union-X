@@ -141,7 +141,7 @@ const ONELINER = {
     'Rewards': 'original stage rewards, MVP when alone',
     'Cross Coins': 'one balance that never expires',
     'Cross Boards': 'original costs, the shown event',
-    'Stages': '993 stages on original maps, 81 left out',
+    'Stages': 'original maps; the missing ones left out',
     'Thanks': 'ReLux Team',
   },
   'Event Quests: how they work': {

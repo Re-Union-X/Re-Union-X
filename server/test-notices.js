@@ -805,6 +805,22 @@ for (const x of n.NOTICES) {
     check(t.includes(`${why(/^no map/)} have no surviving map`) && t.includes(`${why(/not imported/)} a map part`) && t.includes(`${why(/^enemy/)} an enemy whose model`), 'Union Cross: left-out reasons counted');
   }
   check(/Heartless Tsum/.test(t) && /Holiday Sleigh/.test(t) && /never replaced/.test(t), 'Union Cross: missing enemy models, no stand-ins');
+  // 06-12: the first event and the stage counts follow the generated files; the launch row of «Union Cross β Ver» (2017-03-20) is
+  // declared as opening before the April 6, 2017 launch; the Completion Rewards ticket override is told
+  {
+    const os = require('os'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'khux-uc-notice-'));
+    const ev = path.join(dir, 'e.json'), rp = path.join(dir, 'r.json');
+    fs.writeFileSync(ev, JSON.stringify({ events: [{ rows: [{ start: '2017-04-12 07:00:00' }] }, { rows: [{ start: '2017-03-20 07:00:00' }] }] }));
+    fs.writeFileSync(rp, JSON.stringify({ served: [1, 2, 3], leftOut: [[4, 'no map'], [5, 'map not imported'], [6, 'enemy 11528 missing'], [7, 'enemy 201901641 missing'], [8, 'enemy 201901641 missing']] }));
+    const f = n.multiNoticeFacts(ev, rp);
+    check(f.first === '2017-03-20' && /^Before \*\*March 20, 2017\*\*, the date of the first Union Cross event \(the \*\*Union Cross β Ver\*\* event, whose data opens before the launch of Union Cross on April 6, 2017\)/.test(n.multiFirstLine(f)), 'Union Cross: first event from the schedule (launch row)');
+    check(!/β Ver/.test(n.multiFirstLine({ ...f, first: '2017-06-26' })), 'Union Cross: no launch clause after April 6, 2017');
+    check(n.multiStageLine(f) === '**3** of the 8 stages are here. **5** are left out: 1 have no surviving map, 1 a map part that is not in the game data, and 3 an enemy whose model is not drawn in this version, the **Heartless Tsum** (1 stage) and the **Holiday Sleigh** (2 stages). They are never replaced by another map or enemy.', 'Union Cross: stage line from the report');
+    const g = n.multiNoticeFacts(path.join(dir, 'none.json'), path.join(dir, 'none.json'));
+    check(g.first === '2017-03-20' && g.served === 1003 && g.out === 95, 'Union Cross: facts of the 06-12 build without the files');
+    fs.rmSync(dir, { recursive: true, force: true });
+    check(/\*\*Completion Rewards\*\* boards of the February 2021 challenges pay \*\*50 Moogle Points\*\*/.test(t) && /seven launch events/.test(t), 'Union Cross: ticket currencies and launch boards told');
+  }
   // every section of the notice has its one-liner (also below 300 words)
   for (const l of (u ? u.body : []).filter((y) => y.startsWith('## '))) {
     const one = l.slice(3).split(' | ')[1];
