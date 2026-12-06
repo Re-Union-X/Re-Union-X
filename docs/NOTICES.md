@@ -297,9 +297,9 @@ The avatar boards of **both genders** are listed; the icon on the card shows whi
 
 The ticket cells pay the currency their event named: Draw Tickets, Holiday Draw Tickets, Spooky Cookies or Moogle Points (the **Completion Rewards** boards of the February 2021 challenges pay **50 Moogle Points**, as their notices say). The seven launch events of April to June 2017 have their own boards, as their notices list them.
 
-Playing **alone**, every chat phrase is already unlocked: the cells that give a chat phrase are recorded only (not original).
+Chat phrases work as in the original: you start with the **20 basic phrases** («Hi!», «Thanks!» …) and every other phrase is unlocked by buying its **Cross Board** cell. The **16 phrases** that no Cross Board of the original data gives are unlocked from the start (not original), so that they can be used at all; the phrases of the boards that are still missing arrive with those boards. A chat phrase cell bought before this update unlocks its phrase at once.
 
-Three boards wait for proof of their Booster and are not handed out yet: **FINAL FANTASY**, **Organization XIII** and the **7★ R Booster** Cross Board.
+The **FINAL FANTASY**, **Organization XIII** and **7★ R Booster** Cross Boards are back. The Medals the first two Boosters strengthen are **deduced** (not original): no original record of their Medal group survives, so **Booster [FINAL FANTASY]** strengthens every Medal of the FINAL FANTASY series (the series of every Medal its original notice lists) and **Booster [Organization XIII]** the Medals that the original data marks with the group all the Medals of the community wiki list share. The **7★ R Booster** strengthens every **7★ Reversed Medal**, as its notice says.
 
 ### Stages — original maps; the missing ones left out
 
@@ -643,7 +643,7 @@ The **Riku & Moogle** 6★ Medal, a drop of the August and September 2019 coin e
 
 The **Boosters** are back: **546 Boosters**, paid by 62 event quests, 267 Event Board cells, 78 Raid Board cells and 89 Avatar Board cells. As in the original game, a Booster raises the damage of the Medals it names, or the slot multipliers of the Keyblade it names, until it expires: you see it in your profile (**Boosters**, with its expiry), as the light-blue **+N%** plate on the Medal Details screen, and in battle. Different Boosters add up.
 
-No original Booster record with its effect values survives: each effect is **rebuilt from the Booster's original description** (the attribute, Upright or Reversed, the group of Medals or the Keyblade it names, and its value). The Medals of a group are the ones the original game data assigns to that Booster.
+No original Booster record with its effect values survives: each effect is **rebuilt from the Booster's original description** (the attribute, Upright or Reversed, the group of Medals or the Keyblade it names, and its value). The Medals of a group are the ones the original game data assigns to that Booster; for **Booster [FINAL FANTASY]** and **Booster [Organization XIII]** (Union Cross) no group record survives and their Medals are **deduced** (not original) from the original notice and the community wiki list (see the **Union Cross** notice).
 
 In the original every Booster expired on a fixed date. Here a Booster lasts, **from the moment you get it**, as many days as it lasted in the original from the start of its event to its expiry (**7 to 32 days**) (not original) (in the original a Booster obtained late in its event lasted less). So a Booster from a past event, a kept event or an older board set works for its full time too. For 250 Boosters whose expiry notice did not survive, the end of their event or board is used as the expiry.
 

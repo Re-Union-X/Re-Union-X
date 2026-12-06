@@ -8,6 +8,7 @@
 'use strict';
 
 const { shownRow, pickStage } = require('./multi-schedule');
+const { nodesOf } = require('./sphere-board-core');
 
 const PHOTON_PORT = Number(process.env.KHUX_PHOTON_PORT || 5055);
 const toMs = (s) => Date.parse(String(s).replace(' ', 'T').replace(/Z?$/, 'Z'));
@@ -26,10 +27,51 @@ function routeMulti(p) {
   }
 }
 
+// Chat phrases (type 31; user 06-12 «like the original», tmp research: donor multiTalk 280 phrases, type 31 paid only by the Cross
+// Boards): a player has the starting set from the beginning (game_data/multi_boards.json talkStart, make-multi-boards.js: the phrases
+// no Cross Board of the original pays = talkIds 1-20 «Hi!», «Thanks!» ..., never a reward, and 16 phrases on no board, kept
+// unlocked {not original}); every other phrase is unlocked by buying its Cross Board cell (grantSphereReward 31 -> unlockTalk).
+// Save: player.multiTalk [talkId] = the phrases unlocked by a cell. Absent in older saves: built once (migrateTalk) from
+// player.multiTalkCells (the cells recorded 06-12) and the type-31 cells of the Cross Boards already bought (player.multiSphere:
+// unlocked nodes, and the completion reward of a complete board). No talkStart (no Cross Board index): every phrase, as no board can
+// unlock one.
+const TALK_SELECT = 31, COMPLETION = 22, CROSS_TYPE = 9;
+function migrateTalk(player, master) {
+  if (Array.isArray(player.multiTalk)) return false;
+  const got = new Set((player.multiTalkCells || []).map(Number).filter(Boolean));
+  const boards = new Map(master('sphere').filter((r) => r.type === CROSS_TYPE).map((r) => [r.sphereBoardId, r]));
+  const masus = new Map(master('sphereMasu').map((r) => [r.masuId, r]));
+  for (const [id, st] of Object.entries(player.multiSphere || {})) {
+    const b = boards.get(Number(id)), m = b && masus.get(b.masuId);
+    if (!m || !st) continue;
+    const open = new Set((st.unlock || []).map(Number));
+    for (const n of open) if (m.rewardSelect[n - 1] === TALK_SELECT && m.rewardId[n - 1]) got.add(m.rewardId[n - 1]);
+    const nodes = nodesOf(master, b);
+    if (nodes.length && nodes.every((n) => open.has(n)) && m.rewardSelect[COMPLETION] === TALK_SELECT && m.rewardId[COMPLETION]) got.add(m.rewardId[COMPLETION]);
+  }
+  player.multiTalk = [...got].sort((a, b) => a - b);
+  return true;
+}
+// a bought type-31 cell: true when the phrase was not unlocked yet (once per phrase)
+function unlockTalk(player, master, talkId) {
+  migrateTalk(player, master);
+  const id = Number(talkId);
+  if (!id || player.multiTalk.includes(id)) return false;
+  player.multiTalk = [...player.multiTalk, id].sort((a, b) => a - b);
+  return true;
+}
+// the phrases offered: the starting set and the unlocked ones, among the multiTalk table (talkStart null: every phrase)
+function talkIdsOf(known, talkStart, unlocked) {
+  if (!Array.isArray(talkStart)) return [...known];
+  const own = new Set([...talkStart, ...(unlocked || [])].map(Number));
+  return known.filter((id) => own.has(id));
+}
+
 // ctx: { ret, send, serverTime, masterRows, userPointData, userKeybladesData, schemaResponse, publicHost, player, savePlayer,
 //        schedule () -> {events, first} | null (game_data/multi_events.json), storyDay () -> 'YYYY-MM-DD' (Story week),
 //        keptKey () -> eventKey | null (player.multiKept), endTime () -> the Story week's end (server clock),
-//        stageTreasures (multiStageId) -> userTreasures, rnd? () -> [0,1), startPhoton? (port, log, address) }
+//        stageTreasures (multiStageId) -> userTreasures, rnd? () -> [0,1), startPhoton? (port, log, address),
+//        boards? () -> game_data/multi_boards.json | null (talkStart) }
 function makeMulti(ctx) {
   const rnd = () => (ctx.rnd ? ctx.rnd() : Math.random());
   const servedIds = () => ctx.masterRows('multiStage').map((r) => r.multiStageId);
@@ -183,20 +225,17 @@ function makeMulti(ctx) {
     };
   }
 
-  // /multi/talk (159, I-299): the player's chat phrases (8 slots of the «Select a chat phrase» screen). A body with multiTalkIds
-  // saves them (only talkIds of the multiTalk table, at most 8, order kept); without a saved list the first 8 phrases of the
-  // table («Hi!», «Thanks!», ...). The client does not let the screen close without one phrase: an empty list softlocked it.
-  const TALK_SLOTS = 8;
-  function talk(body) {
+  // GET /multi/talk (159, I-299): multiTalkIds = the chat phrases the player owns (as the ReLux Team's server, user 06-12): the
+  // starting set and the phrases unlocked by a Cross Board cell (talkIdsOf). The client does not let «Select a chat phrase»
+  // close without one phrase: an empty list softlocked it (I-299), so with no starting set the first phrases of the table.
+  function talk() {
     const known = ctx.masterRows('multiTalk').map((r) => r.talkId).sort((a, b) => a - b);
-    const valid = new Set(known);
     const p = ctx.player;
-    if (Array.isArray(body?.multiTalkIds)) {
-      const ids = body.multiTalkIds.map(Number).filter((id) => valid.has(id)).slice(0, TALK_SLOTS);
-      if (ids.length) { p.multiTalkIds = ids; ctx.savePlayer(); }
-    }
-    const saved = (p.multiTalkIds || []).filter((id) => valid.has(id));
-    return { ret: ctx.ret(), multiTalkIds: saved.length ? saved : known.slice(0, TALK_SLOTS) };
+    if (migrateTalk(p, ctx.masterRows)) ctx.savePlayer();
+    let boards = null;
+    try { boards = ctx.boards ? ctx.boards() : null; } catch (e) { console.log(`[multi] talk: ${e.message}`); }
+    const ids = talkIdsOf(known, boards && boards.talkStart, p.multiTalk);
+    return { ret: ctx.ret(), multiTalkIds: ids.length ? ids : known.slice(0, 20) };
   }
 
   return {
@@ -226,4 +265,4 @@ function makeMulti(ctx) {
   };
 }
 
-module.exports = { makeMulti, routeMulti, PHOTON_PORT };
+module.exports = { makeMulti, routeMulti, PHOTON_PORT, migrateTalk, unlockTalk, talkIdsOf };

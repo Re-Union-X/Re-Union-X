@@ -13,7 +13,9 @@
 //   with a row of our master stops the build.
 // - Every reward cell must pay something of ours: 2 Jewels, 40 Draw Ticket (limitedDrawTicket1) and 41 tickets need no row; 3 medal,
 //   5 material, 7 title, 20 / 23 avatar part, 31 chat phrase (multiTalk talkId), 33 Spirit part, 34 Booster (game_data/boosters.json)
-//   need the id in our table of that kind. Resolutions that change an id, each a board label:
+//   need the id in our table of that kind. A Booster whose record has the label boosterGroupDeduced (its medal group deduced from
+//   the original notice / khuxwiki, user 06-12: FINAL FANTASY, Organization XIII) gives its board that label (Notice line).
+//   Resolutions that change an id, each a board label:
 //   medalByName (a donor medal id we lack: our one medal of that name and rarity, copies excluded, as make-events / event-boards),
 //   boosterIdByName (a Booster id we did not build: a built copy of the same name, each donor id its own copy, as raid-boards),
 //   ticketByBoardName (41: the currency named by the board, Holiday Draw Ticket / Spooky Cookie / Moogle Points, else Draw
@@ -25,9 +27,13 @@
 //   reward ({"<sel>:<id>": {sel, id, value?, why}}): then the cell pays that existing item, the board gets the label boardStandIn
 //   and the report lists it (for the Notice line). Never silent.
 // - multi_boards_config.json `heldBoards` ({"<boardId>": reason}): boards not handed out (no rows, out of `coins`), listed in
-//   report.held (controller 06-12: the FINAL FANTASY, Organization XIII and 7★ R Booster boards, whose Boosters cannot be built).
+//   report.held (06-12: the FINAL FANTASY, Organization XIII and 7★ R Booster boards were held until their Booster groups were
+//   settled; served since fix 2 of 06-12, the list is empty).
+// - Chat phrases (type 31, user 06-12 «like the original»): talkStart = the multiTalk phrases of our master that no type-9 board of
+//   the source pays (talkIds 1-20, the starting set, never a reward, and the 16 phrases on no board): the phrases a player has from
+//   the start; every other phrase is unlocked by buying its cell (multi.js talk).
 // game_data/multi_boards.json = {coins, weekCoin, eventCoin, openAfter: {boardId: openParam} (openId 5: opens when board openParam is
-// complete), labels: {boardId: [label]}, report}.
+// complete), labels: {boardId: [label]}, talkStart: [talkId], report}.
 // Run by make-game-tables.js (patch) after the Boosters and avatar boards, before the reward medal renumbering.
 //   node server/make-multi-boards.js [master folder]
 'use strict';
@@ -60,6 +66,7 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
   const donorMedal = new Map(donorMedals.map((r) => [r.medalId, r]));
   const donorBooster = new Map(donorBoosters.map((r) => [r.emblemId, r]));
   const boosterIds = new Set(Object.keys((boosters && boosters.byId) || {}).map(Number));
+  const groupDeduced = (id) => ((((boosters && boosters.byId) || {})[id] || {}).labels || []).includes('boosterGroupDeduced');
   const boosterByName = (boosters && boosters.byName) || {};
   const medalByName = new Map();
   for (const m of master.medal || []) {
@@ -89,7 +96,7 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
       return { sel, id: hits[0].medalId, value, label: 'medalByName' };
     }
     if (sel === 34) {
-      if (boosterIds.has(id)) return { sel, id, value };
+      if (boosterIds.has(id)) return { sel, id, value, ...(groupDeduced(id) ? { label: 'boosterGroupDeduced' } : {}) };
       if (boosterCopy.has(id)) return { sel, id: boosterCopy.get(id), value, label: 'boosterIdByName' };
       const d = donorBooster.get(id);
       if (!d) return { why: 'Booster not built and not in the donor emblem table' };
@@ -113,7 +120,7 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
   const out = { sphere: [], sphereArray: [], sphereMasu: [], coins: {}, weekCoin: table.weekCoin || {}, eventCoin: table.eventCoin || {},
     openAfter: {}, labels: {} };
   const report = { boards: 0, cellsBySelect: {}, completionBySelect: {}, labelCounts: {}, medalByName: [], boosterIdByName: [], ticketByBoardName: [], ticketByBoard: [],
-    standIn: [], held: [], notInCoins: [] };
+    boosterGroupDeduced: [], standIn: [], held: [], notInCoins: [] };
   const problems = [];
   const inCoins = new Set(), heldIds = new Set();
   const heldBoards = config.heldBoards || {};
@@ -196,6 +203,18 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
   }
   report.boards = out.sphere.length;
   report.notInCoins = [...sphereOf.keys()].filter((id) => !inCoins.has(id)).sort((a, b) => a - b);
+  // chat phrases: on a type-9 board of the source (any, handed out or not) = unlocked by its cell; the rest = the starting set
+  const talkOnBoard = new Set(), talkServed = new Set();
+  const servedMasu = new Set(out.sphere.map((x) => x.masuId));
+  for (const s of sphereOf.values()) {
+    const m = masuOf.get(s.masuId);
+    if (!m) continue;
+    m.rewardSelect.forEach((sel, i) => { if (sel === 31) { talkOnBoard.add(m.rewardId[i]); if (servedMasu.has(m.masuId)) talkServed.add(m.rewardId[i]); } });
+  }
+  const talkIds = (master.multiTalk || []).map((r) => r.talkId).sort((a, b) => a - b);
+  out.talkStart = talkIds.filter((id) => !talkOnBoard.has(id));
+  report.talk = { phrases: talkIds.length, start: out.talkStart.length, onServedBoards: talkIds.filter((id) => talkServed.has(id)).length,
+    onlyOnBoardsNotServed: talkIds.filter((id) => talkOnBoard.has(id) && !talkServed.has(id)).length };
   out.report = report;
   return out;
 }
@@ -252,9 +271,9 @@ function patch(masterDir, gameDir = path.join(__dirname, 'game_data')) {
     const old = fs.existsSync(f) ? readTable(masterDir, t) : [];
     fs.writeFileSync(f, JSON.stringify([...old.filter((x) => !drop[t].has(x[key[t]])), ...r[t]]));
   }
-  const { coins, weekCoin, eventCoin, openAfter, labels, report } = r;
-  fs.writeFileSync(outFile, JSON.stringify({ coins, weekCoin, eventCoin, openAfter, labels, report }));
-  console.log(`multi boards: ${report.boards} Cross Boards (${Object.keys(coins).length} coins), labels ${JSON.stringify(report.labelCounts)}, ${report.standIn.length} stand-in cell(s), ${report.held.length} held board(s), ${report.notInCoins.length} source boards in no coin`);
+  const { coins, weekCoin, eventCoin, openAfter, labels, talkStart, report } = r;
+  fs.writeFileSync(outFile, JSON.stringify({ coins, weekCoin, eventCoin, openAfter, labels, talkStart, report }));
+  console.log(`multi boards: ${report.boards} Cross Boards (${Object.keys(coins).length} coins), labels ${JSON.stringify(report.labelCounts)}, ${report.standIn.length} stand-in cell(s), ${report.held.length} held board(s), ${report.notInCoins.length} source boards in no coin, chat phrases ${JSON.stringify(report.talk)}`);
   return r;
 }
 

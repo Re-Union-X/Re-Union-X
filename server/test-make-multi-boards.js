@@ -158,6 +158,26 @@ run('held_boards_left_out', () => {
   assert.throws(() => buildMultiBoards({ table: table({ 17: [2910001] }), rows: rowsOf([a]), master: master(), boosters, config }), /2910020: in heldBoards but in no coin/);
 });
 
+run('booster_group_deduced_label', () => {
+  // fix 2 (user 06-12): a Booster whose medal group is deduced (FINAL FANTASY, Organization XIII) labels its board
+  const h = board(2910187, { 4: [10, 34, 1802013, 0], 22: [0, 2, 0, 5] });
+  const b2 = { byId: { ...boosters.byId, 1802013: { name: 'Booster [FINAL FANTASY] +25%', labels: ['boosterEffect', 'boosterGroupDeduced'] } }, byName: boosters.byName };
+  const r = buildMultiBoards({ table: table({ 17: [2910001, 2910187] }), rows: rowsOf([plain(), h]), master: master(), boosters: b2 });
+  assert.deepStrictEqual(r.labels, { 2910187: ['boosterGroupDeduced'] });
+  assert.deepStrictEqual(r.report.boosterGroupDeduced, [{ board: 2910187, cell: 4, from: '34:1802013', to: '34:1802013' }]);
+  assert.strictEqual(r.sphereMasu.find((m) => m.masuId === h.masu.masuId).rewardId[4], 1802013, 'the id is unchanged');
+});
+
+run('talk_start_phrases_on_no_board', () => {
+  // the starting set = the multiTalk phrases no type-9 board of the source pays, handed out or not
+  const m = master();
+  m.multiTalk = [1, 2, 337, 338, 339].map((talkId) => ({ talkId }));
+  const other = board(2910030, { 1: [10, 31, 338, 0], 22: [0, 2, 0, 5] }); // in no coin: its phrase is still a board phrase
+  const r = buildMultiBoards({ table: table({ 17: [2910001] }), rows: rowsOf([plain(), other]), master: m, boosters });
+  assert.deepStrictEqual(r.talkStart, [1, 2, 339]);
+  assert.deepStrictEqual(r.report.talk, { phrases: 5, start: 3, onServedBoards: 1, onlyOnBoardsNotServed: 1 });
+});
+
 run('open_after_from_openId5', () => {
   const a = plain(), b = board(2910008, { 1: [10, 2, 0, 5], 22: [0, 2, 0, 5] }, { openId: 5, openParam: 2910001 });
   const c = board(2910009, { 1: [10, 2, 0, 5], 22: [0, 2, 0, 5] }, { openId: 3, openParam: 2910001 }); // stray param: open at start
@@ -193,6 +213,19 @@ if (fs.existsSync(path.join(SRC, 'sphere.json')) && fs.existsSync(TABLE)) {
       assert.strictEqual(r.sphereArray.filter((x) => x.arryId === s.arryId).length, 1, `board ${id}: sphereArray`);
       assert.strictEqual(r.sphereMasu.filter((x) => x.masuId === s.masuId).length, 1, `board ${id}: sphereMasu`);
     }
+    // fix 2 (user 06-12): the FINAL FANTASY, 7★ R Booster and Organization XIII boards are served (Boosters built), none held
+    if (inp.boosters && [1802013, 1807004, 1808001].every((id) => String(id) in inp.boosters.byId)) {
+      assert.deepStrictEqual(r.report.held, []);
+      for (const id of [2910187, 2910283, 2910290]) assert.ok(handed.includes(id), `board ${id} handed out`);
+      assert.deepStrictEqual(r.labels[2910187], ['boosterGroupDeduced']);
+      assert.deepStrictEqual(r.labels[2910290], ['boosterGroupDeduced']);
+      assert.strictEqual(r.labels[2910283], undefined, '7★ R: group code 180702 of the donor, as Prime 7★');
+    }
+    // chat phrases: talkIds 1-20 and the 16 on no board are the starting set (research 06-12)
+    if (inp.master.multiTalk.length === 280) {
+      assert.deepStrictEqual(r.talkStart, [...Array.from({ length: 20 }, (_, i) => i + 1), 103, 104, 105, 106, 107, 108, 141, 142, 143, 144, 149, 150, 151, 152, 176, 204]);
+    }
+    console.log(`  real: talk ${JSON.stringify(r.report.talk)}, held ${r.report.held.length}`);
     console.log(`  real: ${r.sphere.length} boards, cells by rewardSelect ${JSON.stringify(r.report.cellsBySelect)}, labels ${JSON.stringify(r.report.labelCounts)}`);
   });
 } else console.log('skip real_files (private source or cross_boards.json absent)');

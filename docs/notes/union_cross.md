@@ -203,7 +203,13 @@ Spec `docs/superpowers/specs/2026-12-06-union-cross-part2-cross-boards-design.md
 - **Chained boards.** `openAfter` (openId 5): a board opens when its `openParam` board is complete.
 - **Timed boards.** The timed openings (Thumper 8-9, Darkgnaw, Booster [Org XIII]) are simply handed out with their coin.
 - **Gender boards.** kindId 0 / 1 / 2 are all handed out (the client does not filter; the card shows a gender icon).
-- **Chat phrases.** Reward type 31 (chat phrase) is recorded only: alone, every phrase is already unlocked.
+- **Chat phrases (user 06-12 «like the original»).** `/multi/talk` answers the phrases the player owns (`multiTalkIds`, as the ReLux
+  server): `talkStart` of `multi_boards.json` (make-multi-boards: the `multiTalk` phrases no type-9 board of the source pays = talkIds
+  1-20, the starting set, never a reward, plus 16 phrases on no board, unlocked {not original}) and `player.multiTalk` (a bought type-31
+  cell, `grantSphereReward` -> `multi.js unlockTalk`, once per phrase). Older saves: `player.multiTalk` is built once from
+  `multiTalkCells` (06-12 records) and the type-31 cells of the boards already bought (`multiSphere`, completion included). No
+  `talkStart` (no index, or one written before this change): every phrase. 30 phrases are only on boards not served yet. The earlier
+  reading «8 equipped slots» (I-299) was a guess: bench the «Select a chat phrase» screen with a list longer than 8.
 - **Ticket cells (41).** The currency named by the board (`ticketByBoardName`), else `ticketByBoard` in `multi_boards_config.json`
   (label `ticketByBoard`): the «Completion Rewards» boards 2911064 / 2911075 / 2911085 of the Monday challenges of 2021-02-08 / 15 / 22
   pay 50 **Moogle Points** (notices: «Complete the challenge and receive 50 Moogle Points»), not Draw Tickets. 2911064 and 2911085
@@ -213,8 +219,13 @@ Spec `docs/superpowers/specs/2026-12-06-union-cross-part2-cross-boards-design.md
   own coin `event:<eventKey>` (as `event:oTSUNaweb`) with its 49 boards (2900001-05, 2900006-13, 2900014-23, 2910024-31, 2910032-41,
   2910042-45, 2910046-49). Unassigned 101 -> 52 (Faline / Baymax / Pascal / Gems / New Year's Chirithy Hat: no maps; Starry Ribbon:
   Holiday Sleigh not drawn). Built with a schedule lacking the launch events the boards stay unassigned.
-- **Held boards.** `report.held`: FINAL FANTASY, Organization XIII and the 7★ R Booster Cross Boards wait for proof of their Booster
-  (`heldBoards` in `multi_boards_config.json`); they are in no coin list.
+- **Held boards.** `report.held` / `heldBoards` (`multi_boards_config.json`): empty since fix 2 of 06-12. The FINAL FANTASY
+  (2910187), 7★ R Booster (2910283) and Organization XIII (2910290) boards are served with their Boosters (private
+  `build_boosters.py`): Organization XIII = medal code 181111 (on every khuxwiki medal), FINAL FANTASY = code 180223 of ours on the
+  donor FF-series (code 7) names, both labelled `boosterGroupDeduced` (board label, Notice line); 7★ R = donor code 180702 (only on
+  7★ Reversed rows; its sibling 180701 only on 7★ Speed rows = JP «★7 SPEEDブースト» of 2018-07-02), covering every 7★ Reversed
+  medal of ours as notice 42157 says, as Prime 7★ (180771). A medal row holds 3 codes: Prime - Illustrated Roxas / Axel 7★ R get
+  180702 and 180771, no room for 181111.
 - **Save keys.** `player.multiSphere {boardId: {id, unlock[], getDatetime}}` (kept for good: progress returns with the coin) and
   `player.multiSphereSent [boardId]` (the type-9 boards the client holds as far as the server knows).
 - **Notice / catalog.** Notice «Union Cross» section «Cross Boards»; each Union Cross Catalog card shows its board count.

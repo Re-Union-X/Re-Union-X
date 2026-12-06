@@ -3484,9 +3484,10 @@ function grantSphereReward(masu, i, boardId) {
   // a Booster cell (Event or Raid Board, Events Part 6): once per board cell, ever (boosters.js)
   else if (sel === 34) playerBoosters().grant(id, { board: boardId === undefined ? masu.sphereBoardId : Number(boardId), cell: i });
   else if (sel === 40) grantItem(40, id, val);
+  // a chat phrase (Cross Boards, user 06-12 «like the original»): unlocked once, then offered by /multi/talk (multi.js)
   else if (sel === 31) {
-    player.multiTalkCells = [...new Set([...(player.multiTalkCells || []), id])];
-    console.log(`  [sphere] chat phrase ${id} recorded (every phrase is already unlocked in solo play)`);
+    const added = require('./multi').unlockTalk(player, masterRows, id);
+    console.log(`  [sphere] chat phrase ${id} ${added ? 'unlocked' : 'already unlocked'}`);
   } else console.log(`  [sphere] premio rewardSelect ${sel} (id ${id}) non gestito`);
 }
 
@@ -6990,6 +6991,7 @@ function multi() {
     stageTreasures: (multiStageId) => { multiPoiFor(multiStageId); return startTreasures({ stageId: multiStageId }); }, // also player.chestDrops for the clear
     stageEnemyDrops: multiEnemyDrops, // also player.enemyDrops for the clear
     absUrl: (u) => (String(u || '').startsWith('/') ? WEB_BASE + u : u), // the card path of the multi row (make-multi.js)
+    boards: multiBoardsData, // talkStart: the chat phrases owned from the start (make-multi-boards.js)
   });
 }
 // POI of a Union Cross stage: game_data/multi_poi.json (the map import, keyed by map key = stageBinId || multiStageId, as

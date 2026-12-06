@@ -26,6 +26,8 @@ Cross Coins, so the mode is complete: play the event, earn coins, spend them on 
 6. **Chat-phrase rewards (type 31) are recorded only**: every one of the 280 `multiTalk` phrases stays available in `/multi/talk`
    as today; the cell can be bought and counts as taken, with no other effect; Notice line «in solo play every chat phrase is
    already unlocked».
+   **Superseded 06-12 (user, fix 2): «like the original»**: phrases 1-20 + the 16 on no board are owned from the start, every
+   other phrase is unlocked by buying its cell (`/multi/talk` = the owned phrases; docs/notes/union_cross.md «Chat phrases»).
 
 ## Goals
 

@@ -242,12 +242,12 @@ function wiring() {
   const type9 = new Set(t.masterRows('sphere').filter((r) => r.type === 9).map((r) => r.sphereBoardId));
   const cross = (list) => list.map((d) => d.sphereBoardId).filter((id) => type9.has(id) || (id >= 2999001 && id <= 2999999));
 
-  run('wiring_type31_recorded_type40_paid', () => {
+  run('wiring_type31_unlocked_type40_paid', () => {
     const m = masu(2999005, [[1, 31, 120, 1], [1, 40, 0, 2]], [2, 0, 1]);
     const tickets = p.limitedDrawTicket1 || 0;
     quiet(() => t.grantSphereReward(m, 0, 2999005));
     quiet(() => t.grantSphereReward(m, 0, 2999005));
-    assert.deepStrictEqual(p.multiTalkCells, [120], 'recorded once');
+    assert.deepStrictEqual(p.multiTalk, [120], 'chat phrase unlocked once (user 06-12)');
     quiet(() => t.grantSphereReward(m, 1, 2999005));
     assert.strictEqual(p.limitedDrawTicket1, tickets + 2, 'Draw Tickets paid');
   });
