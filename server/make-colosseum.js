@@ -667,7 +667,9 @@ function artLines(boardIds) {
 // Details -> CATALOG_URL (colosseum-pages.js), a tap opens the Training Grounds quest CATALOG_STAGE of make-special (the stage of
 // the Raid and Event Catalog banners too); the card game_data/colosseum_img/6000.png (recon/tools/make_special_banners.py
 // --section colosseum). After a change of the cards bump COLOSSEUM_IMG_VERSION, then the master revision.
-const CATALOG_EV = 6000, CATALOG_STAGE = 970000, CATALOG_URL = '/web/colosseum/catalog', COLOSSEUM_IMG_VERSION = 3;
+// CATALOG_IMG: the banner's file colosseum_img/<CATALOG_IMG>.png (make_special_banners.py COLOSSEUM_CATALOG_IMG), not <CATALOG_EV>.png:
+// the season cards are <colosseumStageId>.png and the 2020-08 season is 6000 (its card overwrote the banner until 06-12; version 4)
+const CATALOG_EV = 6000, CATALOG_STAGE = 970000, CATALOG_URL = '/web/colosseum/catalog', COLOSSEUM_IMG_VERSION = 4, CATALOG_IMG = 'catalog';
 const RANGES = {
   colosseumStage: ['colosseumStageId', 1, 9999], colosseum: ['colosseumId', 1, 99999],
   stage: ['id', 81001, 81999], // stageKind 3, stageId YYYYMMNN
@@ -1290,7 +1292,7 @@ function catalogEvStage(masterStage) {
   if (!(masterStage || []).some((r) => r.stageId === CATALOG_STAGE)) return null;
   const { evStageRow } = require('./make-raid');
   const row = evStageRow(CATALOG_EV, [CATALOG_STAGE], { eventType: 0, detailUrl: CATALOG_URL });
-  row.bannerUrl = `/web/colosseum/img/v${COLOSSEUM_IMG_VERSION}/${CATALOG_EV}.png`;
+  row.bannerUrl = `/web/colosseum/img/v${COLOSSEUM_IMG_VERSION}/${CATALOG_IMG}.png`;
   return row;
 }
 
@@ -1360,5 +1362,5 @@ function patch(masterDir, opts = {}) {
 // node make-colosseum.js [master_dir] [1.1.3 data folder]
 if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'), { dir: process.argv[3] || undefined });
 
-module.exports = { schemaRow, REVAMP_FIRST, MASTER_BASE_APPROVED, RELUX_MEDAL, SEASONS, GEN_STAGE_IDS, COPY_STAGES, COPY_STAGE_IDS, copyPairs, DEFAULT_RELUX, readRelux, DEFAULT_RELUX_ENEMY, readReluxEnemies, reluxShape, monthBase, schemaRowOf, stageEnemyFiles, readStageEnemies, ruleRow, SEASON_BOARDS, BONUS_TIER, BOARD_ART, PENDING_ART, artLines, CATALOG_EV, CATALOG_STAGE, CATALOG_URL, COLOSSEUM_IMG_VERSION, catalogEvStage, RANGES, DEFAULT_2016, START, END, seasonRows, patch, readSource, cutoffRound, bracketsOf, thresholdsOf, rankedOf,
+module.exports = { schemaRow, REVAMP_FIRST, MASTER_BASE_APPROVED, RELUX_MEDAL, SEASONS, GEN_STAGE_IDS, COPY_STAGES, COPY_STAGE_IDS, copyPairs, DEFAULT_RELUX, readRelux, DEFAULT_RELUX_ENEMY, readReluxEnemies, reluxShape, monthBase, schemaRowOf, stageEnemyFiles, readStageEnemies, ruleRow, SEASON_BOARDS, BONUS_TIER, BOARD_ART, PENDING_ART, artLines, CATALOG_EV, CATALOG_STAGE, CATALOG_URL, COLOSSEUM_IMG_VERSION, CATALOG_IMG, catalogEvStage, RANGES, DEFAULT_2016, START, END, seasonRows, patch, readSource, cutoffRound, bracketsOf, thresholdsOf, rankedOf,
   PART3_ENEMY_IDS, PART3B_ENEMY_IDS, PART4_ENEMY_IDS, MONTH_COPY_OF, ENEMY_RANGES, acceptedShape, enemyRows, STAGE_TEMPLATE, MEDAL, SKILL_LV, BRACKETS8, BRACKETS9, BRACKETS12, BRACKETS12RX, BRACKETS16, BRACKETS2, RELUX_RANKING, rankItem, ENDLESS, ERA17, ERA18, ERA19, ERA20, ERA20_PLAYERS, ERAS, eraOf, makeEra, reluxRewardRows, REWARD_BASE, REWARD_BLOCK, REWARD_FIRST_RANKING };

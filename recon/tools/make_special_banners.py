@@ -6,10 +6,11 @@
         -> server/game_data/special_img/<evStageId>.png and <evStageId>-kept.png (git-ignored)
         -> raid section: server/game_data/raid_img/8000.png (Raid Catalog banner) and <evStageId>-kept.png (git-ignored)
         -> event section: server/game_data/event_img/20000.png (Event Catalog banner) and <evStageId>-kept.png (git-ignored)
-        -> colosseum section: server/game_data/colosseum_img/6000.png (Coliseum Catalog banner) and <colosseumStageId>.png
+        -> colosseum section: server/game_data/colosseum_img/catalog.png (Coliseum Catalog banner) and <colosseumStageId>.png
            (the season cards of the catalogue page; git-ignored)
         -> game section: server/game_data/catalog_img/5000.png (Game Catalog banner, git-ignored)
-        -> multi section: server/game_data/multi_img/<eventKey>.png (Union Cross Catalog cards and panel banners) and 0.png
+        -> multi section: server/game_data/multi_img/<eventKey>.png (Union Cross Catalog cards and panel banners), 0.png and
+           catalog.png (the Union Cross Catalog banner of the Game Catalog hub)
 
 Event section (Events Part 1, Task 6; run after make_event_banners.py, whose event cards it reads; not part of «all»): the
 Event Catalog banner (server/event_config.json catalogEvStage, 20000), its own design (user 06-11: never the Raid Catalog
@@ -1223,6 +1224,9 @@ def build_avatar(evstage, event_img, cards_dir=None, coin=None):
 # Events tab). Output: server/game_data/colosseum_img (git-ignored). After a change bump COLOSSEUM_IMG_VERSION (server/make-colosseum.js),
 # then the master revision.
 COLOSSEUM_CATALOG_EV = 6000
+# the catalogue banner's file, colosseum_img/<COLOSSEUM_CATALOG_IMG>.png (make-colosseum.js CATALOG_IMG): not <evStage>.png, since
+# the seasons' cards are <colosseumStageId>.png and the 2020-08 season is 6000 (its card overwrote the banner until 06-12)
+COLOSSEUM_CATALOG_IMG = 'catalog'
 COLOSSEUM_CATALOG_TITLE, COLOSSEUM_CATALOG_SUB = 'COLISEUM CATALOG', 'Every Coliseum season, one a month'
 COLOSSEUM_SEASON_SUB = 'Coliseum season'
 COLOSSEUM_TOP, COLOSSEUM_BOT = (70, 150, 226), (10, 36, 104)     # Olympus sky blue -> deep navy
@@ -1317,10 +1321,14 @@ def colosseum_seasons(make_js=COLOSSEUM_MAKE):
 
 
 def build_colosseum(out_dir, seasons=None, pieces=None):
-    """writes out_dir/6000.png (the Coliseum Catalog banner) and <colosseumStageId>.png per season; -> counts catalog / seasons"""
-    os.makedirs(out_dir, exist_ok=True)
-    save_catalog(colosseum_option('A', pieces), os.path.join(out_dir, '%d.png' % COLOSSEUM_CATALOG_EV))
+    """writes out_dir/<COLOSSEUM_CATALOG_IMG>.png (the Coliseum Catalog banner) and <colosseumStageId>.png per season; -> counts
+    catalog / seasons"""
     seasons = colosseum_seasons() if seasons is None else seasons
+    clash = [sid for _, sid in seasons if str(sid) == COLOSSEUM_CATALOG_IMG]
+    if clash:
+        raise ValueError('season %s has the file name of the Coliseum Catalog banner' % clash[0])
+    os.makedirs(out_dir, exist_ok=True)
+    save_catalog(colosseum_option('A', pieces), os.path.join(out_dir, '%s.png' % COLOSSEUM_CATALOG_IMG))
     for month, sid in seasons:
         save_catalog(colosseum_season_card(month, pieces), os.path.join(out_dir, '%d.png' % sid))
     return {'catalog': 1, 'seasons': len(seasons)}
@@ -1400,6 +1408,15 @@ def _game_glow(im, box, colour, alpha, blur):
     return _game_screen(im, inner_clip(g.filter(ImageFilter.GaussianBlur(blur))))
 
 
+def _rim_light(im, piece, xy, colour, alpha=200):
+    """im with a soft rim light of colour screened round the outline of piece placed at xy (the piece itself not drawn)"""
+    rim = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    rim.alpha_composite(piece, (int(xy[0]), int(xy[1])))
+    edge = Image.new('RGBA', im.size, tuple(colour) + (0,))
+    edge.putalpha(rim.getchannel('A').filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4)).point(lambda v: v * alpha // 255))
+    return _game_screen(im, edge)
+
+
 def _game_sparkle(im, pts, colour):
     """four-point twinkles with a soft halo"""
     L = Image.new('RGBA', (640 * S, 140 * S), (0, 0, 0, 0))
@@ -1449,11 +1466,8 @@ def game_option(style='A', pieces=None):
             continue
         a = -math.pi / 2 + 2 * math.pi * i / 5
         x, y = cx0 + math.cos(a) * rx, cy0 + math.sin(a) * ry
-        rim = Image.new('RGBA', im.size, (0, 0, 0, 0))                    # a rim light in the catalogue's colour behind the coin
-        rim.alpha_composite(coin, (int(x - coin.width / 2), int(y - coin.height / 2)))
-        edge = Image.new('RGBA', im.size, GAME_HUE[key] + (0,))
-        edge.putalpha(rim.getchannel('A').filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(4)).point(lambda v: v * 200 // 255))
-        im = paste_shadowed(_game_screen(im, edge), coin, (x - coin.width / 2, y - coin.height / 2), blur=2, alpha=110, colour=(0, 0, 20))
+        xy = (x - coin.width / 2, y - coin.height / 2)                    # a rim light in the catalogue's colour behind the coin
+        im = paste_shadowed(_rim_light(im, coin, xy, GAME_HUE[key]), coin, xy, blur=2, alpha=110, colour=(0, 0, 20))
     shadow = dict(blur=4, alpha=150, colour=(10, 0, 30))
     if mog is not None:
         im = paste_shadowed(im, mog, (458 - mog.width / 2, 140 - 128 / 2 - 2 - mog.height / 2), **shadow)
@@ -1712,10 +1726,79 @@ def multi_source(key, src_dirs):
     return None
 
 
-def build_multi(events, src_dirs, out):
+# Union Cross Catalog banner (user 06-12, proposal B of tmp/uc_catalog_banner): the card of the Union Cross Catalog on the Game Catalog
+# hub (server.js gameCatalogCards), game_data/multi_img/<MULTI_CATALOG_KEY>.png. Art: the five Union emblems of the game UI
+# (cocostudio/publish/Union_01..05.png: Ursus, Anguis, Unicornis, Vulpeus, Leopardus) on an arc of light around a large Cross Coin
+# (reward type 32: coin_icons/cross.png of make_coin_icons.py, else the JP img/incentive/IncentiveIcon_32.png), each with a rim
+# light in its Union's colour, on blue -> violet with rays; then the family finish. Local game files only (never in the repo); a
+# missing piece is left out with a WARNING. MULTI_CATALOG_KEY is not an event key (build_multi refuses one that is) and passes
+# multi-pages.js KEY_RE (the same name as multi-pages.js CATALOG_KEY).
+MULTI_CATALOG_KEY = 'catalog'
+MULTI_CATALOG_TITLE, MULTI_CATALOG_SUB = 'UNION CROSS CATALOG', 'Every Union Cross event and its quests'
+MULTI_TOP, MULTI_BOT = (70, 110, 230), (30, 14, 96)
+MULTI_INK = (14, 10, 60)
+MULTI_TITLE_RIGHT = 430
+MULTI_RING = (538, 74, 78, 46)       # arc of light: centre x, y, radii; the emblems on its upper half, the coin in the middle
+MULTI_UNION_HUES = ((90, 220, 200), (200, 200, 255), (255, 90, 80), (255, 130, 200), (230, 220, 90))
+MULTI_CROSS_COIN = os.path.join(REPO, 'server', 'game_data', 'coin_icons', 'cross.png')
+
+
+def multi_pieces():
+    """{'coin', 'unions' [5]}: paths of the original pieces (None when not on disk)"""
+    def cocos(name):
+        try:
+            import private_tools
+            return private_tools.local_path('jp_data', 'cocostudio', 'publish', name)
+        except Exception:  # noqa: BLE001 - no local data
+            return None
+    coin = MULTI_CROSS_COIN if os.path.exists(MULTI_CROSS_COIN) else jp_img('incentive', 'IncentiveIcon_32.png')
+    return {'coin': coin, 'unions': [cocos('Union_0%d.png' % i) for i in range(1, 6)]}
+
+
+def _multi_piece(path, what, height):
+    if not path or not os.path.exists(path):
+        warn('%s left out of the Union Cross Catalog banner: %s not found' % (what, path))
+        return None
+    im = game_image(path)
+    im = im.crop(im.getbbox())
+    return im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS)
+
+
+def multi_option(style='B', pieces=None):
+    """640x140 RGBA of the Union Cross Catalog card: the five Union emblems on an arc around the Cross Coin, the family finish"""
+    if style != 'B':
+        raise ValueError('multi style %r' % style)
+    _ART_BOXES.clear()
+    pieces = pieces if pieces is not None else multi_pieces()
+    cx, cy, rx, ry = MULTI_RING
+    im = background(MULTI_TOP, MULTI_BOT, ray=(220, 230, 255), centre=(530, 72), n=20, ray_alpha=28)
+    im = _game_glow(im, (430, -10, 640, 150), (200, 220, 255), 150, 20)
+    ring = Image.new('RGBA', (640 * S, 140 * S), (0, 0, 0, 0))
+    ImageDraw.Draw(ring).ellipse(((cx - rx) * S, (cy - ry) * S, (cx + rx) * S, (cy + ry) * S), outline=(220, 240, 255, 120), width=3 * S)
+    im = _game_screen(im, ring.resize((640, 140), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.2)))
+    for i, (p, hue) in enumerate(zip(pieces.get('unions') or [None] * 5, MULTI_UNION_HUES)):
+        e = _multi_piece(p, 'Union emblem %d' % (i + 1), 40)
+        if e is None:
+            continue
+        a = math.pi * (1.0 + i / 4)   # left -> top -> right
+        xy = (cx + math.cos(a) * rx - e.width / 2, cy + math.sin(a) * ry * 1.05 - e.height / 2 + 6)
+        im = paste_shadowed(_rim_light(im, e, xy, hue), e, xy, blur=2, alpha=110, colour=(0, 0, 30))
+    c = _multi_piece(pieces.get('coin'), 'Cross Coin', 74)
+    if c is not None:
+        xy = (cx - c.width / 2, cy - 26)
+        im = paste_shadowed(_rim_light(im, c, xy, (150, 220, 255)), c, xy, blur=3, alpha=130, colour=(0, 0, 30))
+    im = _game_sparkle(im, [(cx, 18, 1.6), (600, 120, 1.4), (458, 116, 1.2)], (240, 245, 255))
+    return family_finish(left_shade(im, (10, 8, 50), 165, 420), MULTI_CATALOG_TITLE, MULTI_CATALOG_SUB, MULTI_INK, MULTI_TITLE_RIGHT)
+
+
+def build_multi(events, src_dirs, out, pieces=None):
     """one 640x140 card per event of game_data/multi_events.json: game_data/multi_img/<trimmed eventKey>.png (multi-pages.js imgKey;
     three original keys end with a space): the original banner (900x200 / 640x140, make_banner_images.fit), else a plate with the
-    event's name; 0.png = the plate of a missing card. -> {original, missing [keys]}"""
+    event's name; 0.png = the plate of a missing card; <MULTI_CATALOG_KEY>.png = the Union Cross Catalog banner (multi_option).
+    -> {original, missing [keys], catalog (path)}"""
+    clash = [e['eventKey'] for e in events if str(e['eventKey']).strip() in (MULTI_CATALOG_KEY, '0')]
+    if clash:
+        raise ValueError('Union Cross event key %r is the name of the catalogue banner / plate' % clash[0])
     os.makedirs(out, exist_ok=True)
     n, missing = 0, []
     for e in events:
@@ -1729,7 +1812,9 @@ def build_multi(events, src_dirs, out):
             missing.append(key)
         im.save(os.path.join(out, key + '.png'), optimize=True)
     mbi.plate('Union Cross', *MULTI_PLATE).save(os.path.join(out, '0.png'), optimize=True)
-    return {'original': n, 'missing': missing}
+    cat = os.path.join(out, MULTI_CATALOG_KEY + '.png')
+    save_catalog(multi_option('B', pieces), cat)
+    return {'original': n, 'missing': missing, 'catalog': cat}
 
 
 def main():
@@ -1766,7 +1851,7 @@ def main():
     ap.add_argument('--event-img', default=os.path.join(REPO, 'server', 'game_data', 'event_img'),
                     help='the event cards of make_event_banners.py (run it first); output goes here too')
     ap.add_argument('--colosseum-img', default=os.path.join(REPO, 'server', 'game_data', 'colosseum_img'),
-                    help='colosseum section: output folder of the Coliseum Catalog banner 6000.png and the season cards')
+                    help='colosseum section: output folder of the Coliseum Catalog banner catalog.png and the season cards')
     ap.add_argument('--catalog-img', default=os.path.join(REPO, 'server', 'game_data', 'catalog_img'),
                     help='game section: output folder of the Game Catalog banner 5000.png')
     ap.add_argument('--catalog-style', help='build only these catalogue cards in the chosen option, e.g. special=B,raid=A,event=C '
@@ -1797,8 +1882,9 @@ def main():
         with open(a.multi_index, encoding='utf-8') as f:
             evs = json.load(f).get('events') or []
         mr = build_multi(evs, a.multi_src or MULTI_SRC, a.multi_img)
-        print('union cross cards: %d originals, %d plates (banner not found: %s) -> %s (bump multi-pages.js MULTI_IMG_VERSION after a '
-              'change, then the master revision)' % (mr['original'], len(mr['missing']), ', '.join(mr['missing']) or 'none', a.multi_img))
+        print('union cross cards: %d originals, %d plates (banner not found: %s), catalogue banner %s -> %s (bump multi-pages.js '
+              'MULTI_IMG_VERSION after a change of the event cards, then the master revision)'
+              % (mr['original'], len(mr['missing']), ', '.join(mr['missing']) or 'none', os.path.basename(mr['catalog']), a.multi_img))
         return
     if a.section == 'colosseum':
         cr = build_colosseum(a.colosseum_img)

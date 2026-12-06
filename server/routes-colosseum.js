@@ -29,7 +29,7 @@ const rules = require('./colosseum-rules');
 const ranked = require('./ranked-rewards');
 const calendar = require('./calendar-util');
 const core = require('./sphere-board-core');
-const { SEASONS, COPY_STAGES, SEASON_BOARDS, BONUS_TIER, CATALOG_EV, COLOSSEUM_IMG_VERSION, rankedOf } = require('./make-colosseum');
+const { SEASONS, COPY_STAGES, SEASON_BOARDS, BONUS_TIER, CATALOG_EV, CATALOG_IMG, COLOSSEUM_IMG_VERSION, rankedOf } = require('./make-colosseum');
 const { bracketText } = require('./routes-hsc');
 const { deliverReward } = require('./raid-rewards');
 
@@ -443,7 +443,7 @@ function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAt
       const st = stageState(stageId), row = stageRows.find((r) => r.stageId === stageId);
       return { stageId, useAp: Number(row && row.useAp) || 0, score: st.score, playStatus: st.playStatus, clearMissionIds: st.clearMissionIds || [] };
     });
-    return [{ stages, eventStageId: CATALOG_EV, showIcon: 1, bannerUrl: `${webBase}/web/colosseum/img/v${COLOSSEUM_IMG_VERSION}/${CATALOG_EV}.png`, eventType: 0,
+    return [{ stages, eventStageId: CATALOG_EV, showIcon: 1, bannerUrl: `${webBase}/web/colosseum/img/v${COLOSSEUM_IMG_VERSION}/${CATALOG_IMG}.png`, eventType: 0,
       status: 1, endTime: serverTimeAt(clock.weekEnd(realMs)), newStageId: 0, isLock: 0,
       complete: stages.every((x) => [1, 2, 3].every((m) => (x.clearMissionIds || []).includes(m))) ? 1 : 0 }];
   }

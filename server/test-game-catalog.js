@@ -206,6 +206,11 @@ function wiring() {
     const keys = [...html.matchAll(/id="c-([a-z]+)"/g)].map((m) => m[1]);
     const multiOn = t.gameCatalogCards().some((c) => c.key === 'multi'); // Union Cross Catalog (I-056): with game_data/multi_events.json
     assert.deepStrictEqual(keys, ['colosseum', 'raid', 'event', ...(multiOn ? ['multi'] : []), ...(avatarId ? ['avatar'] : []), 'special']);
+    // the catalogue banners of the cards (user 06-12): the Coliseum Catalog's own file (not the 2020-08 season card 6000.png), the Union
+    // Cross Catalog's own banner (not the kept / first event's card)
+    const cardImg = Object.fromEntries(t.gameCatalogCards().map((c) => [c.key, c.img]));
+    assert.ok(/^\/web\/colosseum\/img\/v\d+\/catalog\.png$/.test(cardImg.colosseum), `Coliseum card banner ${cardImg.colosseum}`);
+    if (multiOn) assert.ok(/^\/web\/multi\/img\/v\d+\/catalog\.png$/.test(cardImg.multi), `Union Cross card banner ${cardImg.multi}`);
     assert.ok(/id="c-colosseum"[^]*?<div class="ct">\d+ seasons<\/div><div class="pg"><img[^>]*>Kept: Coliseum · April 2016<\/div>[^]*?<small>(<img[^>]*>)?<span class="wt"><span class="wp">Coliseum Coins<\/span> · <span class="wp">Apr 2016<\/span><\/span><\/small>/.test(html), 'Coliseum card: seasons, kept season, its coins');
     assert.ok(/id="c-raid"[^]*?<div class="ct">[\d,]+ raids[^<]*<\/div><div class="pg no">No raid kept<\/div>[^]*?<small>(<img[^>]*>)?Raid Coins<\/small>/.test(html), 'Raid card');
     assert.ok(/id="c-event"[^]*?<div class="ct">[\d,]+ events<\/div>[^]*?<small>(<img[^>]*>)?Event Coins<\/small>/.test(html), 'Event card');

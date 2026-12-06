@@ -621,7 +621,7 @@ const tests = {
     assert.deepStrictEqual(rest, []);
     assert.strictEqual(b.eventStageId, 6000);
     assert.strictEqual(b.eventType, 0);
-    assert.strictEqual(b.bannerUrl, `http://web.test/web/colosseum/img/v${routesColosseum.COLOSSEUM_IMG_VERSION}/6000.png`);
+    assert.strictEqual(b.bannerUrl, `http://web.test/web/colosseum/img/v${routesColosseum.COLOSSEUM_IMG_VERSION}/catalog.png`);
     assert.deepStrictEqual(b.stages, [{ stageId: 970000, useAp: 0, score: 0, playStatus: 0, clearMissionIds: [] }]);
     assert.deepStrictEqual([b.status, b.isLock, b.newStageId, b.showIcon, b.complete], [1, 0, 0, 1, 0]);
     assert.strictEqual(b.endTime, fmt(clock.weekEnd(NOW)));
@@ -738,9 +738,12 @@ function wiring() {
     assert.deepStrictEqual([...html.matchAll(/<div class="row [^"]*" id="q(\d+)"/g)].map((m) => Number(m[1])), served, 'one row per served season, in month order');
     assert.ok(html.includes('id="fbtn"') && html.includes('data-g="bd"') && html.includes('data-g="tr"'), 'the Filters sheet');
     // the cards: game_data/colosseum_img/<id>.png; none: 404
-    fs.writeFileSync(path.join(process.env.KHUX_COLOSSEUM_IMG, '6000.png'), 'banner');
-    const img = web('/web/colosseum/img/v1/6000.png');
-    assert.deepStrictEqual([img.code, img.type, img.body.toString()], [200, 'image/png', 'banner']);
+    fs.writeFileSync(path.join(process.env.KHUX_COLOSSEUM_IMG, '6000.png'), 'season');
+    fs.writeFileSync(path.join(process.env.KHUX_COLOSSEUM_IMG, 'catalog.png'), 'banner');
+    const img = web('/web/colosseum/img/v1/6000.png'), cat = web('/web/colosseum/img/v4/catalog.png');
+    assert.deepStrictEqual([img.code, img.type, img.body.toString()], [200, 'image/png', 'season'], 'a season card (2020-08 is 6000)');
+    assert.deepStrictEqual([cat.code, cat.type, cat.body.toString()], [200, 'image/png', 'banner'], 'the catalogue banner, its own file');
+    assert.strictEqual(web('/web/colosseum/img/v1/other.png').code, 404);
     assert.strictEqual(web('/web/colosseum/img/v1/900.png').code, 404);
     assert.strictEqual(web('/web/colosseum/nothing').code, 404);
     // keep / unkeep follow the catalog states of the story week
@@ -802,7 +805,7 @@ function wiring() {
     }
     assert.strictEqual(b.events[0].eventStageId, 6000, 'the Coliseum Catalog banner first');
     assert.strictEqual(b.events[0].eventType, 0);
-    assert.ok(b.events[0].bannerUrl.endsWith(`/web/colosseum/img/v${routesColosseum.COLOSSEUM_IMG_VERSION}/6000.png`));
+    assert.ok(b.events[0].bannerUrl.endsWith(`/web/colosseum/img/v${routesColosseum.COLOSSEUM_IMG_VERSION}/catalog.png`));
     const raidCat = b.events.findIndex((e) => e.eventStageId === 8000);
     assert.strictEqual(raidCat, 1, 'then the Raid Catalog');
   });

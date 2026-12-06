@@ -412,7 +412,24 @@ try:
     evs = [{'eventKey': 'KeyA'}, {'eventKey': 'KeyB ', 'name': 'Get Moogle Avatar Parts!'}, {'eventKey': 'KeyC', 'name': 'Union Cross 4'}]
     ur = m.build_multi(evs, [ub], uo)
     check(ur['original'] == 2 and ur['missing'] == ['KeyC'], 'multi cards: %s' % ur)
-    check(sorted(os.listdir(uo)) == ['0.png', 'KeyA.png', 'KeyB.png', 'KeyC.png'], 'multi files %s' % sorted(os.listdir(uo)))
+    check(sorted(os.listdir(uo)) == ['0.png', 'KeyA.png', 'KeyB.png', 'KeyC.png', 'catalog.png'], 'multi files %s' % sorted(os.listdir(uo)))
+    # the Union Cross Catalog banner (user 06-12, proposal B): catalog.png, in the catalogue family, never an event key
+    check(m.MULTI_CATALOG_KEY == 'catalog' and ur['catalog'] == os.path.join(uo, 'catalog.png'), 'multi catalogue banner %s' % ur.get('catalog'))
+    mo = m.multi_option('B')
+    mr_ = mo.convert('RGB')
+    check(mo.info.get('sticker_box') is None and mo.info['title_box'][2] <= m.MULTI_TITLE_RIGHT, 'multi banner: title left of the art, no sticker')
+    check(mr_.getpixel((1, 70)) == m.FAMILY_GOLD[:3] and mr_.getpixel((320, 138)) == m.FAMILY_GOLD[:3], 'multi banner gold frame')
+    check(sum(gold(p) for p in pixels(mr_.crop((20, 30, 300, 75)))) > 1200, 'multi banner gold title')
+    fi = m.FRAME_INNER
+    check(all(fi[0] <= b[0] and fi[1] <= b[1] and b[2] <= fi[2] and b[3] <= fi[3] for b in mo.info.get('pieces', [])), 'multi art inside the frame')
+    bare = m.multi_option('B', {'coin': None, 'unions': [None] * 5})
+    check(bare.size == (640, 140) and not bare.info.get('pieces'), 'multi banner without the local pieces: still a card')
+    for bad in ('catalog', '0'):
+        try:
+            m.build_multi([{'eventKey': bad}], [ub], os.path.join(tmp, 'uc_bad'))
+            errors.append('build_multi accepts the event key %r' % bad)
+        except ValueError:
+            pass
     for f in os.listdir(uo):
         check(Image.open(os.path.join(uo, f)).size == (640, 140), 'multi card size ' + f)
     check(Image.open(os.path.join(uo, 'KeyA.png')).convert('RGB').getpixel((320, 70))[1] > 150, 'original fitted')

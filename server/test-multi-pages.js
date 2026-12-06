@@ -48,6 +48,8 @@ run('catalog_page', () => {
   assert.deepStrictEqual(rows, [['pinned', 'evA', 'evA'], ['now', 'evB', 'evB'], ['off', 'evC', 'evC']], 'one card per event, oldest first, by state');
   const card = (k) => html.slice(html.indexOf(`id="q-${k}"`)).split('<a class="go"')[0].split('<div class="row ')[0];
   assert.ok(card('evA').includes(`<img width="320" height="70" src="/web/multi/img/v${pages.MULTI_IMG_VERSION}/evA.png"`), 'banner by eventKey');
+  // the catalogue's own banner (multi_img/catalog.png, user 06-12): a valid picture key
+  assert.ok(pages.CATALOG_KEY === 'catalog' && pages.KEY_RE.test(pages.CATALOG_KEY), 'catalogue banner key');
   assert.ok(/onerror="kxNi\(this\)"/.test(card('evA')), 'a missing banner never breaks the page');
   assert.ok(card('evA').includes('Jun 26, 2017 – Jul 16, 2017'), 'dates');
   // KEPT tab top LEFT on the kept card (user rule: never moved right)

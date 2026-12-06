@@ -342,7 +342,10 @@ test('Coliseum Catalog banner row (evStage 6000)', () => {
     assert.strictEqual(r.eventCategory, 2);
     assert.strictEqual(r.detailUrl, '/web/colosseum/catalog');
     assert.deepStrictEqual([r.validStageId, r.stageId, r.stageStartId, r.stageEndId], [1, [970000], 970000, 970000]);
-    assert.strictEqual(r.bannerUrl, `/web/colosseum/img/v${require('./routes-colosseum').COLOSSEUM_IMG_VERSION}/6000.png`);
+    assert.strictEqual(r.bannerUrl, `/web/colosseum/img/v${require('./routes-colosseum').COLOSSEUM_IMG_VERSION}/catalog.png`);
+    // the banner's file is never a season card's (06-12: the 2020-08 season, colosseumStageId 6000, overwrote 6000.png)
+    assert.strictEqual(mc.CATALOG_IMG, 'catalog');
+    assert.ok(mc.SEASONS.every((s) => String(s.colosseumStageId) !== String(mc.CATALOG_IMG)), 'the catalogue image key is no season id');
     assert.strictEqual(r.endTime, mc.END);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

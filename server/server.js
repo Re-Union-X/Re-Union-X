@@ -1953,7 +1953,7 @@ const RAID_MODELS = process.env.KHUX_RAID_MODELS || path.join(__dirname, 'game_d
 const RAID_IMG = process.env.KHUX_RAID_IMG || path.join(__dirname, 'game_data', 'raid_img');
 // Union Cross Catalog banners (/web/multi/img/v<N>/<eventKey>.png): game_data/multi_img/<eventKey>.png, 0.png the plate; none: 404
 const MULTI_IMG = process.env.KHUX_MULTI_IMG || path.join(__dirname, 'game_data', 'multi_img');
-// Coliseum Catalog cards (make_special_banners.py --section colosseum): 6000.png (the banner) and <colosseumStageId>.png (git-ignored)
+// Coliseum Catalog cards (make_special_banners.py --section colosseum): catalog.png (the banner) and <colosseumStageId>.png (git-ignored)
 const COLOSSEUM_IMG = process.env.KHUX_COLOSSEUM_IMG || path.join(__dirname, 'game_data', 'colosseum_img');
 // Game Catalog banner (make_special_banners.py --section game): <GAME_CATALOG_EV>.png (git-ignored)
 const CATALOG_IMG = process.env.KHUX_CATALOG_IMG || path.join(__dirname, 'game_data', 'catalog_img');
@@ -5677,7 +5677,7 @@ function gameCatalogCards() {
   const cards = [], add = (key, fn) => { try { const c = fn(); if (c) cards.push({ key, ...c }); } catch (e) { console.log(`[catalog] ${key} card: ${e.message}`); } };
   add('colosseum', () => {
     const f = colosseumPages.catalogFacts(colosseum().catalogRows());
-    return { title: 'Coliseum Catalog', href: '/web/colosseum/catalog', img: `/web/colosseum/img/v${routesColosseum.COLOSSEUM_IMG_VERSION}/${makeColosseum.CATALOG_EV}.png`,
+    return { title: 'Coliseum Catalog', href: '/web/colosseum/catalog', img: `/web/colosseum/img/v${routesColosseum.COLOSSEUM_IMG_VERSION}/${makeColosseum.CATALOG_IMG}.png`,
       line: 'Every Coliseum season, one a month: keep a past one and the Coliseum plays it again.', count: countOf(f.seasons, 'season'),
       kept: f.kept, keptId: f.keptId, keptNone: 'No season kept: the Coliseum plays the season of your Story', wallet: colosseumWallet(),
       note: colosseum().catalogCtx().unlocked ? null : 'The Coliseum opens at Story Quest 130' };
@@ -5699,7 +5699,8 @@ function gameCatalogCards() {
     const events = multiEvents();
     if (!events.length) return null;
     const f = multiPages.catalogFacts(events, multiPageCtx());
-    return { title: 'Union Cross Catalog', href: '/web/multi', img: `/web/multi/img/v${multiPages.MULTI_IMG_VERSION}/${encodeURIComponent(multiPages.imgKey(f.keptId || events[0].eventKey))}.png`,
+    // its own banner (make_special_banners.py --section multi, multi_img/catalog.png; user 06-12), not the kept or first event's card
+    return { title: 'Union Cross Catalog', href: '/web/multi', img: `/web/multi/img/v${multiPages.MULTI_IMG_VERSION}/${multiPages.CATALOG_KEY}.png`,
       line: 'Every Union Cross event of the game, with its dates and quests.', count: countOf(f.events, 'event'), kept: f.kept, keptId: f.keptId, keptNone: 'No event kept',
       wallet: crossWallet() };
   });
@@ -5885,8 +5886,8 @@ function respondColosseumWeb(res, url) {
     res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': b.length, 'Cache-Control': 'public, max-age=3600' });
     return res.end(b);
   }
-  const m = /^\/web\/colosseum\/img\/(?:v\d+\/)?(\d+)\.png$/i.exec(p);
-  const file = m && path.join(COLOSSEUM_IMG, `${Number(m[1])}.png`);
+  const m = /^\/web\/colosseum\/img\/(?:v\d+\/)?(\d+|catalog)\.png$/i.exec(p); // a season card, or the catalogue banner (CATALOG_IMG)
+  const file = m && path.join(COLOSSEUM_IMG, `${/^\d+$/.test(m[1]) ? Number(m[1]) : makeColosseum.CATALOG_IMG}.png`);
   if (!file || !fs.existsSync(file)) return notFound();
   const b = fs.readFileSync(file);
   res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': b.length });

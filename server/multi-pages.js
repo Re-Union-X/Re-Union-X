@@ -28,6 +28,9 @@ const DAY = 86400000;
 // the picture file and the row id use the trimmed key (imgKey), Keep / Remove the exact one
 const KEY_RE = /^[A-Za-z0-9_-]{1,128}$/;
 const imgKey = (key) => String(key || '').trim();
+// the Union Cross Catalog banner (user 06-12): game_data/multi_img/<CATALOG_KEY>.png (make_special_banners.py MULTI_CATALOG_KEY, which
+// refuses an event with this key), the card of the catalogue on the Game Catalog hub
+const CATALOG_KEY = 'catalog';
 
 const ymd = (ms) => new Date(ms).toISOString().slice(0, 10);
 const addDays = (d, n) => ymd(Date.parse(`${d}T00:00:00Z`) + n * DAY);
@@ -199,4 +202,4 @@ function catalogPage(events = [], ctx = {}) {
     + `<div id="pinmsg" class="pinmsg"></div><script>${keepJs(BASE, 'event', WHERE)}</script><script>${js}</script>${list.length ? `<script>${fjs}</script>` : ''}</body></html>`;
 }
 
-module.exports = { BASE, MULTI_IMG_VERSION, KEY_RE, imgKey, stateOf, stagesOf, titleOf, catalogFacts, catalogPage, makeKeep, PILLS };
+module.exports = { BASE, MULTI_IMG_VERSION, KEY_RE, CATALOG_KEY, imgKey, stateOf, stagesOf, titleOf, catalogFacts, catalogPage, makeKeep, PILLS };
