@@ -25551,3 +25551,9 @@ lwf/heading/Multi_target_battle_start3/Multi_target_battle_start3_e3839ee383abe3
 #     container: the 1,102 type-9 pictures 2900001..2911102 are there, extracted as data (private tmp\uc_board_art\extract_all.py)
 #     into the --loc root (raid_loc, outside the repo). Original WW art, credited to the ReLux Team
 img/sphere_incentive/29*.png	loc
+# 75. Cross Board Booster icons (I-056 Part 2, 06-12-2026): Booster [FINAL FANTASY] (Emblem_22), 7* R Booster (Emblem_38) and
+#     Booster [Organization XIII] (Emblem_39) of the Cross Boards; absent from every WW / JP source, present in the ReLux Team pack
+#     records of the WW 2018 container (private tmp\uc_board_art\extract_emblems.py, original BTF bytes) in the --loc root
+img/ui/emblem/Emblem_22.png	loc
+img/ui/emblem/Emblem_38.png	loc
+img/ui/emblem/Emblem_39.png	loc
