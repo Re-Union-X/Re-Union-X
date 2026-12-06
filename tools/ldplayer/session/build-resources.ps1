@@ -130,7 +130,7 @@ if ($LASTEXITCODE) { throw 'make_quest_thumbs fallito' }
 # $sg\colosseum_gen (+ report.json, dropped buffs per stage); a wiki name with no Coliseum variant id stops the build
 python -I recon\tools\gen_colosseum_stages.py --templates "$jpData\stage" --out "$sg\colosseum_gen"
 if ($LASTEXITCODE) { throw 'gen_colosseum_stages failed' }
-# Coliseum Catalog cards (server images, git-ignored): the catalogue banner 6000.png and one card per season of SEASONS
+# Coliseum Catalog cards (server images, git-ignored): the catalogue banner catalog.png and one card per season of SEASONS
 # (make-colosseum.js) into server\game_data\colosseum_img; a season without its card shows an empty frame in the Catalog
 python -I recon\tools\make_special_banners.py --section colosseum
 if ($LASTEXITCODE) { throw 'make_special_banners --section colosseum failed' }
