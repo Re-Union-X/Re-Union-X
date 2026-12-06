@@ -224,8 +224,9 @@ Spec `docs/superpowers/specs/2026-12-06-union-cross-part2-cross-boards-design.md
   `build_boosters.py`): Organization XIII = medal code 181111 (on every khuxwiki medal), FINAL FANTASY = code 180223 of ours on the
   donor FF-series (code 7) names, both labelled `boosterGroupDeduced` (board label, Notice line); 7★ R = donor code 180702 (only on
   7★ Reversed rows; its sibling 180701 only on 7★ Speed rows = JP «★7 SPEEDブースト» of 2018-07-02), covering every 7★ Reversed
-  medal of ours as notice 42157 says, as Prime 7★ (180771). A medal row holds 3 codes: Prime - Illustrated Roxas / Axel 7★ R get
-  180702 and 180771, no room for 181111.
+  medal of ours as notice 42157 says, as Prime 7★ (180771). A medal row holds 3 codes: Prime - Illustrated Roxas / Axel 7★ R carry
+  181111 in the donor WW master too, so (06-12, rev 459) they give up our series code 7 (no Booster uses it) and hold
+  181111, 180702 and 180771 (`make-emblems.js` `addGroupCodes`).
 - **Save keys.** `player.multiSphere {boardId: {id, unlock[], getDatetime}}` (kept for good: progress returns with the coin) and
   `player.multiSphereSent [boardId]` (the type-9 boards the client holds as far as the server knows).
 - **Notice / catalog.** Notice «Union Cross» section «Cross Boards»; each Union Cross Catalog card shows its board count.
