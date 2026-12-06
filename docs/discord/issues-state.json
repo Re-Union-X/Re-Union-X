@@ -1211,6 +1211,13 @@
    "group": "TO VERIFY",
    "hash": "0df1f0e0d92866b0",
    "name": "I-393 · Generated event maps: no chests, starts / exits / arrivals off, spawns on enemies; 20 maps…"
+  },
+  "I-394": {
+   "thread": "1579093611016884258",
+   "msg": "1579093611016884258",
+   "group": "TO VERIFY",
+   "hash": "d977585f6eadf5f0",
+   "name": "I-394 · Story large chests gave gauge orbs (Q108, Q111) or nothing (Q121, Q124)"
   }
  }
 }
