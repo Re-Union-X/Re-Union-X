@@ -1,10 +1,10 @@
-﻿# Fa scaricare al client l'ultima versione delle risorse (resource_data\<N>, es. 4 con le
+# Fa scaricare al client l'ultima versione delle risorse (resource_data\<N>, es. 4 con le
 # mappe generate). Il client chiede le risorse (azione 28) solo se il tutorial risulta
 # finito: il server parte una volta con -TutorialFinished, l'app scarica (Download), poi
 # server e app ripartono normali (relogin.ps1). Il download completo e' di ~2,3 GB.
 #   .\update-resources.ps1 [-Revision N]
 # -Revision = BASE della revisione del master (run-server.ps1)
-param([int]$Revision = 459)
+param([int]$Revision = 459, [string]$Save)  # -Save: the bench save relogin starts on after the install (none: server\save\player.json)
 $repo = Split-Path (Split-Path (Split-Path $PSScriptRoot))
 $log = 'D:\Progetto_Restauro_KH_UX\logs\server.log'
 Set-Location $repo
@@ -59,4 +59,5 @@ if (-not (AppAlive) -or ($tomb -match 'tombstone_')) {
     ("alive: {0}; resources {1} installed" -f [bool](AppAlive), $ver.Name) | Set-Content (Join-Path $dir 'when.txt')
     "I-396 evidence kept in $dir"
 }
-& "$PSScriptRoot\relogin.ps1" -Tag 'upd_home' -Revision $Revision | Select-Object -Last 1
+$rl = @{ Tag = 'upd_home'; Revision = $Revision }; if ($Save) { $rl.Save = $Save }
+& "$PSScriptRoot\relogin.ps1" @rl | Select-Object -Last 1
