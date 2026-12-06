@@ -39,6 +39,18 @@ const tests = {
     assert.deepStrictEqual(medals[1].source, [7, 0, 0]);
     assert.strictEqual(me.addGroupCodes(medals, { 181101: [10] }), 0);
   },
+  // three group codes and a series code no Booster uses (Prime - Illustrated Roxas / Axel 7★ R: Org XIII, 7★ R, Prime 7★):
+  // the series code gives its slot; a series code a Booster uses is kept (the extra group code is then left out)
+  group_codes_take_unused_series_slot() {
+    const medals = [{ medalId: 10, source: [7, 0, 0], validSource: 1 }, { medalId: 11, source: [7, 0, 0], validSource: 1 }];
+    const groups = { 180702: [10, 11], 180771: [10, 11], 181111: [10, 11] };
+    assert.strictEqual(me.addGroupCodes(medals, groups, new Set([180702, 180771, 181111])), 2);
+    assert.deepStrictEqual(medals[0].source, [181111, 180702, 180771]); assert.strictEqual(medals[0].validSource, 3);
+    assert.strictEqual(me.addGroupCodes(medals, groups, new Set([180702, 180771, 181111])), 0);
+    const kept = [{ medalId: 12, source: [7, 0, 0], validSource: 1 }];
+    me.addGroupCodes(kept, { 180702: [12], 180771: [12], 181111: [12] }, new Set([7, 180702, 180771, 181111]));
+    assert.deepStrictEqual(kept[0].source, [7, 180702, 180771]);
+  },
   // the served endTime of an owned Booster is the player's own, in fake time; the others keep the far date
   served_end_time_per_player() {
     const { rows } = me.makeEmblems({ boosters: [P25, MICKEY] });

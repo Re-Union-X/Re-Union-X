@@ -40,7 +40,10 @@ function makeEmblems(records) {
 }
 
 // medal rows + {code: [medalId]} -> number of rows changed (idempotent: a code already there is not added again)
-function addGroupCodes(medals, groups) {
+// boosterCodes (the `source` values of the emblem rows): a medal with more group codes than free slots gives up its series code
+// (slot 0) when no Booster uses it (our series code 7 is ours, absent from the originals): Prime - Illustrated Roxas / Axel 7★ R
+// carry 181111 in the donor master (Organization XIII) and 180702 / 180771 by notice 42157 and the khuxwiki Prime 7★ list (06-12)
+function addGroupCodes(medals, groups, boosterCodes = new Set()) {
   const by = new Map();
   for (const [code, ids] of Object.entries(groups || {})) for (const id of ids) (by.get(id) || by.set(id, []).get(id)).push(Number(code));
   let changed = 0;
@@ -51,10 +54,13 @@ function addGroupCodes(medals, groups) {
     while (src.length < 3) src.push(0);
     let n = Math.max(1, m.validSource || 0);
     let did = false;
+    const left = [];
     for (const c of codes) {
-      if (src.slice(0, n).includes(c) || n >= 3) continue;
+      if (src.slice(0, n).includes(c)) continue;
+      if (n >= 3) { left.push(c); continue; }
       src[n++] = c; did = true;
     }
+    if (left.length && !boosterCodes.has(src[0])) { src[0] = left[0]; did = true; }
     if (did) { m.source = src; m.validSource = n; changed++; }
   }
   return changed;
@@ -79,7 +85,7 @@ function patch(masterDir, file = process.env.KHUX_BOOSTERS || DEFAULT, gameData 
   fs.writeFileSync(path.join(gameData, 'boosters.json'), JSON.stringify(index));
   const medalFile = path.join(masterDir, 'medal.json');
   const medals = JSON.parse(fs.readFileSync(medalFile, 'utf8'));
-  const changed = addGroupCodes(medals, records.medalGroups);
+  const changed = addGroupCodes(medals, records.medalGroups, new Set(rows.map((r) => r.source).filter(Boolean)));
   if (changed) fs.writeFileSync(medalFile, JSON.stringify(medals));
   const r = { rows: rows.length, unbuilt: (records.unbuilt || []).length, medalsWithGroupCodes: changed };
   console.log('emblems:', JSON.stringify(r));

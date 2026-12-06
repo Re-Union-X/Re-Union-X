@@ -25569,3 +25569,12 @@ lwf/character/enemy/hit_effect_fla/eff_2051/eff_2051_6231352e706e67.png	jp	=lwf/
 lwf/character/enemy/hit_effect_fla/eff_2051/eff_2051_345f6231382e706e67.png	jp	=lwf/character/enemy/hit_effect_fla/eff_2145/eff_2145_e38393e38383e38388e3839ee38383e3839720312d312d312d312d312d312d312e706e67.png	# dedup twin (pixel-identical; ReLux index)
 lwf/character/enemy/hit_effect_fla/eff_2051/eff_2051_e38393e38383e38388e3839ee38383e3839720392e706e67.png	jp	=lwf/burst/effect/eff_10416/eff_10416_14.png	# dedup twin (pixel-identical; ReLux index)
 lwf/character/enemy/hit_effect_fla/eff_2051/eff_2051_e38393e38383e38388e3839ee38383e383972031392e706e67.png	jp	=lwf/burst/effect/eff_10255/eff_10255_18.png	# dedup twin (pixel-identical; ReLux index)
+# 77. Booster icons of six Boosters served since the 06-12-2026 Booster rebuild (Darkside, Santa Sora, Pongo, The World Ends...,
+#     Shadow, KH III Sora (EX)): absent from every WW / JP source, present in the ReLux Team pack records of the WW 2018
+#     container (private tmp\uc_boards\extract_emblems2.py, original BTF bytes) in the --loc root
+img/ui/emblem/Emblem_10.png	loc
+img/ui/emblem/Emblem_13.png	loc
+img/ui/emblem/Emblem_14.png	loc
+img/ui/emblem/Emblem_17.png	loc
+img/ui/emblem/Emblem_26.png	loc
+img/ui/emblem/Emblem_29.png	loc
