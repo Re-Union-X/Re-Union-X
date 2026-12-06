@@ -10,6 +10,16 @@ Sh "logcat -c; rm -f /data/tombstones/*; am force-stop $PKG; monkey -p $PKG -c a
 for ($i = 0; $i -lt 60 -and -not (AppAlive); $i++) { Start-Sleep 1 }
 while (-not (Get-Content $Out | Select-Object -Skip $from | Where-Object { $_ -match 'POST /khux/login' })) {
     if ($sw.Elapsed.TotalSeconds -gt 120) { Write-Host '  KHUX START: nessun /khux/login dopo 120 s'; break }
+    # the game died before the login (first start after a new resource version, 06-12-2026): keep the evidence the next launch
+    # would clear (logcat, tombstones, server log) in D:\Progetto_Restauro_KH_UX\tmp\first_start_crash\<time>, then stop
+    if (-not (AppAlive)) {
+        $dir = Join-Path 'D:\Progetto_Restauro_KH_UX\tmp\first_start_crash' (Get-Date -Format 'yyyyMMdd_HHmmss'); New-Item -ItemType Directory -Force $dir | Out-Null
+        Sh 'logcat -d -b main,system,crash -v threadtime' 120 | Set-Content -Encoding utf8 (Join-Path $dir 'logcat.txt')
+        ShRoot 'ls -l /data/tombstones; cat /data/tombstones/tombstone_* 2>/dev/null | head -400' | Set-Content -Encoding utf8 (Join-Path $dir 'tombstones.txt')
+        Copy-Item $Out (Join-Path $dir 'server.log') -ErrorAction SilentlyContinue
+        ("{0:N1} s after the launch; login seen: no" -f $sw.Elapsed.TotalSeconds) | Set-Content (Join-Path $dir 'when.txt')
+        throw "game died before the login ($([int]$sw.Elapsed.TotalSeconds) s after the launch): evidence in $dir"
+    }
     # dopo un aggiornamento dei master compare «Download» (rosso) con «Cancel»; al primo
     # avvio dopo un riavvio del server a volte «A connection error has occurred
     # (N ERROR :251)» con il solo OK rosso al centro: OK fa riprovare
