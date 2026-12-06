@@ -1,5 +1,5 @@
 {
- "_doc": "Event quest enemies our master lacks (Events Part 1, Task 2b, 6 Nov 2026): displayId -> name, model (new = every mandatory animation complete in the JP 4.3.1 data with the versioned copy tables; missing = textures or animations still not found, never replaced by another enemy), approved (the user saw the rendered animations). make_jp_enemies.py builds only the approved ones (--event-all: every one, for renders and deep_donors.py). review: user decision on the rendered sheets. Events Part 2 (07-11-2026): 36 models + 96 Circus Clown approved on the rendered review (17 of the pilot, 19 of the gem quests); partial = accepted with missing pieces; std_dead = standard smoke dead. 185 Enraged Elk has no own model and no entry: its event rows show the served story model 184 (server/make-event-enemies.js DISPLAY_AS, user decision 07-11). Events Part 4 (10-11-2026): 15 challenge models approved on the rendered review (1031, 1035, 135, 1529, 156, 1567, 157, 1613, 1640, 245, 25; round 2 1616, 1622, 1623, 1631); 12 still missing (approved false, not built).",
+ "_doc": "Event quest enemies our master lacks (Events Part 1, Task 2b, 6 Nov 2026): displayId -> name, model (new = every mandatory animation complete in the JP 4.3.1 data with the versioned copy tables; missing = textures or animations still not found, never replaced by another enemy), approved (the user saw the rendered animations). make_jp_enemies.py builds only the approved ones (--event-all: every one, for renders and deep_donors.py). review: user decision on the rendered sheets. Events Part 2 (07-11-2026): 36 models + 96 Circus Clown approved on the rendered review (17 of the pilot, 19 of the gem quests); partial = accepted with missing pieces; std_dead = standard smoke dead. 185 Enraged Elk has no own model and no entry: its event rows show the served story model 184 (server/make-event-enemies.js DISPLAY_AS, user decision 07-11). Events Part 4 (10-11-2026): 15 challenge models approved on the rendered review (1031, 1035, 135, 1529, 156, 1567, 157, 1613, 1640, 245, 25; round 2 1616, 1622, 1623, 1631); 12 still missing (approved false, not built). Union Cross (I-056, user decision C 06-12-2026): 1528 Heartless Tsum (enemy 11528, maps 17040600-03) and 1641 Holiday Sleigh (enemy 201901641, maps 31009700-04 / 31009750-52), complete from the exact table extra_donors_exact.tsv (move = copy of wait); approved false until the user approves the rendered review (tmp/uc_ww_import/enemy_review); once approved, add_uc_enemy_rows.py adds their rows (it needs the displayId in enemy_gen complete_ids).",
  "families": {
   "65": {
    "name": "Cloudy Sunrise",
@@ -603,6 +603,18 @@
    "model": "new",
    "approved": true,
    "review": "user-approved 29-11 (I-344 Part C, rendered animations wait/move/atk1_o/atkSp/knockback/dead): JP 4.3.1 model, renders in the private tmp/i344/partc/renders; EV-1483 Valentine's Event 2021 (G56)"
+  },
+  "1528": {
+   "name": "Heartless Tsum",
+   "model": "new",
+   "approved": false,
+   "review": "Union Cross (I-056, 06-12): pending the rendered review tmp/uc_ww_import/enemy_review (exact table extra_donors_exact.tsv: wait, atk1_o, atkSp, knockback, dead; move = copy of wait; hit effects eff_2050 / eff_2051)"
+  },
+  "1641": {
+   "name": "Holiday Sleigh",
+   "model": "new",
+   "approved": false,
+   "review": "Union Cross (I-056, 06-12): pending the rendered review tmp/uc_ww_import/enemy_review (exact table extra_donors_exact.tsv: wait, atk1_o, atkSp, knockback, dead; move = copy of wait; hit effects eff_2078 / eff_2079)"
   }
  }
 }
