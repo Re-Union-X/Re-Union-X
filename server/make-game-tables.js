@@ -1225,6 +1225,11 @@ require('./make-game-catalog').patch(OUT);
 // after the Raid and Event Boards: sphere 5000000+ (event_ids.json avatarBoards) and the level boards 2100119-2100126;
 // game_data/avatar_boards.json (index of the server). After make-emblems (Booster cells) and before the reward renumbering below
 require('./avatar-boards').patch(OUT);
+// Cross Boards (Union Cross Part 2, make-multi-boards.js): the original type-9 rows sphere 2900001..2911102 of the donated 2021
+// master (KHUX_MULTI_BOARDS_SRC) for the boards of the private board -> coin table (KHUX_CROSS_BOARDS), and
+// game_data/multi_boards.json; without them a warning and no Cross Board. After make-emblems (Booster cells) and the other boards,
+// before the reward renumbering below. A reward with no item of ours stops the build (multi_boards_config.json standIn)
+require('./make-multi-boards').patch(OUT);
 // rewards written above by the generators that read Roboloid-numbered sources (special, raid, story): medal ids mapped (I-225)
 console.log('medal-renumber (rewards):', JSON.stringify(medalRenumber.patch(OUT)));
 console.log(`medal: ${medals.length} righe (+${roboAdded} da Roboloid, ${tiersFromRobo} tier da Roboloid); player: ${players.length} livelli (HP lv1 = ${hp})` +
