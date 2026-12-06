@@ -476,12 +476,15 @@ def material_spots(mats, cands):
     return [cands[min(len(cands) - 1, int(len(cands) * (k + 0.5) / len(items)))] + (mid, q) for k, (mid, q) in enumerate(items)]
 
 
-def build_part(folder, start, dist, groups, nchests, level=1, layout=None, zero_arena=False, chance=(), materials=(), extra=None, keep=None):
+def build_part(folder, start, dist, groups, nchests, level=1, layout=None, zero_arena=False, chance=(), materials=(), extra=None, keep=None,
+               prefer=None):
     """chance: indexes of the normal groups that are chance squads, materials: [{materialId, n}] (event entries, plan
     2026-11-23-chance-spawns-materials); extra (dict) receives random (their squad uids), target (the target squad uid) and
     mats (the material spots). layout (optional, an event entry's «layout», see apply_layout): fixed centres of the normal groups ("groups", in order;
     a null keeps the rule), fixed member positions of the target team ("target": target first, then its escorts) and the
-    arena polygon ("arena"); without it every position follows the rules below, byte for byte as before"""
+    arena polygon ("arena"); without it every position follows the rules below, byte for byte as before. prefer (place_pool, generated
+    event maps of a narrow room): dist is the wider pool, the group centres come from its original team points, the members stand
+    MEMBER_GAP apart, the chests on the original chest points (chest_spots); None: as before"""
     layout = layout or {}
     if keep:
         # keep [(point, radius)] (generated event maps, 04-12-2026): no placement within radius of the start; a pool of fewer than 12
@@ -500,6 +503,8 @@ def build_part(folder, start, dist, groups, nchests, level=1, layout=None, zero_
     target = [g for g in groups if g['target']] or [None]
     order = [(g, False) for g in normal] + [(target[0], True)]
     lay_g, lay_t = list(layout.get('groups') or []), [tuple(p) for p in layout.get('target') or []]
+    # generated event maps (keep given, 06-12-2026): team centres TEAM_GAP apart (group_centre); other maps as before
+    centres = [tuple(lay_t[0]) if lay_t else far] + [tuple(p) for p in lay_g if p]
     for i, (g, is_t) in enumerate(order):
         if is_t and lay_t:
             cx, cy = lay_t[0]
@@ -507,6 +512,11 @@ def build_part(folder, start, dist, groups, nchests, level=1, layout=None, zero_
             cx, cy = far
         elif i < len(lay_g) and lay_g[i]:
             cx, cy = lay_g[i]
+        elif prefer or keep:
+            want = maxd * (i + 1) / (len(order) + 0.5)
+            left = sum(1 for i2, (_, t2) in enumerate(order) if i2 >= i and not t2 and not (i2 < len(lay_g) and lay_g[i2]))
+            cx, cy = group_centre(by_d, dist, want, prefer, centres, left)
+            centres.append((cx, cy))
         else:
             want = maxd * (i + 1) / (len(order) + 0.5)
             cx, cy = min(by_d, key=lambda p: abs(dist[p] - want))
@@ -550,18 +560,22 @@ def build_part(folder, start, dist, groups, nchests, level=1, layout=None, zero_
             if y1 - y0 < 40:
                 y0, y1 = cy - 20, cy + 20
             struct.pack_into('<8i', rec, 0x24, x1, y0, x1, y1, x0, y1, x0, y0)
+        mpts = member_points(near, len(members), prefer)
         for k, (eid, rw) in enumerate(members):
-            x, y = lay_t[k] if is_t and k < len(lay_t) else near[min(k * 3, len(near) - 1)]
+            x, y = lay_t[k] if is_t and k < len(lay_t) else mpts[k]
             ens.append((x, y, eid, 1, 1, level, rw, uid))
             uid += 1
         areas.append(bytes(rec))
     used = {(e[0], e[1]) for e in ens}
     spots = [p for p in by_d[len(by_d) // 4:] if p not in used and p != start]
     chests = []
-    for k in range(nchests):
+    for k in range(nchests if not prefer else 0):
         if not spots:
             break
         x, y = spots[(k * 7919) % len(spots)]
+        chests.append((x, y, 81, 15, uid))
+        uid += 1
+    for x, y in (chest_spots(spots, nchests, prefer) if prefer else []):
         chests.append((x, y, 81, 15, uid))
         uid += 1
     taken = used | {(c[0], c[1]) for c in chests}
@@ -930,6 +944,136 @@ def snap_in(folder, label, p, lim=SNAP_MAX):
     j = int(np.argmin((xs - p[0]) ** 2 + (ys - p[1]) ** 2))
     q = (int(xs[j]), int(ys[j]))
     return q if dd(q, p) <= lim else None
+
+
+# ---------------------------------------------------------------- placement pool of the narrow rooms (06-12-2026)
+# The walk grid wants 80 x 80 free units around a point (GRID = MARGIN = 40): a long narrow walkway keeps only a few grid points, all
+# at one end (DW_0004_03_00, a 5100 x 1800 walkway with 3.6% free: 24 grid points at x 280-680, while the original JP maps of the room
+# put their enemies at x 174-4762; WoFF Avatar Quest: Beginner 4003976 had its 11 enemies at x 280-360 next to the start, user 04-12).
+# room_cover measures how much of the room the grid covers: the share of the original enemy points of the room (orig_room_points.py
+# «enemies», snapped into the walk component) within COVER_R of a grid point; a room with fewer than COVER_ORIG_MIN original points
+# in its walk component: the share of the fine points (below) within COVER_R. Under COVER_MIN, the event maps of that room place their
+# enemies, chests and materials on a wider pool (place_pool): the grid points, the fine points (a FINE_STEP lattice of the walk
+# component where the free space around the point is at least the clearance the originals use: the median clearance of the room's
+# original enemy points, clamped to FINE_CLEAR, FINE_CLEAR[0] + 4 without originals) and the original team / chest points of the room
+# (snapped to that clearance at most ORIG_SNAP away), with the walking distances from the area's entry. Group centres then come from
+# the original team points (the first member of every original team) when the pool holds enough of them, the chests from the original
+# chest points, the members of a team at least MEMBER_GAP apart. Every other room: the grid pool, byte for byte as before. The
+# keep-out rules (START_KEEP / hitRadius around the entries, KEEP_OUT around the exits), the layout points, the CAUTION kinds and the
+# chest rules stay as they are.
+COVER_R = 200
+COVER_MIN = 0.6
+COVER_ORIG_MIN = 5
+FINE_STEP = 20
+FINE_CLEAR = (20, 40)
+ORIG_SNAP = 60
+MEMBER_GAP = 40
+_cover = {}
+
+
+def room_cover(folder):
+    """{cover, clear, fine, teams, chests, orig} of the room (cached): see the block comment above"""
+    if folder in _cover:
+        return _cover[folder]
+    import numpy as np
+    from scipy import ndimage
+    from scipy.spatial import cKDTree
+    start, dist = walk_grid(folder)
+    pc = _pc_all[folder]
+    L = pc(*start)
+    cls = open(cls_path(folder), 'rb').read()
+    W, H, stride = struct.unpack_from('<3i', cls, 4)
+    edt = ndimage.distance_transform_edt(np.unpackbits(np.frombuffer(cls, np.uint8, stride * H, 16).reshape(H, stride), axis=1)[:, :W] == 0)
+    room = (ORIG or {}).get('rooms', {}).get(folder, {})
+    raw_e = [(p[0], p[1]) for p in room.get('enemies', []) if 0 <= p[0] < W and 0 <= p[1] < H]
+    clear = float(np.clip(np.median([edt[y, x] for x, y in raw_e]), *FINE_CLEAR)) if len(raw_e) >= COVER_ORIG_MIN else FINE_CLEAR[0] + 4
+    ok = (edt >= clear) & (pc.lab == L)
+
+    def snap(p):
+        x, y = p
+        x0, y0 = max(0, x - ORIG_SNAP), max(0, y - ORIG_SNAP)
+        win = ok[y0:min(H, y + ORIG_SNAP + 1), x0:min(W, x + ORIG_SNAP + 1)]
+        ys, xs = np.nonzero(win)
+        if not len(xs):
+            return None
+        d2 = (xs + x0 - x) ** 2 + (ys + y0 - y) ** 2
+        k = int(np.argmin(d2))
+        return (int(xs[k] + x0), int(ys[k] + y0)) if d2[k] <= ORIG_SNAP ** 2 else None
+    ys, xs = np.mgrid[FINE_STEP // 2:H:FINE_STEP, FINE_STEP // 2:W:FINE_STEP]
+    sel = ok[ys, xs]
+    fine = sorted(zip(xs[sel].tolist(), ys[sel].tolist()))
+    snapped = lambda pts: list(dict.fromkeys(q for q in map(snap, pts) if q))  # noqa: E731
+    orig = snapped(raw_e)
+    teams = snapped((p[0], p[1]) for p in room.get('teams', []))
+    chests = snapped((p[0], p[1]) for p in room.get('chests', []))
+    probe = orig if len(orig) >= COVER_ORIG_MIN else fine
+    cover = 1.0
+    if probe and dist:
+        cover = float(np.mean(cKDTree(np.array(sorted(dist), float)).query(np.array(probe, float))[0] <= COVER_R))
+    _cover[folder] = {'cover': round(cover, 3), 'clear': clear, 'fine': fine, 'teams': teams, 'chests': chests, 'orig': len(orig)}
+    return _cover[folder]
+
+
+def place_pool(folder, entry, dist):
+    """(placement distances, prefer) of an event map part in room folder entered at entry: dist (the grid's walking distances from
+    the entry) and None where the grid covers the room (room_cover); else the wider pool with the walking distances from the entry
+    and prefer {teams, chests}: the original team / chest points in that pool"""
+    c = room_cover(folder)
+    if c['cover'] >= COVER_MIN:
+        return dist, None
+    pdist = geodesic(_pc_all[folder], set(dist) | set(c['fine']) | set(c['teams']) | set(c['chests']), tuple(entry))
+    pdist.update({p: v for p, v in dist.items() if p not in pdist})
+    return pdist, {'teams': [p for p in c['teams'] if p in pdist], 'chests': [p for p in c['chests'] if p in pdist], 'cover': c['cover']}
+
+
+TEAM_GAP = 150    # least distance between two team centres of a generated event map (06-12-2026)
+
+
+def group_centre(by_d, pool, want, prefer, taken, n_left):
+    """centre of a group placed by the walking-distance rule (generated event maps): the pool point nearest to want; with prefer
+    (place_pool) an original team point when at least n_left of them (the groups still to place) stand TEAM_GAP from the centres
+    taken. A pick within TEAM_GAP of a centre taken (several wants falling on the one nearest point of a pool whose distances jump:
+    WL_0004_00_00 «A Race Against Time», 7 teams on 4 points) moves to the nearest-want point TEAM_GAP from them, if any"""
+    clear = lambda p: all(dd(p, t) >= TEAM_GAP for t in taken)  # noqa: E731
+    cand = by_d
+    if prefer:
+        orig = [p for p in prefer['teams'] if p in pool and clear(p)]
+        if len(orig) >= n_left:
+            cand = sorted(orig, key=lambda p: (pool[p], p))
+    best = min(cand, key=lambda p: abs(pool[p] - want))
+    if not clear(best):
+        free = [p for p in cand if clear(p)]
+        if free:
+            best = min(free, key=lambda p: abs(pool[p] - want))
+    return best
+
+
+def member_points(near, n, prefer):
+    """n member points from near (pool points by distance from the centre): every third one as before; with prefer (wider pool) the
+    nearest points at least MEMBER_GAP apart (the fine lattice is denser than the grid)"""
+    if not prefer:
+        return [near[min(j * 3, len(near) - 1)] for j in range(n)]
+    out = []
+    for p in near:
+        if len(out) == n:
+            break
+        if all(dd(p, q) >= MEMBER_GAP for q in out):
+            out.append(p)
+    while len(out) < n:
+        out.append(near[min(len(out) * 3, len(near) - 1)])
+    return out
+
+
+def chest_spots(spots, n, prefer, taken=()):
+    """n chest points: spread_spots over spots; with prefer the original chest points of the room first (in walking order)"""
+    if not prefer or n <= 0:
+        return spread_spots(spots, n, taken)
+    sset = set(spots)
+    orig = [p for p in spots if p in set(prefer['chests'])] if prefer['chests'] else []
+    out = spread_spots(orig, min(n, len(orig)), taken) if orig else []
+    if len(out) < n:
+        out += spread_spots([p for p in spots if p not in out and p in sset], n - len(out), list(taken) + out)
+    return out
 
 
 def wl_path(world, a, b):
@@ -1693,7 +1837,7 @@ def build_event_areas(sp):
         doors.append(ds)
     bdoor = [(tp(lays[k].get('back')) or grids[k][0]) if back and k > 0 else None for k in range(R)]
     barr = [(tp(lays[k + 1].get('backArrive')) or arrival_near(fwd[k], pts[k], folders_[k])) if back and k < R - 1 else None for k in range(R)]
-    uid, parts, placed = 1, [], []
+    uid, parts, placed, covers = 1, [], [], []
     random_uids, target_uid = [], None
     for k in range(R):
         f, dist, lay = folders_[k], dists[k], lays[k]
@@ -1705,12 +1849,16 @@ def build_event_areas(sp):
             ids_k += [sp.get('targetId')] + [x.get('enemyId') for x in sp.get('targetWith', [])]
         rh = keep_radius(ids_k)
         keep_pts = [entry[k]] + ([barr[k]] if barr[k] else [])
-        pool = dict(dist)
+        # narrow rooms (room_cover, 06-12-2026): the wider placement pool, its original team / chest points preferred
+        pdist, prefer = place_pool(f, entry[k], dist)
+        if prefer:
+            covers.append((k, prefer['cover'], len(pdist)))
+        pool = dict(pdist)
         for r, rk, least in keep_levels(rh):
-            pool = {p: v for p, v in dist.items() if all(dd(p, e) >= r for e in ex_pts) and all(dd(p, e) >= rk for e in keep_pts)}
+            pool = {p: v for p, v in pdist.items() if all(dd(p, e) >= r for e in ex_pts) and all(dd(p, e) >= rk for e in keep_pts)}
             if len(pool) >= least:
                 break
-        pool = pool or dict(dist)
+        pool = pool or dict(pdist)
         far = max(pool, key=lambda p: (pool[p], -p[1]))
         maxd = pool[far] or 1
         by_d = sorted(pool, key=lambda p: pool[p])
@@ -1720,7 +1868,9 @@ def build_event_areas(sp):
             order.append(({'members': [(sp['target'], 1, sp.get('targetReward', 1), sp.get('targetId'))]
                            + [(x['name'], x.get('n', 1), x.get('reward', 1), x.get('enemyId'), x.get('level')) for x in sp.get('targetWith', [])]}, True))
         lay_g, lay_t = list(lay.get('groups') or []), [tuple(p) for p in lay.get('target') or []]
+        # team centres taken (06-12-2026): the target's spot and the layout centres first, then every group placed
         recs, ens = [], []
+        centres = ([tuple(lay_t[0]) if lay_t else far] if k == tk else []) + [tuple(p) for p in lay_g if p]
         for i, (g, is_t) in enumerate(order):
             if is_t:
                 cx, cy = lay_t[0] if lay_t else far
@@ -1728,7 +1878,9 @@ def build_event_areas(sp):
                 cx, cy = lay_g[i]
             else:
                 want = maxd * (i + 1) / (len(order) + 0.5)
-                cx, cy = min(by_d, key=lambda p: abs(pool[p] - want))
+                left = sum(1 for i2, (_, t2) in enumerate(order) if i2 >= i and not t2 and not (i2 < len(lay_g) and lay_g[i2]))
+                cx, cy = group_centre(by_d, pool, want, prefer, centres, left)
+                centres.append((cx, cy))
             near = sorted(pool, key=lambda p: ((p[0] - cx) ** 2 + (p[1] - cy) ** 2, p))
             members = []
             for m in g['members']:
@@ -1764,13 +1916,14 @@ def build_event_areas(sp):
                 # target battle starts on contact (a 120 x 80 box made it start only inside the box: bench, Larxene IX / XI)
                 else:
                     struct.pack_into('<8i', rec, 0x24, *[0] * 8)
+            mpts = member_points(near, len(members), prefer)
             for j, (eid, rw, lv) in enumerate(members):
                 if is_t and j < len(lay_t):
                     x, y = lay_t[j]
                 elif not is_t and j == 0 and i < len(lay_g) and lay_g[i]:
                     x, y = cx, cy
                 else:
-                    x, y = near[min(j * 3, len(near) - 1)]
+                    x, y = mpts[j]
                 ens.append((x, y, eid, 1, 1, lv, rw, uid))
                 uid += 1
             recs.append(bytes(rec))
@@ -1802,7 +1955,7 @@ def build_event_areas(sp):
                 chests.append((c[0], c[1]) + chest_of(codes, len(chests), crw) + (uid,))
                 uid += 1
         spots = [p for p in by_d[len(by_d) // 4:] if p not in used and p != entry[k]]
-        for (x, y) in spread_spots(spots, areas[k].get('chests', 0) - len(chests), [(c[0], c[1]) for c in chests]):
+        for (x, y) in chest_spots(spots, areas[k].get('chests', 0) - len(chests), prefer, [(c[0], c[1]) for c in chests]):
             chests.append((x, y) + chest_of(codes, len(chests), crw) + (uid,))
             uid += 1
         # material spots: free walk points (no enemy, chest, entry) at least EXIT_KEEP from this area's doors
@@ -1854,6 +2007,7 @@ def build_event_areas(sp):
                       0, level, tk, 0, tot_c, sum(len(p[3]) for p in placed))
     return hdr, parts, {'parts': R, 'folders': folders_, 'groups_per_room': [len(p[0]) for p in placed],
                         'chests_per_room': [len(p[2]) for p in placed], 'doubts': doubts, 'start': src_start, 'doors': src_doors,
+                        **({'widePool': [{'part': k, 'cover': c, 'points': n} for k, c, n in covers]} if covers else {}),
                         **({'backDoors': src_back} if back else {})}, tot_e, tot_c
 
 
@@ -1920,7 +2074,7 @@ if generated:
         # targetWith (event entries, make-events.js genMapOf from the record's genLayout): members that fight in the target's own
         # team (one «Begin Target Battle» with the target), after the target in its group
         groups[-1]['members'] += [(x['name'], x.get('n', 1), x.get('reward', 1), x.get('enemyId')) for x in sp.get('targetWith', [])]
-        facing, src_start = 2, None
+        facing, src_start, prefer = 2, None, None
         if sp.get('training'):
             # two paths: target (path A) and dummy + chests (path B), docstring
             tgt = groups.pop()
@@ -1942,10 +2096,11 @@ if generated:
                         facing = s0[2]
             if is_event:
                 keep = [(start, keep_radius([m[3] for g in groups for m in g['members']]))]
+                dist, prefer = place_pool(folder, start, dist)          # narrow rooms (room_cover, 06-12-2026)
             extra = {}
             part, areas, ens, chests = build_part(folder, start, dist, groups, len(sp.get('treasures', [])), sp.get('level', 1), lay,
                                                   zero_arena=is_event, chance=set(sp.get('chance') or ()) if is_event else (),
-                                                  materials=sp.get('materials') or (), extra=extra, keep=keep)  # raid maps too (I-346)
+                                                  materials=sp.get('materials') or (), extra=extra, keep=keep, prefer=prefer)  # raid maps too (I-346)
         # the target group is placed last (arena), the target first in it (then its targetWith escorts)
         target_id = ens[struct.unpack_from('<i', areas[-1], 0)[0]][2]
         # STG [11] = quest level, as every story stage (import_orig_stages.py: [11] = wiki Lv = enemy record level): the
@@ -1964,6 +2119,7 @@ if generated:
                             'drops': sum(e[6] != 1 for e in ens),
                             'unknown_enemies': sorted({n for n in names if n.lower().strip() not in by_name})},
                            **({'event': True, 'censusId': sp.get('censusId'), 'start': src_start} if is_event else {'special': True}),
+                           **({'widePool': [{'part': 0, 'cover': prefer['cover'], 'points': len(dist)}]} if is_event and prefer else {}),
                            **({'layout': sp['layout'].get('source')} if is_event and sp.get('layout') else {})))
         print('event' if is_event else 'special', sid, folder, len(ens), 'nemici')
 # Missioni «zoo» per provare i nemici: tutti gli enemyId di zoo_enemies, zoo_per_stage per

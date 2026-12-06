@@ -2711,7 +2711,27 @@ or arrival, 98 multi-part quests with misplaced exits, 274 starts away from ever
   footage); exits 98 -> 59 quests (159 rows: 48 rooms the originals never join, 4 backExits by design, the rest pairs with no
   original / world_links door or with original doors outside our collision component). validate_maps: no new error class (the 58
   stages with errors already had them: the `--jmp` landing reading of I-371).
-- Tests: `test_gen_event_maps_orig.py` (a-e on fixtures with their original points), `test_orig_room_points.py`,
+- **Narrow rooms and stacked teams (06-12-2026)**, user report on 4003976 «WoFF Avatar Quest: Beginner» (DW_0004_03_00: its 11
+  enemies at x 280-360 next to the start). Cause: the walk grid wants 80 x 80 free units around a point (GRID = MARGIN = 40), so a long
+  narrow walkway keeps 24 grid points, all at one end, while the original maps of the room put their enemies at x 174-4762; and where
+  a pool's walking distances jump (WL_0004_00_00 «A Race Against Time»: no grid point in the corridor from the arrival) several
+  groups fell on the one nearest point (7 teams on 4 points). Change (`gen_story_maps.py` room_cover / place_pool / group_centre /
+  member_points / chest_spots): `orig_room_points.py` also records every room's original enemy, team (first member) and chest
+  points; room_cover = share of the room's original enemy points within 200 of a grid point (rooms with fewer than 5: share of the
+  fine points); under 0.6 (DW_0004_03_00 0.11, BC_0011_00_00 0.42, WL_0007_00_00 0.46, CD_0005_00_00 0.50, ED_0001_02_00 0.53) the
+  event maps of the room place on a wider pool: grid + a 20-unit lattice of the walk component with the free space the originals use
+  (median clearance of the room's original enemies, 20-40) + the original team / chest points (snapped at most 60), walking
+  distances from the entry; group centres on original team points, members 40 apart, chests on the original chest points. Every
+  generated event map: a group centre within 150 (TEAM_GAP) of a centre taken (target, layout, earlier groups) moves to the nearest
+  -want point 150 from them. Keep-out, layout points, CAUTION kinds and chest codes unchanged; Special / story / raid maps unchanged.
+  Report key `widePool` [{part, cover, points}]. build-resources.ps1 rebuilds `stage_gen\orig_room_points.json` when it lacks the
+  enemy points. Scratch regen of the 923 entries (`tmp\crowding_fix`, audit `tmp\genmaps_auditudit.py --gen --out`, new metrics
+  e crowding / f grid coverage / g chests with the room jumps): 69 quests change (28 wide pool, 44 team gap); severe crowding (bunched
+  teams on < 35% of the original span) 6 -> 1 quest, any crowding flag 46 -> 33, team centres closer than 150 335 pairs / 62 quests
+  -> 1 / 1, enemy inside hitRadius of a start 1 -> 0, quests with fewer chests than their entry 3 -> 0 (4003976 had 1 of 3), chests
+  unreachable or against a wall 0 -> 0. Left: 4003964 Daily Challenge (OC_0001_00_00, 21 enemies in 4 teams between the start and
+  the exit in the middle of the room) and soft flags in rooms the grid covers (3 teams near the entry of a small room).
+- Tests: `test_gen_event_maps_orig.py` (a-f on fixtures with their original points; f = the narrow room and the team gap), `test_orig_room_points.py`,
   `test_make_jp_rooms.py` (original tiles), test-make-events.js `gen_chest_objective_needs_chests`, `gen_caution_kinds`,
   `layout_twin_without_label`, `map_restore_labels` (mapPartNearest, empty rebuiltRooms), test-notices.js.
 

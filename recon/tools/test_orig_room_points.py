@@ -43,6 +43,14 @@ ex = [e for e in r.get('exits', []) if e[0] == R27]
 check(any(e[1:3] == [1308, 952] and e[4:6] == [475, 978] for e in ex), 'door R27 -> R27 at (1308, 952) arriving at (475, 978) (%s)' % ex)
 check(all(e[-1] >= 1 for e in r.get('exits', [])) and all(isinstance(s[2], int) for s in r.get('starts', [])), 'counts and facings')
 check('|'.join([R27] * 3) in idx['chains'], 'chain key of the three parts (%s)' % list(idx['chains'])[:4])
+# 06-12-2026: the enemy / team / chest points of the room (the placement pool of the narrow rooms): every enemy of the three parts
+# counted, a team point is the first member of a team, a point of the room
+stg, parts = mapfile.load_stage(files, 706830)
+ne = sum(len(p['enemies']) for p in parts)
+check(sum(e[2] for e in r.get('enemies', [])) == ne and ne > 0, 'enemy points of 706830 counted (%d of %d)' % (sum(e[2] for e in r.get('enemies', [])), ne))
+first = {(p['enemies'][t['first']]['x'], p['enemies'][t['first']]['y']) for p in parts for t in p['teams'] if t['count']}
+check({(t[0], t[1]) for t in r.get('teams', [])} == first, 'team points = first members (%s)' % r.get('teams'))
+check(sum(c[2] for c in r.get('chests', [])) == sum(len(p['chests']) for p in parts), 'chest points counted (%s)' % r.get('chests'))
 # most common first: a room start counted twice comes before one counted once
 two = orp.build_index({**files, **{(999999, None): open(files[(706830, None)], 'rb').read(), (999999, 0): open(files[(706830, 0)], 'rb').read(),
                                    (999999, 1): open(files[(706830, 1)], 'rb').read(), (999999, 2): open(files[(706830, 2)], 'rb').read()}})
@@ -56,4 +64,4 @@ if errors:
     for e in errors:
         print(' -', e)
     sys.exit(1)
-print('OK: orig_room_points (starts, R -> R doors and arrivals, chains, counts, incomplete maps left out)')
+print('OK: orig_room_points (starts, R -> R doors and arrivals, chains, enemy / team / chest points, counts, incomplete maps left out)')

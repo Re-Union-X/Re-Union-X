@@ -11,7 +11,11 @@ c) doors and arrivals from the original maps (config key `orig_points`, orig_roo
    when neither exists;
 d) the start of area 0 at an original start of the room: the start of an original map with the same room chain first, else the most
    common start of the room; the leftmost walk point only for a room with no original map;
-e) team kinds of the area (`kinds`, khuxwiki {{caution}} = 2) on one-area and multi-area entries.
+e) team kinds of the area (`kinds`, khuxwiki {{caution}} = 2) on one-area and multi-area entries;
+f) narrow rooms (06-12-2026, user report on 4003976 «WoFF Avatar Quest: Beginner», DW_0004_03_00: its 11 enemies at x 280-360 next to
+   the start): where the walk grid covers little of the room (room_cover), the enemies and chests spread over the room on the wider
+   pool (place_pool: fine points + the original team / chest points of the room), the keep-out of the start kept; a room the grid
+   covers keeps the grid pool (no widePool in the report).
 """
 import json
 import math
@@ -95,6 +99,22 @@ INDEX = {'maps': 3, 'rooms': {
 INDEX['rooms'].update({DW43: {'starts': [[526, 1198, 0, 3]], 'exits': []},
                        DW56: {'starts': [[714, 726, 0, 1]], 'exits': [[DW43, 1534, 688, 80, 406, 1238, 0, 2]]},
                        AG18: {'starts': [[350, 850, 0, 2]], 'exits': []}})
+
+# f) the 4003976 entry (6 groups 1 / 3 / 1 / 1 / 1 / 1, target + 2 escorts, 3 chests) in DW_0004_03_00, with the room's original
+# team / chest points (a subset of the JP 4.3.1 points of orig_room_points.py: x 174-4422 along the walkway)
+NARROW = dict(base, stageId=4009912, world=2, room='Mine Car Tracks', roomCodes=[DW43], rooms=1, targetArea=0, targetWith=[S(2)],
+              enemies=[[S(1)], [S(3)], [S(1)], [S(1)], [S(1)], [S(1)]], areas=[
+                  {'room': 'Mine Car Tracks', 'roomCodes': [DW43], 'enemies': [[S(1)], [S(3)], [S(1)], [S(1)], [S(1)], [S(1)]], 'chests': 3,
+                   'chestCodes': ['i2', 'a1', 'i1']}])
+NARROW_TEAMS = [(174, 1208), (408, 1234), (1056, 1204), (1232, 1134), (1376, 1052), (1506, 978), (1610, 924), (1992, 776), (2444, 756),
+                (2504, 744), (2572, 772), (2642, 750), (2722, 770), (2790, 780), (3348, 762), (3384, 752), (3508, 776), (3870, 754),
+                (4028, 766), (4422, 714)]
+NARROW_CHESTS = [(372, 1312), (648, 1248), (1012, 1204), (1242, 1134), (2046, 774), (2874, 778), (3240, 790), (3464, 768), (3944, 772),
+                 (4232, 732), (4524, 720)]
+if CROWDS:
+    CROWDS.append(NARROW)
+    INDEX['rooms'][DW43].update({'enemies': [[x, y, 1] for x, y in NARROW_TEAMS], 'teams': [[x, y, 1] for x, y in NARROW_TEAMS],
+                                 'chests': [[x, y, 1] for x, y in NARROW_CHESTS]})
 
 tmp = tempfile.mkdtemp(prefix='khux_event_fix_', dir=TMP)
 try:
@@ -187,6 +207,34 @@ try:
               'report: start source (%s, %s)' % (rep.get(ONE['stageId'], {}).get('start'), rep.get(NOIDX['stageId'], {}).get('start')))
         check(rep.get(TWO['stageId'], {}).get('doors') == ['original'] and rep.get(WL['stageId'], {}).get('doors') == ['world_links'],
               'report: door sources (%s, %s)' % (rep.get(TWO['stageId'], {}).get('doors'), rep.get(WL['stageId'], {}).get('doors')))
+    # f) the narrow room: spread over the walkway, start kept free, chests on the original chest points (free space around them)
+    rep = {x['stageId']: x for x in json.load(open(os.path.join(tmp, 'report.json'), encoding='utf-8'))}
+    check(not rep.get(ONE['stageId'], {}).get('widePool') and not rep.get(FLAT['stageId'], {}).get('widePool'),
+          'a room the grid covers keeps the grid pool (%s)' % rep.get(ONE['stageId'], {}).get('widePool'))
+    s, ps = load(NARROW['stageId']) if CROWDS else (None, [])
+    if s:
+        check(bool(rep.get(NARROW['stageId'], {}).get('widePool')), 'narrow room: widePool in the report (%s)' % rep.get(NARROW['stageId']))
+        es = ps[0]['enemies']
+        xs = [e['x'] for e in es]
+        check(len(es) == 11 and max(xs) - min(xs) >= 2500, 'narrow room: 11 enemies spread along the walkway (x %d-%d)' % (min(xs), max(xs)))
+        cen = [(sum(e['x'] for e in es[t['first']:t['first'] + t['count']]) / t['count'], sum(e['y'] for e in es[t['first']:t['first'] + t['count']]) / t['count'])
+               for t in ps[0]['teams'] if t['count']]
+        near = [c for c in cen if dd(c, s['start']) < 600]
+        check(len(cen) == 7 and len(near) <= 2, 'narrow room: at most 2 of the 7 teams within 600 of the start (%s)' % near)
+        keep_out(NARROW['stageId'])
+        ch = [(c['x'], c['y']) for c in ps[0]['chests']]
+        check(len(ch) == 3 and all(min(dd(c, q) for q in NARROW_CHESTS) <= 60 for c in ch),  # snapped at most ORIG_SNAP
+              'narrow room: 3 chests on the original chest points (%s)' % ch)
+        check(all(dd(a, b) >= 80 for i, a in enumerate(ch) for b in ch[i + 1:]), 'narrow room: chests apart (%s)' % ch)
+        check([(c['reward'], c['kind']) for c in ps[0]['chests']][1:2] == [(80, 13)], 'narrow room: chest codes kept (%s)' % ps[0]['chests'])
+    # f) team centres (first member of every team) at least TEAM_GAP (150) apart on the crowded-room maps (WL_0004_00_00 «A Race
+    # Against Time»: 7 teams on 4 points)
+    for c in CROWDS:
+        s, ps = load(c['stageId'])
+        for k, p in enumerate(ps):
+            lead = [(p['enemies'][t['first']]['x'], p['enemies'][t['first']]['y']) for t in p['teams'] if t['count']]
+            close = [(a, b) for i, a in enumerate(lead) for b in lead[i + 1:] if dd(a, b) < 150]
+            check(not close, '%d part %d: team centres closer than 150 (%s)' % (c['stageId'], k, close))
     v = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'validate_maps.py'), out, CLS, '--json', os.path.join(tmp, 'v.json')],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     vr = json.load(open(os.path.join(tmp, 'v.json'), encoding='utf-8')) if os.path.exists(os.path.join(tmp, 'v.json')) else {}
@@ -200,4 +248,5 @@ if errors:
     for e in errors:
         print(' -', e)
     sys.exit(1)
-print('OK: generated event map fixes (one-area chests, keep-out of starts/arrivals, original doors/arrivals/starts, world_links doors, team kinds)')
+print('OK: generated event map fixes (one-area chests, keep-out of starts/arrivals, original doors/arrivals/starts, world_links doors, team kinds, '
+      'narrow rooms)')

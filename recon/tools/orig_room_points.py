@@ -1,4 +1,4 @@
-"""Starts, doors and arrivals of every room in the original maps (generated event maps, 04-12-2026).
+"""Starts, doors, arrivals, enemies, teams and chests of every room in the original maps (generated event maps, 04-12-2026).
 
     python -I recon/tools/orig_room_points.py [--jp <stage folder>] --out <index.json>
 
@@ -8,6 +8,9 @@ Output (local, never in the repo: it is read from the original maps; gen_story_m
   {"maps": n, "rooms": {room: {"starts": [[x, y, facing, n], ...],               the STG start of the maps starting in the room
                                "exits": [[to, x, y, angle, ax, ay, afacing, n], ...]}},   doors of the room: destination room,
                                                                                  door, arrow angle, arrival in `to` and its facing
+                               "enemies": [[x, y, n], ...], "teams": [[x, y, n], ...],   every enemy / the first member of every
+                               "chests": [[x, y, n], ...]}},                             team / every chest of the room (06-12-2026:
+                                                                                 the placement pool of the narrow rooms)
    "chains": {"R0|R1|...": [[x, y, facing, n], ...]}}                            start of the maps with that room chain (part order)
 Each list holds distinct points, most common first (then by coordinates): n = the number of maps with that point. An exit to a part
 of the same room (DG_0200_27_00 x3, JP 706830) is a door R -> R.
@@ -29,7 +32,7 @@ def _sorted(counter, width):
 
 def build_index(files):
     """files {(stageId, part|None): path or bytes} -> the index (docstring)"""
-    starts, exits, chains = (collections.defaultdict(collections.Counter) for _ in range(3))
+    starts, exits, chains, enemies, teams, chests = (collections.defaultdict(collections.Counter) for _ in range(6))
     n = 0
     for sid in sorted({k[0] for k in files}):
         try:
@@ -44,14 +47,23 @@ def build_index(files):
         starts[rooms[stg['start_part']]][pt] += 1
         chains['|'.join(rooms)][pt] += 1
         for p in parts:
+            for e in p['enemies']:
+                enemies[p['room']][(e['x'], e['y'])] += 1
+            for t in p['teams']:
+                if 0 <= t['first'] < len(p['enemies']) and t['count'] > 0:
+                    teams[p['room']][(p['enemies'][t['first']]['x'], p['enemies'][t['first']]['y'])] += 1
+            for c in p['chests']:
+                chests[p['room']][(c['x'], c['y'])] += 1
             for e in p['exits']:
                 d = e.get('dest_part')
                 if d is None or not 0 <= d < len(parts):
                     continue
                 exits[p['room']][(rooms[d], e['x'], e['y'], e['arrow_deg'], e['arrive_x'], e['arrive_y'], e['arrive_facing'])] += 1
-    rooms = sorted(set(starts) | set(exits))
+    rooms = sorted(set(starts) | set(exits) | set(enemies) | set(chests))
     return {'maps': n,
-            'rooms': {r: {'starts': _sorted(starts.get(r, {}), 0), 'exits': _sorted(exits.get(r, {}), 0)} for r in rooms},
+            'rooms': {r: {'starts': _sorted(starts.get(r, {}), 0), 'exits': _sorted(exits.get(r, {}), 0),
+                          'enemies': _sorted(enemies.get(r, {}), 0), 'teams': _sorted(teams.get(r, {}), 0),
+                          'chests': _sorted(chests.get(r, {}), 0)} for r in rooms},
             'chains': {c: _sorted(v, 0) for c, v in sorted(chains.items())}}
 
 
@@ -72,7 +84,8 @@ def main(argv=None):
         idx = build_index(mapfile.iter_stage_files(jp))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     json.dump(idx, open(a.out, 'w', encoding='utf-8'), separators=(',', ':'))
-    print('orig_room_points: %d maps, %d rooms, %d chains -> %s' % (idx['maps'], len(idx['rooms']), len(idx['chains']), a.out))
+    print('orig_room_points: %d maps, %d rooms, %d chains, %d enemy points -> %s' % (idx['maps'], len(idx['rooms']), len(idx['chains']),
+          sum(len(r['enemies']) for r in idx['rooms'].values()), a.out))
 
 
 if __name__ == '__main__':
