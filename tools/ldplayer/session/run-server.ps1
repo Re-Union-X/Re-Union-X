@@ -21,7 +21,10 @@ param([int]$Revision = 452, [switch]$TutorialFinished, [switch]$KbFree, [switch]
 $repo = Split-Path (Split-Path (Split-Path $PSScriptRoot))
 $logs = 'D:\Progetto_Restauro_KH_UX\logs'
 New-Item -ItemType Directory -Force $logs | Out-Null
-$env:KHUX_PUBLIC_URL = 'https://192.168.1.185'
+# IP of this PC on the LAN, detected at every start (DHCP since 06-12-2026; host-ip.ps1 also signs server.crt again when it does
+# not list the IP); KHUX_HOST_IP overrides it. phaseb-guest.sh must get the same IP: .\host-ip.ps1 -Guest
+$hostIp = & (Join-Path $PSScriptRoot 'host-ip.ps1') | Select-Object -Last 1
+$env:KHUX_PUBLIC_URL = "https://$hostIp"
 $env:KHUX_REVISION = "$Revision"                      # BASE: alzarla dopo ogni modifica dei master
 # numeri di medaglie per estrazione con l'animazione del risultato completa (raidgacha_result_display_NN,
 # raisedraw_gen\raisedraw_report.json: 01 servita, 02-10 ok dalla risorse 40)

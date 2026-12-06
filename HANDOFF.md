@@ -37,12 +37,12 @@ D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ldconsole.exe launch --index 0
 # server + re-entry of the saved player up to the home screen
 .\tools\ldplayer\session\relogin.ps1 -Tag x
 # MANDATORY after every emulator start, otherwise the «End of Service» popup
-D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ld.exe -s 0 "sh /mnt/shared/Misc/phaseb-guest.sh 192.168.1.185"
+.\tools\ldplayer\session\host-ip.ps1 -Guest   # phaseb-guest.sh with the PC IP of now (DHCP)
 ```
 
 - After an emulator restart the client may re-download the latest version (~4.2 GiB, minutes).
 - At every master revision bump the client shows the Download popup: since 26-10 it announces only the master (~24 MB), tap Download ([server.md](docs/notes/server.md)). Never lower the revision in the session scripts.
-- Windows IPv4 DNS on **192.168.1.185** during tests, **automatic** at the end of the session. Guest network broken
+- PC IP by DHCP since 06-12 (moved; 10.248.138.218 on 06-12, was 192.168.1.185): host-ip.ps1 detects it at every server start and signs server.crt again when it lacks the IP (dates 2020-2035 kept for the 2021 guest clock); KHUX_HOST_IP overrides. Windows IPv4 DNS on the PC IP during tests, **automatic** at the end of the session. Guest network broken
   («7 ERROR», `ip route` with no default): `ldconsole reboot --index 0`, `sys.boot_completed`, `phaseb-guest.sh`, relogin.
 - Layout tests: `.\tools\ldplayer\session\build-resources.ps1 -Quick` (~40 s, no
   download if the sizes stay within the reserve). **Never `-Quick` if there is a version newer

@@ -33,6 +33,11 @@ for f in $SH/*.0; do [ -f "$f" ] && cp "$f" $C/; done
 chown root:root $C/* && chmod 644 $C/* && chcon u:object_r:system_file:s0 $C/*
 echo "CA di sistema: $(ls $C | wc -l)"
 
+# Old redirects first: every DNAT of ports 80 / 443 / 53 in nat OUTPUT, whatever its IP (06-12-2026: after the PC moved to a
+# new LAN IP the rules of the old IP stayed in front of the new ones and won, so the game still went to the old address)
+iptables -t nat -S OUTPUT | grep -- '-j DNAT' | grep -E -- '--dport (80|443|53)( |$)' | sed 's/^-A /-D /' |
+  while read -r rule; do eval "iptables -t nat $rule"; done
+
 # 2. TCP del gioco verso il PC
 UID_=$(stat -c %u /data/data/$PKG)
 for p in 80 443; do
