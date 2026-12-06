@@ -573,6 +573,7 @@ const EVENT_SHORT = {
   mapHeaderRebuilt: ['values', 'Map', 'The map header taken from a quest of the same event; the parts are original', 'replaced'],
   mapPartSpare: ['values', 'Map', 'Unreachable missing parts filled with spare parts of the same room', 'replaced'],
   mapPartNearest: ['values', 'Map', 'One missing part: the nearer of two fitting original parts of the same room', 'replaced'],
+  seriesRoundMap: ['values', 'Map', 'Lost map: the original map and boss of the last round of its category', 'replaced'],
   roomTilesRebuilt: ['values', 'Map', 'A few missing transparent tiles of the room rebuilt; the map is original', 'replaced'],
   wwEnemy: ['values', 'Enemy', 'The worldwide enemy (khuxwiki) in place of the one of the Japanese map', 'replaced'],
   hscBaseRows: ['values', 'Enemy version', 'The base version, as on the Japanese High Score maps, not confirmed', 'replaced'],
