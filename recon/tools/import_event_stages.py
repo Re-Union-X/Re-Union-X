@@ -1,6 +1,7 @@
 """Original JP 4.3.1 maps of the served event quests (Events Part 1, Task 6), as import_orig_stages.py does for the story.
 
     python -I recon/tools/import_event_stages.py [--maps F] [--jp D] [--out D] [--master D] [--stage-dir D] [--poi F]
+    python -I recon/tools/import_event_stages.py --check   (is <out>/report.json up to date with --maps? exit 1 if not)
 
 --maps: server/game_data/event_maps.json (make-events.js): one item per candidate event stage (served or held back for its map) {stageId, key, censusId, name,
 enemies: [{name, enemyId, n, ...}], drops: {enemies: [{rewardId}], chests: [{reward}]}}. The stage row of the quest has
@@ -47,6 +48,9 @@ Same-series layout twins (Events Part 5, user decision 7, 10-11-2026; map items 
 `enemySwaps [{from, to}]`, from the records' map.layoutTwin): the files of `fromKey` (the JP map of another run of the same quest
 series) are copied under the item's own key with the enemy id of that run replaced by this run's own row (patch_swaps: only the id,
 STG [6] / [10] too); a swap that finds no record leaves the map out. The report entry carries `fromKey` and `layoutTwin: true`.
+Order (I-393): the master run writes --maps, so a master run that adds or changes map items (record patches: partSources,
+layoutTwin, levelShift) is followed by this import (--stage-dir), a second master run (it serves only what report.json lists)
+and the resources build; --check (run by build-resources.ps1) stops a build whose report does not cover the list.
 --stage-dir: also copy the imported files into this folder (the resource staging, stage_gen/files/stage). The POI is not
 merged here: make-events.js (master run) reads report.json + stage_poi_events.json, serves only the imported stages whose
 reward rows it can write, and merges their POI into server/game_data/stage_poi.json in the same run.
@@ -381,6 +385,42 @@ def run(items, files, rooms, enemy_ids, reward_ids, out, swaps=None, others=None
     return rep
 
 
+def stale(items, rep):
+    """the map items (event_maps.json) the import report does not cover: their key is absent from report.json, or the report
+    read another source map (fromKey) than the item names now. The list is written by the master run and the import reads it,
+    so a master run that adds map items (a record patch: partSources, layoutTwin, levelShift) needs the import run again
+    before the next master run and the resources build, else those quests stay «not imported» (I-393, 04-12-2026: the 20 maps
+    of patch #25 were listed by a master run after the import). Returns [(stageId, key, why)] in list order."""
+    by_key = {s['key']: s for s in (rep or {}).get('stages') or []}
+    out, seen = [], set()
+    for it in items:
+        if it['key'] in seen:
+            continue
+        seen.add(it['key'])
+        s = by_key.get(it['key'])
+        src = it['fromKey'] if it.get('fromKey') is not None else it['key']
+        if s is None:
+            out.append((it.get('stageId'), it['key'], 'not in the import report'))
+        elif s.get('fromKey', it['key']) != src:
+            out.append((it.get('stageId'), it['key'], 'imported from %s, the list names %s' % (s.get('fromKey', it['key']), src)))
+    return out
+
+
+def check_main(maps, out):
+    """--check: exit 1 when the import report is older than the map list (stale); nothing is written"""
+    items = json.load(open(maps, encoding='utf-8'))
+    rp = os.path.join(out, 'report.json')
+    rep = json.load(open(rp, encoding='utf-8')) if os.path.exists(rp) else None
+    bad = stale(items, rep)
+    if not bad:
+        print('event stages: import report up to date (%d map items, %s)' % (len({it['key'] for it in items}), rp))
+        return 0
+    print('event stages: %d map items of %s not covered by %s (first: %s). Run python -I recon/tools/import_event_stages.py '
+          '--stage-dir <stage_gen>/files/stage, then the master run again, then the resources build' % (
+              len(bad), maps, rp, ', '.join('%s %s (%s)' % b for b in bad[:8])))
+    return 1
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--maps', default=os.path.join(REPO, 'server', 'game_data', 'event_maps.json'))
@@ -394,7 +434,11 @@ def main(argv=None):
                                         'names only, the container is not on disk)')
     ap.add_argument('--rooms-out', default=os.path.join(D, 'tmp', 'events', 'maps', 'event_rooms.json'),
                     help='rooms of the event maps, read by make_jp_rooms.py')
+    ap.add_argument('--check', action='store_true',
+                    help='only check that <out>/report.json covers every item of --maps (exit 1 if not); writes nothing')
     a = ap.parse_args(argv)
+    if a.check:
+        return check_main(a.maps, a.out)
     if not a.jp or not a.b2016 or not a.index2018:
         import private_tools
         a.jp = a.jp or private_tools.local_path('jp_data', 'stage')

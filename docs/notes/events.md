@@ -2694,7 +2694,17 @@ or arrival, 98 multi-part quests with misplaced exits, 274 starts away from ever
   is empty, so the 35 quests lose roomTilesRebuilt once rooms_gen is rebuilt.
 - **Notices**: the generated-map sentences of the 2016-2018 sections say «with the starts and doors taken from the original maps
   of the same rooms».
-- **Private patches order**: #25 then #26, after #24 and the Part G drivers (both idempotent, backups `*.pre25` / `*.pre26`).
+- **Private patches order**: #25 then #26 then #27, after #24 and the Part G drivers (all idempotent, backups `*.pre25` / `*.pre26` /
+  `*.pre27`). #27 (`tmp\events\genmaps_fix\patch_ev0410_drops.py`, 06-12): EV-0410 [Magic] R1 / R2 / R4 take the round 5 drops
+  (their records had none: generated maps before; the copied round 5 part names drop row 62252, so make-events.js held them «reward
+  rows missing: 62252»).
+- **Why the 20 maps were not served after the 04-12 regen (06-12)**: the live steps ran the import before the master run that
+  listed the 20 new map items (`event_maps.json` is written by the master run, `import_event_stages.py` reads it): report.json
+  held 2,907 of the 2,927 items. Order for any record patch that adds or changes map items: master run -> `import_event_stages.py
+  --stage-dir <stage_gen>iles\stage` -> master run -> resources build. Guards: `import_event_stages.py --check` (exit 1 when
+  report.json does not cover event_maps.json; build-resources.ps1 runs it and stops), and the master run warns «N map keys of
+  event_maps.json not in the import report». Scratch chain 06-12 (`tmp\i393_20maps`): master 5195 -> import 2927 imported ->
+  master 5215 of 5218 served (left: EV-0204 / EV-0298 chest objective, 1 raidSpecial); all 20 served.
 - **Verification** (scratch regen of the 924 entries the next master run lists, `tmp\genmaps_fix`, audit re-run): chest objective
   without chests 24 -> 0 quests; enemy inside hitRadius of a start / arrival 47 -> 1 (4005315: DW_0004_03_00 has 24 walk points
   for 11 enemies and 3 chests, the fallback keeps 171); start off the originals 274 -> 1 (4003333, a layout start read on the

@@ -17,6 +17,24 @@ sys.path.insert(0, HERE)
 import import_event_stages as ies  # noqa: E402
 import mapfile  # noqa: E402
 
+# stale (I-393): an item the report does not cover (absent key, other fromKey) is listed once, in list order; no report: all
+_items = [{'stageId': 1, 'key': 10}, {'stageId': 2, 'key': 20}, {'stageId': 3, 'key': 30, 'fromKey': 31},
+          {'stageId': 4, 'key': 40, 'fromKey': 41}, {'stageId': 5, 'key': 20}]
+_rep = {'stages': [{'key': 10, 'status': 'imported'}, {'key': 30, 'status': 'imported', 'fromKey': 31},
+                   {'key': 40, 'status': 'imported', 'fromKey': 42}]}
+assert [(s, k) for s, k, _ in ies.stale(_items, _rep)] == [(2, 20), (4, 40)], ies.stale(_items, _rep)
+assert [k for _, k, _ in ies.stale(_items, None)] == [10, 20, 30, 40]
+assert ies.stale(_items[:1], _rep) == []
+_t = tempfile.mkdtemp()
+try:
+    json.dump(_items, open(os.path.join(_t, 'maps.json'), 'w'))
+    json.dump(_rep, open(os.path.join(_t, 'report.json'), 'w'))
+    assert ies.main(['--check', '--maps', os.path.join(_t, 'maps.json'), '--out', _t]) == 1
+    json.dump(_items[:1], open(os.path.join(_t, 'maps.json'), 'w'))
+    assert ies.main(['--check', '--maps', os.path.join(_t, 'maps.json'), '--out', _t]) == 0
+finally:
+    shutil.rmtree(_t, ignore_errors=True)
+
 try:
     import private_tools  # noqa: E402
     JP = private_tools.local_path('jp_data', 'stage')

@@ -335,6 +335,14 @@ if ($LASTEXITCODE) { throw 'make_quiz_dramas fallito' }
 # at the next master run only once its stageId is listed there (so the resources carry its map first). The POI (reward row 1, the
 # data-hole quests have no drop rows) is merged into server\game_data\stage_poi.json, as the Special maps. -DryRun: report and POI
 # into $sg only (nothing outside the dry copy is written).
+# The original event maps (I-393, 06-12-2026): the import report must cover every map item the last master run listed
+# (server\game_data\event_maps.json), else the maps a record patch added are missing from stage_gen\files\stage and their quests
+# stay «not imported». Order: master run -> import_event_stages.py --stage-dir -> master run -> this build.
+if (Test-Path server\game_data\event_maps.json) {
+  $impOut = if ($env:KHUX_EVENT_MAPS) { $env:KHUX_EVENT_MAPS } else { "$D\stage_gen\event_stages" }
+  python -I recon\tools\import_event_stages.py --check --out $impOut
+  if ($LASTEXITCODE) { throw 'import_event_stages: the import report is older than event_maps.json (see the line above)' }
+}
 if (Test-Path server\game_data\event_gen_maps.json) {
   if ($DryRun) { $evMaps = "$sg\event_stages"; $evPoi = "$sg\event_gen_poi.json" }
   else {

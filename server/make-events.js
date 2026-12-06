@@ -2312,6 +2312,10 @@ function patch(masterDir, opts = {}) {
     const later = [...new Set(e.filter((x) => x.boardSetKey && !bs[x.boardSetKey]).map((x) => x.boardSetKey))];
     if (later.length) console.log(`events: board sets not handed out: ${later.join(', ')}`);
   }
+  // I-393: map items the import report does not hold yet (a record patch added them): the import, then this run again
+  const unimported = maps && maps.status.size ? [...new Set(out.maps.filter((m) => !maps.status.has(m.key)).map((m) => m.key))] : [];
+  if (unimported.length) console.warn(`events: ${unimported.length} map keys of event_maps.json not in the import report (${unimported.slice(0, 8).join(', ')}${unimported.length > 8 ? ', ...' : ''}): `
+    + 'run python -I recon/tools/import_event_stages.py --stage-dir <stage_gen>/files/stage, then this master run again, then the resources build');
   const guesses = qs.filter((q) => q.rowGuess);
   if (guesses.length) console.warn(`events: ${guesses.length} quests match no donor row of their record (first row taken): ${guesses.slice(0, 8).map((q) => q.key).join(', ')}`);
   if (!out.catalogEvStage) console.warn(`events: no Event Catalog banner: the Training Grounds stage ${config.catalogStage} is not in the master (make-special first)`);
