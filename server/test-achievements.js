@@ -4,7 +4,7 @@
 //
 // Regola del client: «Progress: N%» con N = numeratore * 100 / denominatore (troncato), COMPLETE quando
 // numeratore >= denominatore. Story = obiettivi compiuti di Standard (1-979) + Proud su tutti i loro obiettivi;
-// Events/Union Cross, che il server non ha ancora, 0/1 (0% senza COMPLETE).
+// Union Cross (user 06-12): the served quests of the event the panel shows now, one objective each (cleared = stageScores entry).
 // Special (Task 7): objectives done / 3 x stages of the Special quests open now (server specialAchievement). With the
 // private catalogue the index is built in memory from server/special_periods.json (temp file, KHUX_SPECIAL_INDEX) and
 // the clock is fixed on a Tuesday without VIP: story 1-100 is period 1 (EXP Power 3 + Evolve Power 2 + Treasure Trove
@@ -72,13 +72,22 @@ const dueOf = (list) => {
 };
 const strengthNow = () => dueOf(t.specialEvents());
 const eventNow = () => dueOf([...t.raidEventsNow(), ...t.eventRoutes().catalogEvents(), ...t.eventRoutes().events()]);
+// Union Cross: the served quests of the event shown now (multi().current()), cleared ones in p.stageScores; none: 0/1
+const multiIds = () => {
+  const cur = quiet(() => t.multi().current());
+  const served = stagesMulti.map((r) => r.multiStageId);
+  return cur ? require('./multi-pages').stagesOf(cur.event, served) : [];
+};
+const stagesMulti = JSON.parse(fs.readFileSync(path.join(MASTER, 'multiStage.json'), 'utf8'));
+const multiNow = () => { const ids = multiIds(); return ids.length ? [ids.filter((id) => id in (p.stageScores || {})).length, ids.length] : [0, 1]; };
 const emptyOk = (a, when, exact) => {
   const [sn, sd] = exact || strengthNow();
   check(a.strengthNumerator === sn && a.strengthDenominator === sd, `${when}: Special ${a.strengthNumerator}/${a.strengthDenominator} (expected ${sn}/${sd})`);
   // Events: the raids, the Event Catalog banner and the event cards listed now
   const [en, ed] = eventNow();
   check(a.eventNumerator === en && a.eventDenominator === ed, `${when}: event ${a.eventNumerator}/${a.eventDenominator} (expected ${en}/${ed})`);
-  check(a.multiNumerator === 0 && a.multiDenominator === 1, `${when}: multi ${a.multiNumerator}/${a.multiDenominator} (atteso 0/1)`);
+  const [mn, md] = multiNow();
+  check(a.multiNumerator === mn && a.multiDenominator === md, `${when}: multi ${a.multiNumerator}/${a.multiDenominator} (expected ${mn}/${md})`);
   check(a.colosseumRank === 0 && a.pvpRanking && a.pvpRanking.userPvpRanking && a.pvpRanking.userPvpRanking.rank === 0,
     `${when}: Coliseum senza classifica`);
 };
@@ -163,5 +172,23 @@ if (INDEX) try { fs.unlinkSync(INDEX); } catch { /* removed */ }
     delete p.clearMissions[sid];
   } else console.log('(no raid event this week: Events numerator check skipped)');
 }
+// Union Cross: one cleared quest of the event shown now counts 1, never COMPLETE with one of many; quests of other events do not count
+{
+  const ids = multiIds();
+  check(ids.length > 0, 'Union Cross: no served quest in the event shown now (multi_events.json missing?)');
+  if (ids.length) {
+    const other = stagesMulti.map((r) => r.multiStageId).find((id) => !ids.includes(id));
+    if (other) p.stageScores[other] = 1;
+    let b = ach();
+    check(b.multiNumerator === 0 && b.multiDenominator === ids.length, `multi with another event's quest cleared: ${b.multiNumerator}/${b.multiDenominator}`);
+    p.stageScores[ids[0]] = 0; // a clear with 0 Lux is still a clear
+    b = ach();
+    check(b.multiNumerator === 1 && b.multiDenominator === ids.length, `multi after one clear: ${b.multiNumerator}/${b.multiDenominator}`);
+    for (const id of ids) p.stageScores[id] = 1;
+    b = ach();
+    check(view(b.multiNumerator, b.multiDenominator) === 'COMPLETE', `multi all cleared: ${b.multiNumerator}/${b.multiDenominator}`);
+    for (const id of [...ids, other]) delete p.stageScores[id];
+  }
+}
 if (errors.length) { log(`ERRORI (${errors.length}):\n  ` + errors.slice(0, 60).join('\n  ')); process.exit(1); }
-log(`OK: /stage/achievements (Story ${STORY_OBJ} + Proud ${PROUD_OBJ} obiettivi, Special and Events from the listed quests (catalog banners included), Union Cross 0/1)`);
+log(`OK: /stage/achievements (Story ${STORY_OBJ} + Proud ${PROUD_OBJ} obiettivi, Special and Events from the listed quests (catalog banners included), Union Cross from the event shown now)`);

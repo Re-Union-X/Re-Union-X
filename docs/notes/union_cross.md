@@ -166,8 +166,12 @@ Screenshots in `D:\Progetto_Restauro_KH_UX\tmp\uc_bench`.
   the JP root, then the resources build; then rebench clear (type-32 enemy / chest drops and medals paid once, balance before /
   after, a second clear pays nothing), the client time-mission field, give up, continue (PopupNormal_Continue_Multi / Plate21).
 - Not reachable because of the crash: the result screen, the Cross Coin balance after a clear, give up and continue.
-- The Union Cross card of the Quest screen says «Progress: 0%»: `/stage/achievements` still sends multi 0/1 (server.js
-  ACHIEVEMENT_EMPTY); the ReLux server counted the multi stages with a stageScores entry (to decide).
+- The Union Cross card of the Quest screen (user 06-12, as the Special / Events tabs): `/stage/achievements` multi = the served
+  quests of the event the panel shows now (the kept one, else the Story week's), one objective each (a multiStage has one
+  completion mission, paid at every clear), done when cleared (stageScores entry); no event 0/1 (server.js multiAchievement).
+  The ReLux server counted every multi stage with a stageScores entry.
+- Battle HUD (06-12): the 94 JP 4.3.1 files the battle lacked are in originals.tsv section 73 (resources 253); the textures
+  lettered in Japanese are to be checked after the rebench.
 
 <a id="banco"></a>
 ## Test on the bench

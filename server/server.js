@@ -6462,7 +6462,7 @@ function respondProudList(res, storyDate) {
 // - main = Story: obiettivi compiuti delle missioni Standard (1-979) e Proud (note di versione 2.2.0: «completion
 //   percentage for Standard Mode and Proud Mode challenges»); denominatore = tutti gli obiettivi di quelle missioni.
 // - strength (Special) / event (Events): tabAchievement, every unlocked quest the tab lists now, catalog banners included.
-// - multi (Union Cross): modalita' non ancora presente nel server: 0/1 = «Progress: 0%» senza COMPLETE.
+// - multi (Union Cross): multiAchievement, the served quests of the event the panel shows now (user 06-12, as Special/Events).
 // - colosseumRank 0 e pvpRanking con rank 0: il client scrive «---» (nessuna classifica).
 const ACHIEVEMENT_EMPTY = { numerator: 0, denominator: 1 };
 function storyAchievement() {
@@ -6478,8 +6478,21 @@ function storyAchievement() {
   }
   return { numerator, denominator };
 }
+// Union Cross (user 06-12, as the Special / Events tabs): the served quests of the event the panel shows now (multi().current():
+// the kept event, else the Story week's). A multiStage has ONE completion mission (clearmission*), paid at every clear
+// (multi-rewards.js), so each quest is one objective, done when cleared (player.stageScores by multiStageId, respondMultiClear),
+// as the Union Cross Catalog progress. No event or no served quest: 0/1.
+function multiAchievement() {
+  let cur = null;
+  try { cur = multi().current(); } catch (e) { console.log(`[multi] achievements: ${e.message}`); }
+  if (!cur || !cur.event) return ACHIEVEMENT_EMPTY;
+  const ids = multiPages.stagesOf(cur.event, masterRows('multiStage').map((r) => r.multiStageId));
+  if (!ids.length) return ACHIEVEMENT_EMPTY;
+  const scores = player.stageScores || {};
+  return { numerator: ids.filter((id) => id in scores).length, denominator: ids.length };
+}
 function respondStageAchievements(res) {
-  const main = storyAchievement(), strength = specialAchievement(), event = eventAchievement();
+  const main = storyAchievement(), strength = specialAchievement(), event = eventAchievement(), multiA = multiAchievement();
   const cap = (v) => Math.min(0x7fff, v); // il client li legge come short
   send(res, 200, {
     ret: ret(),
@@ -6487,7 +6500,7 @@ function respondStageAchievements(res) {
       mainNumerator: cap(main.numerator), mainDenominator: cap(main.denominator),
       strengthNumerator: cap(strength.numerator), strengthDenominator: cap(strength.denominator),
       eventNumerator: cap(event.numerator), eventDenominator: cap(event.denominator),
-      multiNumerator: ACHIEVEMENT_EMPTY.numerator, multiDenominator: ACHIEVEMENT_EMPTY.denominator,
+      multiNumerator: cap(multiA.numerator), multiDenominator: cap(multiA.denominator),
       // the Quests tile «PVE <rank>» (0 = «---»): the live Coliseum season's shown rank, as in the 124 response
       colosseumRank: (() => { try { return colosseum().shownRankNow(); } catch (e) { return 0; } })(),
       // the «Select a mode.» PVP card: rankingStatus 5 = disabled with «No event is being held.» when no PvP week can be played
@@ -7173,6 +7186,7 @@ module.exports._test = {
   kbEvo, ownedKeyblades, grantKeyblade, grantMissingKeyblades, userKeybladesData, userDecksData, masterRows,
   // server/test-keyblade-unlock.js
   respondUserCreate, respondStageClear, grantDeckSkillExp, respondMultiClear, // server/test-multi-clear.js
+  multiAchievement, multi, // server/test-achievements.js (Union Cross Progress)
   // server/test-home-banners.js (home banner carousel)
   respondMyPage, homeBannersNow,
   // server/test-objective-skill.js (VIP! Skill, round 18)
