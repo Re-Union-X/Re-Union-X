@@ -2,7 +2,10 @@
 //   node server/test-make-multi.js
 'use strict';
 const assert = require('assert');
-const { build, wikiPeriods } = require('./make-multi');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { build, patch, wikiPeriods, mapKeyOf, STANDIN_BIN } = require('./make-multi');
 
 let failed = 0;
 const run = (name, fn) => { try { fn(); console.log(`ok ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.message}`); } };
@@ -196,6 +199,51 @@ run('banner_url_is_our_card', () => {
   // the original host is never served: the panel banner is our card of the event (/web/multi/img, trimmed key)
   assert.ok(/^\/web\/multi\/img\/v\d+\/98XAN9p8u\.png$/.test(r.rows.multi[0].bannerUrl), r.rows.multi[0].bannerUrl);
   assert.strictEqual(r.events[0].eventKey, '98XAN9p8u ');
+});
+
+// user decision A 06-12-2026: the five ReLux stand-in stageBinIds (another stage's map) are ignored: the stage keeps its own key
+// (multiStageId), which has no original map, so it is «no map» even though the stand-in map is served for its own stage
+run('standin_stage_bin_left_out', () => {
+  assert.deepStrictEqual([...STANDIN_BIN.keys()], [31008100, 31008200, 31008901, 31008902, 31009900]);
+  assert.strictEqual(mapKeyOf({ multiStageId: 31008100, stageBinId: 31008600 }), 31008100);
+  assert.strictEqual(mapKeyOf({ multiStageId: 31013800, stageBinId: 31009701 }), 31009701); // an original stageBinId stays
+  assert.strictEqual(mapKeyOf({ multiStageId: 31008600, stageBinId: 0 }), 31008600);
+  const ids = [31008100, 31008600, 31009900, 31013800];
+  const m = row(1, '2019-06-03 10:00:00', { valid: 4, stageStartId: pad(ids), stageEndId: pad(ids), weight: pad([1, 1, 1, 1]) });
+  const r = build(src([m], [stage(31008100, { stageBinId: 31008600 }), stage(31008600), stage(31009900, { stageBinId: 31004052 }),
+    stage(31013800, { stageBinId: 31009701 })]), have([31008600, 31004052, 31009701]));
+  assert.deepStrictEqual(r.report.served, [31008600, 31013800]);
+  assert.deepStrictEqual(r.report.leftOut, [[31008100, 'no map'], [31009900, 'no map']]);
+});
+
+// the map keys are the JP folder (KHUX_MULTI_MAPS) plus the WW 2018 folder (KHUX_MULTI_WW): a key only WW holds is served, the
+// stand-in stage stays out; counts in game_data/multi_report.json (the Notice reads them)
+run('patch_counts_jp_plus_ww', () => {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'mm-'));
+  const env = { ...process.env };
+  try {
+    const dir = (n) => { const d = path.join(t, n); fs.mkdirSync(d, { recursive: true }); return d; };
+    const S = dir('src'), JP = dir('jp'), WW = dir('ww'), M = dir('master'), G = dir('game');
+    const ids = [100, 101, 102, 31008100];
+    const w = (d, n, v) => fs.writeFileSync(path.join(d, n), JSON.stringify(v));
+    w(S, 'multi.json', [row(1, '2018-03-05 10:00:00', { valid: 2, stageStartId: pad([100, 31008100]), stageEndId: pad([102, 31008100]), weight: pad([1, 1]) })]);
+    w(S, 'multiStage.json', [stage(100), stage(101), stage(102), stage(31008100, { stageBinId: 31008600 })]);
+    w(S, 'multiTimemission.json', []);
+    w(S, 'multiTalk.json', []);
+    for (const f of ['mp_stg00000100.bin', 'mp_stg31008600.bin']) fs.writeFileSync(path.join(JP, f), 'x');
+    for (const f of ['mp_stg00000101.bin', 'mp_stg00000101.mwp', 'PROVENANCE.json']) fs.writeFileSync(path.join(WW, f), 'x');
+    Object.assign(process.env, { KHUX_MULTI_SRC: S, KHUX_MULTI_MAPS: JP, KHUX_MULTI_WW: WW, KHUX_MULTI_WIKI: path.join(t, 'none.txt') });
+    const log = console.log, warn = console.warn;
+    console.log = console.warn = () => {};
+    try { patch(M, G); } finally { console.log = log; console.warn = warn; }
+    const rep = JSON.parse(fs.readFileSync(path.join(G, 'multi_report.json'), 'utf8'));
+    assert.deepStrictEqual(rep.served, [100, 101]);
+    assert.deepStrictEqual(rep.leftOut, [[102, 'no map'], [31008100, 'no map']]);
+    assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(M, 'multiStage.json'), 'utf8')).map((x) => x.multiStageId), [100, 101]);
+  } finally {
+    for (const k of ['KHUX_MULTI_SRC', 'KHUX_MULTI_MAPS', 'KHUX_MULTI_WW', 'KHUX_MULTI_WIKI']) { if (k in env) process.env[k] = env[k]; else delete process.env[k]; }
+    fs.rmSync(t, { recursive: true, force: true });
+  }
 });
 
 run('names_from_wiki', () => {

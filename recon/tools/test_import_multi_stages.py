@@ -86,7 +86,7 @@ try:
     json.dump([{'multiStageId': OK, 'stageBinId': 0}], open(os.path.join(src, 'multiStage.json'), 'w'))
     json.dump([{'enemyId': i} for i in ids], open(os.path.join(m, 'enemy.json'), 'w'))
     json.dump([], open(os.path.join(m, 'reward.json'), 'w'))
-    ims.main(['--jp', JP, '--src', src, '--out', out, '--poi', poi_file, '--master', m, '--stage-dir', sd, '--rooms-out', rooms_out])
+    ims.main(['--jp', JP, '--ww', os.path.join(t, 'no_ww'), '--src', src, '--out', out, '--poi', poi_file, '--master', m, '--stage-dir', sd, '--rooms-out', rooms_out])
     left = sorted(os.listdir(sd))
     assert 'keep.txt' in left and 'mp_stg00000001.bin' not in left, left
 finally:

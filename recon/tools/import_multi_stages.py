@@ -1,12 +1,19 @@
 """Original JP 4.3.1 maps of the Union Cross stages (I-056 Part 1, Task 8), as import_event_stages.py does for the event quests.
 
-    python -I recon/tools/import_multi_stages.py [--src D] [--jp D] [--out D] [--stage-dir D] [--poi F] [--master D] [--rooms-out F]
+    python -I recon/tools/import_multi_stages.py [--src D] [--jp D] [--ww D] [--out D] [--stage-dir D] [--poi F] [--master D] [--rooms-out F]
 
 --src: the donated 2021 master (multiStage.json; KHUX_MULTI_SRC, the default of server/make-multi.js). Every multiStage row is a
 candidate: its map key is stageBinId || multiStageId (make-multi.js), the client loads multi_stage/mp_stg<key>.bin, the parts
 mp_stg<key>_NN.bin and, when the stage has one, mp_stg<key>.mwp (WW 4.3.1 libcocos2dcpp.so strings).
 --jp: the JP 4.3.1 multi_stage/ folder (private_tools.local_path('jp_data', 'multi_stage'); `<name>.<entry id>.<ext>`: the
 highest revision wins, as mapfile.iter_stage_files). The files are copied byte for byte under the client names, never edited.
+--ww: the WW 2018 multi_stage files (KHUX_MULTI_WW, default <D>/private/multi_stage_ww2018: the records of the WW 2018
+resource container, local only, PROVENANCE.json there; user decision B 06-12-2026). A key that folder holds is imported as the
+complete WW set (STG, every part, .mwp), replacing the JP files of that key as a whole: the two sources are never mixed inside one
+key. A WW set that cannot be read whole (a missing file, an old format, incoherent) falls back to the JP set as a whole (reported as `wwRejected`). Every report entry says
+its `source` (ww2018 / jp431); an absent folder = JP only.
+Stand-in map keys (STANDIN_BIN, user decision A 06-12-2026): the ReLux 18-11 master gives five stages another stage's map as
+stageBinId (the earlier ReLux master has 0 there); those stages keep their own key (multiStageId), which has no original map.
 For every key: read with mapfile.py (same STG / MAP format as the story maps); a missing STG or part, an old format or an
 incoherent stage is reported and left out (never invented). Checks, all in <out>/report.json:
   * rooms: every part's room must be served (import_event_stages.served_rooms), else the client crashes on the room: the
@@ -42,6 +49,11 @@ D = os.path.dirname(os.path.dirname(REPO))
 DEFAULT_SRC = os.path.join(D, 'Reddit Donators', 'ReLux Team', 'KHUX_pacchetto_18_11_2026', 'pkg', 'server_master')
 NAME_RE = re.compile(r'^mp_stg(\d+)(?:_(\d\d))?(?:\.(\d{8}))?\.(bin|mwp)$')
 MWP = 'mwp'
+SRC_WW, SRC_JP = 'ww2018', 'jp431'
+DEFAULT_WW = os.path.join(D, 'private', 'multi_stage_ww2018')
+# multiStageId -> the stand-in stageBinId of the ReLux 18-11 master (0 in the earlier ReLux compagno master; another stage's map,
+# never the stage's own): ignored, the stage's key is its multiStageId (no original map: left out). Same list in server/make-multi.js.
+STANDIN_BIN = {31008100: 31008600, 31008200: 31008700, 31008901: 31008900, 31008902: 31008900, 31009900: 31004052}
 # key -> {part: {key, part, reconstructed, basis}}: the dedup-stub parts (docstring)
 PART_SOURCES = {
     31013303: {1: {'key': 31013301, 'part': 1, 'reconstructed': False,
@@ -79,8 +91,25 @@ def client_name(key, part):
     return 'mp_stg%08d_%02d.bin' % (key, part)
 
 
+def mwp_ok(b, n):
+    """.mwp: «MWP\0», u32 0, u32 4, u32 n (the STG part count), then an n x n u16 part table (FUN_00e5e1f4 of the WW 4.3.1 client
+    reads it in Union Cross only, when the file exists)"""
+    return len(b) >= 16 and b[:4] == b'MWP\x00' and int.from_bytes(b[12:16], 'little') == n and len(b) == 16 + 2 * n * n
+
+
+def key_of(s):
+    """map key of a multiStage row: stageBinId || multiStageId, but a stand-in stageBinId (STANDIN_BIN) is ignored"""
+    sid, b = int(s['multiStageId']), int(s.get('stageBinId') or 0)
+    return sid if not b or STANDIN_BIN.get(sid) == b else b
+
+
 def keys_of(stages):
-    return sorted({int(s.get('stageBinId') or s['multiStageId']) for s in stages})
+    return sorted({key_of(s) for s in stages})
+
+
+def set_of(files, key):
+    """{(key, part): path} of one key only"""
+    return {k: v for k, v in files.items() if k[0] == key}
 
 
 def import_key(key, files, rooms, enemy_ids, reward_ids, sources=None):
@@ -123,18 +152,36 @@ def import_key(key, files, rooms, enemy_ids, reward_ids, sources=None):
         out[client_name(key, k)] = rd(fs[(key, k)])
     if (key, MWP) in fs:
         out[client_name(key, MWP)] = rd(fs[(key, MWP)])
+        if not mwp_ok(out[client_name(key, MWP)], len(parts)):
+            res['warnings'] = list(res['warnings']) + ['mwp: not «MWP» with a %dx%d part table' % (len(parts), len(parts))]
     res['status'] = 'imported'
     res['poi'] = ies.poi_of(parts)
     return res, out
 
 
-def run(keys, files, rooms, enemy_ids, reward_ids, out, poi_file, sources=None, rooms_out=None):
+def import_one(key, files, ww, rooms, enemy_ids, reward_ids, src=None):
+    """one key from one source only: the WW set when ww holds the key (whole), else the JP set (with its dedup-stub sources)"""
+    if ww and any(k[0] == key for k in ww):
+        res, data = import_key(key, set_of(ww, key), rooms, enemy_ids, reward_ids)
+        if res['status'] == 'imported' or str(res.get('why')).startswith('rooms not served'):
+            res['source'] = SRC_WW
+            return res, data
+        rejected = res['why']
+        res, data = import_key(key, files, rooms, enemy_ids, reward_ids, src)
+        res['source'], res['wwRejected'] = SRC_JP, rejected
+        return res, data
+    res, data = import_key(key, files, rooms, enemy_ids, reward_ids, src)
+    res['source'] = SRC_JP
+    return res, data
+
+
+def run(keys, files, rooms, enemy_ids, reward_ids, out, poi_file, sources=None, rooms_out=None, ww=None):
     sdir = os.path.join(out, 'stage')
     shutil.rmtree(sdir, ignore_errors=True)
     os.makedirs(sdir)
     stages, poi, by_room = [], {}, {}
     for key in keys:
-        res, data = import_key(key, files, rooms, enemy_ids, reward_ids, (sources or {}).get(key))
+        res, data = import_one(key, files, ww, rooms, enemy_ids, reward_ids, (sources or {}).get(key))
         for r in res.get('rooms') or []:
             by_room.setdefault(r, []).append(key)
         if data:
@@ -162,6 +209,9 @@ def run(keys, files, rooms, enemy_ids, reward_ids, out, poi_file, sources=None, 
     imported = [s for s in stages if s['status'] == 'imported']
     rep = {'summary': {'keys': len(keys), 'by_status': by, 'by_cause': causes, 'files': len(os.listdir(sdir)),
                        'partSources': sorted(s['key'] for s in stages if s.get('partSources')),
+                       'by_source': {src: sum(1 for s in imported if s['source'] == src) for src in (SRC_WW, SRC_JP)},
+                       'ww_keys': sorted(s['key'] for s in stages if s['source'] == SRC_WW),
+                       'ww_rejected': sorted(s['key'] for s in stages if s.get('wwRejected')),
                        'enemies_missing': sorted({e for s in imported for e in s['enemies_missing']}),
                        'rewards_missing': sorted({r for s in imported for r in s['rewards_missing']})},
            'stages': stages}
@@ -174,6 +224,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--src', default=os.environ.get('KHUX_MULTI_SRC') or DEFAULT_SRC, help='donated master (multiStage.json)')
     ap.add_argument('--jp', help='JP 4.3.1 multi_stage/ folder (default: private_tools jp_data/multi_stage)')
+    ap.add_argument('--ww', default=os.environ.get('KHUX_MULTI_WW') or DEFAULT_WW,
+                    help='WW 2018 multi_stage files: a key held there is imported as the whole WW set (absent folder = JP only)')
     ap.add_argument('--out', default=os.path.join(D, 'stage_gen', 'multi_stages'))
     ap.add_argument('--stage-dir', help='also copy the imported files here (stage_gen/files/multi_stage)')
     ap.add_argument('--poi', default=os.path.join(REPO, 'server', 'game_data', 'multi_poi.json'))
@@ -187,7 +239,8 @@ def main(argv=None):
     rows = lambda d, n: (lambda j: j if isinstance(j, list) else j['rows'])(json.load(open(os.path.join(d, n + '.json'), encoding='utf-8')))  # noqa: E731
     keys = keys_of(rows(a.src, 'multiStage'))
     rep = run(keys, iter_multi_files(a.jp), ies.served_rooms(), {r['enemyId'] for r in rows(a.master, 'enemy')},
-              {r['rewardId'] for r in rows(a.master, 'reward')}, a.out, a.poi, PART_SOURCES, a.rooms_out)
+              {r['rewardId'] for r in rows(a.master, 'reward')}, a.out, a.poi, PART_SOURCES, a.rooms_out,
+              iter_multi_files(a.ww) if os.path.isdir(a.ww) else None)
     sdir = os.path.join(a.out, 'stage')
     if a.stage_dir:
         os.makedirs(a.stage_dir, exist_ok=True)
@@ -199,6 +252,8 @@ def main(argv=None):
     s = rep['summary']
     print('multi stages: %d map keys, %s, %d files -> %s%s; POI %s' % (
         s['keys'], s['by_status'], s['files'], sdir, ' and %s' % a.stage_dir if a.stage_dir else '', a.poi))
+    print('sources: %s (WW 2018 sets: %d keys; WW sets not readable whole, JP set used: %s; WW folder %s)' % (
+        s['by_source'], len(s['ww_keys']), s['ww_rejected'] or 'none', a.ww if os.path.isdir(a.ww) else 'absent'))
     print('left out by cause: %s; parts filled from their part source (dedup stubs): %s; rooms list: %s' % (
         s['by_cause'], s['partSources'] or 'none', a.rooms_out))
     print('imported maps naming enemies not in the master: %d %s; reward ids not in the master: %d (make-multi.js takes the donor rows)' % (

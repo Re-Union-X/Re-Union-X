@@ -107,11 +107,14 @@ if (!fs.existsSync(path.join(MASTER, 'multiStage.json'))) {
   });
 
   run('non_coin_items_granted_by_server', () => {
-    const st = t.masterRows('multiStage').find((r) => r.multiStageId === 31009900);
+    // a served stage whose completion, damage MVP rank 1 and No Support Needed items are all medals (90xxx; it was 31009900, left
+    // out since 06-12: its map was a stand-in, user decision A)
+    const isMedal = (id) => id >= 90000 && id < 100000;
+    const st = t.masterRows('multiStage').find((r) => [r.clearmissionItemId, r.damagemvpItemId[0], r.nohelpmvpItemId].every(isMedal));
+    assert.ok(st, 'a served stage paying medals');
     const before = (p.medals || []).length;
-    room(31009900, { timeMissionIds: [] });
+    room(st.multiStageId, { timeMissionIds: [] });
     clear({});
-    // completion 90146, damage MVP rank 1 90056, No Support Needed 90146
     const got = (p.medals || []).slice(before).map((m) => m.medalId).sort();
     assert.deepStrictEqual(got, [st.clearmissionItemId, st.damagemvpItemId[0], st.nohelpmvpItemId].sort());
   });

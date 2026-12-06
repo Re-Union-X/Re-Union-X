@@ -5,7 +5,8 @@
 // committed) and the JP map files (jp_data/multi_stage/mp_stg<key>.bin). Output:
 // - master_data multi, multiStage, multiTimemission, multiTalk (only what can be played);
 // - game_data/multi_events.json {events, first} and game_data/multi_report.json {served, leftOut} (generated, git-ignored).
-// A stage is served when its map exists (key = stageBinId || multiStageId) and, once game_data/multi_poi.json (the map import of
+// A stage is served when its map exists (key = stageBinId || multiStageId, a STANDIN_BIN stageBinId ignored; maps: the JP folder
+// KHUX_MULTI_MAPS and the WW 2018 folder KHUX_MULTI_WW) and, once game_data/multi_poi.json (the map import of
 // recon/tools/import_multi_stages.py, stage_poi.json format {mapKey: {enemies: [{uid, enemyId, reward, map}], chests: [{uid,
 // reward, kind, map}]}}) exists: its key was imported (else «map not imported»: a map the import left out is never playable),
 // every enemy of its map is in master_data/enemy.json, and every reward row its enemies and chests name exists (the client
@@ -20,6 +21,13 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_SRC = 'D:/Progetto_Restauro_KH_UX/Reddit Donators/ReLux Team/KHUX_pacchetto_18_11_2026/pkg/server_master';
+// the WW 2018 multi_stage files (local only, private; import_multi_stages.py --ww): their keys have a map too
+const DEFAULT_WW = 'D:/Progetto_Restauro_KH_UX/private/multi_stage_ww2018';
+// multiStageId -> stand-in stageBinId of the ReLux 18-11 master (0 in the earlier ReLux master): another stage's map, never the
+// stage's own (user decision A 06-12-2026, never substitute): ignored, the key stays the multiStageId (no original map: «no map»).
+// Same list in recon/tools/import_multi_stages.py STANDIN_BIN.
+const STANDIN_BIN = new Map([[31008100, 31008600], [31008200, 31008700], [31008901, 31008900], [31008902, 31008900], [31009900, 31004052]]);
+const mapKeyOf = (s) => (s.stageBinId && STANDIN_BIN.get(s.multiStageId) !== s.stageBinId ? s.stageBinId : s.multiStageId);
 const FIRST = '2017-07-24';
 const FROM_MS = Date.UTC(2017, 0, 1);
 const TO_MS = Date.UTC(2022, 0, 1);
@@ -107,7 +115,7 @@ function build(src, have) {
   const check = (id) => {
     if (why.has(id)) return why.get(id);
     const s = stageById.get(id);
-    const key = s.stageBinId || s.multiStageId;
+    const key = mapKeyOf(s);
     let r = null;
     if (!have.mapKeys.has(key)) r = 'no map';
     else if (poi && !poi[key]) r = 'map not imported';
@@ -236,7 +244,7 @@ function build(src, have) {
   const rewardRows = [];
   if (poi && rewardIds) {
     const need = new Set();
-    for (const s of multiStage) for (const id of rewardsOf(poi[s.stageBinId || s.multiStageId] || {})) if (!rewardIds.has(id)) need.add(id);
+    for (const s of multiStage) for (const id of rewardsOf(poi[mapKeyOf(s)] || {})) if (!rewardIds.has(id)) need.add(id);
     for (const id of [...need].sort((a, b) => a - b)) {
       const r = donorRewards.get(id), n = r.validReward || 0, cut = {};
       for (const [k, v] of Object.entries(r)) cut[k] = Array.isArray(v) ? v.slice(0, n) : v;
@@ -300,6 +308,7 @@ function patch(masterDir, gameDir) {
   }
   const mapDir = process.env.KHUX_MULTI_MAPS || require('./local-paths').localPath('jp_data', 'multi_stage');
   const mapKeys = mapKeysOf(mapDir);
+  for (const k of mapKeysOf(process.env.KHUX_MULTI_WW || DEFAULT_WW)) mapKeys.add(k);
   if (!mapKeys.size) console.warn(`multi: no map files in ${mapDir}`);
   let enemyIds = new Set();
   try { enemyIds = new Set(readTable(masterDir, 'enemy').map((e) => e.enemyId)); } catch { /* none */ }
@@ -331,5 +340,5 @@ function patch(masterDir, gameDir) {
   return out;
 }
 
-module.exports = { build, patch, wikiPeriods, medalMapOf };
+module.exports = { build, patch, wikiPeriods, medalMapOf, mapKeyOf, STANDIN_BIN };
 if (require.main === module) patch(process.env.KHUX_MASTER_DIR || path.join(__dirname, 'master_data'));
