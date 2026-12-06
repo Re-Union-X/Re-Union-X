@@ -5947,12 +5947,13 @@ function colosseumBoards() {
 }
 // Cross Boards (type 9, Union Cross Part 2, routes-multi-boards.js): the boards of the coin of the Union Cross panel's event
 // (shownCoin), bought with the Cross Coins (player.multiPoint); game_data/multi_boards.json (make-multi-boards.js) read once,
-// none = no Cross Board («No Cross Boards.»)
+// none = no Cross Board («No Cross Boards.»); KHUX_MULTI_BOARDS overrides the path (tests)
+const MULTI_BOARDS_FILE = process.env.KHUX_MULTI_BOARDS || path.join(__dirname, 'game_data', 'multi_boards.json');
 let multiBoardsFile;
 function multiBoardsData() {
   if (multiBoardsFile === undefined) {
-    try { multiBoardsFile = JSON.parse(fs.readFileSync(path.join(__dirname, 'game_data', 'multi_boards.json'), 'utf8')); } catch (e) {
-      console.log(`[cross boards] game_data/multi_boards.json not read (${e.code || e.message}): no Cross Board`);
+    try { multiBoardsFile = JSON.parse(fs.readFileSync(MULTI_BOARDS_FILE, 'utf8')); } catch (e) {
+      console.log(`[cross boards] ${MULTI_BOARDS_FILE} not read (${e.code || e.message}): no Cross Board`);
       multiBoardsFile = null;
     }
   }

@@ -213,10 +213,12 @@ for (const [name, fn] of Object.entries(tests)) {
   try { fn(); console.log(`ok ${name}`); } catch (e) { failed++; console.error(`FAIL ${name}: ${e.stack}`); }
 }
 
-// ---- server.js on the local master_data (no type-9 rows nor game_data/multi_boards.json needed) ----
+// ---- server.js on the local master_data, with KHUX_MULTI_BOARDS pointing at a missing file (whatever game_data holds) ----
+// Synthetic board ids 2999001.. (outside the original type-9 range 2900001..2911102)
 function wiring() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'khux-test-multi-boards-'));
   process.env.KHUX_SAVE = path.join(dir, 'save.json');
+  process.env.KHUX_MULTI_BOARDS = path.join(dir, 'missing-multi_boards.json');
   delete process.env.KHUX_REAL_NOW;
   delete process.env.KHUX_SERVER_TIME;
   const log = console.log, warn = console.warn;
@@ -226,15 +228,16 @@ function wiring() {
   const run = (name, fn) => { try { fn(); console.log(`ok ${name}`); } catch (e) { failed++; console.error(`FAIL ${name}: ${e.stack}`); } };
   const p = t.player;
   call(t.respondUserCreate, { name: 'Prova', unionId: 1 });
-  const cross = (list) => list.map((d) => d.sphereBoardId).filter((id) => id >= 2900001 && id <= 2911102);
+  const type9 = new Set(t.masterRows('sphere').filter((r) => r.type === 9).map((r) => r.sphereBoardId));
+  const cross = (list) => list.map((d) => d.sphereBoardId).filter((id) => type9.has(id) || (id >= 2999001 && id <= 2999999));
 
   run('wiring_type31_recorded_type40_paid', () => {
-    const m = masu(2900005, [[1, 31, 120, 1], [1, 40, 0, 2]], [2, 0, 1]);
+    const m = masu(2999005, [[1, 31, 120, 1], [1, 40, 0, 2]], [2, 0, 1]);
     const tickets = p.limitedDrawTicket1 || 0;
-    quiet(() => t.grantSphereReward(m, 0, 2900005));
-    quiet(() => t.grantSphereReward(m, 0, 2900005));
+    quiet(() => t.grantSphereReward(m, 0, 2999005));
+    quiet(() => t.grantSphereReward(m, 0, 2999005));
     assert.deepStrictEqual(p.multiTalkCells, [120], 'recorded once');
-    quiet(() => t.grantSphereReward(m, 1, 2900005));
+    quiet(() => t.grantSphereReward(m, 1, 2999005));
     assert.strictEqual(p.limitedDrawTicket1, tickets + 2, 'Draw Tickets paid');
   });
   run('wiring_booster_key_is_the_board', () => {
@@ -242,24 +245,26 @@ function wiring() {
     try { index = JSON.parse(fs.readFileSync(path.join(__dirname, 'game_data', 'boosters.json'), 'utf8')); } catch { /* none */ }
     const id = Number(Object.keys(index.byId || {})[0]);
     if (!id) { console.log('  (skipped: no game_data/boosters.json)'); return; }
-    const m = masu(2900001, [[1, 34, id, 1]], [2, 0, 1]); // a shared row: its own sphereBoardId names another board
-    quiet(() => t.grantSphereReward(m, 0, 2900003));
-    quiet(() => t.grantSphereReward(m, 0, 2900001));
+    const m = masu(2999001, [[1, 34, id, 1]], [2, 0, 1]); // a shared row: its own sphereBoardId names another board
+    quiet(() => t.grantSphereReward(m, 0, 2999003));
+    quiet(() => t.grantSphereReward(m, 0, 2999001));
     const from = (p.boosters || []).filter((b) => b.emblemId === id).map((b) => b.from.board);
-    assert.deepStrictEqual(from.filter((b) => b === 2900003 || b === 2900001), [2900003, 2900001], 'one grant per board');
+    assert.deepStrictEqual(from.filter((b) => b === 2999003 || b === 2999001), [2999003, 2999001], 'one grant per board');
     p.boosters = [];
     quiet(() => t.grantSphereReward({ ...m, sphereBoardId: 4100001 }, 0));
     assert.strictEqual(p.boosters[0].from.board, 4100001, 'other boards: the masu row id as before');
   });
   run('wiring_no_file_no_crash', () => {
-    p.multiSphere = { 2900001: { id: 9999, unlock: [1], getDatetime: 0 } }; p.multiSphereSent = [2900001];
+    p.multiSphere = { 2999001: { id: 9999, unlock: [1], getDatetime: 0 } }; p.multiSphereSent = [2999001];
     const all = quiet(() => t.userSphereAll({ setSent: true }));
     assert.ok(Array.isArray(all.userSphereDatas));
     assert.deepStrictEqual(cross(all.userSphereDatas), [], 'no Cross Board listed');
     const b = call(t.respondSphereCheck, CLOSE);
     assert.ok(Array.isArray(b.closeEventSphereBoardIds));
     assert.deepStrictEqual(cross(call(t.respondSphereCheck, HOME).userSphere.userSphereDatas), []);
-    assert.strictEqual(t.multiBoards().isMultiBoard(2900001), t.masterRows('sphere').some((r) => r.sphereBoardId === 2900001 && r.type === 9));
+    assert.strictEqual(t.multiBoards().isMultiBoard(2999001), false, 'a synthetic id has no master row');
+    assert.deepStrictEqual(t.multiBoards().active(), [], 'no file: no board, whatever the Story week');
+    assert.ok(call(t.respondSphereCheck, CLOSE).closeEventSphereBoardIds.includes(2999001), 'a board held from before is closed');
     assert.ok(Array.isArray(t.multiBoards().list()));
   });
   fs.rmSync(dir, { recursive: true, force: true });
