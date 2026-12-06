@@ -76,7 +76,7 @@ run('card_shows_board_count', () => {
   const html = pages.catalogPage(EVENTS, { ...WEEK, progress: () => ({ cleared: 0, total: 1 }), boardsOf });
   const card = (k) => html.slice(html.indexOf(`id="q-${k}"`)).split('<div class="row ')[0];
   assert.ok(card('evA').includes('6 Cross Boards'), 'six boards');
-  assert.ok(card('evB').includes('1 Cross Board<') || /1 Cross Board(?!s)/.test(card('evB')), 'one board, singular');
+  assert.ok(/1 Cross Board(?!s)/.test(card('evB')), 'one board, singular');
   assert.ok(!card('evC').includes('Cross Board'), 'no coin or no boards: nothing shown');
   assert.ok(!pages.catalogPage(EVENTS, { ...WEEK }).includes('Cross Boards</'), 'no boardsOf in the ctx: no count');
   // the server rule: coin of the rows, else eventCoin, else the week coin of the Monday of the first row, else none
@@ -86,6 +86,15 @@ run('card_shows_board_count', () => {
   assert.strictEqual(r.boardCountOf({ event: { eventKey: 'y', rows: [{ coinId: 0, start: '2017-06-28 07:00:00' }] }, boards: B }), 6, 'week coin (Monday 06-26)');
   assert.strictEqual(r.boardCountOf({ event: { eventKey: 'z', rows: [{ coinId: 0, start: '2017-07-05 07:00:00' }] }, boards: B }), 0, 'coinless, no week coin');
   assert.strictEqual(r.boardCountOf({ event: { eventKey: 'z', rows: [] }, boards: null }), 0, 'no file');
+  // weekCoin keys are Story week starts on any weekday (real file: Thursday / Wednesday / Friday)
+  const T = { coins: { '17001': [1, 2, 3], '17002': [4, 5] }, weekCoin: { '2017-06-22': '17001', '2017-06-29': '17002' }, eventCoin: {} };
+  const cl = (d) => ({ eventKey: 'c', rows: [{ coinId: 0, start: `${d} 07:00:00` }] });
+  assert.strictEqual(r.boardCountOf({ event: cl('2017-06-26'), boards: T }), 3, 'Monday after the Thursday key');
+  assert.strictEqual(r.boardCountOf({ event: cl('2017-06-22'), boards: T }), 3, 'the key day itself');
+  assert.strictEqual(r.boardCountOf({ event: cl('2017-06-28'), boards: T }), 3, 'before the next key: the previous one');
+  assert.strictEqual(r.boardCountOf({ event: cl('2017-07-03'), boards: T }), 2, 'next key');
+  assert.strictEqual(r.boardCountOf({ event: cl('2017-07-10'), boards: T }), 0, 'past the 7 days of the last key');
+  assert.strictEqual(r.boardCountOf({ event: cl('2017-06-20'), boards: T }), 0, 'before every key');
 });
 
 run('catalog_facts', () => {

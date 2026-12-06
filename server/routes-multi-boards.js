@@ -112,12 +112,17 @@ function multiBoardRoutes({ player, master, boards, shownCoin, grantSphereReward
 module.exports = multiBoardRoutes;
 module.exports.TYPE = TYPE;
 // The Cross Boards of an event for the catalog card: the same coin rule as the panel (shownCoinOf), with the Story week of the
-// event's first row (its Monday, the weekCoin key) in place of the current week. 0 without a file, a coin or boards.
+// event's first row (the weekCoin entry whose 7 days hold it) in place of the current week. 0 without a file, a coin or boards.
 function boardCountOf({ event, boards }) {
   if (!event || !boards) return 0;
   const first = (event.rows || []).map((r) => String((r && r.start) || '').slice(0, 10)).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort()[0];
+  // the weekCoin key is the Story week start (any weekday): the latest key at or before the first row's day, within 7 days of it
   let weekStart = null;
-  if (first) { const t = Date.parse(`${first}T00:00:00Z`); weekStart = new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 86400000).toISOString().slice(0, 10); }
+  if (first) {
+    const t = Date.parse(`${first}T00:00:00Z`);
+    const key = Object.keys(boards.weekCoin || {}).map((k) => String(k).slice(0, 10)).filter((k) => /^\d{4}-\d\d-\d\d$/.test(k) && k <= first).sort().pop();
+    if (key && t < Date.parse(`${key}T00:00:00Z`) + 7 * 86400000) weekStart = key;
+  }
   const coin = shownCoinOf({ event, boards, weekStart });
   return coin ? ((boards.coins || {})[coin] || []).length : 0;
 }
