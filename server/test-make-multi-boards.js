@@ -50,7 +50,7 @@ run('rows_copied_unchanged', () => {
   assert.deepStrictEqual(r.labels, {});
 });
 
-run('three_rows_per_board', () => {
+run('board_array_masu_rows_exist', () => {
   const a = plain(), b = board(2910002, { 1: [10, 2, 0, 5], 22: [0, 3, 90016, 0] }), c = board(2910003, { 1: [10, 2, 0, 5], 22: [0, 2, 0, 5] });
   const r = buildMultiBoards({ table: table({ 17: [2910001, 2910002] }), rows: rowsOf([a, b, c]), master: master(), boosters });
   assert.deepStrictEqual(r.sphere.map((x) => x.sphereBoardId), [2910001, 2910002]); // 2910003 is in no coin: no row
@@ -137,6 +137,9 @@ const SRC = process.env.KHUX_MULTI_BOARDS_SRC || DEFAULT_SRC, TABLE = process.en
 if (fs.existsSync(path.join(SRC, 'sphere.json')) && fs.existsSync(TABLE)) {
   run('real_files', () => {
     const inp = loadInputs({ masterDir: path.join(__dirname, 'master_data'), gameDir: path.join(__dirname, 'game_data'), src: SRC, tableFile: TABLE });
+    // the Booster index make-game-tables writes just before this generator (make-emblems, from the private Booster records)
+    const BOOSTERS = process.env.KHUX_BOOSTERS || 'D:/Progetto_Restauro_KH_UX/tmp/events/boosters/boosters.json';
+    if (fs.existsSync(BOOSTERS)) inp.boosters = require('./make-emblems').makeEmblems(JSON.parse(fs.readFileSync(BOOSTERS, 'utf8'))).index;
     assert.strictEqual(inp.rows.sphere.filter((r) => r.type === 9).length, 1102);
     const r = buildMultiBoards(inp);
     const handed = Object.values(r.coins).flat();
