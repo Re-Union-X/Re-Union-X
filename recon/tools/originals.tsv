@@ -25608,3 +25608,7 @@ img/ui/emblem/Emblem_29.png	loc
 #     2 px blue strip trimmed), scaled to 306 px; no transparent original preview exists
 #     v2 (user OK 07-12 after the bench: frame doubled, black corners, cut bottom): only the INSIDE of the card (no client frame),
 #     scaled to 296 px on the 306 canvas, edges feathered 4 px so the client's own teal panel shows around it
+#     Corners (user OK 07-12-2026): 103 framed card pictures (87 container, 16 of the khuxwiki ones above) had opaque dark corners
+#     outside the card frame (the client draws its own frame): made transparent by a flood fill from the border stopped by the
+#     light frame, ~1 px feather, art untouched (private tmp\uc_board_audit\corners\fix_corners.py v2; backup
+#     tmp\uc_board_audit\backup_sphere_incentive_pre_corners).
