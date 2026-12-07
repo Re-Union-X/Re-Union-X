@@ -3342,6 +3342,15 @@ const tests = {
     assert.strictEqual(entry(out2, 'K-2').quests[0].reason, 'rewardItemMissing');
     assert.match(entry(out2, 'K-2').quests[0].why, /skill 7/);
   },
+  // I-397: two quests of one record on the same dated day page are listed; the bare page, distinct days and other records are not
+  shared_day_pages() {
+    const recs = [record('D-1', [quest(1, 1, [501], { wiki: 'Daily Challenge Event (01/02/2017)' }), quest(2, 1, [501], { wiki: 'Daily Challenge Event (01/02/2017)' }),
+      quest(3, 1, [501], { wiki: 'Daily Challenge Event (01/03/2017)' })]),
+    record('D-2', [quest(4, 1, [501], { wiki: 'Big Bonus Challenge' }), quest(5, 1, [501], { wiki: 'Big Bonus Challenge' })]),
+    record('D-3', [quest(6, 1, [501], { wiki: 'Daily Challenge Event (01/02/2017)' })])];
+    assert.deepStrictEqual(me.sharedDayPages(recs), [{ censusId: 'D-1', page: 'Daily Challenge Event (01/02/2017)', stageIds: [1, 2] }]);
+    assert.deepStrictEqual(me.sharedDayPages([]), []);
+  },
 };
 
 // three 24 h day rows A (stages s1 s2), B (s1..s4), C (s1..s6, 10 days); quests deduped as build_challenge.py writes them

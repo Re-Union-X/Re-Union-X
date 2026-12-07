@@ -3295,3 +3295,37 @@ Menace (6) and EV-0178 Colossal Creatures (18) = khuxwiki «During quest» lines
 `--check-pack` (run by build-resources.ps1 after btf_fix) stops the build on any Japanese text/drama file in the pack. Still
 silent: 200000001 / 200000002 (no source). Notices: «Event Quests» paragraph. Served in resources 242 with the Halloween #10
 wing fix (I-375e v4: a missing texture takes the only JP-present same-size sibling of its sub-animation, 7 files).
+
+## I-397: Daily Challenge days on the first day's page (07-12-2026)
+
+User bench 07-12 on EV-0112 «A New Challenge Event for a New Year!»: six of the seven days end in the same Wonderland room «Fork in
+the Road» with the same 8 chests (none in the first area), the Agrabah / Dwarf Woodlands / Coliseum / Castle days included.
+
+- **Cause.** A multi-day series has one khuxwiki page per day («Daily Challenge Event (01/02/2017)» ... «(01/08/2017)», all quests named
+  «Daily Challenge Event»). The run rules of the private builder (`tmp\events_p1\pilot\workuild.py`, «page of the run (title
+  suffix)») took the run's start date for every quest, so all days got the first day's page: areas, enemy rows, target (Ice Plant
+  for all of EV-0112), level, chests, raid boss, and for the JP twins the map found by those contents (EV-0218: all 7 days on
+  708110). I-318 had only replaced the first room by the donor row's thumb room. The objectives (game data) were right: the
+  page mismatch showed as «objectiveResolved» / reward conflicts.
+- **Fix (private record patch #30, 07-12-2026, `tmp\events\genmaps_fix`).** Day page: day k = (stage id - lowest stage of the record)
+  / 10 (one donor stage row per day, calendar order), page = series + (start + k days); checked on 120 quests where page room1 =
+  thumb room and objectives agree, the other 11 differ only by room variant or objective wording. `dc_day_pins.json` (131 pins) is
+  read by build.py into P10_PAGE_PIN; `build_hole.py` rebuilt into a scratch dir; `patch_dc_day_pages_merge.py` takes the rebuilt
+  quests, keeps I-318 (first area in the thumb room when it can carry a map: 24 quests; not DB_0018_01_00, an incomplete room) and
+  keeps generated a JP twin the list cannot serve (EV-0362 524020 / 524040: Gold Tricholoma rows 170505901 / 180671501 not in
+  the master; EV-0210 507060: Special map 60422); then #21 chest codes, #26 cautions, #15 materials, #20 coin drops and #24
+  original drops again (`dc_chain.sh`; quests outside the pins restored, coin rows renumbered onto the existing rows).
+- **Result (scratch make-events + gen_story_maps on the 131 quests).** 127 served now, 4 after the build (EV-0204 506040 and
+  EV-0298 517090: maps to generate, their day pages have the chests their «Open all treasure chests» objective needs, held
+  before; EV-0218 508040, EV-0362 524070: JP twins to import). 120 maps generated, audit: chests objective without chests 0,
+  enemy on a start 0, start off the originals 0, severe crowding 0; validate_maps --jmp: 7 maps with a part unreachable
+  (4003962 EV-0112 day 2, 4004043, 4004110, 4004156, 4004157, 4004160, 4004283: long day routes through rooms the originals
+  do not join with our doors) against 6 before (EV-0106).
+- **Left.** EV-0089 501900-501930 (days 12/01-12/04: no page in the dump), EV-0138 503240 (room «Dwarf's Cottage: 2nd Floor» with
+  no code), EV-0224 509070 (target row), EV-0289 516180 (no enemy rows): still on the first day's page. make-events.js
+  `sharedDayPages` warns on every dated page shared inside a record (4 pages now).
+- **EV-0112 day 1 (4003961, page 01/02 right).** The 8 chests of «Fork in the Road» are the page's (none in Tea Party Garden),
+  179-300 apart on or near original chest points (4 within 63), spread from x 1760 to 3800: the left third, where the originals
+  also put chests (1370,682 x4; 678,672 x3; 772,1578 x3), gets none. No way back: genAreas.backExits is false on every Part 10b
+  map, while all 18 JP maps that join Tea Party Garden and Fork in the Road have doors both ways (381 of 499 JP multi-part event
+  maps have a way back somewhere): ruling for the user.

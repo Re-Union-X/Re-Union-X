@@ -2118,6 +2118,21 @@ function defaultThumbs() {
   return require('./quest-thumbs').defaultServed();
 }
 
+// I-397 (07-12-2026): the quests of a multi-day series have one khuxwiki page per day («Daily Challenge Event (01/03/2017)»); a
+// record whose quests share one such dated page took every page-derived field (rooms, enemies, target, chests) from that one day.
+// -> [{censusId, page, stageIds}] of the dated pages two or more quests of a record share (patch() warns; the private builders pin
+// the day page of each quest: tmp/events/genmaps_fix/dc_day_pins.json)
+const DATED_PAGE = /\(\d{2}\/\d{2}\/\d{4}\)\s*$/;
+function sharedDayPages(records) {
+  const out = [];
+  for (const r of records || []) {
+    const by = new Map();
+    for (const q of r.quests || []) if (typeof q.wiki === 'string' && DATED_PAGE.test(q.wiki)) by.set(q.wiki, [...(by.get(q.wiki) || []), q.stageId]);
+    for (const [page, stageIds] of by) if (stageIds.length > 1) out.push({ censusId: r.censusId, page, stageIds });
+  }
+  return out;
+}
+
 // A missing file gives dflt where the caller allows it (dflt undefined: it stops the run); a corrupt one always stops it.
 function readJson(p, dflt) {
   let text;
@@ -2257,6 +2272,9 @@ function patch(masterDir, opts = {}) {
   let avatarBoards = opts.avatarBoards;
   if (avatarBoards === undefined) avatarBoards = process.env.KHUX_AVATAR_BOARDS ? readJson(process.env.KHUX_AVATAR_BOARDS) : null;
   if (!avatarBoards && !opts.records) console.warn('events: KHUX_AVATAR_BOARDS not set (the private avatar board records): no BOARD entry in the Event Catalog');
+  const shared = sharedDayPages(records);
+  if (shared.length) console.warn(`events: I-397 ${shared.length} dated khuxwiki page(s) shared by several quests of one record (each day has its own page): `
+    + shared.map((x) => `${x.censusId} «${x.page}» x${x.stageIds.length}`).join('; '));
   const out = buildEvents(records, config, master, readIds(idsFile), readJson(anchorsFile, {}), maps, boardSets, { dramas, wwDramas, bonus, bgm, builtBoosters, avatarBoards, randomSquads: readJson(path.join(__dirname, 'random_squads.json'), {}),
     // I-316: the served stage icons (opts.thumbs in the tests; records given in opts without thumbs: thumbnails unchanged)
     thumbs: opts.thumbs !== undefined ? opts.thumbs : (opts.records ? null : defaultThumbs()) });
@@ -2325,4 +2343,4 @@ function patch(masterDir, opts = {}) {
 if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'));
 
 module.exports = { buildEvents, informativeEntry, questMusic, ordinalName, patch, readRecords, anchorsPathOf, REASONS, allocateIds, allocateRows, labelIds, mapRestoreLabels, daysOf, swapEnemies, dropRows, GENERATED_LABELS, NOT_SERVED,
-  applyDatesOf, aliasRewardTypes, genMapOf, mergeCompletion, loadMaps, playedThumb, UNION_IDS, questSig };
+  applyDatesOf, aliasRewardTypes, genMapOf, mergeCompletion, loadMaps, playedThumb, UNION_IDS, questSig, sharedDayPages };
