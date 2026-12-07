@@ -361,7 +361,12 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
       return { row, quests: onDay(row.days) ? (e.quests || []).filter((q) => q.served && ids.has(q.stageId) && onDay(q.days)) : [] };
     }).filter((c) => c.quests.length);
     // cumulative day rows (I-344 Part B, EV-0728): the rows open now that no later open row covers (I-344 Part E ruling R-E8)
-    return e.cumulativeRows ? calendar.cumulativeCards(cards) : cards;
+    const open = e.cumulativeRows ? calendar.cumulativeCards(cards) : cards;
+    // I-403 (tester 07-12, EV-0042 «Welcome to the Jungle!»): an event of two weeks with one row per day has two rows on each
+    // weekday (week 1 and week 2) with the same quests: a kept event listed both, two identical KEPT cards. One card per quest set
+    // (the first row in the index order)
+    const seen = new Set();
+    return open.filter((c) => { const k = c.quests.map((q) => q.stageId).sort((a, b) => a - b).join(','); if (seen.has(k)) return false; seen.add(k); return true; });
   }
   // an entry by its id or by the id of one of its rows (the Details and Keep buttons of a row card)
   const entryById = (id) => entries().find((x) => x.evStageId === id || (x.rows || []).some((r) => r.evStageId === id));

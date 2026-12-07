@@ -147,6 +147,19 @@ const tests = {
     assert.deepStrictEqual(w.ev.keep(29911), { code: 409, body: { ok: false, why: 'now' } });
   },
   // I-344 Part B Task B5: a kept cumulativeRows entry (EV-0728) is one KEPT card, its last row with every quest
+  // I-403 (tester 07-12, EV-0042 «Welcome to the Jungle!»): an event of two weeks with one row per day has two rows on each
+  // weekday with the same quests: kept, it lists ONE card for today's weekday, not two identical ones
+  kept_two_weeks_one_card() {
+    const ix = INDEX();
+    const day = (i) => new Date(Date.parse('2019-02-25T00:00:00Z') + i * 86400000).toISOString().slice(0, 10); // Mon 02-25 .. Sun 03-10
+    Object.assign(ix.entries[2], { start: day(0), end: day(13), rows: Array.from({ length: 14 }, (_, i) => (
+      { evStageId: 29960 + i, start: day(i), end: day(i), days: [day(i)], stageIds: [PAST], available: true })) });
+    const w = world({ index: ix });
+    assert.deepStrictEqual(w.ev.keep(29960), { code: 200, body: { ok: true } });
+    const kept = w.ev.events().filter((c) => c.bannerUrl.endsWith('-kept.png'));
+    // the test clock is a Tuesday: 02-26 (row 29961) and 03-05 (row 29968) both match; one card, the first row
+    assert.deepStrictEqual(kept.map((c) => c.eventStageId), [29961]);
+  },
   kept_cumulative_last_row() {
     const ix = INDEX();
     const ids = [PAST, 4009921, 4009922, 4009923, 4009924, 4009925];

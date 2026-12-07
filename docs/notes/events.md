@@ -3425,3 +3425,7 @@ Scratch regen of the 923 maps (`tmp/events/genmaps_fix/scratch/run_full2.sh`): e
 else in the exits. validate_maps I-371 reading 1 error (also live), standard 23 (all live), audit unchanged (crowding 24, severe 3).
 Test `test_gen_story_maps_events.py`: the portal never reads shorter than the chain door; the way back into area 0 lands within
 400 units of its forward door. The Parched Sands top exit (back to the left of the same room) is still not modelled.
+
+### I-403: one KEPT card per quest set (07-12-2026)
+
+Tester report: keeping EV-0042 «Welcome to the Jungle!» (the «Jungle Book Event!» card) listed two identical KEPT cards. The event runs two weeks with one row per day (14 rows, the same 2 quests); `keptCards` lists the rows of today's PT weekday, so the week-1 and week-2 rows of that weekday both matched. Now one card per quest set (the first row in index order). Same on EV-1075, EV-1111, EV-1148, EV-1189, EV-1224, EV-1271 («Time Missions!»). Server code only (routes-events.js), test `kept_two_weeks_one_card`.
