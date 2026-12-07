@@ -351,7 +351,9 @@ function utcWindow(s, x) {
 const BANNER_RELOAD_JS = "function kxBannersReload(){try{var m=document.getElementById('pinmsg');sessionStorage.setItem('kxUcMsg',JSON.stringify({c:m.className,h:m.innerHTML}));}catch(e){}"
   + "if(location.hash!=='#sec-banners')location.hash='sec-banners';location.reload();}"
   + "(function(){try{var v=sessionStorage.getItem('kxUcMsg');if(!v)return;sessionStorage.removeItem('kxUcMsg');var o=JSON.parse(v),m=document.getElementById('pinmsg');"
-  + "if(m){m.className=o.c;m.innerHTML=o.h;m.style.display='block';}var s=document.getElementById('sec-banners');if(s&&s.scrollIntoView)s.scrollIntoView(true);}catch(e){}})();";
+  // the note goes at the top of the Banners section (the page's #pinmsg sits in the box at the top, out of view after the jump)
+  + "var s=document.getElementById('sec-banners'),b=s&&s.querySelector('.csb');if(b){var n=document.createElement('div');n.id='pinmsg2';n.className=o.c;n.innerHTML=o.h;n.style.display='block';b.insertBefore(n,b.firstChild);}"
+  + "else if(m){m.className=o.c;m.innerHTML=o.h;m.style.display='block';}if(s&&s.scrollIntoView)s.scrollIntoView(true);}catch(e){}})();";
 const BANNER_JS = "(function(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'local time';var now=new Date(),mon=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())-((now.getUTCDay()+6)%7)*864e5;"
   + "var f=function(ms){return new Date(ms).toLocaleString('en-GB', {weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});};"
   + "[].forEach.call(document.querySelectorAll('.win'),function(w){var s=+w.getAttribute('data-s'),e=+w.getAttribute('data-e');w.textContent=(s===0&&e===10080)?'every day, all day':f(mon+s*6e4)+' – '+f(mon+e*6e4);});"

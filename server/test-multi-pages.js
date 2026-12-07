@@ -312,6 +312,7 @@ run('banner_keep', () => {
   assert.ok(/data-on="0" data-pin="\/web\/multi\/unkeep"[^>]*>Remove from Union Cross<\/a>/.test(d) && /data-on="1" data-pin="\/web\/multi\/keep\/[^"]+"[^>]*><img class="ic" src="\/web\/special\/icon\/pin.png" alt="">Keep the whole event instead/.test(d), 'distinct Keep / Remove');
   // user 07-12: a keep / remove in Banners reloads on the section and keeps the green note
   assert.ok(d.includes('kxKeep(b,kxBannersReload)') && !d.includes('location.reload();})"') && d.includes("location.hash='sec-banners'") && d.includes("sessionStorage.getItem('kxUcMsg')"), 'reload on Banners with the note');
+  assert.ok(d.includes("n.id='pinmsg2'") && d.includes("b.insertBefore(n,b.firstChild)"), 'note shown at the top of the Banners section after the reload');
   assert.ok(d.includes('Keep one banner') && d.includes('NOT ORIGINAL'), 'declared not original');
   assert.ok(!d.includes('Not shown while kept'), 'old wording gone');
   const later = pages.detailPage(evs, 'evC', WEEK);
