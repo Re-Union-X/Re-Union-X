@@ -256,6 +256,10 @@ const EVENT_BOARD_CSS = '.o.bd-done.on{background:#2e9e3e;border-color:#6fd47f}.
 // HIGH SCORE (I-276, user 16-11): 'top' when the best run of an HSC reached its top (rank 1) threshold, i.e. every ranking reward
 // was received; 'below' otherwise; null for an event that is not a High Score Challenge (ctx.hscBest(censusId): best or null)
 const HSC_TOP_OPTS = [['all', 'All'], ['top', 'Rank 1 reached', 'done'], ['below', 'Not reached', 'todo']];
+// RECONSTRUCTION (user 07-12): 'gen' when a served quest of the event runs on a generated map, else 'rec' for an event rebuilt from
+// other sources (index label «reconstructed»), else 'orig'; «Reconstructed» lists 'rec' and 'gen', «Generated maps» only 'gen'
+const REC_OPTS = [['all', 'All'], ['orig', 'Original data', 'done'], ['rec', 'Reconstructed', 'replaced'], ['gen', 'Generated maps', 'replaced']];
+const recOf = (e) => ((e.quests || []).some((q) => q.served && q.mapStatus === 'generated') ? 'gen' : e.label === 'reconstructed' ? 'rec' : 'orig');
 const HSC_TOP_CSS = '.o.hs-top.on{background:#2e9e3e;border-color:#6fd47f}.o.hs-below.on{background:#5a6470;border-color:#9aa4ae}';
 // KIND (I-359): the count of a chip in gold (white on the chosen chip), the group hidden with another TYPE (.nk), its khuxwiki link
 const KIND_CSS = '.o .kc{margin-left:4px;color:#ffcd4a;font-weight:bold;pointer-events:none}.o.on .kc{color:#fff}.hint a{color:#9fd4ff}'
@@ -307,17 +311,17 @@ function searchOf(e, ctx, index, boards) {
 // to a row of another year opens that year. KIND (I-359) works only with TYPE All or Event Quests: another TYPE hides its group
 // (sheet class nk) and drops its choice; the summary shows TYPE and KIND as one chip «Event Quests · <kind>».
 const FILTER_JS = `(function(){/* year tabs and filters */
-var PN=__PN__,LAB={type:__TYPE__,show:__SHOW__,prog:__PROG__,bd:__BD__,hs:__HS__},SHOWSET=__SHOWSET__,KN=__KIND__;
+var PN=__PN__,LAB={type:__TYPE__,show:__SHOW__,prog:__PROG__,bd:__BD__,hs:__HS__,rc:__RC__},SHOWSET=__SHOWSET__,KN=__KIND__;
 __MATCH__
 function $(id){return document.getElementById(id);}
 function attr(el,a){return el&&el.getAttribute?el.getAttribute(a):null;}
 var tabs=$('tabs');if(!tabs)return;
 var kids=[].slice.call($('rows').children),rows=[],i;
 for(i=0;i<kids.length;i++)if(/(^| )row( |$)/.test(kids[i].className))rows.push({el:kids[i],p:attr(kids[i],'data-p'),t:attr(kids[i],'data-type'),dn:attr(kids[i],'data-done')==='1',
-own:attr(kids[i],'data-own')==='1',buy:attr(kids[i],'data-buy')==='1',pg:attr(kids[i],'data-prog'),bd:attr(kids[i],'data-boards'),hs:attr(kids[i],'data-hscore'),k:attr(kids[i],'data-kind'),ns:(attr(kids[i],'data-search')||'').split(' | '),mt:kids[i].querySelector?kids[i].querySelector('.mt'):null});
-function blank(p){return {p:p,type:'all',kind:'all',show:'all',prog:'all',bd:'all',hs:'all',q:''};}
+own:attr(kids[i],'data-own')==='1',buy:attr(kids[i],'data-buy')==='1',pg:attr(kids[i],'data-prog'),bd:attr(kids[i],'data-boards'),hs:attr(kids[i],'data-hscore'),rc:attr(kids[i],'data-rec'),k:attr(kids[i],'data-kind'),ns:(attr(kids[i],'data-search')||'').split(' | '),mt:kids[i].querySelector?kids[i].querySelector('.mt'):null});
+function blank(p){return {p:p,type:'all',kind:'all',show:'all',prog:'all',bd:'all',hs:'all',rc:'all',q:''};}
 var cur=blank(attr(tabs,'data-def')||'all'),dr=null;
-function copy(s){return {p:s.p,type:s.type,kind:s.kind,show:s.show,prog:s.prog,bd:s.bd,hs:s.hs,q:s.q};}
+function copy(s){return {p:s.p,type:s.type,kind:s.kind,show:s.show,prog:s.prog,bd:s.bd,hs:s.hs,rc:s.rc,q:s.q};}
 function hits(r,qq,max){var o=[],i;for(i=0;i<r.ns.length&&o.length<max;i++)if(khuxMatch(qq,r.ns[i]))o.push(r.ns[i]);return o;}
 function match(r,s,anyPeriod){
 if(!anyPeriod&&s.p!=='all'&&r.p!==s.p)return false;
@@ -328,9 +332,10 @@ else if(s.show!=='all'&&(SHOWSET[s.show]||[s.show]).indexOf(attr(r.el,'data-show
 if(s.prog!=='all'&&(r.pg!==null?r.pg!==s.prog:r.dn!==(s.prog==='done')))return false;
 if(s.bd!=='all'&&r.bd!==s.bd)return false;
 if(s.hs!=='all'&&r.hs!==s.hs)return false;
+if(s.rc!=='all'&&!(r.rc===s.rc||(s.rc==='rec'&&r.rc==='gen')))return false;
 return !s.q||hits(r,s.q,1).length>0;}
 function count(s){var n=0;for(var i=0;i<rows.length;i++)if(match(rows[i],s))n++;return n;}
-function nf(s){return (s.type!=='all'||s.kind!=='all'?1:0)+(s.show!=='all'?1:0)+(s.prog!=='all'?1:0)+(s.bd!=='all'?1:0)+(s.hs!=='all'?1:0)+(s.q?1:0);}
+function nf(s){return (s.type!=='all'||s.kind!=='all'?1:0)+(s.show!=='all'?1:0)+(s.prog!=='all'?1:0)+(s.bd!=='all'?1:0)+(s.hs!=='all'?1:0)+(s.rc!=='all'?1:0)+(s.q?1:0);}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function plural(n,w){return n+' '+w+(n===1?'':'s');}
 function tag(g,l){return '<span class="tag">'+l+'<a href="#" data-x="'+g+'" aria-label="Remove">×</a></span>';}
@@ -351,7 +356,7 @@ else if(cur.type!=='all')h+=' '+tag('type',LAB.type[cur.type]);
 if(cur.show!=='all')h+=' '+tag('show',LAB.show[cur.show]);
 if(cur.prog!=='all')h+=' '+tag('prog',LAB.prog[cur.prog]);
 if(cur.bd!=='all')h+=' '+tag('bd',LAB.bd[cur.bd]);
-if(cur.hs!=='all')h+=' '+tag('hs',LAB.hs[cur.hs]);
+if(cur.hs!=='all')h+=' '+tag('hs',LAB.hs[cur.hs]);if(cur.rc!=='all')h+=' '+tag('rc',LAB.rc[cur.rc]);
 if(cur.q)h+=' '+tag('q','Find: &quot;'+esc(cur.q)+'&quot;');
 h+=' <a href="#" class="clear" data-x="all">Clear all</a>';}
 $('sum').innerHTML=h;if(typeof kxImgs==='function')kxImgs();$('fdot').textContent=f?f:'';
@@ -367,10 +372,10 @@ $('fbtn').onclick=openF;$('fx').onclick=closeF;$('dim').onclick=closeF;
 $('fq').oninput=function(){dr.q=this.value.replace(/\\s+/g,' ').replace(/^ | $/g,'');sync();};
 $('fq').onkeydown=function(e){if(e.keyCode===13)this.blur();};
 [].forEach.call(document.querySelectorAll('.sheet .opts'),function(box){box.onclick=function(e){var t=e.target;while(t&&t!==box&&!attr(t,'data-v'))t=t.parentNode;var v=attr(t,'data-v');if(!v||!dr)return;var g=attr(box,'data-g');dr[g]=v;if(g==='type'&&dr.kind)dr.kind='all';if(g==='kind'&&v!=='all')dr.type='EQ';sync();};});
-$('freset').onclick=function(e){e.preventDefault();dr.type='all';dr.kind='all';dr.show='all';dr.prog='all';dr.bd='all';dr.hs='all';dr.q='';$('fq').value='';sync();};
+$('freset').onclick=function(e){e.preventDefault();dr.type='all';dr.kind='all';dr.show='all';dr.prog='all';dr.bd='all';dr.hs='all';dr.rc='all';dr.q='';$('fq').value='';sync();};
 $('fok').onclick=function(){if(!dr)return;var s=dr;s.p=cur.p;closeF();cur=s;render();};
 $('sum').onclick=function(e){var t=e.target;while(t&&t!==this&&!attr(t,'data-x'))t=t.parentNode;var x=attr(t,'data-x');if(!x)return;e.preventDefault();
-if(x==='type'||x==='all'){cur.type='all';cur.kind='all';}if(x==='show'||x==='all')cur.show='all';if(x==='prog'||x==='all')cur.prog='all';if(x==='bd'||x==='all')cur.bd='all';if(x==='hs'||x==='all')cur.hs='all';if(x==='q'||x==='all')cur.q='';render();};
+if(x==='type'||x==='all'){cur.type='all';cur.kind='all';}if(x==='show'||x==='all')cur.show='all';if(x==='prog'||x==='all')cur.prog='all';if(x==='bd'||x==='all')cur.bd='all';if(x==='hs'||x==='all')cur.hs='all';if(x==='rc'||x==='all')cur.rc='all';if(x==='q'||x==='all')cur.q='';render();};
 tabs.onclick=function(e){var t=e.target;while(t&&t!==tabs&&!attr(t,'data-p'))t=t.parentNode;if(!t||t===tabs)return;cur.p=attr(t,'data-p');render();};
 var h=location.hash?$(location.hash.slice(1)):null;if(h&&cur.p!=='all'&&attr(h,'data-p')&&attr(h,'data-p')!==cur.p)cur.p=attr(h,'data-p');
 render();if(h&&h.scrollIntoView)h.scrollIntoView();})();`;
@@ -455,15 +460,16 @@ function catalogOf(index, ctx, m) {
     const bd = m.eventBoards ? eventBoardsState(e, index, ctx, boards) : null, hs = m.eventBoards ? hscTopState(e, ctx) : null;
     // I-359: the KIND of an Event Quests row (index field `kind`, make-events.js)
     const kd = m.eventBoards && t === 'EQ' && e.kind ? String(e.kind) : null;
+    const rc = m.eventBoards ? recOf(e) : null;
     const marks = (mk ? ` data-own="${mk.own}" data-buy="${mk.buy}" data-prog="${mk.prog}"` : '') + (bd ? ` data-boards="${bd}"` : '') + (hs ? ` data-hscore="${hs}"` : '')
-      + (kd ? ` data-kind="${kd}"` : '');
+      + (kd ? ` data-kind="${kd}"` : '') + (rc ? ` data-rec="${rc}"` : '');
     // one minimal row (Part 4 Task 4, catalog_size_budget: about 340 events): the row opens its page (ROWS_JS, from data-eid), the
     // name is the link, the missing card box and the Keep handler are functions of the page; the rows are sent packed, as the
     // Raid Catalog's (catalog-pages.js packCatalog), and the cards load from data-src once the rows are built (kxImgs). The
     // filters read data-p (game year), data-show, data-type, data-done and data-search (FIND names); «Matches:» goes in .mt
     packed.push({ label, fields: { s: search, d: line, n: name, e: String(e.evStageId), y, t, ...(cards && cards.ids.length ? { c: cards.ids } : {}), ...(cards && cards.more ? { cm: cards.more } : {}),
-        ...(mk || bd || hs || kd ? { a: [...(mk ? [['data-own', String(mk.own)], ['data-buy', String(mk.buy)], ['data-prog', mk.prog]] : []), ...(bd ? [['data-boards', bd]] : []), ...(hs ? [['data-hscore', hs]] : []),
-          ...(kd ? [['data-kind', kd]] : [])] } : {}) },
+        ...(mk || bd || hs || kd || rc ? { a: [...(mk ? [['data-own', String(mk.own)], ['data-buy', String(mk.buy)], ['data-prog', mk.prog]] : []), ...(bd ? [['data-boards', bd]] : []), ...(hs ? [['data-hscore', hs]] : []),
+          ...(kd ? [['data-kind', kd]] : []), ...(rc ? [['data-rec', rc]] : [])] } : {}) },
       html: `<div class="row ${st.cls}" id="q${e.evStageId}" data-eid="${e.evStageId}" data-show="${st.show}" data-y="${y}" data-p="${gameYearOf(e.start)}"`
       + ` data-type="${t}" data-done="${done ? 1 : 0}"${marks} data-search="${search}">`
       + card
@@ -494,6 +500,7 @@ function catalogOf(index, ctx, m) {
     .replace('__SHOW__', optLabels(m.showOpts)).replace('__PROG__', optLabels(m.progOpts))
     .replace('__BD__', JSON.stringify(Object.fromEntries(EVENT_BOARD_OPTS.slice(1).map((o) => [o[0], `Event Boards: ${optLabel(o)}`]))))
     .replace('__HS__', JSON.stringify(Object.fromEntries(HSC_TOP_OPTS.slice(1).map((o) => [o[0], `High Score: ${optLabel(o)}`])))).replace('__SHOWSET__', JSON.stringify(SHOW_SETS))
+    .replace('__RC__', JSON.stringify(Object.fromEntries(REC_OPTS.slice(1).map((o) => [o[0], `Data: ${optLabel(o)}`]))))
     .replace('__KIND__', () => JSON.stringify(Object.fromEntries(kindOpts.slice(1).map((o) => [o[0], o[1]])))).replace('__MATCH__', () => MATCH_JS)
     .split('__NOUNS__').join(NOUN_JS[m.noun][1]).split('__NOUN__').join(NOUN_JS[m.noun][0]);
   const sheet = filterSheet({ placeholder: m.placeholder, n: n0, hint: m.hint,
@@ -501,6 +508,7 @@ function catalogOf(index, ctx, m) {
       ['PROGRESS', `<div class="opts" data-g="prog">${filterOpts(m.progOpts, progCls)}</div>${m.progHint ? `<div class="hint sh">${esc(m.progHint)}</div>` : ''}`],
       ...(m.eventBoards ? [['EVENT BOARDS', `<div class="opts" data-g="bd">${filterOpts(EVENT_BOARD_OPTS, (v) => (v === 'all' ? '' : ` bd-${v}`))}</div>`]] : []),
       ...(m.eventBoards && entries.some((e) => hscTopState(e, ctx)) ? [['HIGH SCORE', `<div class="opts" data-g="hs">${filterOpts(HSC_TOP_OPTS, (v) => (v === 'all' ? '' : ` hs-${v}`))}</div>`]] : []),
+      ...(m.eventBoards ? [['RECONSTRUCTION', `<div class="opts" data-g="rc">${filterOpts(REC_OPTS)}</div><div class="hint sh">Reconstructed: rebuilt from other sources where the original data is lost (see each event's «Why these values?»). Generated maps: a map rebuilt from the wiki pages.</div>`]] : []),
       ['TYPE', `<div class="opts" data-g="type">${filterOpts(typeOpts)}</div>`], ...kindGroup] });
   const backTo = { special: '/web/special/catalog', event: `${BASE}/catalog` }[ctx.from];
   const back = m === MODES.board && backTo ? backBar(backTo) : '';
@@ -941,5 +949,5 @@ function boardDetailPage(index, evStageId, ctx = {}) {
     + `<p class="n">The Avatar Board Catalog is an addition of this server: in the original game a board was sold only in its own dates.</p>${back}<script>${BOARD_KEEP_JS}</script></body></html>`;
 }
 
-module.exports = { catalogPage, catalogFacts, TYPE_OPTS, typeOf, BOARD_TYPE_OPTS, detailPage, noticePage, statusOf, boardCatalogPage, boardDetailPage, boardStatusOf, whyPlain, boardWhyPlain, entriesOf, eventEntriesOf, boardEntriesOf,
+module.exports = { recOf, REC_OPTS, catalogPage, catalogFacts, TYPE_OPTS, typeOf, BOARD_TYPE_OPTS, detailPage, noticePage, statusOf, boardCatalogPage, boardDetailPage, boardStatusOf, whyPlain, boardWhyPlain, entriesOf, eventEntriesOf, boardEntriesOf,
   boardOnly, expandCatalog, informative, EVENT_SHORT };

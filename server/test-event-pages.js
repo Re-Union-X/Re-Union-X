@@ -440,7 +440,7 @@ const tests = {
     const raw = pages.catalogPage(ix, ctx()), html = pages.expandCatalog(raw);
     assert.ok(raw.includes('<div class="hdr chd"><h1><img class="ic" src="/web/special/icon/camp.png" alt=""><span>Event Catalog</span><span class="ng">NOT ORIGINAL</span></h1><button type="button" class="fbtn" id="fbtn">⚙ Filters<span class="dot" id="fdot"></span></button></div>'));
     const sheet = html.slice(html.indexOf('<div class="sheet" id="sheet"'), html.indexOf('<div id="pinmsg"'));
-    assert.deepStrictEqual([...sheet.matchAll(/<h4>([^<]+)<\/h4>/g)].map((m) => m[1]), ['FIND', 'SHOW', 'PROGRESS', 'EVENT BOARDS', 'TYPE']);
+    assert.deepStrictEqual([...sheet.matchAll(/<h4>([^<]+)<\/h4>/g)].map((m) => m[1]), ['FIND', 'SHOW', 'PROGRESS', 'EVENT BOARDS', 'RECONSTRUCTION', 'TYPE']);
     assert.ok(sheet.includes('placeholder="Event, quest or reward name"') && /<div class="hint">Matches the start of words/.test(sheet));
     const group = (g) => [...((new RegExp(`<div class="opts" data-g="${g}">([\\s\\S]*?)</div>`).exec(sheet) || [])[1] || '').matchAll(/data-v="([^"]+)"[^>]*>(?:<img[^>]*>)?([^<]+)</g)].map((m) => [m[1], m[2]]);
     assert.deepStrictEqual(group('show'), [['all', 'All events'], ['now', 'In Events now'], ['can', 'Can be kept now'], ['kept', 'Kept'], ['later', 'Later in the Story'], ['removed', 'Not built yet']]);
@@ -451,7 +451,7 @@ const tests = {
     assert.ok(raw.includes('<div class="sum" id="sum">') && raw.includes('<div id="none" class="none" style="display:none"></div>'));
     for (const e of ix.entries) {
       const r = rowOf(html, e.evStageId);
-      assert.ok(new RegExp(`data-type="${pages.typeOf(e)}" data-done="[01]" data-boards="(done|todo|none)" data-search="[^"]+">`).test(r), `data attributes of ${e.censusId}`);
+      assert.ok(new RegExp(`data-type="${pages.typeOf(e)}" data-done="[01]" data-boards="(done|todo|none)" data-rec="(orig|rec|gen)" data-search="[^"]+">`).test(r), `data attributes of ${e.censusId}`);
       assert.ok(r.includes('<div class="mt"></div>'), 'the «Matches:» line');
     }
     // the narrow layout of the shared catalogues applies (NARROW_CSS: full-width button, one chip per row)
@@ -542,6 +542,20 @@ const tests = {
   },
   // EVENT BOARDS (user 16-11, the Raid Catalog's RAID BOARDS): Completed = every served Event Board of the event's set complete,
   // Not completed = one of them is not, an event without a served board is under neither
+  // RECONSTRUCTION (user 07-12): orig / rec (index label) / gen (a served quest on a generated map); «Reconstructed» lists rec + gen
+  catalog_reconstruction_filter() {
+    const ix = INDEX();
+    ix.entries[0].label = 'original';
+    ix.entries[1].label = 'reconstructed';
+    ix.entries[2].label = 'reconstructed';
+    ix.entries[2].quests = (ix.entries[2].quests || [{}]).map((q) => ({ ...q, served: true, mapStatus: 'generated' }));
+    assert.deepStrictEqual(ix.entries.slice(0, 3).map(pages.recOf), ['orig', 'rec', 'gen']);
+    const html = pages.expandCatalog(pages.catalogPage(ix, ctx()));
+    assert.ok(html.includes('<h4>RECONSTRUCTION</h4>') && html.includes('data-g="rc"') && html.includes('data-v="gen"'), 'filter group');
+    assert.ok(/data-rec="(orig|rec|gen)"/.test(html), 'rows carry data-rec');
+    assert.ok(html.includes("if(s.rc!=='all'&&!(r.rc===s.rc||(s.rc==='rec'&&r.rc==='gen')))return false;"), 'Reconstructed includes generated');
+    assert.ok(html.includes('"rc":{"orig":"Data: ') || html.includes('rc:{"orig":"Data: '), 'summary labels');
+  },
   catalog_event_boards_filter() {
     const ix = INDEX();
     ix.entries[0].boardSet = 'S1';
@@ -922,7 +936,7 @@ const tests = {
       noQuests: 'notice', quests: [], kind: 'boss' });
     const raw = pages.catalogPage(ix, ctx()), html = pages.expandCatalog(raw);
     const sheet = html.slice(html.indexOf('<div class="sheet" id="sheet"'), html.indexOf('<div id="pinmsg"'));
-    assert.deepStrictEqual([...sheet.matchAll(/<h4[^>]*>([^<]+)<\/h4>/g)].map((m) => m[1]), ['FIND', 'SHOW', 'PROGRESS', 'EVENT BOARDS', 'TYPE', 'KIND']);
+    assert.deepStrictEqual([...sheet.matchAll(/<h4[^>]*>([^<]+)<\/h4>/g)].map((m) => m[1]), ['FIND', 'SHOW', 'PROGRESS', 'EVENT BOARDS', 'RECONSTRUCTION', 'TYPE', 'KIND']);
     assert.ok(sheet.includes('<h4 class="kg">KIND</h4><div class="kg"><div class="opts" data-g="kind"><button type="button" class="o on" data-v="all">All</button>'
       + '<button type="button" class="o" data-v="boss"><img class="ic" src="/web/special/icon/raid.png" alt="">Boss Battles <span class="kc">2</span></button>'
       + '<button type="button" class="o" data-v="time"><img class="ic" src="/web/special/icon/bonus.png" alt="">Time Attack <span class="kc">1</span></button></div>'
