@@ -124,6 +124,12 @@ run('mission_text', () => {
   assert.strictEqual(pages.missionText('Defeat all enemies!', null, 0), 'Defeat all enemies!');
   assert.strictEqual(pages.missionText(null, 'x', 1), null);
 });
+// the «you are here» marker: the Story week's year tab is shown even when it has no Union Cross event (user 07-12)
+run('here_marker_empty_year', () => {
+  const html = pages.catalogPage(EVENTS, { shopFrom: '2021-09-06', progress: () => ({ cleared: 0, total: 1 }) });
+  const y = require('./special-pages').gameYearOf('2021-09-06');
+  assert.ok(html.includes(`data-p="${y}"><span class="here">`), 'marker on the Story year tab');
+});
 run('card_board_strip', () => {
   const html = pages.catalogPage(EVENTS, { ...WEEK, progress: () => ({ cleared: 0, total: 1 }), boardsOfEvent });
   const card = (k) => html.slice(html.indexOf(`id="q-${k}"`)).split('<div class="row ')[0];

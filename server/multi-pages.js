@@ -20,7 +20,7 @@ const parts = require('./catalog-pages');
 const cards = require('./detail-cards');
 const { DETAIL_KEEP } = require('./phone-css'); // the compact Keep / Remove of the detail pages on phones
 
-const { CSS: SPECIAL_CSS, DETAIL_CSS, esc, niceDay, icon, MATCH_JS, gameYearOf, GAME_YEARS, YEAR_SPAN, hereMark, hereRow, boardMark } = special;
+const { CSS: SPECIAL_CSS, DETAIL_CSS, esc, niceDay, icon, MATCH_JS, gameYearOf, GAME_YEARS, YEAR_SPAN, hereMark, hereRow, hereYear, boardMark } = special;
 const { PAGE_HEAD, pill, keepJs, FILTER_BUTTON, filterOpts, optLabel, optLabels, filterSheet, backBar, srvFrame, RULE_CSS, SRV_CSS, FOLD_CSS } = parts;
 const BASE = '/web/multi', WHERE = 'Union Cross';
 const MULTI_IMG_VERSION = 2; // 2: the event cards of make_special_banners.py --section multi (1: none yet)
@@ -230,8 +230,9 @@ function catalogPage(events = [], ctx = {}) {
     .replace('__PN__', () => JSON.stringify(Object.fromEntries(GAME_YEARS.map((g, i) => [i, g.name]))));
   const w = weekOf(ctx), here = { shopFrom: w ? w.from : '' };
   const perYear = GAME_YEARS.map((g, i) => list.filter((e) => gameYearOf(e.from) === i).length);
+  // the year tab of the Story week is shown even without events, so its «you are here» marker is seen (user 07-12, as special-pages.js)
   const tab = (p, name, sub, n) => `<button type="button" class="tab${p === 'all' ? ' on' : ''}" data-p="${p}">${hereMark(here, p)}<b>${esc(name)}</b><small>${esc(sub)}</small><span class="c" id="tc${p}">${n}</span></button>`;
-  const tabs = list.length ? `<div class="tabs${hereRow(here)}" id="tabs">${tab('all', 'All years', YEAR_SPAN, list.length)}${GAME_YEARS.map((g, i) => (perYear[i] ? tab(i, g.name, g.sub, perYear[i]) : '')).join('')}</div><div class="tabline"></div>` : '';
+  const tabs = list.length ? `<div class="tabs${hereRow(here)}" id="tabs">${tab('all', 'All years', YEAR_SPAN, list.length)}${GAME_YEARS.map((g, i) => (perYear[i] || hereYear(here) === i ? tab(i, g.name, g.sub, perYear[i]) : '')).join('')}</div><div class="tabline"></div>` : '';
   const cls = (p) => (v) => (v === 'all' ? '' : ` ${p}-${v}`);
   const sheet = list.length ? filterSheet({ placeholder: 'Month or day', hint: 'Matches the start of words in the event dates (e.g. June, 2018).', n: list.length,
     groups: [['SHOW', `<div class="opts" data-g="show">${filterOpts(SHOW_OPTS, cls('st'))}</div>`], ['PROGRESS', `<div class="opts" data-g="prog">${filterOpts(PROG_OPTS, cls('pr'))}</div>`],
