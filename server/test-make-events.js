@@ -219,6 +219,18 @@ const tests = {
     // event_maps.json: one per built stage, with its map key
     assert.deepStrictEqual(build().maps.map((m) => [m.stageId, m.key]), [[CONFIG.stageBase + 1, 700001], [CONFIG.stageBase + 2, 700002], [CONFIG.stageBase + 3, 740260]]);
   },
+  // I-397: a levelShifted quest names the JP file its copy comes from (its own key is its stage id): a Special stage that serves
+  // the same file (EV-0050 on 60422, Adamantite Treasure Trove Pt. 3 971012) does not make the record a raid / Special one
+  shifted_copy_of_special_map_served() {
+    const m = master();
+    m.stage.push({ ...m.stage[3], stageId: 971012, id: 971012, stageBinId: 60422 });
+    const shifted = quest(702320, 1, [501], { map: { key: 60422, stageBinId: 0, status: 'ok', levelShifted: { from: 140, to: 150, delta: 10 } } });
+    const out = build([record('E-L', [shifted]), record('E-M', [quest(702330, 1, [501], { map: { key: 60422, stageBinId: 60422, status: 'ok' } })])], undefined, CONFIG, m);
+    assert.ok(entry(out, 'E-L').quests[0].served, JSON.stringify(entry(out, 'E-L')));
+    assert.strictEqual(out.stage.find((s) => s.stageId === entry(out, 'E-L').quests[0].stageId).stageBinId, entry(out, 'E-L').quests[0].stageId);
+    assert.match(entry(out, 'E-M').why, /raid or Special/, 'the Special map itself still counts');
+    assert.strictEqual(me.isOwnCopy({ map: { levelShifted: { from: 1, to: 2 } } }), true);
+  },
   no_raid_or_special_rows() {
     const out = build([...records(), record('E-R', [quest(980001, 3, [501])]), record('E-S', [quest(700030, 1, [501], { map: { key: 970010, stageBinId: 970010, status: 'ok' } })]),
       record('E-G', [quest(700040, 1, [100])])]);
@@ -3341,6 +3353,17 @@ const tests = {
     const out2 = build([record('K-2', [q])], undefined, CONFIG, { ...master(), skill: [{ skillId: 8, name: 'Skill 8', maxLv: 15 }] });
     assert.strictEqual(entry(out2, 'K-2').quests[0].reason, 'rewardItemMissing');
     assert.match(entry(out2, 'K-2').quests[0].why, /skill 7/);
+  },
+  // I-397 ruling (user 07-12): multi-area generated maps get doors back, except a branched map, a repeated room and noBackExits
+  gen_back_exits_rule() {
+    const A = (room, extra = {}) => ({ label: room, room, groups: [], chests: 0, ...extra });
+    const ex = me.backExitsOf;
+    assert.strictEqual(ex({ areas: [A('WL_0007_00_00'), A('WL_0003_00_00')], backExits: false }), true);
+    assert.strictEqual(ex({ areas: [A('WL_0003_00_00')], backExits: false }), false);
+    assert.strictEqual(ex({ areas: [A('DG_0200_27_00'), A('DG_0200_27_00')], backExits: false }), false);
+    assert.strictEqual(ex({ areas: [A('WL_0007_00_00'), A('WL_0003_00_00')], backExits: false, noBackExits: true }), false);
+    assert.strictEqual(ex({ areas: [A('DG_0100_02_00', { next: [1, 2] }), A('DG_0100_01_00'), A('DG_0100_02_00')], backExits: false }), false);
+    assert.strictEqual(ex({ areas: [A('DG_0200_27_00'), A('DG_0200_27_00')], backExits: true }), true);
   },
   // I-397: two quests of one record on the same dated day page are listed; the bare page, distinct days and other records are not
   shared_day_pages() {

@@ -1656,6 +1656,7 @@ def apply_layout(folder, sp):
 # noted in the report doubts. Exit field4 = parts left from the destination to the target + 1 and dist = the straight-line route
 # left to the target, as the original multi-part maps (706830, 713290). uids global over the parts (area, members, then chests).
 EXIT_KEEP = 200
+BACK_GAP = 120  # I-397: least distance between an arrival and the doors of its part on a back-exit map (validate_maps TRIG 96)
 
 
 # chest of a khuxwiki treasure code (TC template): reward row and record kind of the original story maps (844 quests whose page and
@@ -1837,6 +1838,23 @@ def build_event_areas(sp):
         doors.append(ds)
     bdoor = [(tp(lays[k].get('back')) or grids[k][0]) if back and k > 0 else None for k in range(R)]
     barr = [(tp(lays[k + 1].get('backArrive')) or arrival_near(fwd[k], pts[k], folders_[k])) if back and k < R - 1 else None for k in range(R)]
+    # I-397 (07-12-2026, back exits on every multi-area map): an arrival must be more than 96 from every exit of its part
+    # (validate_maps TRIG, else the player leaves again at once): the back door keeps BACK_GAP from the part's entry and from the
+    # arrival of the way back; the arrival of the way back keeps it from the part's forward and back doors. A point too close moves
+    # to the nearest reachable point of the part (dists) that keeps the gap from all of them (noted in the report doubts)
+    def keep_gap(k, p, avoid, what):
+        if p is None or all(dd(p, a) > BACK_GAP for a in avoid if a):
+            return p
+        cand = [q for q in dists[k] if all(dd(q, a) > BACK_GAP for a in avoid if a)]
+        if not cand:
+            return p
+        q = min(cand, key=lambda q: (dd(q, p), q))
+        doubts.append('area %d: %s %s moved to %s (%d units): too close to an arrival or a door' % (k, what, tuple(p), q, round(dd(q, p))))
+        return q
+    if back:
+        for k in range(R):
+            bdoor[k] = keep_gap(k, bdoor[k], [entry[k], barr[k]], 'back door')
+            barr[k] = keep_gap(k, barr[k], [fwd[k], bdoor[k]] + [d for d, _ in doors[k][1:]], 'back arrival')
     uid, parts, placed, covers = 1, [], [], []
     random_uids, target_uid = [], None
     for k in range(R):
@@ -1937,7 +1955,8 @@ def build_event_areas(sp):
                 continue
             if p and any(dd(p, e) < EXIT_KEEP for e in ens):
                 cand = [q for q in dist if all(dd(q, e) >= EXIT_KEEP for e in ens) and dd(q, entry[k]) >= 200
-                        and all(dd(q, o) >= 200 for o in ex_pts if o != p)]
+                        and all(dd(q, o) >= 200 for o in ex_pts if o != p)
+                        and (not barr[k] or dd(q, barr[k]) > BACK_GAP)]  # I-397: off the arrival of the way back too
                 # not back towards the entry where a point as far from it exists
                 cand = [c for c in cand if dd(c, entry[k]) >= 0.9 * dd(p, entry[k])] or cand
                 if cand:

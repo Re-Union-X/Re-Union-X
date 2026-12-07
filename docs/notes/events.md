@@ -3329,3 +3329,33 @@ the Road» with the same 8 chests (none in the first area), the Agrabah / Dwarf 
   also put chests (1370,682 x4; 678,672 x3; 772,1578 x3), gets none. No way back: genAreas.backExits is false on every Part 10b
   map, while all 18 JP maps that join Tea Party Garden and Fork in the Road have doors both ways (381 of 499 JP multi-part event
   maps have a way back somewhere): ruling for the user.
+
+### I-397 follow-up: back exits on generated maps, EV-0050, validation (07-12-2026)
+
+- **Ruling (user 07-12-2026): generated multi-area event maps get doors back to the previous area, as the JP originals.**
+  make-events.js `backExitsOf`: every generated map with two or more areas has backExits, except a branched map (one path per
+  attribute) and a map where two following areas are the same room (Corridor (1) / (2) / (3): the originals JP 706830 / 69720 have
+  no way back there); a record can still set `noBackExits: true`. The records' `backExits: false` was the builder default, not a
+  ruling. Now 83 of 138 multi-area maps have back doors (55 left without: a repeated room). The back doors are the original doors
+  of the room pair where an original map joins them (orig_room_points, as the forward doors), else the world_links door, else the
+  old rule.
+- **gen_story_maps.py.** On a back-exit map an arrival keeps BACK_GAP (120) from every door of its part: the back door from the
+  part's entry and from the arrival of the way back, that arrival from the forward / back / branch doors, and an exit moved off an
+  enemy stays off the arrival of the way back (validate_maps: an arrival within 96 of a door sends the player back at once).
+- **EV-0050 «High Score Challenge: Attack with LUXury!» (590060).** Held as «raid or Special stage 971012»: its quest is the JP map
+  60422 at +10 (levelShifted, a copy under its own stage id), and the Adamantite «Treasure Trove Pt. 3» Special stage 971012
+  (rev 450) loads the same file, so make-events.js counted the whole record as a Special one. Now a levelShifted quest's map key
+  is only the source of its copy (`isOwnCopy`), never a raid / Special match; the Special map itself still counts. EV-0050 was the
+  only entry held that way (raid / Special entries 1 -> 0); it is served once its copy is imported. The same rule lets EV-0210
+  507060 (05/31/2017 day page) take its JP twin 60422 at +40 instead of a generated map.
+- **Validation of the 183 maps that change** (the 120 day-page maps of I-397 and every map whose back exits change; scratch
+  `tmp\events\genmaps_fix\scratch`). validate_maps with one cls dir (maps_x) reported 7 «unreachable» maps (4003962, 4004043,
+  4004110, 4004156, 4004157, 4004160, 4004283): their rooms (AG_0003_01_00, DW_0004_00_00, ...) have their collision only in
+  rooms_geniles, which gen_story_maps.py reads (extra_cls_dir) and validate_maps cannot. With every room's collision and the
+  jump landing of I-371 (the CHP cell centre, as the generator): 1 map with an error now, the same 1 on the served maps (4005214
+  part 4, an arrival 64 from a door: older than this change), 0 new. Audit: chests objective without chests 0, starts off the
+  originals 0, enemy within 96 of an arrival 1 (4005325 Going the Distance R2: the footage group at 1000,1490 next to the
+  original arrival of the way back, as served); severe crowding 4 quests (4003796, 4003948, 4003988, 4005321: the keep-out around
+  the arrival of the way back, next to the forward door, pushes the teams towards the entry; 4003948 is a day-page map).
+- **Combined rebuild:** after this, every event quest is served (scratch make-events: 5,212 of 5,218 before the import and map
+  build; the 6 left are the 2 maps to generate, the 3 JP twins / copy to import and EV-0050).

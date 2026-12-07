@@ -1021,6 +1021,19 @@ function genMapOf(q, stageId, look) {
 // khuxwiki {{caution}} row = a CAUTION team (squad record +0x18 = 2: the label over the enemy, the team strikes first; JP 706830
 // guard teams, bench 11-11-2026)
 const CAUTION_KIND = 2;
+// a levelShifted quest: its map file is copied under its own stage id (mapKey = stageId below, fromKey the JP file): the map key it names
+// is only the source of the copy
+const isOwnCopy = (q) => !!(q.map || {}).levelShifted;
+// I-397 ruling (user 07-12-2026): a generated map with several areas has doors back to the previous area, as the JP originals (all 18
+// JP maps joining Tea Party Garden and Fork in the Road; 381 of 499 multi-part JP event maps). Not on a branched map (one path per
+// attribute: gen_story_maps.py refuses it) and not where two following areas are the same room («Corridor (1) / (2) / (3)», a room
+// repeated x3 / x5: the originals JP 706830 / 69720 have no way back there); a record may still say noBackExits: true
+function backExitsOf(ga) {
+  const areas = ga.areas || [];
+  if (ga.backExits === true) return true;
+  if (ga.noBackExits === true || areas.length < 2 || areas.some((a) => Array.isArray(a.next))) return false;
+  return areas.every((a, k) => k === 0 || a.room !== areas[k - 1].room);
+}
 function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous, look }) {
   const ga = q.genAreas;
   const queue = new Map();
@@ -1113,7 +1126,7 @@ function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous,
   });
   const entry = { stageId, world: q.worldId, name: q.name, room: areas[0].room, roomCodes: areas[0].roomCodes, target, targetId, level: q.level || 1,
     enemies: areas.flatMap((a) => a.enemies), treasures: [], rooms: areas.length, areas, targetArea: tGroups[0], targetWith,
-    backExits: !!ga.backExits, layoutSource: ga.source || null };
+    backExits: backExitsOf(ga), layoutSource: ga.source || null };
   // one area: gen_story_maps.py builds it from the top-level list (chance indexes into entry.enemies, the same as the area's)
   if (areas.length === 1 && areas[0].chance) entry.chance = areas[0].chance;
   if (areas.length === 1 && areas[0].materials) entry.materials = areas[0].materials;
@@ -1472,6 +1485,9 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
     const raidish = (rec.quests || []).map((q) => {
       for (const k of [q.stageId, mapKeyOf(q)]) {
         if (k >= RAID_SPECIAL[0] && k <= RAID_SPECIAL[1]) return `stage ${k}`;
+        // a map copied under the quest's own key (levelShifted) is not the Special stage that serves the same file
+        // (EV-0050 590060 on JP 60422 +10, which the Adamantite Treasure Trove Pt. 3 Special stage 971012 also uses; I-397)
+        if (k !== q.stageId && isOwnCopy(q)) continue;
         const s = byMap.get(k);
         if (s && s.stageKind === STAGE_KIND && !ownStubRow(s, q)) return `stage ${s.stageId}`;
       }
@@ -2343,4 +2359,4 @@ function patch(masterDir, opts = {}) {
 if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'));
 
 module.exports = { buildEvents, informativeEntry, questMusic, ordinalName, patch, readRecords, anchorsPathOf, REASONS, allocateIds, allocateRows, labelIds, mapRestoreLabels, daysOf, swapEnemies, dropRows, GENERATED_LABELS, NOT_SERVED,
-  applyDatesOf, aliasRewardTypes, genMapOf, mergeCompletion, loadMaps, playedThumb, UNION_IDS, questSig, sharedDayPages };
+  applyDatesOf, aliasRewardTypes, genMapOf, mergeCompletion, loadMaps, playedThumb, UNION_IDS, questSig, sharedDayPages, backExitsOf, isOwnCopy };
