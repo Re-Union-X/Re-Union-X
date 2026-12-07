@@ -218,6 +218,14 @@ function catalogFacts(events, ctx = {}) {
   return { events: (events || []).length, kept: k ? titleOf(k) : null, keptId: k ? k.eventKey : null };
 }
 
+// FIND (user 07-12: dates alone were of little use): the event name, its Cross Board names, then its dates with the full month
+// names too («September» as well as «Sep»), matched at the start of words (special-pages.js khuxMatch)
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function searchOf(e, bl) {
+  const months = new Set();
+  for (const d of [firstStart(e), lastEnd(e)]) { const m = /^(\d{4})-(\d\d)/.exec(String(d || '')); if (m && m[1] < '2030') months.add(`${MONTHS[Number(m[2]) - 1]} ${m[1]}`); }
+  return [titleOf(e), ...bl.map((b) => b.name).filter(Boolean), dateRange(e), ...months].join(' | ');
+}
 function catalogPage(events = [], ctx = {}) {
   const list = (events || []).filter((e) => e && KEY_RE.test(imgKey(e.eventKey)));
   const states = list.map((e) => stateOf(e, ctx));
@@ -229,7 +237,7 @@ function catalogPage(events = [], ctx = {}) {
     const button = st.button === null ? ''
       : `<div>${parts.keepButton(BASE, key, st.button, ' onclick="var b=this;return kxKeep(b,function(on){kxRow(b.getAttribute(\'data-id\'),on);})"', '', WHERE)}</div>`;
     return `<div class="row ${st.cls}" id="q-${esc(imgKey(e.eventKey))}" data-eid="${key}" data-href="${esc(href)}" data-show="${state}" data-name="${name}" data-base="${state === 'kept' ? 'can' : state}"`
-      + ` data-p="${gameYearOf(e.from)}" data-boards="${bs}" data-search="${esc(`${dateRange(e)} | ${e.eventKey}${bl.map((b) => (b.name ? ` | ${b.name}` : '')).join('')}`)}">`
+      + ` data-p="${gameYearOf(e.from)}" data-boards="${bs}" data-search="${esc(searchOf(e, bl))}">`
       // the left column: the event card, its Cross Board cards under it (as the Coliseum Catalog rows)
       + `<div class="lc"><a class="im" href="${esc(href)}"><img width="320" height="70" src="${imgOf(ctx, e.eventKey)}" alt="" loading="lazy" onerror="kxNi(this)"><span class="ktab">KEPT</span></a>${ctx.boardsOfEvent ? boardStrip(bl) : ''}</div>`
       + `<div class="info"><a class="nm" href="${esc(href)}">${name}${boardMark(bs)}</a><div class="d">${esc(dateRange(e))}</div>`
@@ -245,7 +253,7 @@ function catalogPage(events = [], ctx = {}) {
   const tab = (p, name, sub, n) => `<button type="button" class="tab${p === 'all' ? ' on' : ''}" data-p="${p}">${hereMark(here, p)}<b>${esc(name)}</b><small>${esc(sub)}</small><span class="c" id="tc${p}">${n}</span></button>`;
   const tabs = list.length ? `<div class="tabs${hereRow(here)}" id="tabs">${tab('all', 'All years', YEAR_SPAN, list.length)}${GAME_YEARS.map((g, i) => (perYear[i] || hereYear(here) === i ? tab(i, g.name, g.sub, perYear[i]) : '')).join('')}</div><div class="tabline"></div>` : '';
   const cls = (p) => (v) => (v === 'all' ? '' : ` ${p}-${v}`);
-  const sheet = list.length ? filterSheet({ placeholder: 'Month or day', hint: 'Matches the start of words in the event dates (e.g. June, 2018).', n: list.length,
+  const sheet = list.length ? filterSheet({ placeholder: 'Event, board or month', hint: 'Matches the start of words in the event name, its Cross Board names and its dates (e.g. Naminé, Moogle, September 2020).', n: list.length,
     groups: [['SHOW', `<div class="opts" data-g="show">${filterOpts(SHOW_OPTS, cls('st'))}</div>`],
       ...(ctx.boardsOfEvent ? [['CROSS BOARDS', `<div class="opts" data-g="bd">${filterOpts(BOARD_OPTS, cls('bd'))}</div>`]] : [])] }) : '';
   return PAGE_HEAD('Union Cross Catalog', CSS) + '<body>'

@@ -75,6 +75,18 @@ const BOARDS = { evA: [{ id: 2910050, name: 'Moogle <A>', img: '/web/multi/board
 evB: [{ id: 2910060, name: 'Done', img: null, nodes: 10, unlocked: 10, coinsLeft: 0, coinsTotal: 100 }], evC: [] };
 const boardsOfEvent = (e) => BOARDS[e.eventKey] || [];
 
+// FIND matches the event name, the board names and the dates with full month names (user 07-12)
+run('find_text', () => {
+  const html = pages.catalogPage(EVENTS, { ...WEEK, boardsOfEvent });
+  const card = (k) => html.slice(html.indexOf(`id="q-${k}"`)).split('<div class="row ')[0];
+  const ds = (/data-search="([^"]*)"/.exec(card('evA')) || [])[1] || '';
+  const { khuxMatch } = require('./special-pages');
+  const txt = ds.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  for (const q of ['union cross', 'moogle', 'june 2017', 'jun 26', 'july']) assert.ok(khuxMatch(q, txt), `find «${q}» in ${txt}`);
+  assert.ok(!khuxMatch('evA', txt), 'no internal key');
+  assert.ok(khuxMatch('namine', 'Balloon Naminé') && khuxMatch('Naminé', 'naminé'), 'accents folded');
+  assert.ok(html.includes('placeholder="Event, board or month"'), 'placeholder');
+});
 run('card_shows_board_count', () => {
   // the progress of a row = its Cross Boards completed (user 07-12)
   const html = pages.catalogPage(EVENTS, { ...WEEK, boardsOfEvent });

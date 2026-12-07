@@ -465,7 +465,8 @@ const khuxRank = new Function(`${RANK_JS};return khuxRank;`)();
 // FIND (round 11, user: «key» found Mickey and Keyblade quests): every query word must start a word of ONE item name
 // (quest name, drop, objective reward); words = runs of letters and digits, so «Key Art #3» -> key, art, 3. Shared
 // by the page script and node (tests), like the rank.
-const MATCH_JS = 'function khuxWords(t){var a=String(t).toLowerCase().split(/[^a-z0-9\\u00c0-\\u024f]+/),o=[],i;for(i=0;i<a.length;i++)if(a[i])o.push(a[i]);return o;}'
+// Accents are folded (user 07-12: «namine» must find «Naminé»): NFD + combining marks dropped, where the browser has normalize.
+const MATCH_JS = 'function khuxWords(t){t=String(t).toLowerCase();if(t.normalize)t=t.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");var a=t.split(/[^a-z0-9\\u00c0-\\u024f]+/),o=[],i;for(i=0;i<a.length;i++)if(a[i])o.push(a[i]);return o;}'
   + 'function khuxMatch(q,name){var qs=khuxWords(q),ws=khuxWords(name),i,j,ok;for(i=0;i<qs.length;i++){ok=false;for(j=0;j<ws.length;j++)if(ws[j].indexOf(qs[i])===0){ok=true;break;}if(!ok)return false;}return true;}';
 const khuxMatch = new Function(`${MATCH_JS};return khuxMatch;`)();
 const DAY_SUFFIX = /\s*\((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\)\s*$/;
