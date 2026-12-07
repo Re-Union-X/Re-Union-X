@@ -138,7 +138,7 @@ run('card_board_strip', () => {
   // many boards wrap inside the 320px column (user 07-12: a long one-line strip widened the column and pushed the text right)
   assert.ok(html.includes('.lc{flex:0 0 320px;min-width:0;') && html.includes('#rows>.row .lc .bcs.w{flex-wrap:wrap;height:auto!important;max-height:94px'), 'strip wraps in the column');
   // phones: one sideways-scrolling line so the card grid stays aligned (user 07-12)
-  assert.ok(html.includes(`@media ${require('./phone-css').PHONE_MQ}{#rows>.row .lc .bcs.w{flex-wrap:wrap;gap:4px;height:72px!important`), 'phone strip: two fixed lines');
+  assert.ok(html.includes(`@media ${require('./phone-css').PHONE_MQ}{#rows>.row .lc .bcs.w{flex-wrap:wrap;gap:6px;height:94px!important`), 'phone strip: two fixed lines of 44px cards');
   // more than 12 boards: 11 cards and a «+N» tile
   const many = Array.from({ length: 17 }, (_, i) => ({ id: 100 + i, name: `B${i}`, img: null, nodes: 1, unlocked: 0 }));
   const h17 = pages.catalogPage([EVENTS[0]], { ...WEEK, boardsOfEvent: () => many });

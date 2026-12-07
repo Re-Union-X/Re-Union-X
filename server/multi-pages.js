@@ -113,11 +113,10 @@ const BOARD_CSS = '.bcs{display:flex;flex-wrap:nowrap;align-items:center;gap:6px
   // the wrapping strip (beats phone-css.js #rows>.row .bcs{height:44px!important}): two lines of 44px cards at most
   + '#rows>.row .lc .bcs.w{flex-wrap:wrap;height:auto!important;max-height:94px;min-width:0}'
   + '.bk.bm{display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid #2f6f93;border-radius:6px;background:#06283e;color:#ffcd4a;font-weight:bold;font-size:14px}'
-  // phones (phone-css.js PHONE_MQ, the card grid): smaller cards (34px, 7 a line) on two lines of a FIXED height on every card, so all
-  // the boards show and the name, pill and button stay level across the grid (user 07-12: two-line strips misaligned it; one
-  // scrolling line hid the boards)
-  + `@media ${PHONE_MQ}{` + '#rows>.row .lc .bcs.w{flex-wrap:wrap;gap:4px;height:72px!important;max-height:none;align-content:flex-start;overflow:hidden}'
-  + '#rows>.row .lc .bcs.w .bk,#rows>.row .lc .bcs.w .bk img,#rows>.row .lc .bcs.w .bk .nb{flex:0 0 34px;width:34px;height:34px}#rows>.row .lc .bcs.w .bm{font-size:12px}}'
+  // phones (phone-css.js PHONE_MQ, the card grid): the Coliseum size (44px, 5 a line) on two lines of a FIXED height on every card, so
+  // the name, pill and button stay level across the grid (user 07-12: two-line strips misaligned it, one scrolling line hid the boards,
+  // 34px cards were too small); a phone card holds 7 a line, so the 12 of the strip fit
+  + `@media ${PHONE_MQ}{` + '#rows>.row .lc .bcs.w{flex-wrap:wrap;gap:6px;height:94px!important;max-height:none;align-content:flex-start;overflow:hidden}}'
   + '.o.bd-done.on{background:#2e9e3e;border-color:#6fd47f}.o.bd-todo.on{background:#5a6470;border-color:#9aa4ae}';
 // the whole row opens the event page (colosseum-pages.js ROW_JS): a tap anywhere but on a link or button
 const ROW_JS = "[].forEach.call(document.querySelectorAll('#rows .row'),function(el){el.onclick=function(e){var t=e.target;while(t&&t!==el){if(t.tagName==='A'||t.tagName==='BUTTON'||t.tagName==='INPUT')return;t=t.parentNode;}var h=el.getAttribute('data-href');if(h)location.href=h;};});";
