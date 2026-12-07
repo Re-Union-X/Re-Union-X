@@ -802,9 +802,12 @@ for (const x of n.NOTICES) {
     const out = rep.leftOut.length, served = rep.served.length ?? rep.served, all = Number(served) + out;
     const why = (re) => rep.leftOut.filter((x) => re.test(x[1])).length;
     check(t.includes(`**${served.toLocaleString('en-US')}** of the ${all.toLocaleString('en-US')} stages`) && t.includes(`**${out}** are left out`), `Union Cross: ${served} served, ${out} left out`);
-    check(t.includes(`${why(/^no map/)} have no surviving map`) && t.includes(`${why(/not imported/)} a map part`) && t.includes(`${why(/^enemy/)} an enemy whose model`), 'Union Cross: left-out reasons counted');
+    const has = (n, txt) => (n ? t.includes(`${n} ${txt}`) : !t.includes(`0 ${txt}`));
+    check(has(why(/^no map/), 'have no surviving map') && has(why(/not imported/), 'a map part') && has(why(/^enemy/), 'an enemy whose model'), 'Union Cross: left-out reasons counted');
   }
-  check(/Heartless Tsum/.test(t) && /Holiday Sleigh/.test(t) && /never replaced/.test(t), 'Union Cross: missing enemy models, no stand-ins');
+  // 06-12: the Heartless Tsum / Holiday Sleigh stages are served (models imported), so the live notice no longer lists missing
+  // models; it still says that what is lost is never replaced (the fixture below checks the missing-model wording)
+  check(/never replaced/.test(t) && !/whose model is not drawn/.test(t), 'Union Cross: no stand-ins, no missing models listed');
   // 06-12: the first event and the stage counts follow the generated files; the launch row of «Union Cross β Ver» (2017-03-20) is
   // declared as opening before the April 6, 2017 launch; the Completion Rewards ticket override is told
   {
@@ -815,6 +818,7 @@ for (const x of n.NOTICES) {
     const f = n.multiNoticeFacts(ev, rp);
     check(f.first === '2017-03-20' && /^Before \*\*March 20, 2017\*\*, the date of the first Union Cross event \(the \*\*Union Cross β Ver\*\* event, whose data opens before the launch of Union Cross on April 6, 2017\)/.test(n.multiFirstLine(f)), 'Union Cross: first event from the schedule (launch row)');
     check(!/β Ver/.test(n.multiFirstLine({ ...f, first: '2017-06-26' })), 'Union Cross: no launch clause after April 6, 2017');
+    check(n.multiStageLine({ ...f, enemies: [], out: 1, notImported: 0 }) === '**3** of the 4 stages are here. **1** are left out: 1 have no surviving map. They are never replaced by another map or enemy.', 'Union Cross: zero causes left out');
     check(n.multiStageLine(f) === '**3** of the 8 stages are here. **5** are left out: 1 have no surviving map, 1 a map part that is not in the game data, and 3 an enemy whose model is not drawn in this version, the **Heartless Tsum** (1 stage) and the **Holiday Sleigh** (2 stages). They are never replaced by another map or enemy.', 'Union Cross: stage line from the report');
     // I-399 (user 07-12): the boards of the weeks with no served event, attached to the nearest event, are told per event
     const mb = path.join(dir, 'mb.json');

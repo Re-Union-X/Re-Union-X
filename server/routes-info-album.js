@@ -79,7 +79,12 @@ function multiStageLine(f = multiNoticeFacts()) {
   const enemy = f.enemies.reduce((a, [, n]) => a + n, 0);
   const who = f.enemies.map(([id, n]) => `the **${MULTI_ENEMY_NAMES[id] || `enemy ${id}`}** (${n} stage${n === 1 ? '' : 's'})`);
   const names = who.length > 1 ? `${who.slice(0, -1).join(', ')} and ${who[who.length - 1]}` : who.join('');
-  return `**${f.served.toLocaleString('en-US')}** of the ${(f.served + f.out).toLocaleString('en-US')} stages are here. **${f.out}** are left out: ${f.noMap} have no surviving map, ${f.notImported} a map part that is not in the game data, and ${enemy} an enemy whose model is not drawn in this version${names ? `, ${names}` : ''}. They are never replaced by another map or enemy.`;
+  // only the causes that count (07-12: «and 0 an enemy whose model...» once the Heartless Tsum / Holiday Sleigh were served)
+  const parts = [[f.noMap, `${f.noMap} have no surviving map`], [f.notImported, `${f.notImported} a map part that is not in the game data`],
+    [enemy, `${enemy} an enemy whose model is not drawn in this version${names ? `, ${names}` : ''}`]].filter(([n]) => n > 0).map(([, t]) => t);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}` : parts.join('');
+  return `**${f.served.toLocaleString('en-US')}** of the ${(f.served + f.out).toLocaleString('en-US')} stages are here.`
+    + (f.out ? ` **${f.out}** are left out: ${list}.` : '') + ' They are never replaced by another map or enemy.';
 }
 // Cross Board facts for the Union Cross notice (I-399, user 07-12): the boards of the weeks whose every room lost its map, attached to
 // the nearest served event (game_data/multi_boards.json report.attached, make-multi-boards.js attachBoards) and the chat phrases still
