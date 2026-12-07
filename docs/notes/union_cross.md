@@ -324,4 +324,4 @@ pay. Pictures: the 55 are in raid_loc; the I-398 causes apply to some (6 Radiant
 glasses Spirit Part, 2910648-650 HDL / purple Magic Mirror / 144 px Magic Broom). 2910648-650 share their cells (masu 4910616-618)
 with 2910616-618, whose I-398 pictures are copied to `tmp\uc_board_audit\orphan55` (not staged, user approval pending); the Spirit
 Part preview of New Year's Chirithy Hat («Spirit Part (7)») is not in the khuxwiki download. Needs the master run with revision 460.
-
+- **16 Radiant Rewards Boards staged 07-12 (user approved, 181 in all).** They all showed one Minnie-ears picture; each now takes the khuxwiki «Preview - Radiant Rewards Board N (Cross)» of its own reward (avatar part pairs by gender: avatarParts.gender 1 / 2 = board kindId 1 / 2 = Male / Female; spirit parts by name), including the 6 boards attached by I-399 (2910496 .. 2910509, nodes read from the donor master). Sheet `tmp\radiant_compare.png`. 2910564 (Balloon Blimp Chirithy, 2019-10-14) has no preview found yet: it keeps the container picture.
