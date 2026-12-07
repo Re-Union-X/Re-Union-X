@@ -1027,24 +1027,29 @@ def place_pool(folder, entry, dist):
 
 
 TEAM_GAP = 150    # least distance between two team centres of a generated event map (06-12-2026)
+TEAM_GAP_WIDE = 220  # wanted distance where the room allows (user 07-12: originals median 226, min 199 between team centres)
 
 
 def group_centre(by_d, pool, want, prefer, taken, n_left):
     """centre of a group placed by the walking-distance rule (generated event maps): the pool point nearest to want; with prefer
-    (place_pool) an original team point when at least n_left of them (the groups still to place) stand TEAM_GAP from the centres
-    taken. A pick within TEAM_GAP of a centre taken (several wants falling on the one nearest point of a pool whose distances jump:
-    WL_0004_00_00 «A Race Against Time», 7 teams on 4 points) moves to the nearest-want point TEAM_GAP from them, if any"""
-    clear = lambda p: all(dd(p, t) >= TEAM_GAP for t in taken)  # noqa: E731
-    cand = by_d
-    if prefer:
-        orig = [p for p in prefer['teams'] if p in pool and clear(p)]
-        if len(orig) >= n_left:
-            cand = sorted(orig, key=lambda p: (pool[p], p))
-    best = min(cand, key=lambda p: abs(pool[p] - want))
-    if not clear(best):
+    (place_pool) an original team point when at least n_left of them (the groups still to place) stand clear of the centres
+    taken. A pick too near a centre taken (several wants falling on the one nearest point of a pool whose distances jump:
+    WL_0004_00_00 «A Race Against Time», 7 teams on 4 points) moves to the nearest-want point clear of them, if any.
+    Clear = TEAM_GAP_WIDE where the room allows (user 07-12, Mine: Section 2 «overcrowded»: the original maps keep team centres
+    a median 226 apart, min 199), else TEAM_GAP"""
+    for gap in (TEAM_GAP_WIDE, TEAM_GAP):
+        clear = lambda p, g=gap: all(dd(p, t) >= g for t in taken)  # noqa: E731
+        cand = by_d
+        if prefer:
+            orig = [p for p in prefer['teams'] if p in pool and clear(p)]
+            if len(orig) >= n_left:
+                cand = sorted(orig, key=lambda p: (pool[p], p))
+        best = min(cand, key=lambda p: abs(pool[p] - want))
+        if clear(best):
+            return best
         free = [p for p in cand if clear(p)]
         if free:
-            best = min(free, key=lambda p: abs(pool[p] - want))
+            return min(free, key=lambda p: abs(pool[p] - want))
     return best
 
 
@@ -1064,16 +1069,34 @@ def member_points(near, n, prefer):
     return out
 
 
-def chest_spots(spots, n, prefer, taken=()):
+def chest_spots(spots, n, prefer, taken=(), gap=None):
     """n chest points: spread_spots over spots; with prefer the original chest points of the room first (in walking order)"""
     if not prefer or n <= 0:
-        return spread_spots(spots, n, taken)
+        return spread_spots(spots, n, taken, gap)
     sset = set(spots)
     orig = [p for p in spots if p in set(prefer['chests'])] if prefer['chests'] else []
-    out = spread_spots(orig, min(n, len(orig)), taken) if orig else []
+    out = spread_spots(orig, min(n, len(orig)), taken, gap) if orig else []
     if len(out) < n:
-        out += spread_spots([p for p in spots if p not in out and p in sset], n - len(out), list(taken) + out)
+        out += spread_spots([p for p in spots if p not in out and p in sset], n - len(out), list(taken) + out, gap)
     return out
+
+
+def event_chest_spots(by_d, n, prefer, taken, ens, entry, doors):
+    """chests of a generated event area (user 07-12, EV-0112 01/07 Storehouse: 15 chests and 10 Pretender teams piled in one strip):
+    never on an enemy or another chest. Original reference: JP 740435 (BC_0001_01_00, 10 chests among 21 Pretenders): chests a
+    median 142 apart (min 113), every other enemy 650+ away; the 4.3.1 story maps with chests and Pretenders: chests 150-800 apart.
+    The whole walkable pool of the area (past the first eighth of it: not on the entry), CHEST_WIDE apart from chests and
+    CHEST_ENEMY from enemies where the room allows, then the narrower steps; a chest stays EXIT_KEEP from the doors"""
+    if n <= 0:
+        return []
+    base = [p for p in by_d[len(by_d) // 8:] if p != entry and all(dd(p, d) >= EXIT_KEEP for d in doors if d)]
+    epts = [(e[0], e[1]) for e in ens]
+    for cg, eg in ((CHEST_WIDE, CHEST_ENEMY), (CHEST_WIDE, CHEST_ENEMY_MIN), (CHEST_GAP, CHEST_ENEMY_MIN), (CHEST_GAP, 0)):
+        spots = [p for p in base if all(dd(p, e) >= eg for e in epts)]
+        out = chest_spots(spots, n, prefer, taken, cg)
+        if len(out) == n and all(dd(a, b) >= cg for i, a in enumerate(out) for b in list(out[i + 1:]) + list(taken)):
+            return out
+    return chest_spots([p for p in by_d[len(by_d) // 4:] if p not in set(epts) and p != entry], n, prefer, taken)
 
 
 def wl_path(world, a, b):
@@ -1664,6 +1687,9 @@ BACK_GAP = 120  # I-397: least distance between an arrival and the doors of its 
 # code (i1 / i2 item chests: their reward rows are lost) keeps a2, as before
 CHEST_OF_CODE = {'a1': (80, 13), 'a2': (81, 15), 'a3': (82, 17), 'h1': (90, 7), 'h2': (91, 9), 'h3': (92, 11)}
 CHEST_GAP = 80              # chests at least 2 grid steps apart (bench 25-11: the old (j * 7919) % n pick clustered them)
+CHEST_WIDE = 140            # generated event areas, where the room allows (user 07-12; JP 740435: chests a median 142 apart)
+CHEST_ENEMY = 120           # a chest this far from every enemy where the room allows (no chest on a team, user 07-12)
+CHEST_ENEMY_MIN = 70        # ... at least this far (JP 740435: a Pretender stands 67-78 from its chest)
 
 
 # item chests (i1 / i2 / i3: kinds 1 / 3 / 5 on the original story maps) with a reward row given by the area (chestRewards
@@ -1678,13 +1704,14 @@ def chest_of(codes, j, rewards=None):
     return CHEST_OF_CODE.get(code, (81, 15))
 
 
-def spread_spots(spots, n, taken=()):
-    """n points of spots (sorted by walking distance from the entry) spread evenly along that distance, each at least CHEST_GAP from
-    the others and from taken; where the gap cannot be kept the nearest free point of the even pick is used."""
+def spread_spots(spots, n, taken=(), gap=None):
+    """n points of spots (sorted by walking distance from the entry) spread evenly along that distance, each at least gap (default
+    CHEST_GAP) from the others and from taken; where the gap cannot be kept the nearest free point of the even pick is used."""
     out = []
     if not spots or n <= 0:
         return out
-    far = lambda p, pts: all(math.hypot(p[0] - q[0], p[1] - q[1]) >= CHEST_GAP for q in pts)  # noqa: E731
+    gap = CHEST_GAP if gap is None else gap
+    far = lambda p, pts: all(math.hypot(p[0] - q[0], p[1] - q[1]) >= gap for q in pts)  # noqa: E731
     for j in range(n):
         i0 = min(len(spots) - 1, int((j + 0.5) * len(spots) / n))
         order = sorted(range(len(spots)), key=lambda i: abs(i - i0))
@@ -1708,8 +1735,11 @@ def build_event_areas(sp):
     nxt = [list(a['next']) if a.get('next') else ([k + 1] if k < R - 1 else []) for k, a in enumerate(areas)]
     assert all(n > k and n < R for k, ns in enumerate(nxt) for n in ns), 'stage %s: next must name later areas (%s)' % (sid, nxt)
     assert all(nxt[k] for k in range(R - 1)) and not nxt[R - 1], 'stage %s: every area but the last needs a next (%s)' % (sid, nxt)
+    # portals (I-397 follow-up, user 07-12, khuxwiki «a portal behind the Cannon Guns leads straight to the target»): an area whose
+    # next is [k + 1, *portals] keeps the chain (the way back follows it); only a branched map (HSC paths) has no way back
+    portal_chain = all(ns[:1] == [k + 1] and ns[1:] == list(areas[k].get('portals') or []) for k, ns in enumerate(nxt[:R - 1]))
     branched = any(len(ns) > 1 or ns != [k + 1] for k, ns in enumerate(nxt[:R - 1]))
-    assert not (back and branched), 'stage %s: backExits on a branched map' % sid
+    assert not (back and branched and not portal_chain), 'stage %s: backExits on a branched map' % sid
     folders_ = []
     for a in areas:
         f = next((c for c in a.get('roomCodes', []) if usable_room(c)), None)
@@ -1855,6 +1885,31 @@ def build_event_areas(sp):
         for k in range(R):
             bdoor[k] = keep_gap(k, bdoor[k], [entry[k], barr[k]], 'back door')
             barr[k] = keep_gap(k, barr[k], [fwd[k], bdoor[k]] + [d for d, _ in doors[k][1:]], 'back arrival')
+    # the team that guards a portal (area `shortcutGuard`: an enemy name of the area, khuxwiki «a portal behind the Cannon Guns»):
+    # its centre in front of the portal, EXIT_KEEP..EXIT_KEEP+150 from it and nearer the entry than the portal, so the player meets
+    # the team before reaching the portal (the layout's own point for that team wins)
+    for k in range(R):
+        guard = areas[k].get('shortcutGuard')
+        if not guard or len(doors[k]) < 2:
+            continue
+        gi = next((i for i, g in enumerate(areas[k].get('enemies', [])) if any(x.get('name') == guard for x in g)), None)
+        lg = list(lays[k].get('groups') or [])
+        if gi is None or (gi < len(lg) and lg[gi]):
+            continue
+        portal = doors[k][1][0]
+        pd_ = dists[k].get(portal, max(dists[k].values()))
+        # the keep-out of the area's entry and of the arrival of the way back (as every team: max(hitRadius, START_KEEP))
+        rk = keep_radius([x.get('enemyId') for x in areas[k]['enemies'][gi]])
+        keep_pts = [entry[k]] + ([barr[k]] if barr[k] else [])
+        cand = [p for p in dists[k] if EXIT_KEEP <= dd(p, portal) <= EXIT_KEEP + 150 and dists[k][p] < pd_
+                and all(dd(p, e) >= rk for e in keep_pts)]
+        if not cand:
+            doubts.append('area %d: no spot in front of the portal %s for the %s team (placed by the rules)' % (k, tuple(portal), guard))
+            continue
+        p = min(cand, key=lambda q: (abs(dd(q, portal) - EXIT_KEEP - 40), q))
+        lg += [None] * (gi + 1 - len(lg))
+        lg[gi] = [p[0], p[1]]
+        lays[k]['groups'] = lg
     uid, parts, placed, covers = 1, [], [], []
     random_uids, target_uid = [], None
     for k in range(R):
@@ -1974,7 +2029,8 @@ def build_event_areas(sp):
                 chests.append((c[0], c[1]) + chest_of(codes, len(chests), crw) + (uid,))
                 uid += 1
         spots = [p for p in by_d[len(by_d) // 4:] if p not in used and p != entry[k]]
-        for (x, y) in chest_spots(spots, areas[k].get('chests', 0) - len(chests), prefer, [(c[0], c[1]) for c in chests]):
+        cdoors = [fwd[k], bdoor[k]] + [d for d, _ in doors[k]]
+        for (x, y) in event_chest_spots(by_d, areas[k].get('chests', 0) - len(chests), prefer, [(c[0], c[1]) for c in chests], ens, entry[k], cdoors):
             chests.append((x, y) + chest_of(codes, len(chests), crw) + (uid,))
             uid += 1
         # material spots: free walk points (no enemy, chest, entry) at least EXIT_KEEP from this area's doors

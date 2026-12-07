@@ -3377,6 +3377,28 @@ const tests = {
     assert.match(entry(out2, 'K-2').quests[0].why, /skill 7/);
   },
   // I-397 ruling (user 07-12): multi-area generated maps get doors back, except a branched map, a repeated room and noBackExits
+  // I-397 follow-up (user 07-12): page rooms with no enemy are areas too; a walkthrough portal is an area's `portals` (later areas past
+  // the next one): entry.areas[k].next = [k + 1, ...portals], `portals` and the guard name pass through, the way back stays on;
+  // a portal back, onto the next area or beside `next` holds the quest
+  wiki_areas_portal() {
+    const one = (name, n, extra = {}) => ({ members: [{ name, n }], ...extra });
+    const mk = (portals) => ({ areas: [
+      { label: 'Roof', room: 'AG_0002_00_00', groups: [one('Foe B', 3)], chests: 1, portals, shortcutGuard: 'Foe B' },
+      { label: 'Dwelling', room: 'AG_0001_10_00', groups: [], chests: 0, pageRoom: true },
+      { label: 'Sands', room: 'AG_0003_01_00', groups: [one('Foe B', 1)], chests: 0 },
+      { label: 'End', room: 'AG_0003_10_00', groups: [{ target: true, members: [{ name: 'Foe A', n: 1 }] }], chests: 0 }],
+    backExits: false, source: 'p', why: 'w' });
+    const out = me.buildEvents([record('E-P', [genQuest(702330, { genAreas: mk([3]), wikiEnemies: { 'Foe B': 4, 'Foe A': 1 } })])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+    assert.ok(entry(out, 'E-P').quests[0].served, JSON.stringify(entry(out, 'E-P').quests[0]));
+    const e = out.genMaps[0];
+    assert.deepStrictEqual(e.areas.map((a) => a.next || null), [[1, 3], null, null, null]);
+    assert.deepStrictEqual([e.areas[0].portals, e.areas[0].shortcutGuard, e.areas[1].enemies, e.backExits], [[3], 'Foe B', [], true]);
+    assert.strictEqual(me.backExitsOf(mk([3])), true, 'portals keep the way back');
+    for (const bad of [[1], [0], [4], 'x']) {
+      const o = me.buildEvents([record('E-Q', [genQuest(702340, { genAreas: mk(bad), wikiEnemies: { 'Foe B': 4, 'Foe A': 1 } })])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+      assert.ok(!entry(o, 'E-Q').quests[0].served && /portals/.test(entry(o, 'E-Q').quests[0].why || ''), `bad portals ${JSON.stringify(bad)}: held`);
+    }
+  },
   gen_back_exits_rule() {
     const A = (room, extra = {}) => ({ label: room, room, groups: [], chests: 0, ...extra });
     const ex = me.backExitsOf;

@@ -1028,6 +1028,10 @@ const isOwnCopy = (q) => !!(q.map || {}).levelShifted;
 // JP maps joining Tea Party Garden and Fork in the Road; 381 of 499 multi-part JP event maps). Not on a branched map (one path per
 // attribute: gen_story_maps.py refuses it) and not where two following areas are the same room («Corridor (1) / (2) / (3)», a room
 // repeated x3 / x5: the originals JP 706830 / 69720 have no way back there); a record may still say noBackExits: true
+// portals (I-397 follow-up, user 07-12: khuxwiki «a portal behind the Cannon Guns leads straight to the target»): an area's
+// `portals` [later area indexes] are extra exits beside its door to the next area; the generator gets next = [k + 1, ...portals]
+// and the way back still follows the chain. A branched map (its own `next`, HSC paths per attribute) has no way back.
+const portalsOf = (a, k, n) => (Array.isArray(a.portals) && a.portals.length && k < n - 1 ? a.portals : null);
 function backExitsOf(ga) {
   const areas = ga.areas || [];
   if (ga.backExits === true) return true;
@@ -1070,6 +1074,9 @@ function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous,
   // path per attribute, 16-11-2026: JP 300370 / 300390 / 300400) lists in `next` the later areas an area's exits lead to
   else if (tGroups[0] !== ga.areas.length - 1) missing.push(`genAreas: the target area ${tGroups[0]} must be the last (${ga.areas.length - 1})`);
   ga.areas.forEach((a, k) => {
+    if (a.portals !== undefined && (Array.isArray(a.next) || !Array.isArray(a.portals) || a.portals.some((n) => !Number.isInteger(n) || n <= k + 1 || n >= ga.areas.length))) {
+      missing.push(`genAreas: area ${k} portals ${JSON.stringify(a.portals)} (later areas past the next one, not with next)`);
+    }
     if (a.next === undefined || a.next === null) return;
     if (!Array.isArray(a.next) || !a.next.length || a.next.some((n) => !Number.isInteger(n) || n <= k || n >= ga.areas.length)) {
       missing.push(`genAreas: area ${k} next ${JSON.stringify(a.next)} (later areas only)`);
@@ -1097,7 +1104,7 @@ function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous,
     return { name, enemyId: Number.isInteger(own) ? own : id, n: 1, level: Number(level) || 0 };
   });
   let targetWith = [];
-  const areas = ga.areas.map((a) => {
+  const areas = ga.areas.map((a, ak) => {
     const groups = [], chance = [], kinds = [];
     let targetKind;
     for (const g of a.groups || []) {
@@ -1117,7 +1124,10 @@ function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous,
       if (g.target) { targetWith = merge(list); if (g.caution) targetKind = CAUTION_KIND; } else if (list.length) { kinds.push(g.caution ? CAUTION_KIND : 0); groups.push(merge(list)); }
     }
     return { room: a.label, roomCodes: [a.room], enemies: groups, chests: Number(a.chests) || 0, ...(a.layout ? { layout: a.layout } : {}),
-      ...(Array.isArray(a.next) ? { next: a.next } : {}), ...(chance.length ? { chance } : {}), ...(a.materials ? { materials: a.materials } : {}),
+      ...(Array.isArray(a.next) ? { next: a.next } : portalsOf(a, ak, ga.areas.length) ? { next: [ak + 1, ...a.portals], portals: a.portals } : {}),
+      ...(chance.length ? { chance } : {}), ...(a.materials ? { materials: a.materials } : {}),
+      // the enemy name whose team guards the area's portal (next[1:], I-397 follow-up): gen_story_maps.py places that team at the portal
+      ...(typeof a.shortcutGuard === 'string' && a.shortcutGuard ? { shortcutGuard: a.shortcutGuard } : {}),
       // khuxwiki treasure codes of the area's chests (a1-a3 orange, h1-h3 green: gen_story_maps.py CHEST_OF_CODE), bench 25-11
       ...(Array.isArray(a.chestCodes) && a.chestCodes.length ? { chestCodes: a.chestCodes } : {}),
       // team kinds of the khuxwiki {{caution}} rows (04-12-2026: «pre-emptive strike» teams; gen_story_maps.py writes them on the

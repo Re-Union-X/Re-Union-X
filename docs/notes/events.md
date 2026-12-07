@@ -3360,3 +3360,45 @@ the Road» with the same 8 chests (none in the first area), the Agrabah / Dwarf 
   the arrival of the way back, next to the forward door, pushes the teams towards the entry; 4003948 is a day-page map).
 - **Combined rebuild:** after this, every event quest is served (scratch make-events: 5,212 of 5,218 before the import and map
   build; the 6 left are the 2 maps to generate, the 3 JP twins / copy to import and EV-0050).
+
+### I-397 follow-up 2: page rooms, portals, team and chest spacing, Ballroom lines (07-12-2026)
+
+User bench on rev 460 / resources 259 (EV-0112 «A New Challenge Event for a New Year!»).
+
+- **Page rooms (01/03 Bazaar: the rooftop led straight into the desert).** The Part 10b areas kept only the khuxwiki rooms with
+  enemy rows. Private record patch #31 (`tmp/events/genmaps_fix/patch_page_rooms.py`, backup `.pre31`, last step of
+  `dc_chain.sh`): every infobox room (room1..roomN, page order; «A, B» = two rooms, «xN» dropped, the «Trecherous» typo fixed)
+  is an area, empty when it has no row (`pageRoom: true`); variants «Name A..E» / «Name (n)» are one page room; an empty room on
+  the same room as a neighbour is not added (Merchant's Madness and Parched Sands are both AG_0003_01_00); empty rooms after the
+  target area are dropped. Audit of the 629 records with genAreas: 4 quests gain 11 rooms (EV-0112 502690 +6, EV-0130 502960
+  +3, EV-0193 505050 +1, EV-0402 720170 +1); 3 rooms have no served room (Dwarf's Cottage: 2nd Floor x3, I-397); the 13 branched
+  HSC maps are left as they are.
+- **Portals.** The khuxwiki walkthroughs name 11 portals («a portal behind the Cannon Guns leads straight to the Target enemy»,
+  the Copter Fleets of EV-0193...). A record area gets `portals` [later area] and `shortcutGuard` (the enemy name in front of
+  it); make-events.js passes next = [k + 1, ...portals] (a portal back, onto the next area or beside `next` holds the quest) and
+  keeps the way back (`backExitsOf`: only `next` itself means a branched map); gen_story_maps.py accepts back exits on such a
+  portal chain and places the guard team EXIT_KEEP..EXIT_KEEP+150 in front of the portal (nearer the entry, out of the entry /
+  way-back arrival keep-out). A portal is an ordinary exit of the original MAP format (the client draws it as a portal); it lands
+  on the destination area's arrival, not «the middle section of Mine: Section 2» (EV-0268 515050: the destination is the next
+  area anyway, no portal added; 515030 likewise).
+- **Not modelled:** EV-0112 01/03 Parched Sands «the top exit, guarded by a Bandit, leads back to the left side of the map»: an
+  exit into the same part is not in our generator (the way back of the room goes to the previous room).
+- **Team spacing (01/04 Mine: Section 2 «overcrowded»).** The originals of the series (EV-0218 4004218 / 20 / 22 / 23, one-member
+  teams) keep team centres a median 226 apart (min 199); ours 164 (min 160). `group_centre` now wants TEAM_GAP_WIDE 220 where the
+  room allows, else TEAM_GAP 150. 4003963: nearest neighbour median 164 -> 233, min 160 -> 226.
+- **Chests (01/07 Storehouse: 15 chests and 10 Pretender teams piled in one strip).** Reference: JP 740435 (BC_0001_01_00, 10
+  chests among 21 Pretenders): chests a median 142 apart (min 113), a Pretender 67-78 from its chest, the other enemies 650+;
+  the 4.3.1 story maps with chests and Pretenders: chests 150-800 apart (`tmp/events/genmaps_fix/pretender_ref.py`).
+  `event_chest_spots`: the whole pool past its first eighth, EXIT_KEEP from the doors, CHEST_WIDE 140 apart and CHEST_ENEMY 120 from
+  every enemy where the room allows (then 70, then the old 80 / 0). 4003966: chest-chest min 80 -> 144, chest-enemy min 40 -> 120.
+- **Ballroom lines (01/08).** Walkthrough: «The enemies form lines, with each line containing one LV 10 enemy.» No original map
+  of the day; the JP Ballroom map of the series (4004222) has no lines (two zig-zag rows of single Chomper Eggs), so the geometry
+  is ours: private patch #32 (`patch_ballroom_lines.py`, backup `.pre32`) writes `layout.groups` / `target`: six walls at x 1080,
+  1560, 2040, 2520, 3000, 3480 across the walkable height of BC_0004_00_00 (one colour block of the page each, its LV 10 member at
+  its page position, members 120-160 apart), the two extra Red Nocturnes at x 3840 and the target at (4000, 800).
+- **Scratch check of all 923 generated maps** (`tmp/events/genmaps_fix/scratch/run_full2.sh`, live records): make-events 5218 of
+  5218 served; rooms exact 923, unknown enemies 0; validate_maps (merged collision dirs, I-371 jumps) errors 1 (4005214, as live,
+  28 live -> 1); standard validate 23 (the known missing-collision false positives, 49 live); audit: enemy on a start / arrival 1
+  (4005325, the approved Going the Distance footage group), crowding flags 31 -> 24 quests, severe 4 -> 3, chests objective
+  without chests 0. Note: replaying `dc_chain.sh` from `.pre30` no longer reproduces the live records (EV-0218 508040 gets 708110
+  instead of 708140): patches #31 / #32 were applied on the live records, not through a replay.
