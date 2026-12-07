@@ -120,7 +120,9 @@ run('card_board_strip', () => {
   const html = pages.catalogPage(EVENTS, { ...WEEK, progress: () => ({ cleared: 0, total: 1 }), boardsOfEvent });
   const card = (k) => html.slice(html.indexOf(`id="q-${k}"`)).split('<div class="row ')[0];
   // the left column: the event card, the board cards under it (as the Coliseum Catalog)
-  assert.ok(/<div class="lc"><a class="im"[^]*<\/a><div class="bcs">/.test(card('evA')), 'strip under the event card');
+  assert.ok(/<div class="lc"><a class="im"[^]*<\/a><div class="bcs w">/.test(card('evA')), 'strip under the event card');
+  // many boards wrap inside the 320px column (user 07-12: a long one-line strip widened the column and pushed the text right)
+  assert.ok(html.includes('.lc{flex:0 0 320px;min-width:0;') && html.includes('#rows>.row .lc .bcs.w{flex-wrap:wrap;height:auto!important;max-height:94px'), 'strip wraps in the column');
   assert.ok(card('evA').includes('title="Moogle &lt;A&gt;"><img width="44" height="44" src="/web/multi/board-img/v1/2910050.png"'), 'board picture');
   assert.ok(/<span class="bk" title="Moogle B"><span class="nb"><\/span><\/span>/.test(card('evA')), 'no picture: the neutral box');
   assert.ok(card('evC').includes('No Cross Board'), 'no boards');

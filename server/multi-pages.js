@@ -84,15 +84,19 @@ const boardsState = (list) => (!list.length ? 'none' : list.every(boardDone) ? '
 const NB = '<span class="nb"></span>';
 const BOARD_NC_JS = "function kxNb(im){var s=document.createElement('span');s.className='nb';im.parentNode.replaceChild(s,im);}";
 const cardTag = (b, size) => (b.img ? `<img width="${size}" height="${size}" src="${esc(b.img)}" loading="lazy" alt="" onerror="kxNb(this)">` : NB);
-// the board card strip under the event card (colosseum-pages.js boardStrip: one line, cards cut at the right edge)
+// the board card strip under the event card (as colosseum-pages.js boardStrip, but an event has up to ~10 boards: the cards wrap
+// inside the 320px column, two lines at most, instead of one cut line; user 07-12: one long line widened the column and pushed the text)
 function boardStrip(list) {
   if (!list.length) return '<div class="bcs"><span class="nob">No Cross Board</span></div>';
-  return `<div class="bcs">${list.map((b) => `<span class="bk"${b.name ? ` title="${esc(b.name)}"` : ''}>${cardTag(b, 44)}</span>`).join('')}</div>`;
+  return `<div class="bcs w">${list.map((b) => `<span class="bk"${b.name ? ` title="${esc(b.name)}"` : ''}>${cardTag(b, 44)}</span>`).join('')}</div>`;
 }
 const BOARD_CSS = '.bcs{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;height:44px;margin:5px 0 2px;overflow:hidden}'
   + '.bk{position:relative;flex:0 0 44px;width:44px;height:44px}.bk img,.bk .nb{display:block;width:44px;height:44px;border-radius:6px}'
   + '.nb{display:inline-block;box-sizing:border-box;border:1px solid #2f6f93;border-radius:6px;background:#06283e}.nob{color:#b9cfdc;font-size:13px}'
-  + '.lc{flex:0 0 320px;max-width:100%;display:flex;flex-direction:column;gap:6px}.lc .bcs{margin:0}@media (max-width:700px) and (min-height:481px){.lc{flex:1 1 100%}}'
+  // min-width:0: a flex item's automatic minimum is its content, so a long nowrap strip made the column wider than 320px
+  + '.lc{flex:0 0 320px;min-width:0;max-width:100%;display:flex;flex-direction:column;gap:6px}.lc .bcs{margin:0}@media (max-width:700px) and (min-height:481px){.lc{flex:1 1 100%}}'
+  // the wrapping strip (beats phone-css.js #rows>.row .bcs{height:44px!important}): two lines of 44px cards at most
+  + '#rows>.row .lc .bcs.w{flex-wrap:wrap;height:auto!important;max-height:94px;min-width:0}'
   + '.o.bd-done.on{background:#2e9e3e;border-color:#6fd47f}.o.bd-todo.on{background:#5a6470;border-color:#9aa4ae}';
 // the whole row opens the event page (colosseum-pages.js ROW_JS): a tap anywhere but on a link or button
 const ROW_JS = "[].forEach.call(document.querySelectorAll('#rows .row'),function(el){el.onclick=function(e){var t=e.target;while(t&&t!==el){if(t.tagName==='A'||t.tagName==='BUTTON'||t.tagName==='INPUT')return;t=t.parentNode;}var h=el.getAttribute('data-href');if(h)location.href=h;};});";
