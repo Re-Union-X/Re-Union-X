@@ -955,3 +955,24 @@ story map), `server/test-keyblade-unlock.js` (Proud keyblades from the Proud row
   donated 2021 WW master (Lv 1 + addLevel = the wiki Lv in 81 of 89 rows; 880 1500, 890 1600, 915/920 1800, 960 1900, 965 1950).
   `import_orig_stages.py` no longer writes the wiki Lv into a map whose row has addLevel > 0 (it had doubled: 876 at 2399).
 - Proud rows take the donor's addLevel for all 979 quests (`make-proud.js donorAddLevels`, test-proud): 876 = Lv 3300.
+
+## Weather overlay on wide screens (I-402)
+
+Tester report 07-12 (Samsung Galaxy S9, 2960x1440, 18.5:9): in quest 466 «Return to the Castle Pt. 3» (stage 15410,
+BC_0011_00_00, MAP weather 1 = rain) the rain/fog overlay is shifted left and the right edge stays uncovered. On the bench
+(1920x1080) it covers the whole screen (40 frames, `D:\Progetto_Restauro_KH_UX	mp\q466burst`).
+
+- **Client (4.3.1, private ghidra, `tmp\i402_rain.c`, `tmp\i402_callers.c`).** FUN_00e58388 reads the visible size and
+  origin, then FUN_00e58ab4(weather, &visibleSize): weather 1 -> `lwf/map/hole_rain/hole_rain.lwf`, 4 ->
+  `lwf/map/hole_thunder/hole_thunder.lwf` (2 / 3 = snow particles, FUN_00b2f49c). The LWF node is created without any fit and only
+  positioned at (-visibleWidth * 0.5, visibleHeight * 0.5): the top-left corner of the visible area.
+- **Files.** Our served `hole_rain.lwf` (2016 WW bundle) and the JP 4.3.1 `hole_rain` / `hole_thunder` LWFs all have a
+  **1136 x 640** stage (header ints 0-1).
+- **Why the strip.** Visible height 640 (the 640-high design): 16:9 gives ~1136 units of width, covered; 2960x1440 gives
+  2960 x 640 / 1440 = ~1316 units, so the right ~180 units (~14 % of the screen, as on the tester's screenshot) get no overlay.
+- **Verdict.** Original behaviour of the WW client and files on wide phones, not a missing or wrong file.
+- **Options (user's call).** (a) keep it; (b) a client patch that scales the weather LWF to the visible size
+  (scaleX = visibleWidth / 1136, scaleY = visibleHeight / 640) right after its creation (a deviation: Notice line);
+  (c) widen the LWF stage and its full-screen overlay art (edits original files). Not benched on a wide resolution (needs
+  the user's OK to set LDPlayer to 2960x1440).
+

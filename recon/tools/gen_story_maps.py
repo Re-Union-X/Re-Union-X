@@ -2099,6 +2099,13 @@ def build_event_areas(sp):
             ex.append((bdoor[k][0], bdoor[k][1], ang, int(round(dd(a, fwd[k - 1]))) + rem[k], tk - (k - 1) + 1, a[0], a[1], k - 1,
                        lay['backArriveFacing'] if lay.get('backArriveFacing') in (1, 2) else face(k - 1, a)))
         npcs = []
+        # a wiki portal (a shortcut off the room chain: doors[k][1:] of a portal chain, khuxwiki «a portal behind the Cannon Guns»)
+        # gets the purple vortex 5528 as in the originals, the exit arrow inside it (user 07-12: it showed only the blue arrow).
+        # The JP warp maps 711050 / 711040 / 711020 / 706830 / 69720 put 5528 on 91 of their exits (median +4, +11 here; +5, -10 over
+        # the Corridor of Darkness rooms, the offset kept). No 5529: the portal lands on the area's arrival point, shared with the
+        # chain door, where a white vortex would mark the ordinary entrance as a portal too.
+        if f not in PORTAL_ROOMS and portal_chain and branched:
+            npcs = [(ex[j_][0] + 5, ex[j_][1] - 10, PORTAL_EXIT) for j_ in range(1, len(doors[k]))]
         if f in PORTAL_ROOMS:
             npcs = [(e[0] + 5, e[1] - 10, PORTAL_EXIT) for e in ex]
             # forward arrivals walk out to the right (portal left of the point), back arrivals to the left (portal right of it)

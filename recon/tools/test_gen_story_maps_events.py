@@ -175,12 +175,12 @@ try:
         # portal (I-397 follow-up, user 07-12: khuxwiki «a portal behind the Cannon Guns leads straight to the target»): area 0 has
         # next [1, 3] with portals [3] and keeps the way back on the chain; its guard team stands in front of the portal
         EVD = 4009991
-        evd = dict(base, stageId=EVD, room='P0', roomCodes=[R27], censusId='EV-TEST', rooms=4, targetArea=3, backExits=True,
+        evd = dict(base, stageId=EVD, room='P0', roomCodes=[two], censusId='EV-TEST', rooms=4, targetArea=3, backExits=True,
                    layoutSource=None, enemies=[[B(1)], [B(1)]], targetWith=[], areas=[
-                       {'room': 'P0', 'roomCodes': [R27], 'enemies': [[dict(B(1), name='Cannon Gun')]], 'chests': 0, 'next': [1, 3], 'portals': [3],
+                       {'room': 'P0', 'roomCodes': [two], 'enemies': [[dict(B(1), name='Cannon Gun')]], 'chests': 0, 'next': [1, 3], 'portals': [3],
                         'shortcutGuard': 'Cannon Gun'},
                        {'room': 'P1', 'roomCodes': [two], 'enemies': [], 'chests': 0},
-                       {'room': 'P2', 'roomCodes': [R27], 'enemies': [[B(1)]], 'chests': 0},
+                       {'room': 'P2', 'roomCodes': [two], 'enemies': [[B(1)]], 'chests': 0},
                        {'room': 'P3', 'roomCodes': [two], 'enemies': [], 'chests': 0}])
         json.dump([eva, evb, evc, evd], open(os.path.join(tmp, 'eventsa.json'), 'w'))
         cfga = dict(cfg, out=outa, report=os.path.join(tmp, 'reporta.json'), events=os.path.join(tmp, 'eventsa.json'))
@@ -263,6 +263,11 @@ try:
             d_fwd = ((bx['arrive_x'] - fx['x']) ** 2 + (bx['arrive_y'] - fx['y']) ** 2) ** 0.5
             d_por = ((bx['arrive_x'] - px['x']) ** 2 + (bx['arrive_y'] - px['y']) ** 2) ** 0.5
             check(d_fwd <= 400, 'way back into area 0 next to its forward door (%d units; portal %d)' % (d_fwd, d_por))
+            # user 07-12: the portal shows the purple vortex 5528 around its arrow (+5, -10, as the original warp maps), the chain
+            # door and the other parts none; no white 5529 (the portal lands on the area's ordinary arrival point)
+            v0 = [(x['id'], x['x'], x['y']) for x in pd_[0]['npcs']]
+            check(v0 == [(5528, px['x'] + 5, px['y'] - 10)], 'vortex on the portal only (%s, portal %s)' % (v0, (px['x'], px['y'])))
+            check(all(not p['npcs'] for p in pd_[1:]), 'no vortex in the other parts (%s)' % [p['npcs'] for p in pd_[1:]])
         else:
             check(False, 'portal map %d not written' % EVD)
         if all(os.path.exists(fa(EVC, p)) for p in ('', '_00', '_01', '_02', '_03', '_04')):
