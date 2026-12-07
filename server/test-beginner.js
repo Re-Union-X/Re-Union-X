@@ -46,6 +46,7 @@ check(generated.size === 36 && [34, 36].includes(beginnerRows.length) && beginne
 // 35 Draw Medal: una per richiesta riuscita, di qualunque taglia
 const d3 = row(35, 3), d7 = row(35, 7);
 check(d3 && d7 && t.MISSION_COUNTER[35] === 'draw', 'contatore 35 = draw');
+check(t.MISSION_COUNTER[42] === 'event', 'counter 42 = event (Beginner «Complete event quest x 10», tester 07-12)');
 check(st(d3.id).numUpper === 0 && st(d3.id).status === 0, 'draw: parte da 0');
 p.freeStone = 100000;
 let r = call(t.respondGachaDraw, { drawMedalTypeId: 10001, count: 3 });

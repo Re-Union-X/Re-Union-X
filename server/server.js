@@ -3160,6 +3160,7 @@ function respondStageClear(res, req) {
     missionCount('quest', 1);
     // Beginner «Proud Quest» / «Tutorial» rows (I-348 part 5): a clear of a quest of those events
     if (eventStage) {
+      missionCount('event', 1); // 42 Beginner «Complete event quest x 10»
       let counter = null;
       try { counter = beginnerSwitch.counterOf((eventRoutes().entryOfStage(stageId) || {}).censusId); } catch (e) { console.log(`[missions] event of ${stageId}: ${e.message}`); }
       if (counter) missionCount(counter, 1);
@@ -3684,7 +3685,8 @@ function userTitlesData() {
 // ---------------------------------------------------------------------------
 // 35 (Beginner «Draw Medal x N»): un'unita' per ogni POST /gacha/draw riuscita, di qualunque taglia (respondGachaDraw).
 // 38 / 45 (Beginner «Proud Quest» / «Tutorial», I-348 part 5): one per clear of a quest of those events (beginner-switch.js)
-const MISSION_COUNTER = { 1: 'quest', 3: 'raid', 6: 'raid', 4: 'lux', 9: 'lux', 12: 'union', 44: 'union', 28: 'pvp', 50: 'enemy', 35: 'draw', ...beginnerSwitch.MISSION_COUNTERS };
+// 42 (Beginner 1032 «Complete event quest x 10», tester report 07-12: it never moved): one per clear of an event quest (respondStageClear)
+const MISSION_COUNTER = { 1: 'quest', 3: 'raid', 6: 'raid', 4: 'lux', 9: 'lux', 12: 'union', 44: 'union', 28: 'pvp', 50: 'enemy', 35: 'draw', 42: 'event', ...beginnerSwitch.MISSION_COUNTERS };
 // Limited (missionType 4, make-limited-missions.js): una campagna mensile dei Lux e una breve
 // settimanale a rotazione, dall'ORA REALE (quella del server riparte dal 15-5-2021 a ogni avvio:
 // la rotazione resterebbe ferma). Il periodo di una riga = numero del mese/della settimana reale,
