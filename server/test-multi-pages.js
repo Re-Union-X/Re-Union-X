@@ -273,6 +273,9 @@ run('banners_schedule_and_drops', () => {
   assert.ok(d.includes('<div class="bn on">') && block('evW').includes('Shown now') && !block('evD').includes('Shown now'), 'the banner shown now');
   // user 07-12 (bench): the banner rule must size only the banner picture, not the «Shown now» icon inside the block (it was drawn 640 px wide)
   assert.ok(d.includes('.bn>img{display:block;width:640px') && !d.includes('.bn img{'), 'banner picture rule scoped to the direct child');
+  // user 07-12: weekdays in English whatever the device language; the NOT ORIGINAL badge opens its paragraph, not mid-sentence
+  assert.ok(d.includes("toLocaleString('en-GB', {weekday:'short'") && !d.includes('toLocaleString([]'), 'English weekdays');
+  assert.ok(!/Keep one banner<\/span> instead <span class="ng">/.test(d), 'badge not mid-sentence');
   assert.ok(d.includes('data-s="3300" data-e="4740"') && d.includes('Intl.DateTimeFormat().resolvedOptions().timeZone'), 'UTC minutes for the local-time script');
   assert.ok(d.includes('replays its original week on your real clock'), 'how rotation works');
 });

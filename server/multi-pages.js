@@ -307,7 +307,7 @@ const WHY = { pinned: 'Union Cross plays this event until you remove it, whateve
   now: 'Union Cross plays this event now: it is the event of your Story week.',
   nowKept: 'The event of your Story week: Union Cross plays it again when you remove the kept event.',
   off: 'Your Story has not reached this event yet.' };
-const UC_DETAIL_CSS = cards.CARD_CSS + '.tt{table-layout:auto}.tt small{display:block;color:#b9cfdc;font-size:13px}.tt td.nw{white-space:nowrap}'
+const UC_DETAIL_CSS = cards.CARD_CSS + '.n>.ng:first-child{margin:0 6px 0 0}.tt{table-layout:auto}.tt small{display:block;color:#b9cfdc;font-size:13px}.tt td.nw{white-space:nowrap}'
   + '.kv td b{color:#ffcd4a}.sb .pk.pkd{margin:6px 0 2px}.banner{display:block;max-width:100%;height:auto;border-radius:8px;margin:6px 0}';
 // the banner of each moment of the week when the event is kept (multi-schedule.js byCalendar, else byTimeOfDay, as multi.js on the
 // real clock): Map banner -> [[startMin, endMin]] in UTC minutes of a Monday-based week, 15-minute steps (rows start at :00/:15/:30/:45)
@@ -345,7 +345,7 @@ function utcWindow(s, x) {
 }
 // the windows in the viewer's time zone (each data-s / data-e = UTC minutes from Monday 00:00), with the zone name; no JS: UTC stays
 const BANNER_JS = "(function(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'local time';var now=new Date(),mon=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())-((now.getUTCDay()+6)%7)*864e5;"
-  + "var f=function(ms){return new Date(ms).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'});};"
+  + "var f=function(ms){return new Date(ms).toLocaleString('en-GB', {weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false});};"
   + "[].forEach.call(document.querySelectorAll('.win'),function(w){var s=+w.getAttribute('data-s'),e=+w.getAttribute('data-e');w.textContent=(s===0&&e===10080)?'every day, all day':f(mon+s*6e4)+' – '+f(mon+e*6e4);});"
   + "[].forEach.call(document.querySelectorAll('.tz'),function(t){t.textContent=z;});}catch(x){}})();";
 const BANNER_CSS = '.pkb{display:inline-block;margin:4px 6px 2px 0}.pg.kb{color:#6fd47f}'
@@ -419,7 +419,7 @@ function detailPage(events, key, ctx = {}) {
   const banners = cards.section('banners', 'camp', bannerKeys.length > 1 ? 'Banners' : 'Rooms and drops',
     `<p class="n">${bannerKeys.length > 1 ? 'In the original game this event changed its banner during the week, each with its own rooms and drops. '
       : ''}When you keep it, Union Cross replays its original week on your real clock: at each hour the panel shows the banner the original calendar had on that weekday and time. Times below are in <b class="tz">UTC</b>.</p>`
-    + (bannerKeys.length > 1 && canKeep ? `<p class="n">${cards.cyan('Keep one banner')} instead ${cards.NG}: the panel then shows only that banner and its rooms, every day and hour, so you can farm its drops. One keep at a time: keeping a banner replaces the kept event, and keeping the whole event again replays its week.</p>` : '')
+    + (bannerKeys.length > 1 && canKeep ? `<p class="n">${cards.NG} ${cards.cyan('Keep one banner')} instead: the panel then shows only that banner and its rooms, every day and hour, so you can farm its drops. One keep at a time: keeping a banner replaces the kept event, and keeping the whole event again replays its week.</p>` : '')
     + (keptB ? `<p class="n">${icon('pin')}You keep <b>${esc(bannerLabel(e, keptB, sched))}</b>. ${pinA(`${BASE}/keep/${encodeURIComponent(e.eventKey)}`, 'Keep the whole event')} ${pinA(`${BASE}/unkeep`, 'Remove')}</p>` : '')
     + bannerHtml + `<script>${BANNER_JS}</script>`);
   return PAGE_HEAD(title, CSS + DETAIL_CSS + RULE_CSS + SRV_CSS + FOLD_CSS + UC_DETAIL_CSS + BANNER_CSS) + `<body${back ? ' class="hb"' : ''}>`
