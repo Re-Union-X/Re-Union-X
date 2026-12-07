@@ -976,3 +976,4 @@ BC_0011_00_00, MAP weather 1 = rain) the rain/fog overlay is shifted left and th
   (c) widen the LWF stage and its full-screen overlay art (edits original files). Not benched on a wide resolution (needs
   the user's OK to set LDPlayer to 2960x1440).
 
+- **I-402 ruling (07-12-2026, user):** option (a): the weather overlay not covering the right edge on screens wider than 16:9 is the original client behaviour (1136x640 LWF stage, no fit): kept as is, no patch.
