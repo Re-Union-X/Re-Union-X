@@ -7009,6 +7009,7 @@ function multi() {
     schedule: multiScheduleData,
     storyDay: () => storyCtx().storyDay, // the Story week, as the other event modes
     keptKey: () => multiKeep().keptKey(), // written by the Union Cross Catalog (Keep); only while it is a past event of the Story
+    keptBanner: () => multiKeep().keptBanner(), // one banner of the kept event kept on its own (user 07-12): always shown
     realNow, // the kept event replays its original week on the real clock (user 07-12)
     endTime: () => serverTimeAt(clock.weekEnd(realNow())), // end of the Story / Shop week
     stageTreasures: (multiStageId) => { multiPoiFor(multiStageId); return startTreasures({ stageId: multiStageId }); }, // also player.chestDrops for the clear
@@ -7077,7 +7078,7 @@ let multiKeepMemo = null;
 const multiKeep = () => multiKeepMemo ??= multiPages.makeKeep({ events: multiEvents, week: multiWeek, player, savePlayer });
 function multiPageCtx() {
   const served = masterRows('multiStage').map((r) => r.multiStageId), scores = player.stageScores || {};
-  return { ...multiWeek(), keptKey: multiKeep().keptKey(), wallet: crossWallet(),
+  return { ...multiWeek(), keptKey: multiKeep().keptKey(), keptBanner: multiKeep().keptBanner(), wallet: crossWallet(),
     // Cross Boards of the event's coin (routes-multi-boards.js boardCountOf: the panel's coin rule)
     boardsOf: (e) => multiBoardRoutes.boardCountOf({ event: e, boards: multiBoardsData() }),
     // the event's Cross Boards with their web card and node progress (catalog card strip, detail page boards table; user 07-12)
@@ -7133,7 +7134,7 @@ function respondMultiWeb(res, url) {
   res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': b.length });
   return res.end(b);
 }
-// POST /web/multi/keep/<eventKey> and /web/multi/unkeep (Keep / Remove of the Union Cross Catalog): JSON {ok, why?}
+// POST /web/multi/keep/<eventKey>[?banner=<bannerKey>] and /web/multi/unkeep (Keep / Remove of the Union Cross Catalog): JSON {ok, why?}
 function respondMultiPost(res, url) {
   const p = url.split('?')[0];
   const json = (code, o) => { const b = Buffer.from(JSON.stringify(o), 'utf8'); res.writeHead(code, { 'Content-Type': 'application/json', 'Content-Length': b.length }); res.end(b); };
@@ -7141,9 +7142,11 @@ function respondMultiPost(res, url) {
   if (m) {
     let key = '';
     try { key = decodeURIComponent(m[1]); } catch { key = ''; }
-    const r = multiKeep().keep(key);
-    if (r.ok) console.log(`[multi] Union Cross Catalog: ${key} kept`);
-    return json(r.ok ? 200 : r.why === 'unknown event' ? 404 : 409, r);
+    // ?banner=<bannerKey> (user 07-12): keep one banner of the event on its own
+    const banner = new URLSearchParams(url.split('?')[1] || '').get('banner');
+    const r = multiKeep().keep(key, banner);
+    if (r.ok) console.log(`[multi] Union Cross Catalog: ${key}${banner ? ` banner ${banner}` : ''} kept`);
+    return json(r.ok ? 200 : r.why === 'unknown event' || r.why === 'unknown banner' ? 404 : 409, r);
   }
   if (/^\/web\/multi\/unkeep$/i.test(p)) return json(200, multiKeep().unkeep());
   return json(404, { ok: false, why: 'unknown route' });

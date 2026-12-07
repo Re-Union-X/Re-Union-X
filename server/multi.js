@@ -69,7 +69,7 @@ function talkIdsOf(known, talkStart, unlocked) {
 
 // ctx: { ret, send, serverTime, masterRows, userPointData, userKeybladesData, schemaResponse, publicHost, player, savePlayer,
 //        schedule () -> {events, first} | null (game_data/multi_events.json), storyDay () -> 'YYYY-MM-DD' (Story week),
-//        keptKey () -> eventKey | null (player.multiKept), endTime () -> the Story week's end (server clock),
+//        keptKey () -> eventKey | null (player.multiKept), keptBanner? () -> bannerKey | null (player.multiKeptBanner), endTime () -> the Story week's end (server clock),
 //        stageTreasures (multiStageId) -> userTreasures, rnd? () -> [0,1), startPhoton? (port, log, address),
 //        boards? () -> game_data/multi_boards.json | null (talkStart), realNow? () -> the real moment (ms, UTC) }
 function makeMulti(ctx) {
@@ -84,6 +84,8 @@ function makeMulti(ctx) {
   const minuteOfDay = () => { const t = String(ctx.serverTime() || ''); return (Number(t.slice(11, 13)) || 0) * 60 + (Number(t.slice(14, 16)) || 0); };
   const storyDay = () => (ctx.storyDay ? ctx.storyDay() : String(ctx.serverTime()).slice(0, 10));
   const keptKey = () => (ctx.keptKey ? ctx.keptKey() || null : null);
+  // one banner of the kept event kept on its own (user 07-12): the panel always shows it (multi-schedule.js shownRow keptBanner)
+  const keptBanner = () => (ctx.keptBanner ? ctx.keptBanner() || null : null);
   // a kept event replays its original week on the player's REAL clock (user 07-12): weekday and minute of the real moment, UTC as the
   // original rows. The Story week (storyDay, a Monday) and the game clock (restarts at 2021-05-15 on every server start) gave Monday
   // only: the 2017 daily banners never changed
@@ -102,7 +104,7 @@ function makeMulti(ctx) {
     const opts = { storyDay: storyDay(), minuteOfDay: minuteOfDay() };
     const kept = keptKey();
     if (kept) {
-      const k = shownRow(evs, { ...realOpts(), keptKey: kept });
+      const k = shownRow(evs, { ...realOpts(), keptKey: kept, keptBanner: keptBanner() });
       if (k && (k.event.eventKey === kept || (k.event.banners || []).includes(kept)) && playable(k.row, served)) return k;
     }
     const sh = shownRow(evs, { ...opts, keptKey: null });

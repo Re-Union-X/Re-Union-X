@@ -811,6 +811,7 @@ for (const x of n.NOTICES) {
   check(/never replaced/.test(t) && !/whose model is not drawn/.test(t), 'Union Cross: no stand-ins, no missing models listed');
   // user 07-12: one catalog card per event (make-multi.js mergeBanners), a kept event replays its original week
   check(/one card per event/.test(t) && /Expert/.test(t) && /follows its original week/.test(t), 'Union Cross: one card per event, kept week replayed');
+  check(/keep one banner/.test(t) && /every day and hour/.test(t), 'Union Cross: per-banner keep declared (user 07-12)');
   // 06-12: the first event and the stage counts follow the generated files; the launch row of «Union Cross β Ver» (2017-03-20) is
   // declared as opening before the April 6, 2017 launch; the Completion Rewards ticket override is told
   {

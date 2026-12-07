@@ -117,5 +117,19 @@ run('kept_merged_event_by_calendar', () => {
   assert.ok([11, 12, 13, 14].includes(at('2021-09-12', 5, 0)));
 });
 
+// user 07-12: one banner of the kept event kept on its own: always that banner, whatever the weekday and hour (also a banner the
+// replayed week never reaches); an unknown banner or none -> the calendar replay
+run('kept_banner_always_shown', () => {
+  const r1 = row(51, '2017-07-24 07:00:00', '2017-07-25 06:59:59', { banner: 'mon' });
+  const r2 = row(52, '2017-07-26 07:00:00', '2017-07-27 06:59:59', { banner: 'wed' });
+  const r3 = row(53, '2017-08-02 07:00:00', '2017-08-03 06:59:59', { banner: 'wk2' }); // second week only
+  const M = { eventKey: 'mon', banners: ['mon', 'wed', 'wk2'], rows: [r1, r2, r3], from: '2017-07-24', to: '2017-08-03' };
+  const at = (day, minute, keptBanner) => shownRow([M], { storyDay: day, minuteOfDay: minute, keptKey: 'mon', keptBanner }).row.multiId;
+  assert.strictEqual(at('2026-12-07', 600, 'wed'), 52, 'a Monday shows the kept Wednesday banner');
+  assert.strictEqual(at('2026-12-09', 600, 'wk2'), 53, 'the second-week banner, reachable when kept on its own');
+  assert.strictEqual(at('2026-12-07', 600, null), 51, 'the whole event: the calendar replay (Monday)');
+  assert.strictEqual(at('2026-12-09', 600, 'nope'), 52, 'an unknown banner: the replay (Wednesday)');
+});
+
 if (failed) { console.log(`test-multi-schedule: ${failed} FAILED`); process.exit(1); }
 console.log('test-multi-schedule: OK');

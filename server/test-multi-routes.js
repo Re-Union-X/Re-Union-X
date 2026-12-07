@@ -47,7 +47,7 @@ function rig({ schedule = EVENTS, multi = MULTI, stages = STAGES, rnd = () => 0,
     masterRows: (t) => ({ multi, multiStage: stages, multiTimemission: TMS, multiTalk: [] }[t] || []),
     userPointData: () => ({ multiPoint: 0 }), userKeybladesData: () => [], schemaResponse: () => null,
     player, savePlayer: () => { st.saves++; }, publicHost: () => '10.0.0.5',
-    schedule: () => schedule, storyDay: () => st.day, keptKey: () => player.multiKept || null, endTime: () => '2021-05-17 08:00:00',
+    schedule: () => schedule, storyDay: () => st.day, keptKey: () => player.multiKept || null, keptBanner: () => player.multiKeptBanner || null, endTime: () => '2021-05-17 08:00:00',
     stageTreasures: (id) => [{ uniqueTreasureId: id - 500, dropItemTypeIds: [3] }], rnd,
     absUrl: (u) => (String(u).startsWith('/') ? `http://10.0.0.5:8080${u}` : u),
     ...(realNow ? { realNow } : {}),
@@ -105,6 +105,16 @@ run('kept_replay_on_real_clock', () => {
   const r2 = rig({ schedule: D, realNow: () => Date.parse('2026-12-07T08:00:00Z') });
   r2.st.day = '2026-12-09'; r2.player.multiKept = 'evD';
   assert.strictEqual(r2.m.current().row.multiId, 31, 'Monday -> the Monday banner');
+});
+// user 07-12: a kept banner is shown on any day (multi.js forwards keptBanner to shownRow)
+run('kept_banner_any_day', () => {
+  const D = { first: '2017-07-24', events: [{ eventKey: 'evD', banner: 'evD', banners: ['evD', 'evW'], rows: [
+    { multiId: 31, banner: 'evD', start: '2017-07-24 07:00:00', end: '2017-07-25 06:59:59', stageStartId: [501], stageEndId: [501], weight: [100], useAp: 0, coinId: 7 },
+    { multiId: 32, banner: 'evW', start: '2017-07-26 07:00:00', end: '2017-07-27 06:59:59', stageStartId: [502], stageEndId: [502], weight: [100], useAp: 0, coinId: 7 },
+  ] }] };
+  const r = rig({ schedule: D, realNow: () => Date.parse('2026-12-07T08:00:00Z') }); // a real Monday
+  r.player.multiKept = 'evD'; r.player.multiKeptBanner = 'evW';
+  assert.strictEqual(r.m.current().row.multiId, 32, 'Monday, kept Wednesday banner -> Wednesday banner');
 });
 
 run('status_skips_unplayable_row', () => {

@@ -275,6 +275,37 @@ run('banners_schedule_and_drops', () => {
   assert.ok(d.includes('replays its original week on your real clock'), 'how rotation works');
 });
 
+// user 07-12: «Keep this banner» on each banner of a keepable event; one keep at a time (event OR one banner); Remove clears both;
+// a save without the field keeps the whole event; the catalog card names the kept banner; the page offers «Keep the whole event»
+run('banner_keep', () => {
+  const M = Object.assign({}, EVENTS[0], { banners: ['evA', 'evAx', 'evAd'], expert: ['evAx'] });
+  const evs = [M, EVENTS[1], EVENTS[2]];
+  const player = { multiKept: 'evA' }; // an older save: no multiKeptBanner
+  const k = pages.makeKeep({ events: () => evs, week: () => WEEK, player, savePlayer: () => {} });
+  assert.strictEqual(k.keptBanner(), null, 'old save: the whole event, no banner');
+  assert.deepStrictEqual(k.keep('evA', 'evAd'), { ok: true });
+  assert.ok(player.multiKept === 'evA' && player.multiKeptBanner === 'evAd' && k.keptBanner() === 'evAd', 'banner kept');
+  assert.deepStrictEqual(k.keep('evA', 'evB'), { ok: false, why: 'unknown banner' }, 'a banner of another event');
+  assert.strictEqual(k.keptBanner(), 'evAd', 'a refused keep changes nothing');
+  assert.deepStrictEqual(k.keep('evA'), { ok: true });
+  assert.strictEqual(k.keptBanner(), null, 'keeping the whole event drops the banner');
+  k.keep('evA', 'evAx');
+  assert.deepStrictEqual(k.unkeep(), { ok: true });
+  assert.ok(player.multiKept === null && player.multiKeptBanner === null, 'Remove clears both');
+  // pages
+  const ctx = { ...WEEK, keptKey: 'evA', keptBanner: 'evAx' };
+  const card = pages.catalogPage(evs, ctx).split('id="q-evA"')[1].split('<div class="row ')[0];
+  assert.ok(card.includes('Kept: only banner 2 · Expert'), 'the card names the kept banner');
+  const d = pages.detailPage(evs, 'evA', ctx);
+  assert.strictEqual((d.match(/Keep this banner/g) || []).length, 2, 'Keep on the two other banners');
+  assert.ok(d.includes('data-pin="/web/multi/keep/evA?banner=evAd"'), 'banner keep URL');
+  assert.ok(d.includes('Kept banner</b> the panel always shows it') && d.includes('Keep the whole event') && d.includes('data-pin="/web/multi/unkeep"'), 'kept banner state');
+  assert.ok(d.includes('Keep one banner') && d.includes('NOT ORIGINAL'), 'declared not original');
+  assert.ok(!d.includes('Not shown while kept'), 'old wording gone');
+  const later = pages.detailPage(evs, 'evC', WEEK);
+  assert.ok(!later.includes('Keep this banner'), 'no banner keep on an event that cannot be kept');
+});
+
 // make-multi.js: the Details of a multi row opens the page of its event in the catalog (user 07-12; was the catalog itself)
 run('detail_url', () => {
   const pad = (a) => [...a, ...Array(10 - a.length).fill(0)];

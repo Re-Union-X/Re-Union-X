@@ -127,22 +127,38 @@ const BOARD_CSS = '.bcs{display:flex;flex-wrap:nowrap;align-items:center;gap:6px
 // the whole row opens the event page (colosseum-pages.js ROW_JS): a tap anywhere but on a link or button
 const ROW_JS = "[].forEach.call(document.querySelectorAll('#rows .row'),function(el){el.onclick=function(e){var t=e.target;while(t&&t!==el){if(t.tagName==='A'||t.tagName==='BUTTON'||t.tagName==='INPUT')return;t=t.parentNode;}var h=el.getAttribute('data-href');if(h)location.href=h;};});";
 
-// Keep / Remove (POST /web/multi/keep/<eventKey>, /web/multi/unkeep): {ok, why?}; why = the state of a refused event or
+// the banners of an event, its own key first (make-multi.js mergeBanners: e.banners)
+const bannerKeysOf = (e) => [e.eventKey, ...(e.banners || []).filter((b) => b !== e.eventKey)];
+// «banner 3 · Wed, Sun» / «banner 2 · Expert»: how a banner is named on the catalog card and the event page (user 07-12)
+function bannerLabel(e, b, sched = null) {
+  const keys = bannerKeysOf(e), n = keys.indexOf(b) + 1;
+  if (n < 1) return '';
+  const wins = (sched || bannerSchedule(e)).get(b) || [];
+  const days = [...new Set(wins.map(([x]) => WD[Math.floor(x / 1440) % 7]))];
+  return `banner ${n}${(e.expert || []).includes(b) ? ' · Expert' : ''}${days.length && days.length < 7 ? ` · ${days.join(', ')}` : ''}`;
+}
+// Keep / Remove (POST /web/multi/keep/<eventKey>[?banner=<bannerKey>], /web/multi/unkeep): {ok, why?}; why = the state of a refused event or
 // «unknown event». o: {events () -> list, week () -> {storyDay | shopFrom, shopTo?}, player, savePlayer}
 function makeKeep(o) {
   // the exact key (three original keys end with a space), else an event that merged that banner (make-multi.js mergeBanners)
   const find = (key) => { const list = o.events() || []; return list.find((e) => e.eventKey === key) || list.find((e) => (e.banners || []).includes(key)) || null; };
-  function keep(eventKey) {
+  // banner (user 07-12, not original): keep one banner of the event on its own (player.multiKeptBanner): the panel always shows it;
+  // without banner the whole event is kept (its original week replayed) and a kept banner is dropped. One keep at a time.
+  function keep(eventKey, banner) {
     const key = String(eventKey || ''), e = key && key.length <= 128 ? find(key) : null;
     if (!e) return { ok: false, why: 'unknown event' };
+    const b = banner === undefined || banner === null || banner === '' ? null : String(banner);
+    if (b !== null && !bannerKeysOf(e).includes(b)) return { ok: false, why: 'unknown banner' };
     const st = stateOf(e, { ...o.week(), keptKey: null });
     if (st !== 'can') return { ok: false, why: st };
     o.player.multiKept = e.eventKey;
+    o.player.multiKeptBanner = b;
     o.savePlayer();
     return { ok: true };
   }
   function unkeep() {
     o.player.multiKept = null;
+    o.player.multiKeptBanner = null;
     o.savePlayer();
     return { ok: true };
   }
@@ -153,7 +169,12 @@ function makeKeep(o) {
     if (e && e.eventKey !== k) { o.player.multiKept = e.eventKey; o.savePlayer(); }
     return e && stateOf(e, { ...o.week(), keptKey: e.eventKey }) === 'kept' ? e.eventKey : null;
   }
-  return { keep, unkeep, keptKey };
+  // the kept banner while its event is kept and it is one of the event's banners (saves without the field: none)
+  function keptBanner() {
+    const k = keptKey(), b = o.player.multiKeptBanner, e = k ? find(k) : null;
+    return e && b && bannerKeysOf(e).includes(b) ? b : null;
+  }
+  return { keep, unkeep, keptKey, keptBanner };
 }
 
 const CSS = SPECIAL_CSS + '.pg{color:#ffcd4a;font-size:14px;margin-top:2px}.pg.no{color:#b9cfdc}'
@@ -250,7 +271,7 @@ function catalogPage(events = [], ctx = {}) {
       // the left column: the event card, its Cross Board cards under it (as the Coliseum Catalog rows)
       + `<div class="lc"><a class="im" href="${esc(href)}"><img width="320" height="70" src="${imgOf(ctx, e.eventKey)}" alt="" loading="lazy" onerror="kxNi(this)"></a>${ctx.boardsOfEvent ? boardStrip(bl) : ''}</div>`
       + `<div class="info"><a class="nm" href="${esc(href)}">${name}${boardMark(bs)}</a><div class="d">${esc(dateRange(e))}</div>`
-      + (ctx.boardsOfEvent ? `<div class="pg${bs === 'done' ? '' : ' no'}">${esc(boardProgressText(bl))}</div>` : '') + `${st.pill}${replaces}${button}</div><a class="go" href="${esc(href)}" aria-label="Details">›</a></div>\n`;
+      + (ctx.boardsOfEvent ? `<div class="pg${bs === 'done' ? '' : ' no'}">${esc(boardProgressText(bl))}</div>` : '') + `${st.pill}${state === 'kept' && ctx.keptBanner ? `<div class="pg kb">${icon('pin')}Kept: only ${esc(bannerLabel(e, ctx.keptBanner))}</div>` : ''}${replaces}${button}</div><a class="go" href="${esc(href)}" aria-label="Details">›</a></div>\n`;
   }).join('');
   const js = JS.replace('__PILL__', () => JSON.stringify(PILLS));
   const prefixed = (l, p) => Object.fromEntries(l.slice(1).map((o) => [o[0], `${p}${optLabel(o)}`]));
@@ -327,7 +348,8 @@ const BANNER_JS = "(function(){try{var z=Intl.DateTimeFormat().resolvedOptions()
   + "var f=function(ms){return new Date(ms).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'});};"
   + "[].forEach.call(document.querySelectorAll('.win'),function(w){var s=+w.getAttribute('data-s'),e=+w.getAttribute('data-e');w.textContent=(s===0&&e===10080)?'every day, all day':f(mon+s*6e4)+' – '+f(mon+e*6e4);});"
   + "[].forEach.call(document.querySelectorAll('.tz'),function(t){t.textContent=z;});}catch(x){}})();";
-const BANNER_CSS = '.bn{border:1px solid #2f5d78;border-radius:8px;padding:6px 8px;margin:8px 0}.bn.on{border-color:#6fd47f;box-shadow:0 0 0 1px #6fd47f inset}'
+const BANNER_CSS = '.pkb{display:inline-block;margin:4px 6px 2px 0}.pg.kb{color:#6fd47f}'
+  + '.bn{border:1px solid #2f5d78;border-radius:8px;padding:6px 8px;margin:8px 0}.bn.on{border-color:#6fd47f;box-shadow:0 0 0 1px #6fd47f inset}'
   + '.bn img{display:block;width:640px;max-width:100%;height:auto;border-radius:6px;margin:2px 0 4px}.bi{margin:3px 0;line-height:1.5}.bi>b{color:#ffcd4a;margin-right:6px}'
   + '.win,.dp{display:inline-block;background:#06283e;border:1px solid #2f6f93;border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0;font-size:14px}.dp small{color:#b9cfdc}'
   + '.now{color:#6fd47f!important}';
@@ -365,7 +387,13 @@ function detailPage(events, key, ctx = {}) {
   // the real clock, multi.js realOpts + multi-schedule.js byCalendar) and WHAT its rooms drop (the map rewards of its quests), so a
   // player can farm the medals of each banner. Windows in UTC week minutes, shown in the viewer's own time zone by BANNER_JS.
   const sched = bannerSchedule(e), expert = new Set(e.expert || []);
-  const bannerKeys = [e.eventKey, ...(e.banners || []).filter((b) => b !== e.eventKey)];
+  const bannerKeys = bannerKeysOf(e);
+  // per-banner Keep (user 07-12, not original): «Keep this banner» on each banner of a keepable event; the kept one says so; the
+  // page reloads after a change (kxKeep of keepJs posts data-pin)
+  const keptB = state === 'kept' && ctx.keptBanner && bannerKeys.includes(ctx.keptBanner) ? ctx.keptBanner : null;
+  const canKeep = state === 'kept' || state === 'can';
+  const pinA = (url, label) => `<a href="#" class="pk pkd pkb" data-on="1" data-pin="${esc(url)}" onclick="var b=this;return kxKeep(b,function(){location.reload();})">${label}</a>`;
+  const bannerKeepUrl = (b) => `${BASE}/keep/${encodeURIComponent(e.eventKey)}?banner=${encodeURIComponent(b)}`;
   const nowBanner = (() => { const sh = ctx.shownNow ? ctx.shownNow() : null; return sh && sh.event && (sh.event.eventKey === e.eventKey) && sh.row ? (sh.row.banner || e.eventKey) : null; })();
   const served = ctx.servedIds || [];
   const bannerHtml = bannerKeys.map((b) => {
@@ -378,15 +406,21 @@ function detailPage(events, key, ctx = {}) {
     const dl = [...drops.values()].sort((a, c) => (c.rare || 0) - (a.rare || 0) || a.name.localeCompare(c.name))
       .map((d) => `<span class="dp">${esc(d.name)}${d.rare ? ` ${d.rare}★` : ''} <small>${d.pct ? `${d.pct}%` : ''}${ids.length > 1 ? ` · ${d.rooms} of ${ids.length} quests` : ''}</small></span>`);
     const wins = sched.get(b) || [];
-    const winHtml = wins.length ? wins.map(([s, x]) => `<span class="win" data-s="${s}" data-e="${x}">${esc(utcWindow(s, x))}</span>`).join('') : cards.mu('Not shown while kept');
+    const winHtml = wins.length ? wins.map(([s, x]) => `<span class="win" data-s="${s}" data-e="${x}">${esc(utcWindow(s, x))}</span>`).join('')
+      : cards.mu('Not in the replayed week: keep this banner to play it');
+    const keepB = !canKeep || bannerKeys.length < 2 ? ''
+      : b === keptB ? `<div class="bi"><b class="now">${icon('pin')}Kept banner</b> the panel always shows it</div>`
+      : `<div class="bi">${pinA(bannerKeepUrl(b), `${icon('pin')}Keep this banner`)}</div>`;
     return `<div class="bn${b === nowBanner ? ' on' : ''}"><img width="640" height="140" src="${imgOf(ctx, b)}" alt="" loading="lazy" onerror="kxNi(this)">`
       + `<div class="bi">${b === nowBanner ? `<b class="now">${icon('now')}Shown now</b> ` : ''}${expert.has(b) ? `${cards.cyan('Expert')} · the Bonus Time rooms with the Challenge Boss` : 'Rooms'} · ${plural(ids.length, 'quest')}</div>`
       + `<div class="bi"><b>When</b> ${winHtml}</div>`
-      + `<div class="bi"><b>Drops</b> ${dl.length ? dl.join('') : cards.mu('No medal in its rooms')}</div></div>`;
+      + `<div class="bi"><b>Drops</b> ${dl.length ? dl.join('') : cards.mu('No medal in its rooms')}</div>${keepB}</div>`;
   }).join('');
   const banners = cards.section('banners', 'camp', bannerKeys.length > 1 ? 'Banners' : 'Rooms and drops',
     `<p class="n">${bannerKeys.length > 1 ? 'In the original game this event changed its banner during the week, each with its own rooms and drops. '
       : ''}When you keep it, Union Cross replays its original week on your real clock: at each hour the panel shows the banner the original calendar had on that weekday and time. Times below are in <b class="tz">UTC</b>.</p>`
+    + (bannerKeys.length > 1 && canKeep ? `<p class="n">${cards.cyan('Keep one banner')} instead ${cards.NG}: the panel then shows only that banner and its rooms, every day and hour, so you can farm its drops. One keep at a time: keeping a banner replaces the kept event, and keeping the whole event again replays its week.</p>` : '')
+    + (keptB ? `<p class="n">${icon('pin')}You keep <b>${esc(bannerLabel(e, keptB, sched))}</b>. ${pinA(`${BASE}/keep/${encodeURIComponent(e.eventKey)}`, 'Keep the whole event')} ${pinA(`${BASE}/unkeep`, 'Remove')}</p>` : '')
     + bannerHtml + `<script>${BANNER_JS}</script>`);
   return PAGE_HEAD(title, CSS + DETAIL_CSS + RULE_CSS + SRV_CSS + FOLD_CSS + UC_DETAIL_CSS + BANNER_CSS) + `<body${back ? ' class="hb"' : ''}>`
     + `<script>${NI_JS}${BOARD_NC_JS}</script><h1>${esc(title)}</h1><img class="banner" width="640" height="140" src="${imgOf(ctx, e.eventKey)}" alt="" onerror="kxNi(this)">${box}`
@@ -396,4 +430,4 @@ function detailPage(events, key, ctx = {}) {
     + `<p class="n">The Union Cross Catalog is an addition of this server: in the original game an event was played only in its own weeks.</p>${back}<script>${keepJs(BASE, 'event', WHERE)}</script></body></html>`;
 }
 
-module.exports = { bannerSchedule, utcWindow, missionText, BASE, MULTI_IMG_VERSION, KEY_RE, CATALOG_KEY, imgKey, stateOf, stagesOf, titleOf, catalogFacts, catalogPage, detailPage, detailHref, findEvent, boardsState, makeKeep, PILLS };
+module.exports = { bannerKeysOf, bannerLabel, bannerSchedule, utcWindow, missionText, BASE, MULTI_IMG_VERSION, KEY_RE, CATALOG_KEY, imgKey, stateOf, stagesOf, titleOf, catalogFacts, catalogPage, detailPage, detailHref, findEvent, boardsState, makeKeep, PILLS };

@@ -54,11 +54,18 @@ const byCalendar = (event, storyDay, minute) => {
   return null;
 };
 
-function shownRow(events, { storyDay, minuteOfDay, keptKey }) {
+// keptBanner (user 07-12, not original): one banner of the kept event kept on its own: the panel always shows that banner, whatever
+// the day (its rows: row.banner, the event's key when untagged); several rows: the time-of-day match among them
+const bannerRows = (event, banner) => (event.rows || []).filter((r) => (r.banner || event.eventKey) === banner);
+function shownRow(events, { storyDay, minuteOfDay, keptKey, keptBanner }) {
   if (!events || !events.length) return null;
   if (keptKey) {
     // a merged event answers to any of its banner keys (a save that kept a banner before the merge)
     const kept = events.find((e) => (e.eventKey === keptKey || (e.banners || []).includes(keptKey)) && e.rows && e.rows.length);
+    if (kept && keptBanner) {
+      const rows = bannerRows(kept, keptBanner);
+      if (rows.length) return { event: kept, row: rows.length === 1 ? rows[0] : byTimeOfDay({ rows }, minuteOfDay) };
+    }
     if (kept) return { event: kept, row: byCalendar(kept, storyDay, minuteOfDay) || byTimeOfDay(kept, minuteOfDay) };
   }
   const hh = String(Math.floor(minuteOfDay / 60)).padStart(2, '0');
@@ -99,4 +106,4 @@ function pickStage(row, rnd, servedIds) {
   return slot.ids[k];
 }
 
-module.exports = { shownRow, pickStage, byCalendar, byTimeOfDay };
+module.exports = { shownRow, pickStage, byCalendar, byTimeOfDay, bannerRows };
