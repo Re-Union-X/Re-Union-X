@@ -142,6 +142,26 @@ run('here_marker_empty_year', () => {
   const y = require('./special-pages').gameYearOf('2021-09-06');
   assert.ok(html.includes(`data-p="${y}"><span class="here">`), 'marker on the Story year tab');
 });
+// user 07-12: one card per event; the merged event (make-multi.js mergeBanners) lists its other banners on its page; a save that
+// kept a merged-away banner keeps the event (its key rewritten), and an old detail URL of that banner opens the event
+run('merged_event_banners_and_keep', () => {
+  const M = Object.assign({}, EVENTS[0], { banners: ['evA', 'evAx', 'evAd'], expert: ['evAx'] });
+  const evs = [M, EVENTS[1], EVENTS[2]];
+  const html = pages.catalogPage(evs, WEEK);
+  assert.strictEqual((html.match(/<div class="row /g) || []).length, 3, 'one card per event');
+  const d = pages.detailPage(evs, 'evA', { ...WEEK });
+  assert.ok(d.includes('<h2>Banners</h2>') && d.includes('/web/multi/img/v2/evAx.png') && d.includes('/web/multi/img/v2/evAd.png'), 'other banners');
+  assert.strictEqual((d.match(/Expert<\/span>: the Bonus Time rooms/g) || []).length, 1, 'the Expert one labelled');
+  assert.ok(!pages.detailPage([EVENTS[1]], 'evB', WEEK).includes('<h2>Banners</h2>'), 'one banner: no section');
+  assert.ok(pages.detailPage(evs, 'evAx', WEEK).includes('<h1>'), 'an old banner URL opens the event');
+  const player = { multiKept: 'evAx' };
+  let saved = 0;
+  const k = pages.makeKeep({ events: () => evs, week: () => WEEK, player, savePlayer: () => { saved++; } });
+  assert.strictEqual(k.keptKey(), 'evA', 'a kept merged-away banner -> the event');
+  assert.ok(player.multiKept === 'evA' && saved === 1, 'the save key rewritten once');
+  assert.deepStrictEqual(k.keep('evAd'), { ok: true });
+  assert.strictEqual(player.multiKept, 'evA', 'Keep by a banner key stores the event key');
+});
 run('card_board_strip', () => {
   const html = pages.catalogPage(EVENTS, { ...WEEK, progress: () => ({ cleared: 0, total: 1 }), boardsOfEvent });
   const card = (k) => html.slice(html.indexOf(`id="q-${k}"`)).split('<div class="row ')[0];

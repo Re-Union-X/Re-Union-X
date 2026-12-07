@@ -120,6 +120,8 @@ const tests = {
     assert.strictEqual(shownCoinOf({ event: ev('vs13', 0), boards: B, weekStart: '2017-05-01 00:00:00' }), '17002', 'week coin');
     assert.strictEqual(shownCoinOf({ event: ev('vs13', undefined), boards: B, weekStart: '2017-05-01' }), '17002');
     assert.strictEqual(shownCoinOf({ event: ev('gfest', 0), boards: B, weekStart: '2017-05-01' }), 'event:oTSUNaweb', 'eventCoin wins');
+    // user 07-12: a merged event finds the eventCoin entry of one of its banners
+    assert.strictEqual(shownCoinOf({ event: { ...ev('main', 0), banners: ['main', 'gfest'] }, boards: B, weekStart: '2017-05-08' }), 'event:oTSUNaweb', 'banner eventCoin');
     assert.strictEqual(shownCoinOf({ event: ev('x', 17001), boards: B, weekStart: '2017-05-01' }), '17001', 'its own coin wins');
     assert.strictEqual(shownCoinOf({ event: ev('vs13', 0), boards: B, weekStart: '2017-05-08' }), null);
     assert.strictEqual(shownCoinOf({ event: null, boards: B, weekStart: '2017-05-01' }), '17002', 'no event: the week coin');

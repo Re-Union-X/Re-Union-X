@@ -1801,7 +1801,13 @@ def build_multi(events, src_dirs, out, pieces=None):
         raise ValueError('Union Cross event key %r is the name of the catalogue banner / plate' % clash[0])
     os.makedirs(out, exist_ok=True)
     n, missing = 0, []
+    # a merged event (make-multi.js mergeBanners, user 07-12) has one card per original banner: the panel shows each in its hours
+    # and the event page lists them; the event's own key is banners[0]
+    cards = []
     for e in events:
+        for key in (e.get('banners') or [e['eventKey']]):
+            cards.append(dict(e, eventKey=key))
+    for e in cards:
         key = str(e['eventKey']).strip()
         src = multi_source(key, src_dirs)
         if src:

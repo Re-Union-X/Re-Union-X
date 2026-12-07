@@ -24,7 +24,9 @@ function shownCoinOf({ event, boards, weekStart }) {
   const b = boards || {};
   const own = event && (event.rows || []).map((r) => r && r.coinId).find((c) => c !== undefined && c !== null && c !== 0 && c !== '0' && c !== '');
   if (own) return String(own);
-  const ec = event && (b.eventCoin || {})[event.eventKey];
+  // a merged event (make-multi.js mergeBanners, user 07-12) also answers to the eventCoin entry of any of its banners
+  const ecOf = (k) => (b.eventCoin || {})[k];
+  const ec = event && (ecOf(event.eventKey) || (event.banners || []).map(ecOf).find(Boolean));
   if (ec) return String(ec);
   const wc = weekStart ? (b.weekCoin || {})[String(weekStart).slice(0, 10)] : null;
   return wc ? String(wc) : null;

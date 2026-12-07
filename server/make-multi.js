@@ -88,6 +88,50 @@ const ymd = (d) => new Date(d).toISOString().slice(0, 10);
 const mondayMs = (t) => { const d = new Date(Math.floor(ms(t) / DAY) * DAY); return d.getTime() - ((d.getUTCDay() + 6) % 7) * DAY; };
 const padTo = (a) => a.concat(Array(SLOTS - a.length).fill(0));
 
+// An Expert banner («Beat the Challenge Boss», the Bonus Time rooms): every stage range of its rows starts at a stage id ending
+// in 50..99 (31002050, 31002250 ...); the normal rooms of the same event end in 00..49 (31002000, 31002200)
+const isExpert = (e) => (e.rows || []).length > 0 && e.rows.every((r) => (r.stageStartId || []).length > 0 && r.stageStartId.every((a) => a % 100 >= 50));
+
+// One event per original event (user 07-12, Union Cross Catalog «doubles»): the original showed one banner at a time and switched
+// it during the day (the Expert banner in the Bonus Time half hours, the 2017 daily banners one day each), so one event had
+// several banners. Banners merge when they have the same wiki name, share a coin (rows with coin 0 count as any: the first row
+// of a run pays none) and their rows overlap or touch (one day apart at most). Unnamed events never merge. The merged event keeps
+// every row (sorted by start), its key is the main banner's (the earliest non-Expert one, else the earliest), `banners` lists
+// every banner key (main first, then by first start) and `expert` the Expert ones; from / to span them all. A save keeping a
+// merged-away key resolves through `banners` (multi-pages.js makeKeep).
+function mergeBanners(events) {
+  const msOf = (s) => Date.parse(String(s).replace(' ', 'T') + 'Z');
+  const span = (e) => [Math.min(...e.rows.map((r) => msOf(r.start))), Math.max(...e.rows.map((r) => msOf(r.end)))];
+  const coins = (e) => new Set(e.rows.map((r) => r.coinId).filter(Boolean).map(String));
+  const groups = [];
+  for (const e of [...events].filter((x) => (x.rows || []).length).sort((a, b) => span(a)[0] - span(b)[0] || a.eventKey.localeCompare(b.eventKey))) {
+    const [s, x] = span(e), c = coins(e);
+    const g = e.name ? groups.find((list) => list[0].name === e.name && list.some((o) => {
+      const [os, ox] = span(o), oc = coins(o);
+      const share = !c.size || !oc.size || [...c].some((k) => oc.has(k));
+      return share && s <= ox + DAY && os <= x + DAY;
+    })) : null;
+    if (g) g.push(e); else groups.push([e]);
+  }
+  const out = groups.map((list) => {
+    if (list.length === 1) return list[0];
+    const first = (e) => span(e)[0];
+    const main = list.filter((e) => !isExpert(e)).sort((a, b) => first(a) - first(b))[0] || list[0];
+    const rest = list.filter((e) => e !== main).sort((a, b) => first(a) - first(b) || a.eventKey.localeCompare(b.eventKey));
+    const rows = list.flatMap((e) => e.rows).sort((a, b) => msOf(a.start) - msOf(b.start) || a.multiId - b.multiId);
+    return Object.assign({}, main, {
+      rows,
+      from: list.map((e) => e.from).sort()[0],
+      to: list.map((e) => e.to).sort().pop(),
+      banners: [main.eventKey, ...rest.map((e) => e.eventKey)],
+      expert: list.filter(isExpert).map((e) => e.eventKey),
+    });
+  });
+  // events with no rows (none today) keep their place
+  for (const e of events) if (!(e.rows || []).length) out.push(e);
+  return out.sort((a, b) => a.from.localeCompare(b.from) || a.eventKey.localeCompare(b.eventKey));
+}
+
 function build(src, have) {
   const stageList = (src.multiStage || []).slice().sort((a, b) => a.multiStageId - b.multiStageId);
   const stageIds = stageList.map((s) => s.multiStageId);
@@ -247,6 +291,11 @@ function build(src, have) {
     }
     if (hit) e.name = hit.name;
   }
+  // one event per original event, not per banner (user 07-12): its normal and Expert banners, or its daily banners, become one
+  // event that keeps every row (mergeBanners)
+  const merged = mergeBanners(events);
+  events.length = 0;
+  events.push(...merged);
 
   // reward rows of the served stages that the master lacks: the donor rows, arrays cut to validReward (junk tails in the donor)
   const rewardRows = [];
@@ -348,5 +397,5 @@ function patch(masterDir, gameDir) {
   return out;
 }
 
-module.exports = { build, patch, wikiPeriods, medalMapOf, mapKeyOf, STANDIN_BIN };
+module.exports = { build, patch, wikiPeriods, medalMapOf, mapKeyOf, mergeBanners, isExpert, STANDIN_BIN };
 if (require.main === module) patch(process.env.KHUX_MASTER_DIR || path.join(__dirname, 'master_data'));

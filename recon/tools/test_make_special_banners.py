@@ -413,6 +413,10 @@ try:
     ur = m.build_multi(evs, [ub], uo)
     check(ur['original'] == 2 and ur['missing'] == ['KeyC'], 'multi cards: %s' % ur)
     check(sorted(os.listdir(uo)) == ['0.png', 'KeyA.png', 'KeyB.png', 'KeyC.png', 'catalog.png'], 'multi files %s' % sorted(os.listdir(uo)))
+    # a merged event (user 07-12, make-multi.js mergeBanners): one card per banner of its `banners`
+    um = os.path.join(tmp, 'ucm')
+    mr = m.build_multi([{'eventKey': 'KeyA', 'banners': ['KeyA', 'KeyB '], 'name': 'Merged'}], [ub], um)
+    check(mr['original'] == 2 and sorted(os.listdir(um)) == ['0.png', 'KeyA.png', 'KeyB.png', 'catalog.png'], 'merged event cards %s' % sorted(os.listdir(um)))
     # the Union Cross Catalog banner (user 06-12, proposal B): catalog.png, in the catalogue family, never an event key
     check(m.MULTI_CATALOG_KEY == 'catalog' and ur['catalog'] == os.path.join(uo, 'catalog.png'), 'multi catalogue banner %s' % ur.get('catalog'))
     mo = m.multi_option('B')

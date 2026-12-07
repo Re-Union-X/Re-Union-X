@@ -35,11 +35,31 @@ const byTimeOfDay = (event, minute) => {
   return best;
 };
 
+// A kept (past) event replayed on the Story day: the row its original calendar had at the same weekday and minute (user 07-12: one
+// event = all its banners; the Expert banner only in its Bonus Time half hours, the 2017 daily banners each on their own day),
+// trying each week of the event from the first; none (a gap) -> the time-of-day match
+const byCalendar = (event, storyDay, minute) => {
+  if (!storyDay) return null;
+  const d0 = toMs(`${storyDay} 00:00:00`);
+  if (!Number.isFinite(d0)) return null;
+  const weekday = (new Date(d0).getUTCDay() + 6) % 7;
+  const rows = event.rows.map((row) => ({ row, s: toMs(row.start), e: toMs(row.end) }));
+  const first = Math.min(...rows.map((x) => x.s)), last = Math.max(...rows.map((x) => x.e));
+  const monday0 = first - (((new Date(first).getUTCDay() + 6) % 7) * DAY) - (first % DAY);
+  for (let mon = monday0; mon <= last; mon += 7 * DAY) {
+    const t = mon + weekday * DAY + minute * 60000;
+    const hit = rows.find((x) => x.s <= t && t <= x.e);
+    if (hit) return hit.row;
+  }
+  return null;
+};
+
 function shownRow(events, { storyDay, minuteOfDay, keptKey }) {
   if (!events || !events.length) return null;
   if (keptKey) {
-    const kept = events.find((e) => e.eventKey === keptKey && e.rows && e.rows.length);
-    if (kept) return { event: kept, row: byTimeOfDay(kept, minuteOfDay) };
+    // a merged event answers to any of its banner keys (a save that kept a banner before the merge)
+    const kept = events.find((e) => (e.eventKey === keptKey || (e.banners || []).includes(keptKey)) && e.rows && e.rows.length);
+    if (kept) return { event: kept, row: byCalendar(kept, storyDay, minuteOfDay) || byTimeOfDay(kept, minuteOfDay) };
   }
   const hh = String(Math.floor(minuteOfDay / 60)).padStart(2, '0');
   const mm = String(minuteOfDay % 60).padStart(2, '0');
@@ -79,4 +99,4 @@ function pickStage(row, rnd, servedIds) {
   return slot.ids[k];
 }
 
-module.exports = { shownRow, pickStage };
+module.exports = { shownRow, pickStage, byCalendar };

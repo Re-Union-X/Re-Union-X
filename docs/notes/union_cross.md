@@ -326,3 +326,30 @@ with 2910616-618, whose I-398 pictures are copied to `tmp\uc_board_audit\orphan5
 Part preview of New Year's Chirithy Hat («Spirit Part (7)») is not in the khuxwiki download. Needs the master run with revision 460.
 - **16 Radiant Rewards Boards staged 07-12 (user approved, 181 in all).** They all showed one Minnie-ears picture; each now takes the khuxwiki «Preview - Radiant Rewards Board N (Cross)» of its own reward (avatar part pairs by gender: avatarParts.gender 1 / 2 = board kindId 1 / 2 = Male / Female; spirit parts by name), including the 6 boards attached by I-399 (2910496 .. 2910509, nodes read from the donor master). Sheet `tmp\radiant_compare.png`. 2910564 (Balloon Blimp Chirithy, 2019-10-14) has no preview found yet: it keeps the container picture.
 - **Medal drops benched (07-12-2026, user):** kept «Collect Medals to Complete the Hayner & Pence & Olette Medal!» (oukBNRiR6), room 31000003: 9 enemies defeated, 4 of them carry Hayner B 5★ at 25%, 2 dropped and were paid (save uc451: Hayner B 5★ 1 -> 3), Cross Coin +2200, time mission 310000303 paid. The component medals of the «Collect Medals to Complete» events come from the original map drops (Hayner/Pence/Olette B 5★ + Sea-Salt Ice Cream; Pooh/Tigger/Rabbit; Halloween Sora/Donald/Goofy C) and evolve into the trio medal by the master recipes. Chest drops in a Union Cross room: not benched yet.
+
+## One card per event (I-400)
+
+User report 07-12: many Union Cross Catalog cards looked doubled. make-multi.js built one event per original banner, but the
+original panel changed its banner during the day: the **Expert** banner («Beat the Challenge Boss», stages ending 50..99) in the
+Bonus Time half hours between the normal rows, and in 2017 one banner per day (Hayner & Pence & Olette: 4 daily banners + 4
+Bonus Time banners in a 4-day rotation, 10 banners over two weeks). User ruling 07-12 (option 1): one card per event.
+
+- **Rule** (`mergeBanners`): banners merge when they have the same wiki name, share a coin (rows with coin 0, the first row of a
+  run, count as any) and their rows overlap or are at most one day apart; unnamed events never merge. On the 07-12 data: 239
+  banners -> 170 events, 40 merged groups, no name left on two cards, no group with two coins. The merged event keeps every row
+  (sorted), its key is the earliest non-Expert banner, `banners` lists every key (main first) and `expert` the Expert ones.
+- **Panel** (`multi-schedule.js byCalendar`): a kept event shows the row its original calendar had on the same weekday and minute
+  (each week of the event tried in turn), else the time-of-day match as before. Dry run on the real data: kept Donut Cap on a
+  Friday 03:10 / 12:10 -> Expert rooms 31002250, 04:00 / 13:00 -> normal rooms 31002200; kept Hayner at 08:00 Mon..Thu -> the four
+  daily room sets 21000001 / 06 / 11 / 16. The Story-week path (absolute time) is unchanged. Client protocol unchanged: the shown row's
+  multiId is a master row whose bannerUrl is that banner's card.
+- **Compatibility**: a save keeping a merged-away banner key (bench save uc451 keeps `oukBNRiR6`, now in the Hayner event keyed
+  `oukhN7auoB`) resolves through `banners` (multi-pages.js makeKeep: key rewritten once; findEvent: an old detail URL opens the
+  event; routes-multi-boards.js shownCoinOf: the eventCoin entry of any banner).
+- **Pages**: one row per event; the detail page lists the other banners («Banners», the Expert one labelled);
+  make_special_banners.py `--section multi` makes a card for every banner. Notice «Union Cross»: one card per event, a kept event
+  follows its original week.
+- **To bench** (after the master run): the catalog shows 170 cards (Donut Cap once, its page with the Expert banner); keep Donut
+  Cap and open the panel inside / outside a Bonus Time half hour of its weekday (Expert banner and boss vs normal); Keep / Remove;
+  the uc451 kept Hayner event still kept.
+

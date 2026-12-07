@@ -100,5 +100,22 @@ run('pick_only_served_ids', () => {
   for (let i = 0; i < 20; i++) assert.ok([12, 15].includes(pickStage(r, () => i / 20, [12, 15, 99])));
 });
 
+// user 07-12: a kept merged event replays its original calendar on the Story day (same weekday and minute): the Expert banner in
+// its Bonus Time half hour, each daily banner on its own day; a merged-away banner key still finds the event
+run('kept_merged_event_by_calendar', () => {
+  const N1 = row(11, '2018-03-05 01:00:00', '2018-03-05 02:59:59', { stageStartId: [200], stageEndId: [200] });   // Monday
+  const X1 = row(12, '2018-03-05 03:00:00', '2018-03-05 03:29:59', { stageStartId: [250], stageEndId: [250] });   // Expert half hour
+  const N2 = row(13, '2018-03-05 03:30:00', '2018-03-06 02:59:59', { stageStartId: [200], stageEndId: [200] });
+  const D2 = row(14, '2018-03-06 07:00:00', '2018-03-07 01:59:59', { stageStartId: [300], stageEndId: [300] });   // Tuesday: day 2 banner
+  const M = Object.assign(ev('NORM', [N1, X1, N2, D2]), { banners: ['NORM', 'EXP', 'DAY2'] });
+  const at = (day, hh, mm, key = 'NORM') => shownRow([M], { storyDay: day, minuteOfDay: hh * 60 + mm, keptKey: key }).row.multiId;
+  assert.strictEqual(at('2021-09-06', 3, 10), 12, 'a Monday 03:10: the Expert row');
+  assert.strictEqual(at('2021-09-06', 4, 0), 13, 'a Monday 04:00: the normal row');
+  assert.strictEqual(at('2021-09-07', 8, 0), 14, 'a Tuesday 08:00: the day-2 banner');
+  assert.strictEqual(at('2021-09-06', 3, 10, 'EXP'), 12, 'the merged-away key keeps the event');
+  // a minute the calendar never had (Sunday): the time-of-day match, still a row of the event
+  assert.ok([11, 12, 13, 14].includes(at('2021-09-12', 5, 0)));
+});
+
 if (failed) { console.log(`test-multi-schedule: ${failed} FAILED`); process.exit(1); }
 console.log('test-multi-schedule: OK');

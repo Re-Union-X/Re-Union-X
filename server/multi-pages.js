@@ -83,7 +83,12 @@ const num = (n) => Number(n || 0).toLocaleString('en-US');
 // the detail page of an event (user 07-12: the catalog cards open their details, as the Coliseum Catalog); the exact key, encoded
 const detailHref = (key) => `${BASE}/event/${encodeURIComponent(String(key || ''))}?from=catalog`;
 // an event of the list by the key of a detail URL: the exact key, else the trimmed one (a key ending with a space)
-const findEvent = (events, key) => { const k = String(key ?? ''); return (events || []).find((e) => e && e.eventKey === k) || (events || []).find((e) => e && imgKey(e.eventKey) === imgKey(k) && imgKey(k)) || null; };
+// (user 07-12) or a banner merged into an event (make-multi.js mergeBanners: e.banners), as a kept key of an older save
+const findEvent = (events, key) => {
+  const k = String(key ?? ''), list = (events || []).filter(Boolean);
+  return list.find((e) => e.eventKey === k) || list.find((e) => imgKey(e.eventKey) === imgKey(k) && imgKey(k))
+    || list.find((e) => (e.banners || []).some((b) => b === k || (imgKey(b) === imgKey(k) && imgKey(k)))) || null;
+};
 
 // The Cross Boards of an event (user 07-12: «the board cards under the event card, as the Coliseum Catalog»): ctx.boardsOfEvent(e) ->
 // [{id, name, img (web card URL | null: the neutral box), nodes, unlocked, coinsLeft, coinsTotal}] (server.js: the boards of the
@@ -124,7 +129,8 @@ const ROW_JS = "[].forEach.call(document.querySelectorAll('#rows .row'),function
 // Keep / Remove (POST /web/multi/keep/<eventKey>, /web/multi/unkeep): {ok, why?}; why = the state of a refused event or
 // «unknown event». o: {events () -> list, week () -> {storyDay | shopFrom, shopTo?}, player, savePlayer}
 function makeKeep(o) {
-  const find = (key) => (o.events() || []).find((e) => e.eventKey === key) || null;
+  // the exact key (three original keys end with a space), else an event that merged that banner (make-multi.js mergeBanners)
+  const find = (key) => { const list = o.events() || []; return list.find((e) => e.eventKey === key) || list.find((e) => (e.banners || []).includes(key)) || null; };
   function keep(eventKey) {
     const key = String(eventKey || ''), e = key && key.length <= 128 ? find(key) : null;
     if (!e) return { ok: false, why: 'unknown event' };
@@ -140,9 +146,11 @@ function makeKeep(o) {
     return { ok: true };
   }
   // the kept key while it is a past event of the schedule, else null (multi.js plays the Story week's event)
+  // A save that kept a banner merged since into an event (user 07-12) keeps that event: its key is rewritten to the event's
   function keptKey() {
     const k = o.player.multiKept, e = k ? find(k) : null;
-    return e && stateOf(e, { ...o.week(), keptKey: k }) === 'kept' ? k : null;
+    if (e && e.eventKey !== k) { o.player.multiKept = e.eventKey; o.savePlayer(); }
+    return e && stateOf(e, { ...o.week(), keptKey: e.eventKey }) === 'kept' ? e.eventKey : null;
   }
   return { keep, unkeep, keptKey };
 }
@@ -308,9 +316,17 @@ function detailPage(events, key, ctx = {}) {
       + '<p class="n">The nodes of a board are bought with the Cross Coins, in the Cross Boards of Union Cross while this event plays.</p>'
     : `<p class="n">${cards.mu('No Cross Board for this event.')}</p>`;
   const back = ctx.fromCatalog ? backBar(`${BASE}#q-${esc(imgKey(e.eventKey))}`) : '';
-  return PAGE_HEAD(title, CSS + DETAIL_CSS + RULE_CSS + SRV_CSS + FOLD_CSS + UC_DETAIL_CSS) + `<body${back ? ' class="hb"' : ''}>`
+  // Banners (user 07-12, one card per event): the other original banners of the event, each shown by the panel in its own hours
+  // (the Expert one in the Bonus Time half hours, the 2017 daily ones each on its day; make-multi.js mergeBanners)
+  const more = (e.banners || []).filter((b) => b !== e.eventKey), expert = new Set(e.expert || []);
+  const banners = more.length ? cards.section('banners', 'camp', 'Banners',
+    `<p class="n">In the original game this event changed its banner during the day: Union Cross shows each one in its own hours, with its own rooms.</p>`
+    + more.map((b) => `<div class="bn"><img width="640" height="140" src="${imgOf(ctx, b)}" alt="" loading="lazy" onerror="kxNi(this)">`
+      + (expert.has(b) ? `<div class="n">${cards.cyan('Expert')}: the Bonus Time rooms with the Challenge Boss</div>` : '') + '</div>').join('')) : '';
+  return PAGE_HEAD(title, CSS + DETAIL_CSS + RULE_CSS + SRV_CSS + FOLD_CSS + UC_DETAIL_CSS + '.bn img{display:block;width:640px;max-width:100%;height:auto;border-radius:6px;margin:6px 0 2px}') + `<body${back ? ' class="hb"' : ''}>`
     + `<script>${NI_JS}${BOARD_NC_JS}</script><h1>${esc(title)}</h1><img class="banner" width="640" height="140" src="${imgOf(ctx, e.eventKey)}" alt="" onerror="kxNi(this)">${box}`
     + cards.section('event', 'weekday', 'Event', `<table class="kv">${kv}</table>`)
+    + banners
     + (ctx.boardsOfEvent ? cards.section('boards', 'bdone', 'Cross Boards', boards) : '')
     + `<p class="n">The Union Cross Catalog is an addition of this server: in the original game an event was played only in its own weeks.</p>${back}<script>${keepJs(BASE, 'event', WHERE)}</script></body></html>`;
 }

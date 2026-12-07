@@ -266,7 +266,8 @@ run('names_from_wiki', () => {
     row(3, '2018-06-04 10:00:00', { bannerUrl: 'https://x/img/CCC' }), // no wiki period
     row(4, '2018-05-07 07:00:00', { bannerUrl: 'https://x/img/DDD' }), // 07:00 UTC = midnight PDT: the Monday of the period
     // no period holds its start (the launch row 2017-03-20 vs «Union Cross β Ver» 04-06): the first period starting inside the row
-    row(5, '2018-02-20 07:00:00', { bannerUrl: 'https://x/img/EEE', endTime: '2018-03-12 06:59:59' }),
+    // (its own coin: with AAA's it would be one event, mergeBanners)
+    row(5, '2018-02-20 07:00:00', { bannerUrl: 'https://x/img/EEE', endTime: '2018-03-12 06:59:59', coinId: 6 }),
   ], [stage(100)]), have([100], [], null, { wiki: w }));
   const byKey = Object.fromEntries(r.events.map((e) => [e.eventKey, e.name]));
   assert.deepStrictEqual(byKey, { AAA: 'Get Moogle Avatar Parts!', BBB: 'Union Cross 4', CCC: undefined, DDD: 'Defeat Flame Core!', EEE: 'Get Moogle Avatar Parts!' });
@@ -284,6 +285,35 @@ run('names_by_largest_overlap', () => {
   ], [stage(100)]), have([100], [], null, { wiki: w }));
   const byKey = Object.fromEntries(r.events.map((e) => [e.eventKey, e.name]));
   assert.deepStrictEqual(byKey, { FFB: 'Get Final Fantasy Booster', U17: 'Union Cross 17' });
+});
+
+// user 07-12: one event per original event, not per banner. A normal banner and its Expert banner (Bonus Time half hours, stages
+// ending in 50..99) with the same name and coin, interleaved in time, are one event keyed by the normal banner; daily banners that
+// follow each other merge too; the same name with another coin, or far apart, stays apart; an unnamed event never merges
+run('banners_merge_into_events', () => {
+  const w = [{ name: 'Donut Cap', from: '2018-03-05', to: '2018-03-25' }, { name: 'Daily Medals', from: '2017-07-24', to: '2017-08-06' },
+    { name: 'Two Runs', from: '2018-02-12', to: '2018-03-11' }];
+  const st = [stage(31002200), stage(31002250), stage(21000001), stage(21000006), stage(41000000), stage(41000100)];
+  const R = (id, start, end, banner, s, coin = 7) => row(id, start, { bannerUrl: `https://x/img/${banner}`, endTime: end, coinId: coin,
+    stageStartId: pad([s]), stageEndId: pad([s]) });
+  const r = build(src([
+    R(1, '2018-03-09 01:00:00', '2018-03-09 02:59:59', 'NORM', 31002200, 0),   // first row of a run: coin 0
+    R(2, '2018-03-09 03:00:00', '2018-03-09 03:29:59', 'EXP', 31002250),       // Expert half hour
+    R(3, '2018-03-09 03:30:00', '2018-03-09 06:59:59', 'NORM', 31002200),
+    R(4, '2017-07-24 07:00:00', '2017-07-25 01:59:59', 'DAY1', 21000001, 9),
+    R(5, '2017-07-25 07:00:00', '2017-07-26 01:59:59', 'DAY2', 21000006, 9),
+    R(6, '2018-02-12 08:00:00', '2018-02-12 11:59:59', 'RUN1', 41000000, 11),
+    R(7, '2018-03-05 08:00:00', '2018-03-05 11:59:59', 'RUN2', 41000100, 12),  // same name, another coin, 3 weeks later
+    R(8, '2016-01-01 00:00:00', '2016-01-01 01:00:00', 'NONAME', 41000000, 13),
+  ], st), have(st.map((s) => s.multiStageId), [], null, { wiki: w }));
+  const by = Object.fromEntries(r.events.map((e) => [e.eventKey, e]));
+  assert.ok(by.NORM && !by.EXP, 'normal + Expert: one event keyed by the normal banner');
+  assert.deepStrictEqual(by.NORM.banners, ['NORM', 'EXP']);
+  assert.deepStrictEqual(by.NORM.expert, ['EXP']);
+  assert.deepStrictEqual(by.NORM.rows.map((x) => x.multiId), [1, 2, 3], 'every row, by start');
+  assert.ok(by.DAY1 && !by.DAY2 && by.DAY1.banners.join() === 'DAY1,DAY2', 'daily banners');
+  assert.ok(by.RUN1 && by.RUN2 && !by.RUN1.banners && !by.RUN2.banners, 'another coin and weeks apart: two events');
+  assert.ok(!r.events.some((e) => e.eventKey === 'NONAME' && e.banners), 'unnamed: alone');
 });
 
 console.log(failed ? `test-make-multi: ${failed} FAILED` : 'test-make-multi: OK');
