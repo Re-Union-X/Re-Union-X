@@ -2758,6 +2758,7 @@ build_event_areas already carry them).
   target team to the right of the arrival (served: mirrored).
 - **R5**: the third Neoshadow, the target and two chests stand on the warehouse's upper walkway, which our DB_0009_00_00 collision
   does not join to the floor: kept on the floor, target at its far (left) end.
+- **User check 07-12-2026:** the user benched «Nick and Judy are Back for a New Event!» (EV-0029, rev 459 / res 258, save uc451): OK.
 - **Not changed.** R9 (whole round on the upper bridge of DB_0008_01_00, which uses the art of DB_0008_00_00): the bridge is a
   walk component apart from the garden; build_event_areas takes its placement pool from the room's main component, so with the
   start on the bridge the second member of a group, the target escorts and the rule chests fall in the garden (validate_maps: 6
