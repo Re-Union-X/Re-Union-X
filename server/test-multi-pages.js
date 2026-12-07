@@ -271,6 +271,8 @@ run('banners_schedule_and_drops', () => {
   assert.ok(block('evD').includes('Hayner B 5★ <small>25%') && !block('evD').includes('Pence B'), 'Monday banner: Hayner B');
   assert.ok(block('evW').includes('Pence B 5★') && block('evW').includes('Sea-Salt Ice Cream 3★'), 'Wednesday banner: Pence B, Sea-Salt');
   assert.ok(d.includes('<div class="bn on">') && block('evW').includes('Shown now') && !block('evD').includes('Shown now'), 'the banner shown now');
+  // user 07-12 (bench): the banner rule must size only the banner picture, not the «Shown now» icon inside the block (it was drawn 640 px wide)
+  assert.ok(d.includes('.bn>img{display:block;width:640px') && !d.includes('.bn img{'), 'banner picture rule scoped to the direct child');
   assert.ok(d.includes('data-s="3300" data-e="4740"') && d.includes('Intl.DateTimeFormat().resolvedOptions().timeZone'), 'UTC minutes for the local-time script');
   assert.ok(d.includes('replays its original week on your real clock'), 'how rotation works');
 });

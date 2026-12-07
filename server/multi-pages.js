@@ -350,7 +350,7 @@ const BANNER_JS = "(function(){try{var z=Intl.DateTimeFormat().resolvedOptions()
   + "[].forEach.call(document.querySelectorAll('.tz'),function(t){t.textContent=z;});}catch(x){}})();";
 const BANNER_CSS = '.pkb{display:inline-block;margin:4px 6px 2px 0}.pg.kb{color:#6fd47f}'
   + '.bn{border:1px solid #2f5d78;border-radius:8px;padding:6px 8px;margin:8px 0}.bn.on{border-color:#6fd47f;box-shadow:0 0 0 1px #6fd47f inset}'
-  + '.bn img{display:block;width:640px;max-width:100%;height:auto;border-radius:6px;margin:2px 0 4px}.bi{margin:3px 0;line-height:1.5}.bi>b{color:#ffcd4a;margin-right:6px}'
+  + '.bn>img{display:block;width:640px;max-width:100%;height:auto;border-radius:6px;margin:2px 0 4px}.bi{margin:3px 0;line-height:1.5}.bi>b{color:#ffcd4a;margin-right:6px}'
   + '.win,.dp{display:inline-block;background:#06283e;border:1px solid #2f6f93;border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0;font-size:14px}.dp small{color:#b9cfdc}'
   + '.now{color:#6fd47f!important}';
 
