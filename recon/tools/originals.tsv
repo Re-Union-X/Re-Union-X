@@ -25606,3 +25606,5 @@ img/ui/emblem/Emblem_29.png	loc
 #     1 more (user: «try it, check it in game» 07-12-2026, TO BENCH): 2910564 Balloon Blimp Chirithy = crop of the khuxwiki screenshot
 #     «Cross Board - Radiant Rewards Board 12 KHUX» (2019-10-17, card at top left, ~257 px with the client's teal selection panel,
 #     2 px blue strip trimmed), scaled to 306 px; no transparent original preview exists
+#     v2 (user OK 07-12 after the bench: frame doubled, black corners, cut bottom): only the INSIDE of the card (no client frame),
+#     scaled to 296 px on the 306 canvas, edges feathered 4 px so the client's own teal panel shows around it
