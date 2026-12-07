@@ -348,6 +348,29 @@ Dry run (14-10): package at 81.6% of the reserve, index = installed: a `-Quick` 
   `/user/mission/list` is requested only by the Missions window (from the scroll button). To be tested on the bench.
 
 <a id="pet"></a>
+### Mission audit (I-401, 07-12-2026)
+
+Every conditionId of `server/master_data/mission.json` (280 rows) against the server (MISSION_COUNTER, MISSION_DERIVED,
+beginner-switch.js MISSION_COUNTERS, the counters of routes-raid / routes-pvp / routes-colosseum / respondMultiClear):
+
+| condition | missions | how it progresses |
+|---|---|---|
+| 1 | Daily 2004-2006 «Complete N quests», Limited 4059 / 4060 / 4091 | counter `quest`: every non-training /stage/clear (story, Proud, Special, events, Union Cross through respondMultiClear); not raids, Coliseum, PvP (original rule unknown: kept) |
+| 3 / 6 | Beginner 1023 / 1024, Daily 2007, Weekly 3001-3003 | counter `raid`: one per raid boss defeated |
+| 4 / 9 | Daily 2008-2010, Limited Lux, Weekly party Lux | counter `lux`: stage, raid and Coliseum clears |
+| 12 / 44 | Weekly 3008-3010, Beginner 1034 | counter `union`: one per paid /multi/clear |
+| 28 | Daily / Limited PvP | counter `pvp` (routes-pvp.js) |
+| 30, 31, 32, 33, 34, 39, 40, 41 | Beginner story / power / Keyblade +N / total Lux / SP bonus / Nova / Spirit rank / Proud | derived from the player state |
+| 35 | Beginner Draw Medal | counter `draw` |
+| 36 / 37 | Beginner 1011 / 1012 «Complete special quest for EXP Medals of all attributes / materials for all Keyblades x 5» | **was missing** (never moved): counter `expSpecial` / `kbSpecial`, one per clear of a Special quest of the family SQ01 «EXP Medals» / SQ07 «Keyblade Materials» (as 38 counts any Proud Quest clear; the exact original rule is not documented) |
+| 38 / 45 | Beginner Proud+ / Tutorial | counters of beginner-switch.js |
+| 42 | Beginner 1032 «Complete event quest x 10» | **was missing** (tester report 07-12): counter `event`, one per event quest clear |
+| 43 | Beginner 1033 «Complete Coliseum round x 10» | **was missing**: counter `colosseum`, one per round paid by /colosseum/clear |
+| 50 | Limited 4145 «Defeat 100 enemies» | counter `enemy` (enemyDeadNumber of a stage clear) |
+| 90 | Weekly bonus 3030 / 3031 | derived: the other Weekly Missions done |
+
+To bench: 1032 / 1033 / 1011 / 1012 move on a clear of an event quest / Coliseum round / EXP Medals / Keyblade Materials Special quest.
+
 ## Pet («Spirit»)
 
 - References `D:\Progetto_Restauro_KH_UX\reference\pet\` (NOTE.md + 14 screenshots): unlocked after
