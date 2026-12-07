@@ -39,7 +39,7 @@ for (const s of STAGES) {
   for (let k = 5; k <= 6; k++) TMS.push({ timemissionId: s.multiStageId * 10 + k, weight1: 0, weight2: 30 });
 }
 
-function rig({ schedule = EVENTS, multi = MULTI, stages = STAGES, rnd = () => 0 } = {}) {
+function rig({ schedule = EVENTS, multi = MULTI, stages = STAGES, rnd = () => 0, realNow = null } = {}) {
   const st = { day: '2018-01-01', time: '2021-05-15 10:30:00', saves: 0, out: null };
   const player = {};
   const ctx = {
@@ -50,6 +50,7 @@ function rig({ schedule = EVENTS, multi = MULTI, stages = STAGES, rnd = () => 0 
     schedule: () => schedule, storyDay: () => st.day, keptKey: () => player.multiKept || null, endTime: () => '2021-05-17 08:00:00',
     stageTreasures: (id) => [{ uniqueTreasureId: id - 500, dropItemTypeIds: [3] }], rnd,
     absUrl: (u) => (String(u).startsWith('/') ? `http://10.0.0.5:8080${u}` : u),
+    ...(realNow ? { realNow } : {}),
   };
   const m = makeMulti(ctx);
   const call = (kind, body) => { st.out = null; m.respond(kind, {}, body); return st.out; };
@@ -83,6 +84,27 @@ run('status_banner_absolute', () => {
   const r = rig({ multi });
   const ctxAbs = r.call('multistatus').multiEvents[0].bannerUrl;
   assert.strictEqual(ctxAbs, 'http://10.0.0.5:8080/web/multi/img/v2/11.png');
+});
+
+// user 07-12: a kept event replays its original week on the REAL clock (UTC weekday and minute), not on the Story week's Monday
+// (storyDay) nor on the game clock (restarts at 2021-05-15): a 2017 daily banner event shows Wednesday's banner on a real Wednesday
+run('kept_replay_on_real_clock', () => {
+  const D = { first: '2017-07-24', events: [{ eventKey: 'evD', banner: 'evD', banners: ['evD', 'evW'], rows: [
+    { multiId: 31, banner: 'evD', start: '2017-07-24 07:00:00', end: '2017-07-25 06:59:59', stageStartId: [501], stageEndId: [501], weight: [100], useAp: 0, coinId: 7 },
+    { multiId: 32, banner: 'evW', start: '2017-07-26 07:00:00', end: '2017-07-27 06:59:59', stageStartId: [502], stageEndId: [502], weight: [100], useAp: 0, coinId: 7 },
+  ] }] };
+  const wed = Date.parse('2026-12-09T12:00:00Z'); // a real Wednesday, noon UTC
+  const r = rig({ schedule: D, realNow: () => wed });
+  r.st.day = '2026-12-07'; // the Story week's Monday
+  r.st.time = '2021-05-15 03:00:00'; // the game clock (a Saturday, 03:00)
+  r.player.multiKept = 'evD';
+  const cur = r.m.current();
+  assert.strictEqual(cur && cur.row.multiId, 32, 'Wednesday -> the Wednesday banner');
+  assert.deepStrictEqual(r.m.realOpts(), { storyDay: '2026-12-09', minuteOfDay: 720 }, 'weekday and minute of the real moment (UTC)');
+  // a real Monday 08:00 UTC -> Monday's banner, whatever the Story day says
+  const r2 = rig({ schedule: D, realNow: () => Date.parse('2026-12-07T08:00:00Z') });
+  r2.st.day = '2026-12-09'; r2.player.multiKept = 'evD';
+  assert.strictEqual(r2.m.current().row.multiId, 31, 'Monday -> the Monday banner');
 });
 
 run('status_skips_unplayable_row', () => {

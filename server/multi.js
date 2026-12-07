@@ -71,7 +71,7 @@ function talkIdsOf(known, talkStart, unlocked) {
 //        schedule () -> {events, first} | null (game_data/multi_events.json), storyDay () -> 'YYYY-MM-DD' (Story week),
 //        keptKey () -> eventKey | null (player.multiKept), endTime () -> the Story week's end (server clock),
 //        stageTreasures (multiStageId) -> userTreasures, rnd? () -> [0,1), startPhoton? (port, log, address),
-//        boards? () -> game_data/multi_boards.json | null (talkStart) }
+//        boards? () -> game_data/multi_boards.json | null (talkStart), realNow? () -> the real moment (ms, UTC) }
 function makeMulti(ctx) {
   const rnd = () => (ctx.rnd ? ctx.rnd() : Math.random());
   const servedIds = () => ctx.masterRows('multiStage').map((r) => r.multiStageId);
@@ -84,6 +84,13 @@ function makeMulti(ctx) {
   const minuteOfDay = () => { const t = String(ctx.serverTime() || ''); return (Number(t.slice(11, 13)) || 0) * 60 + (Number(t.slice(14, 16)) || 0); };
   const storyDay = () => (ctx.storyDay ? ctx.storyDay() : String(ctx.serverTime()).slice(0, 10));
   const keptKey = () => (ctx.keptKey ? ctx.keptKey() || null : null);
+  // a kept event replays its original week on the player's REAL clock (user 07-12): weekday and minute of the real moment, UTC as the
+  // original rows. The Story week (storyDay, a Monday) and the game clock (restarts at 2021-05-15 on every server start) gave Monday
+  // only: the 2017 daily banners never changed
+  const realOpts = () => {
+    const t = new Date(ctx.realNow ? ctx.realNow() : Date.now());
+    return { storyDay: t.toISOString().slice(0, 10), minuteOfDay: t.getUTCHours() * 60 + t.getUTCMinutes() };
+  };
   const playable = (row, served) => !!row && Array.isArray(row.weight) && pickStage(row, () => 0, served) !== null;
 
   // The event and row shown now, always with at least one served stage: the kept event (its time-of-day row), else the Story
@@ -95,8 +102,8 @@ function makeMulti(ctx) {
     const opts = { storyDay: storyDay(), minuteOfDay: minuteOfDay() };
     const kept = keptKey();
     if (kept) {
-      const k = shownRow(evs, { ...opts, keptKey: kept });
-      if (k && k.event.eventKey === kept && playable(k.row, served)) return k;
+      const k = shownRow(evs, { ...realOpts(), keptKey: kept });
+      if (k && (k.event.eventKey === kept || (k.event.banners || []).includes(kept)) && playable(k.row, served)) return k;
     }
     const sh = shownRow(evs, { ...opts, keptKey: null });
     if (!sh) return null;
@@ -241,6 +248,7 @@ function makeMulti(ctx) {
   return {
     route: routeMulti,
     current,
+    realOpts,
     respond(kind, res, body) {
       switch (kind) {
         case 'multistatus': return ctx.send(res, 200, status());

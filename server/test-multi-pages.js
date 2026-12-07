@@ -52,10 +52,9 @@ run('catalog_page', () => {
   assert.ok(pages.CATALOG_KEY === 'catalog' && pages.KEY_RE.test(pages.CATALOG_KEY), 'catalogue banner key');
   assert.ok(/onerror="kxNi\(this\)"/.test(card('evA')), 'a missing banner never breaks the page');
   assert.ok(card('evA').includes('Jun 26, 2017 – Jul 16, 2017'), 'dates');
-  // KEPT tab top LEFT on the kept card (user rule: never moved right)
-  assert.ok(card('evA').includes('<span class="ktab">KEPT</span>'), 'KEPT tab on the card');
-  assert.ok(/\.ktab\{[^}]*left:0[^}]*\}/.test(html) && !/\.ktab\{[^}]*right:/.test(html), 'KEPT tab at the top left');
-  assert.ok(/\.row\.pinned \.ktab\{display:block\}/.test(html), 'shown only on the kept row (follows a keep / remove)');
+  // no KEPT tab on the banner (user 07-12: the other catalogs show the kept row by its style and pill only)
+  assert.ok(!html.includes('ktab') && !html.includes('>KEPT<'), 'no KEPT tab');
+  assert.ok(html.includes('<div class="row pinned" id="q-evA"'), 'the kept row keeps its style');
   // Keep / Remove: on the kept and the past rows only
   assert.ok(card('evA').includes('data-pin="/web/multi/unkeep"') && card('evA').includes('Remove from Union Cross'), 'kept: Remove');
   assert.ok(!card('evB').includes('class="pk') && !card('evC').includes('class="pk'), 'now / later: no button');
@@ -151,8 +150,10 @@ run('merged_event_banners_and_keep', () => {
   assert.strictEqual((html.match(/<div class="row /g) || []).length, 3, 'one card per event');
   const d = pages.detailPage(evs, 'evA', { ...WEEK });
   assert.ok(d.includes('<h2>Banners</h2>') && d.includes('/web/multi/img/v2/evAx.png') && d.includes('/web/multi/img/v2/evAd.png'), 'other banners');
-  assert.strictEqual((d.match(/Expert<\/span>: the Bonus Time rooms/g) || []).length, 1, 'the Expert one labelled');
-  assert.ok(!pages.detailPage([EVENTS[1]], 'evB', WEEK).includes('<h2>Banners</h2>'), 'one banner: no section');
+  assert.strictEqual((d.match(/Expert<\/span> · the Bonus Time rooms/g) || []).length, 1, 'the Expert one labelled');
+  assert.ok(d.includes('/web/multi/img/v2/evA.png') && d.includes('class="win"') && d.includes('<b>Drops</b>'), 'every banner, with its times and drops');
+  const one = pages.detailPage([EVENTS[1]], 'evB', WEEK);
+  assert.ok(!one.includes('<h2>Banners</h2>') && one.includes('<h2>Rooms and drops</h2>'), 'one banner: «Rooms and drops»');
   assert.ok(pages.detailPage(evs, 'evAx', WEEK).includes('<h1>'), 'an old banner URL opens the event');
   const player = { multiKept: 'evAx' };
   let saved = 0;
@@ -247,7 +248,34 @@ run('hub_card', () => {
   assert.ok(/id="c-multi" data-href="\/web\/multi">[^]*Union Cross Catalog[^]*3 events[^]*Kept: Union Cross · Jun 26, 2017[^]*Cross Coins<\/small><b>7<\/b>/.test(html));
 });
 
-// make-multi.js: the Details of a multi row opens this catalog
+// user 07-12: the Banners section tells WHEN each banner shows while the event is kept (its original week, UTC windows converted in
+// the browser to the viewer's zone) and WHAT its rooms drop, and marks the banner the panel shows now
+run('banners_schedule_and_drops', () => {
+  const D = { eventKey: 'evD', name: 'Collect Medals', from: '2017-07-24', to: '2017-07-30', banners: ['evD', 'evW'], expert: [], rows: [
+    { multiId: 31, banner: 'evD', start: '2017-07-24 07:00:00', end: '2017-07-25 06:59:59', stageStartId: [501], stageEndId: [501], weight: [100], coinId: 7 },
+    { multiId: 32, banner: 'evW', start: '2017-07-26 07:00:00', end: '2017-07-27 06:59:59', stageStartId: [502], stageEndId: [502], weight: [100], coinId: 7 },
+  ] };
+  const sch = pages.bannerSchedule(D);
+  // Wednesday 07:00 UTC .. Thursday 07:00 UTC is evW (week minutes from Monday 00:00)
+  assert.ok((sch.get('evW') || []).some(([a, b]) => a === 2 * 1440 + 420 && b === 3 * 1440 + 420), JSON.stringify([...sch]));
+  assert.strictEqual(pages.utcWindow(2 * 1440 + 420, 3 * 1440 + 420), 'Wed 07:00 – Thu 07:00');
+  assert.strictEqual(pages.utcWindow(0, 7 * 1440), 'every day, all day');
+  // the Monday banner wraps over Sunday midnight: one window Thu 07:00 – Wed 07:00
+  assert.deepStrictEqual(sch.get('evD'), [[4740, 10080 + 3300]]);
+  assert.strictEqual(pages.utcWindow(4740, 10080 + 3300), 'Thu 07:00 – Wed 07:00');
+  assert.strictEqual(pages.utcWindow(60, 1440), 'Mon 01:00 – 24:00');
+  const drops = { 501: [{ name: 'Hayner B', rare: 5, pct: 25 }], 502: [{ name: 'Pence B', rare: 5, pct: 25 }, { name: 'Sea-Salt Ice Cream', rare: 3, pct: 10 }] };
+  const d = pages.detailPage([D], 'evD', { ...WEEK, servedIds: [501, 502], stageDrops: (id) => drops[id] || [],
+    shownNow: () => ({ event: D, row: D.rows[1] }) });
+  const block = (k) => d.slice(d.indexOf(`/web/multi/img/v2/${k}.png" alt="" loading`)).split('<div class="bn')[0];
+  assert.ok(block('evD').includes('Hayner B 5★ <small>25%') && !block('evD').includes('Pence B'), 'Monday banner: Hayner B');
+  assert.ok(block('evW').includes('Pence B 5★') && block('evW').includes('Sea-Salt Ice Cream 3★'), 'Wednesday banner: Pence B, Sea-Salt');
+  assert.ok(d.includes('<div class="bn on">') && block('evW').includes('Shown now') && !block('evD').includes('Shown now'), 'the banner shown now');
+  assert.ok(d.includes('data-s="3300" data-e="4740"') && d.includes('Intl.DateTimeFormat().resolvedOptions().timeZone'), 'UTC minutes for the local-time script');
+  assert.ok(d.includes('replays its original week on your real clock'), 'how rotation works');
+});
+
+// make-multi.js: the Details of a multi row opens the page of its event in the catalog (user 07-12; was the catalog itself)
 run('detail_url', () => {
   const pad = (a) => [...a, ...Array(10 - a.length).fill(0)];
   const src = { multi: [{ multiId: 1, coinId: 0, useAp: 0, valid: 1, stageStartId: pad([100]), stageEndId: pad([100]), weight: pad([100]),
@@ -256,7 +284,7 @@ run('detail_url', () => {
   let out;
   const log = console.log, warn = console.warn; console.log = () => {}; console.warn = () => {};
   try { out = require('./make-multi').build(src, { mapKeys: new Set([100]), enemyIds: new Set(), poi: null }); } finally { console.log = log; console.warn = warn; }
-  assert.ok(out.rows.multi.length && out.rows.multi.every((r) => r.detailUrl === '/web/multi'), JSON.stringify(out.rows.multi.map((r) => r.detailUrl)));
+  assert.ok(out.rows.multi.length && out.rows.multi.every((r) => r.detailUrl === '/web/multi/event/AAA?from=catalog'), JSON.stringify(out.rows.multi.map((r) => r.detailUrl)));
 });
 
 // ---- server.js wiring (scratch save, the real master_data / multi_events.json) ----

@@ -99,4 +99,4 @@ function pickStage(row, rnd, servedIds) {
   return slot.ids[k];
 }
 
-module.exports = { shownRow, pickStage, byCalendar };
+module.exports = { shownRow, pickStage, byCalendar, byTimeOfDay };

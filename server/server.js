@@ -7009,6 +7009,7 @@ function multi() {
     schedule: multiScheduleData,
     storyDay: () => storyCtx().storyDay, // the Story week, as the other event modes
     keptKey: () => multiKeep().keptKey(), // written by the Union Cross Catalog (Keep); only while it is a past event of the Story
+    realNow, // the kept event replays its original week on the real clock (user 07-12)
     endTime: () => serverTimeAt(clock.weekEnd(realNow())), // end of the Story / Shop week
     stageTreasures: (multiStageId) => { multiPoiFor(multiStageId); return startTreasures({ stageId: multiStageId }); }, // also player.chestDrops for the clear
     stageEnemyDrops: multiEnemyDrops, // also player.enemyDrops for the clear
@@ -7038,6 +7039,29 @@ function multiEnemyDrops(multiStageId) {
   return drops;
 }
 
+let multiDropMaps = null; // the reward / medal lookups of multiStageDrops, rebuilt when the master tables change
+// medals dropped by a Union Cross quest (event page Banners, user 07-12): [{name, rare, pct}] from its map's chests and enemies
+function multiStageDrops(multiStageId) {
+  multiPoiFor(multiStageId);
+  const poi = STAGE_POI[multiStageId] || {};
+  const rr = masterRows('reward'), mr = masterRows('medal');
+  if (!multiDropMaps || multiDropMaps.rr !== rr || multiDropMaps.mr !== mr) {
+    multiDropMaps = { rr, mr, rewards: new Map(rr.map((r) => [r.rewardId, r])), medals: new Map(mr.map((m) => [m.medalId, m])) };
+  }
+  const { rewards, medals } = multiDropMaps;
+  const out = new Map();
+  for (const x of [...(poi.chests || []), ...(poi.enemies || [])]) {
+    const r = rewards.get(x.reward);
+    if (!r) continue;
+    (r.type || []).forEach((t, i) => {
+      const m = t === 3 ? medals.get((r.id || [])[i]) : null;
+      if (!m) return;
+      const pct = Math.round(((r.odds || [])[i] ?? 10000) / 100), k = `${m.name}|${m.rare}`, o = out.get(k);
+      if (!o || pct > o.pct) out.set(k, { name: m.name, rare: m.rare, pct });
+    });
+  }
+  return [...out.values()];
+}
 // node progress of a Cross Board for the Union Cross Catalog (as boardNodeProgress, but Cross Boards share sphereMasu rows: the
 // masu is looked up by the board's masuId, routes-multi-boards.js); {} for a board not in the master
 function crossBoardProgress(board) {
@@ -7063,6 +7087,11 @@ function multiPageCtx() {
         coinsLeft: pg.coinsLeft || 0, coinsTotal: pg.coinsTotal || 0 };
     }),
     servedIds: served,
+    // the medals a Union Cross quest's map drops (chests and enemies of game_data/multi_poi.json, reward rows of the master), with
+    // the best chance of a slot: the Banners section of the event page (user 07-12: which banner to play to farm which medal)
+    stageDrops: multiStageDrops,
+    // the event and row the Union Cross panel shows now (multi.js current: the kept event on the real clock, else the Story week)
+    shownNow: () => { try { return multi().current(); } catch { return null; } },
     // a served quest of the detail page: its clear mission (multiStage clearmissionName) and whether it is cleared
     stageInfo: (id) => {
       const r = masterRows('multiStage').find((x) => x.multiStageId === id);

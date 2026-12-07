@@ -7,7 +7,7 @@
 // One row per event: its banner (game_data/multi_img/<eventKey>.png, served at /web/multi/img/v<MULTI_IMG_VERSION>/<eventKey>.png;
 // a missing picture: the neutral box, kxNi), the dates of its first and last room, the quests served, the player's progress
 // (cleared quests of the event, player.stageScores by multiStageId), ONE status line and at most ONE Keep / Remove button.
-// The kept row carries the KEPT tab at the top LEFT of its banner (user 22-11: never moved right).
+// The kept row is shown by its style and pill, as the other catalogs (user 07-12: no KEPT tab on the banner).
 // Keep (as the other catalogs): only an event that ended before the Story week (the week Monday..Sunday of storyDay) can be kept,
 // one at a time, keeping replaces the previous one: player.multiKept = eventKey, read by multi.js (the event Union Cross plays).
 // Filters: the year tabs (game year of the event's start), SHOW (state) and PROGRESS (Completed / Incomplete). World / boss: no
@@ -18,6 +18,7 @@
 const special = require('./special-pages');
 const parts = require('./catalog-pages');
 const cards = require('./detail-cards');
+const schedule = require('./multi-schedule'); // byCalendar / byTimeOfDay: which banner a kept event shows at a moment of the week
 const { PHONE_MQ } = require('./phone-css');
 const { DETAIL_KEEP } = require('./phone-css'); // the compact Keep / Remove of the detail pages on phones
 
@@ -156,10 +157,10 @@ function makeKeep(o) {
 }
 
 const CSS = SPECIAL_CSS + '.pg{color:#ffcd4a;font-size:14px;margin-top:2px}.pg.no{color:#b9cfdc}'
-  // the banner box (its picture, or the neutral box when the picture is missing) and the KEPT tab at its top LEFT (user rule)
+  // the banner box (its picture, or the neutral box when the picture is missing). No KEPT tab on the banner (user 07-12: the other
+  // catalogs show the kept row only by its style and pill)
   + '.row .im{position:relative}.row .im .ni{display:block;width:320px;max-width:100%;height:70px;box-sizing:border-box;border:1px solid #2f6f93;border-radius:6px;background:#06283e}'
-  + '.ktab{display:none;position:absolute;left:0;top:0;background:linear-gradient(#ffd75a,#b8860b);color:#3a2600;font-weight:bold;font-size:11px;line-height:1.6;padding:0 8px;border-radius:6px 0 6px 0;letter-spacing:.5px}'
-  + '.row.pinned .ktab{display:block}' + BOARD_CSS;
+  + BOARD_CSS;
 const NI_JS = "function kxNi(im){var s=document.createElement('span');s.className='ni';im.parentNode.replaceChild(s,im);}";
 
 const PILLS = { kept: ['pinned', `${icon('pin')}Kept: Union Cross plays this event`], can: ['can', `${icon('pin')}Past event — can be kept`],
@@ -247,7 +248,7 @@ function catalogPage(events = [], ctx = {}) {
     return `<div class="row ${st.cls}" id="q-${esc(imgKey(e.eventKey))}" data-eid="${key}" data-href="${esc(href)}" data-show="${state}" data-name="${name}" data-base="${state === 'kept' ? 'can' : state}"`
       + ` data-p="${gameYearOf(e.from)}" data-boards="${bs}" data-search="${esc(searchOf(e, bl))}">`
       // the left column: the event card, its Cross Board cards under it (as the Coliseum Catalog rows)
-      + `<div class="lc"><a class="im" href="${esc(href)}"><img width="320" height="70" src="${imgOf(ctx, e.eventKey)}" alt="" loading="lazy" onerror="kxNi(this)"><span class="ktab">KEPT</span></a>${ctx.boardsOfEvent ? boardStrip(bl) : ''}</div>`
+      + `<div class="lc"><a class="im" href="${esc(href)}"><img width="320" height="70" src="${imgOf(ctx, e.eventKey)}" alt="" loading="lazy" onerror="kxNi(this)"></a>${ctx.boardsOfEvent ? boardStrip(bl) : ''}</div>`
       + `<div class="info"><a class="nm" href="${esc(href)}">${name}${boardMark(bs)}</a><div class="d">${esc(dateRange(e))}</div>`
       + (ctx.boardsOfEvent ? `<div class="pg${bs === 'done' ? '' : ' no'}">${esc(boardProgressText(bl))}</div>` : '') + `${st.pill}${replaces}${button}</div><a class="go" href="${esc(href)}" aria-label="Details">›</a></div>\n`;
   }).join('');
@@ -287,6 +288,50 @@ const WHY = { pinned: 'Union Cross plays this event until you remove it, whateve
   off: 'Your Story has not reached this event yet.' };
 const UC_DETAIL_CSS = cards.CARD_CSS + '.tt{table-layout:auto}.tt small{display:block;color:#b9cfdc;font-size:13px}.tt td.nw{white-space:nowrap}'
   + '.kv td b{color:#ffcd4a}.sb .pk.pkd{margin:6px 0 2px}.banner{display:block;max-width:100%;height:auto;border-radius:8px;margin:6px 0}';
+// the banner of each moment of the week when the event is kept (multi-schedule.js byCalendar, else byTimeOfDay, as multi.js on the
+// real clock): Map banner -> [[startMin, endMin]] in UTC minutes of a Monday-based week, 15-minute steps (rows start at :00/:15/:30/:45)
+const WEEK_REF = '2021-05-17'; // a Monday: only the weekday of the reference day matters to byCalendar
+function bannerSchedule(e) {
+  const out = new Map();
+  if (!e || !(e.rows || []).length) return out;
+  const STEP = 15;
+  let cur = null;
+  for (let wd = 0; wd < 7; wd++) {
+    const day = addDays(WEEK_REF, wd);
+    for (let m = 0; m < 1440; m += STEP) {
+      const row = schedule.byCalendar(e, day, m) || schedule.byTimeOfDay(e, m);
+      const b = row ? row.banner || e.eventKey : null, at = wd * 1440 + m;
+      if (cur && cur.b === b && cur.e === at) { cur.e = at + STEP; continue; }
+      if (cur && cur.b) (out.get(cur.b) || out.set(cur.b, []).get(cur.b)).push([cur.s, cur.e]);
+      cur = { b, s: at, e: at + STEP };
+    }
+  }
+  if (cur && cur.b) (out.get(cur.b) || out.set(cur.b, []).get(cur.b)).push([cur.s, cur.e]);
+  // a window running over Sunday midnight is one window (its end past the week: utcWindow and BANNER_JS wrap it)
+  for (const w of out.values()) {
+    if (w.length > 1 && w[0][0] === 0 && w[w.length - 1][1] === 7 * 1440) { const first = w.shift(); w[w.length - 1][1] = 7 * 1440 + first[1]; }
+  }
+  return out;
+}
+const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; // 0..1440 (24:00)
+// «Wed 07:00 – Thu 02:30» (UTC); a whole day «Wed all day»; the whole week «every day, all day»
+function utcWindow(s, x) {
+  if (s === 0 && x === 7 * 1440) return 'every day, all day';
+  const d1 = Math.floor(s / 1440), d2 = Math.floor((x - 1) / 1440);
+  if (s % 1440 === 0 && x % 1440 === 0) return d1 === d2 ? `${WD[d1 % 7]} all day` : `${WD[d1 % 7]} – ${WD[d2 % 7]} all day`;
+  return `${WD[d1 % 7]} ${hm(s % 1440)} – ${d2 === d1 ? '' : `${WD[d2 % 7]} `}${hm(x % 1440 || 1440)}`;
+}
+// the windows in the viewer's time zone (each data-s / data-e = UTC minutes from Monday 00:00), with the zone name; no JS: UTC stays
+const BANNER_JS = "(function(){try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'local time';var now=new Date(),mon=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())-((now.getUTCDay()+6)%7)*864e5;"
+  + "var f=function(ms){return new Date(ms).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'});};"
+  + "[].forEach.call(document.querySelectorAll('.win'),function(w){var s=+w.getAttribute('data-s'),e=+w.getAttribute('data-e');w.textContent=(s===0&&e===10080)?'every day, all day':f(mon+s*6e4)+' – '+f(mon+e*6e4);});"
+  + "[].forEach.call(document.querySelectorAll('.tz'),function(t){t.textContent=z;});}catch(x){}})();";
+const BANNER_CSS = '.bn{border:1px solid #2f5d78;border-radius:8px;padding:6px 8px;margin:8px 0}.bn.on{border-color:#6fd47f;box-shadow:0 0 0 1px #6fd47f inset}'
+  + '.bn img{display:block;width:640px;max-width:100%;height:auto;border-radius:6px;margin:2px 0 4px}.bi{margin:3px 0;line-height:1.5}.bi>b{color:#ffcd4a;margin-right:6px}'
+  + '.win,.dp{display:inline-block;background:#06283e;border:1px solid #2f6f93;border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0;font-size:14px}.dp small{color:#b9cfdc}'
+  + '.now{color:#6fd47f!important}';
+
 function detailPage(events, key, ctx = {}) {
   const list = (events || []).filter((e) => e && KEY_RE.test(imgKey(e.eventKey)));
   const e = findEvent(list, key);
@@ -316,14 +361,34 @@ function detailPage(events, key, ctx = {}) {
       + '<p class="n">The nodes of a board are bought with the Cross Coins, in the Cross Boards of Union Cross while this event plays.</p>'
     : `<p class="n">${cards.mu('No Cross Board for this event.')}</p>`;
   const back = ctx.fromCatalog ? backBar(`${BASE}#q-${esc(imgKey(e.eventKey))}`) : '';
-  // Banners (user 07-12, one card per event): the other original banners of the event, each shown by the panel in its own hours
-  // (the Expert one in the Bonus Time half hours, the 2017 daily ones each on its day; make-multi.js mergeBanners)
-  const more = (e.banners || []).filter((b) => b !== e.eventKey), expert = new Set(e.expert || []);
-  const banners = more.length ? cards.section('banners', 'camp', 'Banners',
-    `<p class="n">In the original game this event changed its banner during the day: Union Cross shows each one in its own hours, with its own rooms.</p>`
-    + more.map((b) => `<div class="bn"><img width="640" height="140" src="${imgOf(ctx, b)}" alt="" loading="lazy" onerror="kxNi(this)">`
-      + (expert.has(b) ? `<div class="n">${cards.cyan('Expert')}: the Bonus Time rooms with the Challenge Boss</div>` : '') + '</div>').join('')) : '';
-  return PAGE_HEAD(title, CSS + DETAIL_CSS + RULE_CSS + SRV_CSS + FOLD_CSS + UC_DETAIL_CSS + '.bn img{display:block;width:640px;max-width:100%;height:auto;border-radius:6px;margin:6px 0 2px}') + `<body${back ? ' class="hb"' : ''}>`
+  // Banners (user 07-12): every original banner of the event, WHEN the panel shows it (the kept event replays its original week on
+  // the real clock, multi.js realOpts + multi-schedule.js byCalendar) and WHAT its rooms drop (the map rewards of its quests), so a
+  // player can farm the medals of each banner. Windows in UTC week minutes, shown in the viewer's own time zone by BANNER_JS.
+  const sched = bannerSchedule(e), expert = new Set(e.expert || []);
+  const bannerKeys = [e.eventKey, ...(e.banners || []).filter((b) => b !== e.eventKey)];
+  const nowBanner = (() => { const sh = ctx.shownNow ? ctx.shownNow() : null; return sh && sh.event && (sh.event.eventKey === e.eventKey) && sh.row ? (sh.row.banner || e.eventKey) : null; })();
+  const served = ctx.servedIds || [];
+  const bannerHtml = bannerKeys.map((b) => {
+    const ids = stagesOf({ rows: (e.rows || []).filter((r) => (r.banner || e.eventKey) === b) }, served);
+    const drops = new Map();
+    for (const id of ids) for (const d of (ctx.stageDrops ? ctx.stageDrops(id) : [])) {
+      const k = `${d.name}|${d.rare || ''}`, o = drops.get(k) || { ...d, pct: 0, rooms: 0 };
+      o.pct = Math.max(o.pct, d.pct || 0); o.rooms++; drops.set(k, o);
+    }
+    const dl = [...drops.values()].sort((a, c) => (c.rare || 0) - (a.rare || 0) || a.name.localeCompare(c.name))
+      .map((d) => `<span class="dp">${esc(d.name)}${d.rare ? ` ${d.rare}★` : ''} <small>${d.pct ? `${d.pct}%` : ''}${ids.length > 1 ? ` · ${d.rooms} of ${ids.length} quests` : ''}</small></span>`);
+    const wins = sched.get(b) || [];
+    const winHtml = wins.length ? wins.map(([s, x]) => `<span class="win" data-s="${s}" data-e="${x}">${esc(utcWindow(s, x))}</span>`).join('') : cards.mu('Not shown while kept');
+    return `<div class="bn${b === nowBanner ? ' on' : ''}"><img width="640" height="140" src="${imgOf(ctx, b)}" alt="" loading="lazy" onerror="kxNi(this)">`
+      + `<div class="bi">${b === nowBanner ? `<b class="now">${icon('now')}Shown now</b> ` : ''}${expert.has(b) ? `${cards.cyan('Expert')} · the Bonus Time rooms with the Challenge Boss` : 'Rooms'} · ${plural(ids.length, 'quest')}</div>`
+      + `<div class="bi"><b>When</b> ${winHtml}</div>`
+      + `<div class="bi"><b>Drops</b> ${dl.length ? dl.join('') : cards.mu('No medal in its rooms')}</div></div>`;
+  }).join('');
+  const banners = cards.section('banners', 'camp', bannerKeys.length > 1 ? 'Banners' : 'Rooms and drops',
+    `<p class="n">${bannerKeys.length > 1 ? 'In the original game this event changed its banner during the week, each with its own rooms and drops. '
+      : ''}When you keep it, Union Cross replays its original week on your real clock: at each hour the panel shows the banner the original calendar had on that weekday and time. Times below are in <b class="tz">UTC</b>.</p>`
+    + bannerHtml + `<script>${BANNER_JS}</script>`);
+  return PAGE_HEAD(title, CSS + DETAIL_CSS + RULE_CSS + SRV_CSS + FOLD_CSS + UC_DETAIL_CSS + BANNER_CSS) + `<body${back ? ' class="hb"' : ''}>`
     + `<script>${NI_JS}${BOARD_NC_JS}</script><h1>${esc(title)}</h1><img class="banner" width="640" height="140" src="${imgOf(ctx, e.eventKey)}" alt="" onerror="kxNi(this)">${box}`
     + cards.section('event', 'weekday', 'Event', `<table class="kv">${kv}</table>`)
     + banners
@@ -331,4 +396,4 @@ function detailPage(events, key, ctx = {}) {
     + `<p class="n">The Union Cross Catalog is an addition of this server: in the original game an event was played only in its own weeks.</p>${back}<script>${keepJs(BASE, 'event', WHERE)}</script></body></html>`;
 }
 
-module.exports = { missionText, BASE, MULTI_IMG_VERSION, KEY_RE, CATALOG_KEY, imgKey, stateOf, stagesOf, titleOf, catalogFacts, catalogPage, detailPage, detailHref, findEvent, boardsState, makeKeep, PILLS };
+module.exports = { bannerSchedule, utcWindow, missionText, BASE, MULTI_IMG_VERSION, KEY_RE, CATALOG_KEY, imgKey, stateOf, stagesOf, titleOf, catalogFacts, catalogPage, detailPage, detailHref, findEvent, boardsState, makeKeep, PILLS };

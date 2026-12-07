@@ -36,6 +36,8 @@ const DAY = 86400000;
 // 2017-03-20..06-19, which a 1..4 filter used to drop): every slot of a row with valid 1..SLOTS is read
 const SLOTS = 10;
 const CATALOG_URL = '/web/multi'; // server.js respondMultiWeb
+// the event page of the catalog (multi-pages.js detailHref, server.js respondMultiWeb /web/multi/event/<key>); the exact key, encoded
+const eventDetailUrl = (key) => `${CATALOG_URL}/event/${encodeURIComponent(key)}?from=catalog`;
 const DEFAULT_WIKI = 'D:/Progetto_Restauro_KH_UX/reference/union_cross/data/khuxwiki_Union_Cross_Quests_wikitext.txt';
 const PT_SHIFT = 7 * 3600000; // the wiki dates are Pacific days: a row start in UTC, 7 h back (rows start 07:00 UTC = midnight PDT, 08:00 UTC = 01:00 PST)
 const bannerKeyOf = (url) => String(url || '').split('/').pop();
@@ -118,7 +120,8 @@ function mergeBanners(events) {
     const first = (e) => span(e)[0];
     const main = list.filter((e) => !isExpert(e)).sort((a, b) => first(a) - first(b))[0] || list[0];
     const rest = list.filter((e) => e !== main).sort((a, b) => first(a) - first(b) || a.eventKey.localeCompare(b.eventKey));
-    const rows = list.flatMap((e) => e.rows).sort((a, b) => msOf(a.start) - msOf(b.start) || a.multiId - b.multiId);
+    // each row remembers its banner (the event page tells when each banner shows and what its rooms drop, user 07-12)
+    const rows = list.flatMap((e) => e.rows.map((r) => Object.assign({}, r, { banner: e.eventKey }))).sort((a, b) => msOf(a.start) - msOf(b.start) || a.multiId - b.multiId);
     return Object.assign({}, main, {
       rows,
       from: list.map((e) => e.from).sort()[0],
@@ -211,7 +214,7 @@ function build(src, have) {
   const served = new Set();
   const multi = rows.map(({ m, runs }) => {
     for (const [a, b] of runs) for (const id of stageIds) if (id >= a && id <= b && check(id) === null) served.add(id);
-    // Details of the Union Cross panel: the Union Cross Catalog of this server (multi-pages.js), not the original notice host
+    // Details of the Union Cross panel: this server's catalog (set to the event page below once the events are known), not the original host
     return Object.assign({}, m, { detailUrl: CATALOG_URL, bannerUrl: cardUrl(bannerKeyOf(m.bannerUrl)),
       stageStartId: padTo(runs.map((r) => r[0])), stageEndId: padTo(runs.map((r) => r[1])), weight: padTo(runs.map((r) => r[2])),
     });
@@ -296,6 +299,11 @@ function build(src, have) {
   const merged = mergeBanners(events);
   events.length = 0;
   events.push(...merged);
+  // Details of the Union Cross panel (user 07-12): the page of the event the row belongs to, inside the Union Cross Catalog (BACK to
+  // it), not the catalog itself; a row of no event keeps the catalog
+  const eventOfRow = new Map();
+  for (const e of events) for (const r of e.rows || []) eventOfRow.set(r.multiId, e.eventKey);
+  for (const m of multi) if (eventOfRow.has(m.multiId)) m.detailUrl = eventDetailUrl(eventOfRow.get(m.multiId));
 
   // reward rows of the served stages that the master lacks: the donor rows, arrays cut to validReward (junk tails in the donor)
   const rewardRows = [];
