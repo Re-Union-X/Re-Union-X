@@ -159,7 +159,8 @@ try:
         two = sorted(d for d in os.listdir(os.path.join(CLS, 'map')) if d.startswith('DB_') and d.endswith('_00_00'))[0]
         evb = dict(base, stageId=EVB, room='Room A', roomCodes=[two], censusId='EV-TEST', rooms=2, targetArea=1, backExits=True,
                    layoutSource=None, enemies=[[B(2)], [B(1)]], targetWith=[], areas=[
-                       {'room': 'Room A', 'roomCodes': [two], 'enemies': [[B(2)]], 'chests': 4, 'chestCodes': ['h1', 'a3', 'i2', 'i3'], 'chestRewards': {'i3': 2316200}},
+                       {'room': 'Room A', 'roomCodes': [two], 'enemies': [[B(2)], [{'name': 'Pretender', 'enemyId': 1001, 'n': 1, 'reward': 1}]],
+                        'kinds': [0, 2], 'chests': 4, 'chestCodes': ['h1', 'a3', 'i2', 'i3'], 'chestRewards': {'i3': 2316200}},
                        {'room': 'Room B', 'roomCodes': [R27], 'enemies': [[B(1)]], 'chests': 0}])
         outa = os.path.join(tmp, 'stagea')
         # branched map (HSC pages with one path per attribute, 16-11-2026; JP 300370 / 300390 / 300400): a start part whose exits
@@ -230,6 +231,9 @@ try:
             check([p['room'] for p in pb] == [two, R27], 'rooms of the two areas')
             # I-297 bench 25-11: chest kind and reward from the khuxwiki code (a1-a3 orange, h1-h3 green, as 844 original story maps),
             # an unknown code keeps a2; chests spread at least 2 grid steps apart, not clustered
+            # I-405: a team of Pretenders is a hidden «Item Prize» chest, kind 5 (every original story map), even on a {{caution}} row
+            kb = {tuple(sorted({e['enemyId'] for e in pb[0]['enemies'] if e.get('team') == ti})): t['f6'] for ti, t in enumerate(pb[0]['teams'])}
+            check(kb.get((1001,)) == 5 and kb.get((80001,)) == 1, 'team kinds: Pretender team 5 (mimic), Shadow team 1 (%s)' % kb)
             cb = pb[0]['chests']
             check([(c['reward'], c['kind']) for c in cb] == [(90, 7), (82, 17), (81, 15), (2316200, 5)], 'chest codes h1 / a3 / item without row / item i3 with its medal row (%s)' % cb)
             check(all(((u['x'] - v['x']) ** 2 + (u['y'] - v['y']) ** 2) ** 0.5 >= 80 for i, u in enumerate(cb) for v in cb[i + 1:]),

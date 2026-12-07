@@ -1693,6 +1693,9 @@ CHEST_GAP = 80              # chests at least 2 grid steps apart (bench 25-11: t
 CHEST_WIDE = 140            # generated event areas, where the room allows (user 07-12; JP 740435: chests a median 142 apart)
 CHEST_ENEMY = 120           # a chest this far from every enemy where the room allows (no chest on a team, user 07-12)
 CHEST_ENEMY_MIN = 70        # ... at least this far (JP 740435: a Pretender stands 67-78 from its chest)
+# I-405: the chest mimics (khuxwiki «Item Prize» rows) and their team kind in every original story map (1 + hidden bit 4)
+MIMIC_NAMES = frozenset({'Pretender', 'Great Pretender', 'King Pretender'})
+MIMIC_KIND = 5
 
 
 # item chests (i1 / i2 / i3: kinds 1 / 3 / 5 on the original story maps) with a reward row given by the area (chestRewards
@@ -2018,6 +2021,14 @@ def build_event_areas(sp):
             # (the area's own `kinds` / `targetKind`: make-events.js genAreasOf from the khuxwiki {{caution}} rows, 04-12-2026)
             kinds = lay.get('kinds') or areas[k].get('kinds') or []
             kind = (lay.get('targetKind') or areas[k].get('targetKind')) if is_t else (kinds[i] if i < len(kinds) else None)
+            # mimics (I-405, tester 07-12 «pretender enemies that don't require being opened to fight»): a team made only of
+            # Pretender-type members is a hidden «Item Prize» chest, kind 5 = 1 + hidden (bit 2), as EVERY Pretender team of the
+            # 1,444 original story maps (Pretender 95, Great 69, King 32, the target teams too; never with the CAUTION bit): the
+            # battle starts when the chest is opened. Before: 1 (a plain enemy on the field) or 2 (a khuxwiki {{caution}} row:
+            # it struck first)
+            mem_names = [m[0] for m in g['members']]  # the target team's members include its targetWith escorts
+            if mem_names and all(n in MIMIC_NAMES for n in mem_names):
+                kind = MIMIC_KIND
             if kind:
                 struct.pack_into('<i', rec, 0x18, int(kind))
             # team polygon of a normal group from the original layout ('polys', 4 points per group, as JP 706830: the guard teams
