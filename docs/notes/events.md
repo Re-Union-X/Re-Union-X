@@ -3448,3 +3448,7 @@ straight to the Target enemy») shows the dark vortex with the exit arrow inside
   portal exit; validate_maps with the merged collision dirs and the I-371 reading 0 errors (the standard one only the known
   rooms_gen false positives of 4003962 / 4004156 / 4004157 / 4004160); audit: no new flag. Live: build-resources -Append, master,
   revision bump, update-resources (no record or import change).
+
+### I-404 kept event boards focus (07-12-2026)
+
+Tester report: «Be Our Guest!» (EV-0047) kept, its Event Boards screen showed the Story week's Halloween set. The set mapping was right; the focus rule (one set handed out) preferred the week's set until a quest of the kept event was started. Now the kept set wins over the week's when nothing focused and over a focus older than the keep (`player.events.keptAt` vs `player.eventCoinFocusAt`); a quest of another set started after the keep still moves the focus. Server code only (relogin). Supersedes the 08-11 ruling «a set of the week wins over the kept one when no quest was started».

@@ -381,6 +381,7 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
     if (st !== 'can') return { code: 409, body: { ok: false, why: st } };
     migrateKept();
     state().kept = e.censusId;
+    state().keptAt = Date.now(); // I-404: its Event Boards become the focus (routes-event-boards.js focusSet)
     savePlayer();
     log(`[event] Event Catalog: ${e.censusId} kept`);
     return { code: 200, body: { ok: true } };

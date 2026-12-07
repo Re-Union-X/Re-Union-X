@@ -63,11 +63,16 @@ function eventBoardRoutes({ player, events, master, grantSphereReward, now, next
     return ((events.index() || {}).entries || []).filter((e) => e && ids.has(e.censusId)).map((e) => String(e.start || '')).sort().pop() || '';
   };
   const newest = (keys) => [...keys].sort((a, b) => startOf(a).localeCompare(startOf(b)) || a.localeCompare(b)).pop() || null;
+  // I-404 (tester 07-12: «Be Our Guest!» kept, the Event Boards showed the Story week's Halloween set): keeping an event is the
+  // player's choice of boards. The kept set wins over a focus set before the keep (player.events.keptAt, routes-events.js keep) and
+  // over the week's newest set when nothing focused; starting a quest of another set after the keep still moves the focus there
   function focusSet() {
     const w = windows(), avail = new Set([...w.week, ...(w.kept ? [w.kept] : [])]);
     const f = player.eventCoinFocus;
+    const keptAt = Number((player.events || {}).keptAt) || 0, focusAt = Number(player.eventCoinFocusAt) || 0;
+    if (w.kept && f !== w.kept && keptAt > focusAt) return w.kept;
     if (f && avail.has(f)) return f;
-    return newest(w.week) || w.kept;
+    return w.kept || newest(w.week);
   }
   const stagePoint = () => { const f = focusSet(); return (f && (player.eventCoins || {})[f]) || 0; };
 
@@ -90,6 +95,7 @@ function eventBoardRoutes({ player, events, master, grantSphereReward, now, next
     if (!k || !sets()[k]) return false;
     if (player.eventCoinFocus !== k) log(`[event boards] focus ${player.eventCoinFocus || '-'} -> ${k}`);
     player.eventCoinFocus = k;
+    player.eventCoinFocusAt = Date.now();
     return true;
   }
 

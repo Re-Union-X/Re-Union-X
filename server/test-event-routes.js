@@ -142,6 +142,8 @@ const tests = {
     // keep by the entry id or by a row id: the kept event, one KEPT card per built row
     assert.deepStrictEqual(w.ev.keep(29920), { code: 200, body: { ok: true } });
     assert.strictEqual(w.player.events.kept, 'E-0');
+    // I-404: the keep is stamped, so its Event Boards take the focus over an earlier one (routes-event-boards.js focusSet)
+    assert.ok(Number(w.player.events.keptAt) > 0, 'keep stamped (keptAt)');
     const k = w.ev.events()[0];
     assert.deepStrictEqual([k.eventStageId, k.bannerUrl, k.stages.map((s) => s.stageId)], [29920, `http://x/web/event/img/v${EVENT_IMG_VERSION}/29920-kept.png`, [PAST]]);
     assert.deepStrictEqual(w.ev.keep(29911), { code: 409, body: { ok: false, why: 'now' } });

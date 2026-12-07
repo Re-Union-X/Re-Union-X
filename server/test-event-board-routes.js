@@ -234,9 +234,15 @@ const tests = {
     assert.strictEqual(w.eb.focusSet(), '2019-10');
     assert.deepStrictEqual(w.eb.check(BUTTON_OPEN).add, [B1]);
     assert.strictEqual(w.eb.update(B1, 1).ok, true);
-    // a set of the week wins over the kept one when no quest was started
+    // I-404 (tester 07-12, «Be Our Guest!» kept showed the Story week's Halloween boards): the kept set wins over the week's when
+    // no quest was started (was: the week's set, ruling 08-11)
     w.current = ['EV-0759'];
-    assert.strictEqual(w.eb.focusSet(), '2019-04');
+    assert.strictEqual(w.eb.focusSet(), '2019-10', 'kept event, no quest started: the kept set');
+    w.eb.onStageStart({ boardSet: '2019-04' });
+    assert.strictEqual(w.eb.focusSet(), '2019-04', 'a week quest started after the keep: its set');
+    // keeping again (routes-events.js keep stamps player.events.keptAt) brings the kept set back over the earlier focus
+    w.player.events = { ...(w.player.events || {}), keptAt: (w.player.eventCoinFocusAt || 0) + 1 };
+    assert.strictEqual(w.eb.focusSet(), '2019-10', 'kept after the last quest start: the kept set');
     w.eb.onStageStart({ boardSet: '2019-10' });
     assert.strictEqual(w.eb.focusSet(), '2019-10', 'the kept event\'s quest started: its set');
     w.kept = null;
