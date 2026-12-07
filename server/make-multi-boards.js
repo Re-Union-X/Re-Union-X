@@ -29,6 +29,11 @@
 // - multi_boards_config.json `heldBoards` ({"<boardId>": reason}): boards not handed out (no rows, out of `coins`), listed in
 //   report.held (06-12: the FINAL FANTASY, Organization XIII and 7★ R Booster boards were held until their Booster groups were
 //   settled; served since fix 2 of 06-12, the list is empty).
+// - multi_boards_config.json `attachBoards` ([{boards, toCoin, eventKey, eventName, fromCoin, theme, from, to, why}], user 07-12, I-399):
+//   the boards of the original weeks whose every stage lost its map (no event of those weeks is served, so their coin is never
+//   shown) are appended to the coin of the nearest served event (`toCoin`, after its own boards) {not original}. Each gets the label
+//   attachedBoard and report.attached lists the groups (the Union Cross notice). A board already in a coin, missing from the
+//   source, or a `toCoin` that is not a served coin stops the build.
 // - Chat phrases (type 31, user 06-12 «like the original»): talkStart = the multiTalk phrases of our master that no type-9 board of
 //   the source pays (talkIds 1-20, the starting set, never a reward, and the 16 phrases on no board): the phrases a player has from
 //   the start; every other phrase is unlocked by buying its cell (multi.js talk).
@@ -120,7 +125,7 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
   const out = { sphere: [], sphereArray: [], sphereMasu: [], coins: {}, weekCoin: table.weekCoin || {}, eventCoin: table.eventCoin || {},
     openAfter: {}, labels: {} };
   const report = { boards: 0, cellsBySelect: {}, completionBySelect: {}, labelCounts: {}, medalByName: [], boosterIdByName: [], ticketByBoardName: [], ticketByBoard: [],
-    boosterGroupDeduced: [], standIn: [], held: [], notInCoins: [] };
+    boosterGroupDeduced: [], standIn: [], held: [], notInCoins: [], attached: [] };
   const problems = [];
   const inCoins = new Set(), heldIds = new Set();
   const heldBoards = config.heldBoards || {};
@@ -132,6 +137,22 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
       if (inCoins.has(id)) problems.push(`board ${id}: listed twice in coins`);
       inCoins.add(id);
     }
+  }
+  // boards of the weeks with no served event, appended to the coin of the nearest served event (attachBoards)
+  const attachedTo = new Map();
+  for (const a of config.attachBoards || []) {
+    const to = String(a.toCoin), list = (a.boards || []).map(Number);
+    if (!out.coins[to]) { problems.push(`attachBoards ${a.eventKey}: toCoin ${to} is not a served coin`); continue; }
+    if (!list.length) problems.push(`attachBoards ${a.eventKey}: no boards`);
+    for (const id of list) {
+      if (!sphereOf.has(id)) { problems.push(`board ${id}: in attachBoards but not a type-${TYPE} row of the source`); continue; }
+      if (inCoins.has(id)) { problems.push(`board ${id}: in attachBoards but already in a coin`); continue; }
+      out.coins[to].push(id);
+      inCoins.add(id);
+      attachedTo.set(id, to);
+    }
+    report.attached.push({ eventKey: a.eventKey, eventName: a.eventName, toCoin: to, fromCoin: String(a.fromCoin || ''), theme: a.theme || '',
+      from: a.from || '', to: a.to || '', boards: list.length });
   }
   for (const [id, o] of Object.entries(ticketByBoard)) {
     const t = Number(o && o.ticket);
@@ -149,9 +170,11 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
       out.openAfter[id] = s.openParam;
       if (!inCoins.has(s.openParam)) problems.push(`board ${id}: opens after ${s.openParam}, which is in no coin`);
     }
-    if (labels.size) {
-      out.labels[id] = [...labels].sort();
-      for (const l of labels) report.labelCounts[l] = (report.labelCounts[l] || 0) + 1;
+    const all = new Set(labels);
+    if (attachedTo.has(id)) all.add('attachedBoard');
+    if (all.size) {
+      out.labels[id] = [...all].sort();
+      for (const l of all) report.labelCounts[l] = (report.labelCounts[l] || 0) + 1;
     }
   };
   for (const id of [...inCoins].sort((a, b) => a - b)) {

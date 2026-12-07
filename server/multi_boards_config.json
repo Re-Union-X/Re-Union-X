@@ -1,5 +1,5 @@
 {
-  "_doc": "Cross Boards (make-multi-boards.js). standIn: {\"<rewardSelect>:<rewardId>\": {sel, id, value?, why}} = a donor reward with no item of ours paid by this existing item instead; the board gets the label boardStandIn and the report lists the cell (Notice line). Empty: every reward must resolve. heldBoards: {\"<boardId>\": reason} = boards not handed out (no rows, out of coins, report.held); empty since 06-12 fix 2 (the FINAL FANTASY, Organization XIII and 7★ R Booster boards are served). ticketByBoard: {\"<boardId>\": {ticket, why}} = the currency of the board's type-41 ticket cells (gacha.js TICKET_CURRENCIES index: 0 Draw Ticket, 1 Holiday Draw Ticket, 2 Spooky Cookie, 3 Moogle Points) when the board name does not say it (label ticketByBoard); boards sharing a masu row must agree.",
+  "_doc": "Cross Boards (make-multi-boards.js). standIn: {\"<rewardSelect>:<rewardId>\": {sel, id, value?, why}} = a donor reward with no item of ours paid by this existing item instead; the board gets the label boardStandIn and the report lists the cell (Notice line). Empty: every reward must resolve. heldBoards: {\"<boardId>\": reason} = boards not handed out (no rows, out of coins, report.held); empty since 06-12 fix 2 (the FINAL FANTASY, Organization XIII and 7★ R Booster boards are served). ticketByBoard: {\"<boardId>\": {ticket, why}} = the currency of the board's type-41 ticket cells (gacha.js TICKET_CURRENCIES index: 0 Draw Ticket, 1 Holiday Draw Ticket, 2 Spooky Cookie, 3 Moogle Points) when the board name does not say it (label ticketByBoard); boards sharing a masu row must agree. attachBoards (user 07-12, I-399): [{boards, toCoin, eventKey, eventName, fromCoin, theme, from, to, why}] = the boards of an original coin week whose every stage lost its map (no served event shows that coin), appended after the own boards of the coin `toCoin` of the nearest served event (overlap of the coin windows first, else the smallest gap in days); label attachedBoard, report.attached (Union Cross notice). Groups and weeks from the private board table judgements (unassigned) and the donor multi rows of each coin.",
   "standIn": {},
   "heldBoards": {},
   "ticketByBoard": {
@@ -15,5 +15,146 @@
       "ticket": 3,
       "why": "Completion Rewards of the Monday challenge «Defeat Closehanded Captain!» (coin 17102898): notice 2021-02-22 «Complete the challenge and receive 50 Moogle Points, Brilliant Gem»; shares its cells (masu 4911064) with 2911064"
     }
-  }
+  },
+  "attachBoards": [
+    {
+      "boards": [
+        2910422,
+        2910423,
+        2910424,
+        2910425,
+        2910426,
+        2910427,
+        2910428
+      ],
+      "toCoin": "17095957",
+      "eventKey": "99wrN75I7u",
+      "eventName": "Final Fantasy Record Keeper",
+      "fromCoin": "17096098",
+      "theme": "Faline Snuggly",
+      "from": "2019-03-09",
+      "to": "2019-03-18",
+      "why": "coin 17096098 rows 2019-03-09..03-18 overlap Final Fantasy Record Keeper (rows to 2019-03-10); Stitch Hat Mochi Snuggly starts 7 days after"
+    },
+    {
+      "boards": [
+        2910429,
+        2910430,
+        2910431,
+        2910432,
+        2910433,
+        2910434,
+        2910435
+      ],
+      "toCoin": "17096264",
+      "eventKey": "9cqmN2rab",
+      "eventName": "Stitch Hat Mochi Snuggly",
+      "fromCoin": "17096193",
+      "theme": "Baymax Snuggly",
+      "from": "2019-03-18",
+      "to": "2019-03-25",
+      "why": "coin 17096193 rows 2019-03-18..03-25 end as Stitch Hat Mochi Snuggly starts (2019-03-25); Final Fantasy Record Keeper ended 8 days before"
+    },
+    {
+      "boards": [
+        2910496,
+        2910497,
+        2910498,
+        2910499,
+        2910500,
+        2910501
+      ],
+      "toCoin": "17097183",
+      "eventKey": "9milNGtu7",
+      "eventName": "Balloon Magic Broom",
+      "fromCoin": "17097254",
+      "theme": "Pascal Ornament & Lantern",
+      "from": "2019-07-01",
+      "to": "2019-07-08",
+      "why": "coin 17097254 rows 2019-07-01..07-08 overlap Balloon Magic Broom (2019-06-24..07-07)"
+    },
+    {
+      "boards": [
+        2910502,
+        2910503,
+        2910504,
+        2910505,
+        2910506,
+        2910507
+      ],
+      "toCoin": "17097183",
+      "eventKey": "9milNGtu7",
+      "eventName": "Balloon Magic Broom",
+      "fromCoin": "17097325",
+      "theme": "Boo Snuggly",
+      "from": "2019-07-08",
+      "to": "2019-07-22",
+      "why": "coin 17097325 rows 2019-07-08..07-22 start 1 day after Balloon Magic Broom ends (2019-07-07); Mickey Mask starts 7 days after they end"
+    },
+    {
+      "boards": [
+        2910508,
+        2910509,
+        2910510,
+        2910511,
+        2910512,
+        2910513
+      ],
+      "toCoin": "17097567",
+      "eventKey": "9lySNIyDU",
+      "eventName": "Mickey Mask",
+      "fromCoin": "17097466",
+      "theme": "Cream Soda",
+      "from": "2019-07-22",
+      "to": "2019-08-01",
+      "why": "coin 17097466 rows 2019-07-22..08-01 overlap Mickey Mask (from 2019-07-29)"
+    },
+    {
+      "boards": [
+        2910550,
+        2910551,
+        2910552,
+        2910553,
+        2910554,
+        2910555,
+        2910556,
+        2910557,
+        2910558,
+        2910559,
+        2910560,
+        2910561,
+        2910562,
+        2910563
+      ],
+      "toCoin": "17098102",
+      "eventKey": "9FQ2NOMOg",
+      "eventName": "Moogle Spirit Parts",
+      "fromCoin": "17098243",
+      "theme": "Get Tons of Gems",
+      "from": "2019-10-07",
+      "to": "2019-10-14",
+      "why": "coin 17098243 rows 2019-10-07..10-14 overlap Moogle Spirit Parts (to 2019-10-13) for 6 days; Balloon Blimp Chirithy starts on their last day"
+    },
+    {
+      "boards": [
+        2910642,
+        2910643,
+        2910644,
+        2910645,
+        2910646,
+        2910647,
+        2910648,
+        2910649,
+        2910650
+      ],
+      "toCoin": "17099052",
+      "eventKey": "98XAN9p8u ",
+      "eventName": "Union Cross 5",
+      "fromCoin": "17099114",
+      "theme": "New Year's Chirithy Hat",
+      "from": "2020-01-04",
+      "to": "2020-01-13",
+      "why": "coin 17099114 rows 2020-01-04..01-13 overlap Union Cross 5 (to 2020-01-05) for 2 days; Daisy Doll starts on their last day"
+    }
+  ]
 }

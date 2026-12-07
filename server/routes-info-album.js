@@ -81,6 +81,25 @@ function multiStageLine(f = multiNoticeFacts()) {
   const names = who.length > 1 ? `${who.slice(0, -1).join(', ')} and ${who[who.length - 1]}` : who.join('');
   return `**${f.served.toLocaleString('en-US')}** of the ${(f.served + f.out).toLocaleString('en-US')} stages are here. **${f.out}** are left out: ${f.noMap} have no surviving map, ${f.notImported} a map part that is not in the game data, and ${enemy} an enemy whose model is not drawn in this version${names ? `, ${names}` : ''}. They are never replaced by another map or enemy.`;
 }
+// Cross Board facts for the Union Cross notice (I-399, user 07-12): the boards of the weeks whose every room lost its map, attached to
+// the nearest served event (game_data/multi_boards.json report.attached, make-multi-boards.js attachBoards) and the chat phrases still
+// only on boards not served (report.talk). Without the file: nothing attached, no phrase missing.
+function multiBoardFacts(file = process.env.KHUX_MULTI_BOARDS || path.join(__dirname, 'game_data', 'multi_boards.json')) {
+  try {
+    const r = JSON.parse(fs.readFileSync(file, 'utf8')).report || {};
+    return { attached: Array.isArray(r.attached) ? r.attached : [], phrasesMissing: Number((r.talk || {}).onlyOnBoardsNotServed) || 0 };
+  } catch { return { attached: [], phrasesMissing: 0 }; }
+}
+// the attached-boards line of the Union Cross notice ('' when none): groups named by their theme and first day, per event
+function multiAttachedLine(f = multiBoardFacts()) {
+  if (!f.attached.length) return '';
+  const n = f.attached.reduce((a, x) => a + (Number(x.boards) || 0), 0);
+  const byEvent = new Map();
+  for (const a of f.attached) (byEvent.get(a.eventName) || byEvent.set(a.eventName, []).get(a.eventName)).push(`the **${a.theme}** boards of ${usDay(a.from)}`);
+  const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0]);
+  const parts = [...byEvent].map(([ev, gs]) => `${list(gs)} with **${ev}**`);
+  return `Some original weeks had only rooms whose maps are all lost, so no event of theirs is on the panel. Their **${n} Cross Boards** are not lost {not original}: each week's boards are listed with the nearest event, after its own boards, and bought with the same Cross Coins: ${parts.join('; ')}.`;
+}
 // the first-event line: the first row of the data (the launch row «Union Cross β Ver» opens on 2017-03-20; the game launched Union
 // Cross on April 6, 2017, report 06-12)
 function multiFirstLine(f = multiNoticeFacts()) {
@@ -1056,8 +1075,9 @@ const RAW_NOTICES = [
       'The **Cross Boards** are back, with their **original costs** and rewards: the **Cross Board** button of the panel opens the boards of the event it shows, bought with the **one Cross Coin balance**. Only the boards of the event the panel shows are open: the boards of its coin, and for a week without coin of its own, those of the coin event of the same Story week {not original}. Timed boards open together with their event.',
       'The avatar boards of **both genders** are listed; the icon on the card shows which avatar they fit.',
       'The ticket cells pay the currency their event named: Draw Tickets, Holiday Draw Tickets, Spooky Cookies or Moogle Points (the **Completion Rewards** boards of the February 2021 challenges pay **50 Moogle Points**, as their notices say). The seven launch events of April to June 2017 have their own boards, as their notices list them.',
-      'Chat phrases work as in the original: you start with the **20 basic phrases** («Hi!», «Thanks!» …) and every other phrase is unlocked by buying its **Cross Board** cell. The **16 phrases** that no Cross Board of the original data gives are unlocked from the start {not original}, so that they can be used at all; the phrases of the boards that are still missing arrive with those boards. A chat phrase cell bought before this update unlocks its phrase at once.',
+      `Chat phrases work as in the original: you start with the **20 basic phrases** («Hi!», «Thanks!» …) and every other phrase is unlocked by buying its **Cross Board** cell. The **16 phrases** that no Cross Board of the original data gives are unlocked from the start {not original}, so that they can be used at all.${multiBoardFacts().phrasesMissing ? ' The phrases of the boards that are still missing arrive with those boards.' : ''} A chat phrase cell bought before this update unlocks its phrase at once.`,
       'The **FINAL FANTASY**, **Organization XIII** and **7★ R Booster** Cross Boards are back. The Medals the first two Boosters strengthen are **deduced** {not original}: no original record of their Medal group survives, so **Booster [FINAL FANTASY]** strengthens every Medal of the FINAL FANTASY series (the series of every Medal its original notice lists) and **Booster [Organization XIII]** the Medals that the original data marks with the group all the Medals of the community wiki list share. The **7★ R Booster** strengthens every **7★ Reversed Medal**, as its notice says.',
+      ...[multiAttachedLine()].filter(Boolean),
       '## Stages',
       'The stages play on their **original maps**: the map files of each stage from the Japanese version of the game, which used the same maps. Their enemies, rewards and schedule come from the **2021 worldwide data**.',
       multiStageLine(),
@@ -1506,4 +1526,4 @@ function albumData(owned, medalRows, maxGuilt) {
   };
 }
 
-module.exports = { NOTICES, monthOfKey, byDate, boosterFacts, updateBody, noticesUrl, informationList, informationPopup, noticesPage, albumData, raidNoticeFacts, raidNoticeLines, raidJpLines, eventNoticeFacts, eventChallengeLines, eventHscLines, swiftNoticeFacts, eventSwiftLines, eventOrgxiiiLines, avatarNoticeFacts, avatarBoardLines, eventBoosterLines, bonusTimeFacts, bonusTimeLines, loginSpecialFacts, loginSpecialLines, luxBoostLines, eventHoleFacts, eventHoleLines, multiNoticeFacts, multiStageLine, multiFirstLine };
+module.exports = { NOTICES, monthOfKey, byDate, boosterFacts, updateBody, noticesUrl, informationList, informationPopup, noticesPage, albumData, raidNoticeFacts, raidNoticeLines, raidJpLines, eventNoticeFacts, eventChallengeLines, eventHscLines, swiftNoticeFacts, eventSwiftLines, eventOrgxiiiLines, avatarNoticeFacts, avatarBoardLines, eventBoosterLines, bonusTimeFacts, bonusTimeLines, loginSpecialFacts, loginSpecialLines, luxBoostLines, eventHoleFacts, eventHoleLines, multiNoticeFacts, multiStageLine, multiFirstLine, multiBoardFacts, multiAttachedLine };

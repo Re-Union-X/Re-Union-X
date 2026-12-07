@@ -158,6 +158,24 @@ run('held_boards_left_out', () => {
   assert.throws(() => buildMultiBoards({ table: table({ 17: [2910001] }), rows: rowsOf([a]), master: master(), boosters, config }), /2910020: in heldBoards but in no coin/);
 });
 
+run('attach_boards_to_served_coin', () => {
+  // I-399 (user 07-12): boards of a week with no served event, appended after the own boards of the nearest event's coin
+  const a = plain(), x = board(2910040, { 1: [10, 2, 0, 5], 22: [0, 2, 0, 5] }), y = board(2910041, { 1: [10, 2, 0, 5], 22: [0, 2, 0, 5] }, { openId: 5, openParam: 2910040 });
+  const config = { attachBoards: [{ boards: [2910040, 2910041], toCoin: '17', eventKey: 'abc', eventName: 'Event A', fromCoin: '99', theme: 'Lost Week', from: '2019-03-09', to: '2019-03-18', why: 'test' }] };
+  const r = buildMultiBoards({ table: table({ 17: [2910001] }), rows: rowsOf([a, x, y]), master: master(), boosters, config });
+  assert.deepStrictEqual(r.coins, { 17: [2910001, 2910040, 2910041] }, 'after the own boards');
+  assert.deepStrictEqual(r.sphere.map((b) => b.sphereBoardId), [2910001, 2910040, 2910041]);
+  assert.deepStrictEqual(r.labels, { 2910040: ['attachedBoard'], 2910041: ['attachedBoard'] });
+  assert.deepStrictEqual(r.openAfter, { 2910041: 2910040 }, 'chain inside the attached group');
+  assert.deepStrictEqual(r.report.notInCoins, []);
+  assert.deepStrictEqual(r.report.attached, [{ eventKey: 'abc', eventName: 'Event A', toCoin: '17', fromCoin: '99', theme: 'Lost Week', from: '2019-03-09', to: '2019-03-18', boards: 2 }]);
+  // a board already in a coin, a coin not served, a board not in the source: stop
+  const bad = (att, coins = { 17: [2910001, 2910040] }) => () => buildMultiBoards({ table: table(coins), rows: rowsOf([a, x, y]), master: master(), boosters, config: { attachBoards: [att] } });
+  assert.throws(bad({ ...config.attachBoards[0], boards: [2910040] }), /2910040: in attachBoards but already in a coin/);
+  assert.throws(bad({ ...config.attachBoards[0], toCoin: '55' }, { 17: [2910001] }), /toCoin 55 is not a served coin/);
+  assert.throws(bad({ ...config.attachBoards[0], boards: [2910099] }, { 17: [2910001] }), /2910099: in attachBoards but not a type-9 row/);
+});
+
 run('booster_group_deduced_label', () => {
   // fix 2 (user 06-12): a Booster whose medal group is deduced (FINAL FANTASY, Organization XIII) labels its board
   const h = board(2910187, { 4: [10, 34, 1802013, 0], 22: [0, 2, 0, 5] });
@@ -224,6 +242,13 @@ if (fs.existsSync(path.join(SRC, 'sphere.json')) && fs.existsSync(TABLE)) {
     // chat phrases: talkIds 1-20 and the 16 on no board are the starting set (research 06-12)
     if (inp.master.multiTalk.length === 280) {
       assert.deepStrictEqual(r.talkStart, [...Array.from({ length: 20 }, (_, i) => i + 1), 103, 104, 105, 106, 107, 108, 141, 142, 143, 144, 149, 150, 151, 152, 176, 204]);
+    }
+    // I-399 (user 07-12): the 55 boards of the weeks with no served event are attached (multi_boards_config.json attachBoards)
+    if ((inp.config.attachBoards || []).length) {
+      assert.deepStrictEqual(r.report.notInCoins, [], 'every source board handed out');
+      assert.strictEqual(r.report.attached.reduce((n, a) => n + a.boards, 0), 55);
+      assert.strictEqual(Object.values(r.labels).filter((l) => l.includes('attachedBoard')).length, 55);
+      assert.strictEqual(r.report.talk.onlyOnBoardsNotServed, 0, 'no chat phrase left on a board not served');
     }
     console.log(`  real: talk ${JSON.stringify(r.report.talk)}, held ${r.report.held.length}`);
     console.log(`  real: ${r.sphere.length} boards, cells by rewardSelect ${JSON.stringify(r.report.cellsBySelect)}, labels ${JSON.stringify(r.report.labelCounts)}`);

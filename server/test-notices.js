@@ -816,6 +816,15 @@ for (const x of n.NOTICES) {
     check(f.first === '2017-03-20' && /^Before \*\*March 20, 2017\*\*, the date of the first Union Cross event \(the \*\*Union Cross β Ver\*\* event, whose data opens before the launch of Union Cross on April 6, 2017\)/.test(n.multiFirstLine(f)), 'Union Cross: first event from the schedule (launch row)');
     check(!/β Ver/.test(n.multiFirstLine({ ...f, first: '2017-06-26' })), 'Union Cross: no launch clause after April 6, 2017');
     check(n.multiStageLine(f) === '**3** of the 8 stages are here. **5** are left out: 1 have no surviving map, 1 a map part that is not in the game data, and 3 an enemy whose model is not drawn in this version, the **Heartless Tsum** (1 stage) and the **Holiday Sleigh** (2 stages). They are never replaced by another map or enemy.', 'Union Cross: stage line from the report');
+    // I-399 (user 07-12): the boards of the weeks with no served event, attached to the nearest event, are told per event
+    const mb = path.join(dir, 'mb.json');
+    fs.writeFileSync(mb, JSON.stringify({ report: { talk: { onlyOnBoardsNotServed: 0 }, attached: [
+      { eventName: 'Balloon Magic Broom', theme: 'Pascal Ornament & Lantern', from: '2019-07-01', boards: 6 },
+      { eventName: 'Balloon Magic Broom', theme: 'Boo Snuggly', from: '2019-07-08', boards: 6 },
+      { eventName: 'Mickey Mask', theme: 'Cream Soda', from: '2019-07-22', boards: 6 }] } }));
+    const bf = n.multiBoardFacts(mb);
+    check(n.multiAttachedLine(bf).includes('Their **18 Cross Boards** are not lost {not original}') && n.multiAttachedLine(bf).endsWith('the **Pascal Ornament & Lantern** boards of July 1, 2019 and the **Boo Snuggly** boards of July 8, 2019 with **Balloon Magic Broom**; the **Cream Soda** boards of July 22, 2019 with **Mickey Mask**.'), 'Union Cross: attached boards told per event');
+    check(n.multiAttachedLine(n.multiBoardFacts(path.join(dir, 'none.json'))) === '', 'Union Cross: no attached line without the file');
     const g = n.multiNoticeFacts(path.join(dir, 'none.json'), path.join(dir, 'none.json'));
     check(g.first === '2017-03-20' && g.served === 1003 && g.out === 95, 'Union Cross: facts of the 06-12 build without the files');
     fs.rmSync(dir, { recursive: true, force: true });
