@@ -946,6 +946,25 @@ def snap_in(folder, label, p, lim=SNAP_MAX):
     return q if dd(q, p) <= lim else None
 
 
+def island_px(folder, p, lim=SNAP_MAX):
+    """p snapped to the nearest walkable pixel of ANY component of the room (within lim), None if none: an original door on a ledge
+    our collision reading does not join to the main walk (user bench 07-12: the client reaches it)"""
+    import numpy as np
+    pc = _pc_all[folder]
+    H, W = pc.lab.shape
+    if 0 <= p[1] < H and 0 <= p[0] < W and pc.lab[p[1], p[0]] > 0:
+        return tuple(p)
+    if (folder, 'any') not in _comp_px:
+        ys, xs = np.nonzero(pc.lab > 0)
+        _comp_px[(folder, 'any')] = (xs, ys)
+    xs, ys = _comp_px[(folder, 'any')]
+    if not len(xs):
+        return None
+    j = int(np.argmin((xs - p[0]) ** 2 + (ys - p[1]) ** 2))
+    q = (int(xs[j]), int(ys[j]))
+    return q if dd(q, p) <= lim else None
+
+
 # ---------------------------------------------------------------- placement pool of the narrow rooms (06-12-2026)
 # The walk grid wants 80 x 80 free units around a point (GRID = MARGIN = 40): a long narrow walkway keeps only a few grid points, all
 # at one end (DW_0004_03_00, a 5100 x 1800 walkway with 3.6% free: 24 grid points at x 280-680, while the original JP maps of the room
@@ -1775,9 +1794,15 @@ def build_event_areas(sp):
     arrived = {k for k in range(1, R) if lays[k].get('arrive')}
     src_doors, src_back, branch_pts = [], [], {}
 
-    def door_cands(k, n, avoid=()):
+    def door_cands(k, n, avoid=(), back_=False):
         """[(source, door, angle, arrival, facing)] for a door of area k toward area n: the original doors (arrival walkable in n),
-        then the world_links door (arrival next to the door of n toward k); every door snapped into k's walk component"""
+        then the world_links door (arrival next to the door of n toward k); every door snapped into k's walk component.
+        User bench 07-12 (EV-0083 4003796: an exit in the middle of the plaza): with no such door, any original door of the room
+        toward another room ('original_any': a real door of the art, never a rule point while one exists), the farthest from the
+        area's entry for a forward door (at least HUB_GAP from it: a one-door room keeps that door for the way back), the nearest for
+        a way back; with none of these, an original door toward n that our collision reading puts on an island of the room (a ledge
+        the client reaches by a drop or a jump, EV-0112 01/03 rooftop: the user stood there) is kept where it is ('original_island',
+        exitKeep / backKeep) rather than a rule point in the middle of the floor"""
         out_ = []
         for d, ang, arr, fac in orig_doors(folders_[k], folders_[n]):
             q = snap_in(folders_[k], main[k], d)
@@ -1789,6 +1814,25 @@ def build_event_areas(sp):
             qb = snap_in(folders_[n], main[n], wb) if wb else None
             g_ = min(pts[n], key=lambda p_: (dd(p_, qb), p_)) if qb else None    # arrival_near walks the grid from a grid point
             out_.append(('world_links', q, None, arrival_near(g_, pts[n], folders_[n]) if g_ else None, None))
+        if not out_:
+            ent = tp(lays[k].get('start') if k == 0 else lays[k].get('arrive')) or grids[k][0]
+            anyc = []
+            for e in (ORIG or {}).get('rooms', {}).get(folders_[k], {}).get('exits', []):
+                if e[0] == folders_[n]:
+                    continue
+                q = snap_in(folders_[k], main[k], (e[1], e[2]))
+                if q and all(dd(q, a_) >= HUB_GAP for a_ in avoid) and (back_ or dd(q, ent) >= HUB_GAP):
+                    anyc.append((dd(q, ent), q, e[3]))
+            if anyc:
+                _, q, ang = (min if back_ else max)(anyc, key=lambda t: (t[0], t[1]))
+                out_.append(('original_any', q, ang, None, None))
+        if not out_:
+            # last before a rule point: an original door toward n on an island of our reading (kept where it is)
+            for d, ang, arr, fac in orig_doors(folders_[k], folders_[n]):
+                q = island_px(folders_[k], d)
+                if q and ok_in(n, arr) and all(dd(q, a_) >= HUB_GAP for a_ in avoid):
+                    out_.append(('original_island', q, ang, arr, fac))
+                    break
         return out_
     fwd_src = [None] * R  # source of the forward door of each area (layout / original / world_links / rule)
     for k in range(R):
@@ -1813,6 +1857,8 @@ def build_event_areas(sp):
                 lays[k]['exit'] = list(c[1])
                 if c[2] is not None:
                     lays[k]['exitAngle'] = c[2]
+                if c[0] == 'original_island':
+                    lays[k]['exitKeep'] = True
             else:
                 branch_pts[(k, j)] = c[1]
             if n not in arrived and c[3]:
@@ -1826,7 +1872,7 @@ def build_event_areas(sp):
                 src_back.append('layout')
                 continue
             fwd_k = [tuple(lays[k]['exit'])] if lays[k].get('exit') else []
-            c = next((c for c in door_cands(k, k - 1, fwd_k) if c[3]), None)
+            c = next((c for c in door_cands(k, k - 1, fwd_k, back_=True) if c[3] or c[0] == 'original_any'), None)
             if not c:
                 src_back.append('rule')
                 continue
@@ -1834,11 +1880,13 @@ def build_event_areas(sp):
             lays[k]['back'] = list(c[1])
             if c[2] is not None:
                 lays[k]['backAngle'] = c[2]
+            if c[0] == 'original_island':
+                lays[k]['backKeep'] = True
             # user 07-12 (EV-0112 01/03 Bazaar): the arrival back into k-1 must be next to the door the player left k-1 by. An
             # original arrival belongs to an original door of k-1 toward k; when k-1's forward door is a rule / world_links door
             # elsewhere in the room (no original door that way), that arrival sat on the other side of the room (next to the portal),
             # so the way back lands next to the forward door instead (arrival_near, below)
-            if not lays[k].get('backArrive') and fwd_src[k - 1] in ('original', 'layout'):
+            if not lays[k].get('backArrive') and fwd_src[k - 1] in ('original', 'original_island', 'layout') and c[3]:
                 lays[k]['backArrive'] = list(c[3])
                 if c[4] in (1, 2):
                     lays[k]['backArriveFacing'] = c[4]
@@ -1852,9 +1900,9 @@ def build_event_areas(sp):
         # a door of an original map sits at the room's edge, often outside the walkable component (free space > reach_radius):
         # snapped to the nearest pixel of the entry's component, as door_px does for the story doors (noted when moved)
         for x in ('exit', 'back'):
-            if x == 'exit' and lay.get('exitKeep'):
-                doubts.append('area %d: exit door %s kept as seen in the game (exitKeep: outside the entry component of our collision '
-                              'reading)' % (k, tuple(lay['exit'])))
+            if lay.get(x + 'Keep') and lay.get(x):
+                doubts.append('area %d: %s door %s kept on the original door (%sKeep: outside the entry component of our collision '
+                              'reading)' % (k, x, tuple(lay[x]), x))
                 continue
             if lay.get(x) and not (0 <= lay[x][1] < pc.lab.shape[0] and 0 <= lay[x][0] < pc.lab.shape[1] and pc.lab[lay[x][1], lay[x][0]] == lab0):
                 import numpy as np
@@ -1864,7 +1912,7 @@ def build_event_areas(sp):
                 doubts.append('area %d: %s door %s snapped to the walkable %s (%d units)' % (k, x, tuple(lay[x]), q, round(dd(q, lay[x]))))
                 lay[x] = list(q)
         lays[k] = lay
-        pp = [tp(lay.get(x)) for x in ('exit', 'back') if lay.get(x) and not (x == 'exit' and lay.get('exitKeep'))]
+        pp = [tp(lay.get(x)) for x in ('exit', 'back') if lay.get(x) and not lay.get(x + 'Keep')]
         pp += [tuple(p) for p in (lay.get('groups') or []) if p]
         pp += [tuple(p) for p in (lay.get('target') or [])] + [tuple(p) for p in (lay.get('chests') or [])]
         for p in pp:
@@ -1929,7 +1977,8 @@ def build_event_areas(sp):
         return q
     if back:
         for k in range(R):
-            bdoor[k] = keep_gap(k, bdoor[k], [entry[k], barr[k]], 'back door')
+            # a back door kept on the original door (backKeep, an island of our reading) stays there
+            bdoor[k] = bdoor[k] if lays[k].get('backKeep') else keep_gap(k, bdoor[k], [entry[k], barr[k]], 'back door')
             barr[k] = keep_gap(k, barr[k], [fwd[k], bdoor[k]] + [d for d, _ in doors[k][1:]], 'back arrival')
     # the team that guards a portal (area `shortcutGuard`: an enemy name of the area, khuxwiki «a portal behind the Cannon Guns»):
     # its centre in front of the portal, EXIT_KEEP..EXIT_KEEP+150 from it and nearer the entry than the portal, so the player meets

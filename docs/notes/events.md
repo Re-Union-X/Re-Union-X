@@ -3460,3 +3460,22 @@ Tester report: Pretenders that fight without being opened. In the original story
 - **Bench OK (07-12-2026, user, rev 463 / res 263):** EV-0112 01/03 Bazaar (wooden door, way back, dark portal vortex), Pretender mimics open as chests (I-405), «Be Our Guest!» shows its own boards when kept (I-404), «Welcome to the Jungle!» one KEPT card (I-403).
 - **Bench OK (07-12-2026, user, rev 463):** EV-0193 Dodging Darkness 4004156 (Flower Glade) and 4004157 (Path to the Chateau A): portals show the dark vortex (NPC 5528) with the exit arrow; the target pointer follows the normal route.
 - **Crowding check (07-12-2026, user, rev 463):** the 3 maps still flagged as severely crowded (4003796 EV-0083 Bazaar HSC, 4003948 EV-0106 Underground Waterway, 4003988 EV-0125 Warehouse Advanced) look fine in game; the flag stays informative. 4003796 exit not on a door: general fix in progress (exits on the room's original exit points).
+
+### I-397 follow-up 5: generated exits on real doors (07-12-2026)
+
+User bench (rev 463): EV-0083 4003796 «High Score Event: 11/18 - 11/24» had an exit in the middle of the Bazaar: Upper Level floor.
+Cause: with no original door of the room pair in our walk component (or none at all), `build_event_areas` fell back to a rule point
+(241 forward doors, 54 back doors on the 923 generated maps). `door_cands` now tries, in order: the original door of the pair
+(walk component), the world_links door, then **any original door of the room toward another room** (`original_any`: the farthest
+from the area's entry for a forward door, at least HUB_GAP from it so a one-door room keeps its door for the way back; the
+nearest for a way back), then the original door of the pair that our collision reading puts on an island of the room
+(`original_island`, kept where it is with `exitKeep` / `backKeep`, like the rooftop door the user stood at), and only then a rule
+point. Scratch regen of the 923 maps (`tmp/events/genmaps_fix/scratch/gen_door`, audit `door_audit.txt`): forward rule doors
+241 -> 19, back rule doors 54 -> 3, quests with a rule door 73 -> 16; 4003796: doors `original, rule, original_any, original,
+original` / back `original, rule, original_any, original, original_island` (the area-5 way back on the AG_0002_00_00 wooden door
+(1099,1548)). validate_maps (merged collision, I-371 jumps): 8 maps with an error against 28 live; new ones: 4003796 / 4003858 /
+4004160 on the wooden door the user reached (island false positive), 4004386 (CD_0003_00_01 way back (1455,632)) and 4005321
+(WL_0002_01_00 forward (2500,2555)) on island doors to check on the bench. Audit: exits off original doors 364 -> 308 rows,
+severe crowding 3 -> 2 quests (4003796, 4003948 out, 4004160 in). The remaining 22 rule doors (16 quests) are in one-door rooms
+(Storehouse AG_0001_15_00, Abandoned Building AG_0001_14_00, AG_0001_01_00: their only door is the way in) or branch / portal
+areas; list in `door_audit.txt`. Test: `test_gen_event_maps_orig.py` g) (`original_any`).

@@ -69,6 +69,12 @@ TWO = dict(base, stageId=4009903, room='C1', roomCodes=[R27], rooms=2, targetAre
 WL = dict(base, stageId=4009904, room='Fountain Square', roomCodes=[FS], rooms=2, targetArea=1, enemies=[[S(2)], [S(2)]], areas=[
     {'room': 'Fountain Square', 'roomCodes': [FS], 'enemies': [[S(2)]], 'chests': 0},
     {'room': '1st District', 'roomCodes': [D1], 'enemies': [[S(2)]], 'chests': 0}])
+# g) user bench 07-12 (EV-0083 4003796: an exit in the middle of the plaza): no original door R27 -> OC_0001_00_00 and no world_links pair, but
+# R27 has original doors toward other rooms ((1308, 952), (900, 980)): the forward door goes on the one farthest from the start, not on a rule point (R27 -> OC_0001_00_00,
+# another world: no world_links pair)
+ANY = dict(base, stageId=4009913, room='C1', roomCodes=[R27], rooms=2, targetArea=1, enemies=[[S(2)], [S(2)]], areas=[
+    {'room': 'C1', 'roomCodes': [R27], 'enemies': [[S(2)]], 'chests': 0},
+    {'room': 'Coliseum', 'roomCodes': ['OC_0001_00_00'], 'enemies': [[S(2)]], 'chests': 0}])
 # d) a room with no original map in the index: the old rule (leftmost walk point)
 NOIDX = dict(base, stageId=4009905, room='Fountain Square', roomCodes=[FS], rooms=1, enemies=[[S(1)]])
 # review 04-12: one area whose codes name no usable room -> the flat rule's room; its report keeps exact_room / drops as the flat
@@ -121,7 +127,7 @@ try:
     out = os.path.join(tmp, 'stage')
     poi = os.path.join(tmp, 'poi.json')
     json.dump({}, open(poi, 'w'))
-    json.dump([ONE, FLAT, TWO, WL, NOIDX, FALLB, SKIP] + CROWDS, open(os.path.join(tmp, 'events.json'), 'w'))
+    json.dump([ONE, FLAT, TWO, WL, NOIDX, FALLB, SKIP, ANY] + CROWDS, open(os.path.join(tmp, 'events.json'), 'w'))
     json.dump(INDEX, open(os.path.join(tmp, 'orig.json'), 'w'))
     cfg = {'rooms': os.path.join(HERE, 'story_rooms.json'), 'template': TEMPLATE, 'cls_dir': CLS, 'enemies': ENEMIES, 'out': out,
            'report': os.path.join(tmp, 'report.json'), 'poi': poi, 'events': os.path.join(tmp, 'events.json'),
@@ -207,6 +213,12 @@ try:
               'report: start source (%s, %s)' % (rep.get(ONE['stageId'], {}).get('start'), rep.get(NOIDX['stageId'], {}).get('start')))
         check(rep.get(TWO['stageId'], {}).get('doors') == ['original'] and rep.get(WL['stageId'], {}).get('doors') == ['world_links'],
               'report: door sources (%s, %s)' % (rep.get(TWO['stageId'], {}).get('doors'), rep.get(WL['stageId'], {}).get('doors')))
+    # g) any original door of the room before a rule point
+    s, ps = load(ANY['stageId'])
+    if s:
+        ex = ps[0]['exits'][0]
+        check(dd((ex['x'], ex['y']), (1308, 952)) <= 150 and rep.get(ANY['stageId'], {}).get('doors') == ['original_any'],  # farthest of R27's doors from the start
+              'no door toward the next room: an original door of the room toward another one (%s, %s)' % (ex, rep.get(ANY['stageId'], {}).get('doors')))
     # f) the narrow room: spread over the walkway, start kept free, chests on the original chest points (free space around them)
     rep = {x['stageId']: x for x in json.load(open(os.path.join(tmp, 'report.json'), encoding='utf-8'))}
     check(not rep.get(ONE['stageId'], {}).get('widePool') and not rep.get(FLAT['stageId'], {}).get('widePool'),
