@@ -681,4 +681,7 @@ var p=document.createElement('pre');p.id='probe';p.textContent=JSON.stringify(R)
   check(dN && /not built/i.test(dN) && !/no use/.test(dN), 'Adamantite not built: its own reason');
 }
 if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); }
+// user 07-12: on a catalogue list with the BACK bar the Keep note floats above the bar (it scrolled under it)
+{ const css = require('./special-pages').CSS; if (!css.includes('body.hb>.pinmsg{bottom:78px;z-index:6}')) { console.log('FAIL back bar note'); process.exitCode = 1; } }
+
 console.log('test-special-pages: OK');
