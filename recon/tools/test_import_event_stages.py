@@ -213,6 +213,19 @@ try:
     s_m, p_m = mapfile.load_stage({(MOWN, None): rd(gm[0]), **{(MOWN, k): rd(n) for k, n in enumerate(gm[1:])}}, MOWN)
     assert s_m['card_level_bonus'] == 600 and sm['card_level_bonus'] == 300
     assert [e['level'] for p in p_m for e in p['enemies']] == [e['level'] + 300 for p in pm for e in p['enemies']]
+    # I-397 (07-12-2026): EV-0218 day 3 on JP 708130 (card level 75, enemies at 75 and 250) at the quest level 100: listed in the
+    # real event_config.json levelShiftMixed under its own key (4004220), every enemy +25
+    cfg_mixed = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'server', 'event_config.json'), encoding='utf-8'))['levelShiftMixed']
+    assert {'4004220', '4004222', '4004224'} <= set(cfg_mixed), sorted(cfg_mixed)
+    DK, DOWN = 708130, 4004220
+    sd, pd = mapfile.load_stage(files, DK)
+    it_d = {'stageId': DOWN, 'key': DOWN, 'fromKey': DK, 'levelShift': {'from': 75, 'to': 100, 'delta': 25, 'mixed': True}, 'name': 'EV-0218 day 3'}
+    okd = ies.run([it_d], files, {p['room'] for p in pd}, {e['enemyId'] for p in pd for e in p['enemies']},
+                  {e['reward'] for p in pd for e in p['enemies']} | {c['reward'] for p in pd for c in p['chests']}, out)['stages'][0]
+    assert okd['status'] == 'imported' and okd['levelShifted'] is True, okd
+    gd = sorted(n for n in os.listdir(os.path.join(out, 'stage')) if str(DOWN) in n)
+    s_d, p_d = mapfile.load_stage({(DOWN, None): rd(gd[0]), **{(DOWN, k): rd(n) for k, n in enumerate(gd[1:])}}, DOWN)
+    assert s_d['card_level_bonus'] == 100 and sorted({e['level'] for p in p_d for e in p['enemies']}) == [100, 275]
     ies.run([], files, set(), set(), set(), out)
     # part sources (Task 4 follow-up, dedup stubs): The Ultimate Test 740911 has its STG but no part 0 in the dump; part 0 is the
     # byte copy of 740920_00 (same Master). Filled byte for byte, reported; a part the copy holds is never replaced; without the
