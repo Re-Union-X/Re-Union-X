@@ -719,7 +719,10 @@ function hscSection(e, ctx) {
   const medals = [...(h.bonusMedals || [])].sort((a, b) => (a.display || 4) - (b.display || 4));
   const medalName = (m) => m.name || (ctx.itemName && ctx.itemName({ type: 3, id: m.medalId, num: 1 })) || `Medal ${m.medalId}`;
   const bonus = medals.length
-    ? '<h3>Score bonus medals</h3><p class="n">A medal of this list in your deck raises the score of every run by its bonus (the original list of the event).</p>'
+    ? '<h3>Score bonus medals</h3><p class="n">A medal of this list in your deck raises the score of every run by its bonus (the original list of the event).'
+      // user 07-12 (bench): kept mid-session, the marks of the Medal List stayed +0% until the next login (the client takes the
+      // master only at a login whose revision changed, server.js startSession hscListSig)
+      + ' The bonus marks of the Medal List, the Medal details and the <b>Score</b> sort follow the High Score Challenges open at your login: after you keep this one, they appear at your <b>next login</b> (the game downloads its data again).</p>'
       + `<table class="tt hs kn1 kg2"><tr class="hh"><th>Medal</th><th>Bonus</th><th>Shown in</th></tr>${medals.map((m) => `<tr class="bm"><td>${esc(medalName(m))}</td><td data-l="Bonus">+${m.rate / 100}%</td>`
       + `<td data-l="Shown in">${m.display ? `Deck slot ${m.display}` : 'Medals list'}</td></tr>`).join('')}</table>`
     : pct.length ? `<p class="n">Score-bonus medals of the original event (${pct.map((x) => `+${x}%`).join(', ')}): not built yet.</p>` : '';

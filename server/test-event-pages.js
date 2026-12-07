@@ -921,6 +921,8 @@ const tests = {
     const rows = [...sec.matchAll(/<tr class="bm">([\s\S]*?)<\/tr>/g)].map((m) => m[1].replace(/<[^>]+>/g, '|').replace(/\|+/g, '|'));
     assert.deepStrictEqual(rows, ['|6★ Cloud|+26%|Deck slot 1|', '|6★ Sephiroth|+23.5%|Deck slot 2|', '|6★ Yuffie|+15%|Medals list|']);
     assert.ok(!/not built yet/.test(sec), 'no «not built yet» line with a medal list');
+    // user 07-12: the Medal List marks of a kept HSC appear at the next login
+    assert.ok(/<b>Score<\/b> sort[^<]*<b>next login<\/b>/.test(sec), 'next-login note for the Medal List marks');
   },
   // I-359 (user rulings 02-12-2026): KIND of the Event Quests (index field `kind`, event-kinds.js) under TYPE, only the kinds of the
   // listed entries, each chip with its count of listed entries; the khuxwiki Event list line; shown when TYPE is All or Event
