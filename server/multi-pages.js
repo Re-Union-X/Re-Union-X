@@ -221,7 +221,7 @@ function catalogPage(events = [], ctx = {}) {
       + ` data-p="${gameYearOf(e.from)}" data-prog="${done ? 'done' : 'todo'}" data-boards="${bs}" data-search="${esc(`${dateRange(e)} | ${e.eventKey}${bl.map((b) => (b.name ? ` | ${b.name}` : '')).join('')}`)}">`
       // the left column: the event card, its Cross Board cards under it (as the Coliseum Catalog rows)
       + `<div class="lc"><a class="im" href="${esc(href)}"><img width="320" height="70" src="${imgOf(ctx, e.eventKey)}" alt="" loading="lazy" onerror="kxNi(this)"><span class="ktab">KEPT</span></a>${ctx.boardsOfEvent ? boardStrip(bl) : ''}</div>`
-      + `<div class="info"><a class="nm" href="${esc(href)}">${name}${boardMark(bs)}</a><div class="d">${esc(dateRange(e))} · ${plural((e.rows || []).length, 'room schedule')}</div>`
+      + `<div class="info"><a class="nm" href="${esc(href)}">${name}${boardMark(bs)}</a><div class="d">${esc(dateRange(e))}</div>`
       + `<div class="pg${done ? '' : ' no'}">${esc(progressText(pr))}</div>${nb ? `<div class="pg">${plural(nb, 'Cross Board')}</div>` : ''}${st.pill}${replaces}${button}</div><a class="go" href="${esc(href)}" aria-label="Details">›</a></div>\n`;
   }).join('');
   const js = JS.replace('__PILL__', () => JSON.stringify(PILLS));
@@ -250,7 +250,7 @@ function catalogPage(events = [], ctx = {}) {
 }
 
 // The detail page of an event (GET /web/multi/event/<eventKey>[?from=catalog], user 07-12), as the Coliseum season page
-// (colosseum-pages.js detailPage): the «On this server» box with the state and Keep / Remove, then the sections Event, Room schedules,
+// (colosseum-pages.js detailPage): the «On this server» box with the state and Keep / Remove, then the sections Event,
 // Quests and Cross Boards (detail-cards.js section cards). ctx as catalogPage, plus servedIds [multiStageId] (the served quests),
 // stageInfo(id) -> {objective (the clear mission of the multiStage row), cleared} and fromCatalog (the BACK bar). Unknown key: null.
 const WHY = { pinned: 'Union Cross plays this event until you remove it, whatever your Story week.',
@@ -279,18 +279,10 @@ function detailPage(events, key, ctx = {}) {
   const progress = !pr.total ? cards.mu('No quest served') : done ? cards.yes(`All ${plural(pr.total, 'quest')} cleared`)
     : `Cleared <span class="rd">${pr.cleared}</span> of ${plural(pr.total, 'quest')}`;
   const kv = [['Dates', `<b>${esc(dateRange(e))}</b>`], ['Game year', esc(GAME_YEARS[gameYearOf(e.from)].name)],
-    ['Room schedules', `<b>${(e.rows || []).length}</b>`], ['Your progress', progress]]
+    ['Your progress', progress]]
     .map(([a, v]) => `<tr><th>${a}</th><td>${v}</td></tr>`).join('');
-  // Room schedules: one line per row of the event (its days and the quests it serves)
+  // no Room schedules section (user 07-12: the original time slots of the event are of no use to the player)
   const served = ctx.servedIds || [];
-  const sched = (e.rows || []).map((r) => {
-    const ids = stagesOf({ rows: [r] }, served);
-    const day = (t) => niceDay(String(t || '').slice(0, 10));
-    const span = String(r.end || '') >= '2030' ? `From ${day(r.start)}` : `${day(r.start)} – ${day(r.end)}`;
-    return `<tr><td class="nw"><span class="rd">${esc(span)}</span></td><td>${ids.length ? plural(ids.length, 'quest') : cards.mu('No quest served')}</td></tr>`;
-  }).join('');
-  const schedules = sched ? `<table class="tt"><tr><th>Days</th><th>Quests served</th></tr>${sched}</table>`
-    + '<p class="n">A room picks one of the quests of its schedule at random, with the original weights.</p>' : '';
   // Quests: the served quests of the event, their clear mission and whether the player cleared them
   const ids = stagesOf(e, served);
   const qrows = ids.map((id) => {
@@ -310,7 +302,6 @@ function detailPage(events, key, ctx = {}) {
   return PAGE_HEAD(title, CSS + DETAIL_CSS + RULE_CSS + SRV_CSS + FOLD_CSS + UC_DETAIL_CSS) + `<body${back ? ' class="hb"' : ''}>`
     + `<script>${NI_JS}${BOARD_NC_JS}</script><h1>${esc(title)}</h1><img class="banner" width="640" height="140" src="${imgOf(ctx, e.eventKey)}" alt="" onerror="kxNi(this)">${box}`
     + cards.section('event', 'weekday', 'Event', `<table class="kv">${kv}</table>`)
-    + (schedules ? cards.section('rooms', 'camp', 'Room schedules', schedules) : '')
     + cards.section('quests', 'skill', 'Quests', quests)
     + (ctx.boardsOfEvent ? cards.section('boards', 'bdone', 'Cross Boards', boards) : '')
     + `<p class="n">The Union Cross Catalog is an addition of this server: in the original game an event was played only in its own weeks.</p>${back}<script>${keepJs(BASE, 'event', WHERE)}</script></body></html>`;

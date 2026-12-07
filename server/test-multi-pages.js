@@ -156,7 +156,7 @@ run('detail_page', () => {
   assert.ok(html.includes('src="/web/multi/img/v2/evA.png"'), 'banner');
   assert.ok(html.includes('Kept: Union Cross plays this event') && html.includes('data-pin="/web/multi/unkeep"'), 'kept: Remove');
   assert.ok(html.includes('Jun 26, 2017 – Jul 16, 2017') && html.includes('Cleared <span class="rd">1</span> of 2 quests'), 'Event section');
-  assert.ok(html.includes('<h2>Room schedules</h2>') && html.includes('2 quests</td>'), 'room schedules');
+  assert.ok(!html.includes('Room schedules') && !html.includes('room schedule'), 'no room schedules (user 07-12)');
   assert.ok(html.includes('<span class="tn">501</span></td><td>Defeat the &lt;target&gt; enemy!</td>') && html.includes('Not cleared yet'), 'quests');
   assert.ok(!html.includes('<span class="tn">503</span>'), 'only the quests of the event');
   assert.ok(html.includes('<h2>Cross Boards</h2>') && html.includes('Cross Coins still needed') && html.includes('3,100 Cross Coins'), 'boards table');
