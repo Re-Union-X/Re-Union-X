@@ -2302,15 +2302,21 @@ function patch(masterDir, opts = {}) {
     sphere: out.sphere, sphereArray: out.sphereArray, sphereMasu: out.sphereMasu, ...Object.fromEntries(Object.keys(HSC_TABLES).map((t) => [t, out[t]])) };
   const clashR = out.reward.find((r) => master.reward.some((m) => m.rewardId === r.rewardId));
   if (clashR) throw new Error(`events: reward row ${clashR.rewardId} is in the master already`);
-  // reward and sphere tables: written when the file is there, or when there are rows to add
-  for (const [t, rows] of Object.entries(added)) if (!(t in had) || had[t] || rows.length) fs.writeFileSync(path.join(masterDir, `${t}.json`), JSON.stringify([...master[t], ...rows]));
-  fs.mkdirSync(gameData, { recursive: true });
-  const own = Object.fromEntries(Object.entries(added).map(([t, rows]) => [t, rows.map((r) => r[keyOf[t]])]));
+  // I-397: every check before the first write (a run stopped by the POI check had written its master rows already, so the next run
+  // found them «not ours» in its id ranges)
   // POI of the served event maps into stage_poi.json (the server reads an event stage's POI by its stageBinId)
   const poiFile = path.join(gameData, 'stage_poi.json');
   const poiAll = readJson(poiFile, {});
   for (const k of prev.poi || []) delete poiAll[k];
-  for (const k of Object.keys(out.poi)) if (k in poiAll) throw new Error(`events: stage_poi.json key ${k} is not ours (map of another stage)`);
+  // a key in our own stage id range (config.stageBase..stageMax) is ours whoever wrote it: a quest whose generated map
+  // (gen_story_maps.py merges its POI here, build-resources.ps1) now has an imported copy under the same key (I-397: EV-0210 507060
+  // 4004190 became a levelShifted JP twin) takes it over; any other key of another stage stops the run
+  const ours = (k) => Number(k) >= config.stageBase && Number(k) <= config.stageMax;
+  for (const k of Object.keys(out.poi)) if (k in poiAll && !ours(k)) throw new Error(`events: stage_poi.json key ${k} is not ours (map of another stage)`);
+  // reward and sphere tables: written when the file is there, or when there are rows to add
+  for (const [t, rows] of Object.entries(added)) if (!(t in had) || had[t] || rows.length) fs.writeFileSync(path.join(masterDir, `${t}.json`), JSON.stringify([...master[t], ...rows]));
+  fs.mkdirSync(gameData, { recursive: true });
+  const own = Object.fromEntries(Object.entries(added).map(([t, rows]) => [t, rows.map((r) => r[keyOf[t]])]));
   if ((prev.poi || []).length || Object.keys(out.poi).length) {
     fs.writeFileSync(poiFile, JSON.stringify(Object.fromEntries(Object.entries({ ...poiAll, ...out.poi }).sort((a, b) => Number(a[0]) - Number(b[0])))));
   }

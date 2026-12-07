@@ -507,7 +507,29 @@ const tests = {
     fs.writeFileSync(path.join(gd, 'stage_poi.json'), JSON.stringify({ 1010: {}, 700001: { chests: [], enemies: [] } }));
     const idx3 = JSON.parse(fs.readFileSync(path.join(gd, 'events.json'), 'utf8'));
     fs.writeFileSync(path.join(gd, 'events.json'), JSON.stringify({ ...idx3, own: { ...idx3.own, poi: [] } }));
+    const before = fs.readdirSync(md).map((f) => fs.readFileSync(path.join(md, f), 'utf8'));
     assert.throws(() => me.patch(md, opts), /not ours/);
+    // I-397: a stopped run writes nothing (its master rows would be «not ours» to the next run)
+    assert.deepStrictEqual(fs.readdirSync(md).map((f) => fs.readFileSync(path.join(md, f), 'utf8')), before);
+    fs.rmSync(dir, { recursive: true, force: true });
+  },
+  // I-397: a stage_poi.json key in our stage id range (a quest's old generated map, now served on an imported copy under the same
+  // key: EV-0210 507060 4004190) is taken over; a key outside the range still stops the run (patch_poi_and_rewards)
+  patch_poi_own_range_taken_over() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'khux-events-'));
+    const md = path.join(dir, 'master'), gd = path.join(dir, 'game_data');
+    fs.mkdirSync(md); fs.mkdirSync(gd);
+    for (const [t, rows] of Object.entries({ ...master(), reward: [{ rewardId: 1 }] })) fs.writeFileSync(path.join(md, `${t}.json`), JSON.stringify(rows));
+    const st = String(CONFIG.stageBase + 1);
+    fs.writeFileSync(path.join(gd, 'stage_poi.json'), JSON.stringify({ 1010: {}, [st]: { chests: [], enemies: [{ uid: 9 }] } }));
+    const shifted = quest(702301, 1, [501], { map: { key: 68710, stageBinId: 0, status: 'ok', source: 'jpTwin', jpTwinOf: 702301, levelShifted: { from: 25, to: 20, delta: -5 } } });
+    const maps = { status: new Map([[Number(st), { status: 'imported', levelShifted: true, fromKey: 68710 }]]), poi: { [st]: { chests: [], enemies: [{ uid: 2, enemyId: 501, reward: 1, map: 0 }] } } };
+    me.patch(md, { records: [record('E-P', [shifted])], config: CONFIG, gameDataDir: gd, idsFile: path.join(dir, 'event_ids.json'), maps });
+    const idx = JSON.parse(fs.readFileSync(path.join(gd, 'events.json'), 'utf8'));
+    assert.ok(idx.entries[0].quests[0].stageId === Number(st) && idx.entries[0].quests[0].served, JSON.stringify(idx.entries[0].quests[0]));
+    const poi = JSON.parse(fs.readFileSync(path.join(gd, 'stage_poi.json'), 'utf8'));
+    assert.deepStrictEqual(poi[st].enemies.map((e) => e.uid), [2]);
+    assert.ok('1010' in poi);
     fs.rmSync(dir, { recursive: true, force: true });
   },
   // ---- Events Part 2 (gem quests), Task 3 ----
