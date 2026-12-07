@@ -3430,3 +3430,21 @@ Test `test_gen_story_maps_events.py`: the portal never reads shorter than the ch
 
 Tester report: keeping EV-0042 «Welcome to the Jungle!» (the «Jungle Book Event!» card) listed two identical KEPT cards. The event runs two weeks with one row per day (14 rows, the same 2 quests); `keptCards` lists the rows of today's PT weekday, so the week-1 and week-2 rows of that weekday both matched. Now one card per quest set (the first row in index order). Same on EV-1075, EV-1111, EV-1148, EV-1189, EV-1224, EV-1271 («Time Missions!»). Server code only (routes-events.js), test `kept_two_weeks_one_card`.
 - **I-397 follow-up 4 (07-12-2026, user bench, patch #33):** EV-0112 01/03 Bazaar (4003962): the rooftop door to Merchant's Dwelling had no original source (rule: right edge of the rooftop, 3040,1120). The user stood at the right door; the bench screenshot matched on the stitched room art (TM_CCOEFF_NORMED 0.848, 0.5625 frame px per map unit) gives the feet at (1064,1551). Our collision reading keeps that ledge as an island (x 1035-1080) apart from the entry component (the client reaches it, probably dropping from the walkway above, which the jump reading does not model): new layout keys in `gen_story_maps.py`: `exitKeep` (an exit seen reached in game: no snap, no reachability assert; noted in the doubts) and `portalAt` (the area's other doors in next order on a walk grid point, else the farthest-point rule). Record: area 0 exit (1060,1556) + exitKeep, portalAt [(280,1760)] (the portal stays beside its Cannon Gun), area 1 backArrive (720,1595) (the island is too short for an arrival 120 from the door). validate_maps (I-371 reading) reports «exit (1060,1556) unreachable» on part 0: a known false positive of our collision reading. Test: portalAt swap + exitKeep in test_gen_story_maps_events.py.
+
+### I-397 follow-up 4: the dark vortex on wiki portals (07-12-2026)
+
+User ruling 07-12: a portal off the room chain (a khuxwiki «portal», e.g. «There's a portal behind the Cannon Guns that leads
+straight to the Target enemy») shows the dark vortex with the exit arrow inside, as in the original, not a plain arrow.
+- **Original evidence.** The JP 4.3.1 warp maps 711050 (DB_0008_00_00), 711040 (AG_0003_09_00), 711020 (CD_0012_02/03),
+  706830 (DG_0200_27_00) and 69720 (DG_0100_02_00) place the vortex as an NPC record of the MAP part: id **5528**, type 4,
+  facing 1, no talk, on the exit (91 exit/vortex pairs, median offset +4, +11; +5, -10 over the Corridor of Darkness rooms,
+  I-260). **5529** (the white vortex) stands about 160 left of the arrival point in the multi-part warp maps (12 pairs,
+  -130..-200, -2..-26). Both are already served (I-260, benched 11-11): no resource import.
+- **Generator** (`gen_story_maps.py build_event_areas`, code in commit f6bf2296, whose message is about I-402): on a portal chain
+  every portal exit (`doors[k][1:]`) gets 5528 at (+5, -10); the chain doors and the way back get none. No 5529: the portal lands
+  on the area's ordinary arrival point (shared with the chain door), where a white vortex would mark the normal entrance too.
+  Test `test_gen_story_maps_events.py` (portal map EVD now on a non-corridor room: one 5528 on the portal, none elsewhere).
+- **Scratch regen** of the 11 portal maps (4003962, 4003992, 4004155-4004161, 4004280, 4004284): one vortex each, on its
+  portal exit; validate_maps with the merged collision dirs and the I-371 reading 0 errors (the standard one only the known
+  rooms_gen false positives of 4003962 / 4004156 / 4004157 / 4004160); audit: no new flag. Live: build-resources -Append, master,
+  revision bump, update-resources (no record or import change).
