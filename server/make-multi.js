@@ -227,10 +227,18 @@ function build(src, have) {
     }
   }
   events.sort((a, b) => a.from.localeCompare(b.from) || a.eventKey.localeCompare(b.eventKey));
-  // name: the wiki period holding the event's first start (Pacific day); the latest such period when two overlap
+  // name: the wiki period that overlaps the event's rows (Pacific days, first start .. last end) the most days; ties: the later period.
+  // User 07-12: by the first start day alone, «Get Final Fantasy Booster» (wiki from 2018-02-23; rows from 2018-02-22 PT, as its banner
+  // «2/22 5:00 PM») took the name of the period still open that day, «Heart-Shaped Sunglasses, Booster (Final Form Sora)»
+  const DAYMS = 86400000;
   for (const e of events) {
     const day = ymd(Math.min(...e.rows.map((r) => ms(r.start))) - PT_SHIFT);
-    let hit = (have.wiki || []).filter((p) => p.from <= day && day <= p.to).sort((a, b) => b.from.localeCompare(a.from))[0];
+    // rows end at hh:59:59 UTC just before a Pacific midnight (07:59:59 in winter, 06:59:59 in summer): one hour more back keeps the
+    // end on its own Pacific day in both seasons («Union Cross 17» 2020-12-29..12-31 would otherwise count a day of «Vs ... Xigbar»)
+    const last = ymd(Math.max(...e.rows.map((r) => ms(r.end))) - PT_SHIFT - 3600000);
+    const overlap = (p) => Math.max(0, (Date.parse(p.to < last ? p.to : last) - Date.parse(p.from > day ? p.from : day)) / DAYMS + 1);
+    let hit = (have.wiki || []).map((p) => ({ p, n: overlap(p) })).filter((x) => x.n > 0)
+      .sort((a, b) => b.n - a.n || b.p.from.localeCompare(a.p.from)).map((x) => x.p)[0];
     // none (the first launch row starts 2017-03-20, the wiki period of «Union Cross β Ver» 2017-04-06): the earliest period that
     // starts inside the event's first row
     if (!hit) {

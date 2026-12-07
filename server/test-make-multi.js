@@ -272,5 +272,19 @@ run('names_from_wiki', () => {
   assert.deepStrictEqual(byKey, { AAA: 'Get Moogle Avatar Parts!', BBB: 'Union Cross 4', CCC: undefined, DDD: 'Defeat Flame Core!', EEE: 'Get Moogle Avatar Parts!' });
 });
 
+// user 07-12: the name is the wiki period that overlaps the event's rows the most, not the one holding its first start day
+// («Get Final Fantasy Booster» wiki 02-23, rows from 02-22 17:00 PT, was named after the period still open that day); a row
+// ending 07:59:59 UTC (23:59 PST) stays on its Pacific day («Union Cross 17» 12-29..12-31 inside «Vs ... Xigbar» 12-28..01-03)
+run('names_by_largest_overlap', () => {
+  const w = [{ name: 'Heart-Shaped Sunglasses', from: '2018-02-12', to: '2018-02-22' }, { name: 'Get Final Fantasy Booster', from: '2018-02-23', to: '2018-03-08' },
+    { name: "Vs Organization XIII's Xigbar", from: '2020-12-28', to: '2021-01-03' }, { name: 'Union Cross 17', from: '2020-12-29', to: '2020-12-31' }];
+  const r = build(src([
+    row(1, '2018-02-23 01:00:00', { bannerUrl: 'https://x/img/FFB', endTime: '2018-03-09 00:59:59' }),
+    row(2, '2020-12-29 08:00:00', { bannerUrl: 'https://x/img/U17', endTime: '2021-01-01 07:59:59' }),
+  ], [stage(100)]), have([100], [], null, { wiki: w }));
+  const byKey = Object.fromEntries(r.events.map((e) => [e.eventKey, e.name]));
+  assert.deepStrictEqual(byKey, { FFB: 'Get Final Fantasy Booster', U17: 'Union Cross 17' });
+});
+
 console.log(failed ? `test-make-multi: ${failed} FAILED` : 'test-make-multi: OK');
 process.exit(failed ? 1 : 0);
