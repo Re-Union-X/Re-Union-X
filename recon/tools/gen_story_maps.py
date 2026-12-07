@@ -1670,7 +1670,10 @@ def apply_layout(folder, sp):
 # optional, read on original maps of the same room by the private builder; every point must be reachable from the area's entry):
 # start [x, y] (area 0), arrive [x, y] (entry of area k > 0), exit [x, y] (forward door), back [x, y] + backArrive [x, y] (door of
 # the way back and the arrival next to the previous area's forward door), exitAngle / backAngle, arriveFacing / backArriveFacing
-# (1 or 2; the originals' 0 -> the side rule of build_multi, validate_maps wants 1 or 2) / startFacing, groups
+# (1 or 2; the originals' 0 -> the side rule of build_multi, validate_maps wants 1 or 2) / startFacing, exitKeep true (the exit was
+# seen reached in the game on a ledge our collision reading leaves out of the entry's component, user bench 07-12-2026 EV-0112 01/03:
+# kept where it is, no snap, no reachability check), portalAt [[x, y]...] (the area's other doors in next order, a grid point of
+# its walk; else the farthest-point rule), groups
 # [[x, y] | null per normal group], target [[x, y] target, then its escorts], arena, chests [[x, y]...]. Without them: area 0 starts
 # at the room's walk start, area k > 0 is entered next to its walk start (the back door), the forward door is the farthest point
 # from the entry, groups along the walking distance, the target at the farthest point, chests as build_part. An exit closer than
@@ -1846,6 +1849,10 @@ def build_event_areas(sp):
         # a door of an original map sits at the room's edge, often outside the walkable component (free space > reach_radius):
         # snapped to the nearest pixel of the entry's component, as door_px does for the story doors (noted when moved)
         for x in ('exit', 'back'):
+            if x == 'exit' and lay.get('exitKeep'):
+                doubts.append('area %d: exit door %s kept as seen in the game (exitKeep: outside the entry component of our collision '
+                              'reading)' % (k, tuple(lay['exit'])))
+                continue
             if lay.get(x) and not (0 <= lay[x][1] < pc.lab.shape[0] and 0 <= lay[x][0] < pc.lab.shape[1] and pc.lab[lay[x][1], lay[x][0]] == lab0):
                 import numpy as np
                 ys, xs = np.nonzero(pc.lab == lab0)
@@ -1854,7 +1861,8 @@ def build_event_areas(sp):
                 doubts.append('area %d: %s door %s snapped to the walkable %s (%d units)' % (k, x, tuple(lay[x]), q, round(dd(q, lay[x]))))
                 lay[x] = list(q)
         lays[k] = lay
-        pp = [tp(lay.get(x)) for x in ('exit', 'back') if lay.get(x)] + [tuple(p) for p in (lay.get('groups') or []) if p]
+        pp = [tp(lay.get(x)) for x in ('exit', 'back') if lay.get(x) and not (x == 'exit' and lay.get('exitKeep'))]
+        pp += [tuple(p) for p in (lay.get('groups') or []) if p]
         pp += [tuple(p) for p in (lay.get('target') or [])] + [tuple(p) for p in (lay.get('chests') or [])]
         for p in pp:
             assert pc(*p) == lab0, 'stage %s: area %d layout point %s not reachable from the entry %s in %s' % (sid, k, p, entry[k], folders_[k])
@@ -1864,11 +1872,18 @@ def build_event_areas(sp):
     # the other doors of a branch area (next[1:]): far from the entry and HUB_GAP apart from its other doors (fewer apart: the
     # farthest points left); doors[k] = [(point, area)] in next order
     doors = []
+    pc_ok = lambda k, p: p in dists[k]  # noqa: E731  (a grid point of the area's walk)
     for k in range(R):
         ds = [(fwd[k], nxt[k][0])] if nxt[k] else []
         for j, n in enumerate(nxt[k][1:], 1):
             if (k, j) in branch_pts:
                 ds.append((branch_pts[(k, j)], n))
+                continue
+            # layout portalAt [[x, y]...] (the other doors of the area in next order, user bench 07-12 EV-0112 01/03: with the forward
+            # door moved off the farthest point the portal would have taken it, away from its Cannon Gun team)
+            pa = (lays[k].get('portalAt') or [])
+            if j - 1 < len(pa) and pa[j - 1] and pc_ok(k, tuple(pa[j - 1])):
+                ds.append((tuple(pa[j - 1]), n))
                 continue
             taken = [d for d, _ in ds]
             cand = sorted(dists[k], key=lambda p: (-dists[k][p], p))

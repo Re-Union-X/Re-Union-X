@@ -263,6 +263,33 @@ try:
             d_fwd = ((bx['arrive_x'] - fx['x']) ** 2 + (bx['arrive_y'] - fx['y']) ** 2) ** 0.5
             d_por = ((bx['arrive_x'] - px['x']) ** 2 + (bx['arrive_y'] - px['y']) ** 2) ** 0.5
             check(d_fwd <= 400, 'way back into area 0 next to its forward door (%d units; portal %d)' % (d_fwd, d_por))
+            # user bench 07-12 (EV-0112 01/03, patch #33): layout portalAt keeps the portal on its point when the forward door moves
+            # (here the two swapped), and exitKeep keeps an exit seen reached in the game where our collision reading has no path
+            EVE, EVF = 4009992, 4009993
+            eve = json.loads(json.dumps(evd))
+            eve['stageId'] = EVE
+            eve['areas'][0]['layout'] = {'exit': [px['x'], px['y']], 'portalAt': [[fx['x'], fx['y']]]}
+            evf = json.loads(json.dumps(evd))
+            evf['stageId'] = EVF
+            evf['areas'][0]['layout'] = {'exit': [5, 5], 'exitKeep': True}
+            json.dump([eve, evf], open(os.path.join(tmp, 'eventse.json'), 'w'))
+            oute = os.path.join(tmp, 'oute')
+            os.makedirs(oute, exist_ok=True)
+            cfge = dict(cfga, out=oute, report=os.path.join(tmp, 'reporte.json'), events=os.path.join(tmp, 'eventse.json'))
+            json.dump(cfge, open(os.path.join(tmp, 'cfge.json'), 'w'))
+            re_ = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'gen_story_maps.py'), os.path.join(tmp, 'cfge.json')],
+                                 capture_output=True, text=True, encoding='utf-8', errors='replace')
+            check(re_.returncode == 0, 'portalAt / exitKeep run exit %d: %s' % (re_.returncode, re_.stderr[-800:]))
+            fe = lambda sid: os.path.join(oute, 'mappoi_stg%d_00.bin' % sid)  # noqa: E731
+            if os.path.exists(fe(EVE)) and os.path.exists(fe(EVF)):
+                pe = mapfile.parse_map(open(fe(EVE), 'rb').read(), 0)
+                got = sorted((e['dest_part'], e['x'], e['y']) for e in pe['exits'])
+                check(got == sorted([(1, px['x'], px['y']), (3, fx['x'], fx['y'])]), 'portalAt: portal on its point, chain door on the layout exit (%s)' % got)
+                pf = mapfile.parse_map(open(fe(EVF), 'rb').read(), 0)
+                kf = [(e['x'], e['y']) for e in pf['exits'] if e['dest_part'] == 1]
+                check(kf == [(5, 5)], 'exitKeep: the exit is not snapped (%s)' % kf)
+            else:
+                check(False, 'portalAt / exitKeep maps not written')
             # user 07-12: the portal shows the purple vortex 5528 around its arrow (+5, -10, as the original warp maps), the chain
             # door and the other parts none; no white 5529 (the portal lands on the area's ordinary arrival point)
             v0 = [(x['id'], x['x'], x['y']) for x in pd_[0]['npcs']]
