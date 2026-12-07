@@ -1257,9 +1257,9 @@
   "I-402": {
    "thread": "1579515481495314474",
    "msg": "1579515481495314474",
-   "group": "OPEN",
-   "hash": "7f2289185cc1c442",
-   "name": "I-402 · CLOSED 07-12"
+   "group": "CLOSED",
+   "hash": "33f12a97db030481",
+   "name": "I-402 · Quest 466: the rain overlay is shifted left and leaves a strip on the right (wide screens)"
   }
  }
 }
