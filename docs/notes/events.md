@@ -2729,7 +2729,7 @@ or arrival, 98 multi-part quests with misplaced exits, 274 starts away from ever
   e crowding / f grid coverage / g chests with the room jumps): 69 quests change (28 wide pool, 44 team gap); severe crowding (bunched
   teams on < 35% of the original span) 6 -> 1 quest, any crowding flag 46 -> 33, team centres closer than 150 335 pairs / 62 quests
   -> 1 / 1, enemy inside hitRadius of a start 1 -> 0, quests with fewer chests than their entry 3 -> 0 (4003976 had 1 of 3), chests
-  unreachable or against a wall 0 -> 0. Left: 4003964 Daily Challenge (OC_0001_00_00, 21 enemies in 4 teams between the start and
+  unreachable or against a wall 0 -> 0. User check 07-12-2026: «WORLD OF FINAL FANTASY Event!» (EV-0121, 4003976-78) OK on the bench. Left: 4003964 Daily Challenge (OC_0001_00_00, 21 enemies in 4 teams between the start and
   the exit in the middle of the room) and soft flags in rooms the grid covers (3 teams near the entry of a small room).
 - Tests: `test_gen_event_maps_orig.py` (a-f on fixtures with their original points; f = the narrow room and the team gap), `test_orig_room_points.py`,
   `test_make_jp_rooms.py` (original tiles), test-make-events.js `gen_chest_objective_needs_chests`, `gen_caution_kinds`,
