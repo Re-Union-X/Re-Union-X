@@ -3165,6 +3165,11 @@ function respondStageClear(res, req) {
       try { counter = beginnerSwitch.counterOf((eventRoutes().entryOfStage(stageId) || {}).censusId); } catch (e) { console.log(`[missions] event of ${stageId}: ${e.message}`); }
       if (counter) missionCount(counter, 1);
     }
+    if (isSpecialStage(stageId)) {
+      let sc = null;
+      try { sc = specialMissionCounter(stageId); } catch (e) { console.log(`[missions] special of ${stageId}: ${e.message}`); }
+      if (sc) missionCount(sc, 1); // 36 / 37 Beginner special-quest missions (I-401)
+    }
     missionCount('lux', lux);
     missionCount('enemy', Number(req?.enemyDeadNumber) || 0); // Limited «Defeat 100 enemies»
     weeklyLux(lux);
@@ -3686,7 +3691,11 @@ function userTitlesData() {
 // 35 (Beginner «Draw Medal x N»): un'unita' per ogni POST /gacha/draw riuscita, di qualunque taglia (respondGachaDraw).
 // 38 / 45 (Beginner «Proud Quest» / «Tutorial», I-348 part 5): one per clear of a quest of those events (beginner-switch.js)
 // 42 (Beginner 1032 «Complete event quest x 10», tester report 07-12: it never moved): one per clear of an event quest (respondStageClear)
-const MISSION_COUNTER = { 1: 'quest', 3: 'raid', 6: 'raid', 4: 'lux', 9: 'lux', 12: 'union', 44: 'union', 28: 'pvp', 50: 'enemy', 35: 'draw', 42: 'event', ...beginnerSwitch.MISSION_COUNTERS };
+// 36 / 37 (Beginner 1011 «Complete special quest for EXP Medals of all attributes x 5», 1012 «... materials for all Keyblades x 5»,
+// I-401 audit 07-12): one per clear of a Special quest of the family SQ01 «EXP Medals: Power / Magic / Speed» / SQ07 «Keyblade
+// Materials: ...» (SPECIAL_MISSION_FAMILY), as 38 counts a clear of any Proud Quest; 43 (1033 «Complete Coliseum round x 10»): one
+// per round paid by /colosseum/clear (routes-colosseum.js onRoundsCleared)
+const MISSION_COUNTER = { 1: 'quest', 3: 'raid', 6: 'raid', 4: 'lux', 9: 'lux', 12: 'union', 44: 'union', 28: 'pvp', 50: 'enemy', 35: 'draw', 36: 'expSpecial', 37: 'kbSpecial', 42: 'event', 43: 'colosseum', ...beginnerSwitch.MISSION_COUNTERS };
 // Limited (missionType 4, make-limited-missions.js): una campagna mensile dei Lux e una breve
 // settimanale a rotazione, dall'ORA REALE (quella del server riparte dal 15-5-2021 a ogni avvio:
 // la rotazione resterebbe ferma). Il periodo di una riga = numero del mese/della settimana reale,
@@ -3766,9 +3775,9 @@ function limitedUnlocked(g) {
 // Attack Bonus al massimo del tier, 39 livello del Nova (= Guilt Burst, userPoint.guiltBurstLv: +1 alla prima guilt di
 // ogni medaglia, +5 alla prima guilt massima), 40 rango dello Spirit (rango della Gear di pet.js, 17 gradini da petRank).
 // 41 Proud Mode: Proud superate fino alla 3 (I-200).
-// 35 (Draw Medal) e' un contatore ('draw'). 36-38 e 42-44 (quest speciali, eventi, Colosseo, Union Cross) non
-// hanno ancora la funzione nel server (nessuno stage di quel tipo, tabelle evStage/colosseum vuote, Union Cross senza
-// Photon) e restano a 0. 3 e 6 (Raid Boss) sono il contatore 'raid', +1 a ogni boss sconfitto (routes-raid.js onDefeat).
+// Counters (MISSION_COUNTER, I-401 audit 07-12): 35 Draw Medal ('draw'), 36 / 37 Special quest clears of SQ01 / SQ07, 38 / 45
+// Proud+ / Tutorial event clears (beginner-switch.js), 42 event quest clears, 43 Coliseum rounds paid, 12 / 44 Union Cross clears,
+// 3 / 6 Raid Boss ('raid', +1 per boss defeated, routes-raid.js onDefeat), 28 PvP (routes-pvp.js), 1 any quest clear, 4 / 9 Lux.
 const MISSION_DERIVED = {
   // I-330: the other Weekly Missions of the week done (reached or received); the client has no prerequisite field
   90: () => {
@@ -5355,6 +5364,13 @@ function specialIndex() {
 const SPECIAL_FIRST = 970000, SPECIAL_LAST = 979999; // stageId delle quest Special (make-special.js)
 const TRAINING_STAGE_ID = 970000; // Training Grounds (special.json catalog): solo i premi degli obiettivi, vedi respondStageClear
 const isSpecialStage = (stageId) => Number(stageId) >= SPECIAL_FIRST && Number(stageId) <= SPECIAL_LAST;
+// the Beginner mission counter of a Special quest clear (I-401): its family in game_data/special.json
+const SPECIAL_MISSION_FAMILY = { SQ01: 'expSpecial', SQ07: 'kbSpecial' };
+function specialMissionCounter(stageId) {
+  const id = Number(stageId);
+  const e = (specialIndex().entries || []).find((x) => (x.stageIds || []).includes(id));
+  return e ? SPECIAL_MISSION_FAMILY[e.family] || null : null;
+}
 // la scheda si apre con la missione di storia misc 122 (6), come il pulsante del client
 const specialUnlocked = () => stageNumber(lastStoryStageId()) >= miscValue(122, 6);
 
@@ -5638,6 +5654,7 @@ function colosseum() {
     shopFromAtWeek: (week) => gachaData.shopWindow(gachaCatalog(), stageNumber(lastStoryStageId()), week, (player.gacha || {}).rot).from,
     apNow: () => apState().ap, changeAp, campaignIds: () => servedCampaignIds(), campaignAp: (ap) => campaigns().colosseumAp(ap),
     battlePoints: (getPoint, burst) => raidBattlePoints(getPoint, burst),
+    onRoundsCleared: (n) => missionCount('colosseum', n), // 43 Beginner «Complete Coliseum round x 10» (I-401)
     beginBattle: (userKeybladeId) => { player.currentUserKeybladeId = Number(userKeybladeId) || USER_KEYBLADE_ID; },
     grantItem: grantRaidItem,
     addPresent: (r, text) => addPresent(r.type, r.id || 0, r.num, text, r.skillId || undefined, undefined, r.skillLv || undefined),
@@ -7327,7 +7344,7 @@ module.exports._test = {
   // server/test-pet-tricks.js
   applySteal, stealMultiplier, stageRandomEnemies, respondStageStart, respondStageClear, STAGE_POI, rewardRowById, ENEMY_DROP_TYPE,
   // server/test-limited.js
-  missionsData, missionCount, respondMissionReceive, // server/test-mission-settle.js (I-365: respondParty)
+  missionsData, missionCount, respondMissionReceive, specialMissionCounter, // server/test-mission-settle.js (I-365: respondParty)
   respondParty: (res, kind, body) => respondPartyRanking(partyDeps(), res, kind, `/party/${kind.replace(/^party/, '')}`, body), limitedActive, LIMITED_ROTATION, pet, limitedGroupQuest, forceStoryQuest: (q) => { storyQuestForced = q; },
   monthlySlot, limitedStoryMonth, forceLimitedStoryDay: (d) => { limitedStoryDayForced = d; },
   forceBeginnerStoryDay: (d) => { beginnerStoryDayForced = d; }, // server/test-beginner-switch.js (I-348 part 5)

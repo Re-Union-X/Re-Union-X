@@ -47,6 +47,17 @@ check(generated.size === 36 && [34, 36].includes(beginnerRows.length) && beginne
 const d3 = row(35, 3), d7 = row(35, 7);
 check(d3 && d7 && t.MISSION_COUNTER[35] === 'draw', 'contatore 35 = draw');
 check(t.MISSION_COUNTER[42] === 'event', 'counter 42 = event (Beginner «Complete event quest x 10», tester 07-12)');
+// I-401: 36 / 37 count clears of the Special families SQ01 «EXP Medals» / SQ07 «Keyblade Materials»; 43 Coliseum rounds
+check(t.MISSION_COUNTER[36] === 'expSpecial' && t.MISSION_COUNTER[37] === 'kbSpecial' && t.MISSION_COUNTER[43] === 'colosseum', 'counters 36 / 37 / 43');
+{
+  const sp = JSON.parse(fs.readFileSync(path.join(__dirname, 'game_data', 'special.json'), 'utf8')).entries || [];
+  const fam = (f) => (sp.find((e) => e.family === f && (e.stageIds || []).length) || {}).stageIds?.[0];
+  const other = (sp.find((e) => !['SQ01', 'SQ07'].includes(e.family) && (e.stageIds || []).length) || {}).stageIds?.[0];
+  if (fam('SQ01')) check(t.specialMissionCounter(fam('SQ01')) === 'expSpecial', 'SQ01 EXP Medals -> expSpecial');
+  if (fam('SQ07')) check(t.specialMissionCounter(fam('SQ07')) === 'kbSpecial', 'SQ07 Keyblade Materials -> kbSpecial');
+  if (other) check(t.specialMissionCounter(other) === null, 'another Special family counts nothing');
+  check(t.specialMissionCounter(1) === null, 'a story stage counts nothing');
+}
 check(st(d3.id).numUpper === 0 && st(d3.id).status === 0, 'draw: parte da 0');
 p.freeStone = 100000;
 let r = call(t.respondGachaDraw, { drawMedalTypeId: 10001, count: 3 });

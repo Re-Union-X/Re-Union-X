@@ -16,8 +16,8 @@ const path = require('path');
 // preferito), 32 keyblade della serie targetId (category) a +N, 33 Lux totali, 34 medaglie con lo Special Attack
 // Bonus al massimo, 35 Draw Medal (contatore 'draw': una per estrazione riuscita, non retroattivo), 39 Nova (livello
 // del Guilt Burst, derivato), 40 rango dello Spirit (rango della Gear, derivato), 41 Proud superate fino alla 3 (derivato, I-200). Restano a 0 finche' non c'e' la
-// funzione: 3 Raid Boss (contatore 'raid' mai chiamato, niente Raid), 36-37 quest speciali,
-// 42 eventi, 43 Colosseo, 44 Union Cross (nessuno stage/tabella/partita di quel tipo nel server).
+// funzione: none since the I-401 audit (07-12-2026): 3 'raid', 36 / 37 Special SQ01 / SQ07 clears, 42 event quest clears,
+// 43 Coliseum rounds, 44 Union Cross clears are counters of server.js (MISSION_COUNTER).
 // 38 Proud+ Quest clears (counter 'proudEvent'), 45 Tutorial Quest clears ('tutorialEvent'): beginner-switch.js (I-348 part 5).
 // rewardType 2 Jewel; 28 Skip Ticket+ (client 4.3.1, icona e testo per tipo: 26 = «Skip Ticket» 102600058, 28 = «Skip
 // Ticket+» 102600065, JP スキップチケットⅡ; la wiki da' «Skip Ticket+» alle Beginner 9-10).

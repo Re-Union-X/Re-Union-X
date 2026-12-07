@@ -58,7 +58,7 @@ const copiedFrom = (s) => (COPY_STAGES[s.month] ? [...new Set(COPY_STAGES[s.mont
 // playStatus, clearMissionIds} (the catalog banner's Training Grounds), webBase (banner URLs), log
 function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAtWeek = null, realNow, serverTime, serverTimeAt, clock,
   userPointData, userDetailData, stageResumptionData, inventoryBlocks, inventorySnapshot = () => null, userKeybladesData, send, ret, apNow, changeAp, campaignIds = () => [], campaignAp = (ap) => ap,
-  battlePoints, beginBattle = () => {}, grantItem, addPresent, medalCount = () => 0, medalCap = () => Infinity, element, titleIds = () => player.titles || [],
+  battlePoints, onRoundsCleared = () => {}, beginBattle = () => {}, grantItem, addPresent, medalCount = () => 0, medalCap = () => Infinity, element, titleIds = () => player.titles || [],
   stageState = () => ({ score: 0, playStatus: 0, clearMissionIds: [] }), webBase = '', log = console.log }) {
   const root = () => (player.colosseum ||= {});
   const stageRow = (id) => masterRows('colosseumStage').find((r) => r.colosseumStageId === id) || null;
@@ -258,6 +258,8 @@ function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAt
       getLux = battlePoints({ lux: body?.lux }, body?.burst);
       if (out.ok) {
         clearColosseums = out.cleared.map((c) => ({ rank: c.tier, stageCount: c.round }));
+        // Beginner «Complete Coliseum round x 10» (server.js missionCount 'colosseum', I-401): one per round paid
+        try { onRoundsCleared(out.cleared.length); } catch (e) { log(`[colosseum] mission count: ${e.message}`); }
         // non-coin items of the cleared rounds and of the completed tiers (coins are in st.coins already)
         const items = [...out.cleared.flatMap((c) => s.tiers.find((x) => x.tier === c.tier).roundReward), ...out.tierItems.flatMap((x) => x.items)]
           .filter((it) => it.type !== COIN);

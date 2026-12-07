@@ -54,6 +54,7 @@ function world(opts = {}) {
     userKeybladesData: () => [{ userKeybladeId: 1 }], send: (res, code, body) => { w.sent = body; }, ret: () => ({ ok: 1 }),
     apNow: () => w.ap, changeAp: (d) => { w.ap += d; }, campaignIds: () => [7], campaignAp: opts.campaignAp,
     battlePoints: (gp, burst) => { const l = Number(gp?.lux) || 0; w.lux += l; w.burst = burst; return l; }, beginBattle: (k) => { w.keyblade = k; },
+    onRoundsCleared: (n) => { w.rounds = (w.rounds || 0) + n; },
     grantItem: (it) => { w.grants.push(it); if (it.type === 7) w.player.titles = [...new Set([...(w.player.titles || []), it.id])]; }, addPresent: (it, text) => w.presents.push({ ...it, text }),
     medalCount: opts.medalCount, medalCap: opts.medalCap,
     element: (now, rank, uc, arrival) => ({ userData: { user: { userId: 1 } }, rank, userColosseum: uc, arrivalTime: arrival }),
@@ -195,6 +196,16 @@ const tests = {
     assert.strictEqual(w.c.coinsOf(), 33 + 3 + 3 + 40);
     assert.deepStrictEqual(w.grants.map((g) => [g.type, g.id, g.num]), [[3, 90013, 1], [3, 90015, 2]]);
     assert.deepStrictEqual(w.call('list').colosseumStages, [{ rank: 3, stageCount: 1, stageId: 20150701, useAp: 5 }]);
+  },
+  // I-401: Beginner «Complete Coliseum round x 10» counts every round paid (a one-turn jump pays two), not a retried or stale 128
+  rounds_counted_for_missions() {
+    const w = world();
+    w.start(1, 1); w.clear(1, 1, true);
+    assert.strictEqual(w.rounds, 1);
+    w.start(1, 3); w.clear(1, 3);
+    assert.strictEqual(w.rounds, 3, 'round 2 (skipped) and 3 both paid');
+    w.clear(1, 3);
+    assert.strictEqual(w.rounds, 3, 'a retried clear counts nothing');
   },
   start_repeated_charges_once() {
     // a 126 resent for the round already started (same season, tier, round): the same answer, no second AP charge (final review M1)
