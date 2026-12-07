@@ -18,6 +18,7 @@
 const special = require('./special-pages');
 const parts = require('./catalog-pages');
 const cards = require('./detail-cards');
+const { PHONE_MQ } = require('./phone-css');
 const { DETAIL_KEEP } = require('./phone-css'); // the compact Keep / Remove of the detail pages on phones
 
 const { CSS: SPECIAL_CSS, DETAIL_CSS, esc, niceDay, icon, MATCH_JS, gameYearOf, GAME_YEARS, YEAR_SPAN, hereMark, hereRow, hereYear, boardMark } = special;
@@ -95,9 +96,14 @@ const BOARD_NC_JS = "function kxNb(im){var s=document.createElement('span');s.cl
 const cardTag = (b, size) => (b.img ? `<img width="${size}" height="${size}" src="${esc(b.img)}" loading="lazy" alt="" onerror="kxNb(this)">` : NB);
 // the board card strip under the event card (as colosseum-pages.js boardStrip, but an event has up to ~10 boards: the cards wrap
 // inside the 320px column, two lines at most, instead of one cut line; user 07-12: one long line widened the column and pushed the text)
+const STRIP_MAX = 12;
 function boardStrip(list) {
   if (!list.length) return '<div class="bcs"><span class="nob">No Cross Board</span></div>';
-  return `<div class="bcs w">${list.map((b) => `<span class="bk"${b.name ? ` title="${esc(b.name)}"` : ''}>${cardTag(b, 44)}</span>`).join('')}</div>`;
+  // two lines hold 12 cards (6 a line on the 320px column, 7 on a phone card): beyond 12, 11 cards and a «+N» tile (one event has 17)
+  const shown = list.length > STRIP_MAX ? list.slice(0, STRIP_MAX - 1) : list;
+  const more = list.length - shown.length;
+  return `<div class="bcs w">${shown.map((b) => `<span class="bk"${b.name ? ` title="${esc(b.name)}"` : ''}>${cardTag(b, 44)}</span>`).join('')}`
+    + `${more ? `<span class="bk bm" title="${more} more Cross Boards: see the event page">+${more}</span>` : ''}</div>`;
 }
 const BOARD_CSS = '.bcs{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;height:44px;margin:5px 0 2px;overflow:hidden}'
   + '.bk{position:relative;flex:0 0 44px;width:44px;height:44px}.bk img,.bk .nb{display:block;width:44px;height:44px;border-radius:6px}'
@@ -106,6 +112,12 @@ const BOARD_CSS = '.bcs{display:flex;flex-wrap:nowrap;align-items:center;gap:6px
   + '.lc{flex:0 0 320px;min-width:0;max-width:100%;display:flex;flex-direction:column;gap:6px}.lc .bcs{margin:0}@media (max-width:700px) and (min-height:481px){.lc{flex:1 1 100%}}'
   // the wrapping strip (beats phone-css.js #rows>.row .bcs{height:44px!important}): two lines of 44px cards at most
   + '#rows>.row .lc .bcs.w{flex-wrap:wrap;height:auto!important;max-height:94px;min-width:0}'
+  + '.bk.bm{display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid #2f6f93;border-radius:6px;background:#06283e;color:#ffcd4a;font-weight:bold;font-size:14px}'
+  // phones (phone-css.js PHONE_MQ, the card grid): smaller cards (34px, 7 a line) on two lines of a FIXED height on every card, so all
+  // the boards show and the name, pill and button stay level across the grid (user 07-12: two-line strips misaligned it; one
+  // scrolling line hid the boards)
+  + `@media ${PHONE_MQ}{` + '#rows>.row .lc .bcs.w{flex-wrap:wrap;gap:4px;height:72px!important;max-height:none;align-content:flex-start;overflow:hidden}'
+  + '#rows>.row .lc .bcs.w .bk,#rows>.row .lc .bcs.w .bk img,#rows>.row .lc .bcs.w .bk .nb{flex:0 0 34px;width:34px;height:34px}#rows>.row .lc .bcs.w .bm{font-size:12px}}'
   + '.o.bd-done.on{background:#2e9e3e;border-color:#6fd47f}.o.bd-todo.on{background:#5a6470;border-color:#9aa4ae}';
 // the whole row opens the event page (colosseum-pages.js ROW_JS): a tap anywhere but on a link or button
 const ROW_JS = "[].forEach.call(document.querySelectorAll('#rows .row'),function(el){el.onclick=function(e){var t=e.target;while(t&&t!==el){if(t.tagName==='A'||t.tagName==='BUTTON'||t.tagName==='INPUT')return;t=t.parentNode;}var h=el.getAttribute('data-href');if(h)location.href=h;};});";
@@ -151,7 +163,10 @@ function statusOf(state, keptRow) {
   if (state === 'now') { const p = keptRow ? PILLS.nowKept : PILLS.now; return { cls: 'now', pill: pill(p[0], '', p[1]), button: null }; }
   return { cls: 'off', pill: pill('off', 'later', 'Reached later in the Story'), button: null };
 }
-const progressText = (pr) => (pr.total ? `Cleared ${pr.cleared} of ${plural(pr.total, 'quest')}` : 'No quest served');
+// progress of an event = its Cross Boards (user 07-12: a room picks its quest at random and the player cannot choose it, so a
+// «Cleared X of N quests» count could never be completed on purpose; the boards are the goal the player controls)
+const boardsDoneOf = (bl) => bl.filter(boardDone).length;
+const boardProgressText = (bl) => (bl.length ? `${boardsDoneOf(bl)} of ${plural(bl.length, 'Cross Board')} completed` : 'No Cross Board');
 
 // after a keep / remove: the kept row gold, the previous one back to «can» (catalog-pages.js kxRows), the line of the Story week
 const JS = "var PILL=__PILL__,R=[].slice.call(document.querySelectorAll('#rows .row'));"
@@ -210,19 +225,16 @@ function catalogPage(events = [], ctx = {}) {
   const keptRow = list.find((e, i) => states[i] === 'kept');
   const html = list.map((e, i) => {
     const state = states[i], st = statusOf(state, keptRow), name = esc(titleOf(e)), key = esc(e.eventKey);
-    const pr = ctx.progress ? ctx.progress(e) || { cleared: 0, total: 0 } : { cleared: 0, total: 0 };
-    const done = pr.total > 0 && pr.cleared >= pr.total;
     const bl = boardsOfEvent(ctx, e), bs = boardsState(bl), href = detailHref(e.eventKey);
-    const nb = ctx.boardsOfEvent ? bl.length : ctx.boardsOf ? Number(ctx.boardsOf(e)) || 0 : 0;
     const replaces = parts.replacesLine(st, keptRow ? titleOf(keptRow) : null);
     const button = st.button === null ? ''
       : `<div>${parts.keepButton(BASE, key, st.button, ' onclick="var b=this;return kxKeep(b,function(on){kxRow(b.getAttribute(\'data-id\'),on);})"', '', WHERE)}</div>`;
     return `<div class="row ${st.cls}" id="q-${esc(imgKey(e.eventKey))}" data-eid="${key}" data-href="${esc(href)}" data-show="${state}" data-name="${name}" data-base="${state === 'kept' ? 'can' : state}"`
-      + ` data-p="${gameYearOf(e.from)}" data-prog="${done ? 'done' : 'todo'}" data-boards="${bs}" data-search="${esc(`${dateRange(e)} | ${e.eventKey}${bl.map((b) => (b.name ? ` | ${b.name}` : '')).join('')}`)}">`
+      + ` data-p="${gameYearOf(e.from)}" data-boards="${bs}" data-search="${esc(`${dateRange(e)} | ${e.eventKey}${bl.map((b) => (b.name ? ` | ${b.name}` : '')).join('')}`)}">`
       // the left column: the event card, its Cross Board cards under it (as the Coliseum Catalog rows)
       + `<div class="lc"><a class="im" href="${esc(href)}"><img width="320" height="70" src="${imgOf(ctx, e.eventKey)}" alt="" loading="lazy" onerror="kxNi(this)"><span class="ktab">KEPT</span></a>${ctx.boardsOfEvent ? boardStrip(bl) : ''}</div>`
       + `<div class="info"><a class="nm" href="${esc(href)}">${name}${boardMark(bs)}</a><div class="d">${esc(dateRange(e))}</div>`
-      + `<div class="pg${done ? '' : ' no'}">${esc(progressText(pr))}</div>${nb ? `<div class="pg">${plural(nb, 'Cross Board')}</div>` : ''}${st.pill}${replaces}${button}</div><a class="go" href="${esc(href)}" aria-label="Details">›</a></div>\n`;
+      + (ctx.boardsOfEvent ? `<div class="pg${bs === 'done' ? '' : ' no'}">${esc(boardProgressText(bl))}</div>` : '') + `${st.pill}${replaces}${button}</div><a class="go" href="${esc(href)}" aria-label="Details">›</a></div>\n`;
   }).join('');
   const js = JS.replace('__PILL__', () => JSON.stringify(PILLS));
   const prefixed = (l, p) => Object.fromEntries(l.slice(1).map((o) => [o[0], `${p}${optLabel(o)}`]));
@@ -235,7 +247,7 @@ function catalogPage(events = [], ctx = {}) {
   const tabs = list.length ? `<div class="tabs${hereRow(here)}" id="tabs">${tab('all', 'All years', YEAR_SPAN, list.length)}${GAME_YEARS.map((g, i) => (perYear[i] || hereYear(here) === i ? tab(i, g.name, g.sub, perYear[i]) : '')).join('')}</div><div class="tabline"></div>` : '';
   const cls = (p) => (v) => (v === 'all' ? '' : ` ${p}-${v}`);
   const sheet = list.length ? filterSheet({ placeholder: 'Month or day', hint: 'Matches the start of words in the event dates (e.g. June, 2018).', n: list.length,
-    groups: [['SHOW', `<div class="opts" data-g="show">${filterOpts(SHOW_OPTS, cls('st'))}</div>`], ['PROGRESS', `<div class="opts" data-g="prog">${filterOpts(PROG_OPTS, cls('pr'))}</div>`],
+    groups: [['SHOW', `<div class="opts" data-g="show">${filterOpts(SHOW_OPTS, cls('st'))}</div>`],
       ...(ctx.boardsOfEvent ? [['CROSS BOARDS', `<div class="opts" data-g="bd">${filterOpts(BOARD_OPTS, cls('bd'))}</div>`]] : [])] }) : '';
   return PAGE_HEAD('Union Cross Catalog', CSS) + '<body>'
     + cards.catalogHead({ title: 'Union Cross Catalog', ic: 'camp', side: `${parts.walletChip(ctx.wallet)}${list.length ? FILTER_BUTTON : ''}`, lines: [
@@ -274,25 +286,15 @@ function detailPage(events, key, ctx = {}) {
   const box = srvFrame(st, { after: `<div id="pinmsg" class="pinmsg"></div>${parts.replacesLine(st, keptRow && keptRow !== e ? titleOf(keptRow) : null)}${button}`,
     intro: `This server follows your Story, not the calendar: this Union Cross event of the original game (${esc(dateRange(e))}) plays when your Story week reaches it, or when you keep it here.`,
     links: [[BASE, 'Union Cross Catalog ›']] }, 'pin');
-  const pr = ctx.progress ? ctx.progress(e) || { cleared: 0, total: 0 } : { cleared: 0, total: 0 };
-  const done = pr.total > 0 && pr.cleared >= pr.total;
-  const progress = !pr.total ? cards.mu('No quest served') : done ? cards.yes(`All ${plural(pr.total, 'quest')} cleared`)
-    : `Cleared <span class="rd">${pr.cleared}</span> of ${plural(pr.total, 'quest')}`;
+  // progress = the Cross Boards (no quest list: the quest of a room is random, user 07-12)
+  const bl = boardsOfEvent(ctx, e), nDone = boardsDoneOf(bl), left = bl.reduce((n, b) => n + (Number(b.coinsLeft) || 0), 0);
+  const progress = !bl.length ? cards.mu('No Cross Board') : nDone === bl.length ? cards.yes(`All ${plural(bl.length, 'Cross Board')} completed`)
+    : `<span class="rd">${nDone}</span> of ${plural(bl.length, 'Cross Board')} completed · <b>${left.toLocaleString('en-US')}</b> Cross Coins to go`;
   const kv = [['Dates', `<b>${esc(dateRange(e))}</b>`], ['Game year', esc(GAME_YEARS[gameYearOf(e.from)].name)],
     ['Your progress', progress]]
     .map(([a, v]) => `<tr><th>${a}</th><td>${v}</td></tr>`).join('');
-  // no Room schedules section (user 07-12: the original time slots of the event are of no use to the player)
-  const served = ctx.servedIds || [];
-  // Quests: the served quests of the event, their clear mission and whether the player cleared them
-  const ids = stagesOf(e, served);
-  const qrows = ids.map((id) => {
-    const q = (ctx.stageInfo && ctx.stageInfo(id)) || {};
-    return `<tr${q.cleared ? ' class="got"' : ''}><td class="nw"><span class="tn">${id}</span></td><td>${q.objective ? esc(q.objective) : cards.mu('—')}</td>`
-      + `<td>${q.cleared ? cards.yes('Cleared') : cards.mu('Not cleared yet')}</td></tr>`;
-  }).join('');
-  const quests = ids.length ? `<table class="tt"><tr><th>Quest</th><th>Objective</th><th>Status</th></tr>${qrows}</table>` : `<p class="n">${cards.mu('No quest of this event is served.')}</p>`;
+  // no Room schedules (user 07-12: the original time slots) and no Quests section (user 07-12: a room's quest is random, not chosen)
   // Cross Boards (detail-cards.js boardTable, as the Coliseum Boards)
-  const bl = boardsOfEvent(ctx, e);
   const boards = bl.length
     ? cards.boardTable(bl.map((b) => ({ id: b.id, name: esc(b.name || `Board ${b.id}`), img: b.img || null, served: true, nodes: b.nodes, unlocked: b.unlocked,
       coinsLeft: b.coinsLeft, coinsTotal: b.coinsTotal })), { currency: 'Cross Coins', cls: 'cb' })
@@ -302,7 +304,6 @@ function detailPage(events, key, ctx = {}) {
   return PAGE_HEAD(title, CSS + DETAIL_CSS + RULE_CSS + SRV_CSS + FOLD_CSS + UC_DETAIL_CSS) + `<body${back ? ' class="hb"' : ''}>`
     + `<script>${NI_JS}${BOARD_NC_JS}</script><h1>${esc(title)}</h1><img class="banner" width="640" height="140" src="${imgOf(ctx, e.eventKey)}" alt="" onerror="kxNi(this)">${box}`
     + cards.section('event', 'weekday', 'Event', `<table class="kv">${kv}</table>`)
-    + cards.section('quests', 'skill', 'Quests', quests)
     + (ctx.boardsOfEvent ? cards.section('boards', 'bdone', 'Cross Boards', boards) : '')
     + `<p class="n">The Union Cross Catalog is an addition of this server: in the original game an event was played only in its own weeks.</p>${back}<script>${keepJs(BASE, 'event', WHERE)}</script></body></html>`;
 }

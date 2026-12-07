@@ -283,3 +283,4 @@ layout to generate for panel, deck, matching and connection error.
 
 - **User bench 07-12-2026:** the user cleared a Heartless Tsum stage (kept event oIRbNJqiM «Get Tsum Tsum Avatar Parts!», rev 459 / res 258, save uc451): quest cleared, the Heartless Tsum model draws correctly.
 - **Room schedules removed (07-12-2026, user):** the original time slots of an event (multi rows) are not shown on the catalog rows nor the detail page: of no use to the player.
+- **Progress by Cross Boards (07-12-2026, user):** a room picks its quest at random and the player cannot choose it, so the catalog rows, the PROGRESS filter and the detail page no longer count cleared quests (no Quests section): progress is «X of N Cross Boards completed» (detail page: plus the Cross Coins to go). Board strip: two lines (12 cards; more: 11 + a «+N» tile); on phones 34px cards in two lines of a fixed height so the card grid stays level.

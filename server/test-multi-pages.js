@@ -59,26 +59,30 @@ run('catalog_page', () => {
   // Keep / Remove: on the kept and the past rows only
   assert.ok(card('evA').includes('data-pin="/web/multi/unkeep"') && card('evA').includes('Remove from Union Cross'), 'kept: Remove');
   assert.ok(!card('evB').includes('class="pk') && !card('evC').includes('class="pk'), 'now / later: no button');
-  // progress line and data
-  assert.ok(card('evA').includes('data-prog="done"') && card('evA').includes('Cleared 2 of 2 quests'));
-  assert.ok(card('evB').includes('data-prog="todo"') && card('evB').includes('Cleared 0 of 1 quest'));
-  // filters: year tabs, SHOW, PROGRESS (world / boss: no stage -> world mapping in our data, left out)
+  // no quest progress (user 07-12: a room's quest is random, the player cannot choose it): no count, no PROGRESS filter
+  assert.ok(!html.includes('data-prog=') && !/Cleared \d+ of/.test(html), 'no quest progress');
+  // filters: year tabs, SHOW (world / boss: no stage -> world mapping in our data, left out)
   assert.ok(html.includes('id="tabs"') && card('evA').includes('data-p="1"') && card('evC').includes('data-p="3"'), 'year tabs, game year of the start');
-  assert.ok(html.includes('<h4>SHOW</h4>') && html.includes('<h4>PROGRESS</h4>') && html.includes('data-g="prog"'), 'filter groups');
+  assert.ok(html.includes('<h4>SHOW</h4>') && !html.includes('<h4>PROGRESS</h4>') && !html.includes('data-g="prog"'), 'filter groups');
   assert.ok(html.includes('id="fbtn"'), 'Filters button');
   assert.ok(html.includes('Cross Coins</small><b>1,234</b>'), 'the Cross Coin chip in the header');
   assert.ok(html.includes('<span>Union Cross Catalog</span>'), 'title');
   assert.ok(pages.catalogPage([], WEEK).includes('No Union Cross event is served yet.'), 'empty');
 });
 
+const BOARDS = { evA: [{ id: 2910050, name: 'Moogle <A>', img: '/web/multi/board-img/v1/2910050.png', nodes: 22, unlocked: 22, coinsLeft: 0, coinsTotal: 3400 },
+  { id: 2910051, name: 'Moogle B', img: null, nodes: 22, unlocked: 3, coinsLeft: 3100, coinsTotal: 3400 }],
+evB: [{ id: 2910060, name: 'Done', img: null, nodes: 10, unlocked: 10, coinsLeft: 0, coinsTotal: 100 }], evC: [] };
+const boardsOfEvent = (e) => BOARDS[e.eventKey] || [];
+
 run('card_shows_board_count', () => {
-  const boardsOf = (e) => ({ evA: 6, evB: 1, evC: 0 }[e.eventKey]);
-  const html = pages.catalogPage(EVENTS, { ...WEEK, progress: () => ({ cleared: 0, total: 1 }), boardsOf });
+  // the progress of a row = its Cross Boards completed (user 07-12)
+  const html = pages.catalogPage(EVENTS, { ...WEEK, boardsOfEvent });
   const card = (k) => html.slice(html.indexOf(`id="q-${k}"`)).split('<div class="row ')[0];
-  assert.ok(card('evA').includes('6 Cross Boards'), 'six boards');
-  assert.ok(/1 Cross Board(?!s)/.test(card('evB')), 'one board, singular');
-  assert.ok(!card('evC').includes('Cross Board'), 'no coin or no boards: nothing shown');
-  assert.ok(!pages.catalogPage(EVENTS, { ...WEEK }).includes('Cross Boards</'), 'no boardsOf in the ctx: no count');
+  assert.ok(card('evA').includes('<div class="pg no">1 of 2 Cross Boards completed</div>'), 'boards progress, not all done');
+  assert.ok(card('evB').includes('<div class="pg">1 of 1 Cross Board completed</div>'), 'all done: gold, singular');
+  assert.ok(card('evC').includes('<div class="pg no">No Cross Board</div>'), 'no boards');
+  assert.ok(!pages.catalogPage(EVENTS, { ...WEEK }).includes('<div class="pg'), 'no boards in the ctx: no line');
   // the server rule: coin of the rows, else eventCoin, else the week coin of the Story week of the first row, else none
   const B = { coins: { '17001': [1, 2, 3, 4, 5, 6] }, weekCoin: { '2017-06-26': '17001' }, eventCoin: {} };
   const r = require('./routes-multi-boards');
@@ -111,10 +115,6 @@ run('row_links_to_detail', () => {
   assert.ok(card('evS').includes('data-href="/web/multi/event/evS%20?from=catalog"'), 'a key ending with a space is encoded exactly');
 });
 
-const BOARDS = { evA: [{ id: 2910050, name: 'Moogle <A>', img: '/web/multi/board-img/v1/2910050.png', nodes: 22, unlocked: 22, coinsLeft: 0, coinsTotal: 3400 },
-  { id: 2910051, name: 'Moogle B', img: null, nodes: 22, unlocked: 3, coinsLeft: 3100, coinsTotal: 3400 }],
-evB: [{ id: 2910060, name: 'Done', img: null, nodes: 10, unlocked: 10, coinsLeft: 0, coinsTotal: 100 }], evC: [] };
-const boardsOfEvent = (e) => BOARDS[e.eventKey] || [];
 
 // the clear mission text: placeholders filled as the client does (user 07-12: «Defeat ${1:%s} x ${2:%d}!» on the detail page)
 run('mission_text', () => {
@@ -137,6 +137,15 @@ run('card_board_strip', () => {
   assert.ok(/<div class="lc"><a class="im"[^]*<\/a><div class="bcs w">/.test(card('evA')), 'strip under the event card');
   // many boards wrap inside the 320px column (user 07-12: a long one-line strip widened the column and pushed the text right)
   assert.ok(html.includes('.lc{flex:0 0 320px;min-width:0;') && html.includes('#rows>.row .lc .bcs.w{flex-wrap:wrap;height:auto!important;max-height:94px'), 'strip wraps in the column');
+  // phones: one sideways-scrolling line so the card grid stays aligned (user 07-12)
+  assert.ok(html.includes(`@media ${require('./phone-css').PHONE_MQ}{#rows>.row .lc .bcs.w{flex-wrap:wrap;gap:4px;height:72px!important`), 'phone strip: two fixed lines');
+  // more than 12 boards: 11 cards and a «+N» tile
+  const many = Array.from({ length: 17 }, (_, i) => ({ id: 100 + i, name: `B${i}`, img: null, nodes: 1, unlocked: 0 }));
+  const h17 = pages.catalogPage([EVENTS[0]], { ...WEEK, boardsOfEvent: () => many });
+  assert.strictEqual((h17.match(/<span class="bk"/g) || []).length, 11, '11 cards');
+  assert.ok(h17.includes('<span class="bk bm" title="6 more Cross Boards: see the event page">+6</span>'), '+6 tile');
+  const h12 = pages.catalogPage([EVENTS[0]], { ...WEEK, boardsOfEvent: () => many.slice(0, 12) });
+  assert.ok((h12.match(/<span class="bk"/g) || []).length === 12 && !h12.includes('class="bk bm"'), '12 boards: all shown');
   assert.ok(card('evA').includes('title="Moogle &lt;A&gt;"><img width="44" height="44" src="/web/multi/board-img/v1/2910050.png"'), 'board picture');
   assert.ok(/<span class="bk" title="Moogle B"><span class="nb"><\/span><\/span>/.test(card('evA')), 'no picture: the neutral box');
   assert.ok(card('evC').includes('No Cross Board'), 'no boards');
@@ -155,15 +164,15 @@ run('detail_page', () => {
   assert.ok(html && html.includes('<h1>Union Cross · Jun 26, 2017</h1>'), 'title');
   assert.ok(html.includes('src="/web/multi/img/v2/evA.png"'), 'banner');
   assert.ok(html.includes('Kept: Union Cross plays this event') && html.includes('data-pin="/web/multi/unkeep"'), 'kept: Remove');
-  assert.ok(html.includes('Jun 26, 2017 – Jul 16, 2017') && html.includes('Cleared <span class="rd">1</span> of 2 quests'), 'Event section');
+  assert.ok(html.includes('Jun 26, 2017 – Jul 16, 2017') && html.includes('<span class="rd">1</span> of 2 Cross Boards completed · <b>3,100</b> Cross Coins to go'), 'Event section: progress by boards');
   assert.ok(!html.includes('Room schedules') && !html.includes('room schedule'), 'no room schedules (user 07-12)');
-  assert.ok(html.includes('<span class="tn">501</span></td><td>Defeat the &lt;target&gt; enemy!</td>') && html.includes('Not cleared yet'), 'quests');
-  assert.ok(!html.includes('<span class="tn">503</span>'), 'only the quests of the event');
+  assert.ok(!html.includes('<h2>Quests</h2>') && !html.includes('Not cleared yet'), 'no Quests section (user 07-12: random quest)');
+  assert.ok(pages.detailPage(EVENTS, 'evB', { ...WEEK, boardsOfEvent }).includes('All 1 Cross Board completed'), 'all boards done');
   assert.ok(html.includes('<h2>Cross Boards</h2>') && html.includes('Cross Coins still needed') && html.includes('3,100 Cross Coins'), 'boards table');
   assert.ok(html.includes('class="back" href="/web/multi#q-evA"'), 'BACK to the card');
   assert.ok(!pages.detailPage(EVENTS, 'evA', { ...ctx, fromCatalog: false }).includes('class="back"'), 'no BACK without from=catalog');
   const can = pages.detailPage(EVENTS, 'evA', { ...WEEK, servedIds: [] });
-  assert.ok(can.includes('data-pin="/web/multi/keep/evA"') && can.includes('No quest of this event is served.'), 'past: Keep');
+  assert.ok(can.includes('data-pin="/web/multi/keep/evA"') && can.includes('No Cross Board'), 'past: Keep');
   assert.ok(!pages.detailPage(EVENTS, 'evB', WEEK).includes('class="pk'), 'now: no button');
   assert.strictEqual(pages.detailPage(EVENTS, 'nope', WEEK), null, 'unknown key');
   const sp = [{ ...EVENTS[0], eventKey: 'evS ', name: 'Space' }];
@@ -278,7 +287,7 @@ function wiring() {
     const o = web(t.respondMultiWeb, `/web/multi/event/${encodeURIComponent(e.eventKey)}?from=catalog`);
     assert.strictEqual(o.code, 200);
     const html = o.body.toString('utf8');
-    assert.ok(html.includes('<h2>Event</h2>') && html.includes('<h2>Quests</h2>') && html.includes('class="back"') && html.includes('<style data-phone>'), 'detail page');
+    assert.ok(html.includes('<h2>Event</h2>') && !html.includes('<h2>Quests</h2>') && html.includes('Cross Boards completed') && html.includes('class="back"') && html.includes('<style data-phone>'), 'detail page');
     assert.strictEqual(web(t.respondMultiWeb, '/web/multi/event/no-such-event').code, 404, 'unknown event');
     assert.strictEqual(web(t.respondMultiWeb, '/web/multi/event/%E0%A4%A').code, 404, 'bad escape');
     const sp = events.find((x) => x.eventKey !== x.eventKey.trim());
