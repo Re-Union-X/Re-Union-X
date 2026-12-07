@@ -298,3 +298,30 @@ User report on «Balloon Naminé» (2910888-2910904): the Spirit Part card shows
 - **Build when approved.** Back up `raid_loc\img\sphere_incentive`, copy the ready pictures, record the khuxwiki source in originals.tsv, `build-resources.ps1` (resources + `multi_board_img` web cards), `update-resources.ps1 -Save uc451`.
 - **Staged 07-12 (user approved the 143 pictures).** Backup of the 1,102 container pictures in `tmp\uc_board_audit\backup_sphere_incentive_pre398`; the 143 «ready» pictures copied into `raid_loc\img\sphere_incentive` (same paths, served by the section 74 row); originals.tsv section 78 lists them. The 19 «review» ones, the 17 Radiant Rewards and the blank group are not changed. Next: the resources build combined with the I-397 maps rebuild (`build-resources.ps1` also rebuilds the `multi_board_img` web cards), install, bench the Balloon Naminé boards.
 - **19 reviewed boards staged 07-12 (user approved, 162 in all).** Checked against their sphereMasu nodes: 2910096 / 2910100 (Moogle x2, Magic Mirror x2, Huey & Dewey & Louie) take the container original 2900001.png (Magic Mirror Set 1 art, they showed the purple raid art); 2910105 / 2910109 / 2910113 (Moogle x3, Magic Broom 5★, no Mirror) take khuxwiki «Preview - Magic Broom 2» padded to 306 px (frameless, art untouched); the 14 boards 2910124 .. 2910226 (with a Cid 6★) take khuxwiki «Preview - Magic Broom 4» scaled to 306 px (they showed the 144 px Set A picture without Cid). Sheet `tmp\review19_verdict.png`, originals.tsv section 78. Still not changed: the 17 Radiant Rewards boards and the blank Avatar Parts group.
+
+### I-399 attached boards
+
+User ruling 07-12-2026 (option 1). 60 stages have no surviving map (I-056); in some weeks they were the only stages of their coin, so
+no event of those coins is served and the 55 boards of the private board table's `unassigned` list (judgements «no served coin
+event») were handed out by nothing. `multi_boards_config.json` `attachBoards` appends each group after the own boards of the coin of
+the nearest served event (coin windows from the donor multi rows: overlap first, then the smallest gap in days) {not original}:
+
+| Boards | Original coin / rows | Attached to (coin) | Why |
+|---|---|---|---|
+| 2910422-428 Faline Snuggly (avatar part, S Booster, Mirror / Broom Sets 1-2) | 17096098, 2019-03-09..03-18 | Final Fantasy Record Keeper (17095957) | overlaps its rows (to 03-10) |
+| 2910429-435 Baymax Snuggly (avatar part, P Booster, Sets 1-2) | 17096193, 2019-03-18..03-25 | Stitch Hat Mochi Snuggly (17096264) | ends as it starts |
+| 2910496-501 Pascal Ornament & Lantern (Radiant Rewards: Spirit parts) | 17097254, 2019-07-01..07-08 | Balloon Magic Broom (17097183) | overlaps |
+| 2910502-507 Boo Snuggly (Radiant Rewards: avatar part) | 17097325, 2019-07-08..07-22 | Balloon Magic Broom (17097183) | 1 day after it; Mickey Mask 7 days after the end |
+| 2910508-513 Cream Soda (Radiant Rewards: avatar part) | 17097466, 2019-07-22..08-01 | Mickey Mask (17097567) | overlaps (from 07-29) |
+| 2910550-563 Get Tons of Gems (Power / Speed / Magic / Sun / Moon Gems 1-2, Sets 1-2) | 17098243, 2019-10-07..10-14 | Moogle Spirit Parts (17098102) | 6 days of overlap |
+| 2910642-650 New Year's Chirithy Hat (Spirit part, New Year's Message 1-2 phrases, Chip..Broom core) | 17099114, 2020-01-04..01-13 | Union Cross 5 (17099052) | 2 days of overlap |
+
+Every reward resolves with the existing rules (S / P Booster ids by name: `boosterIdByName`); each board has the label
+`attachedBoard`, `report.attached` feeds the notice line (routes-info-album.js `multiAttachedLine`), and the chat phrases of the two
+New Year's Message boards are now on served boards (report.talk.onlyOnBoardsNotServed 0: the «still missing» sentence of the notice
+drops). An event may now show two boards of one name (its own Mirror / Broom sets and those of the attached week, same cells): both
+pay. Pictures: the 55 are in raid_loc; the I-398 causes apply to some (6 Radiant Rewards share the Minnie-ears picture, 2910642 the
+glasses Spirit Part, 2910648-650 HDL / purple Magic Mirror / 144 px Magic Broom). 2910648-650 share their cells (masu 4910616-618)
+with 2910616-618, whose I-398 pictures are copied to `tmp\uc_board_audit\orphan55` (not staged, user approval pending); the Spirit
+Part preview of New Year's Chirithy Hat («Spirit Part (7)») is not in the khuxwiki download. Needs the master run with revision 460.
+
