@@ -113,8 +113,10 @@ module.exports = multiBoardRoutes;
 module.exports.TYPE = TYPE;
 // The Cross Boards of an event for the catalog card: the same coin rule as the panel (shownCoinOf), with the Story week of the
 // event's first row (the weekCoin entry whose 7 days hold it) in place of the current week. 0 without a file, a coin or boards.
-function boardCountOf({ event, boards }) {
-  if (!event || !boards) return 0;
+function boardCountOf({ event, boards }) { return boardIdsOf({ event, boards }).length; }
+// the Cross Board ids of an event (the catalog card strip and the detail page): the boards of the coin boardCountOf counts, [] without one
+function boardIdsOf({ event, boards }) {
+  if (!event || !boards) return [];
   const first = (event.rows || []).map((r) => String((r && r.start) || '').slice(0, 10)).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort()[0];
   // the weekCoin key is the Story week start (any weekday): the latest key at or before the first row's day, within 7 days of it
   let weekStart = null;
@@ -124,7 +126,8 @@ function boardCountOf({ event, boards }) {
     if (key && t < Date.parse(`${key}T00:00:00Z`) + 7 * 86400000) weekStart = key;
   }
   const coin = shownCoinOf({ event, boards, weekStart });
-  return coin ? ((boards.coins || {})[coin] || []).length : 0;
+  return coin ? ((boards.coins || {})[coin] || []).map(Number) : [];
 }
 module.exports.shownCoinOf = shownCoinOf;
 module.exports.boardCountOf = boardCountOf;
+module.exports.boardIdsOf = boardIdsOf;

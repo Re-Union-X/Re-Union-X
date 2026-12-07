@@ -273,6 +273,12 @@ function patch(masterDir, gameDir = path.join(__dirname, 'game_data')) {
   }
   const { coins, weekCoin, eventCoin, openAfter, labels, talkStart, report } = r;
   fs.writeFileSync(outFile, JSON.stringify({ coins, weekCoin, eventCoin, openAfter, labels, talkStart, report }));
+  // the Cross Board pictures for the web cards of the Union Cross Catalog (build-resources.ps1 make_avatar_card_web.py --tsv, as the
+  // Raid / Event Board lists): every board of a coin, its card img/sphere_incentive/<id>.png from the --loc root (originals.tsv section 74)
+  const art = [...new Set(Object.values(coins).flat().map(Number))].sort((a, b) => a - b);
+  fs.writeFileSync(path.join(gameDir, 'multi_board_art.tsv'), '# Cross Board pictures, written by server/make-multi-boards.js (Union Cross Catalog web cards).\n'
+    + '# Columns as in originals.tsv. loc = the WW 2018 download container records of the ReLux Team pack (originals.tsv section 74).\n'
+    + art.map((id) => `img/sphere_incentive/${id}.png\tloc`).join('\n') + '\n');
   console.log(`multi boards: ${report.boards} Cross Boards (${Object.keys(coins).length} coins), labels ${JSON.stringify(report.labelCounts)}, ${report.standIn.length} stand-in cell(s), ${report.held.length} held board(s), ${report.notInCoins.length} source boards in no coin, chat phrases ${JSON.stringify(report.talk)}`);
   return r;
 }

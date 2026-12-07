@@ -154,7 +154,7 @@ if ($LASTEXITCODE) { throw 'make_coin_icons failed' }
 # make-events.js (server\game_data\raid_board_art.tsv, event_board_art.tsv; the same sources as the game cards imported below) made
 # small for the boards tables of the Raid / Event Catalog detail pages into server\game_data\raid_board_img and event_board_img
 # + cards.json; a card with no source stops the build (--strict), and so does a list missing after the master regen.
-foreach ($kind in 'raid', 'event') {
+foreach ($kind in 'raid', 'event', 'multi') {  # multi: Cross Boards (Union Cross Catalog, make-multi-boards.js)
   $tsv = "server\game_data\${kind}_board_art.tsv"
   if (-not (Test-Path $tsv)) { throw "$tsv missing: regenerate the master (make-game-tables.js) before the resources" }
   python -I recon\tools\make_avatar_card_web.py --tsv $tsv --jp "$jpData" `

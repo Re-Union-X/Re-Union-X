@@ -52,6 +52,7 @@ const { eventsTabOrder } = require('./events-tab-order'); // Events tab order (u
 const eventBoardRoutes = require('./routes-event-boards'); // Event Coins and Event Boards (type 4)
 const colosseumBoardRoutes = require('./routes-colosseum-boards'); // Coliseum boards (type 3, Coliseum Part 1 Task 5)
 const multiBoardRoutes = require('./routes-multi-boards'); // Cross Boards (type 9, Union Cross Part 2)
+const sphereCore = require('./sphere-board-core'); // node lists and costs of a board (Union Cross Catalog Cross Board progress)
 const raidPages = require('./raid-pages'); // Raid Catalog web pages (Task 9)
 const colosseumPages = require('./colosseum-pages'); // Coliseum Catalog web page (Coliseum Part 1 Task 6)
 const makeColosseum = require('./make-colosseum'); // BONUS_TIER of the Coliseum Catalog board cards
@@ -5697,7 +5698,7 @@ function gameCatalogKept(cards) {
   add('event', () => { const c = ev('event'); return c && { catalog: 'Event Catalog', name: c.kept, where: 'Events', remove: '/web/event/unkeep',
     img: `/web/event/img/v${routesEvents.EVENT_IMG_VERSION}/${c.keptId}.png`, href: `/web/event/event/${c.keptId}?from=catalog` }; });
   add('multi', () => { const c = ev('multi'); return c && { catalog: 'Union Cross Catalog', name: c.kept, where: 'Union Cross', remove: '/web/multi/unkeep',
-    img: `/web/multi/img/v${multiPages.MULTI_IMG_VERSION}/${encodeURIComponent(multiPages.imgKey(c.keptId))}.png`, href: '/web/multi' }; });
+    img: `/web/multi/img/v${multiPages.MULTI_IMG_VERSION}/${encodeURIComponent(multiPages.imgKey(c.keptId))}.png`, href: multiPages.detailHref(c.keptId) }; });
   add('avatar', () => { const c = ev('avatar'); return c && { catalog: 'Avatar Board Catalog', name: c.kept, where: 'Avatar Boards', remove: '/web/avatar/unkeep',
     // the card of the kept entry's first board (/web/avatar/img, as the Avatar Board Catalog rows); no card: the catalogue banner
     img: c.keptBoard ? `/web/avatar/img/v${avatarCards().version}/${c.keptBoard}.png` : c.img, href: `/web/avatar/board/${c.keptId}?from=catalog` }; });
@@ -5796,7 +5797,9 @@ function colosseumBoardCards() {
 // --all --strict (git-ignored; a build-resources.ps1 step since 26-11), read at request time like the Coliseum ones; served at
 // /web/<kind>/board-img/v<version>/<sphereBoardId>.png (numeric ids only, else 404)
 const BOARD_CARD_DIRS = { raid: process.env.KHUX_RAID_BOARD_IMG || path.join(__dirname, 'game_data', 'raid_board_img'),
-  event: process.env.KHUX_EVENT_BOARD_IMG || path.join(__dirname, 'game_data', 'event_board_img') };
+  event: process.env.KHUX_EVENT_BOARD_IMG || path.join(__dirname, 'game_data', 'event_board_img'),
+  // Cross Boards (Union Cross Catalog, user 07-12): game_data/multi_board_art.tsv (make-multi-boards.js) -> multi_board_img
+  multi: process.env.KHUX_MULTI_BOARD_IMG || path.join(__dirname, 'game_data', 'multi_board_img') };
 const boardCardsMemo = {};
 function boardCards(kind) {
   const f = path.join(BOARD_CARD_DIRS[kind], 'cards.json'), memo = boardCardsMemo[kind] || { mtime: -1, version: 1, ids: new Set() };
@@ -7016,6 +7019,14 @@ function multiEnemyDrops(multiStageId) {
   return drops;
 }
 
+// node progress of a Cross Board for the Union Cross Catalog (as boardNodeProgress, but Cross Boards share sphereMasu rows: the
+// masu is looked up by the board's masuId, routes-multi-boards.js); {} for a board not in the master
+function crossBoardProgress(board) {
+  if (!board) return {};
+  const masu = masterRows('sphereMasu').find((r) => r.masuId === board.masuId), nodes = sphereCore.nodesOf(masterRows, board);
+  const unlock = new Set((((player.multiSphere || {})[board.sphereBoardId] || {}).unlock || []).map(Number)), todo = nodes.filter((n) => !unlock.has(n));
+  return { nodes: nodes.length, unlocked: nodes.length - todo.length, coinsLeft: sphereCore.costOf(masu, todo), coinsTotal: sphereCore.costOf(masu, nodes) };
+}
 // Union Cross Catalog (I-056, multi-pages.js): the events of multi_events.json, Keep / Remove of a past event (player.multiKept)
 const multiEvents = () => { const s = multiScheduleData(); return Array.isArray(s?.events) ? s.events : []; };
 const multiWeek = () => { const c = storyCtx(); return { storyDay: c.storyDay, shopFrom: c.shopFrom, shopTo: c.shopTo }; };
@@ -7026,11 +7037,21 @@ function multiPageCtx() {
   return { ...multiWeek(), keptKey: multiKeep().keptKey(), wallet: crossWallet(),
     // Cross Boards of the event's coin (routes-multi-boards.js boardCountOf: the panel's coin rule)
     boardsOf: (e) => multiBoardRoutes.boardCountOf({ event: e, boards: multiBoardsData() }),
+    // the event's Cross Boards with their web card and node progress (catalog card strip, detail page boards table; user 07-12)
+    boardsOfEvent: (e) => multiBoardRoutes.boardIdsOf({ event: e, boards: multiBoardsData() }).map((id) => {
+      const row = raidBoardIndex().sphere.get(id), pg = crossBoardProgress(row);
+      return { id, name: row ? row.boardName || null : null, img: boardCardUrl('multi', id), nodes: pg.nodes ?? null, unlocked: pg.unlocked || 0,
+        coinsLeft: pg.coinsLeft || 0, coinsTotal: pg.coinsTotal || 0 };
+    }),
+    servedIds: served,
+    // a served quest of the detail page: its clear mission (multiStage clearmissionName) and whether it is cleared
+    stageInfo: (id) => { const r = masterRows('multiStage').find((x) => x.multiStageId === id); return { objective: r ? r.clearmissionName || null : null, cleared: id in scores }; },
     // progress of an event: its served quests cleared (player.stageScores by multiStageId, respondMultiClear)
     progress: (e) => { const ids = multiPages.stagesOf(e, served); return { cleared: ids.filter((id) => id in scores).length, total: ids.length }; } };
 }
-// GET /web/multi (Details of the Union Cross panel, the hub card) and /web/multi/img/v<N>/<eventKey>.png (its banner; none: 0.png,
-// then 404)
+// GET /web/multi (Details of the Union Cross panel, the hub card), /web/multi/event/<eventKey>[?from=catalog] (an event's detail page,
+// BACK with from=catalog; unknown event: 404), /web/multi/board-img/v<N>/<sphereBoardId>.png (the Cross Board web cards) and
+// /web/multi/img/v<N>/<eventKey>.png (its banner; none: 0.png, then 404)
 function respondMultiWeb(res, url) {
   const p = url.split('?')[0];
   const notFound = () => { const b = Buffer.from('not found', 'utf8'); res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length }); return res.end(b); };
@@ -7039,6 +7060,18 @@ function respondMultiWeb(res, url) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length });
     return res.end(b);
   }
+  const det = /^\/web\/multi\/event\/([^/]{1,400})$/i.exec(p);
+  if (det) {
+    let key = null;
+    try { key = decodeURIComponent(det[1]); } catch { key = null; }
+    const from = new URLSearchParams(url.split('?')[1] || '').get('from');
+    const html = key === null ? null : multiPages.detailPage(multiEvents(), key, { ...multiPageCtx(), fromCatalog: from === 'catalog' });
+    if (!html) return notFound();
+    const b = Buffer.from(withPhone(html), 'utf8');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length });
+    return res.end(b);
+  }
+  if (/^\/web\/multi\/board-img\//i.test(p)) return respondBoardCard(res, 'multi', p);
   const m = /^\/web\/multi\/img\/(?:v\d+\/)?([A-Za-z0-9_-]{1,128})\.png$/.exec(p);
   const file = m && [`${m[1]}.png`, '0.png'].map((n) => path.join(MULTI_IMG, n)).find((x) => fs.existsSync(x));
   if (!file) return notFound();

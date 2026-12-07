@@ -33,7 +33,7 @@ run('title_is_the_event_name', () => {
   assert.strictEqual(pages.titleOf({ ...EVENTS[0], name: 'Get Moogle Avatar Parts!' }), 'Get Moogle Avatar Parts!');
   assert.strictEqual(pages.titleOf(EVENTS[0]), 'Union Cross · Jun 26, 2017');
   const html = pages.catalogPage([{ ...EVENTS[0], name: 'Get <Moogle>' }], { ...WEEK, progress: () => ({ cleared: 0, total: 1 }) });
-  assert.ok(html.includes('<span class="nm">Get &lt;Moogle&gt;</span>'), 'escaped name on the card');
+  assert.ok(/<a class="nm" href="[^"]+">Get &lt;Moogle&gt;<\/a>/.test(html), 'escaped name on the card');
 });
 
 run('stages_of', () => {
@@ -95,6 +95,64 @@ run('card_shows_board_count', () => {
   assert.strictEqual(r.boardCountOf({ event: cl('2017-07-03'), boards: T }), 2, 'next key');
   assert.strictEqual(r.boardCountOf({ event: cl('2017-07-10'), boards: T }), 0, 'past the 7 days of the last key');
   assert.strictEqual(r.boardCountOf({ event: cl('2017-06-20'), boards: T }), 0, 'before every key');
+});
+
+
+// the card opens the event's detail page (user 07-12): the whole row, the banner, the name and the › link
+run('row_links_to_detail', () => {
+  const ev = [...EVENTS, { ...EVENTS[0], eventKey: 'evS ', banner: 'evS ', name: 'Space' }];
+  const html = pages.catalogPage(ev, { ...WEEK, progress: () => ({ cleared: 0, total: 1 }) });
+  const card = (k) => html.slice(html.indexOf(`id="q-${k}"`)).split('<div class="row ')[0];
+  const h = '/web/multi/event/evA?from=catalog';
+  assert.ok(card('evA').includes(`data-href="${h}"`), 'row data-href');
+  assert.ok(card('evA').includes(`<a class="im" href="${h}">`) && card('evA').includes(`<a class="nm" href="${h}">`), 'banner and name links');
+  assert.ok(card('evA').includes(`<a class="go" href="${h}" aria-label="Details">›</a>`), '› link');
+  assert.ok(html.includes("getAttribute('data-href')"), 'whole-row tap script');
+  assert.ok(card('evS').includes('data-href="/web/multi/event/evS%20?from=catalog"'), 'a key ending with a space is encoded exactly');
+});
+
+const BOARDS = { evA: [{ id: 2910050, name: 'Moogle <A>', img: '/web/multi/board-img/v1/2910050.png', nodes: 22, unlocked: 22, coinsLeft: 0, coinsTotal: 3400 },
+  { id: 2910051, name: 'Moogle B', img: null, nodes: 22, unlocked: 3, coinsLeft: 3100, coinsTotal: 3400 }],
+evB: [{ id: 2910060, name: 'Done', img: null, nodes: 10, unlocked: 10, coinsLeft: 0, coinsTotal: 100 }], evC: [] };
+const boardsOfEvent = (e) => BOARDS[e.eventKey] || [];
+
+run('card_board_strip', () => {
+  const html = pages.catalogPage(EVENTS, { ...WEEK, progress: () => ({ cleared: 0, total: 1 }), boardsOfEvent });
+  const card = (k) => html.slice(html.indexOf(`id="q-${k}"`)).split('<div class="row ')[0];
+  // the left column: the event card, the board cards under it (as the Coliseum Catalog)
+  assert.ok(/<div class="lc"><a class="im"[^]*<\/a><div class="bcs">/.test(card('evA')), 'strip under the event card');
+  assert.ok(card('evA').includes('title="Moogle &lt;A&gt;"><img width="44" height="44" src="/web/multi/board-img/v1/2910050.png"'), 'board picture');
+  assert.ok(/<span class="bk" title="Moogle B"><span class="nb"><\/span><\/span>/.test(card('evA')), 'no picture: the neutral box');
+  assert.ok(card('evC').includes('No Cross Board'), 'no boards');
+  assert.ok(card('evA').includes('2 Cross Boards'), 'count from the list');
+  // the CROSS BOARDS filter and the board mark
+  assert.ok(card('evA').includes('data-boards="todo"') && card('evB').includes('data-boards="done"') && card('evC').includes('data-boards="none"'));
+  assert.ok(card('evA').includes('btodo.png') && card('evB').includes('bdone.png'), 'board marks on the name');
+  assert.ok(html.includes('<h4>CROSS BOARDS</h4>') && html.includes('data-g="bd"'), 'filter group');
+  assert.ok(html.includes('#rows .row') && html.includes('.lc{'), 'phone card grid keeps .lc');
+});
+
+run('detail_page', () => {
+  const ctx = { ...WEEK, keptKey: 'evA', boardsOfEvent, servedIds: [501, 502, 503], progress: () => ({ cleared: 1, total: 2 }),
+    stageInfo: (id) => ({ objective: id === 501 ? 'Defeat the <target> enemy!' : null, cleared: id === 501 }), fromCatalog: true };
+  const html = pages.detailPage(EVENTS, 'evA', ctx);
+  assert.ok(html && html.includes('<h1>Union Cross · Jun 26, 2017</h1>'), 'title');
+  assert.ok(html.includes('src="/web/multi/img/v2/evA.png"'), 'banner');
+  assert.ok(html.includes('Kept: Union Cross plays this event') && html.includes('data-pin="/web/multi/unkeep"'), 'kept: Remove');
+  assert.ok(html.includes('Jun 26, 2017 – Jul 16, 2017') && html.includes('Cleared <span class="rd">1</span> of 2 quests'), 'Event section');
+  assert.ok(html.includes('<h2>Room schedules</h2>') && html.includes('2 quests</td>'), 'room schedules');
+  assert.ok(html.includes('<span class="tn">501</span></td><td>Defeat the &lt;target&gt; enemy!</td>') && html.includes('Not cleared yet'), 'quests');
+  assert.ok(!html.includes('<span class="tn">503</span>'), 'only the quests of the event');
+  assert.ok(html.includes('<h2>Cross Boards</h2>') && html.includes('Cross Coins still needed') && html.includes('3,100 Cross Coins'), 'boards table');
+  assert.ok(html.includes('class="back" href="/web/multi#q-evA"'), 'BACK to the card');
+  assert.ok(!pages.detailPage(EVENTS, 'evA', { ...ctx, fromCatalog: false }).includes('class="back"'), 'no BACK without from=catalog');
+  const can = pages.detailPage(EVENTS, 'evA', { ...WEEK, servedIds: [] });
+  assert.ok(can.includes('data-pin="/web/multi/keep/evA"') && can.includes('No quest of this event is served.'), 'past: Keep');
+  assert.ok(!pages.detailPage(EVENTS, 'evB', WEEK).includes('class="pk'), 'now: no button');
+  assert.strictEqual(pages.detailPage(EVENTS, 'nope', WEEK), null, 'unknown key');
+  const sp = [{ ...EVENTS[0], eventKey: 'evS ', name: 'Space' }];
+  assert.ok(pages.detailPage(sp, 'evS ', WEEK).includes('<h1>Space</h1>'), 'exact key with a trailing space');
+  assert.ok(pages.detailPage(sp, 'evS', WEEK).includes('<h1>Space</h1>'), 'the trimmed key finds it too');
 });
 
 run('catalog_facts', () => {
@@ -198,6 +256,20 @@ function wiring() {
     assert.deepStrictEqual(post('/web/multi/unkeep').body, { ok: true });
     assert.strictEqual(p.multiKept, null);
     assert.strictEqual(post('/web/multi/keep/..%2Fx').code, 404);
+  });
+  run('wiring_detail_page', () => {
+    const e = events[0];
+    const o = web(t.respondMultiWeb, `/web/multi/event/${encodeURIComponent(e.eventKey)}?from=catalog`);
+    assert.strictEqual(o.code, 200);
+    const html = o.body.toString('utf8');
+    assert.ok(html.includes('<h2>Event</h2>') && html.includes('<h2>Quests</h2>') && html.includes('class="back"') && html.includes('<style data-phone>'), 'detail page');
+    assert.strictEqual(web(t.respondMultiWeb, '/web/multi/event/no-such-event').code, 404, 'unknown event');
+    assert.strictEqual(web(t.respondMultiWeb, '/web/multi/event/%E0%A4%A').code, 404, 'bad escape');
+    const sp = events.find((x) => x.eventKey !== x.eventKey.trim());
+    if (sp) assert.strictEqual(web(t.respondMultiWeb, `/web/multi/event/${encodeURIComponent(sp.eventKey)}`).code, 200, 'trailing-space key');
+    const cat = web(t.respondMultiWeb, '/web/multi').body.toString('utf8');
+    assert.ok(cat.includes(`data-href="/web/multi/event/${encodeURIComponent(e.eventKey)}?from=catalog"`), 'catalog row link');
+    assert.strictEqual(web(t.respondMultiWeb, '/web/multi/board-img/v1/x.png').code, 404, 'board card: numeric ids only');
   });
   run('wiring_image', () => {
     assert.strictEqual(web(t.respondMultiWeb, '/web/multi/img/v1/../x.png').code, 404);
