@@ -1253,6 +1253,13 @@
    "group": "OPEN",
    "hash": "09a819c9111892a7",
    "name": "I-400 · Union Cross Catalog showed one card per original banner: 43 groups of «doubles»"
+  },
+  "I-402": {
+   "thread": "1579515481495314474",
+   "msg": "1579515481495314474",
+   "group": "OPEN",
+   "hash": "fb62bd6ff8d8b0cc",
+   "name": "I-402 · Quest 466: the thunder lightning is misaligned and does not fill the screen"
   }
  }
 }
