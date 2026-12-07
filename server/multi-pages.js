@@ -177,7 +177,7 @@ function makeKeep(o) {
   return { keep, unkeep, keptKey, keptBanner };
 }
 
-const CSS = SPECIAL_CSS + '.pg{color:#ffcd4a;font-size:14px;margin-top:2px}.pg.no{color:#b9cfdc}'
+const CSS = SPECIAL_CSS + '.kn{color:#b9cfdc;font-size:13px;margin:4px 0 2px}.pg{color:#ffcd4a;font-size:14px;margin-top:2px}.pg.no{color:#b9cfdc}'
   // the banner box (its picture, or the neutral box when the picture is missing). No KEPT tab on the banner (user 07-12: the other
   // catalogs show the kept row only by its style and pill)
   + '.row .im{position:relative}.row .im .ni{display:block;width:320px;max-width:100%;height:70px;box-sizing:border-box;border:1px solid #2f6f93;border-radius:6px;background:#06283e}'
@@ -271,7 +271,9 @@ function catalogPage(events = [], ctx = {}) {
       // the left column: the event card, its Cross Board cards under it (as the Coliseum Catalog rows)
       + `<div class="lc"><a class="im" href="${esc(href)}"><img width="320" height="70" src="${imgOf(ctx, e.eventKey)}" alt="" loading="lazy" onerror="kxNi(this)"></a>${ctx.boardsOfEvent ? boardStrip(bl) : ''}</div>`
       + `<div class="info"><a class="nm" href="${esc(href)}">${name}${boardMark(bs)}</a><div class="d">${esc(dateRange(e))}</div>`
-      + (ctx.boardsOfEvent ? `<div class="pg${bs === 'done' ? '' : ' no'}">${esc(boardProgressText(bl))}</div>` : '') + `${st.pill}${state === 'kept' && ctx.keptBanner ? `<div class="pg kb">${icon('pin')}Kept: only ${esc(bannerLabel(e, ctx.keptBanner))}</div>` : ''}${replaces}${button}</div><a class="go" href="${esc(href)}" aria-label="Details">›</a></div>\n`;
+      + (ctx.boardsOfEvent ? `<div class="pg${bs === 'done' ? '' : ' no'}">${esc(boardProgressText(bl))}</div>` : '') + `${st.pill}${state === 'kept' && ctx.keptBanner ? `<div class="pg kb">${icon('pin')}Kept: only ${esc(bannerLabel(e, ctx.keptBanner))}</div>` : ''}${replaces}`
+      // user 07-12: say what the card's Keep keeps when the event has several banners (the whole event; one banner from Details)
+      + `${st.button === 1 && (e.banners || []).length > 1 ? `<div class="kn">Keeps the whole event: its ${(e.banners || []).length} banners in their original week. To keep one banner, open Details.</div>` : ''}${button}</div><a class="go" href="${esc(href)}" aria-label="Details">›</a></div>\n`;
   }).join('');
   const js = JS.replace('__PILL__', () => JSON.stringify(PILLS));
   const prefixed = (l, p) => Object.fromEntries(l.slice(1).map((o) => [o[0], `${p}${optLabel(o)}`]));
@@ -416,12 +418,13 @@ function detailPage(events, key, ctx = {}) {
       + `<div class="bi"><b>When</b> ${winHtml}</div>`
       + `<div class="bi"><b>Drops</b> ${dl.length ? dl.join('') : cards.mu('No medal in its rooms')}</div>${keepB}</div>`;
   }).join('');
+  // user 07-12: the NOT ORIGINAL badge on the section title (the per-banner keep), not inside a sentence
   const banners = cards.section('banners', 'camp', bannerKeys.length > 1 ? 'Banners' : 'Rooms and drops',
     `<p class="n">${bannerKeys.length > 1 ? 'In the original game this event changed its banner during the week, each with its own rooms and drops. '
       : ''}When you keep it, Union Cross replays its original week on your real clock: at each hour the panel shows the banner the original calendar had on that weekday and time. Times below are in <b class="tz">UTC</b>.</p>`
-    + (bannerKeys.length > 1 && canKeep ? `<p class="n">${cards.NG} ${cards.cyan('Keep one banner')} instead: the panel then shows only that banner and its rooms, every day and hour, so you can farm its drops. One keep at a time: keeping a banner replaces the kept event, and keeping the whole event again replays its week.</p>` : '')
+    + (bannerKeys.length > 1 && canKeep ? `<p class="n">The ${cards.val('Keep')} button of the catalog card and of the box above keeps the ${cards.cyan('whole event')}: the panel follows its original week, as said above. ${cards.cyan('Keep one banner')} instead with its button below: the panel then shows only that banner and its rooms, every day and hour, so you can farm its drops. One keep at a time: keeping a banner replaces the kept event, and keeping the whole event again replays its week.</p>` : '')
     + (keptB ? `<p class="n">${icon('pin')}You keep <b>${esc(bannerLabel(e, keptB, sched))}</b>. ${pinA(`${BASE}/keep/${encodeURIComponent(e.eventKey)}`, 'Keep the whole event')} ${pinA(`${BASE}/unkeep`, 'Remove')}</p>` : '')
-    + bannerHtml + `<script>${BANNER_JS}</script>`);
+    + bannerHtml + `<script>${BANNER_JS}</script>`, bannerKeys.length > 1 && canKeep ? cards.NG : '');
   return PAGE_HEAD(title, CSS + DETAIL_CSS + RULE_CSS + SRV_CSS + FOLD_CSS + UC_DETAIL_CSS + BANNER_CSS) + `<body${back ? ' class="hb"' : ''}>`
     + `<script>${NI_JS}${BOARD_NC_JS}</script><h1>${esc(title)}</h1><img class="banner" width="640" height="140" src="${imgOf(ctx, e.eventKey)}" alt="" onerror="kxNi(this)">${box}`
     + cards.section('event', 'weekday', 'Event', `<table class="kv">${kv}</table>`)

@@ -276,6 +276,9 @@ run('banners_schedule_and_drops', () => {
   // user 07-12: weekdays in English whatever the device language; the NOT ORIGINAL badge opens its paragraph, not mid-sentence
   assert.ok(d.includes("toLocaleString('en-GB', {weekday:'short'") && !d.includes('toLocaleString([]'), 'English weekdays');
   assert.ok(!/Keep one banner<\/span> instead <span class="ng">/.test(d), 'badge not mid-sentence');
+  // user 07-12: the badge sits on the «Banners» title; the text says what the card / box Keep keeps
+  assert.ok(/<h2>Banners<\/h2>[^]*?<span class="ng">NOT ORIGINAL<\/span>[^]*?<\/summary>/.test(d) && !/<p class="n"><span class="ng">/.test(d), 'badge on the section title');
+  assert.ok(d.includes('keeps the <span class="rd">whole event</span>'), 'what the card Keep keeps');
   assert.ok(d.includes('data-s="3300" data-e="4740"') && d.includes('Intl.DateTimeFormat().resolvedOptions().timeZone'), 'UTC minutes for the local-time script');
   assert.ok(d.includes('replays its original week on your real clock'), 'how rotation works');
 });
