@@ -73,6 +73,21 @@ const tests = {
     const tsv = '# 55. Booster icons\nimg/ui/emblem/Emblem_6.png\tjp\nimg/ui/emblem/Emblem_51.png\tloc\t=x\n';
     assert.deepStrictEqual(me.missingIcons(rows, tsv), [12]);
   },
+  // user report 07-12: «Booster [Pinocchio] +5%» (1803006) raised Judy & Nick. Original: khuxwiki lists it under «Magic Boosters
+  // (every Magic Medal)», its donor description is «M SP Attack +5%»: the bracket is the icon. Rule kept in the live master: a Medal
+  // Booster without a group code (source 0) has an attribute / Upright / Reversed description; a description naming a group has
+  // its code; 1803006 covers every Magic medal (attribute 5, source 0), so Judy & Nick (Magic) is boosted as in the original
+  live_master_generic_boosters_by_description() {
+    const fs = require('fs'), path = require('path');
+    const m = path.join(__dirname, 'master_data', 'emblem.json');
+    if (!fs.existsSync(m)) return;
+    const rows = JSON.parse(fs.readFileSync(m, 'utf8')).filter((r) => r.category === 2);
+    const generic = /^(P|S|M) SP Attack \+\d+%$|^(Upright|Reversed) Medal SP Attack \+\d+%$/;
+    const bad = rows.filter((r) => (r.source === 0) !== generic.test(r.description)).map((r) => `${r.emblemId} ${r.name}: «${r.description}» source ${r.source}`);
+    assert.deepStrictEqual(bad, [], 'source 0 exactly for the attribute / orientation descriptions');
+    const pin = rows.find((r) => r.emblemId === 1803006);
+    if (pin) { assert.strictEqual(pin.source, 0); assert.strictEqual(pin.attribute, 5); assert.strictEqual(pin.description, 'M SP Attack +5%'); }
+  },
   // the live master (when built here): every served Booster has its icon in originals.tsv section 55
   live_master_icons_imported() {
     const fs = require('fs'), path = require('path');

@@ -1158,6 +1158,7 @@ applies the Booster bonus by itself: the server only serves the `emblem` rows an
   Medal table). `attribute` 0 = all, 3 / 4 / 5 = Power / Speed / Magic, 6 / 7 = Upright / Reversed. `upperParam` in hundredths
   of a percent (+25% = 2500). It raises the **special attack**: the Medal Details page shows the cyan plate «+N%» (sum of the
   matching Boosters). It does not change a normal attack.
+- **Bracket names are icons (07-12-2026, user report: Judy & Nick +5% with no «Judy» Booster).** «Booster [Pinocchio] +5%» (1803006) is a Magic Booster: donor description «M SP Attack +5%», khuxwiki «Booster» page lists it under «Magic Boosters: increase the damage dealt by Magic Medals». The bracket is the character on the icon. All 205 Medal Boosters with `source` 0 have an attribute / Upright / Reversed description; every description naming a group has its code (test-make-emblems.js `live_master_generic_boosters_by_description`). Nothing changed in the data; the «Boosters» notice now says so.
 - **Keyblade Booster** (`category` 1). `keybladeCategory` = the keyblade family (`keyblade.category`, Lady Luck 301), `slot1..5`
   the slots it covers, `attribute` 2 = all-attribute match, `upperParam` in ten-thousandths of the slot multiplier (+2.00 = 20000).
   It is added to the slot multiplier, shown on the Equipment screen, and raises every attack of that slot.

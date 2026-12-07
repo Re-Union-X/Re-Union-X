@@ -274,6 +274,7 @@ check(p.includes('a&lt;b&gt;&quot;&amp;') && !p.includes('<script>alert') && p.i
     check(b && b.count > 0 && t.includes('## Boosters') && t.includes(`**${b.count} Boosters**`) && t.includes(`${b.eventCells} Event Board cells`)
       && t.includes(`**${b.minDays} to ${b.maxDays} days**`) && /from the moment you get it/.test(t) && /rebuilt from the Booster's original description/.test(t)
       && /\{not original\} \(in the original a Booster obtained late/.test(t) && /\*\*once\*\*, ever/.test(t) && /first login after this update/.test(t)
+      && /is the character on the Booster's icon, not the Medals it raises/.test(t) && /\*\*M SP Attack \+5%\*\*: every \*\*Magic\*\* Medal/.test(t)
       && !/Boosters (do not exist|come in a later update)/.test(t) && !/with the Boosters in a later update/.test(t), `Events: Boosters ${JSON.stringify(b)}`);
     if (c && c.heldEvents) check(/not shown until/.test(t) && t.includes(`(${c.heldEvents} events)`) && c.heldMonths.length && c.heldMonths.every((m) => t.includes(m)), `Events: set trattenuti ${JSON.stringify(c)}`);
   }
