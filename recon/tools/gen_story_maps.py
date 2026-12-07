@@ -1784,17 +1784,23 @@ def build_event_areas(sp):
             g_ = min(pts[n], key=lambda p_: (dd(p_, qb), p_)) if qb else None    # arrival_near walks the grid from a grid point
             out_.append(('world_links', q, None, arrival_near(g_, pts[n], folders_[n]) if g_ else None, None))
         return out_
+    fwd_src = [None] * R  # source of the forward door of each area (layout / original / world_links / rule)
     for k in range(R):
         taken = []
         for j, n in enumerate(nxt[k]):
             if j == 0 and lays[k].get('exit'):
+                fwd_src[k] = 'layout'
                 src_doors.append('layout')
                 taken.append(tuple(lays[k]['exit']))
                 continue
             c = next(iter(door_cands(k, n, taken)), None)
             if not c:
+                if j == 0:
+                    fwd_src[k] = 'rule'
                 src_doors.append('rule')
                 continue
+            if j == 0:
+                fwd_src[k] = c[0]
             src_doors.append(c[0])
             taken.append(c[1])
             if j == 0:
@@ -1822,7 +1828,11 @@ def build_event_areas(sp):
             lays[k]['back'] = list(c[1])
             if c[2] is not None:
                 lays[k]['backAngle'] = c[2]
-            if not lays[k].get('backArrive'):
+            # user 07-12 (EV-0112 01/03 Bazaar): the arrival back into k-1 must be next to the door the player left k-1 by. An
+            # original arrival belongs to an original door of k-1 toward k; when k-1's forward door is a rule / world_links door
+            # elsewhere in the room (no original door that way), that arrival sat on the other side of the room (next to the portal),
+            # so the way back lands next to the forward door instead (arrival_near, below)
+            if not lays[k].get('backArrive') and fwd_src[k - 1] in ('original', 'layout'):
                 lays[k]['backArrive'] = list(c[3])
                 if c[4] in (1, 2):
                     lays[k]['backArriveFacing'] = c[4]
@@ -1867,7 +1877,25 @@ def build_event_areas(sp):
             ds.append((q, n))
         doors.append(ds)
     bdoor = [(tp(lays[k].get('back')) or grids[k][0]) if back and k > 0 else None for k in range(R)]
-    barr = [(tp(lays[k + 1].get('backArrive')) or arrival_near(fwd[k], pts[k], folders_[k])) if back and k < R - 1 else None for k in range(R)]
+    def back_arrival(k):
+        """arrival of the way back into area k, next to its forward door: arrival_near walks the 80-unit grid, which can be empty
+        around a door at the end of a narrow walkway (EV-0112 01/03 rooftop AG_0002_00_00: the next grid points 1440 units from the
+        door, user 07-12 «rooms not in order»); then a walkable pixel of the main component STEP_IN grid steps in from the door,
+        toward the area's entry"""
+        p = arrival_near(fwd[k], pts[k], folders_[k])
+        if dd(p, fwd[k]) <= 2 * STEP_IN * GRID:
+            return p
+        e_ = entry[k] if k < len(entry) else grids[k][0]
+        L = dd(fwd[k], e_) or 1
+        for t in range(STEP_IN * GRID, 3 * GRID - 1, -GRID // 2):
+            q = (int(round(fwd[k][0] + (e_[0] - fwd[k][0]) * t / L)), int(round(fwd[k][1] + (e_[1] - fwd[k][1]) * t / L)))
+            q = snap_in(folders_[k], main[k], q, 2 * GRID)
+            if q and dd(q, fwd[k]) > 120:
+                doubts.append('area %d: way-back arrival %s on a walkable pixel %d units from the forward door (no grid point near it)'
+                              % (k, q, round(dd(q, fwd[k]))))
+                return q
+        return p
+    barr = [(tp(lays[k + 1].get('backArrive')) or back_arrival(k)) if back and k < R - 1 else None for k in range(R)]
     # I-397 (07-12-2026, back exits on every multi-area map): an arrival must be more than 96 from every exit of its part
     # (validate_maps TRIG, else the player leaves again at once): the back door keeps BACK_GAP from the part's entry and from the
     # arrival of the way back; the arrival of the way back keeps it from the part's forward and back doors. A point too close moves
@@ -2044,9 +2072,13 @@ def build_event_areas(sp):
     rem = [0] * R            # rem[j]: route from the entry of area j to the target (the shortest branch)
     steps = [0] * R          # steps[j]: parts from area j to the target part
     rem[tk] = int(round(dd(entry[tk], tpos)))
+    # a portal of a chain map (areas[k].portals: the khuxwiki «portal behind the Cannon Guns») is a hidden shortcut, not the route:
+    # the route and parts left follow the chain (the doors[j][0]), so the client's target pointer leads through the rooms in page
+    # order (user 07-12: with the portal as the shortest route the pointer sent the player into it and the rooms came backwards)
+    guide = (lambda j: doors[j][:1]) if portal_chain and branched else (lambda j: doors[j])  # noqa: E731
     for j in range(tk - 1, -1, -1):
-        rem[j] = min(int(round(dd(entry[j], d))) + rem[n] for d, n in doors[j])
-        steps[j] = 1 + min(steps[n] for _, n in doors[j])
+        rem[j] = min(int(round(dd(entry[j], d))) + rem[n] for d, n in guide(j))
+        steps[j] = 1 + min(steps[n] for _, n in guide(j))
     face = lambda k, p: 1 if cents[k][0] < p[0] else 2  # noqa: E731
     tot_a = tot_e = tot_c = 0
     target_id = None
@@ -2057,7 +2089,9 @@ def build_event_areas(sp):
         for j_, (d, n) in enumerate(doors[k]):
             a = entry[n]
             ang = lay.get('exitAngle', exit_angle(f, pts[k], d, cents[k])) if j_ == 0 else exit_angle(f, pts[k], d, cents[k])
-            ex.append((d[0], d[1], ang, rem[n], steps[n] + 1, a[0], a[1], n,
+            # a portal (j_ > 0 on a chain map) never reads shorter than the chain door of its area
+            r_, s_ = (rem[k] + 1, steps[k] + 1) if j_ > 0 and portal_chain and branched else (rem[n], steps[n] + 1)
+            ex.append((d[0], d[1], ang, r_, s_, a[0], a[1], n,
                        lays[n]['arriveFacing'] if lays[n].get('arriveFacing') in (1, 2) else face(n, a)))
         if back and k > 0:
             a = barr[k - 1]

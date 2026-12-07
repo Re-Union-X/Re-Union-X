@@ -3403,3 +3403,25 @@ User bench on rev 460 / resources 259 (EV-0112 «A New Challenge Event for a New
   without chests 0. Note: replaying `dc_chain.sh` from `.pre30` no longer reproduces the live records (EV-0218 508040 gets 708110
   instead of 708140): patches #31 / #32 were applied on the live records, not through a replay.
 - **HSC score labels benched (07-12-2026, user):** after a login with EV-0050 «Attack with LUXury!» kept, the Medal List Score sort shows its bonus medals (they read +0% when the HSC was kept mid-session: the client reads the open HSC lists at login).
+
+### I-397 follow-up 3: room order of the portal maps (07-12-2026)
+
+User bench (rev 461, EV-0112 01/03 Bazaar, 4003962): «the room scrolling is broken, the rooms are not in order». The chain itself was
+right (dest_part 0 -> 1 -> ... -> 8, back exits k -> k-1), two things made the walk look out of order:
+
+- **The portal was the guided route.** The exit records carry the route left (`dist`) and the parts left (`field4`) to the target,
+  as the originals do (shortest route). The rooftop portal (0 -> 8) read field4 1 against 8 for the chain door, so the client's
+  target pointer led into it and the player came out in Scarab Sands, walking the rooms backwards. `gen_story_maps.py`
+  `build_event_areas`: on a portal map (chain with `portals`), route and parts left follow the chain door only, and a portal
+  exit reads one more than its area's chain (`rem[k] + 1`, `steps[k] + 1`): a hidden shortcut, never the guided way.
+- **The way back into area 0 landed by the portal.** The forward door of area 0 toward area 1 had no original source (a rule
+  door at (3040, 1120)), but the way back from area 1 took the arrival of an original door pair (668, 1640), on the other side
+  of the room. Now an original `backArrive` is used only when the previous area's forward door is itself original / layout
+  (`fwd_src`), else the arrival is next to the forward door. On the rooftop the 80-unit grid has no point within 1440 units of
+  that door (narrow walkway): `back_arrival` then takes a walkable pixel ~240 units in from the door (doubt line in the report).
+
+Scratch regen of the 923 maps (`tmp/events/genmaps_fix/scratch/run_full2.sh`): exits change on 11 portal maps (guidance:
+4003962, 4003992, 4004155-4004161, 4004280, 4004284) and 4 maps (way-back arrival: 4003795, 4003962, 4004160, 4004386); nothing
+else in the exits. validate_maps I-371 reading 1 error (also live), standard 23 (all live), audit unchanged (crowding 24, severe 3).
+Test `test_gen_story_maps_events.py`: the portal never reads shorter than the chain door; the way back into area 0 lands within
+400 units of its forward door. The Parched Sands top exit (back to the left of the same room) is still not modelled.

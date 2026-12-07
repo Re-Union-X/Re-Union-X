@@ -253,6 +253,16 @@ try:
             g0 = pd_[0]['enemies'][0]
             dg = ((g0['x'] - px['x']) ** 2 + (g0['y'] - px['y']) ** 2) ** 0.5
             check(200 <= dg <= 360, 'guard team in front of the portal, %d units (%s, %s)' % (dg, (g0['x'], g0['y']), (px['x'], px['y'])))
+            # user 07-12 (EV-0112 01/03 Bazaar): the portal is a hidden shortcut, not the guided route: its route left / parts left
+            # (dist, field4) never read shorter than the chain door of its area, so the target pointer leads through the rooms in order
+            fx = next(e for e in pd_[0]['exits'] if e['dest_part'] == 1)
+            check(px['field4'] > fx['field4'] and px['dist'] > fx['dist'],
+                  'portal not the guided route (portal %s / %s, chain door %s / %s)' % (px['field4'], px['dist'], fx['field4'], fx['dist']))
+            # and the way back into area 0 lands next to the door the player left area 0 by, not next to the portal
+            bx = next(e for e in pd_[1]['exits'] if e['dest_part'] == 0)
+            d_fwd = ((bx['arrive_x'] - fx['x']) ** 2 + (bx['arrive_y'] - fx['y']) ** 2) ** 0.5
+            d_por = ((bx['arrive_x'] - px['x']) ** 2 + (bx['arrive_y'] - px['y']) ** 2) ** 0.5
+            check(d_fwd <= 400, 'way back into area 0 next to its forward door (%d units; portal %d)' % (d_fwd, d_por))
         else:
             check(False, 'portal map %d not written' % EVD)
         if all(os.path.exists(fa(EVC, p)) for p in ('', '_00', '_01', '_02', '_03', '_04')):
