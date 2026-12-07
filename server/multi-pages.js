@@ -68,6 +68,15 @@ const titleOf = (e) => (e.name ? String(e.name) : `Union Cross · ${niceDay(firs
 // an event without an end (the last 2021 rotation runs to 2037 in the data): «from <day>»
 const dateRange = (e) => { const s = niceDay(firstStart(e)), end = lastEnd(e); return end >= '2030' ? `From ${s}` : `${s} – ${niceDay(end)}`; };
 const imgOf = (ctx, key) => `${BASE}/img/v${ctx.imgVersion || MULTI_IMG_VERSION}/${encodeURIComponent(imgKey(key))}.png`;
+// the clear mission of a multiStage row as the client shows it (user 07-12: the detail page showed «Defeat ${1:%s} x ${2:%d}!»):
+// ${N:%s} = what (the name of clearmissionId in the table of clearmissionIdType: 1 enemy, 5 keyblade, 6 skill; unknown: «?»),
+// ${N:%d} = clearmissionNum, ${N:%d :#one:#many} = the number with its singular / plural word (special-pages.js objText)
+function missionText(name, what, n) {
+  if (!name) return null;
+  const num = Number(n) || 0;
+  return String(name).replace(/\$\{\d+:%d :#([^:}]*):#([^}]*)\}/g, (_, one, many) => `${num} ${num === 1 ? one : many}`)
+    .replace(/\$\{\d+:%s\}/g, what || '?').replace(/\$\{\d+:%d\}/g, String(num)).replace(/\s+/g, ' ').trim();
+}
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const num = (n) => Number(n || 0).toLocaleString('en-US');
 // the detail page of an event (user 07-12: the catalog cards open their details, as the Coliseum Catalog); the exact key, encoded
@@ -306,4 +315,4 @@ function detailPage(events, key, ctx = {}) {
     + `<p class="n">The Union Cross Catalog is an addition of this server: in the original game an event was played only in its own weeks.</p>${back}<script>${keepJs(BASE, 'event', WHERE)}</script></body></html>`;
 }
 
-module.exports = { BASE, MULTI_IMG_VERSION, KEY_RE, CATALOG_KEY, imgKey, stateOf, stagesOf, titleOf, catalogFacts, catalogPage, detailPage, detailHref, findEvent, boardsState, makeKeep, PILLS };
+module.exports = { missionText, BASE, MULTI_IMG_VERSION, KEY_RE, CATALOG_KEY, imgKey, stateOf, stagesOf, titleOf, catalogFacts, catalogPage, detailPage, detailHref, findEvent, boardsState, makeKeep, PILLS };

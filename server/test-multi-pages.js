@@ -116,6 +116,14 @@ const BOARDS = { evA: [{ id: 2910050, name: 'Moogle <A>', img: '/web/multi/board
 evB: [{ id: 2910060, name: 'Done', img: null, nodes: 10, unlocked: 10, coinsLeft: 0, coinsTotal: 100 }], evC: [] };
 const boardsOfEvent = (e) => BOARDS[e.eventKey] || [];
 
+// the clear mission text: placeholders filled as the client does (user 07-12: «Defeat ${1:%s} x ${2:%d}!» on the detail page)
+run('mission_text', () => {
+  assert.strictEqual(pages.missionText('Defeat ${1:%s} x ${2:%d}!', 'Shadow', 100), 'Defeat Shadow x 100!');
+  assert.strictEqual(pages.missionText('Defeat the ${1:%s} within ${2:%d :#turn:#turns}', 'Huey', 1), 'Defeat the Huey within 1 turn');
+  assert.strictEqual(pages.missionText('Defeat ${1:%s} x ${2:%d}!', null, 3), 'Defeat ? x 3!');
+  assert.strictEqual(pages.missionText('Defeat all enemies!', null, 0), 'Defeat all enemies!');
+  assert.strictEqual(pages.missionText(null, 'x', 1), null);
+});
 run('card_board_strip', () => {
   const html = pages.catalogPage(EVENTS, { ...WEEK, progress: () => ({ cleared: 0, total: 1 }), boardsOfEvent });
   const card = (k) => html.slice(html.indexOf(`id="q-${k}"`)).split('<div class="row ')[0];

@@ -7045,7 +7045,13 @@ function multiPageCtx() {
     }),
     servedIds: served,
     // a served quest of the detail page: its clear mission (multiStage clearmissionName) and whether it is cleared
-    stageInfo: (id) => { const r = masterRows('multiStage').find((x) => x.multiStageId === id); return { objective: r ? r.clearmissionName || null : null, cleared: id in scores }; },
+    stageInfo: (id) => {
+      const r = masterRows('multiStage').find((x) => x.multiStageId === id);
+      // ${1:%s} = the name of clearmissionId in its table (clearmissionIdType 1 enemy, 5 keyblade, 6 skill), ${2:%d} = clearmissionNum
+      const tbl = { 1: ['enemy', 'enemyId'], 5: ['keyblade', 'keybladeId'], 6: ['skill', 'skillId'] }[r && r.clearmissionIdType];
+      const what = tbl ? (masterRows(tbl[0]).find((x) => x[tbl[1]] === r.clearmissionId) || {}).name : null;
+      return { objective: r ? multiPages.missionText(r.clearmissionName, what, r.clearmissionNum) : null, cleared: id in scores };
+    },
     // progress of an event: its served quests cleared (player.stageScores by multiStageId, respondMultiClear)
     progress: (e) => { const ids = multiPages.stagesOf(e, served); return { cleared: ids.filter((id) => id in scores).length, total: ids.length }; } };
 }
