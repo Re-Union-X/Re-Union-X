@@ -3402,3 +3402,4 @@ User bench on rev 460 / resources 259 (EV-0112 «A New Challenge Event for a New
   (4005325, the approved Going the Distance footage group), crowding flags 31 -> 24 quests, severe 4 -> 3, chests objective
   without chests 0. Note: replaying `dc_chain.sh` from `.pre30` no longer reproduces the live records (EV-0218 508040 gets 708110
   instead of 708140): patches #31 / #32 were applied on the live records, not through a replay.
+- **HSC score labels benched (07-12-2026, user):** after a login with EV-0050 «Attack with LUXury!» kept, the Medal List Score sort shows its bonus medals (they read +0% when the HSC was kept mid-session: the client reads the open HSC lists at login).
