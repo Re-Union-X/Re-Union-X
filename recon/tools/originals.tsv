@@ -25578,3 +25578,18 @@ img/ui/emblem/Emblem_14.png	loc
 img/ui/emblem/Emblem_17.png	loc
 img/ui/emblem/Emblem_26.png	loc
 img/ui/emblem/Emblem_29.png	loc
+# 78. Cross Board pictures replaced (I-398, user-approved 07-12-2026): the container records of section 74 repeat one picture
+#     per recurring board name (all later Spirit Part boards = the Fungus's Glasses spirit, Magic Mirror = the purple WW event /
+#     raid art ev2-magic-mirror, Magic Broom / Huey & Dewey & Louie = the 2017 Set A picture at 144 px), while the original changed
+#     the picture per set / event. These 143 files in the --loc root are replaced by the khuxwiki «Preview - ...» files of their
+#     own set (game size 306 / 144 px RGBA; set from the wiki Set sections and event dates, Spirit Part by its pet part reward;
+#     private tmp\uc_board_audit, list fix_list.tsv, backup backup_sphere_incentive_pre398). Same paths, served by the
+#     section 74 row (no row here):
+#     2910108, 2910163, 2910544-2910545, 2910579, 2910588-2910591, 2910600-2910601, 2910610, 2910616-2910618, 2910627,
+#     2910633-2910636, 2910655-2910657, 2910671-2910673, 2910684-2910692, 2910701-2910702, 2910704, 2910723, 2910727-2910730,
+#     2910734-2910736, 2910738, 2910742-2910744, 2910757-2910759, 2910761, 2910765-2910767, 2910776, 2910780-2910782,
+#     2910786-2910788, 2910794-2910796, 2910809-2910812, 2910816-2910818, 2910820, 2910824-2910826, 2910835, 2910839-2910841,
+#     2910847-2910849, 2910858, 2910862-2910864, 2910868, 2910872-2910874, 2910878, 2910882-2910884, 2910888, 2910892-2910894,
+#     2910905, 2910909-2910911, 2910914, 2910918-2910920, 2910931, 2910937-2910938, 2910941, 2910947-2910948, 2910957-2910958,
+#     2910969, 2910975-2910976, 2910979, 2910985-2910986, 2910991, 2910998, 2911004-2911005, 2911015, 2911025, 2911031-2911032,
+#     2911035, 2911041-2911042, 2911045, 2911051-2911052, 2911073-2911074, 2911094-2911095, 2911101-2911102
