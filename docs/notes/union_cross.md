@@ -280,3 +280,5 @@ layout to generate for panel, deck, matching and connection error.
   implement multiplayer); list of the 2017-2021 events in
   `reference\union_cross\data\khuxwiki_Union_Cross_Quests_wikitext.txt`. Official banners
   900x200 and 640x140 (`bannerUrl`) in the same folder.
+
+- **User bench 07-12-2026:** the user cleared a Heartless Tsum stage (kept event oIRbNJqiM «Get Tsum Tsum Avatar Parts!», rev 459 / res 258, save uc451): quest cleared, the Heartless Tsum model draws correctly.
