@@ -3503,3 +3503,11 @@ island no original map uses stays out. Scratch regen `scratch/gen_proven` vs `ge
 15 -> 13, back original 118 -> 129, quests with a rule door 11; in the 160 parts of those 24 rooms (145 with moved enemies) median
 nearest team 362 -> 566, chest 291 -> 394, any point (teams, chests, materials) 240 -> 312; pairs closer than 250: teams 100 -> 65,
 chests 115 -> 87, all 558 -> 386; spread of the points 622 -> 971.
+
+Chests on the original chest points (I-408, tester 08-12, EV-0091 «Feat of Strength» 4003901, Curious Room WL_0000_00_00: the 5
+chests in one corner): in a corridor the walk grid is a thin strip (75 points, x 800-2800) the 15 enemies fill, so every chest fell
+on its far end, while the original maps put this room's chests at x 380-1374. The room's original chest points (room_cover: in the
+main walk with free space around them) now join the chest pool of every generated area and come first (chest_spots prefer), as on the
+narrow rooms. Scratch regen `scratch/gen_chest` vs `gen_proven`: 560 parts with moved chests, no enemy moved; over the 325 parts with
+2+ chests median nearest chest 495 -> 518, chests closer than 250: 250 -> 223, spread 673 -> 716; 4003901 chests at x 1110 / 1232 /
+2176 / 2410 / 2484. Needs a resources build to reach the game.

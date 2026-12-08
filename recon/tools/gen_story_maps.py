@@ -2220,7 +2220,18 @@ def build_event_areas(sp):
                 uid += 1
         spots = [p for p in by_d[len(by_d) // 4:] if p not in used and p != entry[k]]
         cdoors = [fwd[k], bdoor[k]] + [d for d, _ in doors[k]]
-        for (x, y) in event_chest_spots(by_d, areas[k].get('chests', 0) - len(chests), prefer, [(c[0], c[1]) for c in chests], ens, entry[k], cdoors):
+        # I-408 (tester 08-12, EV-0091 «Feat of Strength» 4003901, Curious Room: the 5 chests in one corner): in a corridor the walk grid
+        # is a thin strip the enemies fill, so the chests fell on its far end; the room's original chest points (room_cover, in the
+        # main walk with free space around them) join the chest pool and come first, as on the narrow rooms (place_pool)
+        cby_d, cprefer = by_d, prefer
+        if ORIG and not prefer:
+            ochest = [p for p in room_cover(f)['chests'] if p not in pool]
+            if ochest:
+                od = geodesic(_pc_all[f], set(ochest), tuple(anchor[k]))
+                cpool = {**pool, **{p: v for p, v in od.items() if p in set(ochest)}}
+                cby_d = sorted(cpool, key=lambda p: (cpool[p], p))
+                cprefer = {'chests': [p for p in room_cover(f)['chests'] if p in cpool], 'teams': []}
+        for (x, y) in event_chest_spots(cby_d, areas[k].get('chests', 0) - len(chests), cprefer, [(c[0], c[1]) for c in chests], ens, entry[k], cdoors):
             chests.append((x, y) + chest_of(codes, len(chests), crw) + (uid,))
             uid += 1
         # material spots: free walk points (no enemy, chest, entry) at least EXIT_KEEP from this area's doors
