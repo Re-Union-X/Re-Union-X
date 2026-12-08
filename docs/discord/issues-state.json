@@ -88,8 +88,8 @@
   "I-056": {
    "thread": "1569614691758514177",
    "msg": "1569614691758514177",
-   "group": "OPEN",
-   "hash": "042214189b59f788",
+   "group": "CLOSED",
+   "hash": "8dda6fa79eec1f30",
    "name": "I-056 · Union Cross, Part 1: solo rooms"
   },
   "I-059": {
@@ -1236,15 +1236,15 @@
   "I-398": {
    "thread": "1579417651728359434",
    "msg": "1579417651728359434",
-   "group": "OPEN",
-   "hash": "366d2b7b05c64cc2",
+   "group": "CLOSED",
+   "hash": "6edea66fc7318068",
    "name": "I-398 · Cross Board pictures: stale / wrong pictures from the ReLux container"
   },
   "I-399": {
    "thread": "1579423794215395349",
    "msg": "1579423794215395349",
-   "group": "OPEN",
-   "hash": "f86587a382f21db2",
+   "group": "CLOSED",
+   "hash": "fa4f0683a4272ec5",
    "name": "I-399 · 55 Cross Boards handed out by no event"
   },
   "I-400": {
