@@ -3479,3 +3479,17 @@ original` / back `original, rule, original_any, original, original_island` (the 
 severe crowding 3 -> 2 quests (4003796, 4003948 out, 4004160 in). The remaining 22 rule doors (16 quests) are in one-door rooms
 (Storehouse AG_0001_15_00, Abandoned Building AG_0001_14_00, AG_0001_01_00: their only door is the way in) or branch / portal
 areas; list in `door_audit.txt`. Test: `test_gen_event_maps_orig.py` g) (`original_any`).
+
+### I-397 follow-up 6: original doors trusted over our collision (08-12-2026)
+
+User 08-12 (EV-0083 4003796 had its exit off the drawn door because our reading called that zone unreachable): the original maps are
+the safe reference, so the original door of a room toward the next room is now used even where our collision reading disagrees.
+Measured on the 923 generated maps (scratch `tmp/events/genmaps_fix/scratch/why`): 36 doors in 17 quests had an original door toward
+the right room and fell back to another room's door or a rule point: door on an island of our reading, door with no walkable pixel
+within 150, or the original arrival in the next room off its main walk (DW_0001_00_00 <-> DW_0002_00_00 both ways in 5 quests).
+`door_cands` now tries, right after the strict original door: the original door toward n kept where it is ('original_island', exitKeep
+/ backKeep) or, when the door is in the walk, with its original arrival off n's main walk ('original_arrival'). An area entered on such
+an arrival measures its walk (enemy order, placement pool) from the nearest main pixel (`anchor`), so the enemies stay on the main walk;
+a doubt line names it. Scratch regen (`scratch/gen_trust`): 14 quests change; forward original_any 220 -> 210, rule 19 -> 15; back
+original_any 48 -> 35, rule 3 -> 4 (4004386 area 1 way back: its forward door now takes the room's original door, the way back has
+no other door far enough). Test `test_gen_event_maps_orig.py` h). To bench after the next build: the 14 quests of the scratch report.

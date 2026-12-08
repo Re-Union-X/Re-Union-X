@@ -15,7 +15,10 @@ e) team kinds of the area (`kinds`, khuxwiki {{caution}} = 2) on one-area and mu
 f) narrow rooms (06-12-2026, user report on 4003976 «WoFF Avatar Quest: Beginner», DW_0004_03_00: its 11 enemies at x 280-360 next to
    the start): where the walk grid covers little of the room (room_cover), the enemies and chests spread over the room on the wider
    pool (place_pool: fine points + the original team / chest points of the room), the keep-out of the start kept; a room the grid
-   covers keeps the grid pool (no widePool in the report).
+   covers keeps the grid pool (no widePool in the report);
+h) the original door toward the next room is trusted over our collision reading (user 08-12): DW_0001_00_00 -> DW_0002_00_00 has its
+   door (3222, 591) on an island of our reading (kept there, exitKeep, 'original_island'); DW_0002_00_00 -> DW_0001_00_00 has its
+   arrival (3292, 753) off DW_0001's main walk (kept, 'original_arrival'), the area's enemies still on the main walk.
 """
 import json
 import math
@@ -75,6 +78,16 @@ WL = dict(base, stageId=4009904, room='Fountain Square', roomCodes=[FS], rooms=2
 ANY = dict(base, stageId=4009913, room='C1', roomCodes=[R27], rooms=2, targetArea=1, enemies=[[S(2)], [S(2)]], areas=[
     {'room': 'C1', 'roomCodes': [R27], 'enemies': [[S(2)]], 'chests': 0},
     {'room': 'Coliseum', 'roomCodes': ['OC_0001_00_00'], 'enemies': [[S(2)]], 'chests': 0}])
+# h) a real room pair of the JP 4.3.1 maps (orig_room_points.py rows), each way
+DW1, DW2 = 'DW_0001_00_00', 'DW_0002_00_00'
+ISL = dict(base, stageId=4009914, world=2, room='A', roomCodes=[DW1], rooms=2, targetArea=1, enemies=[[S(2)], [S(2)]], areas=[
+    {'room': 'A', 'roomCodes': [DW1], 'enemies': [[S(2)]], 'chests': 0},
+    {'room': 'B', 'roomCodes': [DW2], 'enemies': [[S(2)]], 'chests': 0}])
+ARR = dict(base, stageId=4009915, world=2, room='B', roomCodes=[DW2], rooms=2, targetArea=1, enemies=[[S(2)], [S(2)]], areas=[
+    {'room': 'B', 'roomCodes': [DW2], 'enemies': [[S(2)]], 'chests': 0},
+    {'room': 'A', 'roomCodes': [DW1], 'enemies': [[S(2)], [S(2)]], 'chests': 0}])
+TRUST = [ISL, ARR] if all(any(os.path.exists(os.path.join(d, 'map', r, r + '_cls.bin')) for d in (CLS, 'D:/Progetto_Restauro_KH_UX/rooms_gen/files'))
+                         for r in (DW1, DW2)) else []
 # d) a room with no original map in the index: the old rule (leftmost walk point)
 NOIDX = dict(base, stageId=4009905, room='Fountain Square', roomCodes=[FS], rooms=1, enemies=[[S(1)]])
 # review 04-12: one area whose codes name no usable room -> the flat rule's room; its report keeps exact_room / drops as the flat
@@ -104,7 +117,9 @@ INDEX = {'maps': 3, 'rooms': {
 # left end (406, 1238) from DW_0005_06_00, not in its middle as the old arrival rule did (no 200 free there)
 INDEX['rooms'].update({DW43: {'starts': [[526, 1198, 0, 3]], 'exits': []},
                        DW56: {'starts': [[714, 726, 0, 1]], 'exits': [[DW43, 1534, 688, 80, 406, 1238, 0, 2]]},
-                       AG18: {'starts': [[350, 850, 0, 2]], 'exits': []}})
+                       AG18: {'starts': [[350, 850, 0, 2]], 'exits': []},
+                       DW1: {'starts': [[1604, 882, 2, 5]], 'exits': [[DW2, 3222, 591, 335, 1627, 1374, 0, 3]]},
+                       DW2: {'starts': [[1186, 1110, 2, 4]], 'exits': [[DW1, 1754, 1487, 155, 3292, 753, 0, 4]]}})
 
 # f) the 4003976 entry (6 groups 1 / 3 / 1 / 1 / 1 / 1, target + 2 escorts, 3 chests) in DW_0004_03_00, with the room's original
 # team / chest points (a subset of the JP 4.3.1 points of orig_room_points.py: x 174-4422 along the walkway)
@@ -127,7 +142,7 @@ try:
     out = os.path.join(tmp, 'stage')
     poi = os.path.join(tmp, 'poi.json')
     json.dump({}, open(poi, 'w'))
-    json.dump([ONE, FLAT, TWO, WL, NOIDX, FALLB, SKIP, ANY] + CROWDS, open(os.path.join(tmp, 'events.json'), 'w'))
+    json.dump([ONE, FLAT, TWO, WL, NOIDX, FALLB, SKIP, ANY] + CROWDS + TRUST, open(os.path.join(tmp, 'events.json'), 'w'))
     json.dump(INDEX, open(os.path.join(tmp, 'orig.json'), 'w'))
     cfg = {'rooms': os.path.join(HERE, 'story_rooms.json'), 'template': TEMPLATE, 'cls_dir': CLS, 'enemies': ENEMIES, 'out': out,
            'report': os.path.join(tmp, 'report.json'), 'poi': poi, 'events': os.path.join(tmp, 'events.json'),
@@ -219,6 +234,22 @@ try:
         ex = ps[0]['exits'][0]
         check(dd((ex['x'], ex['y']), (1308, 952)) <= 150 and rep.get(ANY['stageId'], {}).get('doors') == ['original_any'],  # farthest of R27's doors from the start
               'no door toward the next room: an original door of the room toward another one (%s, %s)' % (ex, rep.get(ANY['stageId'], {}).get('doors')))
+    # h) original doors / arrivals trusted over our collision reading
+    if TRUST:
+        rep = {x['stageId']: x for x in json.load(open(os.path.join(tmp, 'report.json'), encoding='utf-8'))}
+        s, ps = load(ISL['stageId'])
+        if s:
+            ex = ps[0]['exits'][0]
+            check(dd((ex['x'], ex['y']), (3222, 591)) <= 20 and (ex['arrive_x'], ex['arrive_y']) == (1627, 1374) and rep.get(ISL['stageId'], {}).get('doors') == ['original_island'],
+                  'door on an island of our reading kept on the original door (%s, %s)' % (ex, rep.get(ISL['stageId'], {}).get('doors')))
+        s, ps = load(ARR['stageId'])
+        if s:
+            ex = ps[0]['exits'][0]
+            check(dd((ex['x'], ex['y']), (1754, 1487)) <= 150 and (ex['arrive_x'], ex['arrive_y']) == (3292, 753)
+                  and rep.get(ARR['stageId'], {}).get('doors') == ['original_arrival'],
+                  'arrival off the main walk kept on the original arrival (%s, %s)' % (ex, rep.get(ARR['stageId'], {}).get('doors')))
+            check(len(ps[1]['enemies']) >= 4 and all(dd((e['x'], e['y']), (3292, 753)) >= 200 for e in ps[1]['enemies']),
+                  'enemies of the area entered off the main walk placed (%s)' % [(e['x'], e['y']) for e in ps[1]['enemies']])
     # f) the narrow room: spread over the walkway, start kept free, chests on the original chest points (free space around them)
     rep = {x['stageId']: x for x in json.load(open(os.path.join(tmp, 'report.json'), encoding='utf-8'))}
     check(not rep.get(ONE['stageId'], {}).get('widePool') and not rep.get(FLAT['stageId'], {}).get('widePool'),
