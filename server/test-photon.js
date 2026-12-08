@@ -164,5 +164,36 @@ run('send_error_logged', () => {
   assert.ok(logs.length === 1 && /send to 1\.1\.1\.1:5 failed: EHOSTUNREACH/.test(logs[0]) && !/not started/.test(logs[0]), logs[0]);
 });
 
-if (failed) { console.log(`test-photon: ${failed} FAILED`); process.exit(1); }
-console.log('test-photon: OK');
+// Photon answers while the server thread is busy (phone 07-12 / companion 08-12: a /multi/clear of several seconds on a phone held
+// the event loop; the client's PING went unanswered, it disconnected and reported 1040 connectionErrorReturn). The emulator runs in
+// its own thread: a CONNECT sent while the main thread blocks for 1.5 s is answered at once. The client socket lives in a worker too,
+// so the reply time is not delayed by the block either.
+async function photonThreadTest() {
+  const { Worker } = require('worker_threads');
+  const port = 40000 + (process.pid % 20000);
+  const sock = P.startPhoton(port, () => {}, '127.0.0.1:' + port);
+  try {
+    await new Promise((r) => setTimeout(r, 400));   // bind
+    const pkt = datagram([cmd(2, 0xff, 1, 1, Buffer.alloc(40))]);
+    const client = new Worker(`
+      const { parentPort, workerData } = require('worker_threads');
+      const s = require('dgram').createSocket('udp4');
+      s.on('message', () => { parentPort.postMessage(Date.now()); s.close(); });
+      s.send(Buffer.from(workerData.pkt), workerData.port, '127.0.0.1');
+      parentPort.postMessage('sent:' + Date.now());`, { eval: true, workerData: { pkt: [...pkt], port } });
+    const got = new Promise((resolve) => { let sent = 0; client.on('message', (m) => {
+      if (typeof m === 'string') { sent = Number(m.slice(5)); const end = Date.now() + 1500; while (Date.now() < end) { /* busy server */ } }
+      else resolve(m - sent);
+    }); });
+    const ms = await Promise.race([got, new Promise((r) => setTimeout(() => r(Infinity), 4000))]);
+    client.terminate();
+    if (ms > 600) throw new Error(`Photon reply ${ms} ms after the CONNECT while the server thread was busy (expected < 600)`);
+    console.log(`ok photon_answers_while_server_busy (${ms} ms)`);
+  } catch (e) { failed++; console.log(`FAIL photon_answers_while_server_busy: ${e.message}`); }
+  finally { if (sock && sock.terminate) await sock.terminate(); else if (sock && sock.close) sock.close(); }
+}
+
+photonThreadTest().then(() => {
+  if (failed) { console.log(`test-photon: ${failed} FAILED`); process.exit(1); }
+  console.log('test-photon: OK');
+});

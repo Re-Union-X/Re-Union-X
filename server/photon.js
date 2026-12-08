@@ -414,8 +414,28 @@ function sendLogged(sock, log) {
   return (buf, port, address) => sock.send(buf, port, address, (e) => { if (e) log(`[photon] send to ${address}:${port} failed: ${e.message}`); });
 }
 
+// The emulator runs in its own thread (worker_threads, Node >= 12; the companion has 18.20.4): a long HTTP answer of the server
+// (/multi/clear took 3-5 s on phones, bench 08-12) must not hold the replies to the client's PINGs, or the client drops the room
+// and reports 1040 connectionErrorReturn. The real Photon was a separate server too. KHUX_PHOTON_THREAD=0: in the server thread.
+// Returns the Worker (or the socket when in the server thread); log lines are forwarded to logOut.
 function startPhoton(port, logOut = console.log, address) {
   if (process.env.KHUX_PHOTON === '0') return null;
+  if (process.env.KHUX_PHOTON_THREAD !== '0') {
+    try {
+      const { Worker } = require('worker_threads');
+      const w = new Worker(__filename, { workerData: { photonPort: port, photonAddress: address } });
+      w.on('message', (a) => logOut(...a));
+      w.on('error', (e) => logOut(`[photon] thread error: ${e.message}`));
+      w.unref();
+      return w;
+    } catch (e) {
+      logOut(`[photon] own thread not started (${e.message}): running in the server thread`);
+    }
+  }
+  return startSocket(port, logOut, address);
+}
+
+function startSocket(port, logOut, address) {
   const sock = dgram.createSocket('udp4');
   const log = (...x) => logOut(new Date().toISOString().slice(11, 23), ...x);
   const h = createHandler(logOut, sendLogged(sock, log), address);
@@ -425,6 +445,15 @@ function startPhoton(port, logOut = console.log, address) {
   const host = process.env.KHUX_BIND_HOST || '0.0.0.0';
   sock.bind(port, host, () => { bound = true; log(`listening on udp://${host}:${port} (Photon emulator, game server ${GAME_ADDRESS})`); });
   return sock;
+}
+
+// worker entry: started by startPhoton with workerData.photonPort
+{
+  let wt = null;
+  try { wt = require('worker_threads'); } catch { /* no threads: startPhoton falls back */ }
+  if (wt && !wt.isMainThread && wt.workerData && wt.workerData.photonPort) {
+    startSocket(wt.workerData.photonPort, (...a) => wt.parentPort.postMessage(a.map((x) => (typeof x === 'string' ? x : String(x)))), wt.workerData.photonAddress);
+  }
 }
 
 module.exports = { startPhoton, sendLogged, createHandler, MAX_MESSAGE, MAX_PEERS, decodeMessage, opResponse, eventMsg, wParams, RESPONDERS, newDh, modPow, PRIME, cipherVariants, tryDecrypt, encryptWith };
