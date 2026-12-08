@@ -421,6 +421,22 @@ fmbBefore = cellsOf(FMB);
 }
 log('15. I-305: spending copies of a full stack cell removes the old head ids of the cells after it (Evolve, Level Up, Sell)');
 
+// 16. I-406 (tester report 08-12): Chip evolves into a Chip+ stack the player already owns. The evolved copy joins that stack, so the
+// base cell disappears (attachmentMedalIds); afterEvolveUserMedal must be the cell the client keeps, else the result screen shows
+// an empty «No. 0» medal
+{
+  const plus = give(90055, 3), chip = give(90053, 5);   // the owned stack is older: its head id is lower
+  const r16 = evolve(chip[0], [chip[0], chip[0], chip[0], chip[0]]);
+  const cells = new Map(t.stackedMedalList().map((m) => [m.userMedalId, m]));
+  const after = r16.afterEvolveUserMedal;
+  assert.ok(cells.has(after.userMedalId), `afterEvolveUserMedal ${after.userMedalId} is a cell the client keeps`);
+  assert.ok(!(r16.attachmentMedalIds || []).includes(after.userMedalId), 'not among the removed cells');
+  assert.equal(after.medalId, 90055);
+  assert.equal(after.number, cells.get(after.userMedalId).number, 'with the stack count');
+  assert.ok(r16.userMedals.some((m) => m.userMedalId === after.userMedalId), 'and listed in userMedals');
+  log('16. I-406: Chip into an owned Chip+ stack: afterEvolveUserMedal is the kept cell', after.userMedalId, 'x' + after.number, plus[0]);
+}
+
 // medaglia 1 (Stock Medal) intatta
 assert.equal(byId.get(1).imageId, 90000);
 try { fs.unlinkSync(SAVE); } catch {}

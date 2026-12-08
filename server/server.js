@@ -4636,6 +4636,15 @@ function userMedalsData(now) {
 // Level Up ed Evolve: solo le medaglie toccate (il client le fonde nel suo elenco). Con tutte le
 // ~2000 il client restava fermo 6 s prima dell'animazione (banco dl5, I-083). Le pile dei
 // materiali si rimandano per medalId: consumata la copia in cima, la pila ha un altro userMedalId.
+// I-406: the medal the Evolve result shows. A stackable evolved copy (validPack: Chip, Dale, Fantasia Mickey B...) joins the stack of
+// that medal the player already owns; the base cell then disappears (attachmentMedalIds) and the result must name the cell that holds
+// it, with its count, or the client shows an empty «No. 0» medal (tester report 08-12-2026)
+function evolvedCellElement(baseId, evolvedMedalId, now) {
+  const cell = stackedMedalList().find((m) => m.medalId === evolvedMedalId && (m.copies || [m.userMedalId]).includes(baseId));
+  const base = userMedalList().find((m) => m.userMedalId === baseId);
+  return userMedalElement(cell || { ...base, medalId: evolvedMedalId, level: 1, exp: 0 }, now);
+}
+
 function touchedMedalsData(baseId, comps, now, baseMedalId) {
   const ids = new Set(comps.map((m) => m.medalId));
   if (baseMedalId) ids.add(baseMedalId); // Evolve: la pila in cui e' entrata la medaglia evoluta
@@ -4861,7 +4870,7 @@ function respondMedalEvolve(res, body) {
     userData: { userPoint: userPointData(now) },
     userMedals: touchedMedalsData(base.userMedalId, comps, now, row.evolveId),
     beforeEvolveUserMedal: before,
-    afterEvolveUserMedal: userMedalElement({ ...base, medalId: row.evolveId, level: 1, exp: 0 }, now),
+    afterEvolveUserMedal: evolvedCellElement(base.userMedalId, row.evolveId, now),
     pet: { petSubslot: petSubslotNow() }, // come l'azione 55 (usato solo se il pet c'e')
     // solo le celle sparite (una pila con copie rimaste resta)
     // e la base, se l'evoluta e' entrata in una pila esistente (validPack, es. Fantasia Mickey B):
