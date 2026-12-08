@@ -25612,3 +25612,12 @@ img/ui/emblem/Emblem_29.png	loc
 #     outside the card frame (the client draws its own frame): made transparent by a flood fill from the border stopped by the
 #     light frame, ~1 px feather, art untouched (private tmp\uc_board_audit\corners\fix_corners.py v2; backup
 #     tmp\uc_board_audit\backup_sphere_incentive_pre_corners).
+# 79. Union Cross result, first panel (bench 08-12-2026): the WW resources serve the 2016 BattleResult_MultiBattle_Win_ver150
+#     (tall Result_Clear_Win panel with the raid heading Result_Clear_Raid «Raid Boss Defeated!» and Txt_Wording), so every
+#     Union Cross clear opened with «Raid Boss Defeated!». The WW 2018 download container (ReLux Team donated pack, records at
+#     their 2018 index offsets, original bytes in the --loc root, PROVENANCE_multi_result_2018.json) holds the later revision:
+#     short Result_Clear_Win_S panel with Lux and level only, no heading, and BattleResultMultiScene_ver150 with LevelUP_Anime
+#     moved to fit it. Raids use BattleResultReidScene and are not affected.
+cocostudio/publish/BattleResult_MultiBattle_Win_ver150.json	loc
+cocostudio/publish/BattleResultMultiScene_ver150.json	loc
+cocostudio/publish/Result_Clear_Win_S.png	loc

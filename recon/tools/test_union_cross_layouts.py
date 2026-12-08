@@ -31,4 +31,8 @@ if jp_root and os.path.isdir(jp_root):
             assert [h for h, _ in hit] == [n + '.png'], 'real JP root: %s %r' % (n, hit)
 else:
     print('(JP root absent: real-file check skipped)')
+# First result panel: the WW 2018 revision (short panel, no «Raid Boss Defeated!» heading), originals.tsv section 79
+for d in ('cocostudio/publish/BattleResult_MultiBattle_Win_ver150.json', 'cocostudio/publish/BattleResultMultiScene_ver150.json',
+          'cocostudio/publish/Result_Clear_Win_S.png'):
+    assert d in dests and dests[d]['sources'] == ['loc'], 'originals.tsv: %s not served from the WW 2018 record' % d
 print('ok')

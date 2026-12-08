@@ -264,6 +264,13 @@ layout to generate for panel, deck, matching and connection error.
   (invitations), `BattleResultMultiRankUP(Lock)Scene_ver220`,
   `BattleResult_GetItemMulti_ver220`, `BattleResult_MultiMember_Panel_ver220` (multi result),
   all the `PartyTop_*` (I-006).
+- **First result panel (bench 08-12-2026).**
+  - Every Union Cross clear opened with «Raid Boss Defeated!». The WW resources serve the 2016 `BattleResult_MultiBattle_Win_ver150`, the panel `BattleResultMultiScene_ver150` shows before the rewards. That revision is a tall `Result_Clear_Win` with an image heading `Line` = `Result_Clear_Raid` and a `Txt_Wording` label.
+  - The heading image differs by language. JP 4.3.1 reads 討伐成功, a generic «defeated». The 2016 and 2018 WW copies read «Raid Boss Defeated!».
+  - The WW 2018 download container (ReLux Team pack, records at their 2018 index offsets) holds the later revision, a short `Result_Clear_Win_S` panel (750x322). It has Lux, level and gauge only, with no heading and no wording. Its `BattleResultMultiScene_ver150` moves `LevelUP_Anime` (y 195 -> 321) to fit the panel.
+  - All three files are served from those records: originals.tsv section 79, checked by `test_union_cross_layouts.py`.
+  - Raids use `BattleResultReidScene` and keep their heading.
+  - Benched on resources 265 (save uc451, Donut Cap Expert): after QUEST COMPLETE the short panel shows CONGRATULATIONS, Lux and the level bar, then the Cross Coin rewards.
 
 <a id="originale"></a>
 ## What the original was like (`D:\Progetto_Restauro_KH_UX\reference\union_cross\NOTE.md`)
