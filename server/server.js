@@ -4565,6 +4565,24 @@ function migrateCutinRenumber() {
   savePlayer();
 }
 
+// I-407 (tester 08-12, «Here Comes Santa Sora»): the original 2016 drop rows of rebuilt maps paid the 2016 medal ids until master
+// revision 465; the copies they left in a save are «unloading» placeholder medals. Each id takes our medal (the same «Name N★» the
+// events build resolves, make-events.js itemResolver), only while the old id is not a medal of our master
+const LEGACY_DROP_MEDALS = new Map([[23115, 300751], [23116, 310753], [22135, 310703], [21315, 300721]]);
+function migrateLegacyDropMedals() {
+  if (player.legacyDropMedals >= 1) return;
+  const ids = new Set(masterRows('medal').map((r) => r.medalId));
+  let n = 0;
+  const to = (id) => (LEGACY_DROP_MEDALS.has(id) && !ids.has(id) && ids.has(LEGACY_DROP_MEDALS.get(id)) ? LEGACY_DROP_MEDALS.get(id) : null);
+  const fix = (o, k) => { const t = o && to(o[k]); if (t) { o[k] = t; n++; } };
+  for (const m of player.medals || []) fix(m, 'medalId');
+  for (const st of Object.values(player.medalState || {})) fix(st, 'medalId');
+  for (const p of player.presents || []) if (p.resourceType === 3) fix(p, 'resourceId');
+  player.legacyDropMedals = 1;
+  if (n) console.log(`[save] I-407: ${n} medals of the 2016 drop rows moved to our ids`);
+  savePlayer();
+}
+
 // elemento di userSkills
 function userSkillElement(m, s, now) {
   return { userSkillId: s.userSkillId, skillId: s.skillId, level: s.level, exp: s.exp || 0,
@@ -7346,6 +7364,7 @@ function grantMissingKeyblades() {
 const cutinRenumbered = require('./medal-renumber').syncWithMaster(MASTER_DIR);
 if (!cutinRenumbered) console.warn('[master] medal.json without the cut-in renumbering (I-225): regenerate it (make-game-tables.js) or run node server/medal-renumber.js; save migration off');
 if (player.created) { migrateMedalMap(); if (cutinRenumbered) migrateCutinRenumber(); } else player.medalMapVersion = cutinRenumbered ? 3 : 2;
+if (player.created) migrateLegacyDropMedals(); else player.legacyDropMedals = 1;
 if (player.created) migrateSkills(); else player.skillVersion = 1; // nuovo giocatore: gia' sulla tabella completa
 
 if (player.created) {
@@ -7358,7 +7377,7 @@ if (require.main === module) start();
 module.exports = { SESSION, parseBody, start, route, multi };
 // per i test senza client (server/test-medal-enhance.js, con KHUX_SAVE e KHUX_MASTER_DIR propri)
 module.exports._test = {
-  beginStatScope, endStatScope, fileStat, pvp,
+  beginStatScope, endStatScope, fileStat, pvp, migrateLegacyDropMedals, // test-legacy-drop-medals.js (I-407)
   checkCampaignGifts, respondUserPresent, respondPresentReceive, livePresents, // server/test-campaign-gifts.js (I-234)
   respondCoppa, // server/test-coppa.js (I-322)
   grantClearItems, // server/test-clear-skill.js
