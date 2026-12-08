@@ -3493,3 +3493,13 @@ an arrival measures its walk (enemy order, placement pool) from the nearest main
 a doubt line names it. Scratch regen (`scratch/gen_trust`): 14 quests change; forward original_any 220 -> 210, rule 19 -> 15; back
 original_any 48 -> 35, rule 3 -> 4 (4004386 area 1 way back: its forward door now takes the room's original door, the way back has
 no other door far enough). Test `test_gen_event_maps_orig.py` h). To bench after the next build: the 14 quests of the scratch report.
+
+Islands proven by the originals (user 08-12, same day): the original maps put teams on islands of our reading in 24 rooms the
+generated maps use (591 of 16,504 team points weighted by maps; DB_0002_00_00 46 of 69, DW_0001_00_00 90, DB_0008_00_00 91), so the
+client reaches them (stairs / drops our collision misses). `room_proven` (teams, chests, starts, doors of the room, arrivals into it,
+JUMPS runs only) + `proven_links`: a component with PROVEN_MIN (2) original points is joined to the biggest one through its closest
+border pixel pair, both ways, like a jump: walk, geodesic distances, enemy / chest / material pools and door checks all see it. An
+island no original map uses stays out. Scratch regen `scratch/gen_proven` vs `gen_trust`: forward original doors 241 -> 256, rule
+15 -> 13, back original 118 -> 129, quests with a rule door 11; in the 160 parts of those 24 rooms (145 with moved enemies) median
+nearest team 362 -> 566, chest 291 -> 394, any point (teams, chests, materials) 240 -> 312; pairs closer than 250: teams 100 -> 65,
+chests 115 -> 87, all 558 -> 386; spread of the points 622 -> 971.

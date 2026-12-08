@@ -17,8 +17,9 @@ f) narrow rooms (06-12-2026, user report on 4003976 «WoFF Avatar Quest: Beginne
    pool (place_pool: fine points + the original team / chest points of the room), the keep-out of the start kept; a room the grid
    covers keeps the grid pool (no widePool in the report);
 h) the original door toward the next room is trusted over our collision reading (user 08-12): DW_0001_00_00 -> DW_0002_00_00 has its
-   door (3222, 591) on an island of our reading (kept there, exitKeep, 'original_island'); DW_0002_00_00 -> DW_0001_00_00 has its
-   arrival (3292, 753) off DW_0001's main walk (kept, 'original_arrival'), the area's enemies still on the main walk.
+   door (3222, 591) on an island of our reading, DW_0002_00_00 -> DW_0001_00_00 its arrival (3292, 753) on that island: the two
+   original points on the island prove it reachable (proven_links joins it to the walk), so both are plain 'original' doors on
+   their original points (one point alone: 'original_island' / 'original_arrival', the door kept where it is).
 """
 import json
 import math
@@ -240,13 +241,13 @@ try:
         s, ps = load(ISL['stageId'])
         if s:
             ex = ps[0]['exits'][0]
-            check(dd((ex['x'], ex['y']), (3222, 591)) <= 20 and (ex['arrive_x'], ex['arrive_y']) == (1627, 1374) and rep.get(ISL['stageId'], {}).get('doors') == ['original_island'],
+            check(dd((ex['x'], ex['y']), (3222, 591)) <= 20 and (ex['arrive_x'], ex['arrive_y']) == (1627, 1374) and rep.get(ISL['stageId'], {}).get('doors') == ['original'],
                   'door on an island of our reading kept on the original door (%s, %s)' % (ex, rep.get(ISL['stageId'], {}).get('doors')))
         s, ps = load(ARR['stageId'])
         if s:
             ex = ps[0]['exits'][0]
             check(dd((ex['x'], ex['y']), (1754, 1487)) <= 150 and (ex['arrive_x'], ex['arrive_y']) == (3292, 753)
-                  and rep.get(ARR['stageId'], {}).get('doors') == ['original_arrival'],
+                  and rep.get(ARR['stageId'], {}).get('doors') == ['original'],
                   'arrival off the main walk kept on the original arrival (%s, %s)' % (ex, rep.get(ARR['stageId'], {}).get('doors')))
             check(len(ps[1]['enemies']) >= 4 and all(dd((e['x'], e['y']), (3292, 753)) >= 200 for e in ps[1]['enemies']),
                   'enemies of the area entered off the main walk placed (%s)' % [(e['x'], e['y']) for e in ps[1]['enemies']])

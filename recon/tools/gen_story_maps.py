@@ -212,10 +212,78 @@ def room_jumps(folder):
     return out
 
 
-def pixel_comp(cls, W, H, stride, jumps=()):
+def proven_links(raw, nlab, proven):
+    """two-way pixel pairs ((y, x), (y, x)) joining the components of raw that the original maps use (user 08-12-2026: the original
+    teams, chests, starts, doors and arrivals of the room; PROVEN_MIN or more of them on a component) to the biggest component and to
+    each other, each through the closest pixel pair (a Prim tree on the components' border pixels): our collision reading misses the
+    stairs / drops between them, the client does not (DB_0002_00_00: 46 of the 69 original teams on our islands)"""
+    import numpy as np
+    from scipy import ndimage
+    from scipy.spatial import cKDTree
+    H, W = raw.shape
+    w = collections.Counter()
+    for x, y in proven:
+        x0, y0 = max(0, x - PROVEN_SNAP), max(0, y - PROVEN_SNAP)
+        win = raw[y0:min(H, y + PROVEN_SNAP + 1), x0:min(W, x + PROVEN_SNAP + 1)]
+        ys, xs = np.nonzero(win)
+        if len(xs):
+            d2 = (xs + x0 - x) ** 2 + (ys + y0 - y) ** 2
+            k = int(np.argmin(d2))
+            if d2[k] <= PROVEN_SNAP ** 2:
+                w[int(win[ys[k], xs[k]])] += 1
+    sizes = np.bincount(raw.ravel(), minlength=nlab + 1)
+    sizes[0] = 0
+    big = int(np.argmax(sizes))
+    comps = sorted({big} | {c for c, n in w.items() if n >= PROVEN_MIN})
+    if len(comps) < 2:
+        return []
+    edge = raw != ndimage.grey_erosion(raw, size=3)
+    border = {}
+    for c in comps:
+        ys, xs = np.nonzero(edge & (raw == c))
+        if not len(xs):
+            ys, xs = np.nonzero(raw == c)
+        st = max(1, len(xs) // 4000)
+        border[c] = np.stack([ys[::st], xs[::st]], 1)
+    trees = {c: cKDTree(border[c]) for c in comps}
+    inside, out = {big}, []
+    while len(inside) < len(comps):
+        best = None
+        for c in comps:
+            if c in inside:
+                continue
+            for t in inside:
+                dist, j = trees[t].query(border[c])
+                i = int(np.argmin(dist))
+                if best is None or dist[i] < best[0]:
+                    best = (float(dist[i]), c, tuple(int(v) for v in border[c][i]), tuple(int(v) for v in border[t][int(j[i])]))
+        _, c, a, z = best
+        inside.add(c)
+        out += [(a, z), (z, a)]
+    return out
+
+
+PROVEN_MIN = 2     # original points (teams, chests, starts, doors, arrivals) that prove a component of our reading reachable
+PROVEN_SNAP = 60
+
+
+def room_proven(folder):
+    """(x, y) points the original maps use in the room (cfg orig_points: teams, chests, starts, doors, arrivals into it), with
+    JUMPS on (the generated event maps) only; [] otherwise"""
+    if not JUMPS or not ORIG:
+        return []
+    r = ORIG.get('rooms', {}).get(folder, {})
+    pts = [(p[0], p[1]) for key in ('teams', 'chests', 'starts') for p in r.get(key, [])]
+    pts += [(e[1], e[2]) for e in r.get('exits', [])]
+    pts += [(e[4], e[5]) for r2 in ORIG.get('rooms', {}).values() for e in r2.get('exits', []) if e[0] == folder]
+    return pts
+
+
+def pixel_comp(cls, W, H, stride, jumps=(), proven=()):
     """Funzione (x, y) -> etichetta della componente percorribile piu' vicina entro REACH_TOL (0 = nessuna).
     jumps (room_jumps): the components joined by a jump get one label (comp.raw keeps the labels of the pixels alone,
-    comp.jumps the (take-off, landing) pixel pairs (y, x) for geodesic); none -> as before."""
+    comp.jumps the (take-off, landing) pixel pairs (y, x) for geodesic); none -> as before. proven ((x, y) points of the original
+    maps of the room, room_proven): the components they stand on are joined like a jump both ways (proven_links)."""
     import numpy as np
     from scipy import ndimage
     bits = np.unpackbits(np.frombuffer(cls, np.uint8, stride * H, 16).reshape(H, stride), axis=1)[:, :W]
@@ -224,7 +292,8 @@ def pixel_comp(cls, W, H, stride, jumps=()):
         free = ndimage.distance_transform_edt(free) > REACH_R
     lab, nlab = ndimage.label(free)
     raw, pairs = lab, []
-    if jumps:
+    links = proven_links(raw, nlab, proven) if proven else []
+    if jumps or links:
         def nearest(x, y, t):
             x0, y0 = max(0, x - t), max(0, y - t)
             win = raw[y0:min(H, y + t + 1), x0:min(W, x + t + 1)]
@@ -238,6 +307,7 @@ def pixel_comp(cls, W, H, stride, jumps=()):
             a, z = nearest(x1, y1, REACH_TOL), nearest(cx, cy, cs)
             if a and z and raw[a] != raw[z]:
                 pairs.append((a, z))
+        pairs += links
         if pairs:
             # jumps are one-way (a drop from a ledge): one label for the components that reach each other both ways (strongly
             # connected, so nothing is placed where the player cannot come back from), named by their smallest raw label
@@ -311,7 +381,7 @@ def walk_grid(folder):
             if all(free(x + dx, y + dy) for dx in (-MARGIN, 0, MARGIN) for dy in (-MARGIN, 0, MARGIN)):
                 ok.add((x, y))
     # componente dei pixel di ogni punto; senza componente (troppo stretto) il punto si scarta
-    pc = pixel_comp(cls, W, H, stride, room_jumps(folder))
+    pc = pixel_comp(cls, W, H, stride, room_jumps(folder), room_proven(folder))
     _pc_all[folder] = pc
     lab = {p: pc(*p) for p in ok}
     ok = {p for p in ok if lab[p]}
