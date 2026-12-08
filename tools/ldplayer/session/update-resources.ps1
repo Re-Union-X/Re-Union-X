@@ -8,9 +8,11 @@ param([int]$Revision = 465, [string]$Save)  # -Save: the bench save relogin star
 $repo = Split-Path (Split-Path (Split-Path $PSScriptRoot))
 $log = 'D:\Progetto_Restauro_KH_UX\logs\server.log'
 Set-Location $repo
+# I-396 (08-12): the install session runs on the bench save too: on player.json the client resumed its unfinished stage-160310
+# battle (/stage/start) and crashed on every install (the «first start after an install» crash); relogin, on -Save, never did
 Get-Process node -ErrorAction SilentlyContinue | Stop-Process -Confirm:$false
 Start-Sleep 1
-$null = Invoke-CimMethod Win32_Process -MethodName Create -Arguments @{ CommandLine = "powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSScriptRoot\run-server.ps1`" -Revision $Revision -TutorialFinished" }
+$null = Invoke-CimMethod Win32_Process -MethodName Create -Arguments @{ CommandLine = "powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSScriptRoot\run-server.ps1`" -Revision $Revision -TutorialFinished$(if ($Save) { " -Save $Save" })" }
 Start-Sleep 5
 & .\tools\ldplayer\bench_start.ps1 -Out $log -Shot 'upd' -Settle 10 | Select-Object -Last 2
 # attesa della fine del download: nessuna nuova richiesta di file per 20 s
