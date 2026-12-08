@@ -55,7 +55,13 @@ D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ldconsole.exe launch --index 0
   requests, logcat and screenshots. Taps only while the game is alive (`bench_lib` refuses taps with the game closed).
 
 ## State and next step
-- **08-12 afternoon (read first): rev 464 / resources 265; latest tester pkg 2026-12-08.1512 (4 MB, msg 1579864216997728348).** Done since the morning entry below (all committed and pushed):
+- **08-12 evening (read first): master rev 465 (generated, NOT yet loaded on the bench: relogin -Save uc451 picks it up) / resources 266 INSTALLED (save uc451); latest tester pkg still 2026-12-08.1512.** Done (all pushed):
+  - Generated event maps: original doors toward the next room trusted over our collision (eddd05b9), islands holding 2+ original points joined like jumps (76986729; enemies / chests / materials spread: median team gap 362 -> 566 in the 24 rooms). Both in resources 266. The user benches the changed quests (14 door quests of scratch gen_trust + the 24 rooms, docs/notes/events.md «follow-up 6»).
+  - I-396 crash captured with armtrace (private stackcap.ps1 -NoStart): SceneNotice::openNextPage path reads session+0x3c0 (null) after the post-download in-app reboot (ISSUES I-396). Next: find the writer of that list.
+  - update-resources.ps1 does not tap: tap KHUX START (200,1020) then Download (1220,715) by hand (bench_lib Tap) once it waits for the download.
+  - Discord #trusted-reports read up to 08-12 19:38: I-407 Santa Sora medals FIXED in master 465 (2016 medal ids in original drop rows), I-408 Feat of Strength chests in a corner OPEN (check on res 266 maps), I-409 shop deal server error OPEN (reproduce on the companion).
+  - Next: relogin -Save uc451 (rev 465), I-409 repro, I-408 check, I-407 cleanup of the broken medals in tester saves, tester pkg when the user asks.
+- **08-12 afternoon (superseded): rev 464 / resources 265; latest tester pkg 2026-12-08.1512 (4 MB, msg 1579864216997728348).** Done since the morning entry below (all committed and pushed):
   - Login bonus «200 ERROR» = «200 ERROR :199» of the Monday PvP Parade: generated opponents had 6 accessories, client max 5 (423b34b2). Clear answer ~525 -> ~185 ms (d6518d85, per-request stat cache). Both in pkg 2026-12-08.1441.
   - I-406 Chip / Dale evolve result «No. 0» fixed (f2efd950), pkg 2026-12-08.1512. #trusted-reports read up to 08-12 12:09.
   - ISSUES aligned with Discord: closed I-056, I-398, I-400, I-348 (Adamantite + Power / Speed / Magic Proud+ checked on the companion; the nameless bag rows are the drop-bag reveal, not a bug); FIXED I-394 (server check), I-399 (data check).
