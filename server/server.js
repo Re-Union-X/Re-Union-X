@@ -72,6 +72,19 @@ const homePlaza = require('./home-plaza');
 const homeBanners = require('./home-banners'); // home banner carousel, openBanners of /mypage (user 15-11)
 const eventTimeWindows = require('./event-time-windows'); // time windows inside a day of an event (Events Part 10c)
 const boostersMod = require('./boosters'); // Boosters the player owns (Events Part 6, boosters.js)
+// File stats shared within one HTTP request (handler sets statScope, cleared when its synchronous part ends): a /stage/clear
+// or /multi/clear made ~1,300 statSync calls (masterRows of initItem, keyblade, sphere*, medal...). On the companion the
+// data sit on Android shared storage, where every stat is slow: several seconds per clear on phones (08-12-2026). Files
+// do not change during one request; outside a request (tests, startup) every call stats again as before.
+let statScope = null;
+function beginStatScope() { statScope = new Map(); }
+function endStatScope() { statScope = null; }
+function fileStat(file) {
+  if (!statScope) return fs.statSync(file);
+  let st = statScope.get(file);
+  if (!st) { st = fs.statSync(file); statScope.set(file, st); }
+  return st;
+}
 const makeEmblems = require('./make-emblems');
 // game_data/boosters.json (make-emblems.js): the built Boosters {byId, byName}, read again when the file changes
 let boosterIndexCache = null;
@@ -92,7 +105,7 @@ let avatarIndexCache = null;
 function avatarBoardDoc() {
   const f = process.env.KHUX_AVATAR_INDEX || path.join(__dirname, 'game_data', 'avatar_boards.json');
   try {
-    const m = fs.statSync(f).mtimeMs;
+    const m = fileStat(f).mtimeMs;
     if (!avatarIndexCache || avatarIndexCache.m !== m) {
       const doc = JSON.parse(fs.readFileSync(f, 'utf8'));
       avatarIndexCache = { m, doc, data: doc.index || {} };
@@ -948,7 +961,7 @@ function masterTables() {
   const names = fs.readdirSync(MASTER_DIR).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
   return names.filter((name) => {
     const file = path.join(MASTER_DIR, name + '.json');
-    const st = fs.statSync(file);
+    const st = fileStat(file);
     const hit = masterValidCache.get(name);
     if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) return hit.ok;
     let errors;
@@ -1281,7 +1294,7 @@ let loginSpecialsCache = null;
 function readLoginSpecials() {
   const file = path.join(MASTER_DIR, 'login_specials.json');
   try {
-    const st = fs.statSync(file);
+    const st = fileStat(file);
     if (!loginSpecialsCache || loginSpecialsCache.mtimeMs !== st.mtimeMs || loginSpecialsCache.size !== st.size) loginSpecialsCache = { mtimeMs: st.mtimeMs, size: st.size, windows: JSON.parse(fs.readFileSync(file, 'utf8')) };
     return loginSpecialsCache.windows;
   } catch { return {}; }
@@ -2890,11 +2903,10 @@ function userMaterialsData() {
 // «Quest 0» con 0; banco 16-10).
 const STORY_LAST = 979;
 function lastStoryStageId() {
-  const done = new Set(Object.keys(player.stageScores || {}).map(Number));
-  let best = null;
-  for (const r of masterRows('stage')) {
-    if (done.has(r.stageId) && r.id >= 1 && r.id <= STORY_LAST && (!best || r.id > best.id)) best = r;
-  }
+  // story rows sorted by id, highest first: the first one cleared is the answer
+  const story = masterDerived('stage', 'storyDesc', (rows) => rows.filter((r) => r.id >= 1 && r.id <= STORY_LAST).sort((a, b) => b.id - a.id));
+  const scores = player.stageScores || {};
+  const best = story.find((r) => r.stageId in scores);
   return best ? best.stageId : 0;
 }
 
@@ -3305,7 +3317,7 @@ const masterCache = new Map();
 function masterRows(name) {
   const file = path.join(MASTER_DIR, name + '.json');
   try {
-    const st = fs.statSync(file);
+    const st = fileStat(file);
     const c = masterCache.get(name);
     if (c && c.mtimeMs === st.mtimeMs && c.size === st.size) return c.rows.slice();
     const rows = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -3314,6 +3326,17 @@ function masterRows(name) {
   } catch {
     return [];
   }
+}
+// derived data of a master (a Map by id, ...), rebuilt only when masterRows reloads the file (08-12-2026: multiDecksUnlocked rebuilt a
+// Map of every Keyblade row, lastStoryStageId walked every stage row, dozens of times per /stage/clear). fn gets the cached rows and
+// must not change them.
+function masterDerived(name, key, fn) {
+  masterRows(name);   // reloads the cache when the file changed
+  const c = masterCache.get(name);
+  if (!c) return fn([]);
+  c.derived = c.derived || new Map();
+  if (!c.derived.has(key)) c.derived.set(key, fn(c.rows));
+  return c.derived.get(key);
 }
 
 // Salvataggi di prima di I-220: i titoli di fine quest (clearGetTitle) non venivano assegnati: una volta, senza popup,
@@ -5141,7 +5164,7 @@ const DECK_ID_STEP = 1000000;
 const deckIdOf = (kb, n) => (n === 1 ? kb : n * DECK_ID_STEP + kb);
 const deckOfId = (id) => ({ kb: id % DECK_ID_STEP, n: Math.floor(id / DECK_ID_STEP) || 1 });
 function multiDecksUnlocked() {
-  const rows = new Map(masterRows('keyblade').map((r) => [r.keybladeId, r]));
+  const rows = masterDerived('keyblade', 'byId', (r) => new Map(r.map((x) => [x.keybladeId, x])));
   return ownedKeyblades().some((k) => (rows.get(k.keybladeId)?.lv || 0) >= 20);
 }
 const activeDeck = (kb) => (multiDecksUnlocked() && [2, 3].includes(player.keybladeDeckSets?.[kb]?.active) ? player.keybladeDeckSets[kb].active : 1);
@@ -6639,6 +6662,7 @@ function handler(scheme) {
     const chunks = [];
     req.on('data', (c) => chunks.push(c));
     req.on('end', () => {
+     beginStatScope();
      try {
       let buf = Buffer.concat(chunks);
       // Le GET portano il payload cifrato nella query: ?m=0&v=<base64>. Lo si
@@ -6921,6 +6945,8 @@ function handler(scheme) {
       // nessuna rotta deve poter abbattere il server: log con rotta e stack, risposta neutra
       console.log(`  [errore] rotta ${route(req.url)}: ${e && e.stack || e}`);
       if (!res.headersSent) send(res, 200, { ret: ret() });
+     } finally {
+      endStatScope();   // the synchronous part of the answer is done: later work (and the next request) stats again
      }
     });
   };
@@ -7323,6 +7349,7 @@ if (require.main === module) start();
 module.exports = { SESSION, parseBody, start, route, multi };
 // per i test senza client (server/test-medal-enhance.js, con KHUX_SAVE e KHUX_MASTER_DIR propri)
 module.exports._test = {
+  beginStatScope, endStatScope, fileStat, pvp,
   checkCampaignGifts, respondUserPresent, respondPresentReceive, livePresents, // server/test-campaign-gifts.js (I-234)
   respondCoppa, // server/test-coppa.js (I-322)
   grantClearItems, // server/test-clear-skill.js

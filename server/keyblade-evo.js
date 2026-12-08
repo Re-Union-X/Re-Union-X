@@ -159,18 +159,27 @@ function makeKeybladeEvo(ctx) {
   // I-169: a stackable medal (validPack, the Subslot Kyroo since ver 3.4.3) is one client cell whose id is its first copy. The slot
   // keeps the id the client sent; when that copy is gone (sold, spent, locked apart) or is not the head any more, the slot shows the
   // cell that now holds a copy of the same medal, at most as many slots of this Keyblade per cell as the cell has copies.
-  function subslotMedals(k) {
-    const saved = (player.keybladeSubslots || {})[k.userKeybladeId] || {};
+  // the medal indexes subslotMedals / subslotRate need, built once for all the Keyblades of one answer (08-12-2026: they were
+  // rebuilt twice per Keyblade from the whole medal list, ~120 ms of every /stage/clear on a 3,600-medal save)
+  function subslotIndex() {
     const cells = ctx.stackedMedalList ? ctx.stackedMedalList()
       : ctx.userMedalList().map((m) => ({ ...m, number: 1, copies: [m.userMedalId] }));
-    const cellOf = new Map(), byMedal = new Map();
+    const cellOf = new Map(), byMedal = new Map(), byUser = new Map();
     for (const c of cells) {
       for (const id of c.copies || [c.userMedalId]) cellOf.set(id, c);
       if (!byMedal.has(c.medalId)) byMedal.set(c.medalId, []);
       byMedal.get(c.medalId).push(c);
     }
+    for (const m of ctx.userMedalList()) byUser.set(m.userMedalId, m);
     const medalOf = new Map((player.medals || []).map((m) => [m.userMedalId, m.medalId])); // removed copies too
-    const pack = new Set(ctx.masterRows('medal').filter((r) => r.validPack).map((r) => r.medalId)); // a normal medal is one copy
+    const rows = ctx.masterRows('medal');
+    const pack = new Set(rows.filter((r) => r.validPack).map((r) => r.medalId)); // a normal medal is one copy
+    const byId = new Map(rows.map((r) => [r.medalId, r]));
+    return { cellOf, byMedal, medalOf, pack, byId, byUser };
+  }
+  function subslotMedals(k, ix = subslotIndex()) {
+    const saved = (player.keybladeSubslots || {})[k.userKeybladeId] || {};
+    const { cellOf, byMedal, medalOf, pack } = ix;
     const used = new Map();
     const room = (c) => c && (used.get(c.userMedalId) || 0) < (c.number || 1);
     return subslotRows(k.keybladeId).map((r) => {
@@ -192,11 +201,10 @@ function makeKeybladeEvo(ctx) {
     return 0;
   }
   // skipId: the rate without that medal (preremove, I-038)
-  function subslotRate(k, skipId = 0) {
-    const byId = new Map(ctx.masterRows('medal').map((r) => [r.medalId, r]));
-    const byUser = new Map(ctx.userMedalList().map((m) => [m.userMedalId, m]));
+  function subslotRate(k, skipId = 0, ix = subslotIndex(), medals = subslotMedals(k, ix)) {
+    const { byId, byUser } = ix;
     let sum = 0;
-    for (const s of subslotMedals(k)) {
+    for (const s of medals) {
       if (!s.userMedalId || (skipId && s.userMedalId === skipId)) continue;
       sum += TIER_SUBSLOT[medalTier(byId, byId.get(byUser.get(s.userMedalId)?.medalId))] || 0;
     }
@@ -204,11 +212,15 @@ function makeKeybladeEvo(ctx) {
   }
 
   function userKeybladeSubslotsData() {
-    return ctx.ownedKeyblades().map((k) => ({
-      keybladeSubslotId: k.userKeybladeId, // = userKeybladeSubslotId del keyblade
-      subslotRate: subslotRate(k), // uint
-      subslots: subslotMedals(k), // {slotNumber, userMedalId uint64}, 0 = vuoto
-    }));
+    const ix = subslotIndex();
+    return ctx.ownedKeyblades().map((k) => {
+      const subslots = subslotMedals(k, ix);
+      return {
+        keybladeSubslotId: k.userKeybladeId, // = userKeybladeSubslotId del keyblade
+        subslotRate: subslotRate(k, 0, ix, subslots), // uint
+        subslots, // {slotNumber, userMedalId uint64}, 0 = vuoto
+      };
+    });
   }
 
   // GET /user/medal/preremove (236) removeSubslots (I-038): {userKeybladeId, subslotNumber, subslotRate, updateSubslotRate} for every

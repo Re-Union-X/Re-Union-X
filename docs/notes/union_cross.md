@@ -68,6 +68,10 @@
   - Cause: `/multi/clear` is answered like `/stage/clear` (inventory, keyblades, missions, event notices). It takes 0.45-1.5 s on the PC and several seconds on a phone, and Photon ran in the same Node thread. The client's PING went unanswered, it retransmitted, gave up and disconnected. The trace (`KHUX_PHOTON_TX=1`) showed the PINGs of those seconds all processed together right after the clear.
   - Fix: `startPhoton` runs the emulator in a `worker_threads` Worker (`photon.js` has no server state; the companion's Node is 18.20.4). Log lines are forwarded to the server log. `KHUX_PHOTON_THREAD=0` keeps the old in-thread mode.
   - Checks: `test-photon.js` `photon_answers_while_server_busy` (a CONNECT is answered in a few ms while the main thread blocks 1.5 s; it fails in-thread). On the companion on the emulator, after a clear the connection closes normally with no 1040.
+- **Faster clear answer (08-12-2026).** `/multi/clear` and `/stage/clear` on the phone save went from ~525 to ~185 ms on the PC:
+  - per-request file stat cache: `fileStat`, `beginStatScope` / `endStatScope` in the HTTP handler; ~1,300 statSync per clear, slow on Android shared storage; `test-stat-scope.js`;
+  - Keyblade sub-slot medal index built once per answer (`keyblade-evo.js` `subslotIndex`);
+  - master-derived indexes rebuilt only when the file reloads (`masterDerived`: `multiDecksUnlocked`, `lastStoryStageId`).
 - Cross Board button (`Button_Mu_Board`), bench 04-12: `POST /user/sphere/reset`, `GET /user/point`, `POST /user/sphere/check`
   (twice); with no type-9 board the client shows its own «No Cross Boards.» screen (no crash).
 - **Not possible offline: the room and the match.** `/multi/start` arrives only after entering
