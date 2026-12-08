@@ -1725,7 +1725,12 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
         // the client reads a reward row as int[4]: a longer row holds the quest (one such row made the server drop the whole table)
         const long = Object.entries(q.genDrops.rows || {}).filter(([, rows]) => rows.length > 4).map(([r0]) => r0);
         if (long.length) { item.reason = 'rewardRowTooLong'; item.why = `calibrated reward rows over 4 items: ${long.join(', ')}`; continue; }
-        for (const [r0, rows] of Object.entries(q.genDrops.rows || {})) {
+        // our item ids (itemResolver, as every other reward): the original 2016 rows carry the 2016 medal ids (Christmas Sora 5★ =
+        // 23115, tester report 08-12: a medal the client does not know crashed the result screen and showed «unloading» medals)
+        const missingIds = [];
+        const genDropRows = Object.entries(q.genDrops.rows || {}).map(([r0, rows]) => [r0, resolveItem ? rows.map((x) => resolveItem(x, missingIds)) : rows]);
+        if (missingIds.length) { item.reason = 'rewardItemMissing'; item.why = `${textOf('rewardItemMissing')} (${[...new Set(missingIds)].join('; ')})`; continue; }
+        for (const [r0, rows] of genDropRows) {
           const r = Number(r0), key = JSON.stringify(rows.map((x) => [x.type, x.id || 0, x.num, x.odds]));
           const prev = masterRewardKey.has(r) ? masterRewardKey.get(r) : (ownRewards.get(r) || {}).key;
           if (prev !== undefined && prev !== key) bad.push(r);

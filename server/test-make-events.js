@@ -1946,6 +1946,25 @@ const tests = {
     assert.ok(!c2.labels.includes('eventCoins'), 'only the drops pay coins');
     assert.deepStrictEqual([c2.boardSet, c2.eventType, c2.labels.includes('noCoinSource')], ['hole-2016-12', 1, false], JSON.stringify({ boardSet: c2.boardSet, eventType: c2.eventType, labels: c2.labels }));
   },
+  // tester report 08-12 (EV-0094 «Here Comes Santa Sora»: result screen crash, «unloading» medals): the original 2016 rows carry the
+  // 2016 medal ids (Christmas Sora 5★ = 23115); like every other reward they take our ids (itemResolver, by «Name N★»), and a medal
+  // with no row of ours holds the quest instead of reaching the client
+  gen_drops_original_rows_take_our_medal_ids() {
+    const m = { ...master(), medal: [{ medalId: 300751, imageId: 300751, name: 'Christmas Sora', rare: 5 }, { medalId: 310753, imageId: 310753, name: 'Christmas Sora', rare: 6 },
+      { medalId: 90011, name: 'Quest Medal', rare: 6, imageId: 90011 }] };
+    const rows = { 702361: [{ type: 3, id: 23115, num: 1, name: 'Christmas Sora 5★', odds: 10000 }, { type: 3, id: 23116, num: 1, name: 'Christmas Sora 6★', odds: 2500 }],
+      702362: [{ type: 3, id: 23115, num: 1, name: 'Christmas Sora 5★', odds: 1600 }] };
+    const g = genQuest(702360, { genDrops: { original: true, byName: { 'Foe B': 702361 }, target: 702362, why: 'original rows', rows } });
+    const out = me.buildEvents([record('E-X', [g])], CONFIG, m, undefined, {}, null, null, { eventEnemyIds: [] });
+    assert.ok(entry(out, 'E-X').quests[0].served, JSON.stringify(entry(out, 'E-X').quests[0]));
+    assert.deepStrictEqual(out.reward.filter((r) => [702361, 702362].includes(r.rewardId)).map((r) => [r.rewardId, r.id]), [[702361, [300751, 310753]], [702362, [300751]]]);
+    const g2 = genQuest(702363, { genDrops: { original: true, byName: { 'Foe B': 702364 }, target: 702364, why: 'original rows',
+      rows: { 702364: [{ type: 3, id: 23999, num: 1, name: 'Nobody Medal 5★', odds: 500 }] } } });
+    const out2 = me.buildEvents([record('E-X2', [g2])], CONFIG, m, undefined, {}, null, null, { eventEnemyIds: [] });
+    const q2 = entry(out2, 'E-X2').quests[0];
+    assert.deepStrictEqual([q2.served, q2.reason], [false, 'rewardItemMissing'], JSON.stringify(q2));
+    assert.ok(!out2.reward.some((r) => r.rewardId === 702364));
+  },
   // I-344 Part G batch G3 (user 30-11-2026): the quest's own original drop rows (genDrops.original, the 1.x reward table of 2016)
   // on its rebuilt map: label originalDrops (not dropsCalibrated / coinDropsRebuilt), the rows written under their original ids, a
   // byName list given in turn to the squads of that name; original type-15 rows of a data-hole member fill its boards
