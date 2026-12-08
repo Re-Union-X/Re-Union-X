@@ -322,6 +322,20 @@ const tests = {
       assert.strictEqual(new Set(pos).size, pos.length, 'one accessory per position');
     }
   },
+  // PvP Parade (08-12-2026): 6 accessories make the client reject /ranking/pvpParade («200 ERROR :199»): a 5-piece set body never
+  // gets the extra accessory
+  at_most_five_accessories() {
+    const parts = partsFixture();
+    for (const g of [1, 2]) {
+      const b = g * 100000, set = [b + 711, b + 712, b + 713, b + 714, b + 715];
+      parts[g][2] = [{ avatarPartsId: b + 9, partsType: 2, gender: g, position: 0, validSetCloth: 1, setCloth: set }];
+      set.forEach((id, k) => parts[g][7].push({ avatarPartsId: id, partsType: 7, gender: g, position: 20 + k, validSetCloth: 0, setCloth: [] }));
+    }
+    for (let seed = 1; seed <= 200; seed++) {
+      const a = opp.pickLook(opp.mulberry32(seed), parts);
+      assert.ok(a.accessoriesPartsIds.length <= 5, `seed ${seed}: ${a.accessoriesPartsIds.length} accessories`);
+    }
+  },
   three_different_looks() {
     const ctx = { ...genCtx({ playerPower: 25000 }), parts: partsFixture() };
     const bodies = [1, 2, 3].map((seed) => opp.generate(snapshot(), { ...GEN(3), seed }, ctx).userAvatar.bodyPartsId);

@@ -224,6 +224,12 @@ Research (private): `tmp\pvp\part5\RESEARCH.md` (client shapes from the decompil
   the player stands at their own rank when it is in the top 10. Names never repeat inside a list.
 - Benched (pvp5a, fake clock +1 week): the Parade with 10 real avatars, crowns, names, banner and PVP badge
   (`reference\pvp\ours_pvp_parade_bench.png` vs `pvp_parade_congratulations.jpg`); SKIP to the home, no crash.
+- **«200 ERROR :199» after the login bonus (08-12-2026).**
+  - Symptom: on Mondays the client rejected the Parade answer with «A server error has occurred. (200 ERROR :199)», skipped the scene and went home (phone 07-12; reproduced on the companion on emulator instance 1 by resetting `pvp.paradeShown`).
+  - Cause: a generated opponent with **6 accessories**. `pickLook` gives a set body's setCloth pieces and sometimes one extra accessory; a 5-piece set (Pirate 262) plus the extra makes 6. The client accepts at most 5.
+  - Bisected on the emulator: empty list OK, own avatar OK, generated 1-5 OK, the same 10 cut to 5 accessories OK. 2xxxxx accessories (202047) show fine.
+  - 01-12 passed only because no ranker drew a 5-piece set plus an extra.
+  - Fix: `pickLook` keeps at most `MAX_ACCESSORIES` = 5 (`test-pvp-opponents.js` `at_most_five_accessories`). Checked on the companion: the Parade shows all 10.
 
 ## Part 6 (01-12): Ticket Draws and the PvP prize currencies
 

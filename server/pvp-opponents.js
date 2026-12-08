@@ -177,6 +177,7 @@ function mirrorOpponent(snapshot, opponent) {
 // parts: gender -> partsType -> avatarParts rows (2 body, 3 hair, 4 face, 5 skin, 6 hair colour, 7 accessories); bodies and
 // accessories are Avatar Board rewards only (the server builds the lists). A body with validSetCloth brings its setCloth
 // accessories; then at most one more accessory, on a free position.
+const MAX_ACCESSORIES = 5;
 function pickLook(rng, parts) {
   const pick = (list) => (list && list.length ? list[Math.floor(rng() * list.length)] : null);
   const genders = [1, 2].filter((g) => parts[g] && (parts[g][2] || []).length);
@@ -188,12 +189,14 @@ function pickLook(rng, parts) {
   const acc = p[7] || [];
   const posOf = (aid) => (acc.find((r) => r.avatarPartsId === aid) || {}).position;
   const taken = new Set(accessories.map(posOf));
-  if (rng() < 0.5) {
+  // at most MAX_ACCESSORIES (5): an opponent with 6 (a 5-piece set body such as Pirate + the extra one) makes the 4.3.1 client reject
+  // /ranking/pvpParade with «200 ERROR :199» (phone 07-12, reproduced on the companion 08-12-2026; 5 shows, 6 fails)
+  if (rng() < 0.5 && accessories.length < MAX_ACCESSORIES) {
     const extra = pick(acc.filter((r) => !taken.has(r.position) && !accessories.includes(r.avatarPartsId)));
     if (extra) accessories.push(extra.avatarPartsId);
   }
   return { gender, hairPartsId: id(3), hairColorPartsId: id(6), facePartsId: id(4), bodyPartsId: body.avatarPartsId,
-    skinPartsId: id(5), accessoriesPartsIds: accessories };
+    skinPartsId: id(5), accessoriesPartsIds: accessories.slice(0, MAX_ACCESSORIES) };
 }
 
 // the Spirit's outfit (the /pet/coordinate element): one series (petPartsId 3TTNNN, NNN = species + colour) for ears 3, head 4,
