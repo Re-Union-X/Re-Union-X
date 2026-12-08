@@ -55,6 +55,12 @@ D:\Progetto_Restauro_KH_UX\LDPlayer\LDPlayer9\ldconsole.exe launch --index 0
   requests, logcat and screenshots. Taps only while the game is alive (`bench_lib` refuses taps with the game closed).
 
 ## State and next step
+- **08-12 afternoon (read first): rev 464 / resources 265; latest tester pkg 2026-12-08.1512 (4 MB, msg 1579864216997728348).** Done since the morning entry below (all committed and pushed):
+  - Login bonus «200 ERROR» = «200 ERROR :199» of the Monday PvP Parade: generated opponents had 6 accessories, client max 5 (423b34b2). Clear answer ~525 -> ~185 ms (d6518d85, per-request stat cache). Both in pkg 2026-12-08.1441.
+  - I-406 Chip / Dale evolve result «No. 0» fixed (f2efd950), pkg 2026-12-08.1512. #trusted-reports read up to 08-12 12:09.
+  - ISSUES aligned with Discord: closed I-056, I-398, I-400, I-348 (Adamantite + Power / Speed / Magic Proud+ checked on the companion; the nameless bag rows are the drop-bag reveal, not a bug); FIXED I-394 (server check), I-399 (data check).
+  - Emulator instance 1 («Re-Union X», companion 0.2.13): pkg 2026-12-08.1512 installed by update; save s1796726555704 = the phone save with extra Chip / Dale stacks (I-406 test), keeps cleared; `adb -s emulator-5556 forward tcp:18080 tcp:8080` reaches its server (keep / unkeep URLs). Bench instance 0 untouched since the morning (uc451, Union Cross screen).
+  - Next: door items (user points at the doors), tester reports, I-396 (first start crash after a resources install), user checks I-242.
 - **08-12 morning (read first): rev 464 / resources 265 INSTALLED (save uc451, kept Donut Cap Expert banner o2kbNOco2).** Done today:
   - Union Cross first result panel: the WW 2018 short panel replaces the 2016 raid panel, so there is no more «Raid Boss Defeated!» (originals.tsv section 79, commit 3ba1f166, benched).
   - Union Cross event page: the banner Keep / Remove buttons are aligned (commit a161717f).
