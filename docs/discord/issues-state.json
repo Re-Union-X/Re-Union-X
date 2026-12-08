@@ -1267,6 +1267,20 @@
    "group": "CLOSED",
    "hash": "57edfc0659ec8f89",
    "name": "I-406 · Evolving Chip / Dale medals: the evolve result shows an empty medal «No. 0 空き» (grey…"
+  },
+  "I-408": {
+   "thread": "1579937790664253461",
+   "msg": "1579937790664253461",
+   "group": "OPEN",
+   "hash": "69c2b6d3d0bfb353",
+   "name": "I-408 · «Feat of Strength» (Daily Challenge, target Large Body LV 50): all the chests in one corner"
+  },
+  "I-409": {
+   "thread": "1579937793440882905",
+   "msg": "1579937793440882905",
+   "group": "OPEN",
+   "hash": "994cdc9ca3786271",
+   "name": "I-409 · Shop: server error buying the «Sora & Riku KH2 final battle» art medal deal (worked before)"
   }
  }
 }
