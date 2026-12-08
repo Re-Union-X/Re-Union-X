@@ -266,9 +266,12 @@ p.freeStone = 3000; p.gacha.count = {};
   fill(3040); // 3040 + 10 = 3050: the limit, allowed
   r = call(t.respondGachaDraw, { drawMedalTypeId: 10002, count: 10 });
   check(r.userMedalIds && r.userMedalIds.length === 10 && p.medals.length === 3050, 'box: 3050/3000 reached, allowed');
-  fill(3045); // 3045 + 10 = 3055 > 3050: refused, nothing charged
+  fill(3044); // I-409 (tester 08-12): 3044 + 10 = 3054: the client sends it (still under 3050), allowed
   r = call(t.respondGachaDraw, { drawMedalTypeId: 10002, count: 10 });
-  check(!r.userMedalIds && Object.keys(r).join() === 'ret' && p.freeStone === 3000 && p.medals.length === 3045, 'box at 3045: 10-draw refused (past 3050), nothing charged');
+  check(r.userMedalIds && r.userMedalIds.length === 10 && p.medals.length === 3054, 'box at 3044: 10-draw allowed (the client sends it under 3050)');
+  fill(3050); // 3050: the line reached, refused, nothing charged
+  r = call(t.respondGachaDraw, { drawMedalTypeId: 10002, count: 10 });
+  check(!r.userMedalIds && Object.keys(r).join() === 'ret' && p.freeStone === 3000 && p.medals.length === 3050, 'box at 3050: 10-draw refused, nothing charged');
   p.medals = medals0; p.presents = presents0; p.medalState = {}; p.medalSkills = {};
   p.medalMaxExtra = 0; p.freeStone = 3000; p.gacha.count = {};
 }

@@ -406,8 +406,10 @@ function checkDraw(banner, player, body, { realMs, freeSlots, sizes, storyQuest,
   if (!isFreeDaily(banner) && banner.dayLimit && dayLeft(player, banner, realMs) < 1) return 'limite giornaliero raggiunto';
   const price = priceFor(banner, player);
   if (balance(player, banner) < price) return `${walletName(banner)} ${balance(player, banner)} < ${price}`;
-  // freeSlots: room left up to the storage capacity + 50 (the original client allows exceeding it by 50; I-334)
-  if (freeSlots < banner.lotCount) return `box: ${freeSlots} posti per ${banner.lotCount} medaglie`;
+  // freeSlots: room left up to the storage capacity + 50 (the original client allows exceeding it by 50; I-334). The client sends the
+  // draw while it is still under capacity + 50, whatever the lot (I-409, tester 08-12: 3044 / 3000 and a 10-draw answered «200 ERROR
+  // :76»): refused only once that line is reached, like the client
+  if (freeSlots < 1) return `box: ${freeSlots} posti per ${banner.lotCount} medaglie`;
   return null;
 }
 
