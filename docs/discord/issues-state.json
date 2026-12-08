@@ -1260,6 +1260,13 @@
    "group": "CLOSED",
    "hash": "33f12a97db030481",
    "name": "I-402 · Quest 466: the rain overlay is shifted left and leaves a strip on the right (wide screens)"
+  },
+  "I-406": {
+   "thread": "1579859306386555035",
+   "msg": "1579859306386555035",
+   "group": "OPEN",
+   "hash": "0247d8e754df2dc8",
+   "name": "I-406 · Evolving Chip / Dale medals: the evolve result shows an empty medal «No. 0 空き» (grey…"
   }
  }
 }
