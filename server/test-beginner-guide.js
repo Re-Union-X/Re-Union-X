@@ -21,6 +21,13 @@ run('layout', () => {
   assert.strictEqual((html.match(/class="tile"/g) || []).length, g.TILES.length);
   assert.strictEqual((html.match(/class="back"/g) || []).length, g.STEPS.length + g.TILES.length);
 });
+run('phone_layout', () => {
+  // user 09-12: on a phone (landscape frame ~640 x 320, phone-css.js PHONE_MQ) the guide was too big: a compact layout
+  const { PHONE_MQ } = require('./phone-css');
+  assert.ok(html.includes(`@media ${PHONE_MQ}{`), 'phone media query');
+  // the narrow-portrait rule must not hit the landscape phone frame (it stacked everything in one column)
+  assert.ok(!/@media \(max-width:760px\)\{/.test(html), 'narrow rule limited to tall frames');
+});
 run('no_picture_twice_on_a_page', () => {
   for (const page of html.split('<div class="page"').slice(1)) {
     const srcs = (page.match(/src="[^"]+"/g) || []);
