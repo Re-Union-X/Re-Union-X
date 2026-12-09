@@ -247,7 +247,10 @@ function allocateIds(records, ids, config, anchors = {}) {
       throw new Error(`events: ${rec.censusId}: the stored keys ${lost.slice(0, 5).join(', ')}${lost.length > 5 ? ' ...' : ''} are not given by the record any more `
         + '(anchor in event_anchors.json changed, or a quest removed): check the sidecar and the record before numbering');
     }
-    for (const key of keys) if (!(key in out.entries)) out.entries[key] = nextEntry++;
+    // new keys in JP stage id order (I-416: the client lists an event's quests by stage id, as the original did by JP stage id;
+    // record order was alphabetical for some records: «Pt. 10» before «Pt. 2»); quests with no stage (/w<n>) after, in record order
+    const offsetOf = (k) => { const m = /\/([+-])(\d+)$/.exec(k); return m ? (m[1] === '-' ? -1 : 1) * Number(m[2]) : Infinity; };
+    for (const key of [...keys].sort((x, y) => { const a = offsetOf(x), b = offsetOf(y); return a === b ? 0 : a - b; })) if (!(key in out.entries)) out.entries[key] = nextEntry++;
     out.checks[rec.censusId] = { keys: keys.size, hash: keysHash(keys) };
   }
   checkRoom({ ...out.rows, ...out.subRows }, 'evStage', config.evStageBase, config.evStageMax);

@@ -92,6 +92,14 @@ const tests = {
     // a repeated number stops the run
     assert.throws(() => build(records(), { rows: { 'E-1': 1, 'E-2': 1 }, entries: {} }), /repeats/);
   },
+  // I-416 (trusted report 09-12): the client lists an event's quests by stage id, as the original by JP stage id. A new record whose
+  // quests come in another order (alphabetical: «Pt. 10» before «Pt. 2») is numbered in the order of its JP stage ids
+  ids_new_record_in_jp_order() {
+    const recs = [record('E-9', [quest(700030, 1, [501]), quest(700012, 1, [501]), quest(700020, 1, [501])])];
+    const a = build(recs);
+    const n = (k) => a.ids.entries[k];
+    assert.ok(n('E-9/+0') < n('E-9/+8') && n('E-9/+8') < n('E-9/+18'), JSON.stringify(a.ids.entries));
+  },
   anchor_frozen() {
     // a quest added below the lowest donor id (strided ids, as the real records): every old key keeps its number
     const strided = () => [record('E-1', [quest(700010, 1, [501]), quest(700020, 1, [501]), quest(700030, 1, [501])])];
