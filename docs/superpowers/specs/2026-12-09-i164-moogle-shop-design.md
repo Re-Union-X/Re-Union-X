@@ -108,7 +108,8 @@ its maximum (gems beyond +35 bought with the Jewels earned, as in the original).
    the user beyond what the client itself refuses (support medals type 9/10 and Trait Medals cannot take traits). Moogle Shop
    row: x1, 100 Jewels, no limit, from quest 979 cleared (user 09-12).
 4. **After the story** (user 09-12): the last original list stays open (rows on sale at the end of service, 2021-05-30, extend to
-   2099-12-31), **without** the five 100-Jewel traits, plus the universal Trait Medal.
+   2099-12-31); the five 100-Jewel traits stay at **1,000 Jewels**, no limit (user 09-12, second thought: not removed after one
+   quest, priced so the universal Trait Medal still makes sense), plus the universal Trait Medal.
 5. **Continue / Riku & Moogle**: as Goals 6, with tests.
 6. **Notices**: one Moogle Shop notice section; the Keyblade Materials line in the Special notice.
 

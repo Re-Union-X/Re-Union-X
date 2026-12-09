@@ -38,9 +38,11 @@ run('universal_row', () => {
   assert.strictEqual(u.length, 1);
   assert.deepStrictEqual([u[0].price, u[0].count, u[0].display], [100, 0, 0]);
 });
-run('no_100_jewel_trait_after_story', () => {
-  const after = rows.filter((r) => r.type === 1 && windows[r.moogleshopId][1] >= '2021-06-09');
-  assert.ok(after.length > 0 && after.every((r) => r.payType === 2), after.map((r) => r.price).join());
+run('after_story_traits_1000', () => {
+  // user 09-12: the five best traits stay after the story at 1,000 Jewels (100 only in their original window)
+  const after = rows.filter((r) => r.type === 1 && windows[r.moogleshopId][1] >= '2021-06-09' && r.payType === 1);
+  assert.strictEqual(after.length, 5);
+  assert.ok(after.every((r) => r.price === 1000 && r.count === 0), after.map((r) => r.price).join());
 });
 
 // a save that bought rows of the old table (ids above N) never gets a negative limitCount

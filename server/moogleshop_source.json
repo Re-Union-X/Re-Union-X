@@ -1,5 +1,5 @@
 {
- "_note": "I-164 Moogle Shop rows from original sources (khuxwiki, notices, WW video/screenshots); private notes tmp/i164/moogleshop/SOURCES.md. window = story days [from, to]; 2099-12-31 = still on sale after the story (user 09-12: the last list stays open, without the 100-Jewel traits). trait = shuffleSkillId; item.skillId = skill of the 6★ Scrooge skill medal. weekly = timed offer (days left, count resets each real week).",
+ "_note": "I-164 Moogle Shop rows from original sources (khuxwiki, notices, WW video/screenshots); private notes tmp/i164/moogleshop/SOURCES.md. window = story days [from, to]; 2099-12-31 = still on sale after the story (user 09-12: the last list stays open; the 100-Jewel traits become 1,000 Jewels after the story). trait = shuffleSkillId; item.skillId = skill of the 6★ Scrooge skill medal. weekly = timed offer (days left, count resets each real week).",
  "rows": [
   {
    "key": "2019.broom_x5",
@@ -1630,6 +1630,76 @@
     "2021-05-30"
    ],
    "source": "khuxwiki Traits Standard 02/25/21-05/30/21"
+  },
+  {
+   "key": "after.trait1000.ground70",
+   "tab": "traits",
+   "trait": 3,
+   "price": 1000,
+   "payType": 1,
+   "count": 0,
+   "weekly": false,
+   "window": [
+    "2021-06-09",
+    "2099-12-31"
+   ],
+   "source": "ours (user 09-12); price of the khuxwiki VIP Exclusive weeks"
+  },
+  {
+   "key": "after.trait1000.aerial70",
+   "tab": "traits",
+   "trait": 4,
+   "price": 1000,
+   "payType": 1,
+   "count": 0,
+   "weekly": false,
+   "window": [
+    "2021-06-09",
+    "2099-12-31"
+   ],
+   "source": "ours (user 09-12); price of the khuxwiki VIP Exclusive weeks"
+  },
+  {
+   "key": "after.trait1000.extra50",
+   "tab": "traits",
+   "trait": 5,
+   "price": 1000,
+   "payType": 1,
+   "count": 0,
+   "weekly": false,
+   "window": [
+    "2021-06-09",
+    "2099-12-31"
+   ],
+   "source": "ours (user 09-12); price of the khuxwiki VIP Exclusive weeks"
+  },
+  {
+   "key": "after.trait1000.str1500",
+   "tab": "traits",
+   "trait": 6,
+   "price": 1000,
+   "payType": 1,
+   "count": 0,
+   "weekly": false,
+   "window": [
+    "2021-06-09",
+    "2099-12-31"
+   ],
+   "source": "ours (user 09-12); price of the khuxwiki VIP Exclusive weeks"
+  },
+  {
+   "key": "after.trait1000.raid50",
+   "tab": "traits",
+   "trait": 7,
+   "price": 1000,
+   "payType": 1,
+   "count": 0,
+   "weekly": false,
+   "window": [
+    "2021-06-09",
+    "2099-12-31"
+   ],
+   "source": "ours (user 09-12); price of the khuxwiki VIP Exclusive weeks"
   },
   {
    "key": "vip.2020-12-28.ground70",
