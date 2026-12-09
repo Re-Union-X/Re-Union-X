@@ -43,7 +43,8 @@ function buildRows(source) {
     const id = rows.length + 1;
     const it = s.item || {};
     rows.push(Object.assign(blank('moogleshop'), {
-      moogleshopId: id, sortId: id, type: s.tab === 'traits' ? TAB_TRAITS : TAB_ITEMS,
+      // sortId = the client's order: the universal Trait Medal first in Items (user 09-12), the others in source order
+      moogleshopId: id, sortId: s.item?.itemId === 9000999 ? 1 : id + 1, type: s.tab === 'traits' ? TAB_TRAITS : TAB_ITEMS,
       shuffleSkillId: s.trait || 0, itemType: it.itemType || 0, itemId: it.itemId || 0, itemNum: it.itemNum || 0,
       // skill medal (6★ Scrooge + skill): skillType 3 as the WW rows of that kind
       ...(it.skillId ? { skillType: 3, skillId: it.skillId, skillLv: it.skillLv || 1 } : {}),

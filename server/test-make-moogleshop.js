@@ -38,6 +38,12 @@ run('universal_row', () => {
   assert.strictEqual(u.length, 1);
   assert.deepStrictEqual([u[0].price, u[0].count, u[0].display], [100, 0, 0]);
 });
+run('universal_first_in_items', () => {
+  // user 09-12: the universal Trait Medal is the first row of the Items tab (sortId, the client's order); ids unchanged
+  const items = rows.filter((r) => r.type === 2).sort((a, b) => a.sortId - b.sortId);
+  assert.strictEqual(items[0].itemId, 9000999);
+  assert.strictEqual(new Set(rows.map((r) => r.sortId)).size, rows.length);
+});
 run('after_story_traits_1000', () => {
   // user 09-12: the five best traits stay after the story at 1,000 Jewels (100 only in their original window)
   const after = rows.filter((r) => r.type === 1 && windows[r.moogleshopId][1] >= '2021-06-09' && r.payType === 1);
