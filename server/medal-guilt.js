@@ -76,7 +76,8 @@ function isDotMaterial(baseRow, matRow, groups = null) {
   const g = groupOf(matRow, groups);
   if (g === groupOf(baseRow, groups)) return true;
   if ((baseRow.burstEnhanceCategory || []).some((c) => c && c === g)) return true;
-  return matRow.type === 8;
+  // type 8 (Fantasia Mickey B and similar) and the universal Trait Medal (I-164, make-trait-medals.js): any base
+  return matRow.type === 8 || matRow.medalId === 9000999;
 }
 
 // base: {burstUpperNumber, guiltFactor, attackUpperNumber, defenseUpperNumber, upperCost}

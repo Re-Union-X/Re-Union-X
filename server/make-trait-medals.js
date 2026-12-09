@@ -24,13 +24,14 @@ const ID_BASE = 9000000;
 const LESSER_ATTACK = 9000000; // burstId
 const traitMedalId = (n) => ID_BASE + n;
 const isTraitMedal = (row) => Boolean(row && row.type === 9);
-// I-164: our universal Trait Medal (user 03-12 / 09-12), sold by the Moogle Shop after the story: type 8 (dot / guilt on any
-// base, medal-guilt.js isDotMaterial) and a trait on any base with slots (medal-trait.js gainsTrait); picture originals.tsv 81
+// I-164: our universal Trait Medal (user 03-12 / 09-12), sold by the Moogle Shop after the story: type 9 like the others (Trait
+// Medals filter, fusion materials; user 09-12), dot / guilt on any
+// base, medal-guilt.js isDotMaterial) and a trait on any base with slots (medal-trait.js gainsTrait); picture recon/tools/make_trait_medal_images.py
 const UNIVERSAL_TRAIT_MEDAL_ID = 9000999;
 const isUniversal = (row) => Boolean(row && row.medalId === UNIVERSAL_TRAIT_MEDAL_ID);
 function universalRow(model) {
   const id = UNIVERSAL_TRAIT_MEDAL_ID;
-  return { ...model, medalId: id, imageId: id, thumbId: id, cutinId: id, artId: id, sortId: 0, type: 8, shuffleSkillGroupId: 0,
+  return { ...model, medalId: id, imageId: id, thumbId: id, cutinId: id, artId: id, sortId: 0, type: 9, shuffleSkillGroupId: 0,
     name: 'Universal Trait Medal', flavor: 'Gives a trait to any Medal it is fused with, and a dot.',
     advantage: 'Fuse into any Medal:\n+1 trait and +1 Special Attack dot.' };
 }

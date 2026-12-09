@@ -43,7 +43,7 @@ if (t1) {
   const b = burst.find((x) => x.burstId === t1.burstId);
   check(b && b.name === 'Lesser Attack' && b.target === 1 && b.gauge === 1 && b.displayPower === 10000, `Lesser Attack: ${b && [b.name, b.target, b.gauge, b.displayPower]}`);
 }
-check(medal.filter(tm.isTraitMedal).length === 313, `righe type 9: ${medal.filter(tm.isTraitMedal).length}`);
+check(medal.filter(tm.isTraitMedal).length === 314, `righe type 9: ${medal.filter(tm.isTraitMedal).length}`);
 // pallino: tutta la linea (6★, 7★, boosted) ha la Trait Medal in burstEnhanceCategory
 const line = medal.filter((r) => r.shuffleSkillGroupId === byId.get(301426).shuffleSkillGroupId && r.shuffleskillSlot > 0);
 check(line.length >= 4 && line.every((r) => r.burstEnhanceCategory[0] === tm.traitMedalId(1)), `linea di #1: ${line.map((r) => r.medalId + ':' + r.burstEnhanceCategory)}`);
@@ -59,7 +59,7 @@ check(album.albumData([], medal, () => 0).userAlbum.allMedalCount === full, 'all
 
 // I-164: the universal Trait Medal row (after the story, Moogle Shop)
 const u = byId.get(tm.UNIVERSAL_TRAIT_MEDAL_ID);
-check(u && u.type === 8 && u.rare === 6 && u.attack === 1 && u.defense === 1 && u.cost === 999 && u.name === 'Universal Trait Medal'
+check(u && u.type === 9 && u.rare === 6 && u.attack === 1 && u.defense === 1 && u.cost === 999 && u.name === 'Universal Trait Medal'
   && u.shuffleSkillGroupId === 0 && u.imageId === 9000999 && u.thumbId === 9000999, `riga universale: ${JSON.stringify(u && [u.type, u.rare, u.name, u.cost])}`);
 check(u && u.flavor === 'Gives a trait to any Medal it is fused with, and a dot.', 'testo universale');
 check(album.albumData([{ medalId: tm.UNIVERSAL_TRAIT_MEDAL_ID, guiltFactor: 0 }], medal, () => 0).userAlbum.albumMedals.length === 0, 'universale fuori dall Album');

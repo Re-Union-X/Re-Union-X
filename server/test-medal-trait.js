@@ -54,7 +54,7 @@ check(same(mt.resumption(undefined), { userShuffleSkills: [], resumptionStatus: 
 
 // I-164: the universal Trait Medal (type 8) gives a trait to any base with trait slots, one per fusion
 const { UNIVERSAL_TRAIT_MEDAL_ID } = require('./make-trait-medals');
-const uni = { medalId: UNIVERSAL_TRAIT_MEDAL_ID, type: 8, shuffleSkillGroupId: 0, shuffleskillSlot: 0 };
+const uni = { medalId: UNIVERSAL_TRAIT_MEDAL_ID, type: 9, shuffleSkillGroupId: 0, shuffleskillSlot: 0 };
 check(UNIVERSAL_TRAIT_MEDAL_ID === 9000999, `id ${UNIVERSAL_TRAIT_MEDAL_ID}`);
 check(mt.gainsTrait({ ...base, shuffleskillSlot: 2 }, [uni]), 'universale su base con slot');
 check(mt.gainsTrait({ ...base, shuffleSkillGroupId: 0 }, [uni]), 'universale su base senza gruppo ma con slot');
