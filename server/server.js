@@ -674,7 +674,7 @@ const seasonTerm = (realMs) => 1000 * gachaSeasons.activeSeasons(realMs)
 
 // revisione del master calcolata (spec 3.3): BASE = KHUX_REVISION, piu' le scadenze passate
 const masterRevisionNow = () => clock.masterRevision(REVISION, realNow()) + storyTranche() + seasonTerm(realNow()) + (BENCH_ENEMY_ATK > 1 ? 90000 + BENCH_ENEMY_ATK : 0)
-  + (BENCH_SKILL_PROB !== null ? 80000 + BENCH_SKILL_PROB + 1 : 0) + (player.hscListRev || 0) + (player.apFreeRev || 0);
+  + (BENCH_SKILL_PROB !== null ? 80000 + BENCH_SKILL_PROB + 1 : 0) + (player.hscListRev || 0) + (player.apFreeRev || 0) + (player.jpVoiceRev || 0);
 // Revisione della sessione: fissata all'inizio di ogni login (POST /system/login, la prima risposta
 // con ret() della sequenza) e usata da ret(), /system/resourcesize e dal master servito per tutta la
 // sessione. Il master cambia cosi' solo al login successivo, e il contenuto servito (scadenze dei
@@ -690,6 +690,7 @@ function startSession() {
     if (sig !== null && sig !== player.hscListSig) { player.hscListSig = sig; player.hscListRev = (player.hscListRev || 0) + 1; }
   }
   if (player.created) freeApSession();
+  if (player.created) jpVoiceSession();
   player.sessionRevision = masterRevisionNow();
   player.sessionRealMs = realNow();
   player.sessionPet = petUnlocked() ? 1 : 0; // I-329: the Spirit as the client builds it in the startup chain (petOn)
@@ -740,6 +741,8 @@ function servedMasterRowsBase(name, realMs) {
     const m = buffCap.servedMisc(rows, stageNumber(lastStoryStageId()));
     return FREE_AP_REFILL ? m.map((r) => (r.miscId === 112 ? { ...r, value: 0 } : r)) : m;
   }
+  // optional Japanese voices (jp-voices.js, user 09-12-2026): the voiced special attacks on their JP copy
+  if (name === 'burst') return jpVoices.servedBurstRows(rows, JP_VOICES);
   if (name === 'skill' && BENCH_SKILL_PROB !== null) {
     return rows.map((r) => ({ ...r, invokeProb: BENCH_SKILL_PROB * 100, invokeProbPerLv: 0 }));
   }
@@ -1869,6 +1872,15 @@ const apRefillCost = () => (FREE_AP_REFILL ? 0 : miscValue(112, 100));
 function freeApSession(on = FREE_AP_REFILL) {
   const sig = on ? 1 : 0;
   if (sig !== (player.apFreeSig ?? 0)) { player.apFreeSig = sig; player.apFreeRev = (player.apFreeRev || 0) + 1; }
+}
+// Optional Japanese voices in special attacks (user 09-12-2026, off by default = the worldwide game, which had none):
+// KHUX_JP_VOICES=1 serves the voiced burst rows on their JP copy (jp-voices.js). The served burst table changes with the
+// option: like the free AP refill, each session whose option differs from the last raises player.jpVoiceRev (master revision)
+const jpVoices = require('./jp-voices');
+const JP_VOICES = process.env.KHUX_JP_VOICES === '1';
+function jpVoiceSession(on = JP_VOICES) {
+  const sig = on ? 1 : 0;
+  if (sig !== (player.jpVoiceSig ?? 0)) { player.jpVoiceSig = sig; player.jpVoiceRev = (player.jpVoiceRev || 0) + 1; }
 }
 function miscValue(id, def) {
   return masterRows('misc').find((r) => r.miscId === id)?.value ?? def;
@@ -7468,7 +7480,7 @@ module.exports._test = {
   // server/test-achievements.js (I-037)
   respondStageAchievements, raidEventsNow: (ms) => raid().events(ms),
   // server/test-special-server.js (scheda Special)
-  deckRemovals, respondApRecover, freeApSession, respondStageEvent, respondStageContinue, specialCtx, isSpecialStage, specialEvents: specialEventsNow, specialIndex, respondSpecialWeb, respondSpecialPost, ret, WEB_BASE,
+  deckRemovals, respondApRecover, freeApSession, jpVoiceSession, respondStageEvent, respondStageContinue, specialCtx, isSpecialStage, specialEvents: specialEventsNow, specialIndex, respondSpecialWeb, respondSpecialPost, ret, WEB_BASE,
   weekIndex: clock.weekIndex,
   // server/test-gacha-server.js
   sessionRealMs, handler, sanitizeBanners, gachaCatalog, gachaShopList, respondGachaList, respondGachaDraw, respondPetDraw, respondGachaWeb, respondGachaPost, reloadGachaBanners, grantItem, maxMedal, stackedMedalList, medalCells, inventoryBlocks,

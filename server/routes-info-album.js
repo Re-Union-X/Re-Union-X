@@ -611,6 +611,7 @@ const DIFFERENCES_BODY = [
   'In PvP the data effect that brings the players in and out of the arena, and the Keyblade streak between rounds, for both the avatar and the Spirit, use pictures taken from the same effects elsewhere in the game, because their own were lost; two small pieces (a white cube and one frame of the hexagons) are {rebuilt}.',
   'When your Spirit unlocks after Story Quest 14, its original tutorial pages appear once (**Adventuring with Spirits** and **Spirit Training** on the Home screen, **Spirit Slot Unlocked** in Equipment, **Ranking Up Spirits** on the Gear tab of the Spirit window): their pictures are {rebuilt} in English, because the surviving files hold only the Japanese ones; the text below each picture is the original.',
   '## Medals',
+  'Medal **special attacks** play **no voice lines**, as in the worldwide game. With the optional **Japanese voices** setting of the app on (off by default) the 61 special attacks that had voices in the Japanese game play their **Japanese voice lines** {not original}.',
   'A few Spirit parts without original graphics are replaced by a similar part.',
   'The "Medal STR +N" and "Medal DEF +N" effects of Special Attacks and Supernovas are rebuilt from their descriptions, because the original values are lost.',
   'The **Art** button in a Medal\'s details shows the original **full artwork** of the 55 Medals that had one: on every star of those families, on the SN++ reissues with the same picture (**Key Art #3**, **Key Art #8**, **Axel Art**, **Roxas Art**) and on their boosted copies.',
