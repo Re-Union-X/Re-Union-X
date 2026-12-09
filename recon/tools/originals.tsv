@@ -26320,3 +26320,14 @@ audio/503003878.akb	loc	=relux/audio/503003878.akb
 audio/503003898.akb	loc	=relux/audio/503003898.akb
 audio/503003908.akb	loc	=relux/audio/503003908.akb
 audio/503003918.akb	loc	=relux/audio/503003918.akb
+# 81. Worldwide special attack of Illustrated Xemnas (I-415, user 09-12-2026: «SN++ Illustrated Xemnas speaks Japanese in its
+#     special»). Dark Dual Disaster (bursts 3000763 / 3000764 / 3002060, motion and effect 11226) came from JP 4.3.1 (the folder
+#     was complete there, so section 80 left it): the JP animation calls the JP voice lines 503001226 / 503001227. The WW 2018
+#     container records (--loc relux, PROVENANCE_i415_2018.json; donated by the ReLux Team) hold the WW folders, whose animation
+#     calls only the special's sound effect 503000936 (already served above): WW specials had no voice lines, only JP had them
+#     (user 09-12-2026). Same check for the JP audio added by jp_sound_effects.py: 655 of 664 are byte-identical to the WW
+#     records; the enemy SE 504015073 (enemy 1507) and 504050003 (enemy 1500) differ: the WW records are served
+lwf/burst/motion/abl_11226/	loc	relux/lwf/burst/motion/abl_11226/
+lwf/burst/effect/eff_11226/	loc	relux/lwf/burst/effect/eff_11226/
+audio/504015073.akb	loc	=relux/audio/504015073.akb
+audio/504050003.akb	loc	=relux/audio/504050003.akb
