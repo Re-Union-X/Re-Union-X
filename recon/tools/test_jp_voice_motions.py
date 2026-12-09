@@ -51,6 +51,14 @@ with tempfile.TemporaryDirectory() as tmp:
     except m.MissingMotion as e:
         check('19999' in str(e), 'message names the motion: %s' % e)
     check(m.copy_id(11226) == 31226, 'copy id')
+    # a copy id that is already a JP folder of its own (JP 4.3.1 has abl_31086, a JP-only motion): error, never overwritten
+    write(os.path.join(jp, 'lwf', 'burst', 'motion', 'abl_11086', 'abl_11086.lwf'), b'x')
+    write(os.path.join(jp, 'lwf', 'burst', 'motion', 'abl_31086', 'abl_31086.lwf'), b'jp only')
+    try:
+        m.copy_motions([11086], jp, out)
+        check(False, 'copy id taken by a JP folder must raise')
+    except m.MissingMotion as e:
+        check('31086' in str(e), 'message names the taken id: %s' % e)
 
 print('FAIL %d' % failed if failed else 'OK: jp_voice_motions')
 sys.exit(1 if failed else 0)

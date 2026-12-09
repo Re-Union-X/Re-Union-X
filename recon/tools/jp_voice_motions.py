@@ -39,6 +39,9 @@ def copy_motions(motions, jp_root, out):
         src = jp_sound_effects.latest(os.path.join(jp_root, 'lwf', 'burst', 'motion', 'abl_%05d' % m))
         if 'abl_%05d.lwf' % m not in src:
             raise MissingMotion('motion %05d: no abl_%05d.lwf in JP 4.3.1' % (m, m))
+        # the copy must not take the number of a motion of its own (JP 4.3.1 has abl_31086, a JP-only special)
+        if os.path.isdir(os.path.join(jp_root, 'lwf', 'burst', 'motion', 'abl_%05d' % copy_id(m))):
+            raise MissingMotion('motion %05d: its copy id %05d is a JP 4.3.1 motion of its own' % (m, copy_id(m)))
         plans.append((m, src))
     for m, src in plans:
         own, new = 'abl_%05d.' % m, 'abl_%05d.' % copy_id(m)
