@@ -1,6 +1,6 @@
 // I-413 audit: for every served non-story quest, the room code of its served map (part 00 header, +0x0c) vs its quest-list
 // thumbnail. Reports quests whose thumbnail is not the icon the picker gives for the map's own room.
-//   node recon/tools/audit_quest_thumbs.js   (list in D:Progetto_Restauro_KH_UX	mpi164	humb_audit.txt)
+//   node recon/tools/audit_quest_thumbs.js   (list in D:/Progetto_Restauro_KH_UX/tmp/i164/thumb_audit.txt)
 'use strict';
 const fs = require('fs');
 const path = require('path');
