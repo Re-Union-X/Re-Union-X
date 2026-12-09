@@ -4905,8 +4905,10 @@ function respondMaterialSell(res, body) {
   const id = Number(body?.userMaterialId);
   player.materials = player.materials || {};
   const have = player.materials[id] || 0;
-  const n = Math.max(0, Math.min(Number(body?.number) || 0, have));
   const row = masterRows('material').find((r) => r.materialId === id);
+  // I-412: a material with sell 0 (or no row) cannot be sold, as the original («---»: Electrum Ore, Dark Matter, the Trophies,
+  // Mythril Shard, Orichalcum); selling them for 0 Munny could make a Keyblade's maximum unreachable
+  const n = row?.sell > 0 ? Math.max(0, Math.min(Number(body?.number) || 0, have)) : 0;
   const gain = n * (row?.sell || 0);
   player.materials[id] = have - n;
   player.money = (player.money || 0) + gain;

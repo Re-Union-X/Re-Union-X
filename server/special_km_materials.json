@@ -1,0 +1,249 @@
+{
+ "_note": "I-412 (09-12-2026): map material spots of the Special «Keyblade Materials» quests, khuxwiki infobox totals of the original quests, only the materials their drop rows (special_periods.json drops) do not already pay. gen_story_maps.py material_spots places ceil(n/2) spots per material (ruling 23-11 / I-346), positions ours (rebuilt).",
+ "quests": {
+  "970600": [
+   {
+    "materialId": 11,
+    "n": 15,
+    "name": "Copper Ore"
+   },
+   {
+    "materialId": 19,
+    "n": 12,
+    "name": "Swamp Water"
+   },
+   {
+    "materialId": 12,
+    "n": 17,
+    "name": "Iron Ore"
+   },
+   {
+    "materialId": 9,
+    "n": 6,
+    "name": "Curative Leaf"
+   },
+   {
+    "materialId": 35,
+    "n": 5,
+    "name": "Agate Ring"
+   },
+   {
+    "materialId": 15,
+    "n": 8,
+    "name": "Curative Bulb"
+   },
+   {
+    "materialId": 20,
+    "n": 12,
+    "name": "Scorching Sand"
+   },
+   {
+    "materialId": 33,
+    "n": 4,
+    "name": "Teardrops"
+   },
+   {
+    "materialId": 26,
+    "n": 6,
+    "name": "Strange Leaf"
+   },
+   {
+    "materialId": 32,
+    "n": 3,
+    "name": "Broken Biscuit"
+   }
+  ],
+  "970601": [
+   {
+    "materialId": 18,
+    "n": 11,
+    "name": "Gold Ore"
+   },
+   {
+    "materialId": 33,
+    "n": 13,
+    "name": "Teardrops"
+   },
+   {
+    "materialId": 12,
+    "n": 17,
+    "name": "Iron Ore"
+   },
+   {
+    "materialId": 11,
+    "n": 12,
+    "name": "Copper Ore"
+   }
+  ],
+  "970610": [
+   {
+    "materialId": 18,
+    "n": 5,
+    "name": "Gold Ore"
+   },
+   {
+    "materialId": 11,
+    "n": 6,
+    "name": "Copper Ore"
+   },
+   {
+    "materialId": 24,
+    "n": 2,
+    "name": "Ember"
+   },
+   {
+    "materialId": 10,
+    "n": 6,
+    "name": "Curative Flower"
+   },
+   {
+    "materialId": 17,
+    "n": 10,
+    "name": "Silver Ore"
+   },
+   {
+    "materialId": 9,
+    "n": 45,
+    "name": "Curative Leaf"
+   },
+   {
+    "materialId": 13,
+    "n": 8,
+    "name": "Spring Water"
+   },
+   {
+    "materialId": 15,
+    "n": 11,
+    "name": "Curative Bulb"
+   }
+  ],
+  "970620": [
+   {
+    "materialId": 23,
+    "n": 26,
+    "name": "Starry Sand"
+   },
+   {
+    "materialId": 18,
+    "n": 10,
+    "name": "Gold Ore"
+   },
+   {
+    "materialId": 12,
+    "n": 6,
+    "name": "Iron Ore"
+   },
+   {
+    "materialId": 21,
+    "n": 2,
+    "name": "Burnt Coal"
+   },
+   {
+    "materialId": 17,
+    "n": 3,
+    "name": "Silver Ore"
+   },
+   {
+    "materialId": 24,
+    "n": 4,
+    "name": "Ember"
+   }
+  ],
+  "970630": [
+   {
+    "materialId": 9,
+    "n": 40,
+    "name": "Curative Leaf"
+   },
+   {
+    "materialId": 13,
+    "n": 45,
+    "name": "Spring Water"
+   },
+   {
+    "materialId": 12,
+    "n": 50,
+    "name": "Iron Ore"
+   },
+   {
+    "materialId": 41,
+    "n": 30,
+    "name": "Melted Candle"
+   }
+  ],
+  "970640": [
+   {
+    "materialId": 32,
+    "n": 8,
+    "name": "Broken Biscuit"
+   },
+   {
+    "materialId": 29,
+    "n": 12,
+    "name": "Strange Bulb"
+   },
+   {
+    "materialId": 31,
+    "n": 9,
+    "name": "White Flower Nectar"
+   },
+   {
+    "materialId": 12,
+    "n": 11,
+    "name": "Iron Ore"
+   },
+   {
+    "materialId": 17,
+    "n": 6,
+    "name": "Silver Ore"
+   },
+   {
+    "materialId": 18,
+    "n": 5,
+    "name": "Gold Ore"
+   }
+  ],
+  "970650": [
+   {
+    "materialId": 12,
+    "n": 17,
+    "name": "Iron Ore"
+   },
+   {
+    "materialId": 11,
+    "n": 15,
+    "name": "Copper Ore"
+   },
+   {
+    "materialId": 13,
+    "n": 11,
+    "name": "Spring Water"
+   },
+   {
+    "materialId": 32,
+    "n": 4,
+    "name": "Broken Biscuit"
+   },
+   {
+    "materialId": 14,
+    "n": 9,
+    "name": "Forest Mushrooms"
+   },
+   {
+    "materialId": 18,
+    "n": 5,
+    "name": "Gold Ore"
+   },
+   {
+    "materialId": 33,
+    "n": 3,
+    "name": "Teardrops"
+   },
+   {
+    "materialId": 17,
+    "n": 9,
+    "name": "Silver Ore"
+   }
+  ]
+ }
+}

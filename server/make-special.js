@@ -862,6 +862,11 @@ function build(rules, catalogue, masterRows, look = {}) {
   return { stageRows, evStageRows, rewardRows, enemyRows, index, maps, report, poi, donorRewardRows, donorMaps: donorMapList(rules) };
 }
 
+// I-412: map material spots of the Keyblade Materials quests (khuxwiki totals, the materials their drop rows do not pay)
+const KM_MATERIALS = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'special_km_materials.json'), 'utf8')).quests || {}; } catch { return {}; }
+})();
+
 // stage list for gen_story_maps.py (header comment): one map part per stage
 function mapsOf(index, stageRows, rewardRows, masterRows, L) {
   const enemyName = new Map((masterRows.enemy || []).map((e) => [e.enemyId, e.name]));
@@ -905,8 +910,10 @@ function mapsOf(index, stageRows, rewardRows, masterRows, L) {
       const fit = groups.filter((gr) => size(gr) < GROUP_MAX).sort((a, b) => size(a) - size(b))[0];
       if (fit) fit.push(x); else groups.push([x]);
     }
+    const mats = KM_MATERIALS[String(s.stageId)];
     return { stageId: s.stageId, world: s.worldId, name: s.quest, room: s.room, target: s.target, targetId: s.targetId,
-      targetReward: next(), level: s.wikiLv || 1, enemies: groups, treasures: [], rooms: 1 };
+      targetReward: next(), level: s.wikiLv || 1, enemies: groups, treasures: [], rooms: 1,
+      ...(mats ? { materials: mats.map((m) => ({ materialId: m.materialId, n: m.n })) } : {}) };
   });
 }
 
