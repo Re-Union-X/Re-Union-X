@@ -279,6 +279,36 @@ def room_proven(folder):
     return pts
 
 
+TARGET_ORIG_MIN = 2      # uses of an original team point that make it a target spot (I-411)
+TARGET_ORIG_SHARE = 0.5  # the spot stays in the far half of the walk (walking distance >= share x the farthest point's)
+TARGET_ORIG_SNAP = 60    # an original team point counts when a pool point stands within this distance
+
+
+def orig_target(folder, pool, far):
+    """target spot of a generated event map (I-411, tester 08-12-2026: EV-0097 Larxene XIII, Behemoth at the far right corner of
+    the Corridor of Darkness, at the screen border): the farthest walk point is usually a room edge or corner, where the original
+    maps seldom put a team. The most used original team point of the room (cfg orig_points, >= TARGET_ORIG_MIN uses) in the far
+    half of the walk (ties: the farther one), snapped to its nearest pool point; far when the room has none (as before)"""
+    if not ORIG or not pool:
+        return far
+    teams = [p for p in ORIG.get('rooms', {}).get(folder, {}).get('teams', []) if p[2] >= TARGET_ORIG_MIN]
+    if not teams:
+        return far
+    from scipy.spatial import cKDTree
+    keys = sorted(pool)
+    d, j = cKDTree(keys).query([(p[0], p[1]) for p in teams])
+    least = TARGET_ORIG_SHARE * pool[far]
+    best = None
+    for p, dk, jk in zip(teams, d, j):
+        q = keys[int(jk)]
+        if dk > TARGET_ORIG_SNAP or pool[q] < least:
+            continue
+        rank = (p[2], pool[q], -q[1], q)
+        if best is None or rank > best[0]:
+            best = (rank, q)
+    return best[1] if best else far
+
+
 def pixel_comp(cls, W, H, stride, jumps=(), proven=()):
     """Funzione (x, y) -> etichetta della componente percorribile piu' vicina entro REACH_TOL (0 = nessuna).
     jumps (room_jumps): the components joined by a jump get one label (comp.raw keeps the labels of the pixels alone,
@@ -566,6 +596,8 @@ def build_part(folder, start, dist, groups, nchests, level=1, layout=None, zero_
                 break
         dist = pool or dist
     far = max(dist, key=lambda p: (dist[p], -p[1]))
+    if keep and any(g['target'] for g in groups) and not layout.get('target'):
+        far = orig_target(folder, dist, far)     # generated event maps: the target on an original team point (I-411)
     maxd = dist[far] or 1
     by_d = sorted(dist, key=lambda p: dist[p])
     areas, ens, uid = [], [], 2
@@ -2115,6 +2147,8 @@ def build_event_areas(sp):
                 break
         pool = pool or dict(pdist)
         far = max(pool, key=lambda p: (pool[p], -p[1]))
+        if k == tk and not lay.get('target'):
+            far = orig_target(f, pool, far)      # the target on an original team point (I-411)
         maxd = pool[far] or 1
         by_d = sorted(pool, key=lambda p: pool[p])
         normal = [{'members': [(x['name'], x.get('n', 1), x.get('reward', 1), x.get('enemyId'), x.get('level')) for x in g]} for g in areas[k].get('enemies', [])]
