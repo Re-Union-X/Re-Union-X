@@ -697,7 +697,10 @@ function build(rules, catalogue, masterRows, look = {}) {
         clearGetAssignSkillType: cg.map(() => 1), clearGetAssignSkillId: cg.map(() => 0), clearGetAssignSkillLv: cg.map(() => 1), clearGetItemNum: cg.map((x) => x.num),
         resetSubMission: 0, combinedSubmissionFlag: 0, raidBoss: 0, validSubmission: n, ...sub,
         ...(d.bgmField ? { bgmField: d.bgmField, bgmBattle: d.bgmBattle, bgmBoss: d.bgmBoss } : {}) });
-      const th = look.thumbOf ? look.thumbOf(d.mapName, worldId) : null;
+      // I-413: the icon of the map's own room (import report room code); the map name only when the report has no room
+      const code = (st.rooms || [])[0];
+      let th = code && look.thumbOf && look.thumbOf.room ? look.thumbOf.room(code, worldId) : null;
+      if ((th === null || th === undefined) && look.thumbOf) th = look.thumbOf(d.mapName, worldId);
       if (th !== null && th !== undefined) row.thumbId = th;
       stageRows.push(row);
       donorPoi[sid] = poi;
@@ -941,6 +944,8 @@ function thumbForSpecial(specialRooms, storyRooms, thumbs) {
     const name = String(room || '').replace(/\s+x\d+$/, '');
     return pick((specialRooms || {})[name] || (storyRooms || {})[name], worldId);
   };
+  // I-413: by room code (XX_AAAA_BB_CC), for the quests on original maps whose room the import report knows
+  f.room = (code, worldId) => pick(code, worldId);
   f.copies = pick.copies;
   return f;
 }
@@ -1035,4 +1040,4 @@ if (require.main === module && process.argv[2] === '--donor-maps') {
   console.log(`special: ${list.length} original maps listed in ${out}`);
 } else if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'));
 
-module.exports = { lookups, build, patch, readDonorStages, thumbForSpecial, weeksOf, weeklyLabel, runsOf, skillPart, WEEKLY_EV_FIRST, STAGE_KIND, TRAINING_STAGE, CATALOG_EV, DUMMY_ENEMY_ID, DUMMY_HP, TRAINING_SHADOW_ID, TRAINING_TARGET_ID, CP_REWARD_ID, apOf, splitObjective };
+module.exports = { lookups, build, patch, readDonorStages, thumbForSpecial, defaultThumbOf, weeksOf, weeklyLabel, runsOf, skillPart, WEEKLY_EV_FIRST, STAGE_KIND, TRAINING_STAGE, CATALOG_EV, DUMMY_ENEMY_ID, DUMMY_HP, TRAINING_SHADOW_ID, TRAINING_TARGET_ID, CP_REWARD_ID, apOf, splitObjective };
