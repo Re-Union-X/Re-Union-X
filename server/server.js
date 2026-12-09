@@ -4576,6 +4576,8 @@ function migrateCutinRenumber() {
 // I-407 (tester 08-12, «Here Comes Santa Sora»): the original 2016 drop rows of rebuilt maps paid the 2016 medal ids until master
 // revision 465; the copies they left in a save are «unloading» placeholder medals. Each id takes our medal (the same «Name N★» the
 // events build resolves, make-events.js itemResolver), only while the old id is not a medal of our master
+// the avatar the tutorial's editor sends when nothing is changed (bench saves made through it)
+const BASE_AVATAR = Object.freeze({ gender: 1, hairPartsId: 40001, hairColorPartsId: 50001, facePartsId: 20001, bodyPartsId: 1, skinPartsId: 30001, accessoriesPartsIds: Object.freeze([109001]) });
 const LEGACY_DROP_MEDALS = new Map([[23115, 300751], [23116, 310753], [22135, 310703], [21315, 300721]]);
 function migrateLegacyDropMedals() {
   if (player.legacyDropMedals >= 1) return;
@@ -7383,6 +7385,13 @@ const cutinRenumbered = require('./medal-renumber').syncWithMaster(MASTER_DIR);
 if (!cutinRenumbered) console.warn('[master] medal.json without the cut-in renumbering (I-225): regenerate it (make-game-tables.js) or run node server/medal-renumber.js; save migration off');
 if (player.created) { migrateMedalMap(); if (cutinRenumbered) migrateCutinRenumber(); } else player.medalMapVersion = cutinRenumbered ? 3 : 2;
 if (player.created) migrateLegacyDropMedals(); else player.legacyDropMedals = 1;
+// I-388 follow-up (user 09-12): a created save with no avatar data (the first ENDGAME start save, made without the tutorial's
+// avatar editor) had no player model on the home screen: the tutorial's base avatar (the bench saves made through it)
+if (player.created && !player.avatar) {
+  player.avatar = { ...BASE_AVATAR, accessoriesPartsIds: [...BASE_AVATAR.accessoriesPartsIds] };
+  player.gender = BASE_AVATAR.gender;
+  console.log('[save] no avatar data: the base avatar of the tutorial');
+}
 if (player.created) migrateSkills(); else player.skillVersion = 1; // nuovo giocatore: gia' sulla tabella completa
 
 if (player.created) {

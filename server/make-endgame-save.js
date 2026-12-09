@@ -29,7 +29,8 @@ const master = (n) => JSON.parse(fs.readFileSync(path.join(__dirname, 'master_da
 const REF_LUX = 122772497;
 const story = master('stage').filter((r) => r.stageKind === 1).sort((a, b) => a.stageId - b.stageId);
 
-call(t.respondUserCreate, { name: 'Player', unionId: 1 });
+// the avatar the tutorial's editor sends unchanged: without it the home screen had no player model (user 09-12)
+call(t.respondUserCreate, { name: 'Player', unionId: 1, updateAvatarData: { gender: 1, hairPartsId: 40001, hairColorPartsId: 50001, facePartsId: 20001, bodyPartsId: 1, skinPartsId: 30001, accessoriesPartsIds: [109001] } });
 const p = t.player;
 const startMedals = new Set((p.medals || []).map((m) => m.userMedalId));
 for (const st of story) {
