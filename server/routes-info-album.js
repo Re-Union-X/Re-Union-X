@@ -690,6 +690,7 @@ const RULES_NOTICE = { date: '11/13', tag: 'READ FIRST', title: 'Differences fro
     '## 👑 VIP',
     'VIP is no longer a paid pass: complete **all the Weekly Missions** of a week to get it for the rest of that week and the whole next one.',
     'The Weekly Missions are **party missions**: create a party (**Other › Party**), where you are the only member. With Union Cross back, all of them can be completed.',
+    'In the original game they counted the **total of the whole party** (up to 30 players): here their goals are for one player {not original}: **1 / 5 / 15 Raid Bosses**, **4 / 8 / 16 Union Cross quests** and **0.5 / 5 / 10 / 30 million Lux** a week (originally 10 / 50 / 150, 20 / 40 / 80 and 5 / 50 / 100 / 300 million). The rewards are the original ones.',
     '## 🎁 Nothing is lost',
     'Campaign rewards start when your Story reaches them and **never end**.',
     '**Event Coins** and **Draw Points** never expire. Mission rewards you forgot to collect go to your **Presents**.',
