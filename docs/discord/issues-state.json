@@ -242,8 +242,8 @@
   "I-164": {
    "thread": "1569614786575077467",
    "msg": "1569614786575077467",
-   "group": "ON HOLD",
-   "hash": "a8cc0695e372441d",
+   "group": "IN PROGRESS",
+   "hash": "9f114c867df03e29",
    "name": "I-164 · Balance of the game resources"
   },
   "I-166": {
@@ -263,8 +263,8 @@
   "I-169": {
    "thread": "1569614794661826751",
    "msg": "1569614794661826751",
-   "group": "OPEN",
-   "hash": "b5166e4bc2888460",
+   "group": "CLOSED",
+   "hash": "d21808949f4d857f",
    "name": "I-169 · Subslot Medals"
   },
   "I-170": {
@@ -830,8 +830,8 @@
   "I-329": {
    "thread": "1575501885409071258",
    "msg": "1575501885409071258",
-   "group": "OPEN",
-   "hash": "0cef4b8005a8168e",
+   "group": "CLOSED",
+   "hash": "b34e06c081c84454",
    "name": "I-329 · Pet unlocked from the start of a new game?"
   },
   "I-330": {
@@ -921,8 +921,8 @@
   "I-344": {
    "thread": "1575981369543229625",
    "msg": "1575981369543229625",
-   "group": "OPEN",
-   "hash": "f570765cbd8664f7",
+   "group": "CLOSED",
+   "hash": "c6e66a5e4f70af40",
    "name": "I-344 · Unserved worldwide events: the «every WW event quest served» claim does not hold"
   },
   "I-345": {
@@ -1125,7 +1125,7 @@
    "thread": "1577740445545402449",
    "msg": "1577740445545402449",
    "group": "ON HOLD",
-   "hash": "aab438220b7e298e",
+   "hash": "012834d0706d6d2c",
    "name": "I-376 · ReLux pack: WW files not yet used"
   },
   "I-377": {
@@ -1174,7 +1174,7 @@
    "thread": "1578305485918969887",
    "msg": "1578305485918969887",
    "group": "CLOSED",
-   "hash": "af612e4d3b3e5338",
+   "hash": "b0311a9ae0d31b66",
    "name": "I-387 · Evolve crash: KH Sora Ver. B and Wisdom Form Sora 5★ -> 6★"
   },
   "I-388": {
@@ -1202,7 +1202,7 @@
    "thread": "1578386562876579892",
    "msg": "1578386562876579892",
    "group": "ON HOLD",
-   "hash": "bc6a8f87cde960cd",
+   "hash": "28543b2dae6ab416",
    "name": "I-391 · Title «x3 [ex tres]» button: endless «A server error has occurred (200 ERROR :235)» loop"
   },
   "I-393": {
@@ -1229,8 +1229,8 @@
   "I-396": {
    "thread": "1579208096574869669",
    "msg": "1579208096574869669",
-   "group": "OPEN",
-   "hash": "aaff666d93736fe5",
+   "group": "CLOSED",
+   "hash": "83ccc03961a92ca1",
    "name": "I-396 · Bench: the game crashes on the first start after a new resources version is installed"
   },
   "I-398": {
@@ -1250,8 +1250,8 @@
   "I-400": {
    "thread": "1579437096744124488",
    "msg": "1579437096744124488",
-   "group": "OPEN",
-   "hash": "09a819c9111892a7",
+   "group": "CLOSED",
+   "hash": "bfcc18e587b180a1",
    "name": "I-400 · Union Cross Catalog showed one card per original banner: 43 groups of «doubles»"
   },
   "I-402": {
@@ -1299,8 +1299,8 @@
   "I-412": {
    "thread": "1580186370926968933",
    "msg": "1580186370926968933",
-   "group": "OPEN",
-   "hash": "bca63d1d04e2dd55",
+   "group": "CLOSED",
+   "hash": "a05e51907204add1",
    "name": "I-412 · Special «Keyblade Materials» quests miss five of their original materials (Burnt Coal,…"
   },
   "I-413": {
