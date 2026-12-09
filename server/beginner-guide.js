@@ -10,12 +10,14 @@ const GAME_DATA = path.join(__dirname, 'game_data');
 // key -> game_data file (only these are served)
 const IMAGES = {
   sora: 'medal_img/300843-l.png', donald: 'medal_img/301148-l.png', goofy: 'medal_img/301150-l.png',
-  kairi: 'medal_img/301173-l.png', riku: 'medal_img/301165-l.png', aqua: 'medal_img/300615-l.png',
+  kairi: 'medal_img/301173-l.png', mickey: 'medal_img/300746-l.png', xion: 'medal_img/301245-l.png', roxas: 'medal_img/300950-l.png', riku: 'medal_img/301165-l.png', aqua: 'medal_img/300615-l.png',
   shop: 'gacha_img/10001.png', special: 'special_img/7001.png', raid: 'raid_img/8050.png', event: 'event_img/20001.png',
   union: 'multi_img/0dac6f8aaa5006fea49253a582981adb2fa1d63bb28aeec217ec53be75c07fd8.png', coliseum: 'colosseum_img/1100.png',
   moogle: 'special_img/7010.png',
 };
-const TILE_ART = { battle: 't5', boards: 't16' }; // tiles without a banner: a tutorial picture
+const TILE_ART = { battle: 't5', boards: 't16' };
+// one accent per tile (frame and title band), so the tiles are told apart at a glance (user 09-12)
+const TILE_COLOR = { battle: '#e0405a', shop: '#f0a020', special: '#8a3fc4', event: '#20b0c8', raid: '#d0302a', union: '#2f7fd6', coliseum: '#c8a040', boards: '#e060a0', moogle: '#ff7a8a' }; // tiles without a banner: a tutorial picture
 // the original tutorial pictures of the game (img/tutorial, 2016): t<N> -> game_data/guide_img/tutorial_<N>.jpg
 // (recon/tools/make_guide_images.py NUMBERS)
 const TUTORIALS = [1, 2, 5, 6, 8, 10, 11, 14, 15, 16, 18, 20, 21, 23, 24, 29, 31, 40, 42, 43, 46];
@@ -63,9 +65,9 @@ const TILES = [
 
 // good to know: short facts
 const FACTS = [
-  ['VIP', 'Complete **all the Weekly Missions** of a week to get VIP for that week and the next one (VIP Draws, VIP offers).'],
-  ['Weekly Missions', 'Create a party in **Other › Party** first: you are its only member, and the missions count there.'],
-  ['Notices', 'Every rule that differs from the original game is explained in the **Notices** (home, top left).'],
+  { art: 'mickey', color: '#e0405a', title: 'VIP', text: 'Complete **all the Weekly Missions** of a week: you get VIP for that week and the next one (VIP Draws and VIP offers).' },
+  { art: 'roxas', color: '#2fb36b', title: 'Weekly Missions', text: 'First create a party in **Other › Party**: you are its only member, and your missions count there.' },
+  { art: 'xion', color: '#8a3fc4', title: 'Notices', text: 'Every rule that differs from the original game is in the Notices: **MENU** (top right) **› Other › Notices**.' },
 ];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -76,8 +78,9 @@ function guidePage() {
   const pages = [...STEPS.map((s) => ({ ...s, pic: s.art, round: true })), ...TILES.map((t) => ({ ...t, pic: t.img }))];
   const steps = STEPS.map((s, i) => `<a class="step" href="#" onclick="go('${s.id}');return false"><span class="num">${i + 1}</span>`
     + `<img src="${img(s.art)}" alt=""><b>${esc(s.title)}</b><i>${esc(s.short)}</i></a>`).join('');
-  const tiles = TILES.map((t) => `<a class="tile" href="#" onclick="go('${t.id}');return false"><img${TILE_ART[t.img] ? ' class="tut"' : ''} src="${img(t.img)}" alt=""><b>${esc(t.title)}</b></a>`).join('');
-  const facts = FACTS.map(([k, v]) => `<div class="fact"><b>${esc(k)}</b><span>${rich(v)}</span></div>`).join('');
+  const tiles = TILES.map((t) => `<a class="tile" style="--c:${TILE_COLOR[t.id] || '#3c79bd'}" href="#" onclick="go('${t.id}');return false"><img src="${img(t.img)}" alt=""><b>${esc(t.title)}</b></a>`).join('');
+  const facts = FACTS.map((f) => `<div class="fact" style="--c:${f.color}"><img src="${img(f.art)}" alt=""><div><b>${esc(f.title)}</b>`
+    + `<span>${rich(f.text)}</span></div></div>`).join('');
   const detail = pages.map((p) => `<div class="page" id="p-${p.id}"><div class="ph"><img class="${p.round ? 'art' : 'ban'}" src="${img(p.pic)}" alt="">`
     + `<h2>${esc(p.title)}</h2></div><ul>${p.lines.map((l) => `<li>${rich(l)}</li>`).join('')}</ul>`
     + ((p.pics || []).length ? `<div class="pics">${p.pics.map((n) => `<img src="${img('t' + n)}" alt="">`).join('')}</div>` : '')
@@ -100,11 +103,13 @@ function guidePage() {
     + '.num{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#ffcf5a;color:#5a2a00;'
     + 'font-weight:bold;font-size:20px;line-height:34px;box-shadow:0 2px 0 #b5481f}'
     + '.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.tile{display:block;border-radius:14px;overflow:hidden;'
-    + 'background:#0d2a52;border:2px solid #3c79bd;box-shadow:0 4px 10px rgba(0,0,0,.35)}.tile img{display:block;width:100%}'
-    + '.tile b{display:block;padding:8px 12px;font-size:18px}.tile img.tut{height:140px;object-fit:cover}'
+    + 'background:#0d2a52;border:3px solid var(--c);box-shadow:0 4px 10px rgba(0,0,0,.35)}.tile img{display:block;width:100%;aspect-ratio:640/140;object-fit:cover}'
+    + '.tile b{display:block;padding:8px 14px;font-size:19px;background:var(--c);text-shadow:0 1px 2px rgba(0,0,0,.5)}'
     + '.pics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}.pics img{width:100%;border-radius:12px;border:2px solid #3c79bd;box-shadow:0 4px 10px rgba(0,0,0,.35)}'
-    + '.facts{display:grid;gap:10px}.fact{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;'
-    + 'background:rgba(13,42,82,.85);border-left:5px solid #ffcf5a;line-height:1.45}.fact b{flex:none;width:150px;color:#ffcf5a}'
+    + '.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.fact{display:flex;flex-direction:column;align-items:center;text-align:center;'
+    + 'padding:14px 14px 16px;border-radius:16px;background:linear-gradient(180deg,var(--c),#0d2a52 70%);border:2px solid var(--c);'
+    + 'box-shadow:0 4px 10px rgba(0,0,0,.35);line-height:1.45}.fact img{width:92px;height:92px;margin-bottom:6px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}'
+    + '.fact div>b{display:block;font-size:20px;margin-bottom:6px;color:#fff}.fact span{font-size:16px;color:#e8f1ff}'
     + '.fact span b,li b{color:#ffcf5a;width:auto}'
     + '.page{display:none;padding:18px 22px 110px;max-width:900px;margin:0 auto}.ph{display:flex;align-items:center;gap:18px;margin-bottom:10px}'
     + '.ph .art{width:150px;height:150px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}.ph .ban{width:55%;border-radius:12px;border:2px solid #3c79bd}'
@@ -114,7 +119,7 @@ function guidePage() {
     + '.back{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:12px 60px;border-radius:30px;font-weight:bold;font-size:20px;'
     + 'background:linear-gradient(180deg,#4aa3ff,#1f5fbf);border:2px solid #bfe2ff;box-shadow:0 4px 10px rgba(0,0,0,.45)}'
     + '@media (max-width:760px){.steps{grid-template-columns:repeat(2,1fr)}.tiles{grid-template-columns:1fr}.trio img{width:84px;height:84px}'
-    + '.hero{flex-direction:column;text-align:center}.fact{flex-direction:column}.fact b{width:auto}}</style></head><body>'
+    + '.hero{flex-direction:column;text-align:center}.facts{grid-template-columns:1fr}}</style></head><body>'
     + '<div class="wrap" id="home"><div class="hero"><div class="txt"><h1>Welcome, Keyblade wielder!</h1>'
     + '<p>Re-Union X brings back <b>Kingdom Hearts Union &chi;[Cross]</b>: play it offline, at your own pace. Here is all you need to start.</p></div>'
     + `<div class="trio"><img src="${img('sora')}" alt=""><img src="${img('donald')}" alt=""><img src="${img('goofy')}" alt=""></div></div>`
