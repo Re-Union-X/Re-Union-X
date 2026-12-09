@@ -558,6 +558,7 @@ function respondCoppa(res) {
   send(res, 200, { ret: ret(), misc });
 }
 
+let lastResourceRevision = 0; // the resource revision the game declared last (respondResourceSize)
 function respondResourceSize(res, req) {
   // PUT /system/resourcesize/<data>, azione 242. Corpo: {resoMode,
   // masterRevision, resourceRevision, commonMasterRevision, evResourceIds}.
@@ -583,19 +584,26 @@ function respondResourceSize(res, req) {
     : resourcePlanBytes(Number(req?.resourceRevision) || 0));
   const size = masterCurrent && resourcesCurrent ? 0 : resourcesCurrent ? masterBytes() : resourceBytes();
   const state = writeResourceState(Number(req?.resourceRevision) || 0);
+  lastResourceRevision = Number(req?.resourceRevision) || 0;
   if (!resourcesCurrent) resourcesPending = true;
+  // phone 09-12: the client's first calls always say 0, then its real revision: exit only if the game still has not
+  // declared the latest one when the timer / the GitHub check ends (a GitHub timeout closed a game that had everything)
+  const stillMissing = () => lastResourceRevision < latestResourceVersion();
   send(res, 200, { ret: ret(), size });
   // the game lost its data and there is nothing to download from here: exit with code 3, so whatever started the
   // server can fetch the data again. Test 12-11: answering mode 0 crashed the game at home; staying up gave error 52
   // in a loop.
   if (state && state.dataMissing && state.have < state.latest) {
-    console.log('resources missing for the game (have ' + state.have + ', latest ' + state.latest + '): server exits');
-    setTimeout(() => process.exit(3), 300);
+    setTimeout(() => {
+      if (!stillMissing()) return;
+      console.log('resources missing for the game (have ' + state.have + ', latest ' + state.latest + '): server exits');
+      process.exit(3);
+    }, 300);
   } else if (state && state.have < state.latest && resourcePlan(state.have).versions.some(needsGitHub)) {
     // the pieces will come from GitHub: without internet (or with a refused token) the game would loop on error 52,
     // so the same way back, with «offline» or «denied» in the state
     remote.reachable(remote.config()).then((how) => {
-      if (how === 'ok') return;
+      if (how === 'ok' || !stillMissing()) return;
       writeResourceState(state.have, how === 'denied' ? { denied: true } : { offline: true });
       console.log('GitHub ' + how + ' and the game needs the resources: server exits');
       setTimeout(() => process.exit(3), 300);

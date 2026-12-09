@@ -62,6 +62,15 @@ try {
   if (exitCode(0, withState) !== 3) errors.push('no data, old revision: server did not exit with 3');
   if (exitCode(112, withState) !== 0) errors.push('no data, game up to date: server exited');
   if (exitCode(0, base) !== 0) errors.push('no data, no KHUX_RESOURCE_STATE (PC): server exited');
+  // phone 09-12: the client's first resourcesize calls always say 0, then its real revision: the probe must not make the
+  // server exit when the game then declares the latest one (it timed out on GitHub and closed the game)
+  const probeThenReal = (env) => {
+    const child = 'console.log=()=>{};const t=require(' + JSON.stringify(path.join(__dirname, 'server')) + ')._test;' +
+      'const r={writeHead(){},end(){}};t.respondResourceSize(r,{resourceRevision:0,masterRevision:0});' +
+      't.respondResourceSize(r,{resourceRevision:112,masterRevision:0});setTimeout(()=>process.exit(0),1500)';
+    try { execFileSync(process.execPath, ['-e', child], { env, stdio: 'ignore' }); return 0; } catch (e) { return e.status; }
+  };
+  if (probeThenReal(withState) !== 0) errors.push('probe 0 then the latest revision: server exited');
   fs.mkdirSync(path.join(res, '112', 'data'));
   fs.writeFileSync(path.join(res, '112', 'data', 'd0000'), 'data');
   if (exitCode(0, withState) !== 0) errors.push('data present, old revision (first download): server exited');
