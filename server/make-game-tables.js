@@ -1052,6 +1052,8 @@ fs.writeFileSync(path.join(OUT, 'stamp.json'), JSON.stringify(require('./stamp-t
 const guiltProb = guilt.guiltProbRows();
 fs.writeFileSync(path.join(OUT, 'guiltProb.json'), JSON.stringify(guiltProb));
 if (enemies) { require('./enemy-name-fix').applyEnemyNameFix(enemies); fs.writeFileSync(path.join(OUT, 'enemy.json'), JSON.stringify(enemies)); }
+// Moogle Shop: moogleshop + shuffleskill 1-13 and the row windows (I-164, make-moogleshop.js); the patches below add the rest
+require('./make-moogleshop').main(OUT);
 // Burst: medal 2, burst 11, shuffleskill 901/902 (make-guilt-burst.js)
 require('./make-guilt-burst').patch(OUT);
 // Pet: petRank, petSkill, medal.addPetPt (make-pet-tables.js)

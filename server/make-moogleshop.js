@@ -92,16 +92,16 @@ const T = {
   raid40: trait(7, 'Damage in Raids +40%', { raidKindRate: 4000 }),
   def2000: trait(10, 'DEF +2000', { defense: 2000 }),
 };
-function main() {
+function main(out = OUT) {
   const { rows, windows } = buildRows(JSON.parse(fs.readFileSync(path.join(__dirname, 'moogleshop_source.json'), 'utf8')));
-  fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'moogleshop.json'), JSON.stringify(rows));
-  fs.writeFileSync(path.join(OUT, 'shuffleskill.json'), JSON.stringify(traits));
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(path.join(out, 'moogleshop.json'), JSON.stringify(rows));
+  fs.writeFileSync(path.join(out, 'shuffleskill.json'), JSON.stringify(traits));
   fs.writeFileSync(WINDOWS, JSON.stringify(windows));
   // righe 901/902 del Burst (il client le legge senza controllo del null)
-  require('./make-guilt-burst').patch(OUT);
+  require('./make-guilt-burst').patch(out);
   console.log(`moogleshop: ${rows.length} righe (Traits ${rows.filter((r) => r.type === TAB_TRAITS).length}), finestre in ${WINDOWS}`);
 }
 
-module.exports = { buildRows };
+module.exports = { buildRows, main };
 if (require.main === module) main();
