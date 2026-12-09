@@ -340,6 +340,7 @@ function route(url) {
   if (p === '/user/mission/list') return 'missionlist';
   if (p === '/user/mission') return 'usermission';
   if (p === '/web/beginner') return 'beginnerpage';
+  if (p.startsWith('/web/beginner/img/')) return 'beginnerimg';
   if (p === '/system/information/list') return 'infolist';
   if (p.startsWith('/system/information/list/')) return 'infopopup';
   if (p === '/web/notices') return 'noticespage';
@@ -4121,8 +4122,17 @@ function respondUserMission(res) {
 // Pagina della WebView «Beginner's Guide» (login.beginnersGuide, I-192, user 09-12): our guide (beginner-guide.js) with the
 // structure of the original one (an index of parts), drawn by the Notices page engine (same style, BACK, tags)
 function respondBeginnerPage(res) {
-  const buf = Buffer.from(withPhone(infoAlbum.noticesPage(realNow(), { notices: require('./beginner-guide').GUIDE })), 'utf8');
+  const buf = Buffer.from(require('./beginner-guide').guidePage(), 'utf8');
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': buf.length });
+  res.end(buf);
+}
+// GET /web/beginner/img/<key>.png: the guide's pictures (beginner-guide.js IMAGES whitelist, game_data files); else 404
+function respondBeginnerImg(res, url) {
+  const m = /^\/web\/beginner\/img\/([a-z]+)\.png$/.exec(String(url).split('?')[0]);
+  const file = m && require('./beginner-guide').imageFile(m[1]);
+  if (!file || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+  const buf = fs.readFileSync(file);
+  res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': buf.length, 'Cache-Control': 'max-age=86400' });
   res.end(buf);
 }
 
@@ -6776,6 +6786,7 @@ function handler(scheme) {
       if (kind === 'missionlist') { const missions = missionsData(); const beginner = beginnerLimitTime(); savePlayer(); return send(res, 200, { ret: ret(), missions, beginnerLimitTime: beginner }); }
       if (kind === 'usermission') return respondUserMission(res); // GET /user/mission (187)
       if (kind === 'beginnerpage') return respondBeginnerPage(res); // WebView «Beginner's Guide»
+      if (kind === 'beginnerimg') return respondBeginnerImg(res, req.url);
       // Notices (azioni 30/31, WebView /web/notices) e Album (17): server/routes-info-album.js
       if (kind === 'infolist') return send(res, 200, { ret: ret(), ...infoAlbum.informationList(SESSION_BASE) });
       if (kind === 'infopopup') return send(res, 200, { ret: ret(), ...infoAlbum.informationPopup(SESSION_BASE) });
@@ -7386,7 +7397,7 @@ if (require.main === module) start();
 module.exports = { SESSION, parseBody, start, route, multi };
 // per i test senza client (server/test-medal-enhance.js, con KHUX_SAVE e KHUX_MASTER_DIR propri)
 module.exports._test = {
-  beginStatScope, endStatScope, fileStat, pvp, migrateLegacyDropMedals, respondBeginnerPage, // test-legacy-drop-medals.js (I-407), test-beginner-guide.js
+  beginStatScope, endStatScope, fileStat, pvp, migrateLegacyDropMedals, respondBeginnerPage, respondBeginnerImg, // test-legacy-drop-medals.js (I-407), test-beginner-guide.js
   checkCampaignGifts, respondUserPresent, respondPresentReceive, livePresents, // server/test-campaign-gifts.js (I-234)
   respondCoppa, // server/test-coppa.js (I-322)
   grantClearItems, // server/test-clear-skill.js

@@ -1,95 +1,113 @@
-// Beginner's Guide (home button, I-192; user 09-12: our own guide with the structure of the original one, «KHUχ Beginner's
-// Guide!» of March 2019, opened by the home button since Ver. 3.3.0: an index of parts, each part a page). Rendered by the
-// Notices page engine (routes-info-album.js noticesPage): the list is the index, each part opens like a notice (lead box,
-// sections, keywords in orange, {not original} tags, fixed BACK). Our wording; the details of each rule live in the Notices.
+// Beginner's Guide (home button, I-192). User 09-12: our own guide with the topics of the original one («KHUχ Beginner's Guide!»,
+// March 2019, opened by the home button since Ver. 3.3.0), and it must be nice to look at, inviting and simple for a new player:
+// a welcome with the heroes' Medal art, 4 big «first steps» cards, a grid of «things to do» tiles with real banners of the game,
+// each opening a short page (3-4 lines) with a fixed BACK. Pictures: game_data images already served to the other pages,
+// through GET /web/beginner/img/<key>.png (IMAGES, a whitelist). Our wording; the details of each rule live in the Notices.
 'use strict';
+const path = require('path');
 
-const part = (title, body) => ({ date: '', tag: 'GUIDE', title, body });
+const GAME_DATA = path.join(__dirname, 'game_data');
+// key -> game_data file (only these are served)
+const IMAGES = {
+  sora: 'medal_img/300843-l.png', donald: 'medal_img/301148-l.png', goofy: 'medal_img/301150-l.png',
+  kairi: 'medal_img/301173-l.png', riku: 'medal_img/301165-l.png', aqua: 'medal_img/300615-l.png',
+  shop: 'gacha_img/10001.png', special: 'special_img/7001.png', raid: 'raid_img/8050.png', event: 'event_img/20001.png',
+  union: 'multi_img/0dac6f8aaa5006fea49253a582981adb2fa1d63bb28aeec217ec53be75c07fd8.png', coliseum: 'colosseum_img/1100.png',
+  moogle: 'special_img/7010.png',
+};
+const imageFile = (key) => (Object.prototype.hasOwnProperty.call(IMAGES, key) ? path.join(GAME_DATA, IMAGES[key]) : null);
 
-const GUIDE = [
-  part('1 · Welcome to Re-Union X', [
-    'Re-Union X restores **Kingdom Hearts Union χ[Cross]** to play offline, alone. This guide shows the basics; every rule that differs from the original game has its own **Notice** (home, top left).',
-    '## Your Story is your calendar | events, deals and shops follow it',
-    'Each **Story** period covers several original weeks. The Shop, Raids, Events, Special quests and the Moogle Shop show **one original week at a time**, and move to the next one every real Monday.',
-    'Clear more Story quests to reach later periods: new Medals, events and features open as in the original game.',
-    '## AP and Lux | your energy and your level',
-    'Quests cost **AP**, which refills over time and at every level up.',
-    'Defeating enemies gives **Lux**: more Lux raises your **level**, with more HP, AP and a higher deck cost.',
-  ]),
-  part('2 · Medals and your Keyblade', [
-    'You fight with the **Medals** set on your **Keyblade**: 5 slots, plus one for your Spirit.',
-    '## Attributes | Power, Speed, Magic',
-    '**Power** beats Speed, **Speed** beats Magic, **Magic** beats Power. A Medal matching the enemy\'s weakness deals much more damage.',
-    'Each Keyblade slot has an attribute and a multiplier: a Medal of the same attribute gets the bonus. **Upright** and **Reversed** Medals add their own bonus.',
-    '## Deck cost | what you can equip',
-    'Every Medal has a **cost**: the total of your deck cannot pass your level\'s maximum. Cost Medals (Cid) lower a Medal\'s cost.',
-    '## Keyblades | more slots and bonuses',
-    'New Keyblades come from Story and Proud quests and the Special quests. **Level them up** with Gems and materials: their slot multipliers grow, and their **subslots** add the strength of more Medals.',
-  ]),
-  part('3 · Making Medals stronger', [
-    'A strong Medal has a high **level**, full **Special Attack dots**, a good **Special Attack Bonus**, **traits** and a **skill**.',
-    '## Level Up | EXP Medals and copies',
-    'In **Medal List › Level Up** fuse other Medals into one: EXP Medals (Huey, Dewey and Louie) give the most EXP.',
-    '## Special Attack dots and Bonus | copies of the same Medal',
-    'Fusing a copy of the same Medal (or Fantasia Mickey) adds a **dot**. With all dots full, more copies unlock or re-roll the **Special Attack Bonus**.',
-    '## Traits | permanent effects',
-    'Fusing a copy of the same Medal, or its **Trait Medal**, gives a random **trait** (STR +1000, enemy DEF down, extra HP...). The strongest traits come from the **Moogle Shop**.',
-    'After the Story, the **Universal Trait Medal** of the Moogle Shop gives a trait and a dot to any Medal {not original}.',
-    '## Skills | Scrooge Medals',
-    'A **skill** (for example Attack Boost) boosts a Medal\'s damage. Fuse a Scrooge Medal or a Medal with a skill into it: the skill moves to it.',
-    '## Evolve | higher rarity',
-    'Evolve Medals (Merlin, Fairy Godmother, Yen Sid...) and Munny raise a Medal to its next rarity.',
-  ]),
-  part('4 · Battle tips', [
-    'Tap a Medal to attack, or swipe it for its **Special Attack**, which uses **SP gauges**.',
-    '## Buffs and debuffs | stack them before the big hit',
-    'Many Special Attacks raise your attack or lower the enemy\'s defense for a few turns. Use them first, then hit with your strongest Medal.',
-    '## Continue | 100 Jewels',
-    'If you fall, you can **continue** for 100 Jewels, with your Special Attack gauges full.',
-    '## Auto | for easy quests',
-    'The **AUTO** button plays the battle for you: handy for farming quests you already beat.',
-  ]),
-  part('5 · Earning Jewels', [
-    '**Jewels** draw Medals in the Shop and buy items in the Moogle Shop. Nothing is sold here: every Jewel is earned in the game.',
-    '## Quests | first clears',
-    'Story quests pay Jewels on their **first clear**, about every 5 quests, and so do the harder **Proud** quests.',
-    '## Missions | daily, weekly and more',
-    'Clear **Daily**, **Weekly**, **Beginner** and **Limited** missions (the scroll under your avatar), then collect the rewards.',
-    '## Login Bonus and Presents | come back every day',
-    'The **Login Bonus** pays Jewels every day. Campaign gifts wait in your **Presents** when your Story reaches them.',
-  ]),
-  part('6 · Shop, Moogle Shop and Avatar Boards', [
-    '## Shop | Medal deals',
-    'Draw Medals from the deals of your Story week. **Free Deals** give one free draw a day; tickets earned in the game pay for Ticket Draws.',
-    '## Moogle Shop | Gems, Medals and traits',
-    'It opens after **story quest 881**, as in the original game, and sells the original lineups of your Story period: Gems, Evolve and EXP Medals, Skill Medals, traits and Trait Medals.',
-    '## Avatar Boards | outfits and rewards',
-    'Spend **Avatar Coins** (from level ups and events) on the boards: avatar parts, Medals and more.',
-  ]),
-  part('7 · Game modes', [
-    'Every mode of the original game is back, played alone.',
-    '## Special quests | Keyblade materials and Medals',
-    'Daily quests for EXP, Evolve and Munny Medals, the Keyblade Materials and more, by weekday.',
-    '## Events and Raids | the heart of the game',
-    'Event quests with their own boards and rewards, and **Raid Bosses** that appear while you play raid quests and drop a lot of Lux.',
-    '## Union Cross, Coliseum and PvP',
-    '**Union Cross** quests, the **Coliseum** seasons and **PvP**.',
-    '## Proud Mode | harder Story',
-    'Harder versions of the Story quests, with their own first-clear rewards and Keyblades.',
-  ]),
-  part('8 · VIP and Weekly Missions', [
-    'In the original game **VIP** was a paid weekly pass. Here you earn it by completing **all the Weekly Missions** of a week {not original}.',
-    '## Weekly Missions | goals for one player',
-    'The original goals were the total of a whole party: here they are for one player {not original}: **1 / 5 / 15 Raid Bosses**, **4 / 8 / 16 Union Cross quests** and **0.5 / 5 / 10 / 30 million Lux** a week.',
-    'Create a party first (**Other › Party**, you are its only member): the Weekly Missions count only in a party.',
-    '## What VIP opens | for the rest of the week and the next',
-    'The **VIP Draws**, the VIP offers of the Moogle Shop, the VIP quests and the second Spirit Training slot.',
-  ]),
-  part('9 · Your Spirit', [
-    'Your **Spirit** fights at your side: it uses **Tricks** (Steal, Blast, Combo, HP Recovery...) that unlock with its rank.',
-    '## Spirit rank | Medals give points',
-    'Set Medals in the Spirit\'s slots and train it: each Medal gives Spirit points, and higher ranks raise the bonus of the 6th Medal slot.',
-  ]),
+// first steps: big numbered cards (art = a Medal picture)
+const STEPS = [
+  { id: 'story', art: 'sora', title: 'Play the Story', short: 'Your adventure starts here', lines: [
+    'Tap **Quests › Story** and clear the quests in order.',
+    'Every few quests you earn **Jewels**, new **Keyblades** and new features.',
+    'Your Story is also your calendar: deals, events and raids follow it.'] },
+  { id: 'deck', art: 'kairi', title: 'Set up your Medals', short: 'Pick the right Medals', lines: [
+    'Your **Keyblade** holds 5 Medals: open **MENU › Equipment**.',
+    '**Power** beats Speed, **Speed** beats Magic, **Magic** beats Power.',
+    'Tap **Optimize** and the game picks the best Medals for you.'] },
+  { id: 'power', art: 'riku', title: 'Power up', short: 'Make your Medals stronger', lines: [
+    'In **Medal List › Level Up**, fuse Medals into the one you use most.',
+    'A copy of the **same Medal** adds power to its Special Attack and a **trait**.',
+    'Level up your **Keyblade** with Gems to make every slot stronger.'] },
+  { id: 'jewels', art: 'aqua', title: 'Earn Jewels', short: 'And draw new Medals', lines: [
+    'Jewels come from the Story, the **missions** (the scroll under your avatar), the **Login Bonus** and your **Presents**.',
+    'Spend them in the **Shop** to draw new Medals.',
+    'Nothing is sold here: every Jewel is earned by playing.'] },
 ];
 
-module.exports = { GUIDE };
+// things to do: banner tiles
+const TILES = [
+  { id: 'shop', img: 'shop', title: 'Shop', lines: ['Draw new Medals with Jewels or tickets.', '**Free Deals** give a free draw every day.'] },
+  { id: 'special', img: 'special', title: 'Special quests', lines: ['Daily quests for EXP, Evolve and Cost Medals, Munny and Keyblade materials.', 'A different quest every weekday.'] },
+  { id: 'event', img: 'event', title: 'Events', lines: ['Limited quests with their own boards and rewards.', 'Event Coins never expire: spend them on the Event Boards.'] },
+  { id: 'raid', img: 'raid', title: 'Raid Bosses', lines: ['Raid quests make **Raid Bosses** appear.', 'Defeat them for lots of **Lux** and Raid Board rewards.'] },
+  { id: 'union', img: 'union', title: 'Union Cross', lines: ['Team quests with allies at your side.', 'They count for the **Weekly Missions**.'] },
+  { id: 'coliseum', img: 'coliseum', title: 'Coliseum', lines: ['Climb the seasons of the Coliseum with your best Medals.', 'Win Coliseum Coins and rewards.'] },
+  { id: 'moogle', img: 'moogle', title: 'Moogle Shop', lines: ['Gems, Medals and traits for Jewels.', 'It opens after **story quest 881**, as in the original game.'] },
+];
+
+// good to know: short facts
+const FACTS = [
+  ['VIP', 'Complete **all the Weekly Missions** of a week to get VIP for that week and the next one (VIP Draws, VIP offers).'],
+  ['Weekly Missions', 'Create a party in **Other › Party** first: you are its only member, and the missions count there.'],
+  ['Notices', 'Every rule that differs from the original game is explained in the **Notices** (home, top left).'],
+];
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const img = (key) => `/web/beginner/img/${key}.png`;
+
+function guidePage() {
+  const pages = [...STEPS.map((s) => ({ ...s, pic: s.art, round: true })), ...TILES.map((t) => ({ ...t, pic: t.img }))];
+  const steps = STEPS.map((s, i) => `<a class="step" href="#" onclick="go('${s.id}');return false"><span class="num">${i + 1}</span>`
+    + `<img src="${img(s.art)}" alt=""><b>${esc(s.title)}</b><i>${esc(s.short)}</i></a>`).join('');
+  const tiles = TILES.map((t) => `<a class="tile" href="#" onclick="go('${t.id}');return false"><img src="${img(t.img)}" alt=""><b>${esc(t.title)}</b></a>`).join('');
+  const facts = FACTS.map(([k, v]) => `<div class="fact"><b>${esc(k)}</b><span>${rich(v)}</span></div>`).join('');
+  const detail = pages.map((p) => `<div class="page" id="p-${p.id}"><div class="ph"><img class="${p.round ? 'art' : 'ban'}" src="${img(p.pic)}" alt="">`
+    + `<h2>${esc(p.title)}</h2></div><ul>${p.lines.map((l) => `<li>${rich(l)}</li>`).join('')}</ul>`
+    + '<a class="back" href="#" onclick="go();return false">BACK</a></div>').join('');
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<style>*{box-sizing:border-box}body{margin:0;font:18px sans-serif;color:#fff;letter-spacing:.2px;'
+    + 'background:radial-gradient(circle at 50% -10%,#2c6fb8 0,#123a6b 45%,#0a1f3d 100%) fixed}'
+    + 'a{color:inherit;text-decoration:none}.wrap{max-width:1100px;margin:0 auto;padding:18px 20px 30px}'
+    + '.hero{position:relative;display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:18px;'
+    + 'background:linear-gradient(135deg,#ffcf5a 0,#ff9a3c 55%,#e9606b 100%);box-shadow:0 6px 18px rgba(0,0,0,.35);overflow:hidden}'
+    + '.hero .txt{flex:1;color:#3a1600}.hero h1{margin:0 0 6px;font-size:30px;color:#fff;text-shadow:0 2px 0 #b5481f,0 4px 8px rgba(0,0,0,.25)}'
+    + '.hero p{margin:0;font-size:18px;line-height:1.45;color:#4a1d02}.trio{display:flex;flex:none}'
+    + '.trio img{width:118px;height:118px;margin-left:-26px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}.trio img:first-child{margin-left:0}'
+    + 'h3{margin:26px 4px 12px;font-size:22px;color:#ffe27a;text-shadow:0 2px 0 rgba(0,0,0,.35)}'
+    + '.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}'
+    + '.step{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 10px 16px;'
+    + 'border-radius:16px;background:linear-gradient(180deg,#2f86d6,#1b4f93);border:2px solid #7fc4ff;box-shadow:0 4px 10px rgba(0,0,0,.35)}'
+    + '.step:active,.tile:active{transform:scale(.97)}.step img{width:96px;height:96px;margin:4px 0 6px}'
+    + '.step b{font-size:19px}.step i{font-style:normal;font-size:15px;color:#cfe6ff;margin-top:4px}'
+    + '.num{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#ffcf5a;color:#5a2a00;'
+    + 'font-weight:bold;font-size:20px;line-height:34px;box-shadow:0 2px 0 #b5481f}'
+    + '.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.tile{display:block;border-radius:14px;overflow:hidden;'
+    + 'background:#0d2a52;border:2px solid #3c79bd;box-shadow:0 4px 10px rgba(0,0,0,.35)}.tile img{display:block;width:100%}'
+    + '.tile b{display:block;padding:8px 12px;font-size:18px}'
+    + '.facts{display:grid;gap:10px}.fact{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;'
+    + 'background:rgba(13,42,82,.85);border-left:5px solid #ffcf5a;line-height:1.45}.fact b{flex:none;width:150px;color:#ffcf5a}'
+    + '.fact span b,li b{color:#ffcf5a;width:auto}'
+    + '.page{display:none;padding:18px 22px 110px;max-width:900px;margin:0 auto}.ph{display:flex;align-items:center;gap:18px;margin-bottom:10px}'
+    + '.ph .art{width:150px;height:150px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}.ph .ban{width:55%;border-radius:12px;border:2px solid #3c79bd}'
+    + '.ph h2{margin:0;font-size:28px;color:#ffe27a}ul{list-style:none;margin:0;padding:0}'
+    + 'li{position:relative;margin:12px 0;padding:14px 16px 14px 52px;border-radius:12px;background:rgba(13,42,82,.85);line-height:1.5}'
+    + 'li:before{content:"";position:absolute;left:18px;top:21px;width:16px;height:16px;border-radius:50%;background:#ffcf5a;box-shadow:0 0 0 4px rgba(255,207,90,.25)}'
+    + '.back{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:12px 60px;border-radius:30px;font-weight:bold;font-size:20px;'
+    + 'background:linear-gradient(180deg,#4aa3ff,#1f5fbf);border:2px solid #bfe2ff;box-shadow:0 4px 10px rgba(0,0,0,.45)}'
+    + '@media (max-width:760px){.steps{grid-template-columns:repeat(2,1fr)}.tiles{grid-template-columns:1fr}.trio img{width:84px;height:84px}'
+    + '.hero{flex-direction:column;text-align:center}.fact{flex-direction:column}.fact b{width:auto}}</style></head><body>'
+    + '<div class="wrap" id="home"><div class="hero"><div class="txt"><h1>Welcome, Keyblade wielder!</h1>'
+    + '<p>Re-Union X brings back <b>Kingdom Hearts Union &chi;[Cross]</b>: play it offline, at your own pace. Here is all you need to start.</p></div>'
+    + `<div class="trio"><img src="${img('sora')}" alt=""><img src="${img('donald')}" alt=""><img src="${img('goofy')}" alt=""></div></div>`
+    + `<h3>First steps</h3><div class="steps">${steps}</div><h3>Things to do</h3><div class="tiles">${tiles}</div>`
+    + `<h3>Good to know</h3><div class="facts">${facts}</div></div>${detail}`
+    + '<script>function go(id){document.getElementById("home").style.display=id?"none":"";'
+    + 'var ps=document.querySelectorAll(".page");for(var i=0;i<ps.length;i++)ps[i].style.display=ps[i].id==="p-"+id?"block":"none";window.scrollTo(0,0)}</script>'
+    + '</body></html>';
+}
+
+module.exports = { guidePage, imageFile, IMAGES, STEPS, TILES };
