@@ -1281,6 +1281,20 @@
    "group": "CLOSED",
    "hash": "c0ea862f35af7e70",
    "name": "I-409 · Shop: «A server error has occurred. (200 ERROR :76)» buying the «EX Medal Deal»…"
+  },
+  "I-410": {
+   "thread": "1580115906221051978",
+   "msg": "1580115906221051978",
+   "group": "IN PROGRESS",
+   "hash": "f7f3200db3b2832a",
+   "name": "I-410 · Marluxia B special «Merciless Thorns» plays the Spark Dash animation"
+  },
+  "I-411": {
+   "thread": "1580115911287771187",
+   "msg": "1580115911287771187",
+   "group": "IN PROGRESS",
+   "hash": "3acbe936bf143237",
+   "name": "I-411 · Larxene B event, Quest 13/13: the boss Behemoth spawns almost off-screen on the right"
   }
  }
 }
