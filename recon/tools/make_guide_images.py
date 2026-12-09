@@ -14,6 +14,7 @@ import btf  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, 'server', 'game_data', 'guide_img')
 # tutorial numbers used by server/beginner-guide.js (TUTORIALS)
+MOOGLE_TILE = 'D:/Progetto_Restauro_KH_UX/reference/guide/moogle_shop_tile.png'  # 640x140, from the bench screenshot moogle_shop_bench.png
 NUMBERS = [1, 2, 5, 6, 8, 10, 11, 14, 15, 16, 18, 20, 21, 23, 24, 29, 31, 40, 42, 43, 46]
 
 
@@ -32,7 +33,10 @@ def main(argv):
             im = Image.open(p)
         im.convert('RGB').save(os.path.join(OUT, 'tutorial_%d.jpg' % k), quality=88, optimize=True)
         n += 1
-    print('guide images: %d in %s' % (n, OUT))
+    # the Moogle Shop tile: composed 09-12 from our bench screenshot of the shop (a Medal for sale, its Jewel price, the Moogle)
+    from PIL import Image
+    Image.open(MOOGLE_TILE).convert('RGB').save(os.path.join(OUT, 'moogle_shop.jpg'), quality=90, optimize=True)
+    print('guide images: %d tutorial pictures + the Moogle Shop tile in %s' % (n, OUT))
 
 
 if __name__ == '__main__':

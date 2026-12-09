@@ -11,13 +11,14 @@ const GAME_DATA = path.join(__dirname, 'game_data');
 const IMAGES = {
   sora: 'medal_img/300843-l.png', donald: 'medal_img/301148-l.png', goofy: 'medal_img/301150-l.png',
   kairi: 'medal_img/301173-l.png', mickey: 'medal_img/300746-l.png', xion: 'medal_img/301245-l.png', roxas: 'medal_img/300950-l.png', riku: 'medal_img/301165-l.png', aqua: 'medal_img/300615-l.png',
-  shop: 'gacha_img/10001.png', special: 'special_img/7001.png', raid: 'raid_img/8050.png', event: 'event_img/20001.png',
-  union: 'multi_img/0dac6f8aaa5006fea49253a582981adb2fa1d63bb28aeec217ec53be75c07fd8.png', coliseum: 'colosseum_img/1100.png',
-  moogle: 'special_img/7010.png',
+  shop: 'gacha_img/10400.png', special: 'special_img/7001.png', raid: 'raid_img/8162.png', event: 'event_img/20001.png',
+  union: 'multi_img/984TNLrJX.png', coliseum: 'colosseum_img/1100.png',
+  moogle: 'guide_img/moogle_shop.jpg',
 };
 const TILE_ART = { battle: 't5', boards: 't16' };
 // one accent per tile (frame and title band), so the tiles are told apart at a glance (user 09-12)
-const TILE_COLOR = { battle: '#e0405a', shop: '#f0a020', special: '#8a3fc4', event: '#20b0c8', raid: '#d0302a', union: '#2f7fd6', coliseum: '#c8a040', boards: '#e060a0', moogle: '#ff7a8a' }; // tiles without a banner: a tutorial picture
+const TILE_COLOR = { battle: '#2f9e57', shop: '#c9962c', special: '#7a3fb8', event: '#27b39a', raid: '#c0281f', union: '#4b4fb8',
+  coliseum: '#2a6fc0', boards: '#d8a030', moogle: '#ef7f92' }; // the Game Catalog banners' colours; Shop = Banner Catalog gold // tiles without a banner: a tutorial picture
 // the original tutorial pictures of the game (img/tutorial, 2016): t<N> -> game_data/guide_img/tutorial_<N>.jpg
 // (recon/tools/make_guide_images.py NUMBERS)
 const TUTORIALS = [1, 2, 5, 6, 8, 10, 11, 14, 15, 16, 18, 20, 21, 23, 24, 29, 31, 40, 42, 43, 46];
@@ -52,14 +53,14 @@ const STEPS = [
 
 // things to do: banner tiles
 const TILES = [
-  { id: 'battle', img: 'battle', title: 'Battle basics', pics: [2, 5, 43], lines: ['Tap a Medal to attack the enemy you choose.', 'Swipe a Medal up for its **Special Attack**: it uses the gauges on the top left.', 'Defeat every enemy in 1 turn for a **1 Turn Triumph**.'] },
+  { id: 'battle', img: 'battle', title: 'Battle basics', pics: [2, 43], lines: ['Tap a Medal to attack the enemy you choose.', 'Swipe a Medal up for its **Special Attack**: it uses the gauges on the top left.', 'Defeat every enemy in 1 turn for a **1 Turn Triumph**.'] },
   { id: 'shop', img: 'shop', title: 'Shop', pics: [40], lines: ['Draw new Medals with Jewels or tickets.', '**Free Deals** give a free draw every day.'] },
   { id: 'special', img: 'special', title: 'Special quests', lines: ['Daily quests for EXP, Evolve and Cost Medals, Munny and Keyblade materials.', 'A different quest every weekday.'] },
   { id: 'event', img: 'event', title: 'Events', lines: ['Limited quests with their own boards and rewards.', 'Event Coins never expire: spend them on the Event Boards.'] },
   { id: 'raid', img: 'raid', title: 'Raid Bosses', pics: [11, 20, 21], lines: ['Raid quests make **Raid Bosses** appear.', 'Defeat them for lots of **Lux** and Raid Board rewards.'] },
   { id: 'union', img: 'union', title: 'Union Cross', lines: ['The Union Cross events of the original game, with their bosses and maps.', 'Here you play them **on your own**: there are no other players on this server.', 'Earn **Cross Coins** for the Cross Boards; they count for the **Weekly Missions**.'] },
   { id: 'coliseum', img: 'coliseum', title: 'Coliseum', pics: [24], lines: ['Climb the seasons of the Coliseum with your best Medals.', 'Win Coliseum Coins and rewards.'] },
-  { id: 'boards', img: 'boards', title: 'Avatar Boards', pics: [16], lines: ['Spend **Avatar Coins** (from level ups and events) on the boards.', 'Unlock avatar parts to dress your character, and more rewards.'] },
+  { id: 'boards', img: 'boards', title: 'Avatar Boards', lines: ['Spend **Avatar Coins** (from level ups and events) on the boards.', 'Unlock avatar parts to dress your character, and more rewards.'] },
   { id: 'moogle', img: 'moogle', title: 'Moogle Shop', lines: ['Gems, Medals and traits for Jewels.', 'It opens after **story quest 881**, as in the original game.'] },
 ];
 
@@ -72,7 +73,9 @@ const FACTS = [
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-const img = (key) => `/web/beginner/img/${TILE_ART[key] || key}.${/^t\d+$/.test(TILE_ART[key] || key) ? 'jpg' : 'png'}`;
+// ?v=: a version from the picture list, so the WebView's cache (max-age) never keeps an old picture under the same name
+const IMG_V = require('crypto').createHash('sha1').update(JSON.stringify([IMAGES, TUTORIALS])).digest('hex').slice(0, 8);
+const img = (key) => { const k = TILE_ART[key] || key; return `/web/beginner/img/${k}.${/^t\d+$/.test(k) || /\.jpg$/.test(IMAGES[k] || '') ? 'jpg' : 'png'}?v=${IMG_V}`; };
 
 function guidePage() {
   const pages = [...STEPS.map((s) => ({ ...s, pic: s.art, round: true })), ...TILES.map((t) => ({ ...t, pic: t.img }))];
@@ -125,8 +128,9 @@ function guidePage() {
     + `<div class="trio"><img src="${img('sora')}" alt=""><img src="${img('donald')}" alt=""><img src="${img('goofy')}" alt=""></div></div>`
     + `<h3>First steps</h3><div class="steps">${steps}</div><h3>Things to do</h3><div class="tiles">${tiles}</div>`
     + `<h3>Good to know</h3><div class="facts">${facts}</div></div>${detail}`
-    + '<script>function go(id){document.getElementById("home").style.display=id?"none":"";'
-    + 'var ps=document.querySelectorAll(".page");for(var i=0;i<ps.length;i++)ps[i].style.display=ps[i].id==="p-"+id?"block":"none";window.scrollTo(0,0)}</script>'
+    + '<script>var Y=0;function go(id){if(id)Y=window.scrollY;document.getElementById("home").style.display=id?"none":"";'
+    + 'var ps=document.querySelectorAll(".page");for(var i=0;i<ps.length;i++)ps[i].style.display=ps[i].id==="p-"+id?"block":"none";'
+    + 'window.scrollTo(0,id?0:Y)}</script>' // BACK returns to the place the player left (user 09-12)
     + '</body></html>';
 }
 
