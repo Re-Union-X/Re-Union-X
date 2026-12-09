@@ -489,6 +489,10 @@ foreach ($qt in @('special', 'event', 'raid')) {
 $seApply = @()
 if ($raidSkipped) { $seApply += @('--static-root', "$rmg\files") }
 if ($fast) { $seApply += @('--stamp-cache', "$sg\jp_import\sound_effects_cache.json") }
+# optional Japanese voices (user 09-12-2026): JP copies of the voiced special-attack motions as abl_<id + 20000>, before
+# jp_sound_effects (their voice AKBs) and btf_fix (their textures); server/jp-voices.js serves them with KHUX_JP_VOICES=1
+python -I recon\tools\jp_voice_motions.py --out "$sg\files"
+if ($LASTEXITCODE) { throw 'jp_voice_motions fallito' }
 # --b16: also the ui2_se / ui_se sounds played by client code (Coliseum start / one-turn / victory, 27-11-2026), missing from
 # the served base: WW 2016 copy first, else the latest JP revision (docs/notes/risorse_layout.md#suoni-jp)
 python -I recon\tools\jp_sound_effects.py --out "$sg\files" --b16 "$refWork\bundle2016\files" --apply @seOpt @seApply

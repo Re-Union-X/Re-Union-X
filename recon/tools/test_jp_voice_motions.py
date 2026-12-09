@@ -1,0 +1,56 @@
+"""Test of jp_voice_motions.py (optional Japanese voices, docs/superpowers/specs/2026-12-09-jp-voices-option-design.md).
+
+    python -I recon/tools/test_jp_voice_motions.py
+"""
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jp_voice_motions as m  # noqa: E402
+
+failed = 0
+
+
+def check(cond, msg):
+    global failed
+    if not cond:
+        failed += 1
+        print('FAIL', msg)
+
+
+def write(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(data)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    jp = os.path.join(tmp, 'jp')
+    src = os.path.join(jp, 'lwf', 'burst', 'motion', 'abl_11226')
+    write(os.path.join(src, 'abl_11226.lwf'), b'old lwf')
+    write(os.path.join(src, 'abl_11226.00200000.lwf'), b'new lwf')          # latest revision wins
+    write(os.path.join(src, 'abl_11226.res'), b'res')
+    write(os.path.join(src, 'abl_11226_e3.png'), b'tex')
+    out = os.path.join(tmp, 'out')
+    n = m.copy_motions([11226], jp, out)
+    dst = os.path.join(out, 'lwf', 'burst', 'motion', 'abl_31226')
+    check(n == 1, 'one motion copied: %r' % n)
+    check(sorted(os.listdir(dst)) == ['abl_11226_e3.png', 'abl_31226.lwf', 'abl_31226.res'], 'names: %r' % sorted(os.listdir(dst)))
+    check(open(os.path.join(dst, 'abl_31226.lwf'), 'rb').read() == b'new lwf', 'latest revision of the LWF')
+    check(open(os.path.join(dst, 'abl_11226_e3.png'), 'rb').read() == b'tex', 'texture under its own name')
+    # rerun: same bytes, files not rewritten (mtime kept)
+    t0 = os.path.getmtime(os.path.join(dst, 'abl_31226.lwf'))
+    os.utime(os.path.join(dst, 'abl_31226.lwf'), (t0 - 100, t0 - 100))
+    m.copy_motions([11226], jp, out)
+    check(os.path.getmtime(os.path.join(dst, 'abl_31226.lwf')) == t0 - 100, 'unchanged file not rewritten')
+    # a listed motion missing in JP: error, nothing half written for it
+    try:
+        m.copy_motions([11226, 19999], jp, out)
+        check(False, 'missing motion must raise')
+    except m.MissingMotion as e:
+        check('19999' in str(e), 'message names the motion: %s' % e)
+    check(m.copy_id(11226) == 31226, 'copy id')
+
+print('FAIL %d' % failed if failed else 'OK: jp_voice_motions')
+sys.exit(1 if failed else 0)
