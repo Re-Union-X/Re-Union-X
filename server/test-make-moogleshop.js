@@ -19,7 +19,7 @@ run('one_row_per_source_row', () => {
     assert.strictEqual(r.moogleshopId, i + 1);
     assert.deepStrictEqual([r.price, r.count, r.payType, r.type], [s.price, s.count, s.payType, s.tab === 'traits' ? 1 : 2], s.key);
     assert.strictEqual(r.display, s.weekly ? 1 : 0, s.key);
-    assert.deepStrictEqual(windows[r.moogleshopId], s.window, s.key);
+    assert.deepStrictEqual(windows[r.moogleshopId], s.vip ? [...s.window, s.vip] : s.window, s.key);
   });
 });
 run('gems_price', () => {

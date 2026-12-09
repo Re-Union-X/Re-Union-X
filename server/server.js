@@ -4946,7 +4946,7 @@ function moogleshopBought() {
 function moogleshopListed(realMs = Date.now()) {
   const storyQuest = stageNumber(lastStoryStageId());
   const w = gachaData.shopWindow(gachaCatalog(), storyQuest, clock.weekIndex(realMs), (player.gacha || {}).rot);
-  return moogleshopWindow.listed(masterRows('moogleshop'), moogleshopWindow.loadWindows(), storyQuest, w);
+  return moogleshopWindow.listed(masterRows('moogleshop'), moogleshopWindow.loadWindows(), storyQuest, w, vipActive(realMs));
 }
 function respondMoogleshopBuy(res, body) {
   body = body || {};

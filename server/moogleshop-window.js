@@ -17,11 +17,15 @@ function loadWindows(file = WINDOWS) {
 }
 
 // Pure: rows on sale for storyQuest (last cleared story quest number) in the week {from, to} (days, inclusive)
-function listed(rows, windows, storyQuest, week) {
+// vip: the weekly VIP benefit is active; a window's third value 'only' needs it (the WJE / VIP Exclusive offers), 'not' is
+// the single purchase the original gave players without it
+function listed(rows, windows, storyQuest, week, vip = false) {
   if (!(storyQuest >= OPEN_QUEST)) return [];
   return rows.filter((r) => {
     const w = windows.get(r.moogleshopId);
-    return !w || (w[0] <= week.to && w[1] >= week.from);
+    if (!w) return true;
+    if ((w[2] === 'only' && !vip) || (w[2] === 'not' && vip)) return false;
+    return w[0] <= week.to && w[1] >= week.from;
   });
 }
 

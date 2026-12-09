@@ -52,7 +52,7 @@ function buildRows(source) {
       frameType: s.weekly ? 0 : 1, display: s.weekly ? 1 : 0,
       startDate: '2015-01-01 00:00:00', endDate: `${END} 23:59:59`,
     }));
-    windows[id] = s.window;
+    windows[id] = s.vip ? [...s.window, s.vip] : s.window; // I-164: 'only' / 'not' = VIP benefit rule (moogleshop-window.js)
   }
   return { rows, windows };
 }

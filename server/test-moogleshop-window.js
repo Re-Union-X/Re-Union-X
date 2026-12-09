@@ -22,6 +22,13 @@ run('overlap_inclusive', () => {
   assert.deepStrictEqual(ids(listed(rows.slice(0, 2), e, 900, { from: '2020-02-17', to: '2020-02-23' })), [1, 2]);
 });
 run('no_window_listed', () => assert.deepStrictEqual(ids(listed([{ moogleshopId: 9 }], new Map(), 881, { from: '2019-09-19', to: '2019-09-25' })), [9]));
+run('vip_rows', () => {
+  // I-164: 'only' = the weekly VIP benefit is needed, 'not' = only without it (the original non-WJE single purchase)
+  const v = new Map([[1, ['2020-08-31', '2020-09-06', 'only']], [2, ['2020-08-31', '2020-09-06', 'not']], [3, ['2020-08-31', '2020-09-06']]]);
+  const wk = { from: '2020-08-31', to: '2020-09-06' };
+  assert.deepStrictEqual(ids(listed(rows.slice(0, 3), v, 935, wk, false)), [2, 3]);
+  assert.deepStrictEqual(ids(listed(rows.slice(0, 3), v, 935, wk, true)), [1, 3]);
+});
 
 if (failed) { console.log(`${failed} FAIL`); process.exit(1); }
 console.log('all ok');
