@@ -1090,7 +1090,14 @@ function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous,
   ga.areas.forEach((a, k) => {
     for (const g of a.groups || []) {
       if (!g.chance || g.target) continue;
-      for (const x of g.members || []) if (!Number.isInteger(x.enemyId) || !look.nameOf(x.enemyId)) missing.push(`genAreas: chance member ${x.name} without enemyId (a master row)`);
+      for (const x of g.members || []) {
+        if (!Number.isInteger(x.enemyId) || !look.nameOf(x.enemyId)) missing.push(`genAreas: chance member ${x.name} without enemyId (a master row)`);
+        // I-414 (09-12-2026): a «within N turns» objective (code 12) on the target's row counts every enemy of that row: a chance
+        // squad on it made Classic Goofy: Intermediate met only by a one-turn clear (original maps never repeat that row, 137 / 137)
+        else if (Number.isInteger(targetId) && x.enemyId === targetId && (q.objectives || []).some((o) => o.code === 12 && o.idType === 1 && o.id === targetId)) {
+          missing.push(`genAreas: chance member ${x.name} on the target row ${targetId} of a turn objective (use the name's other row)`);
+        }
+      }
     }
     if (a.materials !== undefined && (!Array.isArray(a.materials) || a.materials.some((m) => !(Number.isInteger(m.materialId) && m.materialId > 0 && Number.isInteger(m.n) && m.n > 0)))) {
       missing.push(`genAreas: area ${k} materials ${JSON.stringify(a.materials)} (materialId and n > 0 expected)`);

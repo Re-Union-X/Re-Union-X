@@ -2273,6 +2273,25 @@ const tests = {
     assert.ok(q3.served, JSON.stringify(q3));
     assert.deepStrictEqual(ot.genMaps[0].enemies.map((g) => g.map((x) => [x.enemyId, x.n])), [[[502, 1]], [[80777, 1]]], 'no fixed Eggcognito beside the target');
   },
+  // I-414 (trusted report 09-12, Classic Goofy: Intermediate 4003959): «Defeat the target enemy within N turns» (code 12) on the
+  // target's row; two chance squads on that same row made the client count three targets, met only by clearing the whole quest in
+  // one turn. Original maps never repeat that row (137 / 137): a chance member on it is held
+  chance_member_on_turn_target_row() {
+    const m = master();
+    m.enemy = [...m.enemy, { enemyId: 10501, name: 'Foe A', hp: [2] }];
+    const ga = (own) => ({ areas: [{ label: 'Room', room: 'DG_0200_27_00', groups: [{ members: [{ name: 'Foe B', n: 1 }] },
+      { chance: true, members: [{ name: 'Foe A', n: 1, enemyId: own }] }, { target: true, members: [{ name: 'Foe A', n: 1 }] }], chests: 0 }],
+    backExits: false, source: null, why: 'w' });
+    const obj = [{ code: 12, dataType: 4, idType: 1, id: 10501, num: 1, text: 'Defeat the target enemy within 1 turn' }];
+    const run = (cid, sid, own) => entry(me.buildEvents([record(cid, [genQuest(sid, { genAreas: ga(own), objectives: obj,
+      targets: [{ id: 10501, name: 'Foe A', source: 'khuxwiki' }], wikiEnemies: { 'Foe B': 1, 'Foe A': 1 } })])], CONFIG, m, undefined, {}, null, null,
+    { eventEnemyIds: [] }), cid).quests[0];
+    const bad = run('E-TT1', 702350, 10501);
+    assert.deepStrictEqual([bad.served, bad.reason], [false, 'enemyMissing']);
+    assert.match(bad.why, /chance member Foe A on the target row 10501 of a turn objective/);
+    const ok = run('E-TT2', 702351, 501);
+    assert.ok(ok.served, JSON.stringify(ok));
+  },
   // «Collect all materials» (code 18) on a generated map: held without material spots, served once genAreas gives them
   gen_materials_objective_served() {
     const obj = [{ code: 18, num: 0, text: 'Collect all materials' }];
