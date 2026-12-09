@@ -4990,7 +4990,7 @@ function respondMoogleshopBuy(res, body) {
     changed.push(medal);
     console.log(`  [moogle shop] trait ${row.shuffleSkillId} sulla medaglia ${medal.userMedalId} (${mrow.name})` +
       `${replace ? `, sostituisce ${replace}` : ''}: ${list.length}/${mrow.shuffleskillSlot}`);
-  } else grantItem(row.itemType, row.itemId, row.itemNum * n);
+  } else grantItem(row.itemType, row.itemId, row.itemNum * n, row.skillId ? { skillId: row.skillId, skillLv: row.skillLv } : {}); // I-164: skill medals
   player[wallet] = player[wallet] - cost;
   player.moogleshopBought = moogleshopBought();
   player.moogleshopBought[id] = (player.moogleshopBought[id] || 0) + n;

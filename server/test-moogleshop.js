@@ -19,13 +19,13 @@ call(t.respondUserCreate, { name: 'Prova', unionId: 1 });
 // offerte a tempo: scadenza = lunedi' dopo, 08:00 finto (prima: endDate fissata alla generazione, «2137 days left»)
 const rows = t.servedMasterRows('moogleshop', Date.now());
 const timed = rows.filter((r) => r.display);
-check(timed.length === 2, `${timed.length} offerte a tempo`);
+check(timed.length >= 2, `${timed.length} offerte a tempo`); // I-164: the timed rows of moogleshop_source.json (weekly)
 check(timed.every((r) => r.endDate === '2020-10-19 08:00:00'), `scadenze ${timed.map((r) => r.endDate)}`);
 check(rows.filter((r) => !r.display).every((r) => r.endDate === t.masterRows('moogleshop').find((x) => x.moogleshopId === r.moogleshopId).endDate),
   'righe permanenti cambiate');
 
 // scambi: quelli delle offerte a tempo ripartono la settimana dopo, gli altri restano
-const id = timed[0].moogleshopId, perm = rows.find((r) => !r.display).moogleshopId;
+const id = (timed.find((r) => r.count) || timed[0]).moogleshopId, perm = rows.find((r) => !r.display).moogleshopId;
 t.moogleshopBought(); // fissa la settimana corrente (un save senza moogleshopWeek riparte da zero sulle offerte a tempo)
 Object.assign(t.player.moogleshopBought, { [id]: 3, [perm]: 1 });
 check(t.moogleshopBought()[id] === 3, 'scambi della settimana persi');

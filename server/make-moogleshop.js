@@ -20,6 +20,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT = process.env.KHUX_MASTER_DIR || path.join(__dirname, 'master_data');
+const WINDOWS = process.env.KHUX_MOOGLESHOP_WINDOWS || path.join(__dirname, 'game_data', 'moogleshop_windows.json');
 const schema = JSON.parse(fs.readFileSync(
   path.join(__dirname, '..', 'recon', 'out', 'master_types_ww431.json'), 'utf8'));
 
@@ -31,26 +32,29 @@ function blank(table) {
 
 const TAB_TRAITS = 1;
 const TAB_ITEMS = 2;
-const JEWEL = 1;
-const rows = [];
-function add(fields) {
-  rows.push(Object.assign(blank('moogleshop'), {
-    moogleshopId: rows.length + 1, sortId: rows.length + 1, payType: JEWEL, display: 0, frameType: 1,
-    startDate: '2015-01-01 00:00:00', endDate: '2099-12-31 23:59:59',
-  }, fields));
-}
+const END = '2099-12-31';
 
-// Items: gemme (tabella material) x10 a 100 jewel e x100 a 1.000
-const GEMS = [[47, 'Rainbow Gem'], [48, 'Power Gem'], [49, 'Speed Gem'], [50, 'Magic Gem'],
-  [51, 'Sun Gem'], [52, 'Moon Gem'], [53, 'Brilliant Gem']];
-for (const [id] of GEMS) {
-  add({ type: TAB_ITEMS, itemType: 5, itemId: id, itemNum: 10, price: 100 });
-  add({ type: TAB_ITEMS, itemType: 5, itemId: id, itemNum: 100, price: 1000 });
-}
-// Items: medaglie a 10 jewel (khuxwiki: Cid, Huey & Dewey & Louie, Chip, Dale 6★; Yen Sid
-// 4★; Fairy Godmother 3★; Merlin 2★; Cheshire Cat ★)
-for (const id of [90078, 90146, 90056, 90066, 90084, 90083, 90082, 90081]) {
-  add({ type: TAB_ITEMS, itemType: 3, itemId: id, itemNum: 1, price: 10 });
+// I-164: rows from server/moogleshop_source.json (original sources, user decisions 09-12), in source order.
+// -> {rows (master moogleshop, moogleshopId 1..N), windows ({moogleshopId: [fromDay, toDay]}, story days, moogleshop-window.js)}
+function buildRows(source) {
+  const rows = [];
+  const windows = {};
+  for (const s of source.rows) {
+    const id = rows.length + 1;
+    const it = s.item || {};
+    rows.push(Object.assign(blank('moogleshop'), {
+      moogleshopId: id, sortId: id, type: s.tab === 'traits' ? TAB_TRAITS : TAB_ITEMS,
+      shuffleSkillId: s.trait || 0, itemType: it.itemType || 0, itemId: it.itemId || 0, itemNum: it.itemNum || 0,
+      // skill medal (6★ Scrooge + skill): skillType 3 as the WW rows of that kind
+      ...(it.skillId ? { skillType: 3, skillId: it.skillId, skillLv: it.skillLv || 1 } : {}),
+      payType: s.payType, price: s.price, count: s.count,
+      // timed offer: gold row, «N days left» (the served master sets endDate to next Monday), exchanges reset each real week
+      frameType: s.weekly ? 0 : 1, display: s.weekly ? 1 : 0,
+      startDate: '2015-01-01 00:00:00', endDate: `${END} 23:59:59`,
+    }));
+    windows[id] = s.window;
+  }
+  return { rows, windows };
 }
 
 // Traits (tabella shuffleskill, anch'essa assente): i trait della khuxwiki. Icona
@@ -73,7 +77,6 @@ function trait(type, name, fields) {
   }, fields));
   return traits.length;
 }
-const MUNNY = 2;
 const T = {
   gauge2: trait(1, 'Max Gauges +2', { ability: 2 }),
   hp300: trait(2, 'Max HP +300', { hp: 300 }),
@@ -89,26 +92,16 @@ const T = {
   raid40: trait(7, 'Damage in Raids +40%', { raidKindRate: 4000 }),
   def2000: trait(10, 'DEF +2000', { defense: 2000 }),
 };
-// offerte a tempo come nello screenshot (STR +1000 / DEF +2000 a 1.000 jewel, 3 scambi,
-// riga dorata, «N day left»); poi i trait a 100 jewel (02/2021) e a 5.000.000 munny
-// scadenza: una settimana dopo la generazione della tabella (come le offerte settimanali)
-const weekEnd = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10) + ' 23:59:59';
-add({ type: TAB_TRAITS, shuffleSkillId: T.str1000, price: 1000, count: 3, frameType: 0, display: 1,
-  endDate: weekEnd });
-add({ type: TAB_TRAITS, shuffleSkillId: T.def2000, price: 1000, count: 3, frameType: 0, display: 1,
-  endDate: weekEnd });
-add({ type: TAB_TRAITS, shuffleSkillId: T.gauge2, price: 5000 });
-add({ type: TAB_TRAITS, shuffleSkillId: T.hp300, price: 5000 });
-for (const k of ['ground70', 'aerial70', 'extra50', 'str1500', 'raid50']) {
-  add({ type: TAB_TRAITS, shuffleSkillId: T[k], price: 100 });
-}
-for (const k of ['ground60', 'aerial60', 'extra40', 'raid40']) {
-  add({ type: TAB_TRAITS, shuffleSkillId: T[k], price: 5000000, payType: MUNNY });
+function main() {
+  const { rows, windows } = buildRows(JSON.parse(fs.readFileSync(path.join(__dirname, 'moogleshop_source.json'), 'utf8')));
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'moogleshop.json'), JSON.stringify(rows));
+  fs.writeFileSync(path.join(OUT, 'shuffleskill.json'), JSON.stringify(traits));
+  fs.writeFileSync(WINDOWS, JSON.stringify(windows));
+  // righe 901/902 del Burst (il client le legge senza controllo del null)
+  require('./make-guilt-burst').patch(OUT);
+  console.log(`moogleshop: ${rows.length} righe (Traits ${rows.filter((r) => r.type === TAB_TRAITS).length}), finestre in ${WINDOWS}`);
 }
 
-fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(path.join(OUT, 'moogleshop.json'), JSON.stringify(rows));
-fs.writeFileSync(path.join(OUT, 'shuffleskill.json'), JSON.stringify(traits));
-// righe 901/902 del Burst (il client le legge senza controllo del null)
-require('./make-guilt-burst').patch(OUT);
-console.log(`moogleshop: ${rows.length} righe (Traits ${rows.filter((r) => r.type === TAB_TRAITS).length})`);
+module.exports = { buildRows };
+if (require.main === module) main();
