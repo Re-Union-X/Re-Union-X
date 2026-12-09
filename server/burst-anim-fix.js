@@ -27,9 +27,14 @@
 const fs = require('fs');
 const path = require('path');
 
-const MAPPING = process.env.KHUX_BURST_ANIM || 'D:\\Progetto_Restauro_KH_UX\\reference\\burst_anim\\mapping_final.json';
+// I-410 (09-12-2026, user: 2021 for every row and for the Supernova rows): mapping_2021.json = the burst table of the donated
+// 2021 WW live master (ReLux Team) matched to our rows through their medals (private study tmp\burstanim2\REPORT.md): source
+// «ww2021» (1,760 special rows) / «ww2021-sn» (365 Supernova rows, applied after supernova.js assignSnMotions, so they replace its
+// rotation); folders missing from b16 / JP come complete from the WW 2018 container (motionFrom «relux2018», originals.tsv section
+// 80); text2021 = the 2021 description where our «Deals N hits» no longer matched (46 rows). mapping_final.json = the 20-10 one.
+const MAPPING = process.env.KHUX_BURST_ANIM || 'D:\\Progetto_Restauro_KH_UX\\reference\\burst_anim\\mapping_2021.json';
 const FIELDS = ['motionId', 'effectId', 'hitCount', 'distance', 'effectDirectionFix'];
-const COMPLETE = new Set(['ww', 'b16', 'jp']);   // fonti con la cartella completa
+const COMPLETE = new Set(['ww', 'b16', 'jp', 'relux2018']);   // fonti con la cartella completa
 
 // La riga della mappatura e' usabile? (non speciale e con la cartella della motion completa)
 const usable = (e) => !!e && !e.keep && e.motionId !== undefined && COMPLETE.has(e.motionFrom);
@@ -60,8 +65,13 @@ function applyBurstAnim(bursts, mapping, { origBursts = null, texts = false } = 
       }
     } else stats.generic++;
     const o = texts && origBursts && origBursts.get(b.burstId);
-    if (o && (b.name !== o.name || b.description !== o.description)) {
-      Object.assign(b, { name: o.name, description: o.description });
+    // the 2021 description wins over the 2017 one where the hits changed (text2021, usable rows only)
+    const desc = usable(e) && e.text2021 ? e.text2021.description : o && o.description;
+    if (o && (b.name !== o.name || b.description !== desc)) {
+      Object.assign(b, { name: o.name, description: desc });
+      stats.texts++;
+    } else if (!o && desc && b.description !== desc) {
+      b.description = desc;
       stats.texts++;
     }
   }
@@ -91,9 +101,10 @@ if (require.main === module) {
   const origBursts = new Map(JSON.parse(fs.readFileSync(ORIG, 'utf8')).map((b) => [b.burstId, b]));
   const file = path.join(dir, 'burst.json');
   const bursts = JSON.parse(fs.readFileSync(file, 'utf8'));
+  // Supernova: the 5.0.1 rotation first (rows the mapping does not cover), then the mapping's «ww2021-sn» rows replace it (I-410)
+  const before = JSON.stringify(bursts);
+  require('./supernova').assignSnMotions(bursts);
   const stats = applyBurstAnim(bursts, readMapping(), { origBursts, texts: argv.includes('--texts') });
-  // Supernova: animazione con tanti colpi quanti hitCount (supernova.js, banco 20-10)
-  stats.supernova = require('./supernova').assignSnMotions(bursts);
   console.log('burst-anim-fix:', JSON.stringify(stats));
-  if (stats.patched || stats.texts || stats.supernova) fs.writeFileSync(file, JSON.stringify(bursts));
+  if (JSON.stringify(bursts) !== before) fs.writeFileSync(file, JSON.stringify(bursts));
 }
