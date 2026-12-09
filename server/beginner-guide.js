@@ -130,9 +130,9 @@ function guidePage() {
     + 'li:before{content:"";position:absolute;left:18px;top:21px;width:16px;height:16px;border-radius:50%;background:#ffcf5a;box-shadow:0 0 0 4px rgba(255,207,90,.25)}'
     + '.back{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:12px 60px;border-radius:30px;font-weight:bold;font-size:20px;'
     + 'background:linear-gradient(180deg,#4aa3ff,#1f5fbf);border:2px solid #bfe2ff;box-shadow:0 4px 10px rgba(0,0,0,.45)}'
-    // phone (user 09-12: too big on a small screen): the landscape frame (~640 x 320, phone-css.js PHONE_MQ) keeps the desktop
+    // phone (user 09-12: too big on a small screen), in <style data-phone> (phone-css.js withPhone then adds nothing): the landscape frame (~640 x 320, phone-css.js PHONE_MQ) keeps the desktop
     // grids with smaller pictures, text and spacing, like the catalogs; the one-column rule below is only for tall narrow frames
-    + `@media ${PHONE_MQ}{` + 'body{font-size:13px}.wrap{padding:8px 12px 16px}.hero{padding:8px 14px;gap:10px;border-radius:12px}'
+    + '</style><style data-phone>' + `@media ${PHONE_MQ}{` + 'body{font-size:13px}.wrap{padding:8px 12px 16px}.hero{padding:8px 14px;gap:10px;border-radius:12px}'
     + '.hero h1{font-size:19px;margin:0 0 3px}.hero p{font-size:12px;line-height:1.35}.trio img{width:58px;height:58px;margin-left:-14px}'
     + 'h3{margin:10px 4px 6px;font-size:15px}.steps,.tiles,.facts{gap:8px}.tiles{grid-template-columns:repeat(3,1fr)}.step{padding:6px 6px 8px;border-radius:10px}'
     + '.step img{width:46px;height:46px;margin:2px 0 3px}.step b{font-size:13px}.step i{font-size:11px;margin-top:2px}'
@@ -142,7 +142,7 @@ function guidePage() {
     + '.page{padding:8px 14px 60px}.band{padding:6px 14px;font-size:17px;border-radius:10px}'
     + 'li{margin:6px 0;padding:7px 10px 7px 32px;font-size:13px;line-height:1.4;border-radius:8px}li:before{left:11px;top:12px;width:10px;height:10px;box-shadow:0 0 0 3px rgba(255,207,90,.25)}'
     + '.pics{gap:8px;margin:8px auto 0;max-width:520px}.pics.one img{max-width:380px}.pics img{border-radius:8px}'
-    + '.back{bottom:8px;padding:6px 36px;font-size:14px}}'
+    + '.back{bottom:8px;padding:6px 36px;font-size:14px}}</style><style>'
     + '@media (max-width:760px) and (min-height:481px){.steps{grid-template-columns:repeat(2,1fr)}.tiles{grid-template-columns:1fr}.trio img{width:84px;height:84px}'
     + '.hero{flex-direction:column;text-align:center}.facts{grid-template-columns:1fr}}</style></head><body>'
     + '<div class="wrap" id="home"><div class="hero"><div class="txt"><h1>Welcome, Keyblade wielder!</h1>'

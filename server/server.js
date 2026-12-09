@@ -4134,7 +4134,7 @@ function respondUserMission(res) {
 // Pagina della WebView «Beginner's Guide» (login.beginnersGuide, I-192, user 09-12): our guide (beginner-guide.js) with the
 // structure of the original one (an index of parts), drawn by the Notices page engine (same style, BACK, tags)
 function respondBeginnerPage(res) {
-  const buf = Buffer.from(require('./beginner-guide').guidePage(), 'utf8');
+  const buf = Buffer.from(withPhone(require('./beginner-guide').guidePage()), 'utf8');
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': buf.length });
   res.end(buf);
 }

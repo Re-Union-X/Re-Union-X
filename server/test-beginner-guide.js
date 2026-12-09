@@ -27,6 +27,9 @@ run('phone_layout', () => {
   assert.ok(html.includes(`@media ${PHONE_MQ}{`), 'phone media query');
   // the narrow-portrait rule must not hit the landscape phone frame (it stacked everything in one column)
   assert.ok(!/@media \(max-width:760px\)\{/.test(html), 'narrow rule limited to tall frames');
+  // its own phone layout is marked as such: withPhone (zoom 0.7 of the other pages) leaves it as it is, no double reduction
+  assert.strictEqual(require('./phone-css').withPhone(html), html, 'withPhone adds nothing');
+  assert.ok(/withPhone\(require\('\.\/beginner-guide'\)/.test(require('fs').readFileSync(require('path').join(__dirname, 'server.js'), 'utf8')), 'served through withPhone');
 });
 run('no_picture_twice_on_a_page', () => {
   for (const page of html.split('<div class="page"').slice(1)) {
