@@ -18,6 +18,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import btf  # noqa: E402
 
 ID_BASE = 9000000
+UNIVERSAL_ID = 9000999
+UNIVERSAL_DIR = os.environ.get('KHUX_UNIVERSAL_TM', 'D:/Progetto_Restauro_KH_UX/raid_loc/universal')
 DEPS_MTIME = max(os.path.getmtime(os.path.abspath(__file__)), os.path.getmtime(btf.__file__))   # outputs older than the code are redone
 GAIN, OFFSET = 1.0, 0  # luminanza: media e deviazione vicine alle 3 originali (#1 148.6/67.3 vs 158.4/71.4, #8 198.9/53.1 vs 193.5/56.7, #20 61.5/66.4 vs 57.2/66.3)
 
@@ -67,6 +69,16 @@ def main(argv):
             open(q, 'wb').write(btf.encode(gray(btf.decode(open(p, 'rb').read()))))
             cut += kind == 'C'
         done += 1
+    # I-164: the universal Trait Medal (server/make-trait-medals.js UNIVERSAL_TRAIT_MEDAL_ID): our picture (Illustrated Moogle
+    # 301445 in Trait Medal greyscale, user 09-12), kept outside the repo in raid_loc\universal; already grey, only encoded
+    for kind in ('L', 'S'):
+        p = os.path.join(UNIVERSAL_DIR, 'Medal_%s_universal_trait.png' % kind)
+        if not os.path.exists(p):
+            raise SystemExit('immagine mancante: %s' % p)
+        q = os.path.join(out, 'img', 'medal', 'Medal_%s_%d.png' % (kind, UNIVERSAL_ID))
+        os.makedirs(os.path.dirname(q), exist_ok=True)
+        if not (os.path.exists(q) and os.path.getmtime(q) >= max(os.path.getmtime(p), DEPS_MTIME)):
+            open(q, 'wb').write(btf.encode(Image.open(p).convert('RGBA')))
     print('trait medal: %d immagini L/S, %d cut-in (%d file gia aggiornati, non riscritti)' % (done, cut, skipped))
 
 

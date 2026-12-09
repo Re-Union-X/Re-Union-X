@@ -57,6 +57,14 @@ check(a.albumMedals.length === 0, `album con la sola Trait Medal: ${JSON.stringi
 const full = album.albumData([], medal.filter((r) => !tm.isTraitMedal(r)), () => 0).userAlbum.allMedalCount;
 check(album.albumData([], medal, () => 0).userAlbum.allMedalCount === full, 'allMedalCount senza Trait Medal');
 
+// I-164: the universal Trait Medal row (after the story, Moogle Shop)
+const u = byId.get(tm.UNIVERSAL_TRAIT_MEDAL_ID);
+check(u && u.type === 8 && u.rare === 6 && u.attack === 1 && u.defense === 1 && u.cost === 999 && u.name === 'Universal Trait Medal'
+  && u.shuffleSkillGroupId === 0 && u.imageId === 9000999 && u.thumbId === 9000999, `riga universale: ${JSON.stringify(u && [u.type, u.rare, u.name, u.cost])}`);
+check(u && u.flavor === 'Gives a trait to any Medal it is fused with, and a dot.', 'testo universale');
+check(album.albumData([{ medalId: tm.UNIVERSAL_TRAIT_MEDAL_ID, guiltFactor: 0 }], medal, () => 0).userAlbum.albumMedals.length === 0, 'universale fuori dall Album');
+check(album.albumData([], medal, () => 0).userAlbum.allMedalCount === full, 'allMedalCount senza universale');
+
 // idempotente
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'khux-tm-'));
 for (const n of ['medal', 'burst']) fs.copyFileSync(path.join(MASTER, n + '.json'), path.join(tmp, n + '.json'));

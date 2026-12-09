@@ -14,9 +14,12 @@
 
 const { FUSION_TRAIT_IDS } = require('./make-trait-groups');
 
+// I-164: the universal Trait Medal (make-trait-medals.js) counts as a copy of any base with trait slots
+const UNIVERSAL = 9000999;
 function gainsTrait(baseRow, compRows) {
   const g = baseRow?.shuffleSkillGroupId || 0;
-  return (baseRow?.shuffleskillSlot || 0) > 0 && g !== 0 && (compRows || []).some((r) => r && r.shuffleSkillGroupId === g);
+  if (!((baseRow?.shuffleskillSlot || 0) > 0)) return false;
+  return (compRows || []).some((r) => r && (r.medalId === UNIVERSAL || (g !== 0 && r.shuffleSkillGroupId === g)));
 }
 
 const rollTrait = (rng = Math.random) => FUSION_TRAIT_IDS[Math.min(FUSION_TRAIT_IDS.length - 1, Math.floor(rng() * FUSION_TRAIT_IDS.length))];

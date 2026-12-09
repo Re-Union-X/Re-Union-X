@@ -24,6 +24,16 @@ const ID_BASE = 9000000;
 const LESSER_ATTACK = 9000000; // burstId
 const traitMedalId = (n) => ID_BASE + n;
 const isTraitMedal = (row) => Boolean(row && row.type === 9);
+// I-164: our universal Trait Medal (user 03-12 / 09-12), sold by the Moogle Shop after the story: type 8 (dot / guilt on any
+// base, medal-guilt.js isDotMaterial) and a trait on any base with slots (medal-trait.js gainsTrait); picture originals.tsv 81
+const UNIVERSAL_TRAIT_MEDAL_ID = 9000999;
+const isUniversal = (row) => Boolean(row && row.medalId === UNIVERSAL_TRAIT_MEDAL_ID);
+function universalRow(model) {
+  const id = UNIVERSAL_TRAIT_MEDAL_ID;
+  return { ...model, medalId: id, imageId: id, thumbId: id, cutinId: id, artId: id, sortId: 0, type: 8, shuffleSkillGroupId: 0,
+    name: 'Universal Trait Medal', flavor: 'Gives a trait to any Medal it is fused with, and a dot.',
+    advantage: 'Fuse into any Medal:\n+1 trait and +1 Special Attack dot.' };
+}
 
 function lesserAttack(model) {
   const flat = [10000, 10000, 10000, 10000, 10000];
@@ -74,7 +84,7 @@ function patch(masterDir, list = JSON.parse(fs.readFileSync(path.join(__dirname,
   // the Trait Medal rows go back where they already are (later generators, e.g. make-campaign-medals, append after them):
   // a second run on a finished master leaves medal.json unchanged
   const at = all.findIndex(isTraitMedal); // = number of other rows before the first Trait Medal row
-  const medals = all.filter((r) => !isTraitMedal(r));
+  const medals = all.filter((r) => !isTraitMedal(r) && !isUniversal(r));
   const prevRows = new Map(all.filter(isTraitMedal).map((r) => [r.medalId, r]));
   const bursts = JSON.parse(fs.readFileSync(burstFile, 'utf8'));
   const byId = new Map(medals.map((r) => [r.medalId, r]));
@@ -97,6 +107,7 @@ function patch(masterDir, list = JSON.parse(fs.readFileSync(path.join(__dirname,
     const l = links.get(med.shuffleSkillGroupId) || links.set(med.shuffleSkillGroupId, []).get(med.shuffleSkillGroupId);
     if (l.length < 2) l.push(traitMedalId(e.n));
   }
+  if (rows.length) rows.push(universalRow(rows[0]));
   for (const r of medals) {
     const l = links.get(r.shuffleSkillGroupId);
     if (!l || !((r.shuffleskillSlot || 0) > 0)) continue;
@@ -110,6 +121,6 @@ function patch(masterDir, list = JSON.parse(fs.readFileSync(path.join(__dirname,
   return rows.length;
 }
 
-module.exports = { ID_BASE, LESSER_ATTACK, traitMedalId, isTraitMedal, traitMedalRow, patch };
+module.exports = { ID_BASE, LESSER_ATTACK, UNIVERSAL_TRAIT_MEDAL_ID, traitMedalId, isTraitMedal, traitMedalRow, patch };
 
 if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'));

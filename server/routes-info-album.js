@@ -1517,7 +1517,7 @@ function albumData(owned, medalRows, maxGuilt) {
   const best = new Map();
   for (const m of owned) {
     const row = byId.get(m.medalId);
-    if (!row || m.medalId === 1 || row.type === 9) continue;
+    if (!row || m.medalId === 1 || row.type === 9 || m.medalId === 9000999) continue; // 9000999: universal Trait Medal (I-164)
     const f = m.guiltFactor || 0;
     const top = maxGuilt(row.guiltValue || 0);
     const st = f <= 0 ? 0 : top && f >= top ? 2 : 1;
@@ -1527,7 +1527,7 @@ function albumData(owned, medalRows, maxGuilt) {
   return {
     userAlbum: {
       albumMedals: [...best].sort((a, b) => a[0] - b[0]).map(([medalId, guiltStatus]) => ({ medalId, guiltStatus })),
-      allMedalCount: medalRows.filter((r) => r.medalId !== 1 && !isBoosted(r) && r.type !== 9).length,
+      allMedalCount: medalRows.filter((r) => r.medalId !== 1 && !isBoosted(r) && r.type !== 9 && r.medalId !== 9000999).length,
     },
   };
 }

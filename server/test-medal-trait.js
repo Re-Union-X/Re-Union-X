@@ -52,5 +52,15 @@ const p = { ...nw, userMedalId: 500 }, q = { ...T(10, 9, 1), userMedalId: 501 };
 check(same(mt.resumption([p, q]), { userShuffleSkills: [p, q], resumptionStatus: 1 }), 'coda con due pending: tutta, il primo in testa');
 check(same(mt.resumption(undefined), { userShuffleSkills: [], resumptionStatus: 0 }), 'coda assente');
 
+// I-164: the universal Trait Medal (type 8) gives a trait to any base with trait slots, one per fusion
+const { UNIVERSAL_TRAIT_MEDAL_ID } = require('./make-trait-medals');
+const uni = { medalId: UNIVERSAL_TRAIT_MEDAL_ID, type: 8, shuffleSkillGroupId: 0, shuffleskillSlot: 0 };
+check(UNIVERSAL_TRAIT_MEDAL_ID === 9000999, `id ${UNIVERSAL_TRAIT_MEDAL_ID}`);
+check(mt.gainsTrait({ ...base, shuffleskillSlot: 2 }, [uni]), 'universale su base con slot');
+check(mt.gainsTrait({ ...base, shuffleSkillGroupId: 0 }, [uni]), 'universale su base senza gruppo ma con slot');
+check(!mt.gainsTrait({ ...base, shuffleskillSlot: 0 }, [uni]), 'universale su base senza slot');
+check(mt.gainsTrait(base, [uni, copy7]), 'universale + copia');
+check(require('./medal-guilt').isDotMaterial({ medalId: 300100, groupId: 0, burstEnhanceCategory: [0, 0] }, uni), 'pallino su qualsiasi base');
+
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
 console.log('OK: medal-trait');
