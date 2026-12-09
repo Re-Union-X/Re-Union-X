@@ -4950,7 +4950,7 @@ function moogleshopBought() {
   return player.moogleshopBought;
 }
 // I-164: rows on sale now: none before story quest 881, then those whose original window overlaps the Shop week
-function moogleshopListed(realMs = Date.now()) {
+function moogleshopListed(realMs = realNow()) { // the game clock (bench -RealNow shifts it), as moogleshopBought and vipActive
   const storyQuest = stageNumber(lastStoryStageId());
   const w = gachaData.shopWindow(gachaCatalog(), storyQuest, clock.weekIndex(realMs), (player.gacha || {}).rot);
   return moogleshopWindow.listed(masterRows('moogleshop'), moogleshopWindow.loadWindows(), storyQuest, w, vipActive(realMs))

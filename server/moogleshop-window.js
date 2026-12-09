@@ -13,7 +13,11 @@ const WINDOWS = path.join(__dirname, 'game_data', 'moogleshop_windows.json');
 function loadWindows(file = WINDOWS) {
   try {
     return new Map(Object.entries(JSON.parse(fs.readFileSync(file, 'utf8'))).map(([k, v]) => [Number(k), v]));
-  } catch { return new Map(); }
+  } catch {
+    // every row would be listed at once (VIP rows and all past sales): say so once (make-moogleshop.js writes the file)
+    if (!loadWindows.warned) { loadWindows.warned = true; console.warn(`[moogle shop] ${file} not readable: every row listed`); }
+    return new Map();
+  }
 }
 
 // Pure: rows on sale for storyQuest (last cleared story quest number) in the week {from, to} (days, inclusive)
