@@ -4118,36 +4118,10 @@ function respondUserMission(res) {
   send(res, 200, { ret: ret(), id: 0, day: 0, isFinish: false });
 }
 
-// Pagina della WebView «Beginner's Guide» (login.beginnersGuide): le missioni Daily/Weekly
-// dal master con premi e orari di azzeramento, e le basi della guida dell'utente
-// (reference\guida_basi). Stesso stile della pagina /web/passive.
+// Pagina della WebView «Beginner's Guide» (login.beginnersGuide, I-192, user 09-12): our guide (beginner-guide.js) with the
+// structure of the original one (an index of parts), drawn by the Notices page engine (same style, BACK, tags)
 function respondBeginnerPage(res) {
-  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const rows = masterRows('mission');
-  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const section = (type, title, reset) => {
-    const list = rows.filter((r) => r.missionType === type).sort((a, b) => (a.sortId || 0) - (b.sortId || 0));
-    if (!list.length) return '';
-    const items = list.map((r) => `<li>${esc(r.missionName)}<span>${r.rewardType === 2 ? 'Jewel' : 'Reward'} x${esc(r.itemNum)}</span></li>`).join('');
-    return `<h2>${title}</h2><p>${reset(list[0])}</p><ul>${items}</ul>`;
-  };
-  const hour = (r) => String(r.startDate).slice(11, 16);
-  const html = '<!doctype html><html><head><meta charset="utf-8">'
-    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
-    + '<style>body{margin:0;padding:12px;background:#08304f;color:#fff;font:18px sans-serif}'
-    + 'h2{font-size:20px;color:#ffe27a;margin:18px 0 6px}p{margin:4px 0 8px;color:#cfe3f7}'
-    + 'ul{list-style:none;margin:0;padding:0}li{padding:8px 4px;border-bottom:1px solid #2f6fa8}'
-    + 'li span{float:right;color:#ffe27a}</style></head><body>'
-    + '<h2>Missions</h2><p>Tap the scroll under your avatar on the home screen. Clear the goals, '
-    + 'then tap Receive (or Collect All) to get the rewards.</p>'
-    + section(1, 'Beginner', () => 'Available for a limited time after you start playing.')
-    + section(2, 'Daily', (r) => `Reset every day at ${esc(hour(r))} (server time).`)
-    + section(3, 'Weekly (party)', (r) => `Reset every ${days[new Date(masterDateMs(r.startDate)).getUTCDay()]} at `
-      + `${esc(hour(r))} (server time). Progress is shared with your party: join a party to take them on.`)
-    + section(4, 'Limited', () => 'Available until the date shown on each mission.')
-    + '<h2>Jewels</h2><p>Jewels come from missions, quests and login bonuses. Use them to draw '
-    + 'medals and buy boards.</p></body></html>';
-  const buf = Buffer.from(withPhone(html), 'utf8');
+  const buf = Buffer.from(withPhone(infoAlbum.noticesPage(realNow(), { notices: require('./beginner-guide').GUIDE })), 'utf8');
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': buf.length });
   res.end(buf);
 }
@@ -7412,7 +7386,7 @@ if (require.main === module) start();
 module.exports = { SESSION, parseBody, start, route, multi };
 // per i test senza client (server/test-medal-enhance.js, con KHUX_SAVE e KHUX_MASTER_DIR propri)
 module.exports._test = {
-  beginStatScope, endStatScope, fileStat, pvp, migrateLegacyDropMedals, // test-legacy-drop-medals.js (I-407)
+  beginStatScope, endStatScope, fileStat, pvp, migrateLegacyDropMedals, respondBeginnerPage, // test-legacy-drop-medals.js (I-407), test-beginner-guide.js
   checkCampaignGifts, respondUserPresent, respondPresentReceive, livePresents, // server/test-campaign-gifts.js (I-234)
   respondCoppa, // server/test-coppa.js (I-322)
   grantClearItems, // server/test-clear-skill.js
