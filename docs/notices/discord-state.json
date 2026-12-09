@@ -75,15 +75,6 @@
    "date": "10/20"
   },
   {
-   "title": "Special Attack animations",
-   "hash": "8c2af8b035e9e81d",
-   "thread": "1569381154937639004",
-   "ids": [
-    "1569381154937639004"
-   ],
-   "date": "10/20"
-  },
-  {
    "title": "Enemy attacks",
    "hash": "39fb06bb85a06350",
    "thread": "1569381159345979443",
@@ -253,7 +244,7 @@
   },
   {
    "title": "Events of 2016-2018",
-   "hash": "3c3126d88fa03ef3",
+   "hash": "eb5900a565d7ecef",
    "date": "11/16",
    "thread": "1574499399512494124",
    "ids": [
@@ -272,7 +263,7 @@
   },
   {
    "title": "Event Challenges & High Scores",
-   "hash": "616aa86ee36b9411",
+   "hash": "2b85f5c222454443",
    "date": "11/16",
    "thread": "1574499411428376790",
    "ids": [
@@ -282,7 +273,7 @@
   },
   {
    "title": "Event Quests: how they work",
-   "hash": "21b589e5410a1b8e",
+   "hash": "6c06e69f5a605923",
    "date": "11/16",
    "thread": "1574499419833892980",
    "ids": [
@@ -340,13 +331,22 @@
   },
   {
    "title": "Union Cross",
-   "hash": "f61e8334b0bb32c9",
+   "hash": "db6acf121ff9481b",
    "date": "12/04",
    "thread": "1578537574106931221",
    "ids": [
     "1578537574106931221",
     "1578537580545318986"
    ]
+  },
+  {
+   "title": "Special Attack animations",
+   "hash": "8c7c886d980c3f26",
+   "thread": "1569381154937639004",
+   "ids": [
+    "1569381154937639004"
+   ],
+   "date": "12/09"
   },
   {
    "title": "Differences in detail",
