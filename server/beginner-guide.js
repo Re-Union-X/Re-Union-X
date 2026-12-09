@@ -84,14 +84,14 @@ function guidePage() {
   const tiles = TILES.map((t) => `<a class="tile" style="--c:${TILE_COLOR[t.id] || '#3c79bd'}" href="#" onclick="go('${t.id}');return false"><img src="${img(t.img)}" alt=""><b>${esc(t.title)}</b></a>`).join('');
   const facts = FACTS.map((f) => `<div class="fact" style="--c:${f.color}"><img src="${img(f.art)}" alt=""><div><b>${esc(f.title)}</b>`
     + `<span>${rich(f.text)}</span></div></div>`).join('');
-  // one picture never twice on a page (user 09-12): a step keeps its small Medal art next to the title; a tile shows its
-  // banner only when it has no tutorial pictures (the banner was just seen in the list), and a picture equal to the head is dropped
+  // every page the same (user 09-12): a title band in the section's colour, the lines, then the pictures (the tutorial ones;
+  // a tile without them shows its banner there); never one picture twice
+  const STEP_COLOR = '#2f86d6';
   const detail = pages.map((p) => {
-    const head = p.round || !(p.pics || []).length ? p.pic : null;
-    const pics = (p.pics || []).filter((n) => TILE_ART[head] !== 't' + n && head !== 't' + n);
-    return `<div class="page" id="p-${p.id}"><div class="ph">${head ? `<img class="${p.round ? 'art' : 'ban'}" src="${img(head)}" alt="">` : ''}`
-      + `<h2>${esc(p.title)}</h2></div><ul>${p.lines.map((l) => `<li>${rich(l)}</li>`).join('')}</ul>`
-      + (pics.length ? `<div class="pics">${pics.map((n) => `<img src="${img('t' + n)}" alt="">`).join('')}</div>` : '')
+    const pics = (p.pics || []).length ? p.pics.map((n) => 't' + n).filter((k) => k !== TILE_ART[p.pic]) : p.round ? [] : [p.pic];
+    return `<div class="page" id="p-${p.id}"><h2 class="band" style="--c:${p.round ? STEP_COLOR : TILE_COLOR[p.id] || STEP_COLOR}">${esc(p.title)}</h2>`
+      + `<ul>${p.lines.map((l) => `<li>${rich(l)}</li>`).join('')}</ul>`
+      + (pics.length ? `<div class="pics${pics.length === 1 ? ' one' : ''}">${pics.map((k) => `<img src="${img(k)}" alt="">`).join('')}</div>` : '')
       + '<a class="back" href="#" onclick="go();return false">BACK</a></div>';
   }).join('');
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -120,9 +120,10 @@ function guidePage() {
     + 'box-shadow:0 4px 10px rgba(0,0,0,.35);line-height:1.45}.fact img{width:92px;height:92px;margin-bottom:6px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}'
     + '.fact div>b{display:block;font-size:20px;margin-bottom:6px;color:#fff}.fact span{font-size:16px;color:#e8f1ff}'
     + '.fact span b,li b{color:#ffcf5a;width:auto}'
-    + '.page{display:none;padding:18px 22px 110px;max-width:900px;margin:0 auto}.ph{display:flex;align-items:center;gap:18px;margin-bottom:10px}'
-    + '.ph .art{width:150px;height:150px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}.ph .ban{width:55%;border-radius:12px;border:2px solid #3c79bd}'
-    + '.ph h2{margin:0;font-size:28px;color:#ffe27a}ul{list-style:none;margin:0;padding:0}'
+    + '.page{display:none;padding:18px 22px 110px;max-width:900px;margin:0 auto}'
+    + '.band{margin:0 0 6px;padding:12px 20px;border-radius:14px;font-size:26px;color:#fff;background:var(--c);'
+    + 'border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 10px rgba(0,0,0,.35);text-shadow:0 2px 3px rgba(0,0,0,.45)}'
+    + 'ul{list-style:none;margin:0;padding:0}.pics.one{grid-template-columns:1fr}.pics.one img{max-width:640px}'
     + 'li{position:relative;margin:12px 0;padding:14px 16px 14px 52px;border-radius:12px;background:rgba(13,42,82,.85);line-height:1.5}'
     + 'li:before{content:"";position:absolute;left:18px;top:21px;width:16px;height:16px;border-radius:50%;background:#ffcf5a;box-shadow:0 0 0 4px rgba(255,207,90,.25)}'
     + '.back{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:12px 60px;border-radius:30px;font-weight:bold;font-size:20px;'
