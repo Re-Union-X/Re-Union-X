@@ -65,6 +65,14 @@ check(u && u.flavor === 'Gives a trait to any Medal it is fused with, and a dot.
 check(album.albumData([{ medalId: tm.UNIVERSAL_TRAIT_MEDAL_ID, guiltFactor: 0 }], medal, () => 0).userAlbum.albumMedals.length === 0, 'universale fuori dall Album');
 check(album.albumData([], medal, () => 0).userAlbum.allMedalCount === full, 'allMedalCount senza universale');
 
+// I-164: the universal Trait Medal in a free burstEnhanceCategory slot of every medal with a Special Attack (the client's dot
+// preview: a type 9 material shows the dot only when the base names it there)
+const attack = medal.filter((r) => r.type !== 9 && r.type !== 10 && r.validBurst);
+const named = attack.filter((r) => (r.burstEnhanceCategory || []).includes(tm.UNIVERSAL_TRAIT_MEDAL_ID));
+const fullSlots = attack.filter((r) => (r.burstEnhanceCategory || []).filter(Boolean).length === 2 && !named.includes(r));
+check(named.length + fullSlots.length === attack.length && named.length > attack.length * 0.9, `universale nominata da ${named.length}/${attack.length} (piene ${fullSlots.length})`);
+check(byId.get(301426).burstEnhanceCategory[0] === tm.traitMedalId(1), 'slot 0 della Trait Medal della linea invariato');
+
 // idempotente
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'khux-tm-'));
 for (const n of ['medal', 'burst']) fs.copyFileSync(path.join(MASTER, n + '.json'), path.join(tmp, n + '.json'));

@@ -96,7 +96,8 @@ const T = {
 function main(out = OUT) {
   const { rows, windows } = buildRows(JSON.parse(fs.readFileSync(path.join(__dirname, 'moogleshop_source.json'), 'utf8')));
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(path.join(out, 'moogleshop.json'), JSON.stringify(rows));
+  // written in sortId order (the client lists the rows in table order, not by sortId: user 09-12); ids unchanged
+  fs.writeFileSync(path.join(out, 'moogleshop.json'), JSON.stringify([...rows].sort((a, b) => a.sortId - b.sortId)));
   fs.writeFileSync(path.join(out, 'shuffleskill.json'), JSON.stringify(traits));
   fs.writeFileSync(WINDOWS, JSON.stringify(windows));
   // righe 901/902 del Burst (il client le legge senza controllo del null)

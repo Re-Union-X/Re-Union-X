@@ -41,6 +41,10 @@ const before = t.player.freeStone;
 const r = call(t.respondMoogleshopBuy, { moogleshopId: perm });
 check(r && r.ret !== undefined && !r.userData && t.player.freeStone === before, `acquisto prima della 881: ${JSON.stringify(r).slice(0, 120)}`);
 
+// I-164: the table is written in sortId order, the universal Trait Medal first of the Items rows (the client keeps table order)
+const items = t.masterRows('moogleshop').filter((x) => x.type === 2);
+check(items[0] && items[0].itemId === 9000999, `prima riga Items: ${items[0] && items[0].itemId}`);
+
 try { fs.unlinkSync(SAVE); } catch { /* gia' tolto */ }
 if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); }
 console.log('test-moogleshop: OK');

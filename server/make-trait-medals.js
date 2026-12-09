@@ -114,6 +114,15 @@ function patch(masterDir, list = JSON.parse(fs.readFileSync(path.join(__dirname,
     if (!l || !((r.shuffleskillSlot || 0) > 0)) continue;
     r.burstEnhanceCategory = [l[0] || 0, l[1] || 0];
   }
+  // I-164: the universal Trait Medal in the first free slot of every medal with a Special Attack: the client shows the dot preview
+  // of a type 9 material only when the base names it there (Fantasia Mickey B, type 8, needs nothing); full slots keep their lines
+  for (const r of medals) {
+    if (r.type === 9 || r.type === 10 || !r.validBurst) continue;
+    const c = [...(r.burstEnhanceCategory || [0, 0])];
+    if (c.includes(UNIVERSAL_TRAIT_MEDAL_ID)) continue;
+    const free = c.findIndex((x) => !x);
+    if (free >= 0) { c[free] = UNIVERSAL_TRAIT_MEDAL_ID; r.burstEnhanceCategory = c; }
+  }
   const before = fs.readFileSync(medalFile, 'utf8');
   const after = JSON.stringify(at < 0 ? [...medals, ...rows] : [...medals.slice(0, at), ...rows, ...medals.slice(at)]);
   if (after !== before) fs.writeFileSync(medalFile, after);

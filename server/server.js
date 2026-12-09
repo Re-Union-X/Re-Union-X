@@ -4953,7 +4953,8 @@ function moogleshopBought() {
 function moogleshopListed(realMs = Date.now()) {
   const storyQuest = stageNumber(lastStoryStageId());
   const w = gachaData.shopWindow(gachaCatalog(), storyQuest, clock.weekIndex(realMs), (player.gacha || {}).rot);
-  return moogleshopWindow.listed(masterRows('moogleshop'), moogleshopWindow.loadWindows(), storyQuest, w, vipActive(realMs));
+  return moogleshopWindow.listed(masterRows('moogleshop'), moogleshopWindow.loadWindows(), storyQuest, w, vipActive(realMs))
+    .sort((a, b) => a.sortId - b.sortId); // the client keeps the order it gets (universal Trait Medal first in Items, user 09-12)
 }
 function respondMoogleshopBuy(res, body) {
   body = body || {};
