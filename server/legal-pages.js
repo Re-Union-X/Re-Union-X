@@ -85,59 +85,61 @@ function helpPage() {
   return page('<h1>Help</h1><p class="n">Re-Union X</p>' + sections.map(section).join(''));
 }
 
-// Credits in the game's own style (user 12-11): the blue of the game's pages, cyan section titles with the square, gold
-// key words, cards with the side bar of the catalogues, pills like the game's tags; the testers in the purple of their
-// Discord role. Same people as the site's Credits section, with no links (rules above).
+// Credits in the style of the companion app's Credits (user 09-12; the app follows the site's #sec-credits, variant H1): a sky
+// background, full-width cards with a diagonal gradient, dashed rings with the initial, cyan labels, gold names, the gold card
+// for thethiny, the purple testers' card with a two-column grid, the pink «From the heart» card. Same people and texts as the
+// app, with no links, pictures or channel names (rules above).
 const TESTERS = ['aryna', 'Bepporn', 'Chunchunmaru', 'Cynical', 'D3ADLY', 'Drybomber', 'emestus', 'JCastro', 'LuxHollow', 'Luxe', 'Maria', 'Mufi (Mufyaki)', 'NanoCupcakes', 'numnums', 'O_Rob_IV', 'Pizzino Ossicino-Cristian', 'Richard(GUSTU)', 'sjorakh14', 'Vincent Morietti (Sean)', 'WizardOfCerne', 'Yozora Leonstrife']; // Trusted role, 01-12 (thethiny is above)
-const CREDITS_CSS = '<style>body{margin:0;background:#043654;color:#fff;font:17px/1.6 sans-serif;letter-spacing:.3px;padding:8px 14px 40px}'
-  + 'h1{font-size:24px;margin:8px 0 0;text-align:center;letter-spacing:1px}.sub{text-align:center;color:#b9cfdc;font-size:14px;margin:0 0 10px}'
-  + 'h2{color:#00d4ed;font-size:18px;margin:20px 0 6px}h2:before{content:"\\25A0  "}b.g{color:#ffcd4a}'
-  + '.intro{text-align:center;margin:6px auto 12px;max-width:640px;padding:10px 14px;border-top:1px solid #2f5d78;border-bottom:1px solid #2f5d78}'
-  + '.intro .st{display:block;color:#ffcd4a;font-size:20px;line-height:1}'
-  + '.ded{position:relative;margin:8px 0 6px;padding:14px 16px 12px;border:2px solid #ffe08a;border-radius:14px;'
-  + 'background:linear-gradient(#0b4f8f,#06283e);box-shadow:0 0 0 2px #043654,0 0 0 4px #b8860b}'
-  + '.ded .nm{font-size:26px;font-weight:bold;font-style:italic;margin:2px 0 4px;text-shadow:0 2px 0 #022238}'
-  + '.pill{display:inline-block;border-radius:12px;padding:0 12px;font-size:12px;font-weight:bold;letter-spacing:1.5px;line-height:1.8;color:#fff}'
-  + '.p-gold{background:linear-gradient(#ffcf6b,#e0a43a);color:#3a2400}.p-blue{background:linear-gradient(#45a6e2,#2a7fbf)}'
-  + '.p-purple{background:linear-gradient(#b57bd0,#9b59b6 55%,#7a3f94)}.p-pink{background:linear-gradient(#ff8fa8,#e0506f)}'
-  + '.row{padding:10px 0 10px 12px;border-left:5px solid #1a6fa8;border-bottom:1px solid #2f5d78}.ptt{font-size:19px;font-weight:bold;margin:2px 0 0}.row p{margin:4px 0 0}.row .rt{font-size:19px;font-weight:bold;margin:6px 0 0}'
-  + '.row.t{border-left-color:#9b59b6}.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}'
-  + '.names span{border:1px solid #c79be0;background:#3b2152;color:#f1e2fb;border-radius:14px;padding:1px 12px;font-weight:bold;font-size:15px}'
-  + '.heart{margin:18px 0 6px;padding:14px 16px;text-align:center;border:2px solid #ff8fa8;border-radius:14px;background:linear-gradient(#0d4a70,#06283e)}'
-  + '.heart .h{color:#ff6f8f;font-size:30px;line-height:1}.heart .ttl{font-size:21px;font-weight:bold;font-style:italic;margin:4px 0}'
-  + '.heart .sign{color:#ffcf6b;font-style:italic;font-weight:bold;margin-top:8px}.heart i{color:#5fe0f0}'
-  // ReLux Team members, as the site's .members/.member cards (dashed cyan initial, name, role pill, text)
-  + '.members{margin-top:10px;padding-top:8px;border-top:2px dotted #4f7f96}.mttl{display:block;font-size:11px;font-weight:bold;letter-spacing:2px;color:#b9cfdc}'
-  + '.member{display:flex;align-items:flex-start;gap:10px;margin-top:8px;padding:10px 12px;border:1px solid #2f86c0;border-radius:12px;background:#06283e}'
-  + '.mav{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#0b4f8f;border:3px dashed #5fe0f0;font-weight:bold;font-size:17px}'
-  + '.mname{font-weight:bold;font-size:17px;margin-right:8px}.mrole{display:inline-block;font-size:12px;font-weight:bold;color:#5fe0f0;border:1px solid #3f9fb0;border-radius:12px;padding:0 10px}'
-  + '.member p{margin:4px 0 0;font-size:15px;color:#dcebf3}'
-  + '.n{color:#b9cfdc;font-size:14px}</style>';
+const CREDITS_CSS = '<style>*{box-sizing:border-box}body{margin:0;color:#eef4f7;font:17px/1.55 sans-serif;letter-spacing:.2px;padding:14px 16px 40px;'
+  + 'background:linear-gradient(180deg,#1d5fa8 0,#0f3d78 40%,#0a2754 100%) fixed}'
+  + 'h1{margin:4px 0 2px;text-align:center;font-size:28px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.4)}.sub{margin:0 0 14px;text-align:center;color:#b9cfe0;font-size:14px}'
+  + 'b.g{color:#ffcf6b}.card{margin:0 0 12px;padding:13px 15px;border-radius:14px;border:1.5px solid rgba(63,134,207,.4);'
+  + 'background:linear-gradient(135deg,#0f4c8c,#0a3466);box-shadow:0 4px 10px rgba(0,0,0,.3)}.card p{margin:6px 0 0}'
+  + '.head{display:flex;align-items:center;gap:10px}.ring{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;'
+  + 'background:#0b4f8f;border:2.5px dashed #5fe0f0;font-weight:bold;font-size:16px;color:#fff}'
+  + '.kick{display:block;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#5fe0f0}.nm{display:block;font-size:18px;font-weight:bold;color:#ffcf6b}'
+  + '.team{text-align:center;border-color:rgba(63,134,207,.4);background:linear-gradient(135deg,#124f93,#0a3466)}.team .nm{color:#fff}'
+  + '.intro{text-align:center;margin:4px auto 14px;max-width:680px;color:#dcebf3}.intro .st{display:block;color:#ffcf6b;font-size:20px;line-height:1}'
+  + '.gold{border:2px solid #ffcf6b;background:linear-gradient(135deg,#5a3c10,#2c2410,#16243e)}.gold .ring{width:44px;height:44px;font-size:20px;background:#4a3208;border-color:#ffcf6b}'
+  + '.gold .kick{color:#ffcf6b}.gold .nm{font-size:24px;font-style:italic}'
+  + '.sec{margin:18px 0 8px;text-align:center}.sec .kick{color:#5fe0f0}.sec .nm{color:#fff;font-size:20px}'
+  + '.member{display:flex;gap:9px;margin-top:10px;padding:10px;border-radius:12px;background:#072a52;border:1px solid rgba(95,224,240,.33)}'
+  + '.member .ring{width:32px;height:32px;font-size:14px}.mname{font-weight:bold;color:#fff}.mrole{display:inline-block;margin-left:7px;padding:0 10px;font-size:12px;'
+  + 'font-weight:bold;border-radius:12px;color:#5fe0f0;border:1px solid #3f9fb0}.member p{margin:3px 0 0;font-size:15px}'
+  + '.testers{text-align:center;border-color:rgba(181,123,208,.4);background:linear-gradient(135deg,#4a2a7a,#2a1a52)}.testers .kick{color:#e0a8f0}.testers .nm{color:#fff;font-size:20px}'
+  + '.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;text-align:left}.tok{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:10px;'
+  + 'background:#2a1a52;border:1px solid rgba(181,123,208,.33);font-weight:bold;font-size:15px;color:#f1e2fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+  + '.tok .ring{width:26px;height:26px;font-size:12px;background:#3b2152;border-color:#e0a8f0}'
+  + '.heart{text-align:center;border-color:rgba(255,143,168,.4);background:linear-gradient(135deg,#5a1f3f,#2a1a52)}.heart .h{color:#ff8fa8;font-size:30px;line-height:1}'
+  + '.heart .kick{color:#ffb3c4}.heart .nm{color:#fff;font-size:21px}.heart i{color:#5fe0f0}.sign{margin-top:10px;color:#ffcf6b;font-style:italic;font-weight:bold}'
+  + '.orig{margin-top:18px;text-align:center;color:#b9cfe0;font-size:14px}.n{color:#b9cfe0;font-size:14px}</style>';
 
 function creditsPage() {
   const k = (s) => esc(s).replace(/\*([^*]+)\*/g, '<b class="g">$1</b>'); // *words* in gold
-  const row = (tag, text, cls = '', extra = '', title = '') => `<div class="row ${cls}"><span class="pill ${cls === 't' ? 'p-purple' : 'p-blue'}">${esc(tag)}</span>`
-    + (title ? `<div class="rt">${esc(title)}</div>` : '') + `<p>${k(text)}</p>${extra}</div>`;
-  const member = (initial, name, role, text) => `<div class="member"><span class="mav">${esc(initial)}</span><div>`
+  const head = (initial, kick, name) => `<div class="head"><span class="ring">${esc(initial)}</span><div><span class="kick">${esc(kick)}</span><span class="nm">${esc(name)}</span></div></div>`;
+  const friend = (initial, kick, name, text, extra = '') => `<div class="card">${head(initial, kick, name)}<p>${k(text)}</p>${extra}</div>`;
+  const member = (initial, name, role, text) => `<div class="member"><span class="ring">${esc(initial)}</span><div>`
     + `<span class="mname">${esc(name)}</span><span class="mrole">${esc(role)}</span><p>${k(text)}</p></div></div>`;
   const body = '<h1>Credits</h1><p class="sub">Re-Union X</p>'
-    + `<h2>Re-Union X Project</h2><p class="ptt">The restoration team</p><p>${k('The restoration server, its tools and these pages were made by the *Re-Union X Project* team.')}</p>`
+    + `<div class="card team"><span class="kick">Re-Union X Project</span><span class="nm">The restoration team</span><p>${k('The restoration server, its tools and these pages were made by the *Re-Union X Project* team.')}</p></div>`
     + `<div class="intro"><span class="st">&#10022;</span>${k('This restoration stands on the work of people who *preserved* and *documented* the game long before us.')}</div>`
-    + `<div class="ded"><span class="pill p-gold">SPECIAL THANKS</span><div class="nm">thethiny</div><p>${k('Without thethiny this project would most likely never have got off the ground. His tools *opened the game\'s data*, his server showed that *bringing it back was possible*, and his public work gave us the map we have followed since the very first day. *We are deeply, truly grateful.*')}</p></div>`
-    + '<h2>With the help of</h2>'
-    + row('Roboloid & Ultimadei', 'The KHUχ database: *Medal data, multipliers and special attack conditions*.')
-    + row('KHUX Wiki & KH Wiki', '*Quests, Medals, special attacks and events* used as references.')
-    + row('ReLux Team', 'Research on the game\'s *events, raids, Union Cross and campaigns*, the *archive and index of the official notices*, player-made calculators and pointers to community references, guiding the restoration of the event modes, and their *index of the enemy graphics*, which rebuilt the enemy animations, special attacks and hit effects exactly as the game drew them. *Union Cross* plays on their data of the 2017-2021 events and on their *room server*, reused with their permission.', '',
-      '<div class="members"><span class="mttl">TEAM MEMBERS</span>'
-      + member('L', 'LuxHollow', 'Lead developer', '*A steady support to this project.* The ReLux companion package gave us *a late worldwide master snapshot*: the schedule, quest and enemy rows of the 2018-2021 events (Org XIII, The Keyblade War, challenge events), and the reference for Coliseum seasons and boards, Union Cross, PvP, rankings, event boards and Boosters.')
-      + member('D', 'Drybomber', 'Team member', 'ReLux Team member and our *most prolific tester*: *dozens of detailed bug reports* on every build. Researched *events, Coliseum and Union Cross*, archived the official notices, and *brought the Re-Union X and ReLux projects together*.')
-      + '</div>')
-    + row('SmellyOctopus', 'Thank you for teaching so many of us to *play free-to-play wisely*, and for keeping us company back then with *videos full of joy*. Those videos are now *a huge help* as references for the restoration.')
-    + row('Testers', 'They played every new piece of the restoration before anyone else and *reported what broke*, so that everyone else would find it working. Thank you!', 't',
-      `<div class="names">${TESTERS.map((n) => `<span>${esc(n)}</span>`).join('')}</div>`, 'Dandelions of testing')
-    + `<div class="heart"><div class="h">&#9829;</div><span class="pill p-pink">FROM THE HEART</span><div class="ttl">To our community</div><p>${k('Thank you to *every player who never let this game go*: to everyone who kept videos, screenshots and guides, shared what they remembered or simply asked ')}<i>“is it coming back?”</i>${k('. You are the reason this restoration keeps going, and *this game lives on because of you*.')}</p><div class="sign">May your heart be your guiding key.</div></div>`
-    + '<h2>The original game</h2>'
-    + `<p>${esc('KINGDOM HEARTS Union χ[Cross] was developed and published by SQUARE ENIX. KINGDOM HEARTS and all its characters, images, music and texts belong to SQUARE ENIX and Disney.')}</p><p class="n">${esc(NOT_AFFILIATED)}</p>`;
+    + `<div class="card gold">${head('t', 'Special thanks', 'thethiny')}<p>${k('Without thethiny this project would most likely never have got off the ground. His tools *opened the game\'s data*, his server showed that *bringing it back was possible*, and his public work gave us the map we have followed since the very first day. *We are deeply, truly grateful.*')}</p></div>`
+    + '<div class="sec"><span class="kick">With the help of</span><span class="nm">Friends of the restoration</span></div>'
+    + friend('R', 'Database', 'Roboloid & Ultimadei', 'The Roboloid KHUχ database: *medal data, multipliers, special attack conditions*.')
+    + friend('K', 'Wiki', 'KHUX Wiki', '*Quests, medals, special attacks and events* used as references.')
+    + friend('K', 'Wiki', 'KH Wiki', 'The wider *Kingdom Hearts reference*.')
+    + friend('S', 'Videos', 'SmellyOctopus', 'Thank you for teaching so many of us to *play free-to-play wisely*, and for keeping us company back then with *videos full of joy*. Those KHUX videos are now *a huge help* as references and information for the restoration.')
+    + friend('R', 'Research', 'ReLux Team', 'Research on the game\'s *events, raids, Union Cross and campaigns*, the *archive and index of the official notices*, player-made calculators and pointers to community references, guiding the restoration of the event modes, and their *index of the enemy graphics*, which rebuilt the enemy animations, special attacks and hit effects exactly as the game drew them. *Union Cross* plays on their data of the 2017-2021 events and on their *room server*, reused with their permission.',
+      member('L', 'LuxHollow', 'Lead developer', '*A steady support to this project.* The ReLux companion package gave us *a late worldwide master snapshot*: the schedule, quest and enemy rows of the 2018-2021 events (Org XIII, The Keyblade War, challenge events), and the reference for Coliseum seasons and boards, Union Cross, PvP, rankings, event boards and Boosters.')
+      + member('D', 'Drybomber', 'Team member', 'ReLux Team member and our *most prolific tester*: *dozens of detailed bug reports* on every build. Researched *events, Coliseum and Union Cross*, archived the official notices, and *brought the Re-Union X and ReLux projects together*.'))
+    + `<div class="card testers"><span style="display:block;color:#e0a8f0;font-size:20px;line-height:1">&#10022;</span><span class="kick">Testers</span><span class="nm">Dandelions of testing</span>`
+    + `<p>${k('They played every new piece of the restoration before anyone else and *reported what broke*, so that everyone else would find it working. *Thank you!*')}</p>`
+    + `<div class="grid">${TESTERS.map((n) => `<span class="tok"><span class="ring">${esc(n[0].toUpperCase())}</span>${esc(n)}</span>`).join('')}</div></div>`
+    + `<div class="card heart"><div class="h">&#9829;</div><span class="kick">From the heart</span><span class="nm">To our community</span>`
+    + `<p>${k('Thank you to *every player who never let this game go*. To everyone who *kept videos, screenshots and guides* of the game, who *shares information and screenshots* about how it worked, or simply asked ')}<i>“is it coming back?”</i>${k(': you are the reason this restoration keeps going.')}</p>`
+    + `<p>${k('Every memory you share helps us rebuild a piece of the world exactly as it was. Kingdom Hearts has always been about the bonds we keep, and you have proven it: *this game lives on because of you*.')}</p>`
+    + '<div class="sign">May your heart be your guiding key.</div></div>'
+    + `<div class="orig"><p>${esc('KINGDOM HEARTS Union χ[Cross] was developed and published by SQUARE ENIX. KINGDOM HEARTS and all its characters, images, music and texts belong to SQUARE ENIX and Disney.')}</p><p class="n">${esc(NOT_AFFILIATED)}</p></div>`;
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + CREDITS_CSS + '</head><body>' + body + '</body></html>';
 }

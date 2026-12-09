@@ -17,7 +17,8 @@ const IMAGES = {
 };
 const TILE_ART = { battle: 't5', boards: 't16' };
 // one accent per tile (frame and title band), so the tiles are told apart at a glance (user 09-12)
-const TILE_COLOR = { battle: '#2f9e57', shop: '#c9962c', special: '#7a3fb8', event: '#27b39a', raid: '#c0281f', union: '#4b4fb8',
+const RAINBOW = 'linear-gradient(90deg,#e0405a,#f0a020,#f2d23a,#2fb36b,#2f86d6,#7a3fb8)';
+const TILE_COLOR = { battle: '#2f9e57', shop: RAINBOW, special: '#7a3fb8', event: '#27b39a', raid: '#c0281f', union: '#4b4fb8',
   coliseum: '#2a6fc0', boards: '#d8a030', moogle: '#ef7f92' }; // the Game Catalog banners' colours; Shop = Banner Catalog gold // tiles without a banner: a tutorial picture
 // the original tutorial pictures of the game (img/tutorial, 2016): t<N> -> game_data/guide_img/tutorial_<N>.jpg
 // (recon/tools/make_guide_images.py NUMBERS)
@@ -112,7 +113,7 @@ function guidePage() {
     + '.num{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#ffcf5a;color:#5a2a00;'
     + 'font-weight:bold;font-size:20px;line-height:34px;box-shadow:0 2px 0 #b5481f}'
     + '.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.tile{display:block;border-radius:14px;overflow:hidden;'
-    + 'background:#0d2a52;border:3px solid var(--c);box-shadow:0 4px 10px rgba(0,0,0,.35)}.tile img{display:block;width:100%;aspect-ratio:640/140;object-fit:cover}'
+    + 'border:3px solid transparent;background:linear-gradient(#0d2a52,#0d2a52) padding-box,var(--c) border-box;box-shadow:0 4px 10px rgba(0,0,0,.35)}.tile img{display:block;width:100%;aspect-ratio:640/140;object-fit:cover}'
     + '.tile b{display:block;padding:8px 14px;font-size:19px;background:var(--c);text-shadow:0 1px 2px rgba(0,0,0,.5)}'
     + '.pics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}.pics img{width:100%;border-radius:12px;border:2px solid #3c79bd;box-shadow:0 4px 10px rgba(0,0,0,.35)}'
     + '.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.fact{display:flex;flex-direction:column;align-items:center;text-align:center;'
