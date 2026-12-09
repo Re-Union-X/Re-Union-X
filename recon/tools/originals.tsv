@@ -25626,8 +25626,6 @@ cocostudio/publish/Result_Clear_Win_S.png	loc
 #     Team, matched to our rows through their medals; private study tmp\burstanim2\REPORT.md). 237 motion and 226 effect folders
 #     not in b16 / WW and only incomplete in JP 4.3.1 come complete from the WW 2018 container records (--loc relux, textures already
 #     BTF), with their 230 SE; audio/503001546 from JP. eff_13256 / eff_13266 exist nowhere: those 2 rows keep the served effect.
-elux_extract\lwfurst\... and udio\... to <--loc root>
-elux\ first (textures already BTF).
 lwf/burst/effect/eff_10785/	loc	relux/lwf/burst/effect/eff_10785/
 lwf/burst/effect/eff_10786/	loc	relux/lwf/burst/effect/eff_10786/
 lwf/burst/effect/eff_10826/	loc	relux/lwf/burst/effect/eff_10826/
