@@ -33,7 +33,7 @@ its maximum (gems beyond +35 bought with the Jewels earned, as in the original).
    Each offer shows in the story weeks of its original window (the same story-week rotation as the draw Shop).
 4. **Universal Trait Medal (ours, not original; user 03-12 / 09-12).** One medal that gives a trait to **any** medal.
    Picture: the Illustrated Moogle medal (301445) in Trait Medal greyscale (user 09-12; it matches no existing Trait Medal).
-   Sold in the Moogle Shop: **5 per real week, 1,000 Jewels each**, **only after the story** (story quest 979 cleared; user 09-12:
+   Sold in the Moogle Shop: **100 Jewels each, no limit** (user 09-12, second decision; was 5 a week at 1,000), **only after the story** (story quest 979 cleared; user 09-12:
    the player then uses it freely on whatever they want). It does **everything** a Trait Medal does on its own medal (user 09-12):
    +1 random trait and +1 dot, and with the dots full it unlocks or re-rolls the guilt like an identical copy, on **any** medal.
 5. **After the story (user 09-12, choice 1).** The story calendar stops at the last story week (quest 979, 2021-06-09). The
@@ -42,6 +42,9 @@ its maximum (gems beyond +35 bought with the Jewels earned, as in the original).
    - Continue (user 09-12: verify first): bench what the client does with fewer than 100 Jewels. If it has its own «not enough
      Jewels» path, the server refuses below 100 as the original; if it always sends the request, keep today's behaviour (the
      balance drops to 0; rare case) and report it: no client patch without a new user decision.
+   - **Outcome 09-12:** the 100-Jewel traits ARE original (khuxwiki Traits Standard 02/25/21-05/30/21; VIP Exclusive weeks
+     12/2020-02/2021); they keep that window only (story quests 961-978). The shop follows four original periods
+     (2019-09-19 video list, 2020-10-01 Munny traits, 2020-10-12 renewal, 2021-02-25 list): `server/moogleshop_source.json`.
    - **Row prices (user 09-12):** the trait rows at 100 Jewels with no limit (Ground/Aerial Enemy DEF -70%, Extra Attack 50%,
      STR +1500, Damage in Raids +50%) are suspected ReLux Team choices, not original values (they would make the universal
      Trait Medal and the other traits pointless). Every row's price, limit and window is verified on original data (notices
@@ -58,7 +61,7 @@ its maximum (gems beyond +35 bought with the Jewels earned, as in the original).
 ## Non-goals
 
 - No change to the repeating sources listed in Intent (user decision).
-- No new weekly gem deal: the Moogle Shop gems (10 Jewels each, original) and the Gem Boards cover the Keyblades.
+- No new weekly gem deal: the Moogle Shop gems (2019: P/S/M x20 for 3,500; from 2021-02-25 all seven at 10 Jewels each, original) and the Gem Boards cover the Keyblades.
 - No Moogle Shop rotation of past offers after the story (choice 1).
 - Developer compensation Presents, special login campaigns, JP-only raid rewards and the Spirit slot rules stay for a later
   I-164 part (still listed in the I-164 row).
@@ -103,8 +106,9 @@ its maximum (gems beyond +35 bought with the Jewels earned, as in the original).
    files `tmp\universal_tm\final\`, served through originals.tsv `loc`). Fusion: on any medal it adds one random trait and one
    dot, and with the dots full the guilt (unlock / re-roll), as a Trait Medal on its own medal. Refused targets: none decided by
    the user beyond what the client itself refuses (support medals type 9/10 and Trait Medals cannot take traits). Moogle Shop
-   row: x1, 1,000 Jewels, `count` 5, weekly reset, from quest 979 cleared.
-4. **After the story**: nothing special: the last tranche week keeps the permanent rows and the universal Trait Medal.
+   row: x1, 100 Jewels, no limit, from quest 979 cleared (user 09-12).
+4. **After the story** (user 09-12): the last original list stays open (rows on sale at the end of service, 2021-05-30, extend to
+   2099-12-31), **without** the five 100-Jewel traits, plus the universal Trait Medal.
 5. **Continue / Riku & Moogle**: as Goals 6, with tests.
 6. **Notices**: one Moogle Shop notice section; the Keyblade Materials line in the Special notice.
 
