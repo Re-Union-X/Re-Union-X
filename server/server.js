@@ -2987,6 +2987,12 @@ function respondStageContinue(res, path, body) {
   // il client li rilegge con GET /user/stone subito dopo.
   // (non l'allenamento: quest senza premi ne' costi, revisione finale Special)
   if (String(path).toLowerCase() === '/stage/continue' && player.currentStageId !== TRAINING_STAGE_ID) {
+    // I-164: below the price the client refuses by itself («You don't have enough Jewels», bench 09-12); a request sent anyway
+    // gets a plain ret (no new life, nothing charged), as the Moogle Shop refusals
+    if ((player.freeStone || 0) < CONTINUE_STONE) {
+      console.log(`  [continue] rifiutato: ${player.freeStone || 0} jewel < ${CONTINUE_STONE}`);
+      return send(res, 200, { ret: ret() });
+    }
     player.freeStone = Math.max(0, (player.freeStone || 0) - CONTINUE_STONE);
     savePlayer();
   }
