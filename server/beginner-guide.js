@@ -53,14 +53,14 @@ const STEPS = [
 
 // things to do: banner tiles
 const TILES = [
-  { id: 'battle', img: 'battle', title: 'Battle basics', pics: [2, 43], lines: ['Tap a Medal to attack the enemy you choose.', 'Swipe a Medal up for its **Special Attack**: it uses the gauges on the top left.', 'Defeat every enemy in 1 turn for a **1 Turn Triumph**.'] },
+  { id: 'battle', img: 'battle', title: 'Battle basics', pics: [2, 5, 43], lines: ['Tap a Medal to attack the enemy you choose.', 'Swipe a Medal up for its **Special Attack**: it uses the gauges on the top left.', 'Defeat every enemy in 1 turn for a **1 Turn Triumph**.'] },
   { id: 'shop', img: 'shop', title: 'Shop', pics: [40], lines: ['Draw new Medals with Jewels or tickets.', '**Free Deals** give a free draw every day.'] },
   { id: 'special', img: 'special', title: 'Special quests', lines: ['Daily quests for EXP, Evolve and Cost Medals, Munny and Keyblade materials.', 'A different quest every weekday.'] },
   { id: 'event', img: 'event', title: 'Events', lines: ['Limited quests with their own boards and rewards.', 'Event Coins never expire: spend them on the Event Boards.'] },
   { id: 'raid', img: 'raid', title: 'Raid Bosses', pics: [11, 20, 21], lines: ['Raid quests make **Raid Bosses** appear.', 'Defeat them for lots of **Lux** and Raid Board rewards.'] },
   { id: 'union', img: 'union', title: 'Union Cross', lines: ['The Union Cross events of the original game, with their bosses and maps.', 'Here you play them **on your own**: there are no other players on this server.', 'Earn **Cross Coins** for the Cross Boards; they count for the **Weekly Missions**.'] },
   { id: 'coliseum', img: 'coliseum', title: 'Coliseum', pics: [24], lines: ['Climb the seasons of the Coliseum with your best Medals.', 'Win Coliseum Coins and rewards.'] },
-  { id: 'boards', img: 'boards', title: 'Avatar Boards', lines: ['Spend **Avatar Coins** (from level ups and events) on the boards.', 'Unlock avatar parts to dress your character, and more rewards.'] },
+  { id: 'boards', img: 'boards', title: 'Avatar Boards', pics: [16], lines: ['Spend **Avatar Coins** (from level ups and events) on the boards.', 'Unlock avatar parts to dress your character, and more rewards.'] },
   { id: 'moogle', img: 'moogle', title: 'Moogle Shop', lines: ['Gems, Medals and traits for Jewels.', 'It opens after **story quest 881**, as in the original game.'] },
 ];
 
@@ -84,10 +84,16 @@ function guidePage() {
   const tiles = TILES.map((t) => `<a class="tile" style="--c:${TILE_COLOR[t.id] || '#3c79bd'}" href="#" onclick="go('${t.id}');return false"><img src="${img(t.img)}" alt=""><b>${esc(t.title)}</b></a>`).join('');
   const facts = FACTS.map((f) => `<div class="fact" style="--c:${f.color}"><img src="${img(f.art)}" alt=""><div><b>${esc(f.title)}</b>`
     + `<span>${rich(f.text)}</span></div></div>`).join('');
-  const detail = pages.map((p) => `<div class="page" id="p-${p.id}"><div class="ph"><img class="${p.round ? 'art' : 'ban'}" src="${img(p.pic)}" alt="">`
-    + `<h2>${esc(p.title)}</h2></div><ul>${p.lines.map((l) => `<li>${rich(l)}</li>`).join('')}</ul>`
-    + ((p.pics || []).length ? `<div class="pics">${p.pics.map((n) => `<img src="${img('t' + n)}" alt="">`).join('')}</div>` : '')
-    + '<a class="back" href="#" onclick="go();return false">BACK</a></div>').join('');
+  // one picture never twice on a page (user 09-12): a step keeps its small Medal art next to the title; a tile shows its
+  // banner only when it has no tutorial pictures (the banner was just seen in the list), and a picture equal to the head is dropped
+  const detail = pages.map((p) => {
+    const head = p.round || !(p.pics || []).length ? p.pic : null;
+    const pics = (p.pics || []).filter((n) => TILE_ART[head] !== 't' + n && head !== 't' + n);
+    return `<div class="page" id="p-${p.id}"><div class="ph">${head ? `<img class="${p.round ? 'art' : 'ban'}" src="${img(head)}" alt="">` : ''}`
+      + `<h2>${esc(p.title)}</h2></div><ul>${p.lines.map((l) => `<li>${rich(l)}</li>`).join('')}</ul>`
+      + (pics.length ? `<div class="pics">${pics.map((n) => `<img src="${img('t' + n)}" alt="">`).join('')}</div>` : '')
+      + '<a class="back" href="#" onclick="go();return false">BACK</a></div>';
+  }).join('');
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<style>*{box-sizing:border-box}body{margin:0;font:18px sans-serif;color:#fff;letter-spacing:.2px;'
     + 'background:radial-gradient(circle at 50% -10%,#2c6fb8 0,#123a6b 45%,#0a1f3d 100%) fixed}'

@@ -21,6 +21,12 @@ run('layout', () => {
   assert.strictEqual((html.match(/class="tile"/g) || []).length, g.TILES.length);
   assert.strictEqual((html.match(/class="back"/g) || []).length, g.STEPS.length + g.TILES.length);
 });
+run('no_picture_twice_on_a_page', () => {
+  for (const page of html.split('<div class="page"').slice(1)) {
+    const srcs = (page.match(/src="[^"]+"/g) || []);
+    assert.strictEqual(new Set(srcs).size, srcs.length, page.slice(0, 40));
+  }
+});
 run('pictures_exist', () => {
   for (const [k, f] of Object.entries(g.IMAGES)) assert.ok(fs.existsSync(g.imageFile(k)), `${k} ${f}`);
   for (const n of g.TUTORIALS) assert.ok(fs.existsSync(g.imageFile('t' + n)), `tutorial ${n} (recon/tools/make_guide_images.py)`);
