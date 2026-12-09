@@ -21,10 +21,17 @@ run('layout', () => {
   assert.strictEqual((html.match(/class="tile"/g) || []).length, g.TILES.length);
   assert.strictEqual((html.match(/class="back"/g) || []).length, g.STEPS.length + g.TILES.length);
 });
-run('pictures_exist', () => { for (const [k, f] of Object.entries(g.IMAGES)) assert.ok(fs.existsSync(g.imageFile(k)), `${k} ${f}`); });
+run('pictures_exist', () => {
+  for (const [k, f] of Object.entries(g.IMAGES)) assert.ok(fs.existsSync(g.imageFile(k)), `${k} ${f}`);
+  for (const n of g.TUTORIALS) assert.ok(fs.existsSync(g.imageFile('t' + n)), `tutorial ${n} (recon/tools/make_guide_images.py)`);
+  assert.ok(html.includes('class="pics"') && html.includes('Attributes') === false, 'tutorial pictures shown');
+});
 run('image_route', () => {
   assert.strictEqual(call(t.respondBeginnerImg, '/web/beginner/img/sora.png').code, 200);
   assert.strictEqual(call(t.respondBeginnerImg, '/web/beginner/img/nope.png').code, 404);
+  assert.strictEqual(call(t.respondBeginnerImg, '/web/beginner/img/t10.jpg').code, 200);
+  assert.strictEqual(call(t.respondBeginnerImg, '/web/beginner/img/t10.png').code, 404);
+  assert.strictEqual(call(t.respondBeginnerImg, '/web/beginner/img/t3.jpg').code, 404);
   assert.strictEqual(call(t.respondBeginnerImg, '/web/beginner/img/..%2Fsave.png').code, 404);
 });
 if (failed) { console.log(`${failed} FAIL`); process.exit(1); }

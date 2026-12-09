@@ -15,23 +15,34 @@ const IMAGES = {
   union: 'multi_img/0dac6f8aaa5006fea49253a582981adb2fa1d63bb28aeec217ec53be75c07fd8.png', coliseum: 'colosseum_img/1100.png',
   moogle: 'special_img/7010.png',
 };
-const imageFile = (key) => (Object.prototype.hasOwnProperty.call(IMAGES, key) ? path.join(GAME_DATA, IMAGES[key]) : null);
+const TILE_ART = { battle: 't5', boards: 't16' }; // tiles without a banner: a tutorial picture
+// the original tutorial pictures of the game (img/tutorial, 2016): t<N> -> game_data/guide_img/tutorial_<N>.jpg
+// (recon/tools/make_guide_images.py NUMBERS)
+const TUTORIALS = [1, 2, 5, 6, 8, 10, 11, 14, 15, 16, 18, 20, 21, 23, 24, 29, 31, 40, 42, 43, 46];
+const imageFile = (key) => {
+  if (Object.prototype.hasOwnProperty.call(IMAGES, key)) return path.join(GAME_DATA, IMAGES[key]);
+  const m = /^t(\d+)$/.exec(key);
+  return m && TUTORIALS.includes(Number(m[1])) ? path.join(GAME_DATA, 'guide_img', `tutorial_${m[1]}.jpg`) : null;
+};
 
 // first steps: big numbered cards (art = a Medal picture)
 const STEPS = [
-  { id: 'story', art: 'sora', title: 'Play the Story', short: 'Your adventure starts here', lines: [
+  { id: 'story', art: 'sora', title: 'Play the Story', short: 'Your adventure starts here', pics: [6, 8], lines: [
     'Tap **Quests › Story** and clear the quests in order.',
     'Every few quests you earn **Jewels**, new **Keyblades** and new features.',
-    'Your Story is also your calendar: deals, events and raids follow it.'] },
-  { id: 'deck', art: 'kairi', title: 'Set up your Medals', short: 'Pick the right Medals', lines: [
+    'The game relives its own history: the further you go in the Story, the **newer** the Medals, events and raids you meet, as they came out in the original game from 2016 to 2021.',
+    'Each real week a new week of that history begins, with its own deals and events.'] },
+  { id: 'deck', art: 'kairi', title: 'Set up your Medals', short: 'Pick the right Medals', pics: [10, 14, 42], lines: [
+    '**Power** beats Speed, **Speed** beats Magic, **Magic** beats Power: use the Medals that beat your enemy.',
     'Your **Keyblade** holds 5 Medals: open **MENU › Equipment**.',
-    '**Power** beats Speed, **Speed** beats Magic, **Magic** beats Power.',
+    'A Medal of the same attribute as its slot gets a **bonus**.',
     'Tap **Optimize** and the game picks the best Medals for you.'] },
-  { id: 'power', art: 'riku', title: 'Power up', short: 'Make your Medals stronger', lines: [
+  { id: 'power', art: 'riku', title: 'Power up', short: 'Make your Medals stronger', pics: [15, 29, 23, 18], lines: [
     'In **Medal List › Level Up**, fuse Medals into the one you use most.',
-    'A copy of the **same Medal** adds power to its Special Attack and a **trait**.',
+    'A copy of the **same Medal** makes its Special Attack stronger and gives it a **trait**.',
+    '**Evolve** a Medal to its next rarity.',
     'Level up your **Keyblade** with Gems to make every slot stronger.'] },
-  { id: 'jewels', art: 'aqua', title: 'Earn Jewels', short: 'And draw new Medals', lines: [
+  { id: 'jewels', art: 'aqua', title: 'Earn Jewels', short: 'And draw new Medals', pics: [31, 40], lines: [
     'Jewels come from the Story, the **missions** (the scroll under your avatar), the **Login Bonus** and your **Presents**.',
     'Spend them in the **Shop** to draw new Medals.',
     'Nothing is sold here: every Jewel is earned by playing.'] },
@@ -39,12 +50,14 @@ const STEPS = [
 
 // things to do: banner tiles
 const TILES = [
-  { id: 'shop', img: 'shop', title: 'Shop', lines: ['Draw new Medals with Jewels or tickets.', '**Free Deals** give a free draw every day.'] },
+  { id: 'battle', img: 'battle', title: 'Battle basics', pics: [2, 5, 43], lines: ['Tap a Medal to attack the enemy you choose.', 'Swipe a Medal up for its **Special Attack**: it uses the gauges on the top left.', 'Defeat every enemy in 1 turn for a **1 Turn Triumph**.'] },
+  { id: 'shop', img: 'shop', title: 'Shop', pics: [40], lines: ['Draw new Medals with Jewels or tickets.', '**Free Deals** give a free draw every day.'] },
   { id: 'special', img: 'special', title: 'Special quests', lines: ['Daily quests for EXP, Evolve and Cost Medals, Munny and Keyblade materials.', 'A different quest every weekday.'] },
   { id: 'event', img: 'event', title: 'Events', lines: ['Limited quests with their own boards and rewards.', 'Event Coins never expire: spend them on the Event Boards.'] },
-  { id: 'raid', img: 'raid', title: 'Raid Bosses', lines: ['Raid quests make **Raid Bosses** appear.', 'Defeat them for lots of **Lux** and Raid Board rewards.'] },
-  { id: 'union', img: 'union', title: 'Union Cross', lines: ['Team quests with allies at your side.', 'They count for the **Weekly Missions**.'] },
-  { id: 'coliseum', img: 'coliseum', title: 'Coliseum', lines: ['Climb the seasons of the Coliseum with your best Medals.', 'Win Coliseum Coins and rewards.'] },
+  { id: 'raid', img: 'raid', title: 'Raid Bosses', pics: [11, 20, 21], lines: ['Raid quests make **Raid Bosses** appear.', 'Defeat them for lots of **Lux** and Raid Board rewards.'] },
+  { id: 'union', img: 'union', title: 'Union Cross', lines: ['The Union Cross events of the original game, with their bosses and maps.', 'Here you play them **on your own**: there are no other players on this server.', 'Earn **Cross Coins** for the Cross Boards; they count for the **Weekly Missions**.'] },
+  { id: 'coliseum', img: 'coliseum', title: 'Coliseum', pics: [24], lines: ['Climb the seasons of the Coliseum with your best Medals.', 'Win Coliseum Coins and rewards.'] },
+  { id: 'boards', img: 'boards', title: 'Avatar Boards', pics: [16], lines: ['Spend **Avatar Coins** (from level ups and events) on the boards.', 'Unlock avatar parts to dress your character, and more rewards.'] },
   { id: 'moogle', img: 'moogle', title: 'Moogle Shop', lines: ['Gems, Medals and traits for Jewels.', 'It opens after **story quest 881**, as in the original game.'] },
 ];
 
@@ -57,16 +70,17 @@ const FACTS = [
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-const img = (key) => `/web/beginner/img/${key}.png`;
+const img = (key) => `/web/beginner/img/${TILE_ART[key] || key}.${/^t\d+$/.test(TILE_ART[key] || key) ? 'jpg' : 'png'}`;
 
 function guidePage() {
   const pages = [...STEPS.map((s) => ({ ...s, pic: s.art, round: true })), ...TILES.map((t) => ({ ...t, pic: t.img }))];
   const steps = STEPS.map((s, i) => `<a class="step" href="#" onclick="go('${s.id}');return false"><span class="num">${i + 1}</span>`
     + `<img src="${img(s.art)}" alt=""><b>${esc(s.title)}</b><i>${esc(s.short)}</i></a>`).join('');
-  const tiles = TILES.map((t) => `<a class="tile" href="#" onclick="go('${t.id}');return false"><img src="${img(t.img)}" alt=""><b>${esc(t.title)}</b></a>`).join('');
+  const tiles = TILES.map((t) => `<a class="tile" href="#" onclick="go('${t.id}');return false"><img${TILE_ART[t.img] ? ' class="tut"' : ''} src="${img(t.img)}" alt=""><b>${esc(t.title)}</b></a>`).join('');
   const facts = FACTS.map(([k, v]) => `<div class="fact"><b>${esc(k)}</b><span>${rich(v)}</span></div>`).join('');
   const detail = pages.map((p) => `<div class="page" id="p-${p.id}"><div class="ph"><img class="${p.round ? 'art' : 'ban'}" src="${img(p.pic)}" alt="">`
     + `<h2>${esc(p.title)}</h2></div><ul>${p.lines.map((l) => `<li>${rich(l)}</li>`).join('')}</ul>`
+    + ((p.pics || []).length ? `<div class="pics">${p.pics.map((n) => `<img src="${img('t' + n)}" alt="">`).join('')}</div>` : '')
     + '<a class="back" href="#" onclick="go();return false">BACK</a></div>').join('');
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<style>*{box-sizing:border-box}body{margin:0;font:18px sans-serif;color:#fff;letter-spacing:.2px;'
@@ -74,7 +88,7 @@ function guidePage() {
     + 'a{color:inherit;text-decoration:none}.wrap{max-width:1100px;margin:0 auto;padding:18px 20px 30px}'
     + '.hero{position:relative;display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:18px;'
     + 'background:linear-gradient(135deg,#ffcf5a 0,#ff9a3c 55%,#e9606b 100%);box-shadow:0 6px 18px rgba(0,0,0,.35);overflow:hidden}'
-    + '.hero .txt{flex:1;color:#3a1600}.hero h1{margin:0 0 6px;font-size:30px;color:#fff;text-shadow:0 2px 0 #b5481f,0 4px 8px rgba(0,0,0,.25)}'
+    + '.hero .txt{flex:1;color:#3a1600}.hero h1{margin:0 0 6px;font-size:30px;color:#123a7a;text-shadow:0 1px 0 rgba(255,255,255,.7),0 0 8px rgba(255,255,255,.45)}'
     + '.hero p{margin:0;font-size:18px;line-height:1.45;color:#4a1d02}.trio{display:flex;flex:none}'
     + '.trio img{width:118px;height:118px;margin-left:-26px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}.trio img:first-child{margin-left:0}'
     + 'h3{margin:26px 4px 12px;font-size:22px;color:#ffe27a;text-shadow:0 2px 0 rgba(0,0,0,.35)}'
@@ -87,7 +101,8 @@ function guidePage() {
     + 'font-weight:bold;font-size:20px;line-height:34px;box-shadow:0 2px 0 #b5481f}'
     + '.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.tile{display:block;border-radius:14px;overflow:hidden;'
     + 'background:#0d2a52;border:2px solid #3c79bd;box-shadow:0 4px 10px rgba(0,0,0,.35)}.tile img{display:block;width:100%}'
-    + '.tile b{display:block;padding:8px 12px;font-size:18px}'
+    + '.tile b{display:block;padding:8px 12px;font-size:18px}.tile img.tut{height:140px;object-fit:cover}'
+    + '.pics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}.pics img{width:100%;border-radius:12px;border:2px solid #3c79bd;box-shadow:0 4px 10px rgba(0,0,0,.35)}'
     + '.facts{display:grid;gap:10px}.fact{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;'
     + 'background:rgba(13,42,82,.85);border-left:5px solid #ffcf5a;line-height:1.45}.fact b{flex:none;width:150px;color:#ffcf5a}'
     + '.fact span b,li b{color:#ffcf5a;width:auto}'
@@ -110,4 +125,4 @@ function guidePage() {
     + '</body></html>';
 }
 
-module.exports = { guidePage, imageFile, IMAGES, STEPS, TILES };
+module.exports = { guidePage, imageFile, IMAGES, TUTORIALS, STEPS, TILES };

@@ -4128,11 +4128,11 @@ function respondBeginnerPage(res) {
 }
 // GET /web/beginner/img/<key>.png: the guide's pictures (beginner-guide.js IMAGES whitelist, game_data files); else 404
 function respondBeginnerImg(res, url) {
-  const m = /^\/web\/beginner\/img\/([a-z]+)\.png$/.exec(String(url).split('?')[0]);
+  const m = /^\/web\/beginner\/img\/([a-z0-9]+)\.(png|jpg)$/.exec(String(url).split('?')[0]);
   const file = m && require('./beginner-guide').imageFile(m[1]);
-  if (!file || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+  if (!file || !fs.existsSync(file) || path.extname(file).slice(1) !== m[2]) { res.writeHead(404); return res.end(); }
   const buf = fs.readFileSync(file);
-  res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': buf.length, 'Cache-Control': 'max-age=86400' });
+  res.writeHead(200, { 'Content-Type': m[2] === 'jpg' ? 'image/jpeg' : 'image/png', 'Content-Length': buf.length, 'Cache-Control': 'max-age=86400' });
   res.end(buf);
 }
 
