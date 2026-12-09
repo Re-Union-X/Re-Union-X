@@ -64,6 +64,7 @@ const { routePartyRanking, respondPartyRanking } = require('./routes-party-ranki
 const chatRoutes = require('./routes-chat'); // chat del party (I-210)
 const medalSkill = require('./medal-skill');
 const gachaData = require('./gacha-data');
+const moogleshopWindow = require('./moogleshop-window'); // I-164: Moogle Shop rows by story week
 const proudReleases = require('./proud-releases'); // Proud Mode release schedule (I-354)
 const gacha = require('./gacha');
 const seasonalWallet = require('./seasonal-wallet'); // I-389: seasonal rewards served as material rows 901-903
@@ -4941,6 +4942,12 @@ function moogleshopBought() {
   }
   return player.moogleshopBought;
 }
+// I-164: rows on sale now: none before story quest 881, then those whose original window overlaps the Shop week
+function moogleshopListed(realMs = Date.now()) {
+  const storyQuest = stageNumber(lastStoryStageId());
+  const w = gachaData.shopWindow(gachaCatalog(), storyQuest, clock.weekIndex(realMs), (player.gacha || {}).rot);
+  return moogleshopWindow.listed(masterRows('moogleshop'), moogleshopWindow.loadWindows(), storyQuest, w);
+}
 function respondMoogleshopBuy(res, body) {
   body = body || {};
   const id = Number(body.moogleshopId ?? body.id);
@@ -4956,6 +4963,7 @@ function respondMoogleshopBuy(res, body) {
     send(res, 200, { ret: ret() });
   };
   if (!row) return fail('assente');
+  if (!moogleshopListed().includes(row)) return fail('fuori finestra');
   const cost = row.price * n;
   const wallet = row.payType === 1 ? 'freeStone' : 'money';
   if ((player[wallet] || 0) < cost) return fail(`${wallet} insufficienti (${player[wallet] || 0} < ${cost})`);
@@ -6839,7 +6847,7 @@ function handler(scheme) {
       // items available.»: si elencano le righe attive, limitCount = scambi rimasti
       if (kind === 'moogleshoplist') {
         const bought = moogleshopBought();
-        return send(res, 200, { ret: ret(), moogleshops: masterRows('moogleshop').map((r) => ({
+        return send(res, 200, { ret: ret(), moogleshops: moogleshopListed().map((r) => ({
           moogleshopId: r.moogleshopId, limitCount: r.count ? Math.max(0, r.count - (bought[r.moogleshopId] || 0)) : 0 })) });
       }
       if (kind === 'stagelist') return respondStageList(res);
@@ -7404,7 +7412,7 @@ module.exports._test = {
   fileMd5, MD5_CACHE_FILE, // server/test-md5-cache.js (startup MD5 cache on disk)
   writeResourceState, noteGameAtHome, resourceFiles, resourceChain, resourcePlan, respondResource, // server/test-resource-state.js, test-resource-remote.js
   vipBenefits, // server/test-gacha-server.js (I-134)
-  moogleshopBought, servedMasterRows, // server/test-moogleshop.js (I-021)
+  moogleshopBought, moogleshopListed, respondMoogleshopBuy, servedMasterRows, // server/test-moogleshop.js (I-021)
   route, respondAvatarUpdate, userAvatarData, userAvatarsData, userAvatarPartsData, // server/test-avatar-update.js
   pvpOpponentCtx, // server/test-pvp-ctx.js (PvP Part 4)
   player, respondMedalEnhance, respondMedalShuffleSkill, respondUser, respondMedalEvolve, userMedalList, userMedalElement, userPointData, isGuiltUnlocked, userSkillsData,

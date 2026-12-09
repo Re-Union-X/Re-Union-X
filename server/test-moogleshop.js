@@ -34,6 +34,13 @@ const b = t.moogleshopBought();
 check(!b[id] && b[perm] === 1, `dopo il lunedi': ${JSON.stringify(b)}`);
 check(t.servedMasterRows('moogleshop', Date.now()).find((r) => r.moogleshopId === id).endDate === '2020-10-26 08:00:00', 'scadenza della settimana dopo');
 
+// I-164: a new save (no story quest past 880) sees an empty shop and cannot buy (no error popup: plain ret)
+check(quiet(() => t.moogleshopListed()).length === 0, 'shop aperto prima della quest 881');
+t.player.freeStone = 100000;
+const before = t.player.freeStone;
+const r = call(t.respondMoogleshopBuy, { moogleshopId: perm });
+check(r && r.ret !== undefined && !r.userData && t.player.freeStone === before, `acquisto prima della 881: ${JSON.stringify(r).slice(0, 120)}`);
+
 try { fs.unlinkSync(SAVE); } catch { /* gia' tolto */ }
 if (errors.length) { console.log('FAIL\n' + errors.join('\n')); process.exit(1); }
 console.log('test-moogleshop: OK');
