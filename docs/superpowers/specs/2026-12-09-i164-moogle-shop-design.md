@@ -33,13 +33,23 @@ its maximum (gems beyond +35 bought with the Jewels earned, as in the original).
    Each offer shows in the story weeks of its original window (the same story-week rotation as the draw Shop).
 4. **Universal Trait Medal (ours, not original; user 03-12 / 09-12).** One medal that gives a trait to **any** medal.
    Picture: the Illustrated Moogle medal (301445) in Trait Medal greyscale (user 09-12; it matches no existing Trait Medal).
-   Sold in the Moogle Shop: **5 per real week, 1,000 Jewels each**, from the opening (quest 881) and also after the story.
+   Sold in the Moogle Shop: **5 per real week, 1,000 Jewels each**, **only after the story** (story quest 979 cleared; user 09-12:
+   the player then uses it freely on whatever they want). It does **everything** a Trait Medal does on its own medal (user 09-12):
+   +1 random trait and +1 dot, and with the dots full it unlocks or re-rolls the guilt like an identical copy, on **any** medal.
 5. **After the story (user 09-12, choice 1).** The story calendar stops at the last story week (quest 979, 2021-06-09). The
-   Moogle Shop then shows the permanent rows and the universal Trait Medal; past calendar offers do not come back.
+   Moogle Shop then shows the permanent rows and, from then on, the universal Trait Medal; past calendar offers do not come back.
 6. **Fixes found by the study:**
-   - Continue: refused below 100 Jewels as the original (today the balance just drops to 0), after checking what the client does.
-   - Riku & Moogle (90296, sells for 500 Jewels): check whether the free 5★ deals (B0417/B0437/B0496) can drop it; if they can,
-     it is an unlimited Jewel source to close.
+   - Continue (user 09-12: verify first): bench what the client does with fewer than 100 Jewels. If it has its own «not enough
+     Jewels» path, the server refuses below 100 as the original; if it always sends the request, keep today's behaviour (the
+     balance drops to 0; rare case) and report it: no client patch without a new user decision.
+   - **Row prices (user 09-12):** the trait rows at 100 Jewels with no limit (Ground/Aerial Enemy DEF -70%, Extra Attack 50%,
+     STR +1500, Damage in Raids +50%) are suspected ReLux Team choices, not original values (they would make the universal
+     Trait Medal and the other traits pointless). Every row's price, limit and window is verified on original data (notices
+     incl. the WJE «Moogle Shop Sale» lines, khuxwiki history, WW screenshots); a value with no original source is reported to
+     the user before it is served.
+   - Riku & Moogle (90296, sells for 500 Jewels; user 09-12: verify the original first): check whether the original free 5★
+     deals (B0417/B0437/B0496) could drop it (notices, Details / Draw Odds, banner art). Original -> keep it (like the other
+     repeating sources the user kept); our error only -> take it out of those pools.
    - I-412 (done before this plan, 09-12): sell-0 materials can no longer be sold; the Keyblade Materials quests get the map
      material spots of their original khuxwiki totals.
 7. **Notices**: the Moogle Shop opening date, the calendar offers, the universal Trait Medal (not original, IMPORTANT tag not
@@ -91,7 +101,9 @@ its maximum (gems beyond +35 bought with the Jewels earned, as in the original).
 3. **Universal Trait Medal.** A new medal row (type 8, 6★ Trait-style: STR/DEF 1, cost 999, own medalId and Album entry,
    name «Universal Trait Medal», flavor explaining it), picture = Illustrated Moogle greyscale (Medal_L / Medal_S, private
    files `tmp\universal_tm\final\`, served through originals.tsv `loc`). Fusion: on any medal it adds one random trait and one
-   dot, as a Trait Medal on its own medal. Moogle Shop row: x1, 1,000 Jewels, `count` 5, weekly reset, from quest 881.
+   dot, and with the dots full the guilt (unlock / re-roll), as a Trait Medal on its own medal. Refused targets: none decided by
+   the user beyond what the client itself refuses (support medals type 9/10 and Trait Medals cannot take traits). Moogle Shop
+   row: x1, 1,000 Jewels, `count` 5, weekly reset, from quest 979 cleared.
 4. **After the story**: nothing special: the last tranche week keeps the permanent rows and the universal Trait Medal.
 5. **Continue / Riku & Moogle**: as Goals 6, with tests.
 6. **Notices**: one Moogle Shop notice section; the Keyblade Materials line in the Special notice.
