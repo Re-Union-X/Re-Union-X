@@ -3968,7 +3968,8 @@ function missionCount(counter, n) {
 function vipRefresh(realMs = realNow()) {
   // the Limited VIP Coin Weekly (I-330) is not one of the missions it counts
   const rows = masterRows('mission').filter((r) => r.missionType === 3 && !VIP_COIN_WEEKLY.has(r.id) && missionActive(r, realMs));
-  const cur = (r) => { const s = player.missions?.[r.id]; return s && s.period === missionPeriod(r, realMs) ? s : null; };
+  // progress as the mission list shows it (computed conditions too, like monthlyRefresh; today every weekly row is a raw count)
+  const cur = (r) => { const s = player.missions?.[r.id]; return s && s.period === missionPeriod(r, realMs) ? { ...s, count: missionProgress(r, s) } : null; };
   if (vipBenefit.weekEarned(rows, cur)) player.vip = vipBenefit.markEarned(player.vip, clock.weekIndex(realMs));
 }
 function vipActive(realMs = realNow()) {
