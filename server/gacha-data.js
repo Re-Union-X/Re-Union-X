@@ -190,7 +190,11 @@ function expandPool(banner, catalog, at) {
     listNames: named(g.list || [], (n) => (feat.has(n) ? FEATURED_WEIGHT : 1)),
     featuredNames: named(p.featured || [], () => 1), weighted: [],
     // I-151: le riserve «own» (B0447) scelgono il nome in modo uniforme, senza il peso della vetrina
-    slotNames: res.map((s) => named(s.names || [], (n) => (!s.own && feat.has(n) ? FEATURED_WEIGHT : 1), resByName)),
+    // I-421: a list slot with original per-Medal weights (catalogue listWeights, the [Guaranteed] section of the page, B0645
+    // Piglet / Rabbit / Pooh): those weights instead of the featured one
+    // (listWeightsSlot: only the list reservation at that position, B0750 [Guaranteed B])
+    slotNames: res.map((s) => named(s.names || [], (n) => ((banner.listWeights || []).length && (banner.listWeightsSlot == null || banner.listWeightsSlot === s.slot)
+      ? listWeightOf(banner, n) : (!s.own && feat.has(n) ? FEATURED_WEIGHT : 1)), resByName)),
     pityNames, pityIds: sorted(new Set(pityIds)), tiers, medalInfo,
     // I-420: per-Medal weights inside a star (oddsWeights of the catalogue: [pattern, w], «prefix*» or exact name)
     idWeights: idWeightsOf(banner, medalInfo),
@@ -198,6 +202,14 @@ function expandPool(banner, catalog, at) {
 }
 
 const poolOf = (pool, rare) => pool[rare] || pool[String(rare)] || [];
+// I-421: weight of a name inside a list slot from banner.listWeights (same «name=w|prefix*=w» patterns as oddsWeights)
+function listWeightOf(banner, name) {
+  const n = String(name || '').toLowerCase();
+  for (const [pat, w] of banner.listWeights || []) {
+    if (pat.endsWith('*') ? n.startsWith(pat.slice(0, -1)) : n === pat) return w;
+  }
+  return 1;
+}
 // I-420: weight of a Medal name from banner.oddsWeights (first matching pattern; «x*» = prefix); 1 when none matches
 function nameWeight(banner, name) {
   for (const [pat, w] of banner.oddsWeights || []) {

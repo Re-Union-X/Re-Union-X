@@ -885,6 +885,11 @@ def apply_slot_override(g, ov_row):
     v = ((ov_row or {}).get('slot') or '').strip()
     if not v:
         return g
+    # I-421 «op && op» (B0704-B0706: «0:count=1 && 3:at=1/6»): several operations on the slots, in order
+    if ' && ' in v:
+        for part in v.split(' && '):
+            apply_slot_override(g, {'slot': part})
+        return g
     # «...;up» (D5, B0430/B0431 «Two 6 or 7★ Frozen Medals»): lo slot a lista sale di una stella come uno slot normale
     up = v.endswith(';up')
     v = v[:-3] if up else v
@@ -918,10 +923,20 @@ def apply_slot_override(g, ov_row):
     if key == 'tier':
         lo, _, hi = val.partition('-')
         s['tierMin'], s['tierMax'] = int(lo), int(hi or lo)
+    # I-421: «0:count=1» (how many positions the reservation covers), «3:at=1/6» (moves it to position 1, star 6)
+    elif key == 'count':
+        s['count'] = int(val)
+    elif key == 'at':  # «3:at=1/6»: to position 1, star 6 (the star of the new position; without /N it stays)
+        pos, _, star = val.partition('/')
+        s['slot'] = int(pos)
+        if star:
+            s['star'] = int(star)
+        g['slots'].sort(key=lambda x: x['slot'])
+        g['slot'] = next((x['slot'] for x in g['slots'] if x['kind'] == 'list'), 0)
     elif key == 'names':
         s.update(kind='list', names=[x.strip() for x in val.split('|') if x.strip()], tierMin=None, tierMax=None)
     else:
-        raise SystemExit(f'override slot {v!r}: atteso tier= o names=')
+        raise SystemExit(f'override slot {v!r}: atteso tier=, names=, count= o at=')
     if up:
         s['up'] = True
     if own:
@@ -1125,7 +1140,7 @@ def build_catalog(inputs):
     for o in inputs['overrides']:
         if o.get('field') == 'pity_label':
             labels[o['row_id']]['pity_label'] = o['value']
-        elif o.get('field') in ('price', 'draw_size', 'rarity_mix', 'start_pt', 'end_pt', 'preset', 'slot', 'boosted', 'bonus', 'day_limit', 'total_limit', 'featured', 'pity', 'max_skill', 'not_reproduced', 'skill', 'variant_of', 'rarity_odds', 'odds_weights', 'boost_pct', 'odds_kind', 'list_odds', 'odds_note'):
+        elif o.get('field') in ('price', 'draw_size', 'rarity_mix', 'start_pt', 'end_pt', 'preset', 'slot', 'boosted', 'bonus', 'day_limit', 'total_limit', 'featured', 'pity', 'max_skill', 'not_reproduced', 'skill', 'variant_of', 'rarity_odds', 'odds_weights', 'boost_pct', 'odds_kind', 'list_odds', 'odds_note', 'list_weights'):
             ov[o['row_id']][o['field']] = o['value']
             ov_src[o['row_id']][o['field']] = o.get('source') or 'override'
 
@@ -1252,6 +1267,12 @@ def build_catalog(inputs):
             # I-421: original star split of an «own» list slot (field list_odds, the [Guaranteed] section of the page)
             **({'listOdds': rarity_odds(ov[rid]['list_odds']), 'listOddsSource': ov_src[rid]['list_odds']}
                if (ov.get(rid) or {}).get('list_odds') else {}),
+            # I-421: original per-Medal weights inside the list slots (field list_weights, the [Guaranteed] section, B0645)
+            # «@2 name=w|...»: only the list reservation at position 2 (B0750: Toon Naminé is in both guaranteed lists, the page
+            # gives her weight for [Guaranteed B] only)
+            **({'listWeights': odds_weights(re.sub(r'^@\d+\s+', '', ov[rid]['list_weights'])), 'listWeightsSource': ov_src[rid]['list_weights'],
+                **({'listWeightsSlot': int(re.match(r'^@(\d+)', ov[rid]['list_weights']).group(1))} if re.match(r'^@\d+', ov[rid]['list_weights']) else {})}
+               if (ov.get(rid) or {}).get('list_weights') else {}),
         })
     # nomi di vetrina e garanzia -> chiavi di `medals` (alias, redirect, famiglie SN)
     debut = {}

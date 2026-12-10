@@ -751,13 +751,14 @@ try {
   check(p447.b.guarantee.pity === 5 && p447.b.guarantee.pityStar === 7 && p447.b.guarantee.pitySlot === 1 && p447.out.every(([n, st]) => THREE.includes(n) && st === 7),
     `I-151 B0447 pity alla 5a: uno dei tre a 7★ sullo slot 1 (${p447.b.guarantee.pity}/${p447.b.guarantee.pityStar}/${p447.b.guarantee.pitySlot})`);
   const n678 = roll('B0678', { draws: 0, sinceFeatured: 0 }, 0).out;
-  check(n678.every(([n, st]) => /^kh iii /.test(n) && st === 6), `I-151 B0678 slot 0: sempre una 6★ KH III (${[...new Set(n678.filter(([n, st]) => !/^kh iii /.test(n) || st !== 6).map(([n, st]) => `${n} ${st}`))].slice(0, 4).join('; ')})`);
+  // I-421: [Guaranteed A] of the page (video vYq6p3DwqqU): the KH III list slot gives 6★ or 7★ at 50 / 50
+  check(n678.every(([n, st]) => /^kh iii /.test(n) && (st === 6 || st === 7)), `I-151 B0678 slot 0: sempre una KH III 6★ o 7★ (${[...new Set(n678.filter(([n, st]) => !/^kh iii /.test(n) || (st !== 6 && st !== 7)).map(([n, st]) => `${n} ${st}`))].slice(0, 4).join('; ')})`);
   check(new Set(n678.map(([n]) => n)).size === 29, `I-151 B0678 slot 0: i 29 nomi KH III (${new Set(n678.map(([n]) => n)).size})`);
   const p678 = roll('B0678', { draws: 2, sinceFeatured: 2 }, 0, 300);
   const g678 = p678.b.guarantee;
   check(g678.pity === 3 && g678.pityStar === 7 && g678.pitySlot === 0 && g678.pityNames.length === 20 && p678.out.every(([n, st]) => g678.pityNames.includes(n) && st === 7),
     `I-151 B0678 pity alla 3a: SN o superiore a 7★ (${g678.pity}/${g678.pityStar}/${g678.pitySlot}/${g678.pityNames.length})`);
-  check(roll('B0678', { draws: 1, sinceFeatured: 1 }, 0, 300).out.every(([n, st]) => /^kh iii /.test(n) && st === 6), 'I-151 B0678: alla 2a la pity non scatta');
+  check(roll('B0678', { draws: 1, sinceFeatured: 1 }, 0, 300).out.every(([n]) => /^kh iii /.test(n)), 'I-151 B0678: alla 2a la pity non scatta');
 } catch (err) { errors.push(`I-151: eccezione ${err.stack}`); }
 
 // I-419 (tester 10-12, «Holiday Draw Tickets Deal x10»): the SN++ pity targets of the x10 Ticket Deals 2020-21 exist only as 7★
@@ -905,9 +906,6 @@ try {
   const pc736 = dist(b736, e736, 3000, (i) => i > 2);
   check(pc736(5) === 0 && Math.abs(pc736(6) - 70) < 2.5 && Math.abs(pc736(7) - 30) < 2.5,
     `I-421 B0736: slot generali ${pc736(5).toFixed(1)}/${pc736(6).toFixed(1)}/${pc736(7).toFixed(1)}`);
-  // B0667 (May 2020): the 80/10/10 page of video 8_QkiRrRzio is B0447 (Jan. 2019): B0667 back to the reconstructed rule
-  const b667 = cat.banners.find((x) => x.rowId === 'B0667');
-  check(!b667.rarityOdds && !b667.oddsSource && !b667.listOdds, 'I-421 B0667: senza tabella (la pagina del video e di B0447)');
   // B0447 Imitation Medal Deal Jan. 2019 (video 8_QkiRrRzio: [General] ~16:25, [Guaranteed] 17:07): free slots 80/10/10, the
   // own list slot (slot 1) 6★ 98.2 / 7★ 1.8, the 7★ tier slot (slot 0) Illustrated Rai / Seifer / Fuu as before
   const b447 = cat.banners.find((x) => x.rowId === 'B0447');
@@ -967,6 +965,83 @@ try {
     check(Math.abs(pc(5) - want[0]) < 2.5 && Math.abs(pc(6) - want[1]) < 2.5 && Math.abs(pc(7) - want[2]) < 1.5,
       `I-421 ${rid}: distribuzione ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)}`);
     check(page(b, ex).includes('Rarity odds of this draw: original'), `I-421 ${rid}: testo Details`);
+  }
+  // --- 10-12 evening: pages found by the parallel Chrome searches ---
+  const firstStar = (b, ex, slot, n, filter = () => true) => {
+    const c = {};
+    for (let k = 0; k < n; k++) {
+      const ids = gd.rollDraw(b, ex, Math.random, { draws: 0, sinceFeatured: 0 }, {}).medalIds;
+      const m = ex.medalInfo.get(ids[slot]);
+      if (filter(m)) { c[m.rare] = (c[m.rare] || 0) + 1; c[m.name] = (c[m.name] || 0) + 1; }
+    }
+    return c;
+  };
+  // Defense Breaker Deal B0678 (Jun 2020, vYq6p3DwqqU): [General] 30/40/30 on the 4 general slots, [Guaranteed A] 7★ 50 / 6★ 50
+  const b678 = cat.banners.find((x) => x.rowId === 'B0678');
+  check(JSON.stringify(b678.rarityOdds) === '[[5,30],[6,40],[7,30]]' && JSON.stringify(b678.listOdds) === '[[6,50],[7,50]]'
+    && /vYq6p3DwqqU/.test(b678.oddsSource), 'I-421 B0678: campi del catalogo');
+  const e678 = gd.expandPool(b678, cat, b678.start);
+  const pc678 = dist(b678, e678, 4000, (i) => i > 0);
+  check(Math.abs(pc678(5) - 30) < 2.5 && Math.abs(pc678(6) - 40) < 2.5 && Math.abs(pc678(7) - 30) < 2.5,
+    `I-421 B0678: slot generali ${pc678(5).toFixed(1)}/${pc678(6).toFixed(1)}/${pc678(7).toFixed(1)}`);
+  // Imitation Medal Deal B0667 (May 2020, Pi37EIoC6I0 / A7NZwhVaJJk): [General] 7★ 45 / 6★ 55, own list slot 50/50, Stoppers 7★
+  const b667 = cat.banners.find((x) => x.rowId === 'B0667');
+  check(JSON.stringify(b667.rarityOdds) === '[[6,55],[7,45]]' && JSON.stringify(b667.listOdds) === '[[6,50],[7,50]]' && b667.boostPct === 10
+    && b667.guarantee.pityStar === 7 && /Pi37EIoC6I0/.test(b667.oddsSource), 'I-421 B0667: campi del catalogo');
+  const e667 = gd.expandPool(b667, cat, b667.start);
+  const pc667 = dist(b667, e667, 4000, (i) => i > 0);
+  check(pc667(5) === 0 && Math.abs(pc667(6) - 55) < 2.5 && Math.abs(pc667(7) - 45) < 2.5,
+    `I-421 B0667: slot generali ${pc667(5).toFixed(1)}/${pc667(6).toFixed(1)}/${pc667(7).toFixed(1)}`);
+  const pity667 = gd.rollDraw(b667, e667, Math.random, { draws: 4, sinceFeatured: 4 }, {}).medalIds;
+  check(e667.medalInfo.get(pity667[b667.guarantee.pitySlot]).rare === 7, 'I-421 B0667: la pity (Stoppers) e 7★');
+  // Imitation Medal Deal B0750 (Nov 2020, wDJvxaNCGSU): [General] 7★ 30 / 6★ 70 (Toon Naminé weight 2), [Guaranteed B] Toon Naminé 5/3
+  const b750 = cat.banners.find((x) => x.rowId === 'B0750');
+  check(JSON.stringify(b750.rarityOdds) === '[[6,70],[7,30]]' && JSON.stringify(b750.oddsWeights) === '[["sn++ - toon naminé",2]]'
+    && JSON.stringify(b750.listWeights) === '[["sn++ - toon naminé",1.6667]]' && b750.listWeightsSlot === 2 && /wDJvxaNCGSU/.test(b750.oddsSource), 'I-421 B0750: campi del catalogo');
+  const e750 = gd.expandPool(b750, cat, b750.start);
+  const gen750 = new Set(b750.guarantee.slots.flatMap(gd.slotsOfReservation ? gd.slotsOfReservation : (s) => Array.from({ length: s.count || 1 }, (_, k) => s.slot + k)));
+  const pc750 = dist(b750, e750, 3000, (i) => !gen750.has(i));
+  check(pc750(5) === 0 && Math.abs(pc750(6) - 70) < 2.5 && Math.abs(pc750(7) - 30) < 2.5,
+    `I-421 B0750: slot generali ${pc750(5).toFixed(1)}/${pc750(6).toFixed(1)}/${pc750(7).toFixed(1)}`);
+  const sB = b750.guarantee.slots.find((s) => s.slot === 2);
+  const cB = firstStar(b750, e750, sB.slot, 20000);
+  const toon = Object.entries(cB).filter(([k]) => /toon naminé/i.test(k)).reduce((t, [, v]) => t + v, 0);
+  check(toon / 20000 > 0.15 && toon / 20000 < 0.20, `I-421 B0750: Toon Naminé nello slot B ${(100 * toon / 20000).toFixed(1)}% (atteso ~17%)`);
+  const wA = e750.slotNames[0].find(([n]) => n === 'sn++ - toon naminé')[1], wB = e750.slotNames[1].find(([n]) => n === 'sn++ - toon naminé')[1];
+  check(wB === 1.6667 && wA !== 1.6667, `I-421 B0750: il peso della pagina solo sullo slot B (A ${wA}, B ${wB})`);
+  // SN++ - KH III Pooh B0645 (Feb 2020, apwjLAdwTAw): [General] 30/40/30 on the 9 general slots; the guaranteed slot Piglet / Rabbit
+  // 45.045% each, Pooh 0.819% (weights 55 / 55 / 1)
+  const b645 = cat.banners.find((x) => x.rowId === 'B0645');
+  check(JSON.stringify(b645.rarityOdds) === '[[5,30],[6,40],[7,30]]' && /apwjLAdwTAw/.test(b645.oddsSource)
+    && JSON.stringify(b645.listWeights) === '[["sn++ - kh iii piglet",55],["sn++ - kh iii rabbit",55],["sn++ - kh iii pooh",1]]', 'I-421 B0645: campi del catalogo');
+  const e645 = gd.expandPool(b645, cat, b645.start);
+  const pc645 = dist(b645, e645, 3000, (i) => i > 0);
+  check(Math.abs(pc645(5) - 30) < 2.5 && Math.abs(pc645(6) - 40) < 2.5 && Math.abs(pc645(7) - 30) < 2.5,
+    `I-421 B0645: slot generali ${pc645(5).toFixed(1)}/${pc645(6).toFixed(1)}/${pc645(7).toFixed(1)}`);
+  const c645 = firstStar(b645, e645, 0, 20000);
+  const n645 = (re) => Object.entries(c645).filter(([k]) => re.test(k)).reduce((t, [, v]) => t + v, 0) / 200;
+  check(Math.abs(n645(/piglet/i) - 49.5) < 2 && Math.abs(n645(/rabbit/i) - 49.5) < 2 && n645(/pooh/i) < 2,
+    `I-421 B0645: slot garantito Piglet ${n645(/piglet/i).toFixed(1)} / Rabbit ${n645(/rabbit/i).toFixed(1)} / Pooh ${n645(/pooh/i).toFixed(1)}`);
+  // one-day Illus. KH III Falling Price Deals B0704-B0706 (Sep 1 2020, XmpdI4z__-A): 8 general 30/40/30 + 2 guaranteed 6★ (list, Trait #231)
+  for (const rid of ['B0704', 'B0705', 'B0706']) {
+    const b = cat.banners.find((x) => x.rowId === rid);
+    check(JSON.stringify(b.rarityMix) === '[[6,2],[5,8]]' && JSON.stringify(b.rarityOdds) === '[[5,30],[6,40],[7,30]]' && /XmpdI4z__-A/.test(b.oddsSource)
+      && JSON.stringify(b.guarantee.slots.map((s) => [s.kind, s.slot, s.count || 1, s.star])) === '[["list",0,1,6],["trait",1,1,6]]', `I-421 ${rid}: struttura e campi`);
+    const ex = gd.expandPool(b, cat, b.start);
+    const pc = dist(b, ex, 3000, (i) => i > 1);
+    check(Math.abs(pc(5) - 30) < 2.5 && Math.abs(pc(6) - 40) < 2.5 && Math.abs(pc(7) - 30) < 2.5, `I-421 ${rid}: slot generali ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)}`);
+    const pg = page(b, ex);
+    check(pg.includes('Rarity odds of this draw: original') && pg.includes('which of the three it belongs to is not known'), `I-421 ${rid}: testo Details`);
+  }
+  // Supernova - KH III Kairi B0440 (standard) / B0441 (VIP) (Dec. 28 2018 - Jan. 6 2019, t6eBFfczTGY): [General] 80/10/10 and 70/10/20
+  for (const [rid, want] of [['B0440', [80, 10, 10]], ['B0441', [70, 10, 20]]]) {
+    const b = cat.banners.find((x) => x.rowId === rid);
+    check(JSON.stringify(b.rarityOdds) === JSON.stringify([[5, want[0]], [6, want[1]], [7, want[2]]]) && b.boostPct === 10
+      && JSON.stringify(b.oddsWeights) === '[["sn - kh iii kairi a",34]]' && /t6eBFfczTGY/.test(b.oddsSource), `I-421 ${rid}: campi del catalogo`);
+    const ex = gd.expandPool(b, cat, b.start);
+    const pc = dist(b, ex, 3000, (i) => i > 1);
+    check(Math.abs(pc(5) - want[0]) < 2.5 && Math.abs(pc(6) - want[1]) < 2 && Math.abs(pc(7) - want[2]) < 2, `I-421 ${rid}: slot generali ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)}`);
+    check(page(b, ex).includes('VIP or standard'), `I-421 ${rid}: nota VIP / standard`);
   }
 } catch (err) { errors.push(`I-421: eccezione ${err.stack}`); }
 
