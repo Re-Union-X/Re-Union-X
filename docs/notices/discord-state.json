@@ -149,7 +149,7 @@
   },
   {
    "title": "Special Quests",
-   "hash": "328d8f69fbb49a3b",
+   "hash": "a76f07e9ae2ddba1",
    "thread": "1569381203411210381",
    "ids": [
     "1569381203411210381",
@@ -349,8 +349,17 @@
    "date": "12/09"
   },
   {
+   "title": "Moogle Shop",
+   "hash": "64005884415df714",
+   "date": "12/09",
+   "thread": "1580528830643445801",
+   "ids": [
+    "1580528830643445801"
+   ]
+  },
+  {
    "title": "Differences in detail",
-   "hash": "bd140a43baa72b7b",
+   "hash": "dfb4687e93a4a8ed",
    "date": "10/16",
    "thread": "1570692897777520645",
    "ids": [
@@ -360,7 +369,7 @@
   },
   {
    "title": "Differences from the original game",
-   "hash": "27180cedca59b355",
+   "hash": "2099eff5ec098293",
    "thread": "1569381118124499130",
    "ids": [
     "1569381118124499130",
