@@ -424,7 +424,9 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
     const objectives = (id) => Math.min(3, (stageRow(id) || {}).validSubmission || 0);
     const hasDays = (x) => Array.isArray(x.days) && x.days.length > 0;
     const card = (e, row, quests, kept = false) => {
-      const stages = quests.map((q) => stageOf(q, e));
+      // the client shows the stages in the order it gets them: stage id order = the JP order (I-416: the ids were renumbered
+      // in JP order; the record order can be alphabetical, e.g. «Pt. 1, Pt. 10, Pt. 11, Pt. 2»)
+      const stages = [...quests].sort((a, b) => a.stageId - b.stageId).map((q) => stageOf(q, e));
       return {
         stages,
         eventStageId: row.evStageId,

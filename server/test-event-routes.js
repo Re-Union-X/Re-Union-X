@@ -61,6 +61,14 @@ const tests = {
     w.ev.onStageClear(S1, []);
     assert.deepStrictEqual(got, [[3, 90123, 1, { skillId: 1100, skillLv: 10 }]]);
   },
+  // I-416 (10-12): a record listing its quests out of stage id order (alphabetical «Pt. 10» before «Pt. 2») shows them by id
+  stages_in_id_order() {
+    const idx = INDEX();
+    idx.entries[0].quests = [quest(S2), quest(S1)];
+    const w = world({ index: idx });
+    assert.deepStrictEqual(w.ev.events()[0].stages.map((s) => s.stageId), [S1, S2]);
+    assert.deepStrictEqual(idx.entries[0].quests.map((q) => q.stageId), [S2, S1], 'the index is not reordered');
+  },
   list_shape() {
     const w = world();
     const list = w.ev.events();
