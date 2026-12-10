@@ -261,7 +261,7 @@ The **Rankings** of Classic Kingdom show only you, with your best play (not orig
 
 The **Limited-Time Challenge** shows its goals, but the product code of the original game (a Keyblade for KINGDOM HEARTS III on PS4 / Xbox One) is not issued: the button says it will be added in a later update (not original).
 
-The scrolling message of the x3 screen is ours (not original): the original messages are not known. The help pages of the games were on a site that no longer exists.
+The scrolling message of the x3 screen is ours (not original): the original messages are not known. **How to Play** shows the original help text of each game, saved by the Internet Archive; its pictures were not saved.
 
 ## Moogle Shop
 

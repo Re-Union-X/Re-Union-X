@@ -27,7 +27,11 @@ button shows «The product code will be added in a later update.».
 
 ## Master (`server/make-xtres.js`, from `make-game-tables.js`)
 
-- `lsiGame`: the rows of the last game data (a local reference file, `KHUX_LSI_SRC`), help URLs emptied (dead site).
+- `lsiGame`: the rows of the last game data (a local reference file, `KHUX_LSI_SRC`); `helpUrl` points to
+  `/web/xtres/help/classic_XX.html` on the game server, which serves the archived text of the original help pages
+  (a local reference copy, never versioned; pictures and style sheets were not archived).
+- The game ends on the console screen: QUIT opens the high score popup (Give Up goes back to the select).
+- The x3 «Home» button goes to the KHUX home (WW client behaviour, label «Home»), not to the title.
 - `xtresMisc`: rows 1 (ticker scroll time), 2000 (days of the «Issue within» label), 2001 (Jewels per first clear, 600).
   The client reads them without a check: a missing row crashes.
 

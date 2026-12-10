@@ -1291,7 +1291,7 @@ const RAW_NOTICES = [
       'The **Rankings** of Classic Kingdom show only you, with your best play {not original}: this version is played alone.',
       '**Community** (rooms and chat with other players) cannot be played alone: its button shows a maintenance message {not original}.',
       'The **Limited-Time Challenge** shows its goals, but the product code of the original game (a Keyblade for KINGDOM HEARTS III on PS4 / Xbox One) is not issued: the button says it will be added in a later update {not original}.',
-      'The scrolling message of the x3 screen is ours {not original}: the original messages are not known. The help pages of the games were on a site that no longer exists.'] },
+      'The scrolling message of the x3 screen is ours {not original}: the original messages are not known. **How to Play** shows the original help text of each game, saved by the Internet Archive; its pictures were not saved.'] },
   { date: '12/09', tag: 'INFORMATION', title: 'Moogle Shop',
     body: ['The **Moogle Shop** opens with **Ver. 3.4.0**, after **story quest 881**, as in the original game. Before that it shows "No items available."',
       'Its rows follow the **original lineups** of your story period: the September 2019 list (Medals, Gems and traits for Jewels), traits for **Munny** from October 2020, the Evolve and EXP Medals for 10 Jewels from October 2020, and the last list of February 2021 (all seven Gems, Skill Medals, Kyroo). Sales, VIP weeks and **Trait Medals** appear in their original weeks; limits reset every week.',

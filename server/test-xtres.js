@@ -117,12 +117,28 @@ run('make_xtres_tables', () => {
   const n = makeXtres.main(dir, src);
   assert.deepStrictEqual(n, { lsiGame: 4, xtresMisc: 3 });
   const rows = JSON.parse(fs.readFileSync(path.join(dir, 'lsiGame.json'), 'utf8'));
-  assert.ok(rows.every((r) => r.helpUrl === ''));
+  assert.ok(rows.every((r) => r.helpUrl === ''), 'the test rows have no original help page name');
   assert.strictEqual(rows.find((r) => r.gameId === 301).explanation, 'Three.', 'placeholder -> group explanation');
   const misc = JSON.parse(fs.readFileSync(path.join(dir, 'xtresMisc.json'), 'utf8'));
   assert.deepStrictEqual(misc.map((m) => m.miscId), [1, 2000, 2001]);
   // source missing: the rows written before stay
   assert.deepStrictEqual(makeXtres.main(dir, path.join(dir, 'none')), { lsiGame: 4, xtresMisc: 3 });
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+run('help_page', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xtres-help-'));
+  fs.writeFileSync(path.join(dir, 'classic_FF.html'), '<html><head><link href="./css/a.css"></head><body><div><img src="./img/x.png" alt="GAME ONE" /><br /><h1>Do it!</h1><p>Press <<span class="alert04">UP</span>>.</p></div></body></html>');
+  let out = null;
+  const res = { writeHead: () => {}, end: (b) => { out = b.toString('utf8'); } };
+  const x = routesXtres({ player: {}, savePlayer: () => {}, send: () => {}, ret: () => ({}), serverTime: () => '', masterRows: () => [], addPresent: () => {}, helpDir: dir, log: () => {} });
+  assert.strictEqual(routesXtres.routeXtres('/web/xtres/help/classic_ff.html'), 'xtreshelp');
+  x.handle('xtreshelp', res, '/web/xtres/help/classic_ff.html', {});
+  assert.ok(out.includes('Do it!') && out.includes('GAME ONE') && !out.includes('<img') && !out.includes('css/a.css'));
+  x.handle('xtreshelp', res, '/web/xtres/help/classic_zz.html', {});
+  assert.ok(out.includes('not available'));
+  assert.strictEqual(makeXtres.helpUrlOf('http://help.sp.kingdomhearts.com/extress/classic_FF.html?=time2018090701'), 'http://api-s.sp.kingdomhearts.com/web/xtres/help/classic_FF.html');
+  assert.strictEqual(makeXtres.helpUrlOf(''), '');
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

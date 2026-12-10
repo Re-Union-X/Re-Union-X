@@ -25,6 +25,13 @@ const COMMUNITY_HTML = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta n
   + 'min-height:100vh;text-align:center}div{max-width:80%;font-size:5vw;line-height:1.4}b{color:#ffd54a}</style></head><body><div>'
   + '<b>Community</b> is not available.<br><br>Its rooms and chat were shared with other players, and this version is played alone.'
   + '<br><br>Classic Kingdom and the other x3 features work as usual.</div></body></html>';
+// «How to Play» of a Classic Kingdom game: lsiGame.helpUrl points here (make-xtres.js). The original pages
+// (help.sp.kingdomhearts.com/extress/classic_XX.html) are a local reference copy of their archived text
+// (deps.helpDir, never versioned); their pictures and style sheets were not archived: our style, the game name as title.
+const HELP_RE = /^\/web\/xtres\/help\/(classic_[a-z]{2})\.html$/i;
+const HELP_CSS = 'body{margin:0;background:#2b2b2b;color:#f2f2f2;font-family:sans-serif;font-size:3.4vw;line-height:1.4;padding:3vw 4vw}'
+  + 'h1{font-size:4.4vw;margin:0 0 2vw;color:#fff}.title{font-size:3.2vw;letter-spacing:.15em;color:#bbb;text-transform:uppercase;margin-bottom:2vw}'
+  + '.alert04{color:#ffd54a;font-weight:bold}p{margin:0}';
 const LSI_KEYS = { '/ranking/lsi': 'lsiRanking', '/ranking/lsi/own': 'lsiRanking', '/ranking/lsi/party': 'lsiRanking' };
 
 function routeXtres(p) {
@@ -37,6 +44,7 @@ function routeXtres(p) {
   if (p === '/lsi/code') return 'lsicode';
   if (p === '/system/serverstatus') return 'serverstatus';
   if (p === COMMUNITY_PAGE) return 'xtrescommunity';
+  if (HELP_RE.test(p)) return 'xtreshelp';
   return null;
 }
 
@@ -121,6 +129,25 @@ function routesXtres(deps) {
     return true;
   };
 
+  function helpPage(res, p) {
+    const fs = require('fs'), path = require('path');
+    const name = (p.match(HELP_RE) || [])[1];
+    let html = null;
+    try { html = fs.readFileSync(path.join(deps.helpDir || '', name.replace(/^classic_(..)$/i, (m, g) => `classic_${g.toUpperCase()}`) + '.html'), 'utf8'); } catch { /* missing */ }
+    let body;
+    if (html) {
+      const inner = (html.match(/<body[^>]*>([\s\S]*)<\/body>/i) || [, html])[1];
+      const alt = (inner.match(/<img[^>]*alt="([^"]*)"/i) || [])[1] || '';
+      body = `<div class="title">${alt}</div>` + inner.replace(/<img[^>]*>(<br \/>)?/gi, '');
+    } else {
+      body = '<h1>How to Play</h1><p>The help page of this game is not available.</p>';
+    }
+    const buf = Buffer.from(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${HELP_CSS}</style></head><body>${body}</body></html>`, 'utf8');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': buf.length });
+    res.end(buf);
+    return true;
+  }
+
   function handle(kind, res, p, body) {
     if (kind === 'xtrestop') return top(res);
     if (kind === 'boardnotice') return boardNotice(res);
@@ -131,6 +158,7 @@ function routesXtres(deps) {
     if (kind === 'lsicode') return code(res);
     if (kind === 'serverstatus') return serverStatus(res);
     if (kind === 'xtrescommunity') return communityPage(res);
+    if (kind === 'xtreshelp') return helpPage(res, p);
     return false;
   }
 
@@ -141,3 +169,4 @@ module.exports = routesXtres;
 module.exports.routeXtres = routeXtres;
 module.exports.TICKER = TICKER;
 module.exports.COMMUNITY_PAGE = COMMUNITY_PAGE;
+module.exports.HELP_RE = HELP_RE;
