@@ -1072,6 +1072,41 @@ try {
   const pc511 = dist(b511, e511, 2000);
   check(Math.abs(pc511(5) - 50) < 2.5 && Math.abs(pc511(6) - 40) < 2.5 && Math.abs(pc511(7) - 10) < 1.5, `I-421 B0511: ${pc511(5).toFixed(1)}/${pc511(6).toFixed(1)}/${pc511(7).toFixed(1)}`);
   check(page(b511, e511).includes('very likely'), 'I-421 B0511: nota sull abbinamento');
+  // --- 10-12 late: archived in-game Draw Probabilities pages (archive.org) + videos ---
+  const want = {
+    B0481: [30, 40, 30, /information\/draw\/663/], B0518: [30, 40, 30, /draw\/699/], B0517: [30, 40, 30, /draw\/700/],
+    B0384: [85, 10, 5, /draw\/566/], B0394: [80, 10, 10, /draw\/575/], B0397: [80, 10, 10, /draw\/578/], B0428: [80, 10, 10, /draw\/609/],
+    B0298: [90, 10, 0, /draw\/562/], B0354: [90, 10, 0, /draw\/500/], B0524: [30, 40, 30, /6tLKLBqS37w/], B0682: [30, 40, 30, /DFo_N7FWuzo/],
+    B0542: [30, 40, 30, /HmlA-uYwOy4/], B0495: [30, 40, 30, /04U3D0qlfPM/], B0752: [0, 70, 30, /S2aUJCFgoKk/],
+  };
+  for (const [rid, [w5, w6, w7, src]] of Object.entries(want)) {
+    const b = cat.banners.find((x) => x.rowId === rid);
+    check(b.rarityOdds && !b.oddsDeduced && src.test(b.oddsSource), `I-421 ${rid}: campi del catalogo`);
+    const ex = gd.expandPool(b, cat, b.start);
+    const pc = dist(b, ex, 3000, genSlots(b));
+    check(Math.abs(pc(5) - w5) < 2.5 && Math.abs(pc(6) - w6) < 2.5 && Math.abs(pc(7) - w7) < 2,
+      `I-421 ${rid}: slot generali ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)} (atteso ${w5}/${w6}/${w7})`);
+  }
+  // [Guaranteed A] 7★ 50 / 6★ 50 on the list slots of B0481 / B0517 / B0518 / B0682 (was: always 7★)
+  for (const rid of ['B0481', 'B0517', 'B0518', 'B0682']) {
+    const b = cat.banners.find((x) => x.rowId === rid), ex = gd.expandPool(b, cat, b.start);
+    const s = b.guarantee.slots.find((x) => x.kind === 'list');
+    const c = firstStar(b, ex, s.slot, 4000);
+    check(Math.abs(100 * (c[7] || 0) / 4000 - 50) < 4 && Math.abs(100 * (c[6] || 0) / 4000 - 50) < 4,
+      `I-421 ${rid}: slot A ${(100 * (c[6] || 0) / 4000).toFixed(1)}/${(100 * (c[7] || 0) / 4000).toFixed(1)}`);
+  }
+  // featured weights read on the archived pages, attribution notes
+  check(JSON.stringify(cat.banners.find((x) => x.rowId === 'B0384').oddsWeights) === '[["kh iii riku [ex+]",51.68]]', 'I-421 B0384: peso di KH III Riku [EX+]');
+  check(JSON.stringify(cat.banners.find((x) => x.rowId === 'B0428').oddsWeights) === '[["sn - kh iii kairi a",34]]', 'I-421 B0428: peso di Kairi');
+  const b728 = cat.banners.find((x) => x.rowId === 'B0728'), e728 = gd.expandPool(b728, cat, b728.start);
+  const pc728 = dist(b728, e728, 1000, genSlots(b728));
+  check(pc728(7) > 99 && page(b728, e728).includes('not proven'), `I-421 B0728: slot generali 7★ ${pc728(7).toFixed(1)} e nota`);
+  for (const rid of ['B0521', 'B0522']) {
+    const b = cat.banners.find((x) => x.rowId === rid), ex = gd.expandPool(b, cat, b.start);
+    const pc = dist(b, ex, 2000);
+    check(Math.abs(pc(5) - 50) < 3 && Math.abs(pc(6) - 40) < 3 && Math.abs(pc(7) - 10) < 2 && page(b, ex).includes('which one was opened'),
+      `I-421 ${rid}: ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)} e nota`);
+  }
 } catch (err) { errors.push(`I-421: eccezione ${err.stack}`); }
 
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
