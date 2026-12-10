@@ -840,9 +840,11 @@ try {
   for (const rid of ['B0711', 'B0712', 'B0662', 'B0663', 'B0731', 'B0732', 'B0745', 'B0746', 'B0786', 'B0787', 'B0800', 'B0801']) {
     const b = cat.banners.find((x) => x.rowId === rid);
     if (!b) { errors.push(`I-421 ${rid}: banner assente`); continue; }
-    const deduced = !['B0711', 'B0712'].includes(rid);
+    // Spooky Cookies B0731/B0732: own page found (video mxzhlXwxr-M 2:09), original; their featured weight stays deduced
+    const deduced = !['B0711', 'B0712', 'B0731', 'B0732'].includes(rid);
+    const SRC = { B0711: /D7TqRPBGpCI/, B0712: /D7TqRPBGpCI/, B0731: /mxzhlXwxr-M/, B0732: /mxzhlXwxr-M/ };
     check(JSON.stringify(b.rarityOdds) === '[[5,50],[6,40],[7,10]]' && b.boostPct === 10 && !!b.oddsDeduced === deduced
-      && (deduced ? /DEDUCED/.test(b.oddsSource) : /D7TqRPBGpCI/.test(b.oddsSource)), `I-421 ${rid}: campi del catalogo`);
+      && (deduced ? /DEDUCED/.test(b.oddsSource) : SRC[rid].test(b.oddsSource)), `I-421 ${rid}: campi del catalogo`);
     const ex = gd.expandPool(b, cat, b.start);
     check([5, 6, 7].every((r) => (ex.pool[r] || []).length), `I-421 ${rid}: pool con 5★, 6★ e 7★`);
     const fw = FEAT[rid] ? (b.oddsWeights.find(([p]) => p === FEAT[rid]) || [])[1] : null;
@@ -867,8 +869,19 @@ try {
   const pc667 = dist(b667, e667, 4000, (i) => i > 0);
   check(Math.abs(pc667(5) - 80) < 3 && Math.abs(pc667(6) - 10) < 2.5 && Math.abs(pc667(7) - 10) < 2.5, `I-421 B0667: slot liberi ${pc667(5).toFixed(1)}/${pc667(6).toFixed(1)}/${pc667(7).toFixed(1)}`);
   check(page(b667, e667).includes('Rarity odds of this draw: original'), 'I-421 B0667: Details «original»');
-  // 2019 Ticket Draws unchanged
-  for (const rid of ['B0536', 'B0537', 'B0577', 'B0578']) check(!cat.banners.find((x) => x.rowId === rid).rarityOdds, `I-421 ${rid}: invariato`);
+  // Ticket Draw Mar.-Apr. 2019 B0488/B0489 (video S48XkCG8tOI 6:13-6:25): original 5★ 50 / 6★ 42 / 7★ 8, no per-Medal weights
+  for (const rid of ['B0488', 'B0489']) {
+    const b = cat.banners.find((x) => x.rowId === rid);
+    check(JSON.stringify(b.rarityOdds) === '[[5,50],[6,42],[7,8]]' && b.boostPct === 10 && !b.oddsDeduced && !b.oddsWeights
+      && /S48XkCG8tOI/.test(b.oddsSource), `I-421 ${rid}: campi del catalogo`);
+    const ex = gd.expandPool(b, cat, b.start);
+    check([5, 6, 7].every((r) => (ex.pool[r] || []).length), `I-421 ${rid}: pool con 5★, 6★ e 7★`);
+    const pc = dist(b, ex, b.lotCount === 1 ? 20000 : 2000);
+    check(Math.abs(pc(5) - 50) < 2.5 && Math.abs(pc(6) - 42) < 2.5 && Math.abs(pc(7) - 8) < 1.5, `I-421 ${rid}: distribuzione ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)}`);
+    check(page(b, ex).includes('Rarity odds of this draw: original'), `I-421 ${rid}: testo Details`);
+  }
+  // the other 2019 Ticket Draws unchanged
+  for (const rid of ['B0478', 'B0536', 'B0537', 'B0577', 'B0578']) check(!cat.banners.find((x) => x.rowId === rid).rarityOdds, `I-421 ${rid}: invariato`);
 } catch (err) { errors.push(`I-421: eccezione ${err.stack}`); }
 
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
