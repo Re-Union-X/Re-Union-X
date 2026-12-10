@@ -50,13 +50,17 @@ function parseIssues(md) {
     if (!m) return;
     const cells = m[2].split(' | ').map((c) => c.trim());
     const closed = part.startsWith('closed');
-    const status = closed ? 'CLOSED' : plain(cells[0]);
+    // a row moved from the Open tables keeps its status text in the Proof cell («Status: CLOSED 09-12 (...) · ...», 10-12-2026):
+    // read it back, so the post keeps its Status field (a status that is not a closed word still counts as CLOSED there)
+    const moved = closed && (cells[2] || '').match(/^Status: (.+?)(?: · |$)/);
+    const status = closed ? (moved ? plain(moved[1]) : 'CLOSED') : plain(cells[0]);
     const rowArea = closed ? plain(cells[0]) : area;
     const body = cells[1] || '';
     const t = body.match(/^\*\*(.+?)\*\*\s*/);
     const title = plain(t ? t[1] : body.split(/[.(:]/)[0]).slice(0, 200);
     const details = plain(t ? body.slice(t[0].length) : body);
-    out.set(m[1], { id: m[1], status, group: group(status), area: rowArea, title, details, line: i + 1 });
+    const g = group(status);
+    out.set(m[1], { id: m[1], status, group: closed && g !== 'OBSOLETE' ? 'CLOSED' : g, area: rowArea, title, details, line: i + 1 });
   });
   return out;
 }

@@ -23,6 +23,16 @@ assert.deepStrictEqual(actions(r, {}).map((t) => `${t.act}:${t.r.id}`), ['post:I
 const h7 = actions(r, {}).find((t) => t.r.id === 'I-7').h;
 const have = { 'I-7': { group: 'ON HOLD', hash: h7, name: 'I-7 · Seven' }, 'I-2': { group: 'OPEN', hash: 'x', name: 'I-2 · Two' } };
 assert.deepStrictEqual(actions(r, have).map((t) => `${t.act}:${t.r.id}`), ['tag:I-2', 'post:I-9']);
+// a row moved from the Open tables to Closed (10-12-2026) keeps its status text from «Status: ...» in Proof: same post
+// message as before the move, so no edit; a «BY DESIGN» status counts as CLOSED, an OBSOLETE one stays OBSOLETE
+const before = parseIssues(['## Open', '### Shop', '| ID | Status | Title | Detail | Proof |', '|---|---|---|---|---|',
+  '| I-5 | CLOSED 09-12 (rev 1) | **Five** text | [n](a) | p |'].join('\n')).get('I-5');
+const movedMd = ['## Closed', '| ID | Area | Title | Proof |', '|---|---|---|---|',
+  '| I-5 | Shop | **Five** text | Status: CLOSED 09-12 (rev 1) · Detail: [n](a) · p |',
+  '| I-4 | Medals | **Four** | Status: BY DESIGN 02-12 (x) · - |', '| I-3 | Medals | **Three** | Status: OBSOLETE (dup) |'].join('\n');
+const moved = parseIssues(movedMd);
+assert.deepStrictEqual(postMessage({ ...moved.get('I-5'), line: 0 }, ''), postMessage({ ...before, line: 0 }, ''));
+assert.deepStrictEqual([moved.get('I-4').group, moved.get('I-3').group], ['CLOSED', 'OBSOLETE']);
 console.log('test-sync-issues OK');
 
 // main() against a fake Discord (I-253): a post deleted by hand is posted again, a deleted first message is sent again
