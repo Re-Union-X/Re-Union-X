@@ -58,6 +58,24 @@ run('remap_sane_against_master', () => {
   for (const [id] of jv.REMAP) assert.ok(byId.has(id), `${id} is a burst row`);
   for (const m of jv.COPIED) assert.ok(!served.has(jv.copyId(m)), `copy ${jv.copyId(m)} is not a served motion`);
 });
+run('medal_detail_voice', () => {
+  // SN++ FF7R Cloud (remap 13956 -> voice 503003957, benched 10-12), Illustrated Xemnas (voiced 11226 -> 503001227),
+  // Antique Bomb (excluded borrowed row: no voice), Illustrated Kairi (JP-only 31086 -> 503031087), a plain medal
+  const burst = [{ burstId: 3001966, motionId: 12456 }, { burstId: 3000763, motionId: 11226 }, { burstId: 3001630, motionId: 10656 },
+    { burstId: 3000698, motionId: 15011 }, { burstId: 11, motionId: 10145 }];
+  const medals = [3001966, 3000763, 3001630, 3000698, 11].map((b, i) => ({ medalId: i + 1, burstId: b, voice: 0 }));
+  assert.deepStrictEqual(jv.servedMedalRows(medals, burst, true).map((m) => m.voice), [503003957, 503001227, 0, 503031087, 0]);
+  assert.strictEqual(jv.servedMedalRows(medals, burst, false), medals, 'off: untouched');
+  assert.strictEqual(medals[0].voice, 0, 'input not mutated');
+});
+run('detail_voices_are_in_the_resources', () => {
+  const dir = 'D:/Progetto_Restauro_KH_UX/stage_gen/files/audio';
+  if (!fs.existsSync(dir)) return;
+  const have = new Set(fs.readdirSync(dir));
+  const miss = jv.COPIED.map(jv.voiceOf).filter((v) => v && !have.has(`${v}.akb`));
+  assert.strictEqual(jv.COPIED.map(jv.voiceOf).filter(Boolean).length, jv.COPIED.length - 3, 'all but 10655 / 10656 / 10686');
+  assert.deepStrictEqual(miss, [], 'every voice AKB is in the generated resources');
+});
 run('signature_follows_the_list', () => {
   assert.ok(jv.SIGNATURE > 1, 'a list with a remap never signs like the 09-12 one (1)');
 });

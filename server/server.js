@@ -753,7 +753,9 @@ function servedMasterRowsBase(name, realMs) {
   // (medal-boost.js supernovaRoots); master_data keeps groupId = «copy of» for the server's own readers
   if (name === 'medal') {
     const roots = supernovaGroups();
-    return rows.map((r) => (roots.has(r.medalId) ? { ...r, groupId: roots.get(r.medalId) } : r));
+    const grouped = rows.map((r) => (roots.has(r.medalId) ? { ...r, groupId: roots.get(r.medalId) } : r));
+    // optional Japanese voices (jp-voices.js, user 10-12-2026): the Medal detail plays the medal's JP voice line
+    return jpVoices.servedMedalRows(grouped, masterRows('burst'), JP_VOICES);
   }
   // drawMedalType: bannerUrl/detailUrl sono percorsi (server/make-banners.js); l'indirizzo http si
   // aggiunge qui (max 128 byte, strncpy del client)
