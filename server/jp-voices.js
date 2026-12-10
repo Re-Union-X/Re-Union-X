@@ -4,14 +4,17 @@
 // rows point at the copy. Off (default): the master rows as they are.
 'use strict';
 const JP_VOICE_OFFSET = 20000;
-const MOTIONS = require('./jp_voice_motions.json').motions;
+const LIST = require('./jp_voice_motions.json');
+const MOTIONS = LIST.motions;
 const VOICED = new Set(MOTIONS);
+// rows of medals that borrow another character's voiced animation keep the worldwide motion (user 09-12-2026)
+const EXCLUDED = new Set(LIST.excludedBursts || []);
 const copyId = (m) => m + JP_VOICE_OFFSET;
 
 /** burst rows as served: on -> the voiced motions on their JP copy (new row objects); off -> the same array */
 function servedBurstRows(rows, on) {
   if (!on) return rows;
-  return rows.map((r) => (VOICED.has(r.motionId) ? { ...r, motionId: copyId(r.motionId) } : r));
+  return rows.map((r) => (VOICED.has(r.motionId) && !EXCLUDED.has(r.burstId) ? { ...r, motionId: copyId(r.motionId) } : r));
 }
 
-module.exports = { JP_VOICE_OFFSET, MOTIONS, copyId, servedBurstRows };
+module.exports = { JP_VOICE_OFFSET, MOTIONS, EXCLUDED, copyId, servedBurstRows };

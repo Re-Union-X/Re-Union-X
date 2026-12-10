@@ -19,6 +19,24 @@ run('module_on_remaps', () => {
   assert.strictEqual(rows[0].motionId, 11226, 'input not mutated');
   assert.strictEqual(out[1], rows[1], 'unlisted rows kept as they are');
 });
+run('module_on_keeps_excluded_rows', () => {
+  // Antique Bomb +5 (Illustrated Timeless River Sora) borrows Mickey's voiced 10656: no voice
+  const r = [{ burstId: 3001630, motionId: 10656 }, { burstId: 10656, motionId: 10656 }];
+  const out = jv.servedBurstRows(r, true);
+  assert.deepStrictEqual(out.map((x) => x.motionId), [10656, 30656]);
+  assert.strictEqual(out[0], r[0]);
+});
+run('excluded_rows_are_voiced_motions', () => {
+  assert.strictEqual(jv.EXCLUDED.size, 17);
+  const dir = path.join(__dirname, 'master_data', 'burst.json');
+  if (!fs.existsSync(dir)) return;
+  const b = JSON.parse(fs.readFileSync(dir, 'utf8'));
+  const byId = new Map((Array.isArray(b) ? b : Object.values(b)).map((x) => [x.burstId, x]));
+  for (const id of jv.EXCLUDED) {
+    assert.ok(byId.has(id), `${id} is a burst row`);
+    assert.ok(jv.MOTIONS.includes(byId.get(id).motionId), `${id} uses a voiced motion`);
+  }
+});
 run('list_sane', () => {
   const m = jv.MOTIONS;
   assert.strictEqual(jv.JP_VOICE_OFFSET, 20000);

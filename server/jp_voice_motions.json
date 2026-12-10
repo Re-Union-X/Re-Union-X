@@ -62,5 +62,25 @@
   12986,
   13156,
   13286
+ ],
+ "excludedNote": "Burst rows that keep the worldwide motion with the option on: the voice belongs to the animation character only (user 09-12-2026). Borrowed animations: Antique Bomb (Illustrated Timeless River Sora, Mickey motion 10656), Extreme Arcana (Key Art #18, TWEWY Art 3; Cloud 11876), Dextrous Dance (Prime Mrs. Incredible; Riku 12376), Nature's Gift III (Supernova HD Xion, SN/SN+ KH III Xion A; Kairi 12236), Curious Cubes (SN++ KH III Sorcerer; Vexen 12486), Shining Surge of Prime KH II Yuffie (King Mickey 12826). Aerial Blitz (HD Invi/Aced/Gula EX+, 12586): each Foreteller had an own JP voice (JP motions 12586/12706/12716), muted until mapped.",
+ "excludedBursts": [
+  3001551,
+  3001552,
+  3001591,
+  3001592,
+  3001594,
+  3001597,
+  3001598,
+  3001606,
+  3001607,
+  3001630,
+  3001631,
+  3001639,
+  3001640,
+  3001664,
+  3001864,
+  3001865,
+  3001970
  ]
 }
