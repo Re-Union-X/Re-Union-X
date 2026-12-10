@@ -915,6 +915,22 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
   check(all.report.stopgaps.length === 0, `real build: stopgap objectives ${JSON.stringify(all.report.stopgaps)}`);
   const mog = all.index.entries.find((e) => e.key === 'mog');
   check(mog && mog.stageIds.length === 5, 'MOG: 5 stages');
+  // I-418 (tester 10-12): every enemy of a Kupo quest drops its Kupo material (x1 / x2), the keyblade quest keeps row 1
+  for (const key of ['mog', 'mog-weekend']) {
+    const en = all.index.entries.find((e) => e.key === key);
+    [[1, 43], [2, 44], [3, 45], [4, 46]].forEach(([i, mat]) => {
+      const st = en.stages[i], rows = st.dropRewardIds.map((id) => all.rewardRows.find((r) => r.rewardId === id));
+      const map = all.maps.find((m) => m.stageId === st.stageId);
+      check(rows.length === 2 && rows.every((r) => r.type[0] === 5 && r.id[0] === mat) && rows.map((r) => r.num[0]).sort().join() === '1,2'
+        && map.enemies.flat().every((x) => st.dropRewardIds.includes(x.reward)) && st.dropRewardIds.includes(map.targetReward),
+        `${key}: ${st.quest} drops material ${mat} x1 / x2 from every enemy`);
+    });
+    check(en.stages[0].dropRewardIds.length === 0, `${key}: the keyblade quest has no drops`);
+    check(en.stages.slice(1).every((st) => st.dropRewardIds.every((id) => id >= 979900 && id <= 979989)), `${key}: Kupo drop rows in the questDrops block (no renumbering of the other entries)`);
+  }
+  const kupoStages = new Set(all.index.entries.filter((e) => e.key === 'mog' || e.key === 'mog-weekend').flatMap((e) => e.stageIds.slice(1)));
+  check(all.index.entries.flatMap((e) => e.stages).filter((st) => !kupoStages.has(st.stageId)).every((st) => st.dropRewardIds.every((id) => id < 979900)),
+    'I-418: no other quest uses the questDrops block');
   // every period (Task 7): stable ids of the period-4 entries, dates in the index, row counts
   check(['cid-mon', 'mog', 'evolve-legendary', 'skill-exp', 'vip-medal'].every((k) => all.index.entries.find((e) => e.key === k).stageIds[0]
     === 970000 + (real.entries.find((e) => e.key === k).evStageId - 7000) * 10), 'real build: period-4 stage ids unchanged');

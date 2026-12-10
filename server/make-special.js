@@ -5,7 +5,7 @@
 //   picked by catalogue `series` or `quest` name, family, periods, days, vip, replacedBy, removed, resetGroup, useAp?,
 //   rewards? (objective rewards that replace the catalogue ones, e.g. the «(See table)» VIP quests), objectives?
 //   ({quest: reconstructed «text -> reward» lines} for a catalogue quest without any or with a typo), from? / to?
-//   (days inside the periods, copied into the index), drops);
+//   (days inside the periods, copied into the index), drops, questDrops? ({quest: drops} for one quest of the entry));
 //   plus campaignSets / campaigns: the content of the 121 WW week-limited VIP campaigns (Task 12, campaignEntries below);
 //   plus weekly: the week versions of the recurring VIP sets (round 17, weeklyEntries below; catalogue
 //   `vip_recurring_weekly`, evStage ids from 7700);
@@ -89,6 +89,9 @@ const DUMMY_FLAVOR = 'A training dummy that never falls. Test your Medals and sp
 // CP chests of path B: one reward row (id fixed, own range) with one prize type 8 (special gauge, 1 gauge = 10000) of
 // 60000, the largest original CP chest (row 82); count = ceil(largest keyblade maxBurstGauge x 10000 / 60000)
 const CP_REWARD_ID = REWARD_LAST, CP_PER_CHEST = 60000, GAUGE_UNIT = 10000;
+// I-418: the reward rows of the entries' questDrops live in their own block below the CP row, so adding one does not
+// renumber the drop rows of the entries after it (the maps of the other quests keep their rows)
+const QUEST_DROP_FIRST = 979900, QUEST_DROP_LAST = 979989;
 
 const num = (s) => parseInt(String(s || '').replace(/,/g, ''), 10) || 0;
 // «12 / 20 / 30» -> 12 (tier I), «zero» -> 0
@@ -772,7 +775,12 @@ function build(rules, catalogue, masterRows, look = {}) {
     // any (Keyblade Materials: Divine Rose) or with a typo the objective codes cannot read
     const quests = en.questObjs || (en.quests ? en.quests.map((n) => catalogue.quests.find((q) => q.quest === n)).filter(Boolean)
       : catalogue.quests.filter((q) => (en.series || []).includes(q.series)))
-      .map((q) => (en.objectives && en.objectives[q.quest] ? { ...q, objectives: en.objectives[q.quest] } : q));
+      .map((q) => (en.objectives && en.objectives[q.quest] ? { ...q, objectives: en.objectives[q.quest] } : q))
+      // per-quest drops (entry questDrops {quest name: [drops]}): the Kupo quests of «mog» drop their own Kupo material
+      // from every enemy (I-418); the other quests of the entry keep the entry's drops
+      .map((q) => (en.questDrops && en.questDrops[q.quest] ? { ...q, _drops: en.questDrops[q.quest], _questDrop: true } : q));
+    const strayDrops = Object.keys(en.questDrops || {}).filter((n) => !quests.some((q) => q.quest === n));
+    if (strayDrops.length) throw new Error(`special: ${en.key}: questDrops for quests the entry does not pick: ${strayDrops.join(', ')}`);
     const stray = Object.keys(en.objectives || {}).filter((n) => !quests.some((q) => q.quest === n));
     if (stray.length) throw new Error(`special: ${en.key}: objectives for quests the entry does not pick: ${stray.join(', ')}`);
     if (!quests.length || (en.quests && quests.length !== en.quests.length)) throw new Error(`special: ${en.key}: quests not found in the catalogue`);
@@ -794,20 +802,23 @@ function build(rules, catalogue, masterRows, look = {}) {
     const useAp = quests.map((q, i) => (q._ap !== undefined ? q._ap : en.useAp && en.useAp[i] !== undefined ? en.useAp[i] : en.useAp ? en.useAp[0] : apOf(q.ap)));
     // one reward row per distinct drop of the entry; campaign quests carry their own drops (q._drops)
     const own = new Map();
-    const dropRow = (d) => {
-      const k = `${d.type}:${d.id}:${d.num || 1}`;
+    const dropRow = (d, questDrop = false) => {
+      const k = `${questDrop ? 'q' : ''}${d.type}:${d.id}:${d.num || 1}`;
       if (own.has(k)) return own.get(k);
       if ((d.type === 3 && !medals.has(d.id)) || (d.type === 5 && !materials.has(d.id)) || ![3, 5].includes(d.type)) {
         throw new Error(`special: ${en.key}: drop ${JSON.stringify(d)} not in the medal/material table`);
       }
-      const rewardId = REWARD_FIRST + rewardRows.length;
+      const rewardId = questDrop ? QUEST_DROP_FIRST + rewardRows.filter((r) => r.rewardId >= QUEST_DROP_FIRST && r.rewardId <= QUEST_DROP_LAST).length
+        : REWARD_FIRST + rewardRows.filter((r) => r.rewardId < QUEST_DROP_FIRST).length;
+      if (questDrop && rewardId > QUEST_DROP_LAST) throw new Error(`special: ${en.key}: more than ${QUEST_DROP_LAST - QUEST_DROP_FIRST + 1} questDrops rows`);
+      if (!questDrop && rewardId >= QUEST_DROP_FIRST) throw new Error(`special: ${en.key}: drop rows reach the questDrops block ${QUEST_DROP_FIRST}`);
       rewardRows.push({ rewardId, validReward: 1, display: [1], type: [d.type], id: [d.id], assignSkillType: [0], assignSkillId: [0],
         assignSkillLv: [0], num: [d.num || 1], odds: [10000] });
       own.set(k, rewardId);
       return rewardId;
     };
-    const entryDropIds = (en.drops || []).map(dropRow);
-    const stageDrops = quests.map((q) => (q._drops ? q._drops.map(dropRow) : entryDropIds));
+    const entryDropIds = (en.drops || []).map((d) => dropRow(d));
+    const stageDrops = quests.map((q) => (q._drops ? q._drops.map((d) => dropRow(d, !!q._questDrop)) : entryDropIds));
     const dropRewardIds = [...new Set([...entryDropIds, ...stageDrops.flat()])];
     const stages = quests.map((q, i) => ({ ...stageRow(stageIdOf(en.evStageId, i), q, useAp[i], en.rewards), dropRewardIds: stageDrops[i] }));
     // first-clear item of a quest (entry clearItems {quest name: {type, id, num}}): the keyblade of «A New Keyblade: Moogle
