@@ -1125,7 +1125,7 @@ def build_catalog(inputs):
     for o in inputs['overrides']:
         if o.get('field') == 'pity_label':
             labels[o['row_id']]['pity_label'] = o['value']
-        elif o.get('field') in ('price', 'draw_size', 'rarity_mix', 'start_pt', 'end_pt', 'preset', 'slot', 'boosted', 'bonus', 'day_limit', 'total_limit', 'featured', 'pity', 'max_skill', 'not_reproduced', 'skill', 'variant_of', 'rarity_odds', 'odds_weights', 'boost_pct'):
+        elif o.get('field') in ('price', 'draw_size', 'rarity_mix', 'start_pt', 'end_pt', 'preset', 'slot', 'boosted', 'bonus', 'day_limit', 'total_limit', 'featured', 'pity', 'max_skill', 'not_reproduced', 'skill', 'variant_of', 'rarity_odds', 'odds_weights', 'boost_pct', 'odds_kind'):
             ov[o['row_id']][o['field']] = o['value']
             ov_src[o['row_id']][o['field']] = o.get('source') or 'override'
 
@@ -1243,7 +1243,10 @@ def build_catalog(inputs):
             # I-420: original rarity odds of the draw (in-game Draw Probabilities page), per-Medal weights, boosted share
             **({'rarityOdds': rarity_odds(ov[rid]['rarity_odds']), 'oddsWeights': odds_weights((ov.get(rid) or {}).get('odds_weights')),
                 'boostPct': float(ov[rid]['boost_pct']) if (ov.get(rid) or {}).get('boost_pct') else None,
-                'oddsSource': ov_src[rid]['rarity_odds']} if (ov.get(rid) or {}).get('rarity_odds') else {}),
+                'oddsSource': ov_src[rid]['rarity_odds'],
+                # I-421: odds deduced from banners of the same format (field odds_kind «deduced»), not read on this banner
+                **({'oddsDeduced': True} if (ov.get(rid) or {}).get('odds_kind') == 'deduced' else {})}
+               if (ov.get(rid) or {}).get('rarity_odds') else {}),
         })
     # nomi di vetrina e garanzia -> chiavi di `medals` (alias, redirect, famiglie SN)
     debut = {}

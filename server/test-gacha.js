@@ -813,11 +813,63 @@ try {
   // the x10 pity: «Get 7★ SN++ - Illus. Santa Sora within 10 draws!» (banner art): pityStar 7
   const b759 = cat.banners.find((x) => x.rowId === 'B0759');
   check(b759.guarantee.pityStar === 7 && b759.guarantee.pity === 10, 'I-420 B0759: pity 10 a 7★');
-  // a banner without rarityOdds keeps the reconstructed rule
-  const b746 = cat.banners.find((x) => x.rowId === 'B0746'), e746 = gd.expandPool(b746, cat, b746.start);
-  check(!b746.rarityOdds && gd.slotOdds(b746, e746)[1].map((o) => `${o.rare}:${o.pct}`).join(' ') === '5:96 6:4', 'I-420 B0746: regola ricostruita invariata');
-  check(gd.boostChanceOf(b746) === gd.BOOST_SMALL_CHANCE, 'I-420 B0746: boosted 5% ricostruito');
+  // a banner without rarityOdds keeps the reconstructed rule (I-421: B0746 has deduced odds now; a 2019 Ticket Draw has none)
+  const b537 = cat.banners.find((x) => x.rowId === 'B0537'), e537 = gd.expandPool(b537, cat, b537.start);
+  check(!b537.rarityOdds && gd.slotOdds(b537, e537)[1].map((o) => `${o.rare}:${o.pct}`).join(' ') === '5:96 6:4', 'I-420 B0537: regola ricostruita invariata');
+  check(gd.boostChanceOf(b537) === gd.BOOST_SMALL_CHANCE, 'I-420 B0537: boosted 5% ricostruito');
 } catch (err) { errors.push(`I-420: eccezione ${err.stack}`); }
+
+// I-421: Ticket Draw Sept. 2020 (video D7TqRPBGpCI 0:45) original 50/40/10; Imitation Medal Deal May 2020 (video 8_QkiRrRzio
+// ~16:25, [General]) original 80/10/10 on the slots that are not guaranteed; the other Ticket Draws / Deals of 2020-21 deduced
+try {
+  const cat = gd.loadCatalog(require('path').join(__dirname, 'game_data', 'gacha_catalog.json'));
+  const page = (b, ex) => g.detailPage(b, ex, new Map(), { storyQuest: 979, storyDay: b.start, sizes: new Set([1, 3, 10]), show: new Set(), shown: new Set() });
+  const dist = (b, ex, n = 3000, only = null) => {
+    const c = {}; let tot = 0;
+    for (let k = 0; k < n; k++) {
+      gd.rollDraw(b, ex, Math.random, { draws: 0, sinceFeatured: 0 }, {}).medalIds.forEach((id, i) => {
+        if (only && !only(i)) return;
+        const r = ex.medalInfo.get(id).rare; c[r] = (c[r] || 0) + 1; tot++;
+      });
+    }
+    return (r) => (100 * (c[r] || 0)) / tot;
+  };
+  const DED = 'Rarity odds deduced from the Ticket Draws of Sept. 2020 and Holiday 2020 (same format), whose original odds are known.';
+  const FEAT = { B0731: 'sn++ - halloween sora', B0732: 'sn++ - halloween sora', B0745: 'sn++ - kh ii king mickey', B0746: 'sn++ - kh ii king mickey',
+    B0786: 'sn++ - illus. marluxia', B0787: 'sn++ - illus. marluxia', B0800: 'sn++ - kh iii anti-aqua', B0801: 'sn++ - kh iii anti-aqua' };
+  for (const rid of ['B0711', 'B0712', 'B0662', 'B0663', 'B0731', 'B0732', 'B0745', 'B0746', 'B0786', 'B0787', 'B0800', 'B0801']) {
+    const b = cat.banners.find((x) => x.rowId === rid);
+    if (!b) { errors.push(`I-421 ${rid}: banner assente`); continue; }
+    const deduced = !['B0711', 'B0712'].includes(rid);
+    check(JSON.stringify(b.rarityOdds) === '[[5,50],[6,40],[7,10]]' && b.boostPct === 10 && !!b.oddsDeduced === deduced
+      && (deduced ? /DEDUCED/.test(b.oddsSource) : /D7TqRPBGpCI/.test(b.oddsSource)), `I-421 ${rid}: campi del catalogo`);
+    const ex = gd.expandPool(b, cat, b.start);
+    check([5, 6, 7].every((r) => (ex.pool[r] || []).length), `I-421 ${rid}: pool con 5★, 6★ e 7★`);
+    const fw = FEAT[rid] ? (b.oddsWeights.find(([p]) => p === FEAT[rid]) || [])[1] : null;
+    check(FEAT[rid] ? fw === 10.69 && /featured weight deduced from Holiday 2020/.test(b.oddsSource) : !b.oddsWeights.some(([, w]) => w > 1), `I-421 ${rid}: pesi`);
+    const pc = dist(b, ex, b.lotCount === 1 ? 20000 : 2000);
+    check(Math.abs(pc(5) - 50) < 2.5 && Math.abs(pc(6) - 40) < 2.5 && Math.abs(pc(7) - 10) < 1.5, `I-421 ${rid}: distribuzione ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)}`);
+    const pg = page(b, ex);
+    check(deduced ? pg.includes(DED) && pg.includes('10% per eligible Medal (deduced)') && !pg.includes('Rarity odds of this draw: original')
+      : pg.includes('Rarity odds of this draw: original') && pg.includes('10% per eligible Medal (original)'), `I-421 ${rid}: testo Details`);
+  }
+  // B0667: the free slots 80/10/10 (original), the guaranteed list slot (slot 0) still one of its listed Medals at 6★
+  const b667 = cat.banners.find((x) => x.rowId === 'B0667');
+  check(JSON.stringify(b667.rarityOdds) === '[[5,80],[6,10],[7,10]]' && !b667.oddsDeduced && /8_QkiRrRzio/.test(b667.oddsSource), 'I-421 B0667: campi del catalogo');
+  const e667 = gd.expandPool(b667, cat, b667.start);
+  const listIds = new Set(Object.values(e667.slotNames[0] || []).flatMap((x) => Object.values(x[2] || {}).flat()));
+  let listOk = true;
+  for (let k = 0; k < 500; k++) {
+    const id = gd.rollDraw(b667, e667, Math.random, { draws: 0, sinceFeatured: 0 }, {}).medalIds[0];
+    if (!listIds.has(id)) listOk = false;
+  }
+  check(listOk, 'I-421 B0667: slot garantito 0 sempre una medaglia della lista');
+  const pc667 = dist(b667, e667, 4000, (i) => i > 0);
+  check(Math.abs(pc667(5) - 80) < 3 && Math.abs(pc667(6) - 10) < 2.5 && Math.abs(pc667(7) - 10) < 2.5, `I-421 B0667: slot liberi ${pc667(5).toFixed(1)}/${pc667(6).toFixed(1)}/${pc667(7).toFixed(1)}`);
+  check(page(b667, e667).includes('Rarity odds of this draw: original'), 'I-421 B0667: Details «original»');
+  // 2019 Ticket Draws unchanged
+  for (const rid of ['B0536', 'B0537', 'B0577', 'B0578']) check(!cat.banners.find((x) => x.rowId === rid).rarityOdds, `I-421 ${rid}: invariato`);
+} catch (err) { errors.push(`I-421: eccezione ${err.stack}`); }
 
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
 console.log('OK: gacha');

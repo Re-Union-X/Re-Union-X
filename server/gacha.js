@@ -582,6 +582,9 @@ function skillSection(banner, skillNames) {
 const NOT_REPRODUCED = 'This guarantee is not reproduced yet.';
 // I-420: banners whose in-game Draw Probabilities page is known (catalogue rarityOdds, from footage of the time)
 const ODDS_ORIGINAL = 'Rarity odds of this draw: original (the in-game Draw Probabilities page, seen in a video of the time).';
+// I-421: banners of the same format whose own page was not found (catalogue oddsDeduced)
+const ODDS_DEDUCED = 'Rarity odds deduced from the Ticket Draws of Sept. 2020 and Holiday 2020 (same format), whose original odds are known.';
+const oddsNote = (banner) => (banner.oddsDeduced ? ODDS_DEDUCED : ODDS_ORIGINAL);
 // v3 (slots): i bersagli sono ex.pityNames (o il regalo pityGift, che non dipende dal pool); percorso vecchio: ex.featuredNames.
 const hasSlotsOf = (banner) => Array.isArray(banner.guarantee?.slots);
 const pityHasTargets = (banner, ex) => !ex || (hasSlotsOf(banner)
@@ -669,7 +672,7 @@ function guaranteeSection(banner, ex, medalNames, at) {
     const stats = [b.str ? `+${b.str} STR` : '', b.def ? `+${b.def} DEF` : ''].filter(Boolean).join(', ');
     const rec = b.on && ('star' in b.on || 'tierMin' in b.on) ? ', reconstructed' : ''; // valori nostri: la frase non li dava
     out.push(b.chance === 'guaranteed' ? `${onText(b.on, nm)}: boosted version guaranteed (${stats}${rec})`
-      : `${onText(b.on, nm)}: Small chance of a boosted version (${stats}${rec}): ${Math.round(gd.boostChanceOf(banner) * 100)}% per eligible Medal (${banner.boostPct != null ? 'original' : 'reconstructed'})`);
+      : `${onText(b.on, nm)}: Small chance of a boosted version (${stats}${rec}): ${Math.round(gd.boostChanceOf(banner) * 100)}% per eligible Medal (${banner.boostPct == null ? 'reconstructed' : banner.oddsDeduced ? 'deduced' : 'original'})`);
   }
   for (const m of e.maxSkill || []) out.push(`${onText(m.on, nm)}: Max-level Skill (${m.skills.map(niceName).join(', ')})`);
   for (const k of e.notReproduced || []) if (NOT_REPRODUCED_KINDS[k]) out.push(NOT_REPRODUCED_KINDS[k]);
@@ -780,7 +783,7 @@ function detailPage(banner, ex, medalNames, ctx) {
   const head = priceLine(banner) ? `<p class="k">★ ${priceLine(banner).replace(', ', ' for ')}${lim ? `, ${lim}` : ''}.</p>${priceSteps(banner)}` : '';
   const legend = attr ? '<p class="n">Names: <span class="p">Power</span>, <span class="g">Speed</span>, <span class="m">Magic</span>'
     + `${featured.size ? ', <span class="f">guaranteed Medal</span>' : ''}.</p>` : '';
-  const rates = rated ? `<h2>Draw rates</h2><p class="n">${banner.rarityOdds ? ODDS_ORIGINAL : 'Medal rarities of each draw: original. Chances of one more star: reconstructed for this restoration.'}</p>`
+  const rates = rated ? `<h2>Draw rates</h2><p class="n">${banner.rarityOdds ? oddsNote(banner) : 'Medal rarities of each draw: original. Chances of one more star: reconstructed for this restoration.'}</p>`
     + `<p class="n">${esc(EFFECTS_TEXT)}</p>`
     + `${oddsTable(banner, ex, medalNames)}${pity}${garanzie}${skillSection(banner, ctx.skillNames)}${evolve ? '' : `<hr><h2>Medals in this draw</h2>${legend}`}${pool}` : '';
   const vip = (banner.vipDraw ? `<p class="k">★ ${esc(VIP_DRAW_TEXT)}</p>` : '') + (isFreeDaily(banner) ? `<p class="k">★ ${esc(FREE_DAILY_TEXT)}</p>` : '');
@@ -799,7 +802,7 @@ function oddsPage(entries) {
     + '<p class="n">Medal rarities of each draw are original; the chances of one more star are reconstructed for this restoration. Percentages are rounded.</p>'
     + list.map(({ banner, ex, medalNames }, i) => `<div class="b" id="b${i}"><h3>[${esc(banner.name)}]</h3>`
       + `${banner.guarantee?.pity ? `<p class="k">★ ${pityText(banner, ex, medalNames)}</p>` : ''}`
-      + `${banner.rarityOdds ? `<p class="n">${ODDS_ORIGINAL}</p>` : ''}${oddsTable(banner, ex, medalNames)}${list.length > 1 ? '<div class="top"><a href="#top">↑PAGE TOP</a></div>' : ''}</div>`).join(''));
+      + `${banner.rarityOdds ? `<p class="n">${oddsNote(banner)}</p>` : ''}${oddsTable(banner, ex, medalNames)}${list.length > 1 ? '<div class="top"><a href="#top">↑PAGE TOP</a></div>' : ''}</div>`).join(''));
 }
 
 // Ricerca per medaglia del Catalog (sp3 7.1): entries = [{ banner, names: [nome di medaglia] }] (pool espanso piu' nomi delle
