@@ -151,10 +151,17 @@ function expandPool(banner, catalog, at) {
   const pool = {}, featuredIds = new Set(), listIds = new Set(), byName = new Map(), resByName = new Map();
   const tiers = new Map(), medalInfo = new Map();
   const add = (m, n, rare, id) => { if (!m.has(n)) m.set(n, {}); (m.get(n)[rare] ||= new Set()).add(id); };
+  // a pity target released only at stars the banner never gives (the SN++ Medals of the x10 Ticket Deals 2020-21: 7★
+  // only, mix 5★, pity «(5★)») keeps all its released variants: pityVariantStar then gives the lowest one above the
+  // promised star (I-419); without this the pity had no target and the Details said «not reproduced»
+  const pityAny = new Set((g.pityNames || []).filter((n) => {
+    const rel = (medals[n]?.ids || []).filter(([, , rd]) => rd <= at);
+    return rel.length && !rel.some(([, rare]) => resRarities.has(rare));
+  }));
   for (const n of names) {
     for (const [id, rare, rd, tier] of medals[n]?.ids || []) {
       if (rd > at) continue;
-      const inPool = rarities.has(rare) && !traitOnly.has(n), inRes = reserved.has(n) && resRarities.has(rare);
+      const inPool = rarities.has(rare) && !traitOnly.has(n), inRes = reserved.has(n) && (resRarities.has(rare) || pityAny.has(n));
       if (!inPool && !inRes) continue;
       tiers.set(id, tier || 0);
       medalInfo.set(id, { name: n, rare });

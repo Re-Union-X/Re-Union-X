@@ -759,5 +759,30 @@ try {
   check(roll('B0678', { draws: 1, sinceFeatured: 1 }, 0, 300).out.every(([n, st]) => /^kh iii /.test(n) && st === 6), 'I-151 B0678: alla 2a la pity non scatta');
 } catch (err) { errors.push(`I-151: eccezione ${err.stack}`); }
 
+// I-419 (tester 10-12, «Holiday Draw Tickets Deal x10»): the SN++ pity targets of the x10 Ticket Deals 2020-21 exist only as 7★
+// (mix 5★, pity «(5★)»): they keep their 7★ variant, the pity fires on the due draw and the Details no longer say «not reproduced»
+try {
+  const cat = gd.loadCatalog(require('path').join(__dirname, 'game_data', 'gacha_catalog.json'));
+  let seed = 419;
+  const rng = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const DEALS = { B0663: null, B0732: 312035, B0746: 302043, B0759: 302061, B0787: 302083, B0801: 312095 };
+  for (const [rid, target] of Object.entries(DEALS)) {
+    const b = cat.banners.find((x) => x.rowId === rid);
+    if (!b) { errors.push(`I-419 ${rid}: banner assente`); continue; }
+    const ex = gd.expandPool(b, cat, b.start), pity = b.guarantee.pity;
+    check(ex.pityNames.length > 0 && ex.pityIds.length > 0, `I-419 ${rid}: pity con bersagli (${ex.pityNames.length})`);
+    if (target) check(ex.pityIds.includes(target), `I-419 ${rid}: bersaglio ${target} (${ex.pityIds})`);
+    const due = Array.from({ length: 50 }, () => gd.rollDraw(b, ex, rng, { draws: pity - 1, sinceFeatured: pity - 1 }));
+    check(due.every((r) => r.pityFired && ex.pityIds.includes(r.medalIds[0])), `I-419 ${rid}: alla ${pity}a la pity da' il bersaglio`);
+    const early = Array.from({ length: 50 }, () => gd.rollDraw(b, ex, rng, { draws: 0, sinceFeatured: 0 }));
+    check(early.every((r) => !r.pityFired), `I-419 ${rid}: prima della scadenza la pity non scatta`);
+    const page = g.detailPage(b, ex, new Map(), { storyQuest: 979, storyDay: b.start, sizes: new Set([1, 3, 10]), show: new Set(), shown: new Set() });
+    check(!page.includes('not reproduced yet'), `I-419 ${rid}: Details senza «not reproduced»`);
+  }
+  // the pity rarities of banners whose target has a variant at the banner's stars are unchanged (B0678: 7★ only, as before)
+  const b678 = cat.banners.find((x) => x.rowId === 'B0678'), e678 = gd.expandPool(b678, cat, b678.start);
+  check(e678.pityNames.every(([, , v]) => Object.keys(v).every((r) => r === '7')), 'I-419: B0678 pity solo 7★ come prima');
+} catch (err) { errors.push(`I-419: eccezione ${err.stack}`); }
+
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
 console.log('OK: gacha');
