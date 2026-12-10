@@ -814,10 +814,11 @@ try {
   // the x10 pity: «Get 7★ SN++ - Illus. Santa Sora within 10 draws!» (banner art): pityStar 7
   const b759 = cat.banners.find((x) => x.rowId === 'B0759');
   check(b759.guarantee.pityStar === 7 && b759.guarantee.pity === 10, 'I-420 B0759: pity 10 a 7★');
-  // a banner without rarityOdds keeps the reconstructed rule (I-421: B0746 and B0537 have deduced odds now; B0578 has none)
-  const b578 = cat.banners.find((x) => x.rowId === 'B0578'), e578 = gd.expandPool(b578, cat, b578.start);
-  check(!b578.rarityOdds && gd.slotOdds(b578, e578)[1].map((o) => `${o.rare}:${o.pct}`).join(' ') === '5:96 6:4', 'I-420 B0578: regola ricostruita invariata');
-  check(gd.boostChanceOf(b578) === gd.BOOST_SMALL_CHANCE, 'I-420 B0578: boosted 5% ricostruito');
+  // a banner without rarityOdds keeps the reconstructed rule (I-421: B0746 and B0537 deduced, B0578 original now; the Daily
+  // Free Deal B0680 of June-July 2020 has no evidence)
+  const b680 = cat.banners.find((x) => x.rowId === 'B0680'), e680 = gd.expandPool(b680, cat, b680.start);
+  check(!b680.rarityOdds && gd.slotOdds(b680, e680)[0].map((o) => `${o.rare}:${o.pct}`).join(' ') === '5:96 6:4', 'I-420 B0680: regola ricostruita invariata');
+  check(gd.boostChanceOf(b680) === gd.BOOST_SMALL_CHANCE, 'I-420 B0680: boosted 5% ricostruito');
 } catch (err) { errors.push(`I-420: eccezione ${err.stack}`); }
 
 // I-421: Ticket Draw Sept. 2020 (video D7TqRPBGpCI 0:45) original 50/40/10; Imitation Medal Deal May 2020 (video 8_QkiRrRzio
@@ -894,19 +895,31 @@ try {
     check(page(b, ex).includes('Rarity odds of this draw: original'), `I-421 ${rid}: testo Details`);
   }
   // Ticket Draw June-July 2019 B0536/B0537: 50/42/8 deduced from B0488 (count of 200 draws in video OEWHGnz8Asg consistent)
-  const DED19 = 'Rarity odds deduced from the Ticket Draw of March 2019 (same format, original odds known), consistent with a count of 200 draws of this banner.';
+  const DED19 = 'Rarity odds deduced from the Ticket Draw of March-April 2019 (same format, original odds known), consistent with two counts of 200 draws of this banner (49.0 / 42.5 / 8.5 and 53.5 / 46.5 for 5★ vs 6★+).';
   for (const rid of ['B0536', 'B0537']) {
     const b = cat.banners.find((x) => x.rowId === rid);
     check(JSON.stringify(b.rarityOdds) === '[[5,50],[6,42],[7,8]]' && b.boostPct === 10 && b.oddsDeduced === true && b.oddsNote === DED19
-      && /OEWHGnz8Asg/.test(b.oddsSource), `I-421 ${rid}: campi del catalogo`);
+      && /OEWHGnz8Asg/.test(b.oddsSource) && /RFEqDElTn3Q/.test(b.oddsSource), `I-421 ${rid}: campi del catalogo`);
     const ex = gd.expandPool(b, cat, b.start);
     const pc = dist(b, ex, b.lotCount === 1 ? 20000 : 2000);
     check(Math.abs(pc(5) - 50) < 2.5 && Math.abs(pc(6) - 42) < 2.5 && Math.abs(pc(7) - 8) < 1.5, `I-421 ${rid}: distribuzione ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)}`);
     const pg = page(b, ex);
     check(pg.includes(DED19) && !pg.includes('Rarity odds of this draw: original'), `I-421 ${rid}: testo Details`);
   }
-  // the other 2019 Ticket Draws unchanged
-  for (const rid of ['B0478', 'B0577', 'B0578']) check(!cat.banners.find((x) => x.rowId === rid).rarityOdds, `I-421 ${rid}: invariato`);
+  // Ticket Draw Mar. 8-24 2019 B0478 (video P85tU_qiTzM 0:45): original 5★ 45 / 6★ 40 / 7★ 15 (Boosted share not shown: rule kept)
+  // Ticket Draw Aug.-Sept. 2019 B0577/B0578 (video 6yWcpPD4j14 1136 s): original 5★ 50 / 6★ 40 / 7★ 10, Boosted 10%
+  for (const [rid, want, vid, boost] of [['B0478', [45, 40, 15], 'P85tU_qiTzM', null], ['B0577', [50, 40, 10], '6yWcpPD4j14', 10],
+    ['B0578', [50, 40, 10], '6yWcpPD4j14', 10]]) {
+    const b = cat.banners.find((x) => x.rowId === rid);
+    check(JSON.stringify(b.rarityOdds) === JSON.stringify([[5, want[0]], [6, want[1]], [7, want[2]]]) && (b.boostPct ?? null) === boost
+      && !b.oddsDeduced && !b.oddsWeights && new RegExp(vid).test(b.oddsSource), `I-421 ${rid}: campi del catalogo`);
+    const ex = gd.expandPool(b, cat, b.start);
+    check([5, 6, 7].every((r) => (ex.pool[r] || []).length), `I-421 ${rid}: pool con 5★, 6★ e 7★`);
+    const pc = dist(b, ex, b.lotCount === 1 ? 20000 : 2000);
+    check(Math.abs(pc(5) - want[0]) < 2.5 && Math.abs(pc(6) - want[1]) < 2.5 && Math.abs(pc(7) - want[2]) < 1.5,
+      `I-421 ${rid}: distribuzione ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)}`);
+    check(page(b, ex).includes('Rarity odds of this draw: original'), `I-421 ${rid}: testo Details`);
+  }
 } catch (err) { errors.push(`I-421: eccezione ${err.stack}`); }
 
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
