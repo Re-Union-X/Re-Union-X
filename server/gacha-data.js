@@ -337,6 +337,21 @@ function pityOf(g, ex, state, n) {
   const slot = on && !gift ? (g.pitySlot != null && g.pitySlot < n ? g.pitySlot : 0) : -1;
   return { on, slot };
 }
+// I-421: an «own» list slot with its original star split (catalogue listOdds, the [Guaranteed] section of the page, B0447):
+// the star first, by the split over the stars the names reach (each name at its own star), then a uniform name of that star
+function ownStars(names, rare) {
+  const by = {};
+  for (const n of names) { const r = pityVariantStar(n[2], rare); (by[r] = by[r] || []).push(n); }
+  return by;
+}
+function pickOwnByOdds(banner, names, rare, rng) {
+  const by = ownStars(names, rare);
+  const rows = (banner.listOdds || []).filter(([r, pct]) => pct > 0 && (by[r] || []).length);
+  if (!rows.length) return pickList(names, rare, rng, true);
+  const r = pickWeighted(rows.map(([st, pct]) => [st, pct]), rng);
+  const pool = by[r];
+  return pickVariant(pool[pickIndex(pool.length, rng)][2], rare, rng);
+}
 function rollReserved(banner, ex, rng, state) {
   const g = banner.guarantee;
   const rares = slotRarities(banner);
@@ -348,6 +363,7 @@ function rollReserved(banner, ex, rng, state) {
     if (s?.kind === 'list' && listOn && (ex.slotNames?.[j] || []).length) {
       // s.up (D5, Frozen «6 or 7★»): salita dello slot normale (UPGRADE) verso i nomi con la stella sopra
       const top = s.up && UPGRADE[rare] && ex.slotNames[j].some(([, , v]) => poolOf(v, rare + 1).length);
+      if (s.own && banner.listOdds) return pickOwnByOdds(banner, ex.slotNames[j], rare, rng);
       return pickList(ex.slotNames[j], top && rng() < UPGRADE[rare] ? rare + 1 : rare, rng, !!s.own);
     }
     if (s?.kind === 'tier') return pickTier(banner, ex, s, j, rare, rng);
@@ -455,6 +471,11 @@ function slotOdds(banner, ex) {
   return rares.map((rare, i) => {
     const j = reservationIndex(g, i), s = j >= 0 ? g.slots[j] : null;
     if (s?.kind === 'list' && s.own && (ex.slotNames?.[j] || []).length) { // I-151: la stella di ogni nome, pesi dei nomi
+      if (banner.listOdds) {
+        const by = ownStars(ex.slotNames[j], rare);
+        const rows = banner.listOdds.filter(([r, pct]) => pct > 0 && (by[r] || []).length), tot = rows.reduce((t, [, p]) => t + p, 0);
+        if (tot > 0) return rows.map(([r, p]) => ({ list: true, own: true, rare: r, pct: r2(p / tot), kind: 'list', original: true }));
+      }
       const by = {}, names = ex.slotNames[j], tot = names.reduce((t, [, w]) => t + w, 0);
       for (const [, w, v] of names) { const r = pityVariantStar(v, rare); by[r] = (by[r] || 0) + w / tot; }
       return Object.keys(by).map(Number).sort((a, b) => a - b).map((r) => ({ list: true, own: true, rare: r, pct: r2(by[r]), kind: 'list' }));

@@ -584,7 +584,7 @@ const NOT_REPRODUCED = 'This guarantee is not reproduced yet.';
 const ODDS_ORIGINAL = 'Rarity odds of this draw: original (the in-game Draw Probabilities page, seen in a video of the time).';
 // I-421: banners of the same format whose own page was not found (catalogue oddsDeduced)
 const ODDS_DEDUCED = 'Rarity odds deduced from the Ticket Draws of Sept. 2020 and Holiday 2020 (same format), whose original odds are known.';
-const oddsNote = (banner) => (banner.oddsDeduced ? ODDS_DEDUCED : ODDS_ORIGINAL);
+const oddsNote = (banner) => (banner.oddsDeduced ? banner.oddsNote || ODDS_DEDUCED : ODDS_ORIGINAL);
 // v3 (slots): i bersagli sono ex.pityNames (o il regalo pityGift, che non dipende dal pool); percorso vecchio: ex.featuredNames.
 const hasSlotsOf = (banner) => Array.isArray(banner.guarantee?.slots);
 const pityHasTargets = (banner, ex) => !ex || (hasSlotsOf(banner)
