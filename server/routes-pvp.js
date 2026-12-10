@@ -362,7 +362,10 @@ function routesPvp(deps) {
   function scoreRowsOf(pvpId) {
     const w = masterRows('pvp').find((r) => r.pvpId === pvpId);
     if (!w) return [];
-    return masterRows('pvpScoreReward').filter((r) => r.scoreRewardId >= w.scoreStartReward && r.scoreRewardId <= w.scoreEndReward);
+    // one row per id: a master with repeated rows (weeks share their prize ids) paid a reached row once per copy (10-12-2026)
+    const seen = new Set();
+    return masterRows('pvpScoreReward').filter((r) => r.scoreRewardId >= w.scoreStartReward && r.scoreRewardId <= w.scoreEndReward
+      && !seen.has(r.scoreRewardId) && seen.add(r.scoreRewardId));
   }
 
   function clear(body) {

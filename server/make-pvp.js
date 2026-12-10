@@ -79,6 +79,15 @@ function weekRows(weeks, { stageTemplate }) {
     for (const b of w.rankBrackets) out.rankingReward.push(schemaRow('rankingReward', ourCurrencies(ourMedals(b), p.startTime), validFor(RANK_REWARD, b.validReward)));
   }
   out.stage = [REGULAR_STAGE, DELUXE_STAGE].map((id) => stageRow(stageTemplate, id));
+  // the weeks share their point prize rows (158 weeks, 31 ids): one row per id, else the server paid a reached row once per
+  // copy (10-12-2026: 26 copies of «300 points» = 260 tickets instead of 10). Copies must be equal: a difference stops the run.
+  const seen = new Map();
+  out.pvpScoreReward = out.pvpScoreReward.filter((r) => {
+    const k = JSON.stringify(r), old = seen.get(r.scoreRewardId);
+    if (old === undefined) { seen.set(r.scoreRewardId, k); return true; }
+    if (old !== k) throw new Error(`pvpScoreReward ${r.scoreRewardId}: two weeks give the same id different contents`);
+    return false;
+  });
   return out;
 }
 

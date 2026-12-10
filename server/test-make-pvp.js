@@ -37,6 +37,15 @@ const tests = {
       assert.ok(ids.length >= 2, `score rows of ${w.pvpId}`);
     }
   },
+  // 10-12-2026: weeks sharing their point prize ids write each row once (the server paid a reached row once per copy)
+  shared_score_rows_once() {
+    const A = week(2019084, 78610, '2019-08-27', [300, 500].map((s, i) => score(201901 + i, s)), [bracket(185002, 1, 100, 50)]);
+    const out = pvp.weekRows([REG, A], { stageTemplate: TEMPLATE });
+    const ids = out.pvpScoreReward.map((r) => r.scoreRewardId);
+    assert.strictEqual(ids.length, new Set(ids).size, `one row per id: ${ids}`);
+    const B = week(2019085, 78610, '2019-09-03', [700].map((s) => score(201901, s)), [bracket(185003, 1, 100, 50)]);
+    assert.throws(() => pvp.weekRows([REG, B], { stageTemplate: TEMPLATE }), /201901/, 'same id, different row: stop');
+  },
   // user 01-12: a win gives the original 100 points, so the week's original thresholds stand (no Deluxe rescale)
   deluxe_scores_original() {
     const out = pvp.weekRows([REG, DLX], { stageTemplate: TEMPLATE });

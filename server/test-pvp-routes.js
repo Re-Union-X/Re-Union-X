@@ -42,7 +42,9 @@ function deckServer({ kbs = [[5, 3000], [7, 8000]], storyDate = '2019-01-01', pe
   const rows = [{ ...row(2018070, '2018-07-03', [3000, 8000]), scoreStartReward: 1, scoreEndReward: 2 }];
   const scoreRows = [{ scoreRewardId: 1, score: 30, validReward: 1, type: [3, 0], id: [90206, 0], num: [2, 0], skillId: [0, 0], skillLv: [0, 0] },
     { scoreRewardId: 2, score: 500, validReward: 1, type: [5, 0], id: [48, 0], num: [1, 0], skillId: [0, 0], skillLv: [0, 0] },
-    { scoreRewardId: 3, score: 10, validReward: 1, type: [5, 0], id: [49, 0], num: [1, 0], skillId: [0, 0], skillLv: [0, 0] }];
+    { scoreRewardId: 3, score: 10, validReward: 1, type: [5, 0], id: [49, 0], num: [1, 0], skillId: [0, 0], skillLv: [0, 0] },
+    // a repeated row, as in the master before 10-12-2026 (weeks share their prize ids): paid once
+    { scoreRewardId: 1, score: 30, validReward: 1, type: [3, 0], id: [90206, 0], num: [2, 0], skillId: [0, 0], skillLv: [0, 0] }];
   const calls = { presents: [], missions: [] };
   const snapshot = () => ({
     element: { supportUserId: 1, userName: 'Me', partyId: 0, isParty: 0 },
