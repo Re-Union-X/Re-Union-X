@@ -50,7 +50,7 @@ lavoro: senza questi modelli non saremmo mai arrivati fin qui in così poco temp
 | B | Server REST minimo → il client raggiunge la home screen | ✅ APK 4.3.1 **originale** su LDPlayer 9 (Android 9): nuovo giocatore, Prologue, home |
 | C | Schema dei campi delle 54 tabelle master | ✅ completata — 106 tabelle, 1.739 campi |
 | D | Popolamento master data, quest e combattimento single-player | 🔄 Storia, Raid, Eventi, Coliseum (PvE), Coliseum PvP e Union Cross (in solitario) completi — [dettagli sotto](#fase-d-in-dettaglio) |
-| E | Photon self-hosted per Union Cross / raid / PvP | 🔄 Union Cross giocato da soli nella stanza sul server delle stanze del ReLux Team (dicembre 2026); il gioco insieme ad altri giocatori manca ancora |
+| E | Photon self-hosted per Union Cross / raid / PvP | ✅ Union Cross giocato da soli nella stanza sul server delle stanze del ReLux Team (dicembre 2026); Re-Union X resta single player: niente gioco con altre persone |
 
 Stato aggiornato al 10 dicembre 2026. Le schermate che il client 4.3.1 non trova più nelle
 risorse (layout CocoStudio, testi, animazioni) vengono **ricostruite**: dagli originali

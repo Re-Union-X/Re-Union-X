@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-10",
-  "summary": "Single player works from a new player to the end of the story (quest 979). Every worldwide raid of 2016-2021 is back (solo), and so are all 5,170 worldwide event quests, all 63 PvE Coliseum seasons (2016-2021), all 158 PvP weeks against generated opponents and Union Cross (alone in the room). Playing together with other players does not exist yet. An easy installer is in testing.",
+  "summary": "Single player works from a new player to the end of the story (quest 979). Every worldwide raid of 2016-2021 is back (solo), and so are all 5,170 worldwide event quests, all 63 PvE Coliseum seasons (2016-2021), all 158 PvP weeks against generated opponents and Union Cross (alone in the room). Re-Union X is a single-player game: no play with other people. An easy installer is in testing.",
   "areas": [
     {
       "name": "Startup and home screen",
@@ -319,7 +319,7 @@
     {
       "name": "Union Cross",
       "state": "done",
-      "detail": "The original Union Cross events of 2017-2021 with their bosses, maps, rewards and Cross Coins, played alone in the room (no party play: there are no other players on this server). The room server is by the ReLux Team. A Union Cross Catalog keeps one past event; Cross Coins go to one balance that never expires. Playing together with other players is not there yet.",
+      "detail": "The original Union Cross events of 2017-2021 with their bosses, maps, rewards and Cross Coins, played alone in the room (no party play: there are no other players on this server). The room server is by the ReLux Team. A Union Cross Catalog keeps one past event; Cross Coins go to one balance that never expires. Re-Union X is a single-player game: no play with other people.",
       "done": 1038,
       "total": 1038,
       "unit": "stages"
