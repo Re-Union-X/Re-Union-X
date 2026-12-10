@@ -844,8 +844,10 @@ try {
     if (!b) { errors.push(`I-421 ${rid}: banner assente`); continue; }
     // Spooky Cookies B0731/B0732: own page found (video mxzhlXwxr-M 2:09), original; their featured weight stays deduced
     // Ticket Draw Jan. 2021 B0786/B0787: own page found (video --0rYjTeRO0 88-90 s), original; featured weight stays deduced
-    const deduced = !['B0711', 'B0712', 'B0731', 'B0732', 'B0786', 'B0787'].includes(rid);
-    const SRC = { B0711: /D7TqRPBGpCI/, B0712: /D7TqRPBGpCI/, B0731: /mxzhlXwxr-M/, B0732: /mxzhlXwxr-M/, B0786: /--0rYjTeRO0/, B0787: /--0rYjTeRO0/ };
+    // Ticket Draw May 2020 B0662/B0663: own page found (video R0JCh0OvdZk 478 s), original
+    const deduced = !['B0711', 'B0712', 'B0731', 'B0732', 'B0786', 'B0787', 'B0662', 'B0663'].includes(rid);
+    const SRC = { B0711: /D7TqRPBGpCI/, B0712: /D7TqRPBGpCI/, B0731: /mxzhlXwxr-M/, B0732: /mxzhlXwxr-M/, B0786: /--0rYjTeRO0/, B0787: /--0rYjTeRO0/,
+      B0662: /R0JCh0OvdZk/, B0663: /R0JCh0OvdZk/ };
     check(JSON.stringify(b.rarityOdds) === '[[5,50],[6,40],[7,10]]' && b.boostPct === 10 && !!b.oddsDeduced === deduced
       && (deduced ? /DEDUCED/.test(b.oddsSource) : SRC[rid].test(b.oddsSource)), `I-421 ${rid}: campi del catalogo`);
     const ex = gd.expandPool(b, cat, b.start);
@@ -855,7 +857,9 @@ try {
     const pc = dist(b, ex, b.lotCount === 1 ? 20000 : 2000);
     check(Math.abs(pc(5) - 50) < 2.5 && Math.abs(pc(6) - 40) < 2.5 && Math.abs(pc(7) - 10) < 1.5, `I-421 ${rid}: distribuzione ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)}`);
     const pg = page(b, ex);
-    check(deduced ? pg.includes(DED) && pg.includes('10% per eligible Medal (deduced)') && !pg.includes('Rarity odds of this draw: original')
+    // Moogle Points B0800/B0801: deduced with their own note (the 130-draw count against, and why it is not trusted)
+    if (rid === 'B0800' || rid === 'B0801') check(/38\.5 \/ 43\.8 \/ 17\.7/.test(b.oddsNote || '') && /May 2020/.test(b.oddsNote || ''), `I-421 ${rid}: nota del conteggio`);
+    check(deduced ? pg.includes(b.oddsNote || DED) && pg.includes('10% per eligible Medal (deduced)') && !pg.includes('Rarity odds of this draw: original')
       : pg.includes('Rarity odds of this draw: original') && pg.includes('10% per eligible Medal (original)'), `I-421 ${rid}: testo Details`);
   }
   // SN Falling Price Deal B0526 (June 2019, video IWWnB1Z-Ta0): [General] 7★ 30 / 6★ 40 / 5★ 30 on the 7 general slots,
@@ -884,6 +888,23 @@ try {
   const pity526 = gd.rollDraw(b526, e526, Math.random, { draws: 2, sinceFeatured: 2 }, {}).medalIds;
   check(e526.medalInfo.get(pity526[0]).rare === 7, 'I-421 B0526: la pity (Stoppers) resta 7★');
   check(page(b526, e526).includes('Rarity odds of this draw: original'), 'I-421 B0526: Details «original»');
+  // SN Falling Price Deal B0545 (July 2019, video oDmxq79g1OA 90.5 s): [General] 30/40/30 on the 7 general slots, Boosted 10%;
+  // the guaranteed list slots and the pity unchanged (sections not seen)
+  const b545 = cat.banners.find((x) => x.rowId === 'B0545');
+  check(JSON.stringify(b545.rarityOdds) === '[[5,30],[6,40],[7,30]]' && b545.boostPct === 10 && !b545.listOdds && !b545.oddsDeduced
+    && /oDmxq79g1OA/.test(b545.oddsSource), 'I-421 B0545: campi del catalogo');
+  const e545 = gd.expandPool(b545, cat, b545.start);
+  const pc545 = dist(b545, e545, 3000, (i) => i > 2);
+  check(Math.abs(pc545(5) - 30) < 2.5 && Math.abs(pc545(6) - 40) < 2.5 && Math.abs(pc545(7) - 30) < 2.5,
+    `I-421 B0545: slot generali ${pc545(5).toFixed(1)}/${pc545(6).toFixed(1)}/${pc545(7).toFixed(1)}`);
+  check(page(b545, e545).includes('Rarity odds of this draw: original'), 'I-421 B0545: Details «original»');
+  // Falling Price Deal B0736 (Oct. 2020, video XXapYOCTTXU 341.5 s): [General] 7★ 30 / 6★ 70 / 5★ 0 on the 7 general slots
+  const b736 = cat.banners.find((x) => x.rowId === 'B0736');
+  check(JSON.stringify(b736.rarityOdds) === '[[6,70],[7,30]]' && !b736.oddsDeduced && /XXapYOCTTXU/.test(b736.oddsSource), 'I-421 B0736: campi del catalogo');
+  const e736 = gd.expandPool(b736, cat, b736.start);
+  const pc736 = dist(b736, e736, 3000, (i) => i > 2);
+  check(pc736(5) === 0 && Math.abs(pc736(6) - 70) < 2.5 && Math.abs(pc736(7) - 30) < 2.5,
+    `I-421 B0736: slot generali ${pc736(5).toFixed(1)}/${pc736(6).toFixed(1)}/${pc736(7).toFixed(1)}`);
   // B0667 (May 2020): the 80/10/10 page of video 8_QkiRrRzio is B0447 (Jan. 2019): B0667 back to the reconstructed rule
   const b667 = cat.banners.find((x) => x.rowId === 'B0667');
   check(!b667.rarityOdds && !b667.oddsSource && !b667.listOdds, 'I-421 B0667: senza tabella (la pagina del video e di B0447)');
