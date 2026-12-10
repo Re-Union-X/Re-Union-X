@@ -18,6 +18,13 @@ const FAR_END = '2099-12-31 23:59:59';
 const JEWELS_MISC = 2001;
 const DEFAULT_JEWELS = 600;
 const TICKER = 'Welcome to x3 [ex tres]! Play the Classic Kingdom games and reach each target score to earn Jewels.';
+const COMMUNITY_PAGE = '/web/xtres/community';
+// the page of the Community maintenance popup: the client opens ret.viewUrl in it (read only when ret.error is a string)
+const COMMUNITY_HTML = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+  + '<style>body{margin:0;background:#0b2a5c;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;'
+  + 'min-height:100vh;text-align:center}div{max-width:80%;font-size:5vw;line-height:1.4}b{color:#ffd54a}</style></head><body><div>'
+  + '<b>Community</b> is not available.<br><br>Its rooms and chat were shared with other players, and this version is played alone.'
+  + '<br><br>Classic Kingdom and the other x3 features work as usual.</div></body></html>';
 const LSI_KEYS = { '/ranking/lsi': 'lsiRanking', '/ranking/lsi/own': 'lsiRanking', '/ranking/lsi/party': 'lsiRanking' };
 
 function routeXtres(p) {
@@ -29,6 +36,7 @@ function routeXtres(p) {
   if (LSI_KEYS[p]) return 'lsiranking';
   if (p === '/lsi/code') return 'lsicode';
   if (p === '/system/serverstatus') return 'serverstatus';
+  if (p === COMMUNITY_PAGE) return 'xtrescommunity';
   return null;
 }
 
@@ -105,7 +113,13 @@ function routesXtres(deps) {
   }
 
   const code = (res) => send(res, 200, { ret: ret(), platform: 0, productCode: '' });
-  const serverStatus = (res) => send(res, 200, { ret: { ...ret(), isCommunicationMaintenance: true } });
+  const serverStatus = (res) => send(res, 200, { ret: { ...ret(), error: '', viewUrl: deps.communityUrl || '', isCommunicationMaintenance: true } });
+  const communityPage = (res) => {
+    const buf = Buffer.from(COMMUNITY_HTML, 'utf8');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': buf.length });
+    res.end(buf);
+    return true;
+  };
 
   function handle(kind, res, p, body) {
     if (kind === 'xtrestop') return top(res);
@@ -116,6 +130,7 @@ function routesXtres(deps) {
     if (kind === 'lsiranking') return ranking(res, p, body);
     if (kind === 'lsicode') return code(res);
     if (kind === 'serverstatus') return serverStatus(res);
+    if (kind === 'xtrescommunity') return communityPage(res);
     return false;
   }
 
@@ -125,3 +140,4 @@ function routesXtres(deps) {
 module.exports = routesXtres;
 module.exports.routeXtres = routeXtres;
 module.exports.TICKER = TICKER;
+module.exports.COMMUNITY_PAGE = COMMUNITY_PAGE;

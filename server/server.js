@@ -5671,6 +5671,7 @@ function hsc() {
 var xtresMemo = null;
 function xtres() {
   return xtresMemo ??= routesXtres({ player, savePlayer, masterRows, send, ret, serverTime, userObject, userDetailData, userAvatarData,
+    communityUrl: `${SESSION_BASE.replace(/^https:/, 'http:')}${routesXtres.COMMUNITY_PAGE}`, // the WebView refuses our certificate (as /web/notices)
     addPresent: (type, id, num, comment) => addPresent(type, id, num, comment),
     log: (l) => console.log(l) });
 }

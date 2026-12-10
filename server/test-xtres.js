@@ -25,7 +25,7 @@ function setup(player = {}) {
     ret: () => ({ isMaintenance: false }), serverTime: () => '2020-01-01 00:00:00',
     masterRows: (n) => (n === 'lsiGame' ? GAMES : n === 'xtresMisc' ? makeXtres.MISC : []),
     addPresent: (type, id, num, comment) => presents.push({ type, id, num, comment }),
-    userObject: () => ({ userId: 1 }), userDetailData: () => ({}), userAvatarData: () => ({}), random: () => 0.5, log: () => {} };
+    userObject: () => ({ userId: 1 }), userDetailData: () => ({}), userAvatarData: () => ({}), random: () => 0.5, log: () => {}, communityUrl: 'http://x/web/xtres/community' };
   const x = routesXtres(deps);
   const call = (kind, p, body) => { x.handle(kind, {}, p, body); return sent[sent.length - 1]; };
   return { x, call, sent, presents, player, saves: () => saves };
@@ -103,7 +103,11 @@ run('ranking_single_player', () => {
 run('code_and_community_off', () => {
   const { call } = setup();
   assert.deepStrictEqual(call('lsicode', '/lsi/code'), { ret: { isMaintenance: false }, platform: 0, productCode: '' });
-  assert.strictEqual(call('serverstatus', '/system/serverstatus').ret.isCommunicationMaintenance, true);
+  const st = call('serverstatus', '/system/serverstatus').ret;
+  assert.strictEqual(st.isCommunicationMaintenance, true);
+  assert.strictEqual(st.error, '', 'error must be a string for the client to read viewUrl');
+  assert.strictEqual(st.viewUrl, 'http://x/web/xtres/community');
+  assert.strictEqual(routesXtres.routeXtres('/web/xtres/community'), 'xtrescommunity');
   assert.ok(Number.isInteger(call('lsistart', '/lsi/game/start', { lsiGameId: 100 }).seed));
 });
 run('make_xtres_tables', () => {
