@@ -352,6 +352,10 @@ function pickOwnByOdds(banner, names, rare, rng) {
   const pool = by[r];
   return pickVariant(pool[pickIndex(pool.length, rng)][2], rare, rng);
 }
+// I-421 (B0526): the stars of listOdds that at least one name of a plain list slot reaches exactly
+function listStarRows(banner, names) {
+  return (banner.listOdds || []).filter(([r, pct]) => pct > 0 && names.some(([, , v]) => poolOf(v, r).length)).map(([r, p]) => [r, p]);
+}
 function rollReserved(banner, ex, rng, state) {
   const g = banner.guarantee;
   const rares = slotRarities(banner);
@@ -364,6 +368,11 @@ function rollReserved(banner, ex, rng, state) {
       // s.up (D5, Frozen «6 or 7★»): salita dello slot normale (UPGRADE) verso i nomi con la stella sopra
       const top = s.up && UPGRADE[rare] && ex.slotNames[j].some(([, , v]) => poolOf(v, rare + 1).length);
       if (s.own && banner.listOdds) return pickOwnByOdds(banner, ex.slotNames[j], rare, rng);
+      // I-421 (B0526): a plain list slot with its original star split ([Guaranteed] section): the star first, then a name of it
+      if (!s.own && banner.listOdds) {
+        const rows = listStarRows(banner, ex.slotNames[j]);
+        if (rows.length) return pickList(ex.slotNames[j], pickWeighted(rows, rng), rng);
+      }
       return pickList(ex.slotNames[j], top && rng() < UPGRADE[rare] ? rare + 1 : rare, rng, !!s.own);
     }
     if (s?.kind === 'tier') return pickTier(banner, ex, s, j, rare, rng);
@@ -479,6 +488,10 @@ function slotOdds(banner, ex) {
       const by = {}, names = ex.slotNames[j], tot = names.reduce((t, [, w]) => t + w, 0);
       for (const [, w, v] of names) { const r = pityVariantStar(v, rare); by[r] = (by[r] || 0) + w / tot; }
       return Object.keys(by).map(Number).sort((a, b) => a - b).map((r) => ({ list: true, own: true, rare: r, pct: r2(by[r]), kind: 'list' }));
+    }
+    if (s?.kind === 'list' && (ex.slotNames?.[j] || []).length && banner.listOdds) { // I-421 (B0526): original star split
+      const rows = listStarRows(banner, ex.slotNames[j]), tot = rows.reduce((t, [, p]) => t + p, 0);
+      if (tot > 0) return rows.map(([r, p]) => ({ list: true, rare: r, pct: r2(p / tot), kind: 'list', original: true }));
     }
     if (s?.kind === 'list' && (ex.slotNames?.[j] || []).length) return [{ list: true, rare, pct: 100, kind: 'list' }];
     if (s?.kind === 'tier') {
