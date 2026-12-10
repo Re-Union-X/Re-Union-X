@@ -1879,7 +1879,7 @@ function freeApSession(on = FREE_AP_REFILL) {
 const jpVoices = require('./jp-voices');
 const JP_VOICES = process.env.KHUX_JP_VOICES === '1';
 function jpVoiceSession(on = JP_VOICES) {
-  const sig = on ? 1 : 0;
+  const sig = on ? jpVoices.SIGNATURE : 0;   // the list's signature: a new list with the option on = a new revision too
   if (sig !== (player.jpVoiceSig ?? 0)) { player.jpVoiceSig = sig; player.jpVoiceRev = (player.jpVoiceRev || 0) + 1; }
 }
 function miscValue(id, def) {

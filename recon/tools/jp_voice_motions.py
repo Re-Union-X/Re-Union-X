@@ -32,6 +32,11 @@ def copy_id(motion):
     return motion + JP_VOICE_OFFSET
 
 
+def list_motions(data):
+    """the served voiced motions plus the JP animations of the remap (10-12-2026), sorted, once each"""
+    return sorted(set(data['motions']) | {e['motion'] for e in data.get('remap', [])})
+
+
 def copy_motions(motions, jp_root, out):
     """copies every listed motion; returns how many. MissingMotion before writing anything when one is absent."""
     plans = []
@@ -61,7 +66,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
-    motions = json.load(open(LIST, encoding='utf-8'))['motions']
+    motions = list_motions(json.load(open(LIST, encoding='utf-8')))
     try:
         n = copy_motions(motions, private_tools.local_path('jp_data'), a.out)
     except MissingMotion as e:

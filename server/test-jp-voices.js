@@ -27,7 +27,7 @@ run('module_on_keeps_excluded_rows', () => {
   assert.strictEqual(out[0], r[0]);
 });
 run('excluded_rows_are_voiced_motions', () => {
-  assert.strictEqual(jv.EXCLUDED.size, 17);
+  assert.strictEqual(jv.EXCLUDED.size, 16);   // 17 on 09-12; HD Invi [EX+] back on its own voice 12586 on 10-12
   const dir = path.join(__dirname, 'master_data', 'burst.json');
   if (!fs.existsSync(dir)) return;
   const b = JSON.parse(fs.readFileSync(dir, 'utf8'));
@@ -36,6 +36,30 @@ run('excluded_rows_are_voiced_motions', () => {
     assert.ok(byId.has(id), `${id} is a burst row`);
     assert.ok(jv.MOTIONS.includes(byId.get(id).motionId), `${id} uses a voiced motion`);
   }
+});
+run('remap_rows_take_the_jp_animation', () => {
+  // SN++ - FF7R Cloud (3001966) is served Cross Slash EX (12456): with the option on, its own JP animation 13956
+  // HD Aced [EX+] (3001597) is excluded from Invi's 12586 but remapped to 12706: the remap wins; HD Invi [EX+] keeps 12586
+  const r = [{ burstId: 3001966, motionId: 12456 }, { burstId: 3001597, motionId: 12586 }, { burstId: 3001594, motionId: 12586 },
+    { burstId: 3001664, motionId: 12236 }];
+  assert.deepStrictEqual(jv.servedBurstRows(r, true).map((x) => x.motionId), [33956, 32706, 32586, 12236]);
+  assert.strictEqual(jv.servedBurstRows(r, false), r, 'off: untouched');
+});
+run('remap_sane_against_master', () => {
+  assert.ok(jv.REMAP.size >= 59, `remap rows ${jv.REMAP.size}`);
+  assert.ok(jv.COPIED.includes(31086) && jv.COPIED.includes(11226), 'copied = voiced + remap motions');
+  for (const m of jv.REMAP_MOTIONS) assert.ok(!jv.MOTIONS.includes(m), `${m} is not already a served voiced motion`);
+  const dir = path.join(__dirname, 'master_data', 'burst.json');
+  if (!fs.existsSync(dir)) return;
+  const b = JSON.parse(fs.readFileSync(dir, 'utf8'));
+  const rows = Array.isArray(b) ? b : Object.values(b);
+  const byId = new Map(rows.map((x) => [x.burstId, x]));
+  const served = new Set(rows.map((x) => x.motionId));
+  for (const [id] of jv.REMAP) assert.ok(byId.has(id), `${id} is a burst row`);
+  for (const m of jv.COPIED) assert.ok(!served.has(jv.copyId(m)), `copy ${jv.copyId(m)} is not a served motion`);
+});
+run('signature_follows_the_list', () => {
+  assert.ok(jv.SIGNATURE > 1, 'a list with a remap never signs like the 09-12 one (1)');
 });
 run('list_sane', () => {
   const m = jv.MOTIONS;

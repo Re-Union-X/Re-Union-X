@@ -63,13 +63,12 @@
   13156,
   13286
  ],
- "excludedNote": "Burst rows that keep the worldwide motion with the option on: the voice belongs to the animation character only (user 09-12-2026). Borrowed animations: Antique Bomb (Illustrated Timeless River Sora, Mickey motion 10656), Extreme Arcana (Key Art #18, TWEWY Art 3; Cloud 11876), Dextrous Dance (Prime Mrs. Incredible; Riku 12376), Nature's Gift III (Supernova HD Xion, SN/SN+ KH III Xion A; Kairi 12236), Curious Cubes (SN++ KH III Sorcerer; Vexen 12486), Shining Surge of Prime KH II Yuffie (King Mickey 12826). Aerial Blitz (HD Invi/Aced/Gula EX+, 12586): each Foreteller had an own JP voice (JP motions 12586/12706/12716), muted until mapped.",
+ "excludedNote": "Burst rows that keep the worldwide motion with the option on: the voice belongs to the animation character only (user 09-12-2026). Borrowed animations: Antique Bomb (Illustrated Timeless River Sora, Mickey motion 10656), Extreme Arcana (Key Art #18, TWEWY Art 3; Cloud 11876), Dextrous Dance (Prime Mrs. Incredible; Riku 12376), Nature's Gift III (Supernova HD Xion, SN/SN+ KH III Xion A; Kairi 12236), Curious Cubes (SN++ KH III Sorcerer; Vexen 12486), Shining Surge of Prime KH II Yuffie (King Mickey 12826). Aerial Blitz: HD Invi [EX+] keeps 12586 (its own voice); Aced and Gula get 12706 / 12716 from the remap (10-12-2026).",
  "excludedBursts": [
   3001551,
   3001552,
   3001591,
   3001592,
-  3001594,
   3001597,
   3001598,
   3001606,
@@ -82,5 +81,363 @@
   3001864,
   3001865,
   3001970
+ ],
+ "remapNote": "Medals whose JP special had a dedicated voiced animation that the worldwide game never used (it served them another medal's animation): with the option on, their burst rows take the JP animation's copy (motion + 20000). Evidence (10-12-2026): exact audio match of the JP voice (5030xxxx7) with Roboloid's KHUX voice box (roboloid.github.io/khux/music?voice=true, pointed out by dc__strawhat) and the same knockback count as the row's hitCount. «deduced»: the Supernova+/SN+ twin of a matched Supernova/SN medal (same served animation and hits).",
+ "remap": [
+  {
+   "motion": 11166,
+   "medal": "Illustrated Terra A",
+   "bursts": [
+    3000595
+   ]
+  },
+  {
+   "motion": 11176,
+   "medal": "Illustrated Sephiroth",
+   "bursts": [
+    3000682,
+    3000683
+   ]
+  },
+  {
+   "motion": 11186,
+   "medal": "Illustrated King Mickey",
+   "bursts": [
+    3000714,
+    3000715
+   ]
+  },
+  {
+   "motion": 11196,
+   "medal": "Maleficent A",
+   "bursts": [
+    3000739,
+    3000740
+   ]
+  },
+  {
+   "motion": 11206,
+   "medal": "HD Sora",
+   "bursts": [
+    3000741,
+    3000742
+   ]
+  },
+  {
+   "motion": 11216,
+   "medal": "HD Riku",
+   "bursts": [
+    3000743,
+    3000744
+   ]
+  },
+  {
+   "motion": 11236,
+   "medal": "Illustrated Xion",
+   "bursts": [
+    3000765,
+    3000766
+   ]
+  },
+  {
+   "motion": 11246,
+   "medal": "HD Axel",
+   "bursts": [
+    3000770,
+    3000771
+   ]
+  },
+  {
+   "motion": 11256,
+   "medal": "Casual Roxas",
+   "bursts": [
+    3000774,
+    3000775
+   ]
+  },
+  {
+   "motion": 11306,
+   "medal": "Illustrated Sora B",
+   "bursts": [
+    3000842,
+    3000843
+   ]
+  },
+  {
+   "motion": 11326,
+   "medal": "Illustrated Riku B",
+   "bursts": [
+    3000853,
+    3000854
+   ]
+  },
+  {
+   "motion": 12626,
+   "medal": "KH II Kairi [EX+]",
+   "bursts": [
+    3001515,
+    3001516
+   ]
+  },
+  {
+   "motion": 12636,
+   "medal": "Xion [EX+]",
+   "bursts": [
+    3001525,
+    3001526
+   ]
+  },
+  {
+   "motion": 12676,
+   "medal": "Namine [EX+]",
+   "bursts": [
+    3001567,
+    3001568
+   ]
+  },
+  {
+   "motion": 12706,
+   "medal": "HD Aced [EX+]",
+   "bursts": [
+    3001597
+   ]
+  },
+  {
+   "motion": 12716,
+   "medal": "HD Gula [EX+]",
+   "bursts": [
+    3001598
+   ]
+  },
+  {
+   "motion": 13036,
+   "medal": "Supernova - HD Aqua",
+   "bursts": [
+    3001671
+   ]
+  },
+  {
+   "motion": 13036,
+   "medal": "Supernova+ - HD Aqua",
+   "bursts": [
+    3001672
+   ],
+   "deduced": true
+  },
+  {
+   "motion": 13046,
+   "medal": "Supernova - HD Terra",
+   "bursts": [
+    3001667
+   ]
+  },
+  {
+   "motion": 13046,
+   "medal": "Supernova+ - HD Terra",
+   "bursts": [
+    3001668
+   ],
+   "deduced": true
+  },
+  {
+   "motion": 13056,
+   "medal": "Supernova - HD Ventus",
+   "bursts": [
+    3001669
+   ]
+  },
+  {
+   "motion": 13056,
+   "medal": "Supernova+ - HD Ventus",
+   "bursts": [
+    3001670
+   ],
+   "deduced": true
+  },
+  {
+   "motion": 13236,
+   "medal": "Roxas [+]",
+   "bursts": [
+    3001782,
+    3001783
+   ]
+  },
+  {
+   "motion": 13436,
+   "medal": "Supernova - KH III Roxas",
+   "bursts": []
+  },
+  {
+   "motion": 13506,
+   "medal": "SN - KH III Kairi B",
+   "bursts": [
+    3001862
+   ]
+  },
+  {
+   "motion": 13506,
+   "medal": "SN+ - KH III Kairi B",
+   "bursts": [
+    3001863
+   ],
+   "deduced": true
+  },
+  {
+   "motion": 13516,
+   "medal": "SN - KH III Xion A",
+   "bursts": [
+    3001864
+   ]
+  },
+  {
+   "motion": 13516,
+   "medal": "SN+ - KH III Xion A",
+   "bursts": [
+    3001865
+   ],
+   "deduced": true
+  },
+  {
+   "motion": 13526,
+   "medal": "SN - KH III Aqua",
+   "bursts": [
+    3001866
+   ]
+  },
+  {
+   "motion": 13526,
+   "medal": "SN+ - KH III Aqua",
+   "bursts": [
+    3001867
+   ],
+   "deduced": true
+  },
+  {
+   "motion": 13556,
+   "medal": "SN - Ultimate Form Sora",
+   "bursts": [
+    3001872
+   ]
+  },
+  {
+   "motion": 13556,
+   "medal": "SN+ - Ultimate Form Sora",
+   "bursts": [
+    3001873
+   ],
+   "deduced": true
+  },
+  {
+   "motion": 13796,
+   "medal": "SN++ - KH Sephiroth Dissidia",
+   "bursts": [
+    3001928
+   ]
+  },
+  {
+   "motion": 13806,
+   "medal": "SN+ - KH Cloud Dissidia",
+   "bursts": [
+    3001890
+   ]
+  },
+  {
+   "motion": 13816,
+   "medal": "SN+ - KH Leon Dissidia",
+   "bursts": [
+    3001891
+   ]
+  },
+  {
+   "motion": 13956,
+   "medal": "SN++ - FF7R Cloud",
+   "bursts": [
+    3001966
+   ]
+  },
+  {
+   "motion": 13966,
+   "medal": "SN++ - FF7R Sephiroth",
+   "bursts": [
+    3001967
+   ]
+  },
+  {
+   "motion": 13976,
+   "medal": "SN++ - Key Art #23",
+   "bursts": []
+  },
+  {
+   "motion": 13986,
+   "medal": "SN++ - FF7R Tifa",
+   "bursts": [
+    3001968
+   ]
+  },
+  {
+   "motion": 13996,
+   "medal": "SN++ - FF7R Aerith",
+   "bursts": [
+    3001965
+   ]
+  },
+  {
+   "motion": 14006,
+   "medal": "SN++ - Illus. KH III Sora",
+   "bursts": []
+  },
+  {
+   "motion": 14016,
+   "medal": "SN++ - Illus. KH III Riku",
+   "bursts": []
+  },
+  {
+   "motion": 14026,
+   "medal": "SN++ - Illus. KH III Kairi",
+   "bursts": []
+  },
+  {
+   "motion": 14036,
+   "medal": "SN++ - KH II Sephiroth",
+   "bursts": [
+    3002056
+   ]
+  },
+  {
+   "motion": 14046,
+   "medal": "SN++ - KH II Cloud",
+   "bursts": [
+    3002057
+   ]
+  },
+  {
+   "motion": 14056,
+   "medal": "SN++ - Axel B",
+   "bursts": [
+    3002074
+   ]
+  },
+  {
+   "motion": 14066,
+   "medal": "SN++ - Roxas",
+   "bursts": [
+    3002075
+   ]
+  },
+  {
+   "motion": 14076,
+   "medal": "SN++ - Xion",
+   "bursts": [
+    3002076
+   ]
+  },
+  {
+   "motion": 31086,
+   "medal": "Illustrated Kairi",
+   "bursts": [
+    3000698,
+    3000699
+   ]
+  }
  ]
 }

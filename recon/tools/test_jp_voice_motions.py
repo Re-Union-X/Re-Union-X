@@ -60,5 +60,12 @@ with tempfile.TemporaryDirectory() as tmp:
     except m.MissingMotion as e:
         check('31086' in str(e), 'message names the taken id: %s' % e)
 
+# the copied list = served voiced motions + the remap's JP animations, once each (10-12-2026)
+check(m.list_motions({'motions': [11226, 10656], 'remap': [{'motion': 13956, 'bursts': [1]}, {'motion': 13956, 'bursts': [2]},
+                                                           {'motion': 11226, 'bursts': [3]}]}) == [10656, 11226, 13956], 'list_motions')
+check(m.list_motions({'motions': [11226]}) == [11226], 'list_motions without remap')
+real = m.list_motions(__import__('json').load(open(m.LIST, encoding='utf-8')))
+check(31086 in real and 13956 in real and len(real) == len(set(real)), 'real list carries the remap motions')
+
 print('FAIL %d' % failed if failed else 'OK: jp_voice_motions')
 sys.exit(1 if failed else 0)
