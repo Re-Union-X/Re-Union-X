@@ -89,7 +89,11 @@ PATCHES = {
     'pvp_select': {'img': {'img/ui/PvP_PlayerISelect_Panel2%s.png' % s: 'PvP_PlayerISelect_Panel2%s.png' % s for s in ('', 'b', 'c')}},
     # xtres_bg (TresXTresTopScene, I-391): the x3 top and the Classic Kingdom select load their backgrounds by path into an ImageView
     # (img/ui/Tres_XtresTop_BG.png, img/ui/Tres_LSI_BG.png): absent from the WW resources (an empty background); the JP art
-    'xtres_bg': {'img': {'img/ui/Tres_XtresTop_BG.png': 'Tres_XtresTop_BG.png', 'img/ui/Tres_LSI_BG.png': 'Tres_LSI_BG.png'}},
+    # and the Classic Kingdom select scene (TresLSITopScene_ver310, a CocoStudio scene) has two CCSprite components whose path
+    # «Tres_LSI_BGMaskL/R.png» is relative to cocostudio/: the WW resources hold them only under cocostudio/publish/; the sprite
+    # fails to load and the client crashes while discarding it (bench 10-12, SIGSEGV on opening Classic Kingdom). JP has both.
+    'xtres_bg': {'img': {'img/ui/Tres_XtresTop_BG.png': 'Tres_XtresTop_BG.png', 'img/ui/Tres_LSI_BG.png': 'Tres_LSI_BG.png',
+                         'cocostudio/Tres_LSI_BGMaskL.png': 'Tres_LSI_BGMaskL.png', 'cocostudio/Tres_LSI_BGMaskR.png': 'Tres_LSI_BGMaskR.png'}},
 }
 
 ap = argparse.ArgumentParser()
