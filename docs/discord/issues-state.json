@@ -543,8 +543,8 @@
   "I-280": {
    "thread": "1573952529559986319",
    "msg": "1573952529559986319",
-   "group": "OPEN",
-   "hash": "a5c420f2d1f5fdca",
+   "group": "CLOSED",
+   "hash": "1abeb5de4980be74",
    "name": "I-280 · Kept HSC does not appear in Events"
   },
   "I-281": {
@@ -1019,8 +1019,8 @@
   "I-358": {
    "thread": "1576957018697113694",
    "msg": "1576957018697113694",
-   "group": "OPEN",
-   "hash": "63a469687ad5ec25",
+   "group": "CLOSED",
+   "hash": "051898e42c35d5b0",
    "name": "I-358 · Quest 200 plays the cutscene of Quest 34 instead of the Snow White scene"
   },
   "I-359": {
@@ -1033,15 +1033,15 @@
   "I-360": {
    "thread": "1577363206790193184",
    "msg": "1577363206790193184",
-   "group": "OPEN",
-   "hash": "e08860ad3ebfbdb6",
+   "group": "CLOSED",
+   "hash": "ba25d91f62cdc181",
    "name": "I-360 · Level up in a raid: «You got 90 Avatar Coins!» but the Avatar Coins are not added"
   },
   "I-361": {
    "thread": "1577363210250616843",
    "msg": "1577363210250616843",
-   "group": "OPEN",
-   "hash": "e86cf7f256b8e559",
+   "group": "CLOSED",
+   "hash": "bea56c982a03ac97",
    "name": "I-361 · Holding an objective reward icon shows no reward box"
   },
   "I-362": {
@@ -1054,8 +1054,8 @@
   "I-363": {
    "thread": "1577377375015141457",
    "msg": "1577377375015141457",
-   "group": "OPEN",
-   "hash": "3205684b2518da1b",
+   "group": "CLOSED",
+   "hash": "b8f230540f8930cf",
    "name": "I-363 · Companion app: «Full screen» has no effect"
   },
   "I-364": {
@@ -1096,8 +1096,8 @@
   "I-372": {
    "thread": "1577638967308722287",
    "msg": "1577638967308722287",
-   "group": "OPEN",
-   "hash": "fa528b18d6a11d30",
+   "group": "CLOSED",
+   "hash": "5ddfdf0ad0699461",
    "name": "I-372 · AUTO / Nova buttons stay on screen after the battle ends"
   },
   "I-373": {
@@ -1131,8 +1131,8 @@
   "I-377": {
    "thread": "1577768412610953221",
    "msg": "1577768412610953221",
-   "group": "OPEN",
-   "hash": "48e0acba7465dab8",
+   "group": "CLOSED",
+   "hash": "15e4caef32273fd2",
    "name": "I-377 · Game stretches to the device screen instead of keeping 16:9"
   },
   "I-378": {
