@@ -1043,6 +1043,35 @@ try {
     check(Math.abs(pc(5) - want[0]) < 2.5 && Math.abs(pc(6) - want[1]) < 2 && Math.abs(pc(7) - want[2]) < 2, `I-421 ${rid}: slot generali ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)}`);
     check(page(b, ex).includes('VIP or standard'), `I-421 ${rid}: nota VIP / standard`);
   }
+  // --- 10-12 night: Upright Power B0697, KH III Falling Price B0551 / B0552 / B0509, Key Art #21 B0590 / B0591, Free Draw B0511 ---
+  const genSlots = (b) => {
+    const g = new Set(b.guarantee.slots.flatMap((s) => Array.from({ length: s.count || 1 }, (_, k) => s.slot + k)));
+    return (i) => !g.has(i);
+  };
+  for (const [rid, vid] of [['B0697', '9MyBD7sXLrA'], ['B0552', 'GrmHwEGAc5c'], ['B0551', 'dlUjkOQZ7G0'], ['B0509', 'X9gde9cn8SU'],
+    ['B0590', 'yo9H6JEzt2U'], ['B0591', 'yo9H6JEzt2U']]) {
+    const b = cat.banners.find((x) => x.rowId === rid);
+    check(JSON.stringify(b.rarityOdds) === '[[5,30],[6,40],[7,30]]' && !b.oddsDeduced && new RegExp(vid).test(b.oddsSource), `I-421 ${rid}: campi del catalogo`);
+    const ex = gd.expandPool(b, cat, b.start);
+    const pc = dist(b, ex, 3000, genSlots(b));
+    check(Math.abs(pc(5) - 30) < 2.5 && Math.abs(pc(6) - 40) < 2.5 && Math.abs(pc(7) - 30) < 2.5,
+      `I-421 ${rid}: slot generali ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)}`);
+    check(page(b, ex).includes('Rarity odds of this draw: original'), `I-421 ${rid}: testo Details`);
+  }
+  // B0552: [Guaranteed A] 7★ 50 / 6★ 50 on the KH III list slots, [Guaranteed B] Trait Medal #127 (6★) unchanged, Terra weight 2
+  const b552 = cat.banners.find((x) => x.rowId === 'B0552'), e552 = gd.expandPool(b552, cat, b552.start);
+  check(JSON.stringify(b552.listOdds) === '[[6,50],[7,50]]' && JSON.stringify(b552.oddsWeights) === '[["sn - kh iii terra",2]]', 'I-421 B0552: listOdds e peso di Terra');
+  const sA = b552.guarantee.slots.find((s) => s.kind === 'list'), sT = b552.guarantee.slots.find((s) => s.kind === 'trait');
+  const cA = firstStar(b552, e552, sA.slot, 6000);
+  check(Math.abs(100 * (cA[7] || 0) / 6000 - 50) < 3 && Math.abs(100 * (cA[6] || 0) / 6000 - 50) < 3, `I-421 B0552: slot A ${(100 * (cA[6] || 0) / 6000).toFixed(1)}/${(100 * (cA[7] || 0) / 6000).toFixed(1)}`);
+  const cT = firstStar(b552, e552, sT.slot, 300);
+  check((cT[6] || 0) === 300 && (cT['trait medal #127'] || 0) === 300, `I-421 B0552: slot B sempre Trait Medal #127 6★ (${JSON.stringify(cT).slice(0, 80)})`);
+  // B0511 Free 10-Medal Draw (May 2019, i1p-w09mU8U): 5★ 50 / 6★ 40 / 7★ 10, attribution note
+  const b511 = cat.banners.find((x) => x.rowId === 'B0511'), e511 = gd.expandPool(b511, cat, b511.start);
+  check(JSON.stringify(b511.rarityOdds) === '[[5,50],[6,40],[7,10]]' && /i1p-w09mU8U/.test(b511.oddsSource), 'I-421 B0511: campi del catalogo');
+  const pc511 = dist(b511, e511, 2000);
+  check(Math.abs(pc511(5) - 50) < 2.5 && Math.abs(pc511(6) - 40) < 2.5 && Math.abs(pc511(7) - 10) < 1.5, `I-421 B0511: ${pc511(5).toFixed(1)}/${pc511(6).toFixed(1)}/${pc511(7).toFixed(1)}`);
+  check(page(b511, e511).includes('very likely'), 'I-421 B0511: nota sull abbinamento');
 } catch (err) { errors.push(`I-421: eccezione ${err.stack}`); }
 
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
