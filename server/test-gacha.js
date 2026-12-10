@@ -784,5 +784,40 @@ try {
   check(e678.pityNames.every(([, , v]) => Object.keys(v).every((r) => r === '7')), 'I-419: B0678 pity solo 7★ come prima');
 } catch (err) { errors.push(`I-419: eccezione ${err.stack}`); }
 
+// I-420 (video tbV9c2gpYKA 1:10-2:20, the in-game Draw Probabilities of the Holiday Draw Tickets Deals): 5★ 50% 6★ 40% 7★ 10%,
+// SN++ - Illus. Santa Sora ~10.7 times a normal 7★, Boosted 10%; the other banners keep the reconstructed «one more star» rule
+try {
+  const cat = gd.loadCatalog(require('path').join(__dirname, 'game_data', 'gacha_catalog.json'));
+  let seed = 420;
+  const rng = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  for (const rid of ['B0758', 'B0759']) {
+    const b = cat.banners.find((x) => x.rowId === rid);
+    if (!b) { errors.push(`I-420 ${rid}: banner assente`); continue; }
+    check(JSON.stringify(b.rarityOdds) === '[[5,50],[6,40],[7,10]]' && b.boostPct === 10 && /tbV9c2gpYKA/.test(b.oddsSource || ''), `I-420 ${rid}: campi del catalogo`);
+    const ex = gd.expandPool(b, cat, b.start);
+    check([5, 6, 7].every((r) => (ex.pool[r] || []).length), `I-420 ${rid}: pool con 5★, 6★ e 7★`);
+    check(ex.pool[7].includes(302061) && ex.idWeights && ex.idWeights[302061] === 10.69, `I-420 ${rid}: Santa Sora nel pool 7★ con peso 10.69`);
+    const odds = gd.slotOdds(b, ex)[0].map((o) => `${o.rare}:${o.pct}`).join(' ');
+    check(odds === '5:50 6:40 7:10', `I-420 ${rid}: slotOdds ${odds}`);
+    const n = {}; let tot = 0;
+    for (let k = 0; k < 4000; k++) {
+      for (const id of gd.rollDraw(b, ex, Math.random, { draws: 0, sinceFeatured: 0 }, {}).medalIds) { const r = ex.medalInfo.get(id).rare; n[r] = (n[r] || 0) + 1; tot++; }
+    }
+    const pc = (r) => (100 * (n[r] || 0)) / tot;
+    check(Math.abs(pc(5) - 50) < 2.5 && Math.abs(pc(6) - 40) < 2.5 && Math.abs(pc(7) - 10) < 1.5, `I-420 ${rid}: distribuzione ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)}`);
+    check(gd.boostChanceOf(b) === 0.1, `I-420 ${rid}: boosted 10%`);
+    const page = g.detailPage(b, ex, new Map(), { storyQuest: 979, storyDay: b.start, sizes: new Set([1, 3, 10]), show: new Set(), shown: new Set() });
+    check(page.includes('Rarity odds of this draw: original') && !page.includes('Chances of one more star: reconstructed'), `I-420 ${rid}: Details «original»`);
+    check(page.includes('10% per eligible Medal (original)'), `I-420 ${rid}: Details boosted 10% original`);
+  }
+  // the x10 pity: «Get 7★ SN++ - Illus. Santa Sora within 10 draws!» (banner art): pityStar 7
+  const b759 = cat.banners.find((x) => x.rowId === 'B0759');
+  check(b759.guarantee.pityStar === 7 && b759.guarantee.pity === 10, 'I-420 B0759: pity 10 a 7★');
+  // a banner without rarityOdds keeps the reconstructed rule
+  const b746 = cat.banners.find((x) => x.rowId === 'B0746'), e746 = gd.expandPool(b746, cat, b746.start);
+  check(!b746.rarityOdds && gd.slotOdds(b746, e746)[1].map((o) => `${o.rare}:${o.pct}`).join(' ') === '5:96 6:4', 'I-420 B0746: regola ricostruita invariata');
+  check(gd.boostChanceOf(b746) === gd.BOOST_SMALL_CHANCE, 'I-420 B0746: boosted 5% ricostruito');
+} catch (err) { errors.push(`I-420: eccezione ${err.stack}`); }
+
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
 console.log('OK: gacha');

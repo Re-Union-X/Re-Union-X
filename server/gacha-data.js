@@ -15,6 +15,8 @@ const FEATURED_WEIGHT = 2;
 // Boosted «small chance» (sotto-progetto 2b): la percentuale non e' scritta nei notice, RICOSTRUITA al 5%
 // per slot idoneo (Notices); «guaranteed» = sempre.
 const BOOST_SMALL_CHANCE = 0.05;
+// I-420: the boosted share of a banner whose Draw Probabilities page is known (boostPct), else the reconstructed 5%
+const boostChanceOf = (banner) => (banner?.boostPct != null ? banner.boostPct / 100 : BOOST_SMALL_CHANCE);
 const EMPTY = () => ({ banners: [], subsets: {}, medals: {}, firstRarity: {}, story: [] });
 
 // «4★:1 3★:2 Other:1» -> [[4,1],[3,2]]: le voci senza ★ (Other) sono ignorate; ordine decrescente.
@@ -125,7 +127,9 @@ function expandPool(banner, catalog, at) {
   }
   const medals = catalog.medals || {};
   const reserved = new Set([...res.flatMap((s) => s.names || []), ...(g.pityNames || [])]);
-  const names = new Set([...(p.names || []), ...(p.featured || []), ...(g.list || []), ...reserved]);
+  // I-420: the Medals named by exact name in oddsWeights are in the pool (the Draw Probabilities page lists them)
+  const oddsNames = (banner.oddsWeights || []).map(([pat]) => pat).filter((pat) => !pat.endsWith('*'));
+  const names = new Set([...(p.names || []), ...(p.featured || []), ...(g.list || []), ...reserved, ...oddsNames]);
   const filter = p.filter || [];
   const passes = (m) => !filter.length || filter.includes(m.origin) || filter.includes(m.att);
   for (const s of p.sets || []) {
@@ -141,6 +145,8 @@ function expandPool(banner, catalog, at) {
   const out = (r) => first[r] && first[r] > at;
   const rarities = new Set(banner.rarityMix.map(([r]) => r).filter((r) => !out(r)));
   for (const [r] of banner.rarityMix) if (first[r + 1] && first[r + 1] <= at) rarities.add(r + 1);
+  // I-420: original rarity odds (rarityOdds, from the in-game Draw Probabilities page): every listed star is in the pool
+  for (const [r] of banner.rarityOdds || []) if (!out(r)) rarities.add(r);
   // stelle dei nomi riservati: quelle del pool piu' pityStar e le stelle degli slot gia' uscite
   const resRarities = new Set(rarities);
   for (const r of [g.pityStar, ...res.map((s) => s.star), ...res.filter((s) => s.up).map((s) => s.star + 1)]) if (r && !out(r)) resRarities.add(r);
@@ -186,10 +192,32 @@ function expandPool(banner, catalog, at) {
     // I-151: le riserve «own» (B0447) scelgono il nome in modo uniforme, senza il peso della vetrina
     slotNames: res.map((s) => named(s.names || [], (n) => (!s.own && feat.has(n) ? FEATURED_WEIGHT : 1), resByName)),
     pityNames, pityIds: sorted(new Set(pityIds)), tiers, medalInfo,
+    // I-420: per-Medal weights inside a star (oddsWeights of the catalogue: [pattern, w], «prefix*» or exact name)
+    idWeights: idWeightsOf(banner, medalInfo),
   };
 }
 
 const poolOf = (pool, rare) => pool[rare] || pool[String(rare)] || [];
+// I-420: weight of a Medal name from banner.oddsWeights (first matching pattern; «x*» = prefix); 1 when none matches
+function nameWeight(banner, name) {
+  for (const [pat, w] of banner.oddsWeights || []) {
+    if (pat.endsWith('*') ? String(name).startsWith(pat.slice(0, -1)) : name === pat) return w;
+  }
+  return 1;
+}
+function idWeightsOf(banner, medalInfo) {
+  if (!(banner.oddsWeights || []).length) return null;
+  const out = {};
+  for (const [id, info] of medalInfo) { const w = nameWeight(banner, info.name); if (w !== 1) out[id] = w; }
+  return out;
+}
+// I-420: the original rarity table of a normal slot ([{rare, p}], p summing to 1 over the stars that have Medals at the
+// banner's date), or null when the banner has none (then the reconstructed UPGRADE rule)
+function oddsTable(banner, pool) {
+  const rows = (banner.rarityOdds || []).filter(([r, pct]) => pct > 0 && poolOf(pool, r).length);
+  const tot = rows.reduce((t, [, pct]) => t + pct, 0);
+  return tot > 0 ? rows.map(([rare, pct]) => ({ rare, p: pct / tot })) : null;
+}
 // stella della variante data per nome alla stella `star` (pity, liste): la piu' alta sotto (o uguale),
 // altrimenti la piu' bassa sopra; v = {rare: [ids]} con le sole varianti gia' uscite alla data
 function pityVariantStar(v, star) {
@@ -211,12 +239,18 @@ function upgradeOf(banner, pool, rare) {
   return null;
 }
 // Uno slot: prima la promozione (rng), poi l'indice; se la stella estratta e' vuota scende alla prima piena.
-function pickSlot(banner, pool, rare, rng) {
-  const up = upgradeOf(banner, pool, rare);
-  let r = up && rng() < up.p ? up.to : rare;
+function pickSlot(banner, pool, rare, rng, weights = null) {
+  const table = oddsTable(banner, pool);
+  let r;
+  if (table) r = pickWeighted(table.map((o) => [o.rare, o.p]), rng);
+  else {
+    const up = upgradeOf(banner, pool, rare);
+    r = up && rng() < up.p ? up.to : rare;
+  }
   while (r >= 1 && !poolOf(pool, r).length) r--;
   const list = poolOf(pool, r);
   if (!list.length) throw new Error(`banner ${banner.drawMedalTypeId}: pool vuoto per ${rare}★`);
+  if (weights) return pickWeighted(list.map((id) => [id, weights[id] ?? 1]), rng);
   return list[pickIndex(list.length, rng)];
 }
 // Slot a lista o della pity: prima la medaglia per nome (pesi di `names`), poi la variante alla stella
@@ -292,7 +326,7 @@ function pickTier(banner, ex, s, j, rare, rng) {
     tierWarned.add(key);
     console.log(`  [gacha] ${banner.rowId}: nessuna medaglia del Tier ${tierLabel(s)} a ${rare}★ alla data, slot ${s.slot} senza filtro`);
   }
-  return pickSlot(banner, ex.pool, rare, rng);
+  return pickSlot(banner, ex.pool, rare, rng, ex.idWeights);
 }
 // pity: alla pity-esima estrazione senza bersaglio lo slot pitySlot da' un bersaglio alla stella fissa
 // pityStar (se non ancora uscita alla data, la variante piu' alta sotto); con pityGift (medaglia di
@@ -318,7 +352,7 @@ function rollReserved(banner, ex, rng, state) {
     }
     if (s?.kind === 'tier') return pickTier(banner, ex, s, j, rare, rng);
     if (s?.kind === 'trait' && (ex.slotNames?.[j] || []).length) return pickList(ex.slotNames[j], rare, rng); // Trait Medal #N
-    return pickSlot(banner, ex.pool, rare, rng); // trait senza numero noto (6★ di ripiego) e slot liberi
+    return pickSlot(banner, ex.pool, rare, rng, ex.idWeights); // trait senza numero noto (6★ di ripiego) e slot liberi
   });
   // pityMode 'every' (2c: B0584, B0770): il contatore si azzera solo quando la pity scatta
   const got = g.pityMode === 'every' ? pity.on : pity.on || medalIds.some((id) => (ex.pityIds || []).includes(id));
@@ -352,7 +386,7 @@ function enhanceDraw(banner, ex, medalIds, rng, opts, pitySlot = -1) {
     // (BOOST_SMALL_CHANCE anche se lo slot e' coperto da piu' voci «small»: vince la prima)
     const ok = (opts.boostedOf ? e.boosted || [] : []).filter((b) => enhanceOn(b.on, id, i, ex, pitySlot))
       .map((b) => [b.chance, opts.boostedOf(id, b.str, b.def)]).filter(([c, bid]) => bid && (c === 'small' || c === 'guaranteed'));
-    const hit = ok.find(([c]) => c === 'guaranteed') || (ok.length && rng() < BOOST_SMALL_CHANCE ? ok[0] : null);
+    const hit = ok.find(([c]) => c === 'guaranteed') || (ok.length && rng() < boostChanceOf(banner) ? ok[0] : null);
     if (hit) { out = hit[1]; x.boostedFrom = id; }
     const p = (e.preset || []).find((q) => enhanceOn(q.on, id, i, ex, pitySlot));
     if (p) x.preset = { dots: dotsOf(p.dots, rng), guilt: p.guilt ?? null };
@@ -390,7 +424,7 @@ function rollDraw(banner, ex, rng, state = { draws: 0, sinceFeatured: 0 }, opts 
     const medalIds = slotRarities(banner).map((rare, i) => {
       if (i === 0 && pityOn) return pickNamed(banner, ex.featuredNames, rare, rng);
       if (isListSlot(g, i, listSlots)) return pickNamed(banner, ex.listNames, rare, rng);
-      return pickSlot(banner, ex.pool, rare, rng);
+      return pickSlot(banner, ex.pool, rare, rng, ex.idWeights);
     });
     r = { medalIds, featured: medalIds.some((id) => ex.featuredIds.includes(id)), pityFired: pityOn };
   }
@@ -403,7 +437,9 @@ function rollDraw(banner, ex, rng, state = { draws: 0, sinceFeatured: 0 }, opts 
 function slotOdds(banner, ex) {
   const r2 = (x) => Math.round(x * 10000) / 100;
   const g = banner.guarantee || {};
+  const table = oddsTable(banner, ex.pool);
   const base = (rare) => {
+    if (table) return table.map((o) => ({ rare: o.rare, pct: r2(o.p), original: true }));
     const up = upgradeOf(banner, ex.pool, rare);
     return up ? [{ rare, pct: r2(1 - up.p) }, { rare: up.to, pct: r2(up.p) }] : [{ rare, pct: 100 }];
   };
@@ -487,6 +523,6 @@ const limitText = (b) => (b.totalLimit ? (b.totalLimit === 1 ? 'once' : `${b.tot
 const bannerById = (list, id) => list.find((b) => b.drawMedalTypeId === Number(id));
 
 module.exports = {
-  CATALOG_ID, UPGRADE, EPIC_UPGRADE, FEATURED_WEIGHT, BOOST_SMALL_CHANCE, SKILL_TABLES, parseRarityMix, slotRarities, loadCatalog,
+  CATALOG_ID, UPGRADE, oddsTable, boostChanceOf, nameWeight, EPIC_UPGRADE, FEATURED_WEIGHT, BOOST_SMALL_CHANCE, SKILL_TABLES, parseRarityMix, slotRarities, loadCatalog,
   MAX_GUILT_FROM, maxGuiltRule, storyDay, shopWindow, asOf, expandPool, limitText, slotOdds, rollDraw, reservationOf, rollSkill, drawMedalTypeRow, bannerById,
 };

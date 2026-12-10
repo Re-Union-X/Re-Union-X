@@ -155,6 +155,24 @@ def rarity_mix(mix):
     return [[int(s), int(n)] for s, n in re.findall(r'(\d)★:(\d+)', mix)]
 
 
+def rarity_odds(text):
+    """I-420: original per-draw rarity odds of a banner (field rarity_odds of banner_overrides.tsv, «5★:50 6★:40 7★:10» in
+    percent, read from the in-game Draw Probabilities page): [[5, 50], [6, 40], [7, 10]], or None"""
+    out = [[int(s), float(n)] for s, n in re.findall(r'(\d)★:(\d+(?:\.\d+)?)', text or '')]
+    return sorted(out) or None
+
+
+def odds_weights(text):
+    """I-420: relative weight of Medals inside their rarity (field odds_weights: «name=w|prefix*=w», first match wins;
+    a plain draw weighs 1): [[pattern, w], ...], or None"""
+    out = []
+    for part in (text or '').split('|'):
+        if '=' in part:
+            k, w = part.rsplit('=', 1)
+            out.append([k.strip().lower(), float(w)])
+    return out or None
+
+
 def unusable(prices, lot, mix):
     """senza prezzo, dimensione o composizione degli slot un banner non si puo' estrarre (spec 9.1): solo catalogo"""
     return not prices or not lot or not mix
@@ -1107,7 +1125,7 @@ def build_catalog(inputs):
     for o in inputs['overrides']:
         if o.get('field') == 'pity_label':
             labels[o['row_id']]['pity_label'] = o['value']
-        elif o.get('field') in ('price', 'draw_size', 'rarity_mix', 'start_pt', 'end_pt', 'preset', 'slot', 'boosted', 'bonus', 'day_limit', 'total_limit', 'featured', 'pity', 'max_skill', 'not_reproduced', 'skill', 'variant_of'):
+        elif o.get('field') in ('price', 'draw_size', 'rarity_mix', 'start_pt', 'end_pt', 'preset', 'slot', 'boosted', 'bonus', 'day_limit', 'total_limit', 'featured', 'pity', 'max_skill', 'not_reproduced', 'skill', 'variant_of', 'rarity_odds', 'odds_weights', 'boost_pct'):
             ov[o['row_id']][o['field']] = o['value']
             ov_src[o['row_id']][o['field']] = o.get('source') or 'override'
 
@@ -1222,6 +1240,10 @@ def build_catalog(inputs):
             # 24-11: a campaign row of a permanent deal (field variant_of): the Shop shows it instead of the deal while it is on
             'variantOf': (ov.get(rid) or {}).get('variant_of'),
             'notes': notes, 'guaranteesText': r['guarantees'], 'notesSource': nsrc,
+            # I-420: original rarity odds of the draw (in-game Draw Probabilities page), per-Medal weights, boosted share
+            **({'rarityOdds': rarity_odds(ov[rid]['rarity_odds']), 'oddsWeights': odds_weights((ov.get(rid) or {}).get('odds_weights')),
+                'boostPct': float(ov[rid]['boost_pct']) if (ov.get(rid) or {}).get('boost_pct') else None,
+                'oddsSource': ov_src[rid]['rarity_odds']} if (ov.get(rid) or {}).get('rarity_odds') else {}),
         })
     # nomi di vetrina e garanzia -> chiavi di `medals` (alias, redirect, famiglie SN)
     debut = {}
