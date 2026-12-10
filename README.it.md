@@ -4,10 +4,10 @@
 
 [English](README.md) | **Italiano**
 
-**Come giocare:** [in arrivo](docs/SETUP.md) (in inglese) · **Sito del progetto:** [Re-Union X](https://re-union-x.github.io/Re-Union-X/) · **Cerchiamo aiuto:** [post su Reddit](https://www.reddit.com/r/KingdomHearts/comments/1xcbwjg/) / [Cosa cerchiamo](#cosa-cerchiamo) · **Bug:** [segnala un bug](https://github.com/Re-Union-X/Re-Union-X/issues/new?template=bug_report.yml)
+**Come giocare:** [installer semplice in prova](docs/SETUP.md) (in inglese) · **Sito del progetto:** [Re-Union X](https://re-union-x.github.io/Re-Union-X/) · **Cerchiamo aiuto:** [post su Reddit](https://www.reddit.com/r/KingdomHearts/comments/1xcbwjg/) / [Cosa cerchiamo](#cosa-cerchiamo) · **Bug:** [segnala un bug](https://github.com/Re-Union-X/Re-Union-X/issues/new?template=bug_report.yml)
 
-> **Come giocare:** stiamo lavorando a un modo accessibile e semplice per giocare. Non è ancora disponibile;
-> le novità saranno pubblicate qui e sul nostro [Discord](https://discord.gg/SYhvnke4yY).
+> **Come giocare:** un installer semplice è in prova presso un piccolo gruppo di tester. Verrà rilasciato appena
+> saranno completate le ultime correzioni dei bug rimasti; le novità saranno pubblicate qui e sul nostro [Discord](https://discord.gg/SYhvnke4yY).
 
 > **Avvertenza.** Questo è un progetto amatoriale, non ufficiale e non commerciale. Non è affiliato a Square Enix
 > o Disney, né approvato o sponsorizzato da loro. *Kingdom Hearts*, *Kingdom Hearts Union χ[Cross]* e tutti i
@@ -49,10 +49,10 @@ lavoro: senza questi modelli non saremmo mai arrivati fin qui in così poco temp
 | A | Analisi statica del client: host ed endpoint | ✅ completata |
 | B | Server REST minimo → il client raggiunge la home screen | ✅ APK 4.3.1 **originale** su LDPlayer 9 (Android 9): nuovo giocatore, Prologue, home |
 | C | Schema dei campi delle 54 tabelle master | ✅ completata — 106 tabelle, 1.739 campi |
-| D | Popolamento master data, quest e combattimento single-player | 🔄 Storia, Raid, Eventi, Coliseum (PvE) e Coliseum PvP completi — [dettagli sotto](#fase-d-in-dettaglio) |
-| E | Photon self-hosted per Union Cross / raid / PvP | 🔄 stanze Union Cross in solitario sul server delle stanze del ReLux Team (dicembre 2026), schermata di battaglia ancora da finire |
+| D | Popolamento master data, quest e combattimento single-player | 🔄 Storia, Raid, Eventi, Coliseum (PvE), Coliseum PvP e Union Cross (in solitario) completi — [dettagli sotto](#fase-d-in-dettaglio) |
+| E | Photon self-hosted per Union Cross / raid / PvP | 🔄 Union Cross giocato da soli nella stanza sul server delle stanze del ReLux Team (dicembre 2026); il gioco insieme ad altri giocatori manca ancora |
 
-Stato aggiornato al 1 dicembre 2026. Le schermate che il client 4.3.1 non trova più nelle
+Stato aggiornato al 10 dicembre 2026. Le schermate che il client 4.3.1 non trova più nelle
 risorse (layout CocoStudio, testi, animazioni) vengono **ricostruite**: dagli originali
 vicini, dai nomi dei widget cercati dal client e da immagini di riferimento dell'epoca.
 
@@ -89,6 +89,7 @@ vicini, dai nomi dei widget cercati dal client e da immagini di riferimento dell
   Coin, Tier Reward, Coliseum Board, premi di classifica come soglie di punteggio e un Coliseum Catalog; un Game Catalog nella
   scheda Events raccoglie tutti i catalog.
 - **Coliseum PvP**, completo (1 dicembre 2026): tutte le 158 settimane originali, in single player contro avversari generati, premi a punti e di classifica per vittorie, classifiche, la parata settimanale, missioni PvP e i Ticket Draw (la notice PvP elenca ogni differenza).
+- **Union Cross**, completo in single player (dicembre 2026): gli eventi originali 2017–2021 con i loro **1.038** stage, boss, mappe, premi e **1.102** Cross Board, giocati da soli nella stanza sul server delle stanze del ReLux Team (niente party, niente altri giocatori), un Union Cross Catalog con un evento tenuto e le Cross Coin in un unico saldo che non scade mai.
 - **Grafiche dei nemici:** tutte le **245** famiglie di nemici delle missioni 1–979: **209** del tutto originali, **36**
   restaurate con lavoro di ricostruzione.
 - I valori persi nei dati originali sono ricostruiti e dichiarati nel gioco: le **Notices** in gioco spiegano ogni differenza

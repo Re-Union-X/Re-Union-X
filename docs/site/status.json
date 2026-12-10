@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-01",
-  "summary": "Single player works from a new player to the end of the story (quest 979). Every worldwide raid of 2016-2021 is back (solo), and so are all 5,170 worldwide event quests and all 63 PvE Coliseum seasons (2016-2021). PvP is back with all 158 original weeks against generated opponents. Multiplayer does not exist yet.",
+  "updated": "2026-12-10",
+  "summary": "Single player works from a new player to the end of the story (quest 979). Every worldwide raid of 2016-2021 is back (solo), and so are all 5,170 worldwide event quests, all 63 PvE Coliseum seasons (2016-2021), all 158 PvP weeks against generated opponents and Union Cross (alone in the room). Playing together with other players does not exist yet. An easy installer is in testing.",
   "areas": [
     {
       "name": "Startup and home screen",
@@ -295,8 +295,8 @@
     },
     {
       "name": "Easy way to play",
-      "state": "missing",
-      "detail": "We are working on an accessible and easy way to play the game. It is not available yet.",
+      "state": "progress",
+      "detail": "An easy installer, an Android app that runs everything on the phone, is being tested by a small group of testers. It will be released once the last remaining bug fixes are done.",
       "done": 0,
       "total": 1
     },
@@ -318,10 +318,11 @@
     },
     {
       "name": "Union Cross",
-      "state": "missing",
-      "detail": "Realtime multiplayer: needs a self-hosted Photon server (phase E).",
-      "done": 0,
-      "total": 1
+      "state": "done",
+      "detail": "The original Union Cross events of 2017-2021 with their bosses, maps, rewards and Cross Coins, played alone in the room (no party play: there are no other players on this server). The room server is by the ReLux Team. A Union Cross Catalog keeps one past event; Cross Coins go to one balance that never expires. Playing together with other players is not there yet.",
+      "done": 1038,
+      "total": 1038,
+      "unit": "stages"
     }
   ]
 }
