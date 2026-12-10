@@ -87,6 +87,9 @@ PATCHES = {
     'pvp_keybtn': {'img': {'img/ui/PvP_Keybtn_%s.png' % s: 'PvP_Keybtn_%s.png' % s for s in ('on', 'off', 'Disable')}},
     # pvp_select (PvP_PlayerInfo): the opponent card loads img/ui/PvP_PlayerISelect_Panel2/2b/2c.png into VSPlaye_Ranking (not 9-slice)
     'pvp_select': {'img': {'img/ui/PvP_PlayerISelect_Panel2%s.png' % s: 'PvP_PlayerISelect_Panel2%s.png' % s for s in ('', 'b', 'c')}},
+    # xtres_bg (TresXTresTopScene, I-391): the x3 top and the Classic Kingdom select load their backgrounds by path into an ImageView
+    # (img/ui/Tres_XtresTop_BG.png, img/ui/Tres_LSI_BG.png): absent from the WW resources (an empty background); the JP art
+    'xtres_bg': {'img': {'img/ui/Tres_XtresTop_BG.png': 'Tres_XtresTop_BG.png', 'img/ui/Tres_LSI_BG.png': 'Tres_LSI_BG.png'}},
 }
 
 ap = argparse.ArgumentParser()

@@ -372,3 +372,17 @@ BattleResult_GetItem_ver131.json        rev=0 graft=Incentive
 #     takes the deck over the cost limit opens this confirm popup (text 101200030 «You will exceed your equipment cost.
 #     Do it anyway?», 106150500 / 106150501 normal / PvP deck); the WW resources lack it and the client crashed on the tap
 PopupNormal_CostOverCheck_ver270.json
+
+# --- x3 [ex tres] (I-391 / I-327, 10-12): the x3 top, its settings, the Limited-Time Challenge start-up and screens, the
+#     Classic Kingdom rankings. The title button «x3 [ex tres]» opened a scene whose layouts the WW resources lack (crash);
+#     the server answers in server/routes-xtres.js. Texts of the buttons: the client writes them (ui 106160101-108); the
+#     JP pictures hold no text. patch=xtres_bg: the two backgrounds the client loads by path.
+TresXTresTopScene.json                  patch=xtres_bg
+TresXTresTop_OptionDialog_ver300.json
+# the challenge start-up: its logo is drawn in Japanese (JP_DRAWN), left out until an English one is drawn
+TresXTresStartUp_SerialID.json          +absent-ok
+TresKeyBladeChallengeScene_ver301.json
+TresKeyBladeChallengeClear.json
+# the Ranking button of the Classic Kingdom select: without them the client crashes
+TresLSI_RankingScene_ver310.json
+TresLSI_RankingPanel.json

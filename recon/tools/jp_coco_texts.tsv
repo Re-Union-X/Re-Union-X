@@ -1,3 +1,7 @@
 # Testi inglesi per etichette dei layout originali (JP o WW) che il codice non scrive e il cui testo
 # giapponese non coincide con un id di text/ui (import_jp_coco.py). layout<TAB>widget<TAB>testo (\n = a capo)
 MedalInfo_ReleaseWindow.json	Txt_Title_Label	Unequip this Medal from where it is set.
+TresXTresStartUp_SerialID.json	Label	Limited-Time Challenge
+TresKeyBladeChallenge_ver301.json	Txt_KeyBladeGet_Title	Complete the goals and get a Keyblade for KH III!
+TresKeyBladeChallenge_ver301.json	Txt_Serial_Label	Issue Product Code
+TresKeyBladeChallengeClear.json	Release_Label	KINGDOM HEARTS III release on Jan. 29, 2019!
