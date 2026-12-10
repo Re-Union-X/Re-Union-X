@@ -62,6 +62,7 @@ const makeGameCatalog = require('./make-game-catalog'); // Game Catalog banner (
 const legalPages = require('./legal-pages');
 const { routePartyRanking, respondPartyRanking } = require('./routes-party-ranking');
 const chatRoutes = require('./routes-chat'); // chat del party (I-210)
+const routesXtres = require('./routes-xtres'); // x3 [ex tres] top and Classic Kingdom (I-391)
 const medalSkill = require('./medal-skill');
 const gachaData = require('./gacha-data');
 const moogleshopWindow = require('./moogleshop-window'); // I-164: Moogle Shop rows by story week
@@ -318,6 +319,7 @@ function route(url) {
   if (routesColosseum.RANKING_KEYS[p]) return 'colosseumranking'; // Coliseum rankings (actions 139/140/180, routes-colosseum.js)
   if (routePartyRanking(p)) return routePartyRanking(p);
   if (chatRoutes.routeChat(p)) return chatRoutes.routeChat(p);
+  if (routesXtres.routeXtres(p)) return routesXtres.routeXtres(p); // x3 [ex tres] (actions 156, 218-223, 226, 235, 238, 239)
   // Coliseum PvP (azioni 194-205): respondPvp
   // /pvp/keyblade too (PvP Part 2): its userDecks use their own ids (9000000 + userKeybladeId), so they no longer replace the normal
   // decks as the 14-10 answer did (normal deck ids: every battle crashed building the HUD)
@@ -5665,6 +5667,13 @@ function hsc() {
     element: (score, rank) => hscElement(serverTime(), score, rank),
     log: (l) => console.log(l) });
 }
+// x3 [ex tres] (I-391, server/routes-xtres.js): player.lsi, the Classic Kingdom scores
+var xtresMemo = null;
+function xtres() {
+  return xtresMemo ??= routesXtres({ player, savePlayer, masterRows, send, ret, serverTime, userObject, userDetailData, userAvatarData,
+    addPresent: (type, id, num, comment) => addPresent(type, id, num, comment),
+    log: (l) => console.log(l) });
+}
 // Swiftstriker Championships (I-352, server/routes-swift.js): player.swift, the time thresholds of the timeTrial entries
 var swiftMemo = null; // var: respondStageClear can run before this line
 function swift() {
@@ -6901,6 +6910,8 @@ function handler(scheme) {
       }
       if (kind === 'rankingrewardcheck') return hsc().respondRewardCheck(res, entry.bodyDecoded); // HSC only on {type: 5}
       if (kind === 'hscranking') return hsc().respondRanking(res, req.url.split('?')[0].toLowerCase());
+      // x3 [ex tres]: the x3 top, Classic Kingdom, its rankings, the Limited-Time Challenge, Community off (routes-xtres.js)
+      if (routesXtres.routeXtres(req.url.split('?')[0].toLowerCase())) return xtres().handle(kind, res, req.url.split('?')[0].toLowerCase(), entry.bodyJson || entry.bodyDecoded || {});
       if (kind === 'hscrewardlist') return hsc().respondRewardList(res);
       if (kind === 'pvp') return respondPvp(res, req.url.split('?')[0], req.method, entry.bodyDecoded);
       // Raid (azioni 240, 122, 123, 120, 121): server/routes-raid.js
