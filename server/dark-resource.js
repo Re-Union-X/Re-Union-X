@@ -104,4 +104,10 @@ function serveMaster(req, res) {
   res.end(m.body);
 }
 
-module.exports = { APK_REVISION, revision, sizeFor, resourceBody, serveFile, masterTables, masterIndex, serveMaster, masterKey };
+// rows of a Dark master table ([] when absent)
+function masterRows(name) {
+  const file = path.join(MASTER_DIR, name + '.json');
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return []; }
+}
+
+module.exports = { APK_REVISION, masterRows, revision, sizeFor, resourceBody, serveFile, masterTables, masterIndex, serveMaster, masterKey };

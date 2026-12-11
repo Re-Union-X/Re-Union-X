@@ -7,6 +7,8 @@
 // would have overwritten the KHUX tutorial phase). Here every Dark Road response of the save has its own shape, every string /
 // datetime field present (the client copies them with no check). Values: a fresh Dark Road player; nothing is stored.
 'use strict';
+const darkRes = require('./dark-resource');
+const darkPack = () => darkRes.revision() > darkRes.APK_REVISION;
 
 function darkResponse(method, apiPath, { ret, serverTime, userName }) {
   const p = String(apiPath || '').split('?')[0].toLowerCase();
@@ -28,12 +30,29 @@ function darkResponse(method, apiPath, { ret, serverTime, userName }) {
   // handler, which rewrote the KHUX resource state to revision 10 and could close the server (code 3). 277 / 257 / masters:
   // server.js with dark-resource.js; 258 here, the KHUX shape, empty.
   if (p === '/dark/system/resourceev') return body({ resourceEv: [] });
+  // Dark Road home data (I-327 phase 1, KHDR START after the download): a fresh Dark player, nothing stored yet. The generic
+  // answer gave «200 ERROR :281» on the home load (itemshop / gacha list / mission board).
+  const asset = { bp: 0, key1: 0, key2: 0, drawTicket: 0, amulet: 0, shopPoint: 0 };
+  // 5.0.1 offline list (private DR_RULES_501): darkItemshop rows with payType 11 (BP) and benefitId 0, by sortId; nothing bought
+  if (p === '/dark/itemshop') {
+    const rows = darkRes.masterRows('darkItemshop').filter((r) => r.payType === 11 && !r.benefitId).sort((a, b) => a.sortId - b.sortId);
+    return body({ userItemshops: rows.map((r) => ({ itemshopId: r.itemshopId, isLimitedCount: r.count ? 1 : 0, userLimitedCount: 0 })) });
+  }
+  if (p === '/dark/gacha/list') return body({ darkGachaLists: [] });
+  if (p === '/dark/mission/board') return body({ darkMissionBoardRewards: [], darkUserCards: [], darkUserAsset: asset });
+  if (p === '/dark/mypage') return body({ tickerText: '', userPresentCount: 0, darkRankingRewardFlags: { rankingPve: 0 } });
+  if (p === '/dark/user/present') return body({ userPresent: { userPresentDatas: [], presentCount: 0, presentCountMax: 0, stonePresentCount: 0, stonePresentCountMax: 0 } });
+  if (p === '/dark/notice') return body({ darkUserNotice: { bookNewFlag: 0, bookRewardFlag: 0, isBookUpdate: 0, missionBoardNewFlag: 0, missionBoardRewardFlag: 0, shopNewFlag: 0 } });
+  if (p === '/dark/system/information/list') return body({ popUpViewUrl: [] });
+  if (p === '/dark/stage/event') return body({ eventStages: [] });
   if (m === 'GET' && p === '/dark/user/option') return body({ darkUserOption: { isNoticeEvent: 0, changeType: 0 } });
   if (m === 'GET' && p === '/dark/user/card') return body({ darkUserCards: [] });
   if (m === 'GET' && p === '/dark/material') return body({ darkUserMaterials: [] });
   if (m === 'GET' && p === '/dark/material/equip') return body({ darkUserMaterialEquips: [] });
   // GET 266 / PUT 267: the Dark Road tutorial, never the KHUX one
-  if (p === '/dark/tutorial/status') return body({ phase: 0, popupFlag: 0, isFinished: 0, acquireTutorialJewel: false });
+  // isFinished 0 makes KHDR START run the Dark tutorial offline from the APK index over the lost expansion files (never a
+  // download); with our Dark pack on disk it is 1, so the client takes the online path and downloads it (I-327 phase 1)
+  if (p === '/dark/tutorial/status') return body({ phase: 0, popupFlag: 0, isFinished: darkPack() ? 1 : 0, acquireTutorialJewel: false });
   // the save build reads decks[0] with no check (0xee7e88, I-018 capture i018c): one empty deck
   if (m === 'GET' && p === '/dark/user/deck') return body({ darkUserDecks: [{ userDeckId: 1, deckCards: [] }] });
   if (m === 'PUT' && p === '/dark/book') return body({ darkBooks: [], receiveBookRewards: [], darkUserStatus: status });
