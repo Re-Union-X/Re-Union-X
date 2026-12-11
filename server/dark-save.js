@@ -10,7 +10,8 @@
 const darkRes = require('./dark-resource');
 const darkPack = () => darkRes.revision() > darkRes.APK_REVISION;
 
-function darkResponse(method, apiPath, { ret, serverTime, userName }) {
+function darkResponse(method, apiPath, ctx) {
+  const { ret, serverTime, userName } = ctx;
   const p = String(apiPath || '').split('?')[0].toLowerCase();
   const m = String(method || '').toUpperCase();
   if (!p.startsWith('/dark/')) return null;
@@ -55,9 +56,20 @@ function darkResponse(method, apiPath, { ret, serverTime, userName }) {
   if (m === 'GET' && p === '/dark/material') return body({ darkUserMaterials: [] });
   if (m === 'GET' && p === '/dark/material/equip') return body({ darkUserMaterialEquips: [] });
   // GET 266 / PUT 267: the Dark Road tutorial, never the KHUX one
-  // isFinished 0 makes KHDR START run the Dark tutorial offline from the APK index over the lost expansion files (never a
-  // download); with our Dark pack on disk it is 1, so the client takes the online path and downloads it (I-327 phase 1)
-  if (p === '/dark/tutorial/status') return body({ phase: 0, popupFlag: 0, isFinished: darkPack() ? 1 : 0, acquireTutorialJewel: false });
+  // Dark tutorial (GET 266 / PUT 267, I-327): isFinished 0 makes KHDR START run the original Dark tutorial, offline, from the
+  // APK index over the expansion file main.60 (rebuilt from the 5.0.1 records at the 4.3.1 offsets); the PUTs carry the phase
+  // reached, kept in the player's Dark state (ctx.dark, saved with ctx.save). 1 = the online Dark side.
+  if (p === '/dark/tutorial/status') {
+    const t = ctx.dark ? (ctx.dark.tutorial = ctx.dark.tutorial || { phase: 0, popupFlag: 0, isFinished: 0 }) : { phase: 0, popupFlag: 0, isFinished: 0 };
+    const b = ctx.body || {};
+    if (m === 'PUT') {
+      if (Number.isInteger(b.phase)) t.phase = b.phase;
+      if (Number.isInteger(b.popupFlag) && b.popupFlag > 0) t.popupFlag = Number(BigInt(t.popupFlag || 0) | BigInt(b.popupFlag));
+      if (Number.isInteger(b.isFinished)) t.isFinished = b.isFinished;
+      if (ctx.save) ctx.save();
+    }
+    return body({ phase: t.phase, popupFlag: t.popupFlag, isFinished: t.isFinished, acquireTutorialJewel: false });
+  }
   // the save build reads decks[0] with no check (0xee7e88, I-018 capture i018c): one empty deck
   if (m === 'GET' && p === '/dark/user/deck') return body({ darkUserDecks: [{ userDeckId: 1, deckCards: [] }] });
   if (m === 'PUT' && p === '/dark/book') return body({ darkBooks: [], receiveBookRewards: [], darkUserStatus: status });

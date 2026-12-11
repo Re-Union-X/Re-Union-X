@@ -6780,7 +6780,8 @@ function handler(scheme) {
       }
       if (dp === '/dark/system/resource') return send(res, 200, { ret: ret(), resource: darkRes.resourceBody(SESSION_BASE) });
       if (dp === '/dark/system/master') return send(res, 200, { ret: ret(), ...darkRes.masterIndex(sessionRevision(), SESSION_BASE) });
-      const dark = darkSave.darkResponse(req.method, req.url, { ret, serverTime, userName: player.name });
+      const dark = darkSave.darkResponse(req.method, req.url, { ret, serverTime, userName: player.name,
+        dark: (player.dark = player.dark || {}), body: entry.bodyDecoded, save: savePlayer });
       if (dark) return send(res, 200, dark);
       if (kind === 'status') return respondStatus(res);
       if (kind === 'login') return respondLogin(res);
