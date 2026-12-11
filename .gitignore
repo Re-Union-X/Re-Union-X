@@ -119,3 +119,4 @@ recon/tools/response_schema.py
 recon/tools/batch_schema.py
 server/resource_dark/
 server/dark_master/
+server/dark_help/

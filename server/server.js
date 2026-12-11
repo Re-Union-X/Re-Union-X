@@ -344,6 +344,7 @@ function route(url) {
   if (p === '/user/mission') return 'usermission';
   if (p === '/web/beginner') return 'beginnerpage';
   if (p.startsWith('/web/beginner/img/')) return 'beginnerimg';
+  if (p.startsWith('/web/darkhelp/')) return 'darkhelp';
   if (p === '/system/information/list') return 'infolist';
   if (p.startsWith('/system/information/list/')) return 'infopopup';
   if (p === '/web/notices') return 'noticespage';
@@ -511,6 +512,8 @@ function respondLogin(res) {
   // «Beginner's Guide» della home: il client apre una WebView (titolo testo 106210101)
   // sull'URL beginnersGuide; vuoto = finestra vuota. Pagina nostra, /web/beginner
   body.beginnersGuide = `${SESSION_BASE.replace(/^https:/, 'http:')}/web/beginner`;
+  // Dark Road «How to Play»: the 5.0.1 offline guide (server/dark-help.js), when its files are there
+  if (require('./dark-help').available()) body.darkHelp = `${SESSION_BASE.replace(/^https:/, 'http:')}/web/darkhelp/dr_howtoplay.html`;
   // Legal Information: User Agreement e License, WebView (server/legal-pages.js)
   body.agreement = `${SESSION_BASE.replace(/^https:/, 'http:')}/web/agreement`;
   body.license = `${SESSION_BASE.replace(/^https:/, 'http:')}/web/license`;
@@ -6841,6 +6844,7 @@ function handler(scheme) {
       if (kind === 'usermission') return respondUserMission(res); // GET /user/mission (187)
       if (kind === 'beginnerpage') return respondBeginnerPage(res); // WebView «Beginner's Guide»
       if (kind === 'beginnerimg') return respondBeginnerImg(res, req.url);
+      if (kind === 'darkhelp') return require('./dark-help').serve(res, req.url);
       // Notices (azioni 30/31, WebView /web/notices) e Album (17): server/routes-info-album.js
       if (kind === 'infolist') return send(res, 200, { ret: ret(), ...infoAlbum.informationList(SESSION_BASE) });
       if (kind === 'infopopup') return send(res, 200, { ret: ret(), ...infoAlbum.informationPopup(SESSION_BASE) });
