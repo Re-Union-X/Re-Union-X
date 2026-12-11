@@ -173,6 +173,14 @@ function respond(m, p, b, ctx, rnd = Math.random) {
   const now = ctx.serverTime();
   state(d, now);
   const save = () => { if (ctx.save) ctx.save(); };
+  // badges (299): the client keeps the Album it last loaded and asks /dark/book again only when isBookUpdate is set; a
+  // book rank reached since the last /dark/book (cards bought or dropped, enemies beaten) sets it, with the Album «!»
+  // (user 11-12: 10 Keyblade (Red) bought, the Album still showed rank 3)
+  if (p === '/dark/notice') {
+    const ranks = d.bookRanks || {};
+    const fresh = bookCounts(d).some(({ book, num }) => book.rankNum.slice(0, book.validRank).filter((x) => num >= x).length > (ranks[book.bookId] || 0)) ? 1 : 0;
+    return { darkUserNotice: { bookNewFlag: 0, bookRewardFlag: fresh, isBookUpdate: fresh, missionBoardNewFlag: 0, missionBoardRewardFlag: 0, shopNewFlag: 0 } };
+  }
   // boss stage (265 start / 269 continue / 275 clear / 276 retire)
   if (p === '/dark/stage/boss/start') {
     const row = rows('darkBossStage').find((r) => r.openId === d.bossOpen) || rows('darkBossStage').find((r) => r.openId === 1);
