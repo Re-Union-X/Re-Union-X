@@ -39,7 +39,10 @@ function darkResponse(method, apiPath, { ret, serverTime, userName }) {
     return body({ userItemshops: rows.map((r) => ({ itemshopId: r.itemshopId, isLimitedCount: r.count ? 1 : 0, userLimitedCount: 0 })) });
   }
   if (p === '/dark/gacha/list') return body({ darkGachaLists: [] });
-  if (p === '/dark/mission/board') return body({ darkMissionBoardRewards: [], darkUserCards: [], darkUserAsset: asset });
+  // GET 281: missionBoardList [{missionBoardId, missionList:[{missionId, status, numUpper, numLower}], complateFlag, limitTime}]
+  // (4.3.1 parser; the auto schema's «/dark/mission/board» shape is the reward action's, and gave «200 ERROR :281»); the
+  // darkMissionBoard / darkMissionList masters are empty in 5.0.1: no boards yet
+  if (p === '/dark/mission/board') return body({ missionBoardList: [] });
   if (p === '/dark/mypage') return body({ tickerText: '', userPresentCount: 0, darkRankingRewardFlags: { rankingPve: 0 } });
   if (p === '/dark/user/present') return body({ userPresent: { userPresentDatas: [], presentCount: 0, presentCountMax: 0, stonePresentCount: 0, stonePresentCountMax: 0 } });
   if (p === '/dark/notice') return body({ darkUserNotice: { bookNewFlag: 0, bookRewardFlag: 0, isBookUpdate: 0, missionBoardNewFlag: 0, missionBoardRewardFlag: 0, shopNewFlag: 0 } });
