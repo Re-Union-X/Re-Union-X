@@ -35,7 +35,8 @@ assert.strictEqual(c.killedEnemyBp, 11); assert.strictEqual(c.darkUserAsset.bp, 
 assert.deepStrictEqual(c.darkUserMaterials.map((m) => [m.materialId, m.number, m.getDatetime]), [[55, 4, '2021-05-15 10:00:00']], 'two kills, two drops of 2, getDatetime');
 assert.strictEqual(d.bossOpen, 3, 'next boss after a clear, past the main-mission step');
 assert.strictEqual(d.books[7] + d.books[99], 2, 'enemy books');
-assert.deepStrictEqual(b.respond('GET', '/dark/material/equip', {}, ctx).darkUserMaterialEquips, [{ userMaterialEquipId: 1, darkUserMaterialEquipSlots: [] }], 'one equip set: the battle reads the first with no check');
+const five = [1, 2, 3, 4, 5].map((n) => ({ slotNumber: n, userMaterialId: 0 }));
+assert.deepStrictEqual(b.respond('GET', '/dark/material/equip', {}, ctx).darkUserMaterialEquips, [{ userMaterialEquipId: 1, darkUserMaterialEquipSlots: five }], 'one equip set with the 5.0.1 five empty slots (MAX = entries)');
 // growth (5.0.1 local rules): BP 11 after the clear
 const lv = b.respond('PUT', '/dark/user/level', {}, ctx);
 assert.strictEqual(lv.darkUserStatus.level, 2); assert.strictEqual(lv.darkUserAsset.bp, 6, 'level 2 costs needBp 5');
@@ -54,6 +55,8 @@ assert.deepStrictEqual(d.materials.map((x) => [x.materialId, x.number]), [[55, 1
 assert.strictEqual(cr.darkUserAsset.bp, 1); assert.strictEqual(cr.getUserMaterialId, 2);
 b.respond('PUT', '/dark/user/deck', { deckCards: [1009, 4242].concat(new Array(28).fill(0)) }, ctx);
 assert.deepStrictEqual(d.deck.slice(0, 3), [1009, 0, 0], 'deck update keeps owned cards only');
+const eq = b.respond('PUT', '/dark/material/equip', { darkUserMaterialEquips: [{ userMaterialEquipId: 1, darkUserMaterialEquipSlots: [{ slotNumber: 2, userMaterialId: 2 }, { slotNumber: 3, userMaterialId: 99 }] }] }, ctx);
+assert.deepStrictEqual(eq.darkUserMaterialEquips[0].darkUserMaterialEquipSlots.map((x) => x.userMaterialId), [0, 2, 0, 0, 0], 'owned accessory equipped, unknown id dropped, always 5 slots');
 d.asset.bp = 100;
 assert.strictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30001, num: 1 }, ctx).darkRewardItems.length, 1, 'limited row: one left');
 assert.deepStrictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30001, num: 1 }, ctx).darkRewardItems, [], 'limited row: sold out');

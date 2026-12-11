@@ -22,7 +22,10 @@ function state(d, now) {
   for (const x of d.materials) if (!x.getDatetime) x.getDatetime = now; // the 4.3.1 material parser needs it
   // material equip set 1 (5.0.1 save: {userMaterialEquipId, darkUserMaterialEquipSlots[{slotNumber, userMaterialId}]}); the 4.3.1
   // battle reads the FIRST set with no empty check and looks each non-zero userMaterialId up in the materials (crash on [])
+  // 5.0.1 user/create (FUN_007abeb8): 5 slots {slotNumber 1-5, userMaterialId 0}; the client's «Equipped n/MAX» MAX is the
+  // number of entries (capped at 10), so an empty list showed 0/0 (bench 11-12). Older saves with fewer entries are filled up.
   d.equips = d.equips || [{ userMaterialEquipId: 1, darkUserMaterialEquipSlots: [] }];
+  d.equips[0].darkUserMaterialEquipSlots = equipSlots(d.equips[0].darkUserMaterialEquipSlots);
   // 5.0.1 user/create: every darkInitItem card (category 201) with userCardId = cardId, enhance 0; deck 1 = 30 slots, the card
   // at slot equipNo (1-based: 1001 @1, 1002 @6, 1003 @11), 0 = empty
   const init = rows('darkInitItem').filter((r) => r.category === 201);
@@ -48,6 +51,13 @@ function bookCounts(d) {
 }
 
 const STAT_OF = { 1: 'hp', 2: 'attack', 3: 'defense', 4: 'magic', 5: 'resistMagic' };
+const EQUIP_SLOTS = 5;
+// the slot list always holds slotNumber 1..5 (the client copies entries in array order and overruns past 10)
+function equipSlots(list) {
+  const by = new Map((list || []).map((x) => [x.slotNumber, x.userMaterialId || 0]));
+  return Array.from({ length: EQUIP_SLOTS }, (_, i) => ({ slotNumber: i + 1, userMaterialId: by.get(i + 1) || 0 }));
+}
+
 function status(level, d) {
   const L = Math.min(level, misc(10206, 99));
   const p = rows('darkPlayer').filter((r) => r.lv <= L);
@@ -282,11 +292,13 @@ function respond(m, p, b, ctx, rnd = Math.random) {
   }
   if (m === 'GET' && p === '/dark/material') return { darkUserMaterials: d.materials };
   if (p === '/dark/material/equip') {
-    if (m !== 'GET' && b && Array.isArray(b.darkUserMaterialEquipSlots)) {
+    // 306 body (bench 11-12): {darkUserMaterialEquips:[{userMaterialEquipId, darkUserMaterialEquipSlots:[...]}]}
+    const sent = b && (Array.isArray(b.darkUserMaterialEquipSlots) ? b.darkUserMaterialEquipSlots
+      : Array.isArray(b.darkUserMaterialEquips) && b.darkUserMaterialEquips[0] && b.darkUserMaterialEquips[0].darkUserMaterialEquipSlots);
+    if (m !== 'GET' && Array.isArray(sent)) {
       const have = new Set(d.materials.map((x) => x.userMaterialId));
-      d.equips[0].darkUserMaterialEquipSlots = b.darkUserMaterialEquipSlots
-        .filter((x) => Number.isInteger(x.slotNumber) && (!x.userMaterialId || have.has(x.userMaterialId)))
-        .map((x) => ({ slotNumber: x.slotNumber, userMaterialId: x.userMaterialId || 0 }));
+      d.equips[0].darkUserMaterialEquipSlots = equipSlots(sent
+        .filter((x) => Number.isInteger(x.slotNumber) && (!x.userMaterialId || have.has(x.userMaterialId))));
       save();
     }
     return { darkUserMaterialEquips: d.equips };
