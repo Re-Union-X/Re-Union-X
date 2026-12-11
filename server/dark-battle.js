@@ -173,13 +173,13 @@ function respond(m, p, b, ctx, rnd = Math.random) {
   const now = ctx.serverTime();
   state(d, now);
   const save = () => { if (ctx.save) ctx.save(); };
-  // badges (299): the client keeps the Album it last loaded and asks /dark/book again only when isBookUpdate is set; a
-  // book rank reached since the last /dark/book (cards bought or dropped, enemies beaten) sets it, with the Album «!»
-  // (user 11-12: 10 Keyblade (Red) bought, the Album still showed rank 3)
+  // badges (299): the Album (SceneDarkroadAlbum::callPrepareAPI) asks /dark/book only when isBookUpdate is set, else it
+  // reuses its cached answer, receiveBookRewards included: with 0 it replayed the last rank popup at every visit and
+  // showed stale counts (user 11-12). Always 1 (one /dark/book per Album visit); the Album «!» only while a rank waits
   if (p === '/dark/notice') {
     const ranks = d.bookRanks || {};
     const fresh = bookCounts(d).some(({ book, num }) => book.rankNum.slice(0, book.validRank).filter((x) => num >= x).length > (ranks[book.bookId] || 0)) ? 1 : 0;
-    return { darkUserNotice: { bookNewFlag: 0, bookRewardFlag: fresh, isBookUpdate: fresh, missionBoardNewFlag: 0, missionBoardRewardFlag: 0, shopNewFlag: 0 } };
+    return { darkUserNotice: { bookNewFlag: 0, bookRewardFlag: fresh, isBookUpdate: 1, missionBoardNewFlag: 0, missionBoardRewardFlag: 0, shopNewFlag: 0 } };
   }
   // boss stage (265 start / 269 continue / 275 clear / 276 retire)
   if (p === '/dark/stage/boss/start') {
@@ -280,7 +280,8 @@ function respond(m, p, b, ctx, rnd = Math.random) {
       const rank = book.rankNum.slice(0, book.validRank).filter((x) => num >= x).length;
       // 4.3.1 DarkBook keys: bookId, num, ranks (a list: the ranks reached, 1-based; «rank» alone gave «200 ERROR :288»)
       const old = d.bookRanks[book.bookId] || 0;
-      if (rank > old) { got.push({ bookId: book.bookId, ranks: Array.from({ length: rank - old }, (_, i) => old + i + 1) }); d.bookRanks[book.bookId] = rank; }
+      // notUpdate true (the title's Save User Data): the counts only, no rank paid nor stored
+      if (rank > old && !(b && (b.notUpdate === true || b.notUpdate === 1 || b.notUpdate === '1' || b.notUpdate === 'true'))) { got.push({ bookId: book.bookId, ranks: Array.from({ length: rank - old }, (_, i) => old + i + 1) }); d.bookRanks[book.bookId] = rank; }
     }
     if (got.length) save();
     const ranksOf = (id) => Array.from({ length: d.bookRanks[id] || 0 }, (_, i) => i + 1);
