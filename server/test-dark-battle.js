@@ -13,9 +13,15 @@ w('darkBossStage', [{ openId: 1, bossStageId: 1, validEnemyId: 1, enemyListCount
   { openId: 2, bossStageId: 90001001, scenarioType: 2, validEnemyId: 0, enemyListCount: 0, enemyListLeadId: 10, enemyListType: 2, validBossId: 0, bossId: 0 },
   { openId: 3, bossStageId: 2, validEnemyId: 1, enemyListCount: 1, enemyListLeadId: 10, enemyListType: 2, validBossId: 0, bossId: 0 }]);
 w('darkEnemyEncountlist', [{ enemyEncountlistId: 10, listId: 5, enemyId: 7, weight: 100 }, { enemyEncountlistId: 11, listId: 6, enemyId: 8, weight: 100 }]);
-w('darkEnemy', [{ enemyId: 7, droplistLeadId: 100 }, { enemyId: 99, droplistLeadId: 100 }]);
+w('darkEnemy', [{ enemyId: 7, enemyDisplayId: 70, droplistLeadId: 100 }, { enemyId: 99, enemyDisplayId: 99, droplistLeadId: 100 }]);
 w('darkEnemyDropList', [{ rewardDropId: 100, tableId: 1, rewardType: 301, itemId: 55, itemNum: 2, weight: 100, isDeleted: 0 }]);
-w('darkWorldStage', []); w('darkPlayer', [{ lv: 1, hp: 0, attack: 0, defense: 0, magicAttack: 0, magicDefense: 0 }]);
+w('darkWorldStage', []); w('darkPlayer', [{ lv: 1, needBp: 0, hp: 0, attack: 0, defense: 0, magicAttack: 0, magicDefense: 0 },
+  { lv: 2, needBp: 5, hp: 10, attack: 3, defense: 0, magicAttack: 0, magicDefense: 0 }]);
+w('darkItemshop', [{ itemshopId: 30001, itemType: 201, itemId: 1001, itemNum: 1, benefitId: 0, payType: 11, price: 2, count: 1 },
+  { itemshopId: 30009, itemType: 201, itemId: 1009, itemNum: 1, benefitId: 0, payType: 11, price: 2 }]);
+w('darkBook', [{ bookId: 1001, category: 1, targetId: 70, validRank: 2, rankNum: [1, 10], rewardType: [231, 231], rewardId: [2, 1], rewardNum: [1, 1] },
+  { bookId: 3001, category: 2, targetId: 1001, validRank: 2, rankNum: [1, 3], rewardType: [231, 231], rewardId: [1, 3], rewardNum: [1, 1] }]);
+w('darkMaterialRecipe', [{ recipeId: 1, materialId: 2001, needBp: 1, validNeedMaterial: 1, needMaterialId: [55, 0], needMaterialNum: [3, 9] }]);
 const b = require('./dark-battle');
 const d = {};
 const ctx = { dark: d, save() {}, serverTime: () => '2021-05-15 10:00:00' };
@@ -30,5 +36,27 @@ assert.deepStrictEqual(c.darkUserMaterials.map((m) => [m.materialId, m.number, m
 assert.strictEqual(d.bossOpen, 3, 'next boss after a clear, past the main-mission step');
 assert.strictEqual(d.books[7] + d.books[99], 2, 'enemy books');
 assert.deepStrictEqual(b.respond('GET', '/dark/material/equip', {}, ctx).darkUserMaterialEquips, [{ userMaterialEquipId: 1, darkUserMaterialEquipSlots: [] }], 'one equip set: the battle reads the first with no check');
+// growth (5.0.1 local rules): BP 11 after the clear
+const lv = b.respond('PUT', '/dark/user/level', {}, ctx);
+assert.strictEqual(lv.darkUserStatus.level, 2); assert.strictEqual(lv.darkUserAsset.bp, 6, 'level 2 costs needBp 5');
+assert.strictEqual(lv.darkUserStatus.hp, 100 + 10 + 1, 'base + level 2 row + card book 1001 rank 1 (hp)');
+assert.strictEqual(lv.darkUserStatus.attack, 10 + 3 + 1, 'base + level 2 row + enemy book of display id 70 rank 1 (attack)');
+assert.strictEqual(b.respond('PUT', '/dark/user/level', {}, ctx).darkUserStatus.level, 2, 'no level 3 row: unchanged');
+const buy = b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30009, num: 2 }, ctx);
+assert.deepStrictEqual(buy.darkRewardItems, [{ rewardType: 201, rewardId: 1009, rewardNum: 2 }]); assert.strictEqual(buy.darkUserAsset.bp, 2);
+assert.strictEqual(d.cards.find((x) => x.cardId === 1009).enhanceCount, 1, 'new card bought twice: enhance 1');
+assert.deepStrictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30001, num: 2 }, ctx).darkRewardItems, [], 'not enough BP: nothing');
+const bk = b.respond('PUT', '/dark/book', {}, ctx);
+assert.deepStrictEqual(bk.receiveBookRewards, [{ bookId: 1001, rank: 1 }, { bookId: 3001, rank: 1 }]);
+assert.deepStrictEqual(b.respond('PUT', '/dark/book', {}, ctx).receiveBookRewards, [], 'ranks paid once');
+const cr = b.respond('POST', '/dark/material', { recipeId: 1, num: 1 }, ctx);
+assert.deepStrictEqual(d.materials.map((x) => [x.materialId, x.number]), [[55, 1], [2001, 1]], 'craft: 3 of material 55 used, 2001 made');
+assert.strictEqual(cr.darkUserAsset.bp, 1); assert.strictEqual(cr.getUserMaterialId, 2);
+b.respond('PUT', '/dark/user/deck', { deckCards: [1009, 4242].concat(new Array(28).fill(0)) }, ctx);
+assert.deepStrictEqual(d.deck.slice(0, 3), [1009, 0, 0], 'deck update keeps owned cards only');
+d.asset.bp = 100;
+assert.strictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30001, num: 1 }, ctx).darkRewardItems.length, 1, 'limited row: one left');
+assert.deepStrictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30001, num: 1 }, ctx).darkRewardItems, [], 'limited row: sold out');
+assert.strictEqual(d.cards.find((x) => x.cardId === 1001).enhanceCount, 1, 'owned card bought: enhance + 1');
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test-dark-battle: OK');

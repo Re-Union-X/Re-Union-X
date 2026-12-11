@@ -36,12 +36,36 @@ function state(d, now) {
   return d;
 }
 
-function status(level) {
+// book counts (5.0.1 FUN_007af38c / 288): enemy books (category 1) by enemyDisplayId from the kill counts (kept per enemyId),
+// card books (category 2) by cardId with count min(enhance, misc 10402) + 1; both capped by misc 20001
+function bookCounts(d) {
+  const cap = misc(20001, 999999);
+  const disp = new Map(rows('darkEnemy').map((e) => [e.enemyId, e.enemyDisplayId]));
+  const enemy = new Map(); const card = new Map();
+  for (const [id, n] of Object.entries(d.books || {})) { const k = disp.get(Number(id)) || Number(id); enemy.set(k, Math.min((enemy.get(k) || 0) + n, cap)); }
+  for (const c of d.cards || []) card.set(c.cardId, Math.min(Math.min(c.enhanceCount || 0, misc(10402, 10)) + 1, cap));
+  return rows('darkBook').map((b) => ({ book: b, num: (b.category === 1 ? enemy : card).get(b.targetId) || 0 })).filter((x) => x.num > 0);
+}
+
+const STAT_OF = { 1: 'hp', 2: 'attack', 3: 'defense', 4: 'magic', 5: 'resistMagic' };
+function status(level, d) {
   const L = Math.min(level, misc(10206, 99));
   const p = rows('darkPlayer').filter((r) => r.lv <= L);
   const sum = (k) => p.reduce((n, r) => n + (r[k] || 0), 0);
-  return { level, hp: misc(10201, 100) + sum('hp'), attack: misc(10202, 10) + sum('attack'), defense: misc(10203, 10) + sum('defense'),
+  const st = { level, hp: misc(10201, 100) + sum('hp'), attack: misc(10202, 10) + sum('attack'), defense: misc(10203, 10) + sum('defense'),
     magic: misc(10204, 10) + sum('magicAttack'), resistMagic: misc(10205, 10) + sum('magicDefense') };
+  if (d) for (const { book, num } of bookCounts(d)) {
+    for (let i = 0; i < book.validRank; i++) if (num >= book.rankNum[i] && STAT_OF[book.rewardId[i]]) st[STAT_OF[book.rewardId[i]]] += book.rewardNum[i];
+  }
+  return st;
+}
+
+// a card gained (shop 287, drops 201): owned -> enhance + n (cap misc 10402), new -> enhance n - 1
+function addCard(d, cardId, n, now) {
+  const cap = misc(10402, 10);
+  const c = d.cards.find((x) => x.cardId === cardId);
+  if (c) c.enhanceCount = Math.min(c.enhanceCount + n, cap);
+  else d.cards.push({ userCardId: cardId, cardId, enhanceCount: Math.min(n - 1, cap), getDatetime: now });
 }
 
 // the boss path (darkBossStage by openId): main-mission steps (scenarioType 2: openId 2, 6, 12, ... ids 9000100x) need
@@ -121,10 +145,11 @@ function finish(d, s, bps, now) {
     if (!r) continue;
     const n = r.itemNum * count;
     if (r.rewardType === 301) addMaterial(d, r.itemId, n, now);
+    else if (r.rewardType === 201) addCard(d, r.itemId, n, now);
     else if (ASSET_OF[r.rewardType]) d.asset[ASSET_OF[r.rewardType]] = Math.min(d.asset[ASSET_OF[r.rewardType]] + n, misc(10401, 999999));
     rewards.push({ rewardType: r.rewardType, rewardId: r.itemId, rewardNum: n });
   }
-  return { darkRewardItems: rewards, darkUserMaterials: d.materials, darkUserCards: [], darkUserAsset: d.asset, killedEnemyNum: s.kills || 0,
+  return { darkRewardItems: rewards, darkUserMaterials: d.materials, darkUserCards: d.cards, darkUserAsset: d.asset, killedEnemyNum: s.kills || 0,
     killedEnemyBp, isUnlockMaterialEquipNumber: 0, pveRewardIds: [], startFloorNum: 0, endFloorNum: 0, allFloorNum: 0, userRank: 0 };
 }
 
@@ -193,7 +218,65 @@ function respond(m, p, b, ctx, rnd = Math.random) {
   }
   // player data the home reads
   if (m === 'GET' && p === '/dark/user/card') return { darkUserCards: d.cards };
-  if (m === 'GET' && p === '/dark/user/deck') return { darkUserDecks: [{ userDeckId: 1, deckCards: d.deck }] };
+  if (p === '/dark/user/deck') {
+    // 263 update: the deck as sent (30 slots of cardIds, 0 = empty); only owned cards are kept
+    const sent = b && (Array.isArray(b.deckCards) ? b.deckCards : Array.isArray(b.darkUserDecks) && b.darkUserDecks[0] && b.darkUserDecks[0].deckCards);
+    if (m !== 'GET' && Array.isArray(sent)) {
+      const own = new Set(d.cards.map((c) => c.cardId));
+      d.deck = new Array(30).fill(0).map((_, i) => (own.has(Number(sent[i])) ? Number(sent[i]) : 0));
+      save();
+    }
+    return { darkUserDecks: [{ userDeckId: 1, deckCards: d.deck }] };
+  }
+  // growth (5.0.1 local rules, DR_RULES_501 §2): level up 278, shop buy 287, books 288, craft 304
+  if (p === '/dark/user/level') {
+    const next = rows('darkPlayer').find((r) => r.lv === d.level + 1);
+    if (next && d.level < misc(10206, 99) && d.asset.bp >= next.needBp) { d.level += 1; d.asset.bp -= next.needBp; save(); }
+    return { isUnlockMaterialEquipNumber: 0, darkUserStatus: status(d.level, d), darkUserAsset: d.asset };
+  }
+  if (p === '/dark/itemshop/buy') {
+    const it = rows('darkItemshop').find((r) => r.itemshopId === Number(b && b.itemshopId));
+    const n = Math.max(1, Number(b && (b.number || b.num || b.buyNum || b.count)) || 1);
+    const rewards = [];
+    d.shopBought = d.shopBought || {};
+    const left = it && it.count ? it.count - (d.shopBought[it.itemshopId] || 0) : Infinity;   // limited rows (count > 0)
+    if (it && it.payType === 11 && n <= left && d.asset.bp >= it.price * n) {
+      d.asset.bp -= it.price * n;
+      if (it.count) d.shopBought[it.itemshopId] = (d.shopBought[it.itemshopId] || 0) + n;
+      const k = it.itemNum * n;
+      if (it.itemType === 201) addCard(d, it.itemId, k, now);
+      else if (it.itemType === 301) addMaterial(d, it.itemId, k, now);
+      else if (ASSET_OF[it.itemType]) d.asset[ASSET_OF[it.itemType]] = Math.min(d.asset[ASSET_OF[it.itemType]] + k, misc(10401, 999999));
+      rewards.push({ rewardType: it.itemType, rewardId: it.itemId, rewardNum: k });
+      save();
+    }
+    return { darkRewardItems: rewards, darkUserCards: d.cards, darkUserMaterials: d.materials, darkUserAsset: d.asset };
+  }
+  if (p === '/dark/book') {
+    d.bookRanks = d.bookRanks || {};
+    const books = bookCounts(d); const got = [];
+    for (const { book, num } of books) {
+      const rank = book.rankNum.slice(0, book.validRank).filter((x) => num >= x).length;
+      if (rank > (d.bookRanks[book.bookId] || 0)) { got.push({ bookId: book.bookId, rank }); d.bookRanks[book.bookId] = rank; }
+    }
+    if (got.length) save();
+    return { darkBooks: books.map((x) => ({ bookId: x.book.bookId, num: x.num })), receiveBookRewards: got, darkUserStatus: status(d.level, d) };
+  }
+  if (p === '/dark/material' && m !== 'GET') {
+    const r = rows('darkMaterialRecipe').find((x) => x.recipeId === Number(b && b.recipeId));
+    const n = Math.max(1, Number(b && (b.number || b.num || b.count)) || 1);
+    const need = r ? r.needMaterialId.slice(0, r.validNeedMaterial).map((id, i) => [id, r.needMaterialNum[i] * n]) : [];
+    const have = (id) => (d.materials.find((x) => x.materialId === id) || { number: 0 }).number;
+    if (r && d.asset.bp >= r.needBp * n && need.every(([id, k]) => have(id) >= k)) {
+      d.asset.bp -= r.needBp * n;
+      for (const [id, k] of need) d.materials.find((x) => x.materialId === id).number -= k;
+      addMaterial(d, r.materialId, n, now);
+      save();
+      const made = d.materials.find((x) => x.materialId === r.materialId);
+      return { updateMaterials: d.materials, getUserMaterialId: made.userMaterialId, darkUserAsset: d.asset, darkUserMaterials: d.materials };
+    }
+    return { updateMaterials: [], getUserMaterialId: 0, darkUserAsset: d.asset, darkUserMaterials: d.materials };
+  }
   if (m === 'GET' && p === '/dark/material') return { darkUserMaterials: d.materials };
   if (p === '/dark/material/equip') {
     if (m !== 'GET' && b && Array.isArray(b.darkUserMaterialEquipSlots)) {
@@ -206,10 +289,10 @@ function respond(m, p, b, ctx, rnd = Math.random) {
     return { darkUserMaterialEquips: d.equips };
   }
   if (m === 'GET' && p === '/dark/user') {
-    return { darkUser: { userId: 1, userName: String(ctx.userName || ''), nativeTagName: '', isAdult: 1 }, darkUserStatus: status(d.level), darkUserAsset: d.asset,
+    return { darkUser: { userId: 1, userName: String(ctx.userName || ''), nativeTagName: '', isAdult: 1 }, darkUserStatus: status(d.level, d), darkUserAsset: d.asset,
       darkUserGetBp: { getBpDate: now }, darkStageResumption: { worldStageId: 0, bossStageId: 0, eventStageId: 0, pveStageId: 0 } };
   }
   return null;
 }
 
-module.exports = { respond, state, status, playableOpen, encounters, rollDrop };
+module.exports = { respond, state, status, playableOpen, encounters, rollDrop, bookCounts, addCard };

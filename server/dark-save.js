@@ -40,7 +40,10 @@ function darkResponse(method, apiPath, ctx) {
   // 5.0.1 offline list (private DR_RULES_501): darkItemshop rows with payType 11 (BP) and benefitId 0, by sortId; nothing bought
   if (p === '/dark/itemshop') {
     const rows = darkRes.masterRows('darkItemshop').filter((r) => r.payType === 11 && !r.benefitId).sort((a, b) => a.sortId - b.sortId);
-    return body({ userItemshops: rows.map((r) => ({ itemshopId: r.itemshopId, isLimitedCount: r.count ? 1 : 0, userLimitedCount: 0 })) });
+    // the 4.3.1 Shop shows userLimitedCount as «N left» (bench 11-12: 0 made every limited row look sold out): count - bought
+    const bought = (ctx && ctx.dark && ctx.dark.shopBought) || {};
+    return body({ userItemshops: rows.map((r) => ({ itemshopId: r.itemshopId, isLimitedCount: r.count ? 1 : 0,
+      userLimitedCount: r.count ? Math.max(0, r.count - (bought[r.itemshopId] || 0)) : 0 })) });
   }
   if (p === '/dark/gacha/list') return body({ darkGachaLists: [] });
   // GET 281: missionBoardList [{missionBoardId, missionList:[{missionId, status, numUpper, numLower}], complateFlag, limitTime}]
