@@ -26,7 +26,7 @@ assert.deepStrictEqual(s.darkEnemyData.map((e) => e.enemyId), [7, 99], 'list ene
 assert.deepStrictEqual(s.darkEnemyData[0].darkRewardItem, { rewardType: 301, rewardId: 55, rewardNum: 2 }, 'drop rolled at spawn');
 const c = b.respond('POST', '/dark/stage/boss/clear', { bp: 11, darkEnemyGroupHash: 'DummyGroupHash' }, ctx);
 assert.strictEqual(c.killedEnemyBp, 11); assert.strictEqual(c.darkUserAsset.bp, 11);
-assert.deepStrictEqual(c.darkUserMaterials.map((m) => [m.materialId, m.number]), [[55, 4]], 'two kills, two drops of 2');
+assert.deepStrictEqual(c.darkUserMaterials.map((m) => [m.materialId, m.number, m.getDatetime]), [[55, 4, '2021-05-15 10:00:00']], 'two kills, two drops of 2, getDatetime');
 assert.strictEqual(d.bossOpen, 3, 'next boss after a clear, past the main-mission step');
 assert.strictEqual(d.books[7] + d.books[99], 2, 'enemy books');
 assert.deepStrictEqual(b.respond('GET', '/dark/material/equip', {}, ctx).darkUserMaterialEquips, [{ userMaterialEquipId: 1, darkUserMaterialEquipSlots: [] }], 'one equip set: the battle reads the first with no check');

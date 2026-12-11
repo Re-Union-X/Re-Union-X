@@ -19,6 +19,7 @@ function state(d, now) {
   d.bossOpen = playableOpen(d.bossOpen || 1);
   d.books = d.books || {};
   d.materials = d.materials || [];
+  for (const x of d.materials) if (!x.getDatetime) x.getDatetime = now; // the 4.3.1 material parser needs it
   // material equip set 1 (5.0.1 save: {userMaterialEquipId, darkUserMaterialEquipSlots[{slotNumber, userMaterialId}]}); the 4.3.1
   // battle reads the FIRST set with no empty check and looks each non-zero userMaterialId up in the materials (crash on [])
   d.equips = d.equips || [{ userMaterialEquipId: 1, darkUserMaterialEquipSlots: [] }];
@@ -103,23 +104,23 @@ function kill(d, s, e) {
   if (drop.rewardType === 301 || drop.rewardType === 201 || ASSET_OF[drop.rewardType]) s.dropCount[e.dropId] = (s.dropCount[e.dropId] || 0) + 1;
 }
 
-function addMaterial(d, materialId, n) {
+function addMaterial(d, materialId, n, now) {
   const cap = misc(10401, 999999);
   const m = d.materials.find((x) => x.materialId === materialId);
   if (m) m.number = Math.min(m.number + n, cap);
-  else d.materials.push({ userMaterialId: d.materials.reduce((x, y) => Math.max(x, y.userMaterialId), 0) + 1, materialId, number: Math.min(n, cap) });
+  else d.materials.push({ userMaterialId: d.materials.reduce((x, y) => Math.max(x, y.userMaterialId), 0) + 1, materialId, number: Math.min(n, cap), getDatetime: now });
 }
 
 // stage end (world exit 272/310, boss clear 275): BP from the client's per-kill values, drops paid, state saved
-function finish(d, s, bps) {
-  const killedEnemyBp = Math.min(Math.floor((bps || []).reduce((n, v) => n + (Number(v) || 0), 0)), 2 ** 31 - 1, misc(20002, 999999999));
+function finish(d, s, bps, now) {
+  const killedEnemyBp = Math.min(Math.floor((s.bpSum || 0) + (bps || []).reduce((n, v) => n + (Number(v) || 0), 0)), 2 ** 31 - 1, misc(20002, 999999999));
   d.asset.bp += killedEnemyBp;
   const rewards = [];
   for (const [dropId, count] of Object.entries(s.dropCount || {})) {
     const r = rows('darkEnemyDropList').find((x) => x.rewardDropId === Number(dropId));
     if (!r) continue;
     const n = r.itemNum * count;
-    if (r.rewardType === 301) addMaterial(d, r.itemId, n);
+    if (r.rewardType === 301) addMaterial(d, r.itemId, n, now);
     else if (ASSET_OF[r.rewardType]) d.asset[ASSET_OF[r.rewardType]] = Math.min(d.asset[ASSET_OF[r.rewardType]] + n, misc(10401, 999999));
     rewards.push({ rewardType: r.rewardType, rewardId: r.itemId, rewardNum: n });
   }
@@ -151,7 +152,7 @@ function respond(m, p, b, ctx, rnd = Math.random) {
     return { darkEnemyData: s.queue.map((e) => e.data), darkEnemyGroupHash: 'DummyGroupHash', darkUserAsset: d.asset };
   }
   if (p === '/dark/stage/boss/continue' || p.startsWith('/dark/stage/world/continue')) {
-    if (p.startsWith('/dark/stage/world/continue') && d.session) for (let i = 0; i < killsOf(b).length && d.session.queue.length; i++) kill(d, d.session, d.session.queue.shift());
+    if (p.startsWith('/dark/stage/world/continue') && d.session) { for (let i = 0; i < killsOf(b).length && d.session.queue.length; i++) kill(d, d.session, d.session.queue.shift()); d.session.bpSum = (d.session.bpSum || 0) + killsOf(b).reduce((n, v) => n + (Number(v) || 0), 0); }
     d.asset.amulet = Math.max(0, d.asset.amulet - 1);
     save();
     return { darkUserAsset: d.asset };
@@ -159,7 +160,7 @@ function respond(m, p, b, ctx, rnd = Math.random) {
   if (p === '/dark/stage/boss/clear') {
     const s = d.session || { queue: [], dropCount: {}, kills: 0, openId: d.bossOpen };
     while (s.queue.length) kill(d, s, s.queue.shift());
-    const out = finish(d, s, killsOf(b));
+    const out = finish(d, s, killsOf(b), now);
     if (rows('darkBossStage').some((r) => r.openId === s.openId + 1) && s.openId >= d.bossOpen) d.bossOpen = playableOpen(Math.min(s.openId + 1, misc(10501, 118)));
     d.session = null;
     save();
@@ -177,14 +178,16 @@ function respond(m, p, b, ctx, rnd = Math.random) {
   }
   if (p.startsWith('/dark/stage/world/win')) {
     const s = d.session; if (!s) return { darkEnemyData: [] };
+    // 5.0.1 world win: each kill reported with its BP (bps[]), summed into the stage total paid at exit
     for (let i = 0; i < Math.max(1, killsOf(b).length) && s.queue.length; i++) kill(d, s, s.queue.shift());
+    s.bpSum = (s.bpSum || 0) + killsOf(b).reduce((n, v) => n + (Number(v) || 0), 0);
     const e = spawn(pick(encounters(s.lead), s.type, s, rnd), rnd); s.queue.push(e);
     save();
     return { darkEnemyData: [e.data] };
   }
   if (p.startsWith('/dark/stage/world/exit')) {
     const s = d.session || { queue: [], dropCount: {}, kills: 0 };
-    const out = finish(d, s, killsOf(b));
+    const out = finish(d, s, killsOf(b), now);
     d.session = null; save();
     return out;
   }
