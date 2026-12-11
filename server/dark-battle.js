@@ -226,6 +226,9 @@ function respond(m, p, b, ctx, rnd = Math.random) {
     d.session = null; save();
     return out;
   }
+  // 261 PUT /dark/user/bp (tap on the BP counter: collect the passive BP; no 5.0.1 code, the gain rule is not known yet): the
+  // real asset and no gain (the generic answer sent asset 0 and the counter showed 0, user 11-12)
+  if (p === '/dark/user/bp') return { darkUserAsset: d.asset, darkUserGetBp: { getBpDate: now }, getBp: 0, khuxUserGetBp: 0 };
   // player data the home reads
   if (m === 'GET' && p === '/dark/user/card') return { darkUserCards: d.cards };
   if (p === '/dark/user/deck') {

@@ -61,5 +61,7 @@ d.asset.bp = 100;
 assert.strictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30001, num: 1 }, ctx).darkRewardItems.length, 1, 'limited row: one left');
 assert.deepStrictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30001, num: 1 }, ctx).darkRewardItems, [], 'limited row: sold out');
 assert.strictEqual(d.cards.find((x) => x.cardId === 1001).enhanceCount, 1, 'owned card bought: enhance + 1');
+const bpTap = b.respond('PUT', '/dark/user/bp', {}, ctx);
+assert.strictEqual(bpTap.darkUserAsset.bp, d.asset.bp, 'BP counter tap keeps the real BP'); assert.strictEqual(bpTap.getBp, 0);
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test-dark-battle: OK');

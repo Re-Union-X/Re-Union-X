@@ -41,6 +41,7 @@ const infoAlbum = require('./routes-info-album');
 const routesRaid = require('./routes-raid'); // raid routes (docs/notes/raid.md)
 const routesEvents = require('./routes-events'); // event quest routes (docs/notes/events.md)
 const darkSave = require('./dark-save'); // Save User Data: Dark Road responses (I-018)
+let darkEntryNotice = false; // Dark home entry in progress (the next /dark/system/information/list is the entry popup)
 const darkRes = require('./dark-resource'); // Dark Road data download: resources and masters (I-327)
 const buffCap = require('./buff-cap'); // buff / debuff cap by Story (misc 312)
 const routesHsc = require('./routes-hsc'); // High Score Challenges (Events Part 8 Task 5)
@@ -6785,7 +6786,13 @@ function handler(scheme) {
       if (dp === '/dark/system/master') return send(res, 200, { ret: ret(), ...darkRes.masterIndex(sessionRevision(), SESSION_BASE) });
       // MENU > Notice inside Dark Road (300): the client opens popUpViewUrl[0] with no check, so the empty list crashed it
       // (user 11-12); our in-game Notices, as the KHUX popup (informationPopup)
-      if (dp === '/dark/system/information/list') return send(res, 200, { ret: ret(), ...infoAlbum.informationPopup(SESSION_BASE) });
+      // Dark home entry: the same action 300 right after GET /dark/change/card opens the Notices popup by itself; closing that
+      // popup crashed the game built by Re-Union X (SIGSEGV on GLThread, instance 1, 11-12): at entry an empty list, as before
+      if (dp === '/dark/change/card') darkEntryNotice = true;
+      if (dp === '/dark/system/information/list') {
+        if (darkEntryNotice) { darkEntryNotice = false; return send(res, 200, { ret: ret(), popUpViewUrl: [] }); }
+        return send(res, 200, { ret: ret(), ...infoAlbum.informationPopup(SESSION_BASE) });
+      }
       const dark = darkSave.darkResponse(req.method, req.url, { ret, serverTime, userName: player.name,
         dark: (player.dark = player.dark || {}), body: entry.bodyDecoded, save: savePlayer });
       if (dark) return send(res, 200, dark);
