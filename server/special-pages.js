@@ -74,7 +74,7 @@ const PILL_CSS = '.s{display:inline-block;border-radius:12px;padding:0 10px;font
   + 'img.ic{display:inline-block;width:1.3em;height:1.3em;max-width:none;vertical-align:middle;margin:-.15em .3em 0 0;border:0;border-radius:0}'
   + '.pk{margin-top:6px;border:2px solid #ffe08a;border-radius:10px;color:#fff;font:bold 14px sans-serif;padding:3px 14px;background:linear-gradient(#e0a020,#a8700a);cursor:pointer;text-decoration:none;display:inline-block}'
   + '.pk[data-on="0"]{border-color:#ffb0b0;background:linear-gradient(#ff5a5a,#d81e2e 55%,#9c1020)}'
-  + '.vip{color:#ffcd4a;font-weight:bold}.rp{color:#ffcd4a;font-size:13px}img.ic.cw{margin:-.2em 0 0 .35em}';
+  + '.vip{color:#ffcd4a;font-weight:bold}.rp{color:#ffcd4a;font-size:13px}.ro{color:#9aa4ae;font-size:13px}img.ic.cw{margin:-.2em 0 0 .35em}';
 
 const CSS = 'body{margin:0;background:#043654;color:#fff;font:17px/1.6 sans-serif;letter-spacing:.4px;padding:6px 14px 40px}'
   + 'h1{font-size:22px;margin:8px 0 4px}h2{color:#00d4ed;font-size:18px;margin:18px 0 2px}h2:before{content:"\\25A0  "}'
@@ -259,22 +259,29 @@ function statusOf(en, ctx, data) {
   }
   // replaced only once the entry is in the past for the player (as special.pinnable): in its own periods it is a current
   // quest with the normal statuses (bench k5: the free Daily Cid in period 4, replaced from period 5)
+  // user 11-12: a replaced quest can be kept like any past quest (special.pinnable); the «Replaced» status stays only
+  // for what cannot be kept (the free week versions, shown by campaignStatus)
+  let replacedBy = '';
   if (en.replacedBy && Math.max(...en.periods) < cur) {
     const rep = byKey.get(en.replacedBy);
-    let by = rep?.name || en.replacedBy;
+    replacedBy = esc(rep?.name || en.replacedBy);
     // the replacing entry with the same name (period-1 VIP Daily Cid -> free Daily Cid): say what tells them apart
     if (rep && rep.name === en.name) {
       const p1 = (ctx.periods || special.PERIODS).find((p) => p.n === Math.min(...rep.periods));
-      by += ` — ${en.vip && !rep.vip ? 'free ' : ''}from ${rep.from ? niceDay(rep.from) : p1 ? p1.name : ''}`;
+      replacedBy += ` — ${en.vip && !rep.vip ? 'free ' : ''}from ${rep.from ? niceDay(rep.from) : p1 ? p1.name : ''}`;
     }
-    return { show: 'replaced', cls: 'off', pill: pill('off', 'replaced', `Replaced by ${esc(by)}`), button: null,
-      why: `In the original game this quest was replaced by ${esc(by)}, which is the one you can play.` };
+    if (!special.pinnable(en, cur, ctx).ok) {
+      return { show: 'replaced', cls: 'off', pill: pill('off', 'replaced', `Replaced by ${replacedBy}`), button: null,
+        why: `In the original game this quest was replaced by ${replacedBy}, which is the one you can play.` };
+    }
   }
-  if (isPinned) return { show: 'kept', cls: 'pinned', pill: pill(...PILLS.kept), button: 0, why: 'You keep this quest in Special.' };
+  const repWhy = replacedBy ? ` In the original game it was replaced by ${replacedBy}; this version lets you keep it too (not original).` : '';
+  const repRp = replacedBy ? `<div class="ro">Replaced by ${replacedBy} in the original game</div>` : '';
+  if (isPinned) return { show: 'kept', cls: 'pinned', pill: pill(...PILLS.kept), button: 0, why: `You keep this quest in Special.${repWhy}` };
   if (special.pinnable(en, cur, ctx).ok) {
     // a VIP quest is kept without the VIP benefit too (user 01-12): the pill says that playing it needs VIP
     return { show: 'can', cls: 'can', pill: en.vip ? pill('can', 'pin', `${PILLS.can[2]} · needs VIP to play`) : pill(...PILLS.can), button: 1,
-      rp: pinned ? `<div class="rp">Replaces: ${esc(pinned.name)}</div>` : '', why: 'Its period is over: you can keep it in Special (one quest at a time).' };
+      rp: repRp + (pinned ? `<div class="rp">Replaces: ${esc(pinned.name)}</div>` : ''), why: `Its period is over: you can keep it in Special (one quest at a time).${repWhy}` };
   }
   if (!current.has(en) && ctx.weekday && special.isDailyCid(en) && Array.isArray(en.days) && !en.days.includes(ctx.weekday)
     && special.currentEntries({ entries: [en] }, { ...ctx, weekday: undefined }).length) {
@@ -722,7 +729,7 @@ const DETAIL_CSS = 'table{width:100%;margin:6px 0 10px;border-collapse:collapse;
 // the page. Same palette and fonts; no markup or script change.
 const NARROW_CSS = '@media (max-width:700px) and (min-height:481px){'
   + 'html{-webkit-text-size-adjust:100%}body{padding:6px 12px 40px;overflow-x:hidden}h1{font-size:21px;line-height:1.3}'
-  + '.n,.d,.sum,.rp{font-size:15px}.rp{margin-top:4px}'
+  + '.n,.d,.sum,.rp,.ro{font-size:15px}.rp,.ro{margin-top:4px}'
   // header: the Filters button under the title, full width (its count dot stays)
   + '.hdr{-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:6px}.hdr h1{-webkit-flex:1 1 100%;flex:1 1 100%}'
   + '.fbtn{-webkit-flex:1 1 100%;flex:1 1 100%;width:100%;min-height:44px;font-size:17px;border-radius:22px}'

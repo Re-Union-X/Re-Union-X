@@ -33,7 +33,7 @@ check(/<\/svg>Your Story progress is here<\/span><\/span><b>Launch year<\/b>/.te
 check(!pages.catalogPage(index, { period: 4, pinnedKey: 'kb', vip: false, periods: PERIODS, names, weekday: 'Mon' }).includes('class="here"'), 'no position: no pin');
 const row = (id) => itemOf(html, id);
 check(row(7105) && !row(7105).includes('data-pin') && row(7105).includes('Reached later in the Story'), 'later: no pin, text');
-check(row(7103).includes('Replaced by N-kb') && !row(7103).includes('data-pin'), 'replaced');
+check(row(7103).includes('Replaced by N-kb in the original game') && row(7103).includes('data-pin'), 'replaced: can be kept, original replacement named (user 11-12)');
 check(row(7104).includes('>Not built<') && !row(7104).includes('data-pin'), 'removed');
 // Part 7 Task 7: player-facing text never says «restored» (project rule), the catalogue and the details of a removed quest
 check(!/restored/i.test(html), 'no «restored» in the Special Catalog');
@@ -55,7 +55,7 @@ check(['7102', '7103', '7104', '7108', '7101', '7107', '7106', '7105'].join() ==
 check(row(7101).includes('<div class="d">Tuesdays · Launch year → Year 2</div>') && row(7105).includes('<div class="d">Year 4 → Year 5</div>') && row(7108).includes('<div class="d">Jan 1, 2016 – Feb 1, 2016</div>'), 'date lines: days, game years; campaign: its weeks');
 check(!html.includes('id="camps"') && !html.includes('class="yc') && !html.includes('class="ml"') && !/\byr\b|ycs|\$\('yrs'\)/.test(html), 'no VIP Campaigns section, year chips or month labels');
 check(attr(7107, 'data-type') === 'daily' && attr(7106, 'data-type').split(' ').includes('vip') && attr(7108, 'data-type') === 'camp' && attr(7101, 'data-type') === 'weekday', 'types');
-check(attr(7101, 'data-show') === 'kept' && attr(7102, 'data-show') === 'can' && attr(7103, 'data-show') === 'replaced' && attr(7104, 'data-show') === 'removed' && attr(7105, 'data-show') === 'later' && attr(7106, 'data-show') === 'can' && attr(7108, 'data-show') === 'now', 'shows');
+check(attr(7101, 'data-show') === 'kept' && attr(7102, 'data-show') === 'can' && attr(7103, 'data-show') === 'can' && attr(7104, 'data-show') === 'removed' && attr(7105, 'data-show') === 'later' && attr(7106, 'data-show') === 'can' && attr(7108, 'data-show') === 'now', 'shows');
 check(html.includes('id="sum"') && html.includes('>7 quests</span> · 1 campaign · all years, no filters') && html.includes('id="fbtn"'), 'summary and filters button');
 check(html.includes('id="sheet"') && html.includes('data-g="type"') && html.includes('data-g="show"') && html.includes('id="fq"') && html.includes('id="freset"') && html.includes('id="fok"'), 'filters sheet');
 check(html.includes('FIND') && html.includes('TYPE') && html.includes('SHOW') && html.includes('Daily Cid') && html.includes('Later in the Story'), 'sheet groups');
@@ -113,7 +113,7 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   check(/\.o\.st-now\.on\{[^}]*#2e9e3e/.test(html) && /\.o\.st-kept\.on\{[^}]*#b8860b/.test(html) && /\.o\.st-can\.on\{[^}]*#1a6fa8/.test(html), 'SHOW chips coloured like the pills');
   check((pages.SPECIAL_ICON_KEYS || []).join() === 'weekday,daily,vip,mog,skill,camp,lock,removed,pin,replaced,later,now,medal,avatar,jewel,material,unlocked,done,todo,bdone,btodo,jp,tbeg,tint,tadv,tleg,tepic,tone,ap,lux,bonus,raid,booster,ticket,vipcoin', `icon keys ${pages.SPECIAL_ICON_KEYS}`);
   const cls = (id) => (/class="([^"]*)"/.exec(itemOf(html, id)) || [])[1];
-  check(cls(7101) === 'row pinned' && cls(7102) === 'row can' && cls(7103) === 'row off' && cls(7104) === 'row off' && cls(7105) === 'row off' && cls(7108) === 'row cr locked', `row classes ${[7101, 7102, 7103, 7104, 7105, 7108].map(cls)}`);
+  check(cls(7101) === 'row pinned' && cls(7102) === 'row can' && cls(7103) === 'row can' && cls(7104) === 'row off' && cls(7105) === 'row off' && cls(7108) === 'row cr locked', `row classes ${[7101, 7102, 7103, 7104, 7105, 7108].map(cls)}`);
   check(row(7101).includes('class="s s-pinned"') && row(7102).includes('class="s s-can"') && row(7105).includes('class="s s-off"') && row(7108).includes('class="s s-locked"'), 'status pills');
   check(/\.row\{[^}]*border-left:5px solid/.test(html) && /\.row\.now\{border-left-color:#2e9e3e/.test(html) && /\.row\.pinned\{border-left-color:#b8860b/.test(html) && /\.row\.can\{border-left-color:#1a6fa8/.test(html), 'side bars');
   check(/\.row\.off \.im img,\.row\.off \.th img\{[^}]*opacity/.test(html) && /\.row\.locked \.im img\{[^}]*opacity/.test(html), 'dimmed banners');
@@ -207,13 +207,13 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   check(line(ver('EXP &amp; Evolve Medals: Power', 1)) === 'Open today (Tue)' && line(ver('EXP &amp; Evolve Medals: Power', 0)) === 'Old quest — can be kept · needs VIP to play', `Power: ${line(ver('EXP &amp; Evolve Medals: Power', 1))}`);
   check(ver('EXP &amp; Evolve Medals: Power', 0).includes('<div class="d">Launch year → Year 2 · VIP</div>') && ver('EXP &amp; Evolve Medals: Power', 1).includes('<div class="d">Tuesdays · Year 2 → Year 5 · Free</div>')
     && ver('EXP &amp; Evolve Medals: Power', 1).includes('data-periods="1"'), 'version cards: their days, game years and Free / VIP, in the year they started');
-  check(line(ver('Daily Challenge: Cid', 1)) === 'Open today (Tue)' && line(ver('Daily Challenge: Cid', 0)).startsWith('Replaced by'), 'Cid: the free version open today, the VIP one replaced');
+  check(line(ver('Daily Challenge: Cid', 1)) === 'Open today (Tue)' && line(ver('Daily Challenge: Cid', 0)).startsWith('Old quest — can be kept'), 'Cid: the free version open today, the replaced VIP one can be kept (user 11-12)');
   check(line(one('Monday Quest')) === 'Opens on Monday' && one('Monday Quest').startsWith(' locked'), `opens on Monday: ${line(one('Monday Quest'))}`);
   check(line(one('VIP Quest')) === 'VIP only — locked', 'VIP only — locked');
   check(line(one('Kept Quest')) === 'Kept in Special' && one('Kept Quest').includes('Remove from Special'), 'kept + Remove');
   check(line(one('Old Quest')) === 'Old quest — can be kept' && one('Old Quest').includes('data-pin="/web/special/pin/7344"') && one('Old Quest').includes('Replaces: Kept Quest'), 'can be kept + Keep + Replaces');
   check(line(one('Later Quest')) === 'Unlocks at Story Quest 946', 'unlocks at Story Quest 946');
-  check(line(one('Replaced Quest')) === 'Replaced by Old Quest', 'replaced');
+  check(line(one('Replaced Quest')) === 'Old quest — can be kept' && one('Replaced Quest').includes('Replaced by Old Quest in the original game'), 'replaced: can be kept (user 11-12)');
   check(line(one('Gone Quest')) === 'Not built', 'not built');
   // buttons: none where the keepable version is ambiguous or absent
   check(!rowOf('Daily Challenge: Cid').some((x) => x.includes('class="pk"')) && !one('Monday Quest').includes('class="pk"'), 'no button without a direct action');
@@ -238,7 +238,7 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   check(q && q.includes('<title>Daily Challenge: Cid</title>') && q.includes('<h1>Daily Challenge: Cid</h1>'), 'details: one page for the quest');
   const vers = (q.match(/<div class="ver [^"]*" id="v\d"><h3>[^<]*<\/h3>/g) || []).map((x) => />([^<]*)<\/h3>/.exec(x)[1]);
   check(vers.length === 2 && /^2017–\d{4} · Free$/.test(vers[0]) && vers[1] === '2016–2017 · VIP', `versions newest first: ${vers}`);
-  check(q.includes('One quest per day: Mon, Tue, Wed, Thu, Fri, Sat, Sun.') && (q.match(/<div class="mem"/g) || []).length === 7, 'days as text; one line per day only where the days differ (free version), none for the all-replaced VIP version');
+  check(q.includes('One quest per day: Mon, Tue, Wed, Thu, Fri, Sat, Sun.') && (q.match(/<div class="mem"/g) || []).length === 14, 'days as text; one line per day where the days differ or can be kept (both versions, user 11-12)');
   check(/id="m7322"><b>Tue<\/b><span class="s s-now">/.test(q) && /id="m7321"><b>Mon<\/b><span class="s s-other">/.test(q), 'each day with its own status');
   const qp = pages.detailPage(ix, 7302, { ...c4, fromCatalog: true });
   check(qp.indexOf('2016–2017 · VIP') > qp.indexOf('2018–2020 · Free') && /id="v1"[\s\S]*data-pin="\/web\/special\/pin\/7301"/.test(qp), 'Power: the VIP version (older, second) with its own Keep');
@@ -288,7 +288,7 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   ] };
   const h = pages.catalogPage(ix, { period: 4, pinnedKey: '', periods: PERIODS, shopFrom: '2016-01-11', shopTo: '2016-01-17', weekday: 'Mon' });
   check(h.includes('Replaced by Daily Challenge: Cid (Monday) — free from Apr 20, 2017'), 'same name: «— free from <date>»');
-  check(h.includes('Replaced by Newer<') || h.includes('Replaced by Newer</'), 'different name: plain «Replaced by»');
+  check(h.includes('Replaced by Newer in the original game'), 'different name: plain «Replaced by»');
   const ix2 = { catalog: { evStageId: 7000 }, entries: [e('a', 7010, { name: 'Same', periods: [1], replacedBy: 'b' }), e('b', 7011, { name: 'Same', periods: [3] })] };
   check(pages.catalogPage(ix2, { period: 4, periods: PERIODS }).includes('Replaced by Same — from Period 3'), 'same name, no date: first period name');
 }
@@ -305,7 +305,7 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   const r = (h, id) => itemOf(h, id);
   check(r(h4, 7601).includes('data-show="now"') && r(h4, 7601).includes('Open today') && !r(h4, 7601).includes('Replaced by'), `current replaced entry, today: ${r(h4, 7601).slice(0, 200)}`);
   check(r(h4, 7602).includes('data-show="other"') && r(h4, 7602).includes('Opens on Wednesday') && !r(h4, 7602).includes('Replaced by'), 'current replaced entry, other day: listed on its day');
-  check(r(h5, 7601).includes('data-show="replaced"') && r(h5, 7601).includes('Replaced by Day of the Weekly Quest'), 'past replaced entry: replaced');
+  check(r(h5, 7601).includes('data-show="can"') && r(h5, 7601).includes('Replaced by Day of the Weekly Quest in the original game'), 'past replaced entry: can be kept, original replacement named (user 11-12)');
   const d4 = pages.detailPage(ix, 7601, ctx4);
   check(d4.includes('s-now') && !d4.includes('Replaced by'), 'details: current replaced entry not «replaced»');
 }
@@ -352,7 +352,7 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   check(cases.every((c, i) => i === 0 || rk(...cases[i - 1]) < rk(...c)), `rank order ${cases.map((c) => rk(...c))}`);
   const ix = { catalog: { evStageId: 7000 }, entries: [
     e('o1', 7951, { name: 'Old (Monday)', periods: [1], days: ['Mon'], banner: 'old.png' }),
-    e('o2', 7952, { name: 'Old (Tuesday)', periods: [1], days: ['Tue'], banner: 'old.png', replacedBy: 'kp' }),
+    e('o2', 7952, { name: 'Old (Tuesday)', periods: [1], days: ['Tue'], banner: 'old.png', removed: 'no-use' }),
     e('kp', 7953, { name: 'Kept One', periods: [2] }),
   ] };
   const h = pages.catalogPage(ix, { period: 4, pinnedKey: 'kp', periods: PERIODS, shopFrom: '2016-01-11', shopTo: '2016-01-17', weekday: 'Tue' });

@@ -35,7 +35,7 @@ const ownDay = (entry, weekday) => entry.days === 'all' || (Array.isArray(entry.
 const lockOf = (entry, { weekday, vip, pinned }) => {
   if (entry.vip) return vip ? 0 : 1;
   if (ownDay(entry, weekday)) return 0;
-  if ((vip && entry.vipUnlock !== false) || (pinned && !entry.replacedBy)) return 2;
+  if ((vip && entry.vipUnlock !== false) || (pinned && !(entry.replacedBy && entry.weekOf))) return 2;
   return 1;
 };
 
@@ -118,7 +118,9 @@ const unlockQuest = (story, entry, periods = loadPeriods()) => {
 const pinnable = (entry, period, { shopFrom } = {}) => {
   if (isCatalog(entry)) return { ok: false, why: 'training' };
   if (entry.removed) return { ok: false, why: 'removed' };
-  if (entry.replacedBy) return { ok: false, why: 'replaced' };
+  // a free week version (Adamantite 2016 rotation) is played through its quest (replacedBy); a quest replaced by a later
+  // version can be kept once its period is over (user 11-12: Endgame players could never play them otherwise) {not original}
+  if (entry.replacedBy && entry.weekOf) return { ok: false, why: 'replaced' };
   const weekOver = !!(entry.campaign && shopFrom && entry.campaign.end < shopFrom);
   if (!(Math.max(...entry.periods) < period) && !weekOver) return { ok: false, why: 'not-past' };
   return { ok: true, why: '' };

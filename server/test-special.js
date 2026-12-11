@@ -50,12 +50,14 @@ const v = e('v', 2, { days: [], vip: true });
 check(!sp.isOpen(v, { weekday: 'Tue', vip: false, pinned: false }), 'vip entry closed without vip');
 check(sp.isOpen(v, { weekday: 'Tue', vip: true, pinned: false }), 'vip entry open with vip');
 check(sp.isOpen(tue, { weekday: 'Wed', vip: false, pinned: true }), 'pinned Tue entry open Wed');
-check(!sp.isOpen(e('t2', 3, { days: ['Tue'], replacedBy: 'x' }), { weekday: 'Wed', vip: false, pinned: true }), 'pinned replaced entry stays closed');
+check(sp.isOpen(e('t2', 3, { days: ['Tue'], replacedBy: 'x' }), { weekday: 'Wed', vip: false, pinned: true }), 'pinned replaced entry open (user 11-12)');
+check(!sp.isOpen(e('t3', 3, { days: ['Tue'], replacedBy: 'x', weekOf: 'x' }), { weekday: 'Wed', vip: false, pinned: true }), 'pinned free week version stays closed');
 check(!sp.isOpen(v, { weekday: 'Tue', vip: false, pinned: true }), 'pinned vip entry without vip closed');
 
 // pinnable
 check(sp.pinnable(by('old'), 4).ok === true, 'pinnable past');
-check(sp.pinnable(by('oldRepl'), 4).why === 'replaced', 'pinnable replaced');
+check(sp.pinnable(by('oldRepl'), 4).ok === true, 'pinnable replaced (user 11-12: Endgame players)');
+check(sp.pinnable(e('wk', 9, { periods: [1], replacedBy: 'old', weekOf: 'old', campaign: { start: '2016-01-01', end: '2016-01-07' } }), 4, { shopFrom: '2017-01-01' }).why === 'replaced', 'pinnable: a free week version never');
 check(sp.pinnable(by('cur'), 4).why === 'not-past', 'pinnable not-past');
 check(sp.pinnable(by('gone'), 4).why === 'removed', 'pinnable removed');
 check(sp.pinnable({ key: 'catalog', evStageId: 7000 }, 4).why === 'training', 'pinnable catalog');
@@ -133,7 +135,7 @@ const same = sp.specialEvents(index, ctx({ pinnedKey: 'cur' }));
 check(same.filter((x) => x.eventStageId === 7103).length === 1 && !same.some((x) => x.bannerUrl.includes('-kept')), 'current pin shown once, no -kept');
 check(same.find((x) => x.eventStageId === 7103).isLock === 1, 'current pinned entry follows its own rules (Wed, no vip: closed)');
 check(sp.specialEvents(index, ctx({ pinnedKey: 'nope' })).length === 3, 'unknown pinnedKey ignored');
-check(sp.specialEvents(index, ctx({ pinnedKey: 'oldRepl' })).length === 3, 'replaced pin not kept');
+check(sp.specialEvents(index, ctx({ pinnedKey: 'oldRepl' })).length === 4, 'replaced pin kept (user 11-12)');
 check(sp.specialEvents(index, ctx({ pinnedKey: 'gone' })).length === 3, 'removed pin not kept');
 const tueEv = sp.specialEvents(index, ctx({ weekday: 'Tue' }));
 check(tueEv[1].isLock === 0 && tueEv[1].endTime === 'DAYEND', 'own day: isLock 0, dayEnd');

@@ -275,8 +275,8 @@ list = ev(1).events;
 check(list[KEPT_AT]?.eventStageId === 7060 && list[KEPT_AT].bannerUrl.endsWith('/7060-kept.png') && list[KEPT_AT].isLock === 2, `KEPT dopo i cataloghi: ${list[KEPT_AT]?.eventStageId} isLock ${list[KEPT_AT]?.isLock}`);
 r = post('/web/special/pin/7011'); // quest corrente (periodo 4): non fissabile
 check(r.code === 409 && r.body.ok === false && r.body.why && p.special.pinned === 'km-olympia', `pin corrente: ${r.code}`);
-r = post('/web/special/pin/7056'); // sostituita da evolve-legendary
-check(r.code === 409 && p.special.pinned === 'km-olympia', `pin sostituita: ${r.code} ${p.special.pinned}`);
+r = post('/web/special/pin/7056'); // sostituita da evolve-legendary: tenibile anche lei (user 11-12)
+check(r.code === 200 && p.special.pinned === 'evolve-1-3', `pin sostituita: ${r.code} ${p.special.pinned}`);
 r = post('/web/special/pin/7064');
 check(r.code === 200 && p.special.pinned === 'km-lady-luck', `secondo pin sostituisce: ${p.special.pinned}`);
 list = ev(1).events;
