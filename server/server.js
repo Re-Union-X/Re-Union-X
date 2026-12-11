@@ -1016,14 +1016,6 @@ function respondMaster(res) {
       md5: masterBodyCache.get(name).md5,
     };
   }
-  // I-327: the client keeps KHUX and Dark tables in one master database, and a KHUX master download replaces it: the
-  // Dark tutorial (KHDR START, before any Dark download) then looked up darkPlayerParts 1 in it and crashed on null. With a
-  // Dark pack on this server the Dark tables ride along with the KHUX master too.
-  if (darkRes.revision() > darkRes.APK_REVISION) {
-    const dark = darkRes.masterIndex(rev, SESSION_BASE);
-    for (const name of darkRes.masterTables()) body[name] = dark[name];
-    body.master.count += darkRes.masterTables().length;
-  }
   send(res, 200, body);
 }
 
