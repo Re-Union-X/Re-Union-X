@@ -360,7 +360,7 @@ if(cur.hs!=='all')h+=' '+tag('hs',LAB.hs[cur.hs]);if(cur.rc!=='all')h+=' '+tag('
 if(cur.q)h+=' '+tag('q','Find: &quot;'+esc(cur.q)+'&quot;');
 h+=' <a href="#" class="clear" data-x="all">Clear all</a>';}
 $('sum').innerHTML=h;if(typeof kxImgs==='function')kxImgs();$('fdot').textContent=f?f:'';
-for(i=0;i<rows.length;i++){r=rows[i];if(!r.mt)continue;var w=cur.q&&r.el.className.indexOf(' hide')<0?hits(r,cur.q,3):[];r.mt.textContent=w.length?'Matches: '+w.join(', '):'';r.mt.style.display=w.length?'block':'none';}
+for(i=0;i<rows.length;i++){r=rows[i];if(!r.mt)continue;var w=cur.q&&r.el.className.indexOf(' hide')<0?hits(r,cur.q,3):[];r.mt.textContent=w.length?'Matches: '+w.join(', '):'';r.mt.title=r.mt.textContent;r.mt.style.display=w.length?'block':'none';}
 var none=$('none'),wq=(cur.prog==='done'?'completed ':cur.prog==='todo'?'incomplete ':'')+__NOUNS__+(cur.bd==='done'?' with completed Event Boards':cur.bd==='todo'?' with Event Boards to complete':'')+(cur.hs==='top'?' with rank 1 reached':cur.hs==='below'?' without rank 1':'');none.textContent=n?'':(cur.q?'No '+wq+' match "'+cur.q+'"':'No '+wq+' match your filters');none.style.display=n?'none':'';}
 window.kxRender=render;
 function sync(){

@@ -64,6 +64,10 @@ const PHONE_CSS = `@media ${PHONE_MQ}{`
   + `${inCards('.lc')}{display:flex;flex-direction:column;gap:4px;width:100%;flex:0 0 auto;max-width:none}`
   + `${inCards('.bcs')}{flex:0 0 auto;height:44px!important}${inCards('.bt')}{font-size:11px}`
   + `${inCards('.d')},${inCards('.pg')},${inCards('.n')}{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35;height:2.8em;flex:0 0 auto}`
+  // FIND's «Matches:» line (under the button, shown with an inline display:block): always two lines high, the rest cut (full
+  // text in its title): a three-line one pushed that card's Keep button above the others of the row (user 11-12); normal
+  // wrapping, the one-line rule of the wide layout (special-pages.js) would widen the grid columns
+  + `${inCards('.mt')}{white-space:normal!important;height:2.7em;line-height:1.35;overflow:hidden;flex:0 0 auto;overflow-wrap:anywhere}`
   + `${CARDS.join(',')}{border-left-style:solid!important;border-left-width:4px!important}`
   + `:where(${CARDS.join(',')}){border-left-color:#2f5d78}`
   // Banner Catalog: a card with no price line (.pay, 14 px, line-height 1.35: «Original details missing» banners) keeps its

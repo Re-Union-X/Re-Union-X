@@ -117,7 +117,9 @@ const CSS = 'body{margin:0;background:#043654;color:#fff;font:17px/1.6 sans-seri
   + '.im{flex:0 0 auto;width:320px;max-width:100%}.im img{width:100%}.info{flex:1 1 170px;min-width:0;line-height:1.4}'
   + '.nm{font-weight:bold;color:#fff;text-decoration:none}.d{color:#b9cfdc;font-size:14px}'
   + PILL_CSS
-  + '.mt{color:#9fe0ff;font-size:12.5px;margin-top:4px;display:none}.none{background:#06283e;border-radius:6px;padding:14px 10px;margin:8px 0;text-align:center;color:#ffcd4a;font-size:16px}'
+  // «Matches:» on one line (cut with «…», full text in its title): wrapped, it made the info column taller and moved the Keep
+  // button of that card up against the others (user 11-12); NARROW_CSS lets it wrap again under the full-width button
+  + '.mt{color:#9fe0ff;font-size:12.5px;margin-top:4px;display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.none{background:#06283e;border-radius:6px;padding:14px 10px;margin:8px 0;text-align:center;color:#ffcd4a;font-size:16px}'
   // group rows: a strip of day / variant chips, each in the colour of its own status
   + '.chs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.ch{display:inline-block;border:1px solid transparent;border-radius:10px;padding:0 7px;font-size:12.5px;line-height:1.7;color:#fff;text-decoration:none;white-space:nowrap}'
   + '.ch .ic{width:1.1em;height:1.1em;margin:-.2em .2em 0 -.15em}.c-now{background:#2e9e3e;font-weight:bold}.c-vipnow{background:#2a7a5c}.c-pinned{background:#b8860b;font-weight:bold}.c-can{background:#1a6fa8}'
@@ -430,7 +432,7 @@ if(cur.q)h+=' '+tag('q','Find: &quot;'+esc(cur.q)+'&quot;');
 h+=' <a href="#" class="clear" data-x="all">Clear all</a>';}
 $('sum').innerHTML=h;$('fdot').textContent=f?f:'';
 // why a row matched (only while searching), and a message when nothing does
-for(i=0;i<items.length;i++){r=items[i];if(!r.mt)continue;var w=cur.q&&r.el.className.indexOf(' hide')<0?hits(r,cur.q,3):[];r.mt.textContent=w.length?'Matches: '+w.join(', '):'';r.mt.style.display=w.length?'block':'none';}
+for(i=0;i<items.length;i++){r=items[i];if(!r.mt)continue;var w=cur.q&&r.el.className.indexOf(' hide')<0?hits(r,cur.q,3):[];r.mt.textContent=w.length?'Matches: '+w.join(', '):'';r.mt.title=r.mt.textContent;r.mt.style.display=w.length?'block':'none';}
 var none=$('none'),any=n+k;var wq=(cur.prog==='done'?'completed ':cur.prog==='todo'?'incomplete ':'')+'quests';none.textContent=any?'':(cur.q?'No '+wq+' match "'+cur.q+'"':'No '+wq+' match your filters');none.style.display=any?'none':'';}
 // status changes (pin / unpin): the member's status, then the row shows its best member (bar and status line)
 function paint(r){var b=-1,o=0,j,k;for(j=0;j<r.ids.length;j++){k=khuxRank(r.ss[j],r.mc[j]);if(b<0||k<b){b=k;o=j;}}
@@ -729,7 +731,7 @@ const DETAIL_CSS = 'table{width:100%;margin:6px 0 10px;border-collapse:collapse;
 // the page. Same palette and fonts; no markup or script change.
 const NARROW_CSS = '@media (max-width:700px) and (min-height:481px){'
   + 'html{-webkit-text-size-adjust:100%}body{padding:6px 12px 40px;overflow-x:hidden}h1{font-size:21px;line-height:1.3}'
-  + '.n,.d,.sum,.rp,.ro{font-size:15px}.rp,.ro{margin-top:4px}'
+  + '.mt{white-space:normal}.n,.d,.sum,.rp,.ro{font-size:15px}.rp,.ro{margin-top:4px}'
   // header: the Filters button under the title, full width (its count dot stays)
   + '.hdr{-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:6px}.hdr h1{-webkit-flex:1 1 100%;flex:1 1 100%}'
   + '.fbtn{-webkit-flex:1 1 100%;flex:1 1 100%;width:100%;min-height:44px;font-size:17px;border-radius:22px}'
