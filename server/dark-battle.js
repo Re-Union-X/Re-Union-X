@@ -16,7 +16,7 @@ const ASSET_OF = { 202: 'bp', 203: 'amulet', 204: 'drawTicket', 211: 'key1', 212
 function state(d, now) {
   d.asset = d.asset || { bp: 0, key1: 0, key2: 0, drawTicket: 0, amulet: 0, shopPoint: 0 };
   d.level = d.level || 1;
-  d.bossOpen = d.bossOpen || 1;
+  d.bossOpen = playableOpen(d.bossOpen || 1);
   d.books = d.books || {};
   d.materials = d.materials || [];
   // material equip set 1 (5.0.1 save: {userMaterialEquipId, darkUserMaterialEquipSlots[{slotNumber, userMaterialId}]}); the 4.3.1
@@ -41,6 +41,16 @@ function status(level) {
   const sum = (k) => p.reduce((n, r) => n + (r[k] || 0), 0);
   return { level, hp: misc(10201, 100) + sum('hp'), attack: misc(10202, 10) + sum('attack'), defense: misc(10203, 10) + sum('defense'),
     magic: misc(10204, 10) + sum('magicAttack'), resistMagic: misc(10205, 10) + sum('magicDefense') };
+}
+
+// the boss path (darkBossStage by openId): main-mission steps (scenarioType 2: openId 2, 6, 12, ... ids 9000100x) need
+// darkMainMission, which neither 5.0.1 nor the 4.3.1 APK holds (the Home's Main Mission window crashed on the missing text):
+// they count as done, the path moves on to the next battle step (capped by darkMisc 10501)
+function playableOpen(open) {
+  const byOpen = new Map(rows('darkBossStage').map((r) => [r.openId, r]));
+  const cap = misc(10501, 118);
+  while (byOpen.get(open) && byOpen.get(open).scenarioType === 2 && open < cap) open++;
+  return open;
 }
 
 // encounter list of a lead id: the rows from leadId on with the same listId
@@ -150,7 +160,7 @@ function respond(m, p, b, ctx, rnd = Math.random) {
     const s = d.session || { queue: [], dropCount: {}, kills: 0, openId: d.bossOpen };
     while (s.queue.length) kill(d, s, s.queue.shift());
     const out = finish(d, s, killsOf(b));
-    if (rows('darkBossStage').some((r) => r.openId === s.openId + 1) && s.openId >= d.bossOpen) d.bossOpen = Math.min(s.openId + 1, misc(10501, 118));
+    if (rows('darkBossStage').some((r) => r.openId === s.openId + 1) && s.openId >= d.bossOpen) d.bossOpen = playableOpen(Math.min(s.openId + 1, misc(10501, 118)));
     d.session = null;
     save();
     return out;
@@ -199,4 +209,4 @@ function respond(m, p, b, ctx, rnd = Math.random) {
   return null;
 }
 
-module.exports = { respond, state, status, encounters, rollDrop };
+module.exports = { respond, state, status, playableOpen, encounters, rollDrop };
