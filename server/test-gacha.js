@@ -826,7 +826,9 @@ try {
     const b = cat.banners.find((x) => x.rowId === rid);
     check(JSON.stringify(b.rarityOdds) === want && b.oddsDeduced === true && b.boostPct === 10 && /rule [ABCE]/.test(b.oddsSource || '') && !!b.oddsNote, `I-421 ${rid}: regola dedotta`);
   }
-  check(!cat.banners.find((x) => x.rowId === 'B0466').rarityOdds && !cat.banners.find((x) => x.rowId === 'B0733').rarityOdds, 'I-421: B0466 (gennaio-marzo 2019) e B0733 senza regola');
+  check(!cat.banners.find((x) => x.rowId === 'B0449').rarityOdds && !cat.banners.find((x) => x.rowId === 'B0733').rarityOdds, 'I-421: B0449 (Supernova gennaio-febbraio 2019, nessuna pagina) e B0733 senza regola');
+  // pagine originali lette 11-12 (video): coppia Supernova VIP 20/20/60 e non VIP 10/20/70, deal 2018 90/10, 7★ 85/10/5
+  { const ro = (id) => JSON.stringify(cat.banners.find((x) => x.rowId === id).rarityOdds); check(ro('B0471') === '[[5,60],[6,20],[7,20]]' && ro('B0470') === '[[5,70],[6,20],[7,10]]' && ro('B0279') === '[[5,90],[6,10]]' && ro('B0361') === '[[5,85],[6,10],[7,5]]', 'I-421: pagine originali 2018 / inizio 2019'); }
 } catch (err) { errors.push(`I-420: eccezione ${err.stack}`); }
 
 // I-421: Ticket Draw Sept. 2020 (video D7TqRPBGpCI 0:45) original 50/40/10; Imitation Medal Deal May 2020 (video 8_QkiRrRzio

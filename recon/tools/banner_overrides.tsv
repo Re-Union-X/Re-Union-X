@@ -1625,3 +1625,34 @@ B0808	rarity_odds	6★:70 7★:30	DEDUCED (not original), I-421 rule B: Deals wi
 B0808	odds_kind	deduced	DEDUCED (not original), I-421 rule B: Deals with 6★ general slots from 2020-09 whose page is known (B0736 2020-10-19, B0752 2020-11-23, Imitation B0750 2020-11-19) have [General] 7★ 30% 6★ 70%
 B0808	boost_pct	10	DEDUCED (not original), I-421 rule B: Deals with 6★ general slots from 2020-09 whose page is known (B0736 2020-10-19, B0752 2020-11-23, Imitation B0750 2020-11-19) have [General] 7★ 30% 6★ 70%
 B0808	odds_note	Rarity odds deduced from the Deals of October-November 2020 with 6★ and 7★ slots (original pages: 7★ 30% 6★ 70%).	DEDUCED (not original), I-421 rule B: Deals with 6★ general slots from 2020-09 whose page is known (B0736 2020-10-19, B0752 2020-11-23, Imitation B0750 2020-11-19) have [General] 7★ 30% 6★ 70%
+B0239	rarity_odds	5★:90 6★:10	video IWRvR6f4ZrI (pull video, 2018-02): in-game Draw Probabilities [General] 6★ 10% 5★ 90%
+B0256	rarity_odds	5★:90 6★:10	video uQ-vdl9ihdE (pull video, 2018-03): in-game Draw Probabilities [General] 6★ 10% 5★ 90%; [Guaranteed] 6★ 100%
+B0257	rarity_odds	5★:90 6★:10	video fNkO7USteAQ (pull video, 2018-03-06): in-game Draw Probabilities [General] 6★ 10% 5★ 90%; [Guaranteed] 6★ 100%
+B0268	rarity_odds	5★:90 6★:10	video oqkRaxxCTiM (pull video, 2018-03-26): in-game Draw Probabilities [General] 6★ 10% 5★ 90%; [Guaranteed] 6★ 100%
+B0270	rarity_odds	5★:90 6★:10	video UV54Cdc0yMg (pull video, 2018-04-02): in-game Draw Probabilities [General] 6★ 10% 5★ 90%; [Guaranteed] 6★ 100%
+B0279	rarity_odds	5★:90 6★:10	video 3t1cpArJQXg (pull video, 2018-04): in-game Draw Probabilities [General] 6★ 10% 5★ 90%; [Guaranteed] 6★ 100%
+B0301	rarity_odds	5★:90 6★:10	video joT4DidsfIQ (pull video, 2018-05): in-game Draw Probabilities [General] 6★ 10% 5★ 90%; [Guaranteed] 6★
+B0301	odds_note	Read on the page of one of the two twin EX Medal Deal rows of these dates (same table): which row was opened is not visible.	video joT4DidsfIQ
+B0302	rarity_odds	5★:90 6★:10	video joT4DidsfIQ (pull video, 2018-05): in-game Draw Probabilities [General] 6★ 10% 5★ 90%; [Guaranteed] 6★
+B0302	odds_note	Read on the page of one of the two twin EX Medal Deal rows of these dates (same table): which row was opened is not visible.	video joT4DidsfIQ
+B0306	rarity_odds	5★:85 6★:10 7★:5	video BN5JziXSBtQ (NEXIL, 2018-05): in-game Draw Probabilities [General] 7★ 5% 6★ 10% 5★ 85%; [Guaranteed] 7★ 100%; two Medals guaranteed
+B0306	odds_note	Read on the page of one of the three 7★ Medal Deal rows of these dates (same mix): which row was opened is not visible.	video BN5JziXSBtQ
+B0307	rarity_odds	5★:85 6★:10 7★:5	video BN5JziXSBtQ (NEXIL, 2018-05): in-game Draw Probabilities [General] 7★ 5% 6★ 10% 5★ 85%; [Guaranteed] 7★ 100%; two Medals guaranteed
+B0307	odds_note	Read on the page of one of the three 7★ Medal Deal rows of these dates (same mix): which row was opened is not visible.	video BN5JziXSBtQ
+B0308	rarity_odds	5★:85 6★:10 7★:5	video BN5JziXSBtQ (NEXIL, 2018-05): in-game Draw Probabilities [General] 7★ 5% 6★ 10% 5★ 85%; [Guaranteed] 7★ 100%; two Medals guaranteed
+B0308	odds_note	Read on the page of one of the three 7★ Medal Deal rows of these dates (same mix): which row was opened is not visible.	video BN5JziXSBtQ
+B0361	rarity_odds	5★:85 6★:10 7★:5	video 5mdL2hyZlQU (NEXIL, 2018-07): in-game Draw Probabilities [General] 7★ 5% 6★ 10% 5★ 85% (Prime - Illustrated Roxas 0.54619%, other 7★ 0.00803%); [Guaranteed] 7★ 100%
+B0455	rarity_odds	5★:89.94 6★:10 7★:0.06	video bXYY4MkJM2E (Saxistaja2, 2019-01-25): in-game Draw Probabilities [General] 7★ 0.06% 6★ 10% 5★ 89.94%; two Medals guaranteed
+B0464	rarity_odds	5★:79.4 6★:20 7★:0.6	video 493q9-TWZR4 (Saxistaja2, 2019-02-25): in-game Draw Probabilities [General] 7★ 0.6% 6★ 20% 5★ 79.4%; three Medals guaranteed
+B0467	rarity_odds	5★:60 6★:20 7★:20	video 493q9-TWZR4 (Saxistaja2, 2019-02-25): in-game Draw Probabilities [General] 7★ 20% 6★ 20% 5★ 60%; three Medals guaranteed
+B0466	rarity_odds	5★:70 6★:20 7★:10	video 493q9-TWZR4 (Saxistaja2, 2019-02-25): in-game Draw Probabilities [General] 7★ 10% 6★ 20% 5★ 70%
+B0469	rarity_odds	5★:60 6★:20 7★:20	video 493q9-TWZR4 (Saxistaja2, 2019-02-25): in-game Draw Probabilities [General] 7★ 20% 6★ 20% 5★ 60% (VIP row)
+B0469	odds_note	The VIP row («2x chance») of this pair has 7★ 20 / 6★ 20 / 5★ 60, the other row 7★ 10 / 6★ 20 / 5★ 70 (both pages read; rows told apart by the VIP flag).	video 493q9-TWZR4
+B0471	rarity_odds	5★:60 6★:20 7★:20	video 493q9-TWZR4 (Saxistaja2, 2019-02-25): in-game Draw Probabilities [General] 7★ 20% 6★ 20% 5★ 60% (VIP row)
+B0471	odds_note	The VIP row («2x chance») of this pair has 7★ 20 / 6★ 20 / 5★ 60, the other row 7★ 10 / 6★ 20 / 5★ 70 (both pages read; rows told apart by the VIP flag).	video 493q9-TWZR4
+B0468	rarity_odds	5★:70 6★:20 7★:10	video 493q9-TWZR4 (Saxistaja2, 2019-02-25): in-game Draw Probabilities [General] 7★ 10% 6★ 20% 5★ 70% (non-VIP row)
+B0468	odds_note	The VIP row («2x chance») of this pair has 7★ 20 / 6★ 20 / 5★ 60, the other row 7★ 10 / 6★ 20 / 5★ 70 (both pages read; rows told apart by the VIP flag).	video 493q9-TWZR4
+B0470	rarity_odds	5★:70 6★:20 7★:10	video 493q9-TWZR4 (Saxistaja2, 2019-02-25): in-game Draw Probabilities [General] 7★ 10% 6★ 20% 5★ 70% (non-VIP row)
+B0470	odds_note	The VIP row («2x chance») of this pair has 7★ 20 / 6★ 20 / 5★ 60, the other row 7★ 10 / 6★ 20 / 5★ 70 (both pages read; rows told apart by the VIP flag).	video 493q9-TWZR4
+B0477	rarity_odds	5★:60 6★:20 7★:20	video UqKKMBq3yE0 (Saxistaja2, 2019-03-08): in-game Draw Probabilities [General] 7★ 20% 6★ 20% 5★ 60% (Riku Replica 0.96222%): the VIP row by its split
+B0479	rarity_odds	5★:70 6★:20 7★:10	video NmeJAyKKeYc (Saxistaja2, 2019-03-11): in-game Draw Probabilities [General] 7★ 10% 6★ 20% 5★ 70%; one Medal guaranteed
