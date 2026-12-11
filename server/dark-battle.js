@@ -257,10 +257,13 @@ function respond(m, p, b, ctx, rnd = Math.random) {
     const books = bookCounts(d); const got = [];
     for (const { book, num } of books) {
       const rank = book.rankNum.slice(0, book.validRank).filter((x) => num >= x).length;
-      if (rank > (d.bookRanks[book.bookId] || 0)) { got.push({ bookId: book.bookId, rank }); d.bookRanks[book.bookId] = rank; }
+      // 4.3.1 DarkBook keys: bookId, num, ranks (a list: the ranks reached, 1-based; «rank» alone gave «200 ERROR :288»)
+      const old = d.bookRanks[book.bookId] || 0;
+      if (rank > old) { got.push({ bookId: book.bookId, ranks: Array.from({ length: rank - old }, (_, i) => old + i + 1) }); d.bookRanks[book.bookId] = rank; }
     }
     if (got.length) save();
-    return { darkBooks: books.map((x) => ({ bookId: x.book.bookId, num: x.num })), receiveBookRewards: got, darkUserStatus: status(d.level, d) };
+    const ranksOf = (id) => Array.from({ length: d.bookRanks[id] || 0 }, (_, i) => i + 1);
+    return { darkBooks: books.map((x) => ({ bookId: x.book.bookId, num: x.num, ranks: ranksOf(x.book.bookId) })), receiveBookRewards: got, darkUserStatus: status(d.level, d) };
   }
   if (p === '/dark/material' && m !== 'GET') {
     const r = rows('darkMaterialRecipe').find((x) => x.recipeId === Number(b && b.recipeId));

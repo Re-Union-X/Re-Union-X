@@ -47,7 +47,7 @@ assert.deepStrictEqual(buy.darkRewardItems, [{ rewardType: 201, rewardId: 1009, 
 assert.strictEqual(d.cards.find((x) => x.cardId === 1009).enhanceCount, 1, 'new card bought twice: enhance 1');
 assert.deepStrictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30001, num: 2 }, ctx).darkRewardItems, [], 'not enough BP: nothing');
 const bk = b.respond('PUT', '/dark/book', {}, ctx);
-assert.deepStrictEqual(bk.receiveBookRewards, [{ bookId: 1001, rank: 1 }, { bookId: 3001, rank: 1 }]);
+assert.deepStrictEqual(bk.receiveBookRewards, [{ bookId: 1001, ranks: [1] }, { bookId: 3001, ranks: [1] }], 'ranks as a list (4.3.1 DarkBook)');
 assert.deepStrictEqual(b.respond('PUT', '/dark/book', {}, ctx).receiveBookRewards, [], 'ranks paid once');
 const cr = b.respond('POST', '/dark/material', { recipeId: 1, num: 1 }, ctx);
 assert.deepStrictEqual(d.materials.map((x) => [x.materialId, x.number]), [[55, 1], [2001, 1]], 'craft: 3 of material 55 used, 2001 made');
