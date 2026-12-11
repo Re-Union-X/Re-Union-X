@@ -19,6 +19,9 @@ function state(d, now) {
   d.bossOpen = d.bossOpen || 1;
   d.books = d.books || {};
   d.materials = d.materials || [];
+  // material equip set 1 (5.0.1 save: {userMaterialEquipId, darkUserMaterialEquipSlots[{slotNumber, userMaterialId}]}); the 4.3.1
+  // battle reads the FIRST set with no empty check and looks each non-zero userMaterialId up in the materials (crash on [])
+  d.equips = d.equips || [{ userMaterialEquipId: 1, darkUserMaterialEquipSlots: [] }];
   // 5.0.1 user/create: every darkInitItem card (category 201) with userCardId = cardId, enhance 0; deck 1 = 30 slots, the card
   // at slot equipNo (1-based: 1001 @1, 1002 @6, 1003 @11), 0 = empty
   const init = rows('darkInitItem').filter((r) => r.category === 201);
@@ -114,7 +117,8 @@ function finish(d, s, bps) {
     killedEnemyBp, isUnlockMaterialEquipNumber: 0, pveRewardIds: [], startFloorNum: 0, endFloorNum: 0, allFloorNum: 0, userRank: 0 };
 }
 
-const killsOf = (b) => (Array.isArray(b && b.bps) ? b.bps : Array.isArray(b && b.killedEnemyBps) ? b.killedEnemyBps : []);
+// the BP the client reports: boss clear sends one number «bp» (bench 11-12); arrays kept for the world actions (to check)
+const killsOf = (b) => (Array.isArray(b && b.bps) ? b.bps : Array.isArray(b && b.killedEnemyBps) ? b.killedEnemyBps : Number.isFinite(b && b.bp) ? [b.bp] : []);
 
 // method, path (lower case, no query), request body, ctx {dark, save, serverTime}, rnd -> response body (without ret) or null
 function respond(m, p, b, ctx, rnd = Math.random) {
@@ -178,6 +182,16 @@ function respond(m, p, b, ctx, rnd = Math.random) {
   if (m === 'GET' && p === '/dark/user/card') return { darkUserCards: d.cards };
   if (m === 'GET' && p === '/dark/user/deck') return { darkUserDecks: [{ userDeckId: 1, deckCards: d.deck }] };
   if (m === 'GET' && p === '/dark/material') return { darkUserMaterials: d.materials };
+  if (p === '/dark/material/equip') {
+    if (m !== 'GET' && b && Array.isArray(b.darkUserMaterialEquipSlots)) {
+      const have = new Set(d.materials.map((x) => x.userMaterialId));
+      d.equips[0].darkUserMaterialEquipSlots = b.darkUserMaterialEquipSlots
+        .filter((x) => Number.isInteger(x.slotNumber) && (!x.userMaterialId || have.has(x.userMaterialId)))
+        .map((x) => ({ slotNumber: x.slotNumber, userMaterialId: x.userMaterialId || 0 }));
+      save();
+    }
+    return { darkUserMaterialEquips: d.equips };
+  }
   if (m === 'GET' && p === '/dark/user') {
     return { darkUser: { userId: 1, userName: String(ctx.userName || ''), nativeTagName: '', isAdult: 1 }, darkUserStatus: status(d.level), darkUserAsset: d.asset,
       darkUserGetBp: { getBpDate: now }, darkStageResumption: { worldStageId: 0, bossStageId: 0, eventStageId: 0, pveStageId: 0 } };

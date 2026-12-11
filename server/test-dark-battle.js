@@ -23,10 +23,11 @@ assert.deepStrictEqual(b.respond('GET', '/dark/user/card', {}, ctx).darkUserCard
 const s = b.respond('POST', '/dark/stage/boss/start', {}, ctx);
 assert.deepStrictEqual(s.darkEnemyData.map((e) => e.enemyId), [7, 99], 'list enemies, the last one the boss');
 assert.deepStrictEqual(s.darkEnemyData[0].darkRewardItem, { rewardType: 301, rewardId: 55, rewardNum: 2 }, 'drop rolled at spawn');
-const c = b.respond('POST', '/dark/stage/boss/clear', { bps: [5, 6] }, ctx);
+const c = b.respond('POST', '/dark/stage/boss/clear', { bp: 11, darkEnemyGroupHash: 'DummyGroupHash' }, ctx);
 assert.strictEqual(c.killedEnemyBp, 11); assert.strictEqual(c.darkUserAsset.bp, 11);
 assert.deepStrictEqual(c.darkUserMaterials.map((m) => [m.materialId, m.number]), [[55, 4]], 'two kills, two drops of 2');
 assert.strictEqual(d.bossOpen, 2, 'next boss after a clear');
 assert.strictEqual(d.books[7] + d.books[99], 2, 'enemy books');
+assert.deepStrictEqual(b.respond('GET', '/dark/material/equip', {}, ctx).darkUserMaterialEquips, [{ userMaterialEquipId: 1, darkUserMaterialEquipSlots: [] }], 'one equip set: the battle reads the first with no check');
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test-dark-battle: OK');
