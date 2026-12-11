@@ -9,6 +9,7 @@
 'use strict';
 const darkRes = require('./dark-resource');
 const darkPack = () => darkRes.revision() > darkRes.APK_REVISION;
+const battle = require('./dark-battle');
 
 function darkResponse(method, apiPath, ctx) {
   const { ret, serverTime, userName } = ctx;
@@ -17,6 +18,8 @@ function darkResponse(method, apiPath, ctx) {
   if (!p.startsWith('/dark/')) return null;
   const status = { level: 1, hp: 100, attack: 10, defense: 10, magic: 10, resistMagic: 10 };
   const body = (o) => ({ ret: ret(), ...o });
+  // Dark Road played (a Dark pack on this server, I-327): the player's Dark state and battles (dark-battle.js)
+  if (darkPack() && ctx.dark) { const r = battle.respond(m, p, ctx.body, ctx); if (r) return body(r); }
   if (m === 'GET' && p === '/dark/user') {
     return body({
       darkUser: { userId: 1, userName: String(userName || ''), nativeTagName: '', isAdult: 1 },
@@ -78,10 +81,10 @@ function darkResponse(method, apiPath, ctx) {
   // []), and the Dark tutorial that would have moved the player on is skipped: then the first world stage is open.
   if (m === 'GET' && p === '/dark/stage' && darkPack()) {
     const bosses = darkRes.masterRows('darkBossStage').sort((a, b) => a.openId - b.openId);
-    const open = bosses.length ? bosses[0].openId : 1;
+    const open = (ctx.dark && ctx.dark.bossOpen) || (bosses.length ? bosses[0].openId : 1);
     const worlds = darkRes.masterRows('darkWorldStage').filter((w) => w.worldStageId > 999999).sort((a, b) => a.worldStageId - b.worldStageId);
     const ids = worlds.filter((w) => w.releaseNum <= open).map((w) => w.worldStageId);
-    return body({ worldStageIds: ids.length ? ids : worlds.slice(0, 1).map((w) => w.worldStageId), newBossStageId: bosses.length ? bosses[0].bossStageId : 0,
+    return body({ worldStageIds: ids.length ? ids : worlds.slice(0, 1).map((w) => w.worldStageId), newBossStageId: open,
       bossMissionNumUpper: 0, bossMissionNumLower: 0, clearedBossStageId: 0, lastBossStageId: 0 });
   }
   if (m === 'GET' && p === '/dark/stage') {
