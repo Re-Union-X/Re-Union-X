@@ -3865,8 +3865,11 @@ const MISSION_DERIVED = {
   // 41 «Complete up to story quest 3 in Proud Mode» (targetId 0 nella riga: la quest 3 della frase): Proud superate (I-200)
   41: (r) => (lastProudNumber() >= (r.targetId?.[0] || 3) ? 1 : 0),
   40: () => petSubslotNow().rank || 0,
+  // 37 Beginner 1012 «Complete special quest for materials for all Keyblades x 5»: the kbSpecial count, full once no
+  // Keyblade Materials quest exists any more (Special period 3+, user 11-12; Notice «Beginner Missions»)
+  37: (r, s) => (kbSpecialGone() ? (r.targetNum?.[0] || 1) : s?.count || 0),
 };
-const missionProgress = (row, s) => (MISSION_DERIVED[row.conditionId] ? MISSION_DERIVED[row.conditionId](row) : s.count);
+const missionProgress = (row, s) => (MISSION_DERIVED[row.conditionId] ? MISSION_DERIVED[row.conditionId](row, s) : s.count);
 // Durata della scheda Beginner dal primo elenco (ipotesi: il valore originale non e' noto)
 const BEGINNER_DAYS = Number(process.env.KHUX_BEGINNER_DAYS || 30);
 
@@ -5444,10 +5447,21 @@ const TRAINING_STAGE_ID = 970000; // Training Grounds (special.json catalog): so
 const isSpecialStage = (stageId) => Number(stageId) >= SPECIAL_FIRST && Number(stageId) <= SPECIAL_LAST;
 // the Beginner mission counter of a Special quest clear (I-401): its family in game_data/special.json
 const SPECIAL_MISSION_FAMILY = { SQ01: 'expSpecial', SQ07: 'kbSpecial' };
+// user 11-12: from 2018-05-25 (Special period 3) the EXP Medals quests (SQ01) are gone; their successors count for 1011:
+// «EXP & Evolve Medals: Power / Magic / Speed» (replacedBy of SQ01, and their VIP rows) and «Day of the Weekly Quest: Get EXP Medals!»
+const SPECIAL_MISSION_KEYS = {
+  'exp-evolve-power': 'expSpecial', 'exp-evolve-magic': 'expSpecial', 'exp-evolve-speed': 'expSpecial',
+  'upgrade-vip-power': 'expSpecial', 'upgrade-vip-magic': 'expSpecial', 'upgrade-vip-speed': 'expSpecial', 'dwq-exp': 'expSpecial',
+};
 function specialMissionCounter(stageId) {
   const id = Number(stageId);
   const e = (specialIndex().entries || []).find((x) => (x.stageIds || []).includes(id));
-  return e ? SPECIAL_MISSION_FAMILY[e.family] || null : null;
+  return e ? SPECIAL_MISSION_FAMILY[e.family] || SPECIAL_MISSION_KEYS[e.key] || null : null;
+}
+// user 11-12: no Keyblade Materials quest (SQ07) exists from Special period 3 (2018-05-25) on: Beginner 1012 counts as done there
+const KB_SPECIAL_GONE_PERIOD = 3;
+function kbSpecialGone() {
+  try { return special.periodOf(storyCtx().shopFrom) >= KB_SPECIAL_GONE_PERIOD; } catch { return false; }
 }
 // la scheda si apre con la missione di storia misc 122 (6), come il pulsante del client
 const specialUnlocked = () => stageNumber(lastStoryStageId()) >= miscValue(122, 6);
@@ -7478,7 +7492,7 @@ module.exports._test = {
   // server/test-pet-tricks.js
   applySteal, stealMultiplier, stageRandomEnemies, respondStageStart, respondStageClear, STAGE_POI, rewardRowById, ENEMY_DROP_TYPE,
   // server/test-limited.js
-  missionsData, missionCount, respondMissionReceive, specialMissionCounter, // server/test-mission-settle.js (I-365: respondParty)
+  missionsData, missionCount, respondMissionReceive, specialMissionCounter, kbSpecialGone, // server/test-mission-settle.js (I-365: respondParty)
   respondParty: (res, kind, body) => respondPartyRanking(partyDeps(), res, kind, `/party/${kind.replace(/^party/, '')}`, body), limitedActive, LIMITED_ROTATION, pet, limitedGroupQuest, forceStoryQuest: (q) => { storyQuestForced = q; },
   monthlySlot, limitedStoryMonth, forceLimitedStoryDay: (d) => { limitedStoryDayForced = d; },
   forceBeginnerStoryDay: (d) => { beginnerStoryDayForced = d; }, // server/test-beginner-switch.js (I-348 part 5)

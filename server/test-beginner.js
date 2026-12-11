@@ -57,6 +57,15 @@ check(t.MISSION_COUNTER[36] === 'expSpecial' && t.MISSION_COUNTER[37] === 'kbSpe
   if (fam('SQ07')) check(t.specialMissionCounter(fam('SQ07')) === 'kbSpecial', 'SQ07 Keyblade Materials -> kbSpecial');
   if (other) check(t.specialMissionCounter(other) === null, 'another Special family counts nothing');
   check(t.specialMissionCounter(1) === null, 'a story stage counts nothing');
+  // user 11-12: the successors of SQ01 count for 1011; «Evolve Medals: Legendary» (same family SQ13) does not
+  const key = (k) => (sp.find((e) => e.key === k) || {}).stageIds?.[0];
+  for (const k of ['exp-evolve-power', 'exp-evolve-magic', 'exp-evolve-speed', 'dwq-exp']) if (key(k)) check(t.specialMissionCounter(key(k)) === 'expSpecial', `${k} -> expSpecial`);
+  if (key('evolve-legendary')) check(t.specialMissionCounter(key('evolve-legendary')) === null, 'evolve-legendary counts nothing');
+  // 1012: full from Special period 3 (2018-05-25), the kbSpecial count before
+  const special = require('./special');
+  check(special.periodOf('2018-05-24') === 2 && special.periodOf('2018-05-25') === 3, 'Special period 3 from 2018-05-25');
+  const want = t.kbSpecialGone() ? 5 : 2;
+  check(t.MISSION_DERIVED[37]({ targetNum: [5] }, { count: 2 }) === want, `37 derived: ${want} (kbSpecialGone ${t.kbSpecialGone()})`);
 }
 check(st(d3.id).numUpper === 0 && st(d3.id).status === 0, 'draw: parte da 0');
 p.freeStone = 100000;
