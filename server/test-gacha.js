@@ -815,11 +815,18 @@ try {
   // the x10 pity: «Get 7★ SN++ - Illus. Santa Sora within 10 draws!» (banner art): pityStar 7
   const b759 = cat.banners.find((x) => x.rowId === 'B0759');
   check(b759.guarantee.pityStar === 7 && b759.guarantee.pity === 10, 'I-420 B0759: pity 10 a 7★');
-  // a banner without rarityOdds keeps the reconstructed rule (I-421: B0746 and B0537 deduced, B0578 original now; the Daily
-  // Free Deal B0680 of June-July 2020 has no evidence)
-  const b680 = cat.banners.find((x) => x.rowId === 'B0680'), e680 = gd.expandPool(b680, cat, b680.start);
-  check(!b680.rarityOdds && gd.slotOdds(b680, e680)[0].map((o) => `${o.rare}:${o.pct}`).join(' ') === '5:96 6:4', 'I-420 B0680: regola ricostruita invariata');
-  check(gd.boostChanceOf(b680) === gd.BOOST_SMALL_CHANCE, 'I-420 B0680: boosted 5% ricostruito');
+  // a banner without rarityOdds keeps the reconstructed rule (I-421: B0746 and B0537 deduced, B0578 original now; the
+  // Free Jewels Draw B0417 of Nov. 2018 has no evidence)
+  const b417 = cat.banners.find((x) => x.rowId === 'B0417'), e417 = gd.expandPool(b417, cat, b417.start);
+  check(!b417.rarityOdds && gd.slotOdds(b417, e417)[0].map((o) => `${o.rare}:${o.pct}`).join(' ') === '5:96 6:4', 'I-420 B0417: regola ricostruita invariata');
+  check(gd.boostChanceOf(b417) === gd.BOOST_SMALL_CHANCE, 'I-420 B0417: boosted 5% ricostruito');
+  // I-421 deduced rules (11-12): A Deals 2019-03..2020-09 5★ slots 30/40/30, B 6★ slots 2020-09.. 70/30,
+  // C Deals 2018-05..2019-01 80/10/10, E Free Draws 2019-20 50/40/10; A? (2019-01-12..03-14) stays reconstructed
+  for (const [rid, want] of [['B0540', '[[5,30],[6,40],[7,30]]'], ['B0743', '[[6,70],[7,30]]'], ['B0430', '[[5,80],[6,10],[7,10]]'], ['B0680', '[[5,50],[6,40],[7,10]]']]) {
+    const b = cat.banners.find((x) => x.rowId === rid);
+    check(JSON.stringify(b.rarityOdds) === want && b.oddsDeduced === true && b.boostPct === 10 && /rule [ABCE]/.test(b.oddsSource || '') && !!b.oddsNote, `I-421 ${rid}: regola dedotta`);
+  }
+  check(!cat.banners.find((x) => x.rowId === 'B0466').rarityOdds && !cat.banners.find((x) => x.rowId === 'B0733').rarityOdds, 'I-421: B0466 (gennaio-marzo 2019) e B0733 senza regola');
 } catch (err) { errors.push(`I-420: eccezione ${err.stack}`); }
 
 // I-421: Ticket Draw Sept. 2020 (video D7TqRPBGpCI 0:45) original 50/40/10; Imitation Medal Deal May 2020 (video 8_QkiRrRzio
