@@ -23,6 +23,13 @@ function darkResponse(method, apiPath, { ret, serverTime, userName }) {
       darkStageResumption: { worldStageId: 0, bossStageId: 0, eventStageId: 0, pveStageId: 0 },
     });
   }
+  // Dark Road resource update (277 / 257 / 258, I-327): never the KHUX handlers. route() matched «system/resource*» anywhere,
+  // so KHDR START with OBB files present (bench 11-12) sent PUT /dark/system/resourcesize {resourceRevision:10} to the KHUX
+  // handler, which rewrote the KHUX resource state to revision 10 and could close the server (code 3). Until the Dark Road
+  // pack exists: nothing to download. 257 / 258 keys are not known yet (no auto schema): the KHUX shapes, empty (size 0: the client should not ask for them).
+  if (p === '/dark/system/resourcesize') return body({ size: 0 });
+  if (p === '/dark/system/resourceev') return body({ resourceEv: [] });
+  if (p === '/dark/system/resource') return body({ resource: { mode: 0, minVersion: 0, versions: [] } });
   if (m === 'GET' && p === '/dark/user/option') return body({ darkUserOption: { isNoticeEvent: 0, changeType: 0 } });
   if (m === 'GET' && p === '/dark/user/card') return body({ darkUserCards: [] });
   if (m === 'GET' && p === '/dark/material') return body({ darkUserMaterials: [] });
