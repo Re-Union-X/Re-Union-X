@@ -61,6 +61,17 @@ function darkResponse(method, apiPath, { ret, serverTime, userName }) {
   // the save build reads decks[0] with no check (0xee7e88, I-018 capture i018c): one empty deck
   if (m === 'GET' && p === '/dark/user/deck') return body({ darkUserDecks: [{ userDeckId: 1, deckCards: [] }] });
   if (m === 'PUT' && p === '/dark/book') return body({ darkBooks: [], receiveBookRewards: [], darkUserStatus: status });
+  // 260 (I-327 phase 1): a fresh Dark player is at the first boss (openId 1); world stages unlock at releaseNum <= that
+  // (5.0.1 offline rule, private DR_RULES_501). The 4.3.1 Home reads the world list at index 0 with no empty check (abort on
+  // []), and the Dark tutorial that would have moved the player on is skipped: then the first world stage is open.
+  if (m === 'GET' && p === '/dark/stage' && darkPack()) {
+    const bosses = darkRes.masterRows('darkBossStage').sort((a, b) => a.openId - b.openId);
+    const open = bosses.length ? bosses[0].openId : 1;
+    const worlds = darkRes.masterRows('darkWorldStage').filter((w) => w.worldStageId > 999999).sort((a, b) => a.worldStageId - b.worldStageId);
+    const ids = worlds.filter((w) => w.releaseNum <= open).map((w) => w.worldStageId);
+    return body({ worldStageIds: ids.length ? ids : worlds.slice(0, 1).map((w) => w.worldStageId), newBossStageId: bosses.length ? bosses[0].bossStageId : 0,
+      bossMissionNumUpper: 0, bossMissionNumLower: 0, clearedBossStageId: 0, lastBossStageId: 0 });
+  }
   if (m === 'GET' && p === '/dark/stage') {
     return body({ worldStageIds: [], newBossStageId: 0, bossMissionNumUpper: 0, bossMissionNumLower: 0, clearedBossStageId: 0, lastBossStageId: 0 });
   }
