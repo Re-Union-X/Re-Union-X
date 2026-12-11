@@ -1003,6 +1003,7 @@ function genMapOf(q, stageId, look) {
   if (lay) {
     entry.layout = { room: lay.room, start: lay.start, groups: lay.groups || [], target: lay.target || [], source: lay.source || null };
     if (lay.arena) entry.layout.arena = lay.arena;
+    if (lay.members) entry.layout.members = lay.members; // I-423 (user review 11-12-2026): pinned members of a normal group
     entry.targetWith = tWith;
   }
   const enemies = [...groups.flat().concat(tWith).map((m) => ({ id: m.enemyId, name: m.name, level: q.level, count: m.n, reward: 1, target: false })),

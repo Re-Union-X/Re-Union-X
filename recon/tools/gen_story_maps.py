@@ -663,8 +663,11 @@ def build_part(folder, start, dist, groups, nchests, level=1, layout=None, zero_
                 y0, y1 = cy - 20, cy + 20
             struct.pack_into('<8i', rec, 0x24, x1, y0, x1, y1, x0, y1, x0, y0)
         mpts = member_points(near, len(members), prefer)
+        # I-423 (user review 11-12-2026): layout «members» {group index: [[x, y]...]} pins the members of a normal group (a member
+        # sent onto another island by the original team points); absent: as before
+        lm = None if is_t else (layout.get('members') or {}).get(str(i))
         for k, (eid, rw) in enumerate(members):
-            x, y = lay_t[k] if is_t and k < len(lay_t) else mpts[k]
+            x, y = lay_t[k] if is_t and k < len(lay_t) else tuple(lm[k]) if lm and k < len(lm) else mpts[k]
             ens.append((x, y, eid, 1, 1, level, rw, uid))
             uid += 1
         areas.append(bytes(rec))
@@ -2214,8 +2217,11 @@ def build_event_areas(sp):
                 else:
                     struct.pack_into('<8i', rec, 0x24, *[0] * 8)
             mpts = member_points(near, len(members), prefer)
+            lm = None if is_t else (lay.get('members') or {}).get(str(i))  # I-423: pinned members of a normal group (build_part)
             for j, (eid, rw, lv) in enumerate(members):
-                if is_t and j < len(lay_t):
+                if lm and j < len(lm):
+                    x, y = lm[j]
+                elif is_t and j < len(lay_t):
                     x, y = lay_t[j]
                 elif not is_t and j == 0 and i < len(lay_g) and lay_g[i]:
                     x, y = cx, cy
@@ -2272,6 +2278,9 @@ def build_event_areas(sp):
         taken = used | {(c[0], c[1]) for c in chests}
         doors_k = [p for p in (fwd[k], bdoor[k]) if p] + [d for d, _ in doors[k]]
         mats = material_spots(areas[k].get('materials'), [p for p in spots if p not in taken and all(dd(p, d) >= EXIT_KEEP for d in doors_k)])
+        # I-423 (user review 11-12-2026): layout «materials» [[x, y]...] pins the material spots in order (same items, other place)
+        if lay.get('materials'):
+            mats = [tuple(lay['materials'][j]) + tuple(m[2:]) if j < len(lay['materials']) else m for j, m in enumerate(mats)]
         placed.append((recs, ens, chests, mats))
     # target point, route left (straight lines, as build_multi) and parts left to the target
     t_recs, t_ens = placed[tk][0], placed[tk][1]
