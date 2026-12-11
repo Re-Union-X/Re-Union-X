@@ -25,7 +25,6 @@ for (const [m, p, k] of [['GET', '/dark/user/option', 'darkUserOption'], ['GET',
 assert.strictEqual(darkResponse('GET', '/tutorial/status', ctx), null, 'the KHUX tutorial is not touched');
 assert.deepStrictEqual(darkResponse('GET', '/dark/user/deck', ctx).darkUserDecks, [{ userDeckId: 1, deckCards: [] }], 'one deck: decks[0] is read with no check');
 // I-327 (bench 11-12): the Dark resource update never reaches the KHUX resource handlers (state rewritten to revision 10)
-assert.strictEqual(darkResponse('PUT', '/dark/system/resourcesize?m=2&i=1', ctx).size, 0, 'Dark 277: nothing to download');
-assert.ok(darkResponse('GET', '/dark/system/resourceEv?m=2', ctx) && darkResponse('POST', '/dark/system/resource?m=2', ctx), 'Dark 257 / 258 answered here');
+assert.deepStrictEqual(darkResponse('GET', '/dark/system/resourceEv?m=2', ctx).resourceEv, [], 'Dark 258 answered here');
 assert.strictEqual(darkResponse('PUT', '/system/resourcesize', ctx), null, 'the KHUX 242 is not touched');
 console.log('test-dark-save round 3: OK');

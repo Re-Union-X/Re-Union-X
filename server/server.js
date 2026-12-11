@@ -41,6 +41,7 @@ const infoAlbum = require('./routes-info-album');
 const routesRaid = require('./routes-raid'); // raid routes (docs/notes/raid.md)
 const routesEvents = require('./routes-events'); // event quest routes (docs/notes/events.md)
 const darkSave = require('./dark-save'); // Save User Data: Dark Road responses (I-018)
+const darkRes = require('./dark-resource'); // Dark Road data download: resources and masters (I-327)
 const buffCap = require('./buff-cap'); // buff / debuff cap by Story (misc 312)
 const routesHsc = require('./routes-hsc'); // High Score Challenges (Events Part 8 Task 5)
 const routesSwift = require('./routes-swift'); // Swiftstriker Championships (I-352)
@@ -445,7 +446,9 @@ function ret() {
     // «Game data has been updated» (banco 16-10, docs/notes/server.md#orologio)
     versionDat: sessionRevision(),
     commonVersionDat: sessionRevision(),
-    darkVersionRes: REVISION,
+    // Dark Road resources (I-327): ours when the Dark pack is on disk (!= 10, the APK's: the client then downloads it); without
+    // it the old value (Save User Data, I-018, benched with it)
+    darkVersionRes: darkRes.revision() > darkRes.APK_REVISION ? darkRes.revision() : REVISION,
     darkVersionDat: sessionRevision(),
     // bit 4: i banner Special chiusi (isLock 1) si vedono con il lucchetto e il pulsante rosso «Unlock All». Il client
     // lo legge una volta sola al login (banco 30-10), quindi vale per tutta la sessione; effetto collaterale: il
@@ -6766,6 +6769,17 @@ function handler(scheme) {
 
       // I-018: «Save User Data» records the Dark Road responses, each with its own shape (dark-save.js); first, so that
       // /dark/tutorial/status never reaches the KHUX tutorial handler (route() matches «tutorial/status» anywhere)
+      // I-327: the Dark Road data download (resource size 277, resource list 257, masters) and its files
+      const dp = req.url.split('?')[0].toLowerCase();
+      if (dp.startsWith('/resource/dark/')) return darkRes.serveFile(req, res);
+      if (dp.startsWith('/darkmaster/')) return darkRes.serveMaster(req, res);
+      if (dp === '/dark/system/resourcesize') {
+        const size = darkRes.sizeFor(entry.bodyDecoded?.resourceRevision, SESSION_BASE);
+        console.log(`[dark] resourcesize: client ${entry.bodyDecoded?.resourceRevision}, ours ${darkRes.revision()}, size ${size}`);
+        return send(res, 200, { ret: ret(), size });
+      }
+      if (dp === '/dark/system/resource') return send(res, 200, { ret: ret(), resource: darkRes.resourceBody(SESSION_BASE) });
+      if (dp === '/dark/system/master') return send(res, 200, { ret: ret(), ...darkRes.masterIndex(sessionRevision(), SESSION_BASE) });
       const dark = darkSave.darkResponse(req.method, req.url, { ret, serverTime, userName: player.name });
       if (dark) return send(res, 200, dark);
       if (kind === 'status') return respondStatus(res);

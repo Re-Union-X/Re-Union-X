@@ -117,3 +117,5 @@ server/tables/keyblade_levels.json
 recon/tools/master_types.py
 recon/tools/response_schema.py
 recon/tools/batch_schema.py
+server/resource_dark/
+server/dark_master/
