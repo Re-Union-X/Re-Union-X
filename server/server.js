@@ -6783,6 +6783,9 @@ function handler(scheme) {
       }
       if (dp === '/dark/system/resource') return send(res, 200, { ret: ret(), resource: darkRes.resourceBody(SESSION_BASE) });
       if (dp === '/dark/system/master') return send(res, 200, { ret: ret(), ...darkRes.masterIndex(sessionRevision(), SESSION_BASE) });
+      // MENU > Notice inside Dark Road (300): the client opens popUpViewUrl[0] with no check, so the empty list crashed it
+      // (user 11-12); our in-game Notices, as the KHUX popup (informationPopup)
+      if (dp === '/dark/system/information/list') return send(res, 200, { ret: ret(), ...infoAlbum.informationPopup(SESSION_BASE) });
       const dark = darkSave.darkResponse(req.method, req.url, { ret, serverTime, userName: player.name,
         dark: (player.dark = player.dark || {}), body: entry.bodyDecoded, save: savePlayer });
       if (dark) return send(res, 200, dark);
