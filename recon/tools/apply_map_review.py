@@ -2,6 +2,9 @@
 to them (user 12-12-2026: targeted fixes, the other quests untouched).
 
     python -I recon/tools/apply_map_review.py <review.json> --stage-dir <dir> --poi <stage_poi.json> --base <dir>
+    python -I recon/tools/apply_map_review.py --list <reviews.json> --stage-dir <dir> --poi <stage_poi.json> --base <dir>
+        (every review of the list, each entry {"review": file, "skip": [ids], "snap": "sid:label=x,y;...", "matPool": file};
+         relative paths from the list's folder; build-resources.ps1 runs it right after the event maps are generated)
         [--only 4005303,...] [--skip 4005309,...] [--snap sid:label=x,y;...] [--mat-pool pools.json] [--dry-run]
 
 For each quest: reads the pristine generated files from --base (copied there from --stage-dir the first time), applies
@@ -267,7 +270,8 @@ def apply_item(m, item, log, room_pool=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('review')
+    ap.add_argument('review', nargs='?')
+    ap.add_argument('--list', default='')
     ap.add_argument('--stage-dir', required=True)
     ap.add_argument('--poi', required=True)
     ap.add_argument('--base', required=True)
@@ -277,6 +281,22 @@ def main(argv=None):
     ap.add_argument('--mat-pool', default='', help='json {stageId: {part: [[materialId, quantity, weight], ...]}} for quests without materials')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args(argv)
+    if a.list:
+        lst = json.load(open(a.list, encoding='utf-8'))
+        here = os.path.dirname(os.path.abspath(a.list))
+        rel = lambda f: f if os.path.isabs(f) else os.path.join(here, f)  # noqa: E731
+        for e in lst:
+            args = [rel(e['review']), '--stage-dir', a.stage_dir, '--poi', a.poi, '--base', a.base]
+            if e.get('skip'):
+                args += ['--skip', ','.join(str(x) for x in e['skip'])]
+            if e.get('snap'):
+                args += ['--snap', e['snap']]
+            if e.get('matPool'):
+                args += ['--mat-pool', rel(e['matPool'])]
+            if a.dry_run:
+                args.append('--dry-run')
+            main(args)
+        return
     rv = json.load(open(a.review, encoding='utf-8'))
     only = {int(x) for x in a.only.split(',') if x}
     skip = {int(x) for x in a.skip.split(',') if x}

@@ -3529,4 +3529,4 @@ quest and export a JSON (`changes`: spawn, nodes with their part/index ids, exit
   room use (top 6 by frequency, smooth weighted round robin): Agrabah sands / jewels, Wonderland leaves / biscuits / nectar...
 Check before applying: tmp/mapsheet/verify_review.py (every final point walkable, reachable from the new start / arrivals, not
 behind the target); after: make_sheet.py --only <ids> gave 0 warnings on the 17 quests. A full regeneration of the event maps
-overwrites the stage files: re-run apply_map_review.py on every review afterwards (the guard stops it if the base changed).
+overwrites the stage files, so build-resources.ps1 applies every review right after it generates the event maps: list `private\map_reviews\reviews.json` (or KHUX_MAP_REVIEWS; entries {review, skip, snap, matPool}), `apply_map_review.py --list`, base = the maps just generated; a review that no longer fits stops the build (the first build after applying by hand lost the patch: «niente di cambiato rispetto alla versione 284»).

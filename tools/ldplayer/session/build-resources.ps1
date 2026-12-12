@@ -371,6 +371,15 @@ if (Test-Path server\game_data\event_gen_maps.json) {
   $evCfg | ConvertTo-Json | Set-Content -Encoding utf8 "$sg\event_gen_cfg.json"
   python -I recon\tools\gen_story_maps.py "$sg\event_gen_cfg.json"
   if ($LASTEXITCODE) { throw 'gen_story_maps (event maps) fallito' }
+  # tester map reviews (I-425, 12-12-2026): the map review sheet exports of the testers, applied to the quests they name
+  # only, on the maps just generated (recon\tools\apply_map_review.py: the generated files are its base, a review whose «old» points
+  # are no longer there stops the build). List: private, KHUX_MAP_REVIEWS or $D\private\map_reviews\reviews.json
+  $rvList = if ($env:KHUX_MAP_REVIEWS) { $env:KHUX_MAP_REVIEWS } else { "$D\private\map_reviews\reviews.json" }
+  if (Test-Path $rvList) {
+    if (Test-Path "$sg\review_base") { Remove-Item -Recurse -Force "$sg\review_base" }
+    python -I recon\tools\apply_map_review.py --list $rvList --stage-dir "$sg\files\stage" --poi $evPoi --base "$sg\review_base"
+    if ($LASTEXITCODE) { throw 'apply_map_review fallito (a tester map review no longer fits the generated maps)' }
+  }
 }
 # LWF del risultato delle estrazioni (raisedraw_gen\files, pacchetto statico: vedi sotto) importati PRIMA di
 # import_jp_coco: i suoni dei loro eventi (x10 draw 509000390, popup del Nova 509000740, I-152) li cerca
