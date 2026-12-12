@@ -3511,3 +3511,22 @@ main walk with free space around them) now join the chest pool of every generate
 narrow rooms. Scratch regen `scratch/gen_chest` vs `gen_proven`: 560 parts with moved chests, no enemy moved; over the 325 parts with
 2+ chests median nearest chest 495 -> 518, chests closer than 250: 250 -> 223, spread 673 -> 716; 4003901 chests at x 1110 / 1232 /
 2176 / 2410 / 2484. Needs a resources build to reach the game.
+
+## Tester map reviews (I-425, 12-12-2026)
+
+The map review sheet (tmp/mapsheet/make_sheet.py --tester, private: game art) lets the testers move every placement of a generated
+quest and export a JSON (`changes`: spawn, nodes with their part/index ids, exits, arrivals; `marks`: labels, new items, notes).
+`recon/tools/apply_map_review.py <review.json> --stage-dir stage_gen/files/stage --poi server/game_data/stage_poi.json
+--base stage_gen/review_base [--skip ...] [--snap sid:label=x,y] [--mat-pool pools.json]` applies it to those quests only:
+- it always starts from the pristine generated files in `--base` (copied the first time), so it can be run again; a quest whose base
+  no longer has the review's «old» coordinates is refused (the generator ran again: the review must be redone);
+- a rewrite with no change is byte for byte the same file and POI entry (checked on all 17 quests);
+- notes: «SP ... CHEST» / «HP ... CHEST» with LEVEL 2/3 -> the khuxwiki chest codes a1-a3 (80-82, Special gauge 1.5/3/6, looks 13/15/17)
+  and h1-h3 (90-92, HP 14%/28%/100%, looks 7/9/11); «CAUTION» -> team kind 2; «Hidden» -> kind 4; «east and west» / «walks» -> the
+  originals' patrol: +0x08 = 128, +0x1c = 1 and a 4-point box (400 x 100 around the team); «DELETE MATERIAL» -> removed (the sheet
+  cannot delete, testers park such spots off the map);
+- new material spots take the quest's own materials in turn; a quest with none gets the materials the original maps of the same
+  room use (top 6 by frequency, smooth weighted round robin): Agrabah sands / jewels, Wonderland leaves / biscuits / nectar...
+Check before applying: tmp/mapsheet/verify_review.py (every final point walkable, reachable from the new start / arrivals, not
+behind the target); after: make_sheet.py --only <ids> gave 0 warnings on the 17 quests. A full regeneration of the event maps
+overwrites the stage files: re-run apply_map_review.py on every review afterwards (the guard stops it if the base changed).

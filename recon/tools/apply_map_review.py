@@ -1,0 +1,328 @@
+"""Applies a tester map review (the map review sheet's «Export my notes» JSON) to the GENERATED event maps it names, and only
+to them (user 12-12-2026: targeted fixes, the other quests untouched).
+
+    python -I recon/tools/apply_map_review.py <review.json> --stage-dir <dir> --poi <stage_poi.json> --base <dir>
+        [--only 4005303,...] [--skip 4005309,...] [--snap sid:label=x,y;...] [--mat-pool pools.json] [--dry-run]
+
+For each quest: reads the pristine generated files from --base (copied there from --stage-dir the first time), applies
+  - spawn (part, x, y), moved nodes (teams with every member, target teams with their arena box, chests, materials, also
+    into another area), moved / retargeted exits (also into another area) and moved arrivals;
+  - new chests / materials (new uids after the quest's highest; a new material takes the quest's own materials in turn, or,
+    for a quest with none, --mat-pool {stageId: {part: [[materialId, quantity, weight], ...]}}: the materials the original maps
+    of the same room use, picked by weight with a smooth weighted round robin);
+  - the notes: «SP ... CHEST» / «HP ... CHEST» (LEVEL 2 / 3) -> chest reward + look as gen_story_maps.py CHEST_OF_CODE
+    (a1-a3 = 80-82 Special gauge, h1-h3 = 90-92 HP), «CAUTION» -> team kind 2, «Hidden» -> kind 4, «east and west» /
+    «walks» -> a patrol box like the originals' (+0x08 = 128, +0x1c = 1, 4-point polygon around the team),
+    «DELETE MATERIAL» -> the material is removed;
+then writes the parts (stage_writer.map_part), the STG (start, chest / material totals) and the quest's POI entry (enemies,
+chests, materials rebuilt from the parts; other keys kept). Refuses a quest whose base no longer has the review's «old»
+coordinates (the generator was run again: review it again).
+"""
+import argparse
+import collections
+import json
+import os
+import re
+import shutil
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mapfile  # noqa: E402
+from stage_writer import map_part  # noqa: E402
+
+CHEST = {('sp', 1): (80, 13), ('sp', 2): (81, 15), ('sp', 3): (82, 17), ('hp', 1): (90, 7), ('hp', 2): (91, 9), ('hp', 3): (92, 11)}
+PATROL_HALF = (200, 50)        # east-west patrol box half size (originals: 100x350 .. 400x400 boxes, +0x08 = 128, +0x1c = 1)
+
+
+def chest_of_note(note):
+    n = (note or '').upper()
+    kind = 'sp' if ('SP' in n or 'SPECIAL' in n) else 'hp' if 'HP' in n else None
+    if not kind or 'CHEST' not in n:
+        return None
+    m = re.search(r'LEVEL\s*(\d)', n)
+    return CHEST[(kind, int(m.group(1)) if m else 1)]
+
+
+def team_kind_of_note(note):
+    n = (note or '').upper()
+    if 'HIDDEN' in n:
+        return 4
+    if 'CAUTION' in n or 'PRE-EMPTIVE' in n:
+        return 2
+    return None
+
+
+def patrols(note):
+    n = (note or '').lower()
+    return 'east and west' in n or 'walks' in n or ' moves' in n
+
+
+def files_of(d, sid):
+    out, k = [os.path.join(d, 'mappoi_stg%d.bin' % sid)], 0
+    while os.path.exists(os.path.join(d, 'mappoi_stg%d_%02d.bin' % (sid, k))):
+        out.append(os.path.join(d, 'mappoi_stg%d_%02d.bin' % (sid, k)))
+        k += 1
+    return out
+
+
+def load(d, sid):
+    fs = files_of(d, sid)
+    raw = [open(f, 'rb').read() for f in fs]
+    stg = mapfile.parse_stg(raw[0])
+    parts = [mapfile.parse_map(b, k) for k, b in enumerate(raw[1:])]
+    return raw, stg, parts
+
+
+def model(raw, stg, parts):
+    """editable model: per part exits (9-int lists), teams [{rec: 17 ints, members: [8-int lists]}], chests, materials"""
+    m = {'start_part': stg['start_part'], 'start': list(stg['start']), 'parts': []}
+    for k, p in enumerate(parts):
+        b = raw[k + 1]
+        o = p['offsets']['enemies']
+        nt, ne = struct.unpack_from('<2i', b, o)
+        teams = []
+        for t in range(nt):
+            rec = list(struct.unpack_from('<17i', b, o + 8 + 0x44 * t))
+            mem = [list(struct.unpack_from('<8i', b, o + 8 + 0x44 * nt + 0x20 * j)) for j in range(rec[0], rec[0] + rec[1])]
+            teams.append({'rec': rec, 'members': mem})
+        m['parts'].append({'head': b[:0x34], 'room': p['room'],
+                           'exits': [[e[f] for f in mapfile.EXIT_FIELDS] for e in p['exits']],
+                           'teams': teams,
+                           'chests': [[c['x'], c['y'], c['reward'], c['kind'], c['uid']] for c in p['chests']],
+                           'mats': [[x['x'], x['y'], x['materialId'], x['quantity']] for x in p['materials']],
+                           'npc_block': b[p['offsets']['npcs']:]})
+    return m
+
+
+def write(m, stg_raw):
+    parts_b = []
+    for p in m['parts']:
+        areas, ens = [], []
+        for t in p['teams']:
+            rec = list(t['rec'])
+            rec[0], rec[1] = len(ens), len(t['members'])
+            areas.append(struct.pack('<17i', *rec))
+            ens += [tuple(e) for e in t['members']]
+        b = bytearray(map_part(p['head'], p['room'], [tuple(e) for e in p['exits']], areas, ens, [tuple(c) for c in p['chests']],
+                               (), [tuple(x) for x in p['mats']]))
+        c_off = struct.unpack_from('<i', b, 0x30)[0] + 0x34
+        b = b[:c_off] + p['npc_block']                    # the npc block as it was (portals, empty block...)
+        parts_b.append(bytes(b))
+    st = bytearray(stg_raw)
+    v2 = struct.unpack_from('<hh', st, 8)
+    struct.pack_into('<hh', st, 8, v2[0], m['start_part'])
+    struct.pack_into('<2i', st, 12, *m['start'])
+    struct.pack_into('<i', st, 0x38, sum(len(p['chests']) for p in m['parts']))
+    struct.pack_into('<i', st, 0x3c, sum(len(p['mats']) for p in m['parts']))
+    return bytes(st), parts_b
+
+
+def poi_of(m, old):
+    d = dict(old or {})
+    d['enemies'] = [{'uid': e[7], 'enemyId': e[2], 'reward': e[6], 'map': k} for k, p in enumerate(m['parts']) for t in p['teams'] for e in t['members']]
+    d['chests'] = [{'uid': c[4], 'reward': c[2], 'kind': c[3], 'map': k} for k, p in enumerate(m['parts']) for c in p['chests']]
+    if any(p['mats'] for p in m['parts']) or 'materials' in d:
+        d['materials'] = [{'materialId': x[2], 'number': x[3], 'map': k} for k, p in enumerate(m['parts']) for x in p['mats']]
+    return d
+
+
+def near(a, b, tol=2):
+    return abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol
+
+
+def weighted(pool, n):
+    """n picks of [[materialId, quantity, weight], ...], smooth weighted round robin (deterministic)"""
+    cur, tot, out = [0] * len(pool), sum(w for _, _, w in pool), []
+    for _ in range(n):
+        for j, (_, _, w) in enumerate(pool):
+            cur[j] += w
+        j = max(range(len(pool)), key=lambda t: cur[t])
+        cur[j] -= tot
+        out.append(list(pool[j][:2]))
+    return out
+
+
+def apply_item(m, item, log, room_pool=None):
+    ch = item.get('changes') or {}
+    notes = {mk['label']: mk.get('note') or '' for mk in item.get('marks', [])}
+    # 1. spawn
+    sp = ch.get('spawn')
+    if sp:
+        if not (m['start_part'] == sp['old']['part'] and near(m['start'], (sp['old']['x'], sp['old']['y']))):
+            raise ValueError('spawn: base %s/%s, review old %s' % (m['start_part'], m['start'], sp['old']))
+        m['start_part'], m['start'] = sp['new']['part'], [sp['new']['x'], sp['new']['y']]
+    # 2. nodes (remember objects by identity: moves between parts change the indices)
+    objs = []
+    for n in ch.get('nodes', []):
+        i, op = n['id'], n['id']['part']
+        if n['kind'] in ('team', 'target'):
+            obj = m['parts'][op]['teams'][i['team']]
+            pos = obj['members'][0][:2] if not n.get('members') else None
+            if n.get('members'):
+                for mem, mm in zip(obj['members'], n['members']):
+                    if not near(mem[:2], (mm['old']['x'], mm['old']['y'])):
+                        raise ValueError('%s: member at %s, review old %s' % (n['node'], mem[:2], mm['old']))
+        elif n['kind'] == 'chest':
+            obj = m['parts'][op]['chests'][i['chest']]
+            pos = obj[:2]
+        else:
+            obj = m['parts'][op]['mats'][i['material']]
+            pos = obj[:2]
+        if pos is not None and not near(pos, (n['old']['x'], n['old']['y'])):
+            raise ValueError('%s: base at %s, review old %s' % (n['node'], pos, n['old']))
+        objs.append((n, obj))
+    for n, obj in objs:
+        op, npart = n['old']['part'], n['new']['part']
+        if n['kind'] in ('team', 'target'):
+            dx, dy = n['new']['x'] - n['old']['x'], n['new']['y'] - n['old']['y']
+            if n.get('members'):
+                for mem, mm in zip(obj['members'], n['members']):
+                    mem[0], mem[1] = mm['new']['x'], mm['new']['y']
+            else:
+                for mem in obj['members']:
+                    mem[0], mem[1] = mem[0] + dx, mem[1] + dy
+            rec = obj['rec']
+            if any(rec[9:17]):                                   # arena / patrol box moves with its team
+                for j in range(9, 17, 2):
+                    rec[j], rec[j + 1] = rec[j] + dx, rec[j + 1] + dy
+            k = team_kind_of_note(notes.get(n['node']))
+            if k:
+                rec[6] = k
+            if patrols(notes.get(n['node'])):
+                cx = sum(e[0] for e in obj['members']) // len(obj['members'])
+                cy = sum(e[1] for e in obj['members']) // len(obj['members'])
+                hx, hy = PATROL_HALF
+                rec[2], rec[7] = 128, 1
+                rec[9:17] = [cx + hx, cy - hy, cx + hx, cy + hy, cx - hx, cy + hy, cx - hx, cy - hy]
+            if npart != op:
+                m['parts'][op]['teams'].remove(obj)
+                m['parts'][npart]['teams'].append(obj)
+        else:
+            obj[0], obj[1] = n['new']['x'], n['new']['y']
+            if n['kind'] == 'chest':
+                c = chest_of_note(notes.get(n['node']))
+                if c:
+                    obj[2], obj[3] = c
+            lst = 'chests' if n['kind'] == 'chest' else 'mats'
+            if npart != op:
+                m['parts'][op][lst].remove(obj)
+                m['parts'][npart][lst].append(obj)
+    # 3. deletions (materials the tester parked off the map with «DELETE MATERIAL»)
+    dels = 0
+    for n, obj in objs:
+        if n['kind'] == 'mat' and 'DELETE' in (notes.get(n['node']) or '').upper():
+            m['parts'][n['new']['part']]['mats'].remove(obj)
+            dels += 1
+    # 4. exits and arrivals (identity by the base (part, exit) index)
+    ex_objs = {}
+    for k, p in enumerate(m['parts']):
+        for j, e in enumerate(p['exits']):
+            ex_objs[(k, j)] = (k, e)
+    exc = ch.get('exits') or {}
+    if exc.get('added') or exc.get('deleted'):
+        raise ValueError('added / deleted exits are not supported yet')
+    for e in exc.get('changed', []):
+        k, ex = ex_objs[(e['id']['part'], e['id']['exit'])]
+        if not near(ex[:2], (e['old']['x'], e['old']['y'])):
+            raise ValueError('%s: base at %s, review old %s' % (e['exit'], ex[:2], e['old']))
+        ex[0], ex[1] = e['new']['x'], e['new']['y']
+        ex[7] = e['new']['destPart']
+        if e['new']['part'] != k:
+            m['parts'][k]['exits'].remove(ex)
+            m['parts'][e['new']['part']]['exits'].append(ex)
+    for a in ch.get('arrivals', []):
+        k, ex = ex_objs[(a['id']['part'], a['id']['exit'])]
+        if a['new']['part'] != ex[7]:
+            raise ValueError('%s: arrival in area %d, the exit leads to area %d' % (a['arrival'], a['new']['part'] + 1, ex[7] + 1))
+        ex[5], ex[6] = a['new']['x'], a['new']['y']
+    # 5. new chests / materials
+    uid = 1 + max([c[4] for p in m['parts'] for c in p['chests']] + [t['rec'][5] for p in m['parts'] for t in p['teams']] +
+                  [e[7] for p in m['parts'] for t in p['teams'] for e in t['members']] + [0])
+    pool = [x[2:] for p in m['parts'] for x in p['mats']]
+    nnew = {'chest': 0, 'mat': 0}
+    if not pool:
+        want = collections.Counter(mk['area'] - 1 for mk in item.get('marks', []) if mk['change'] == 'new' and mk['kind'] == 'mat')
+        if want and not room_pool:
+            raise ValueError('new materials but the quest has none and no --mat-pool entry')
+        picks = {k: weighted(room_pool[str(k)], n) for k, n in want.items()}
+    for mk in item.get('marks', []):
+        if mk['change'] != 'new':
+            continue
+        part = mk['area'] - 1
+        if mk['kind'] == 'chest':
+            rw, look = chest_of_note(mk.get('note')) or (81, 15)
+            m['parts'][part]['chests'].append([mk['mapX'], mk['mapY'], rw, look, uid])
+            uid += 1
+        elif mk['kind'] == 'mat':
+            mid, q = pool[nnew['mat'] % len(pool)] if pool else picks[part].pop(0)
+            m['parts'][part]['mats'].append([mk['mapX'], mk['mapY'], mid, q])
+        else:
+            raise ValueError('new %s %s not supported' % (mk['kind'], mk['label']))
+        nnew[mk['kind']] += 1
+    log.append('nodes %d, exits %d, arrivals %d, spawn %s, deleted materials %d, new chests %d, new materials %d' % (
+        len(objs), len(exc.get('changed', [])), len(ch.get('arrivals', [])), bool(sp), dels, nnew['chest'], nnew['mat']))
+    return m
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('review')
+    ap.add_argument('--stage-dir', required=True)
+    ap.add_argument('--poi', required=True)
+    ap.add_argument('--base', required=True)
+    ap.add_argument('--only', default='')
+    ap.add_argument('--skip', default='')
+    ap.add_argument('--snap', default='', help='label=x,y;... final positions for marks just off the walkable area (stageId:label=x,y)')
+    ap.add_argument('--mat-pool', default='', help='json {stageId: {part: [[materialId, quantity, weight], ...]}} for quests without materials')
+    ap.add_argument('--dry-run', action='store_true')
+    a = ap.parse_args(argv)
+    rv = json.load(open(a.review, encoding='utf-8'))
+    only = {int(x) for x in a.only.split(',') if x}
+    skip = {int(x) for x in a.skip.split(',') if x}
+    snap = {}
+    for s in [x for x in a.snap.split(';') if x]:
+        k, v = s.split('=')
+        sid, lab = k.split(':')
+        snap[(int(sid), lab)] = tuple(int(t) for t in v.split(','))
+    poi = json.load(open(a.poi, encoding='utf-8'))
+    pools = json.load(open(a.mat_pool, encoding='utf-8')) if a.mat_pool else {}
+    os.makedirs(a.base, exist_ok=True)
+    done = []
+    for item in rv['items']:
+        sid = item['stageId']
+        if (only and sid not in only) or sid in skip or not item.get('changes'):
+            continue
+        for f in files_of(a.stage_dir, sid):
+            if not os.path.exists(os.path.join(a.base, os.path.basename(f))):
+                shutil.copy2(f, os.path.join(a.base, os.path.basename(f)))
+        raw, stg, parts = load(a.base, sid)
+        it = json.loads(json.dumps(item))
+        for mk in it.get('marks', []):
+            if (sid, mk['label']) in snap:
+                mk['mapX'], mk['mapY'] = snap[(sid, mk['label'])]
+        log = []
+        m = apply_item(model(raw, stg, parts), it, log, pools.get(str(sid)))
+        st, pb = write(m, raw[0])
+        if len(pb) != len(parts):
+            raise ValueError('part count changed')
+        stg2 = mapfile.parse_stg(st)
+        parts2 = [mapfile.parse_map(b, k) for k, b in enumerate(pb)]
+        bad, _ = mapfile.check_stage(stg2, parts2)
+        if bad:
+            raise ValueError('%d: %s' % (sid, bad))
+        print(sid, item['quest'], '|', '; '.join(log))
+        if not a.dry_run:
+            open(os.path.join(a.stage_dir, 'mappoi_stg%d.bin' % sid), 'wb').write(st)
+            for k, b in enumerate(pb):
+                open(os.path.join(a.stage_dir, 'mappoi_stg%d_%02d.bin' % (sid, k)), 'wb').write(b)
+            poi[str(sid)] = poi_of(m, poi.get(str(sid)))
+        done.append(sid)
+    if not a.dry_run and done:
+        json.dump(dict(sorted(poi.items(), key=lambda kv: int(kv[0]))), open(a.poi, 'w', encoding='utf-8'), ensure_ascii=False,
+                  separators=(',', ':'))
+    print('quests', len(done), '(dry run)' if a.dry_run else '')
+
+
+if __name__ == '__main__':
+    main()
