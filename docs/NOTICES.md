@@ -392,11 +392,11 @@ Ticket Draws stay in the Shop; a few lost pictures are (rebuilt). Thanks to the 
 
 The **PvP Coliseum** is back: choose **PVP** in the Coliseum **Select a mode.** window. Every week has one of the **158 original PvP weeks** (May 2018 to May 2021) with its Keyblades, its stage and its prizes. This server has a single player, so a few things work differently from the original game; they are listed here.
 
-### When PvP opens — Story Quest 750, the Keyblades, a Spirit
+### When PvP opens — Story Quest 750, the week Keyblades
 
-PvP opens when your **Story** reaches **May 2018**, the date of the first original PvP week: around **Story Quest 750**. The quests 736-750 came out on April 12, 2018, and while you are on them the card turns on in the Shop week that reaches May 2018; from **Story Quest 751** on it is always open.
+PvP opens when your **Story** reaches **May 2018**, the date of the first original PvP week: around **Story Quest 750**. The quests 736-750 came out on April 12, 2018, and while you are on them the card turns on in the Shop week that reaches May 2018; from **Story Quest 751** on that first week is always within reach.
 
-You also need the **Keyblades** of the week (the first weeks ask for **Three Wishes**, **Sleeping Lion** and **Darkgnaw**) and a **Spirit**: without a Spirit the PVP card stays grey with «You cannot participate yet.».
+You also need the **Keyblades** of the week: each PvP week asks for its own. The first one asks for **Three Wishes**, **Sleeping Lion** and **Darkgnaw**; without them the PVP card stays grey with «No event is being held.» until a week you can enter comes round. From **Story Quest 761** there is a week that only asks for **Starlight**, so everybody can play. («You cannot participate yet.» means no **Spirit**: you get one after Story Quest 14.)
 
 ### The week — follows your Keyblades and Story
 

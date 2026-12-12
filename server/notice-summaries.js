@@ -125,7 +125,7 @@ const ONELINER = {
   },
   'PvP': {
     'Overview': '158 original weeks, generated opponents',
-    'When PvP opens': 'Story Quest 750, the Keyblades, a Spirit',
+    'When PvP opens': 'Story Quest 750, the week Keyblades',
     'The week': 'follows your Keyblades and Story',
     'Opponents': 'generated, stronger as you win',
     'Points and prizes': '100 a win, prizes by wins',
