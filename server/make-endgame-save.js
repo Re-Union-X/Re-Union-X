@@ -42,6 +42,9 @@ for (const st of story) {
 quiet(() => t.addBattleLux(REF_LUX));
 p.currentStageId = 0;
 p.stageInProgress = false;
+// past the story = past the tutorial: phase 995 (TUTORIAL_LAST_PHASE). At 0, x3 [ex tres] answered «Let's play KINGDOM HEARTS Union
+// Cross!» and sent a new Endgame save to KHUX first (phone 12-12; the KHUX home sets 995 itself on the first visit)
+p.tutorialPhase = 995;
 // the medals the story gave are dropped (user 09-12): the starting ones stay, with their deck slots
 const before = p.medals.length;
 p.medals = p.medals.filter((m) => startMedals.has(m.userMedalId));
