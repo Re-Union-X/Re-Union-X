@@ -1012,7 +1012,11 @@ function respondMaster(res) {
   body.master = { revision: rev, commonRevision: rev, count: tables.length };
   // Revisione per tabella: il client riscarica comunque TUTTE le tabelle quando cambia quella
   // globale (prova del 16-10: 106 su 106 con la sola mission a 116 e le altre a 115)
+  // the Dark tables of this index are the Dark index's (dark-resource.js sharedEntries): ours are empty, and a KHUX download after
+  // the Dark one left the Dark home reading empty tables (SIGSEGV on the phone, 12-12)
+  const shared = darkRes.sharedEntries(tables, rev, SESSION_BASE);
   for (const name of tables) {
+    if (shared[name]) { body[name] = shared[name]; continue; }
     masterBody(name);
     body[name] = {
       revision: rev,

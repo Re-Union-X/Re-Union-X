@@ -97,6 +97,13 @@ function masterIndex(rev, base) {
   for (const name of tables) out[name] = { revision: rev, url: `${base}/darkmaster/${name}`, key: masterKey(name), md5: masterBody(name).md5 };
   return out;
 }
+// entries of the KHUX master index (/system/master) for the tables the Dark index serves: the same url, key and md5, so the
+// client's copy stays the Dark one whichever index it downloads last (phone 12-12: the KHUX index listed them empty)
+function sharedEntries(names, rev, base) {
+  const dark = new Set(masterTables()), out = {};
+  for (const name of names) if (dark.has(name)) out[name] = { revision: rev, url: `${base}/darkmaster/${name}`, key: masterKey(name), md5: masterBody(name).md5 };
+  return out;
+}
 function serveMaster(req, res) {
   const m = masterBody(req.url.split('?')[0].split('/').pop());
   if (!m) { res.writeHead(404); return res.end(); }
@@ -110,4 +117,4 @@ function masterRows(name) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return []; }
 }
 
-module.exports = { APK_REVISION, masterRows, revision, sizeFor, resourceBody, serveFile, masterTables, masterIndex, serveMaster, masterKey };
+module.exports = { APK_REVISION, masterRows, revision, sizeFor, resourceBody, serveFile, masterTables, masterIndex, sharedEntries, serveMaster, masterKey };

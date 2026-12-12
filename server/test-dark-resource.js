@@ -36,5 +36,10 @@ let out = null;
 dr.serveMaster({ url: '/darkmaster/darkMisc' }, { writeHead() {}, end(b) { out = b; } });
 const d = crypto.createDecipheriv('aes-256-cbc', Buffer.from(m.darkMisc.key, 'utf8'), Buffer.alloc(16));
 assert.strictEqual(Buffer.concat([d.update(Buffer.from(out.toString(), 'base64')), d.final()]).toString(), '[{"miscId":1,"value":2}]');
+// the KHUX master index lists the Dark tables too: they must be the Dark ones (same url, key, md5), or a KHUX download after the
+// Dark one leaves them empty and the next Dark home crashes (phone 12-12: KHUX START then KHDR START, SIGSEGV 0x10 on GLThread)
+const sh = dr.sharedEntries(['darkMisc', 'misc', 'darkNone'], 501, B);
+assert.deepStrictEqual(Object.keys(sh), ['darkMisc'], 'only the tables the Dark index serves');
+assert.deepStrictEqual(sh.darkMisc, dr.masterIndex(501, B).darkMisc, 'the same entry as the Dark index');
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('test-dark-resource: OK');
