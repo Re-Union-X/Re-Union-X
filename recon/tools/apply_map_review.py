@@ -318,9 +318,14 @@ def main(argv=None):
                 shutil.copy2(f, os.path.join(a.base, os.path.basename(f)))
         raw, stg, parts = load(a.base, sid)
         it = json.loads(json.dumps(item))
+        # --snap: final point of a mark (new item) or a moved node, e.g. a chest the tester put just off the walkable area: the
+        # client opens a chest only when the player's centre reaches it (bench 12-12, Pt. 1 C4 on the ledge edge)
         for mk in it.get('marks', []):
             if (sid, mk['label']) in snap:
                 mk['mapX'], mk['mapY'] = snap[(sid, mk['label'])]
+        for n in (it.get('changes') or {}).get('nodes', []):
+            if (sid, n['node']) in snap and not n.get('members'):
+                n['new']['x'], n['new']['y'] = snap[(sid, n['node'])]
         log = []
         m = apply_item(model(raw, stg, parts), it, log, pools.get(str(sid)))
         st, pb = write(m, raw[0])
