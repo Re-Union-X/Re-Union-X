@@ -2,7 +2,8 @@
 
     python -I recon/tools/test_apply_map_review.py      -> «OK: ...» or «ERRORS (n)», exit 1
 
-Note parsing and the weighted material picks always run. With the local stage files (stage_gen/files/stage, review_base) also:
+Note parsing and the weighted material picks always run. With the local stage files (stage_gen/files/stage) also, on a generated
+quest no review touches (4005330, with chests, teams and materials):
 round trip (a quest rewritten with no change is byte for byte the same, its POI entry too) and a small review applied in a
 temporary folder (a chest moved and turned into an HP chest, a team marked CAUTION, a material deleted, a new chest).
 """
@@ -18,7 +19,7 @@ import mapfile  # noqa: E402
 
 ERR = []
 ROOT = r'D:\Progetto_Restauro_KH_UX'
-BASE = os.path.join(ROOT, 'stage_gen', 'review_base')
+BASE = os.path.join(ROOT, 'stage_gen', 'files', 'stage')
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -45,13 +46,13 @@ def notes():
 
 
 def with_data():
-    sid = 4005303
+    sid = 4005330
     if not os.path.exists(os.path.join(BASE, 'mappoi_stg%d.bin' % sid)):
         return 'local data missing: round trip skipped'
     raw, stg, parts = amr.load(BASE, sid)
     st, pb = amr.write(amr.model(raw, stg, parts), raw[0])
     check(st == raw[0] and pb == raw[1:], 'round trip: same bytes')
-    poi = json.load(open(os.path.join(BASE, 'stage_poi.before-drybomber-2026-12-12.json'), encoding='utf-8'))
+    poi = json.load(open(os.path.join(REPO, 'server', 'game_data', 'stage_poi.json'), encoding='utf-8'))
     check(amr.poi_of(amr.model(raw, stg, parts), poi[str(sid)]) == poi[str(sid)], 'round trip: same POI entry')
     p0 = parts[0]
     c0, t0, m0 = p0['chests'][0], p0['enemies'][p0['teams'][0]['first']], p0['materials'][0]
