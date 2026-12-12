@@ -1038,6 +1038,9 @@ const RAW_NOTICES = [
   // PvP final part (01-12): every deviation of PvP Parts 1-6 (docs/notes/pvp.md, spec 2026-11-30-pvp-design.md) and the ReLux credit
   { date: '12/01', tag: 'IMPORTANT', title: 'PvP',
     body: ['The **PvP Coliseum** is back: choose **PVP** in the Coliseum **Select a mode.** window. Every week has one of the **158 original PvP weeks** (May 2018 to May 2021) with its Keyblades, its stage and its prizes. This server has a single player, so a few things work differently from the original game; they are listed here.',
+      '## When PvP opens',
+      'PvP opens when your **Story** reaches **May 2018**, the date of the first original PvP week: around **Story Quest 750**. The quests 736-750 came out on April 12, 2018, and while you are on them the card turns on in the Shop week that reaches May 2018; from **Story Quest 751** on it is always open.',
+      'You also need the **Keyblades** of the week (the first weeks ask for **Three Wishes**, **Sleeping Lion** and **Darkgnaw**) and a **Spirit**: without a Spirit the PVP card stays grey with «You cannot participate yet.».',
       '## The week',
       'Your game week plays the next original PvP week you can enter: one whose Keyblades you own and whose date your **Story** has reached {not original} (the original had one week for everybody). It never changes inside a game week. With no such week the PVP card says that no event is being held.',
       'You have **5 tries a day** (10 with the VIP benefit), as in the original.',
