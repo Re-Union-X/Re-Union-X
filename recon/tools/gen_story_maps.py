@@ -1912,8 +1912,16 @@ def build_event_graph(sp):
         return q
     start = fix(0, lays[0]['start'], 'start')
     doors = []
+
+    def door_at(k, d):
+        """a door; «keep»: true leaves it where the layout puts it (a spot the player reaches in the game that our collision reading
+        leaves out of the walk, e.g. the cottage stairs DW_0006_01_00 placed by the user 13-12: as exitKeep of the chain maps)"""
+        if d.get('keep'):
+            doubts.append('area %d: door to %d kept at %s (keep: outside our walk reading)' % (k, d['to'], tuple(d['at'])))
+            return (int(d['at'][0]), int(d['at'][1]))
+        return fix(k, d['at'], 'door to %d' % d['to'])
     for k, lay in enumerate(lays):
-        doors.append([(fix(k, d['at'], 'door to %d' % d['to']), d['to'], fix(d['to'], d['arrive'], 'arrival from %d' % k), d) for d in lay['doors']])
+        doors.append([(door_at(k, d), d['to'], fix(d['to'], d['arrive'], 'arrival from %d' % k), d) for d in lay['doors']])
     entry = [start] + [next((a for kk in range(R) for (_, n, a, _) in doors[kk] if n == k), None) for k in range(1, R)]
     dists = [geodesic(_pc_all[folders_[k]], pts[k], entry[k]) for k in range(R)]
     uid, placed = 1, []
