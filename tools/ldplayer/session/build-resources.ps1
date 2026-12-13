@@ -630,7 +630,8 @@ if ($Quick) {
   if ($fast) { Set-Content -Encoding ascii $raidStamp @(@(Get-Content "$sg\raid_models.stamp.new")[0], @(Get-Content "$rmg\gen.png.src")[0]) }
 }
 if ($raidPack) {
-  python -I recon\tools\check_raid_models.py "$rmg\files" server\game_data\raid_models.json --served "$D\resource_data\names_v4.tsv,$D\ipa431\names_addnl.tsv"
+  $rmCache = @(); if ($fast) { $rmCache = @('--cache', "$rmg\check_cache.json") }   # values read from unchanged files remembered (13-12-2026)
+python -I recon\tools\check_raid_models.py "$rmg\files" server\game_data\raid_models.json --served "$D\resource_data\names_v4.tsv,$D\ipa431\names_addnl.tsv" @rmCache
   if ($LASTEXITCODE) { throw 'check_raid_models fallito' }
 }
 $staticPacks = $medalPack + $roomsPack + $enemyPack + $raisedrawPack + $raidPack

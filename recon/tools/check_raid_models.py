@@ -28,6 +28,16 @@ import os
 import struct
 import sys
 
+# --cache <file> (build-resources.ps1 -Append, 13-12-2026: 88 of ~124 s were ~19k file opens, each scanned by the antivirus): the values read
+# from a file (texture canvas, LWF texture list / table, weak slots) are remembered by its size and mtime (stamp_cache.py); a
+# changed file is read again. No --cache: nothing remembered, the same results.
+CACHE = None
+
+
+def _cached(kind, path, compute):
+    return CACHE.get(kind, path, compute) if CACHE is not None else compute(path)
+
+
 ANIMS = ('atk1', 'atk2', 'knockback1', 'knockback2', 'wait')
 DEMOS = ('start', 'escape', 'put_down')
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +46,11 @@ ASPECT_TOL = 0.12
 
 def image_canvas(path):
     """(w, h) of a served texture: BTF canvas or PNG header; None if unreadable"""
+    v = _cached('canvas', path, _image_canvas)
+    return tuple(v) if v else v
+
+
+def _image_canvas(path):
     with open(path, 'rb') as f:
         h = f.read(32)
     if h[:4] == b'\x89BTF':
@@ -56,7 +71,7 @@ def aspect_errors(files_dir, mid):
         if not os.path.isfile(p):
             continue
         try:
-            tex = LWF(p).textures
+            tex = _cached('lwf_rig_tex', p, lambda q: [list(x) for x in LWF(q).textures])
         except Exception:
             continue
         for name, _f, w, h, _sc in tex:
@@ -84,6 +99,11 @@ def lwf_textures(data):
         if 0 <= idx < sn:
             names.append(strs[idx])
     return names
+
+
+def _lwf_file_textures(p):
+    with open(p, 'rb') as f:
+        return lwf_textures(f.read())
 
 
 def _section(data, k, width):
@@ -153,8 +173,7 @@ def folder_ok(folder, name, served=None, rel=None, notes=None):
     p = os.path.join(folder, name + '.lwf')
     if os.path.isfile(p):
         try:
-            with open(p, 'rb') as f:
-                names = lwf_textures(f.read())
+            names = _cached('lwf_tex', p, _lwf_file_textures)
         except (struct.error, IndexError):
             return False
     elif rel and (rel + '/' + name + '.lwf') in served:
@@ -181,7 +200,8 @@ def check_model(files_dir, mid, served=None, notes=None):
         name = '%s_%s' % (k, mid)
         res[k] = folder_ok(os.path.join(files_dir, 'lwf', 'raid', 'demo', name), name, served, 'lwf/raid/demo/' + name, notes)
     out = {k: res[k] for k in ('fight', 'start', 'escape', 'put_down')}
-    slots = weak_slots(os.path.join(base, 'wait', 'wait.lwf'))
+    wp = os.path.join(base, 'wait', 'wait.lwf')
+    slots = _cached('weak', wp, weak_slots) if os.path.isfile(wp) else weak_slots(wp)
     if slots is not None:
         out['slots'] = slots
     return out
@@ -213,7 +233,14 @@ def read_models(spec):
 
 
 def main(argv):
+    global CACHE
     files_dir, out = argv[1], argv[2]
+    if '--cache' in argv:
+        sys.path.insert(0, HERE)
+        import hashlib
+        import stamp_cache
+        ver = hashlib.sha1(b''.join(open(os.path.join(HERE, f_), 'rb').read() for f_ in ('check_raid_models.py', 'lwf_rig.py', 'stamp_cache.py'))).hexdigest()
+        CACHE = stamp_cache.StampCache(argv[argv.index('--cache') + 1], ver)
     spec = argv[argv.index('--models') + 1] if '--models' in argv else os.path.join(HERE, 'raid_models.txt')
     ids = set(read_models(spec)) if (os.path.isfile(spec) or '--models' in argv) else set()
     root = os.path.join(files_dir, 'lwf', 'character', 'raid')
@@ -224,6 +251,8 @@ def main(argv):
     result = {m: check_model(files_dir, m, served, notes) for m in sorted(ids)}
     bad = {m: aspect_errors(files_dir, m) for m in sorted(ids)}
     bad = {m: e for m, e in bad.items() if e}
+    if CACHE is not None:
+        CACHE.save()
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, 'w', encoding='utf-8') as f:
         json.dump(result, f, indent=1)
