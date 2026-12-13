@@ -1352,14 +1352,25 @@ if not args.check:
         # un file nostro sostituito (layout generato, texture disegnata) si mette da parte: se poi
         # nessun generatore lo riscrive, la pulizia lo rimette com'era
         backup = None
+        prev = old.get(name)
+        # 13-12-2026 (build time: 97 of 142 s were the ~6.9k opens of the outputs, each one scanned by the antivirus): an output
+        # whose size and mtime are those this script left at its last run (manifest «st») still holds the bytes of that run
+        # (sha1): not opened. Any other stat (rewritten by a generator, touched by hand, absent) -> read and compared as before.
         try:
-            with open(dst, 'rb') as fh:
-                cur = fh.read()
+            _st = os.stat(dst)
+            _now = [_st.st_size, _st.st_mtime_ns]
         except FileNotFoundError:
-            cur = None
+            _now = None
+        if _now is not None and prev and prev.get('st') == _now:
+            cur, cur_sha = b'', prev['sha1']
+        else:
+            try:
+                with open(dst, 'rb') as fh:
+                    cur = fh.read()
+            except FileNotFoundError:
+                cur = None
+            cur_sha = sha(cur) if cur is not None else None
         if cur is not None:
-            cur_sha = sha(cur)
-            prev = old.get(name)
             if prev and cur_sha == prev['sha1']:
                 backup = prev.get('backup')           # e' ancora la nostra copia: resta la copia di prima
             else:
@@ -1375,7 +1386,8 @@ if not args.check:
                 fh.write(blob)
             n_written += 1
         rel = os.path.relpath(src, JP_ROOT) if src.startswith(JP_ROOT) else src
-        manifest[name] = dict(src=rel.replace(os.sep, '/'), sha1=want, backup=backup)
+        _st = os.stat(dst)
+        manifest[name] = dict(src=rel.replace(os.sep, '/'), sha1=want, backup=backup, st=[_st.st_size, _st.st_mtime_ns])
     # file scritti dalla corsa precedente e non piu' richiesti: se nessuno li ha riscritti, si
     # rimette la copia di prima (se c'era) o si tolgono
     for name, m in old.items():
