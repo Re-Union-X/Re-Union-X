@@ -173,11 +173,44 @@ def same_file(src, target):
                 return True
 
 
-def copy_plan(plan, out, workers=None):
-    """Writes {relative destination: source} into out; returns (copied, unchanged).
+def _key(p):
+    return os.path.normcase(os.path.abspath(p))
+
+
+def _src_stat(src):
+    st = SRC_STAT.get(src)
+    if st is None:
+        s = os.stat(src)
+        st = (s.st_size, s.st_mtime_ns)
+    return st
+
+
+def load_states(state_path, btf_state_path):
+    """(our state {rel: [source key, size, mtime_ns, dest size, dest mtime_ns | None]}, btf_fix state {dest key: [size, mtime_ns]})"""
+    st, bt = {}, {}
+    if state_path and os.path.exists(state_path):
+        try:
+            st = json.load(open(state_path, encoding='utf-8')).get('files', {})
+        except (OSError, ValueError):
+            st = {}
+    if btf_state_path and os.path.exists(btf_state_path):
+        try:
+            bt = {_key(k): tuple(v) for k, v in json.load(open(btf_state_path, encoding='utf-8')).get('files', {}).items()}
+        except (OSError, ValueError):
+            bt = {}
+    return st, bt
+
+
+def copy_plan(plan, out, workers=None, state=None, btf=None):
+    """Writes {relative destination: source} into out; returns (copied, unchanged, new state).
     A destination that already has the same bytes is left alone (no write: most non-raid files of a rebuild); the others are
     copied by a few threads (copying is I/O, the threads overlap the waits on the disk and the antivirus scan of each new
-    file). Each destination appears once in the plan (the last row naming it wins, as with the serial copies before)."""
+    file). Each destination appears once in the plan (the last row naming it wins, as with the serial copies before).
+    state (--state, 13-12-2026: the build re-copied ~12.8k JP textures every time and btf_fix converted them again, ~7 min):
+    a destination whose source (path, size, mtime) is the one of its last copy and which is still what that copy left there is
+    not opened at all: for a .png «what it left» is what btf_fix wrote afterwards (its --state file, btf: the destination's
+    size and mtime there = the file now), for any other file the size and mtime right after the copy. Anything else (a new or
+    touched source, a destination written by another step, no btf_fix record) -> the byte comparison and copy as before."""
     workers = workers or max(1, int(os.environ.get('ORIG_WORKERS', '8')))
     for d in sorted({os.path.dirname(os.path.join(out, rel)) for rel in plan}):
         os.makedirs(d, exist_ok=True)
@@ -185,21 +218,42 @@ def copy_plan(plan, out, workers=None):
     def one(item):
         rel, src = item
         target = os.path.join(out, rel)
-        if same_file(src, target):
-            return 0
-        shutil.copyfile(src, target)
-        return 1
+        if state is not None:
+            ss = _src_stat(src)
+            rec = state.get(rel)
+            if rec and rec[0] == _key(src) and (rec[1], rec[2]) == ss:
+                try:
+                    d = os.stat(target)
+                    dst = (d.st_size, d.st_mtime_ns)
+                except OSError:
+                    dst = None
+                if dst and rec[3] is not None and (rec[3], rec[4]) == dst:
+                    return 0, rel, rec
+                if dst and rec[3] is None and btf is not None and btf.get(_key(target)) == dst:
+                    return 0, rel, [rec[0], rec[1], rec[2], dst[0], dst[1]]
+        same = same_file(src, target)
+        if not same:
+            shutil.copyfile(src, target)
+        if state is None:
+            return int(not same), rel, None
+        ss = _src_stat(src)
+        if rel.lower().endswith('.png') and not same:
+            return 1, rel, [_key(src), ss[0], ss[1], None, None]      # btf_fix may convert it: confirmed by its state next run
+        d = os.stat(target)
+        return int(not same), rel, [_key(src), ss[0], ss[1], d.st_size, d.st_mtime_ns]
     items = sorted(plan.items())
     if workers == 1:
-        copied = sum(map(one, items))
+        res = list(map(one, items))
     else:
         with ThreadPoolExecutor(workers) as ex:
-            copied = sum(ex.map(one, items))
-    return copied, len(items) - copied
+            res = list(ex.map(one, items))
+    copied = sum(r[0] for r in res)
+    new_state = {rel: rec for _, rel, rec in res if rec is not None} if state is not None else None
+    return copied, len(items) - copied, new_state
 
 
 def run(rows, b16, jp, out, served=frozenset(), i440=None, jp501=None, loc=None, skip_prefixes=(), stats=None,
-        skip_stamp=None, salt=''):
+        skip_stamp=None, salt='', state=None, btf=None):
     """skip_stamp: the stamp of the last copy of the skip_prefixes destinations; they are skipped only when the stamp of
     their inputs now is the same (stats['prefix_stamp'], stats['prefix_skipped']). None: skipped always (-Quick)."""
     roots = {'b16': (b16, 'b16'), 'jp': (jp, 'jp'), 'i440': (i440 or '', 'i440'), 'jp501': (jp501 or '', 'jp501'),
@@ -247,9 +301,11 @@ def run(rows, b16, jp, out, served=frozenset(), i440=None, jp501=None, loc=None,
         if stats is not None:
             stats.update(prefix_stamp=stamp, prefix_skipped=skip)
     # every row is resolved before anything is written: a vanished original stops the run with the output untouched
-    copied, unchanged = copy_plan(plan, out)
+    copied, unchanged, new_state = copy_plan(plan, out, state=state, btf=btf)
     if stats is not None:
         stats.update(copied=copied, unchanged=unchanged)
+        if new_state is not None:
+            stats['state'] = new_state
     return report
 
 
@@ -271,8 +327,17 @@ def main(argv):
             raise SystemExit('--skip-unless-changed vuole almeno un --skip-prefix')
         if os.path.exists(stamp_out):
             os.remove(stamp_out)
+    # --state <file> [--btf-state <btf_fix state>] (build-resources.ps1 -Append, 13-12-2026): copy_plan's state of the last copy
+    state_path = argv[argv.index('--state') + 1] if '--state' in argv else None
+    btf_path = argv[argv.index('--btf-state') + 1] if '--btf-state' in argv else None
+    state, btf = load_states(state_path, btf_path) if state_path else (None, None)
     stats = {}
-    report = run(rows, b16, jp, out, served, i440, jp501, loc, skip, stats, skip_stamp, salt)
+    report = run(rows, b16, jp, out, served, i440, jp501, loc, skip, stats, skip_stamp, salt, state, btf)
+    if state_path:
+        tmp = state_path + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump({'version': 1, 'files': stats['state']}, fh, separators=(',', ':'))
+        os.replace(tmp, state_path)
     if '--report' in argv:
         json.dump(report, open(argv[argv.index('--report') + 1], 'w', encoding='utf8'), indent=1)
     if stamp_out:

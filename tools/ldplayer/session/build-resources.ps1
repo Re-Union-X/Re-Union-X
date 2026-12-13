@@ -442,6 +442,7 @@ if ($Quick -and $instPacks -contains 'raid_gen') { $origSkip = @('--skip-prefix'
 # after that copy (resource_pack .src line 1). A raid_gen\files touched since (a full build mirrors it again) drops the stamp.
 $raidStamp = "$rmg\models.stamp"
 $btfState = @()
+$origState = @()   # import_originals --state (13-12-2026, -Append): unchanged originals not re-copied, so btf_fix does not convert them again
 if ($fast) {
   if (Test-Path $raidStamp) {
     $tree = python -I recon\tools\resource_pack.py --stamp "$rmg\files" $key
@@ -453,10 +454,11 @@ if ($fast) {
   $origSkip = @('--skip-prefix', 'lwf/character/raid/', '--skip-prefix', 'lwf/raid/demo/', '--skip-unless-changed', $raidStamp,
                 '--prefix-stamp-out', "$sg\raid_models.stamp.new", '--stamp-salt', $btfVer)
   $btfState = @('--state', "$sg\btf_state.json")
+  $origState = @('--state', "$sg\originals_state.json", '--btf-state', "$sg\btf_state.json")
 }
 python -I recon\tools\import_originals.py recon\tools\originals.tsv "$refWork\bundle2016\files" `
   "$jpData" "$sg\files" `
-  --served "$D\resource_data\names_v4.tsv,$D\ipa431\names_addnl.tsv" --i440 $i440 --jp501 "$D\tmp\jp501\x" --loc "$D\raid_loc" --report "$sg\originals.json" @origSkip
+  --served "$D\resource_data\names_v4.tsv,$D\ipa431\names_addnl.tsv" --i440 $i440 --jp501 "$D\tmp\jp501\x" --loc "$D\raid_loc" --report "$sg\originals.json" @origSkip @origState
 if ($LASTEXITCODE) { throw 'import_originals fallito' }
 # Coliseum map armature: the hundreds-effect bone the 4.3.1 client needs to draw «ALL 1 TURN TRIUMPHS! N ROUNDS UNLOCKED»
 # (the English 2016 copy lacks it; recon/tools/fix_colosseum_anim.py)

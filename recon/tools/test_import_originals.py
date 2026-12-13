@@ -113,7 +113,7 @@ try:
     for w in (1, 8):
         o2 = os.path.join(t, 'o%d' % w)
         plan = {'img/many/m_%02d.png' % k: os.path.join(b16, 'img/many/m_%02d.png' % k) for k in range(40)}
-        assert io.copy_plan(plan, o2, workers=w) == (40, 0) and io.copy_plan(plan, o2, workers=w) == (0, 40)
+        assert io.copy_plan(plan, o2, workers=w) == (40, 0, None) and io.copy_plan(plan, o2, workers=w) == (0, 40, None)
     assert sorted(os.listdir(os.path.join(t, 'o1', 'img/many'))) == sorted(os.listdir(os.path.join(t, 'o8', 'img/many')))
     assert all(open(os.path.join(t, 'o1', 'img/many', f)).read() == open(os.path.join(t, 'o8', 'img/many', f)).read()
                for f in os.listdir(os.path.join(t, 'o1', 'img/many')))
@@ -224,4 +224,62 @@ if jp_root and os.path.isdir(jp_root):
     io.jp_listing.cache_clear()
     hit = io.resolve(a_row[-1]['src'], (jp_root, 'jp'))
     assert [n for n, _ in hit] == ['Minfo_Def04A.png'], 'real JP root: Minfo_Def04A %r' % hit
+
+# --state (13-12-2026): a destination whose source and own state are those of the last copy is not opened again; a texture
+# converted afterwards by btf_fix counts as «left by the copy» when btf_fix's state names it as it is now
+import json as _json
+import time as _time
+t2 = tempfile.mkdtemp()
+try:
+    b16, jp, out = (os.path.join(t2, d) for d in ('b16', 'jp', 'out'))
+    os.makedirs(b16)
+    for rel, data in (('img/a.png', 'PNG-A'), ('lwf/b.lwf', 'LWF-B')):
+        p = os.path.join(jp, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, 'w').write(data)
+    io.jp_listing.cache_clear()
+    io.plain_listing.cache_clear()
+    rows2 = io.parse(['img/a.png\tjp', 'lwf/b.lwf\tjp'])
+    sfile, bfile = os.path.join(t2, 'state.json'), os.path.join(t2, 'btf.json')
+
+    def go():
+        st, bt = io.load_states(sfile, bfile)
+        stats = {}
+        io.run(rows2, b16, jp, out, stats=stats, state=st, btf=bt)
+        _json.dump({'version': 1, 'files': stats['state']}, open(sfile, 'w'))
+        return stats['copied'], stats['unchanged']
+    assert go() == (2, 0), 'first run: both copied'
+    # «btf_fix»: the texture rewritten in place (another content, another mtime), its state recorded
+    tex = os.path.join(out, 'img', 'a.png')
+    _time.sleep(0.05)
+    open(tex, 'w').write('BTF-A')
+    s = os.stat(tex)
+    _json.dump({'version': 'x', 'files': {os.path.normcase(os.path.abspath(tex)): [s.st_size, s.st_mtime_ns]}}, open(bfile, 'w'))
+    same_calls = []
+    real_same = io.same_file
+    io.same_file = lambda a, b: same_calls.append(b) or real_same(a, b)
+    try:
+        assert go() == (0, 2), 'second run: the converted texture and the unchanged LWF kept'
+        assert open(tex).read() == 'BTF-A', 'the converted texture is not copied back'
+        assert same_calls == [], 'nothing opened for the byte comparison: %r' % same_calls
+        assert go() == (0, 2) and same_calls == [], 'third run: still nothing opened'
+    finally:
+        io.same_file = real_same
+    # a changed source: copied again
+    _time.sleep(0.05)
+    open(os.path.join(jp, 'lwf', 'b.lwf'), 'w').write('LWF-B2')
+    io.jp_listing.cache_clear()
+    io.plain_listing.cache_clear()
+    assert go() == (1, 1) and open(os.path.join(out, 'lwf', 'b.lwf')).read() == 'LWF-B2', 'changed source copied'
+    # a destination touched by another step (not what the copy / btf_fix left): copied again
+    _time.sleep(0.05)
+    open(tex, 'w').write('OTHER')
+    assert go() == (1, 1) and open(tex).read() == 'PNG-A', 'touched destination restored from its source'
+    # no btf_fix record for a copied texture: compared and copied as without the state
+    os.remove(bfile)
+    _time.sleep(0.05)
+    open(tex, 'w').write('BTF-A2')
+    assert go()[0] == 1 and open(tex).read() == 'PNG-A', 'texture without a btf_fix record copied again'
+finally:
+    shutil.rmtree(t2, ignore_errors=True)
 print('OK: import_originals')
