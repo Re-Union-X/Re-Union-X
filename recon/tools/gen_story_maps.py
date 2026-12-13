@@ -2526,9 +2526,120 @@ def drops_of(sp):
     return n
 
 
+# Cache of the generated maps (cfg['event_cache'] = a folder; user 13-12-2026: a build regenerated all ~920 event maps, 14 min, for
+# one changed map). Key of an entry = sha1 of the entry itself + a global signature: this generator and its modules, the cfg input
+# files (template, enemies, orig_points, world_links, rooms_check, rooms, special_rooms) and the collision / info / jump files of every
+# room folder (cls_dir and extra_cls_dir: name, size, mtime). A hit copies the entry's PRISTINE files (as generated, before any tester
+# review: apply_map_review works on them afterwards) into cfg['out'] and restores its POI entry, report row and «skipped» mark; a miss
+# generates as before and stores them. No key: no cache, byte for byte as before.
+CACHE_DIR = cfg.get('event_cache')
+_cache_pending = None
+
+
+def _sig_files(paths):
+    h = hashlib.sha1()
+    for p in paths:
+        if p and os.path.isfile(p):
+            st = os.stat(p)
+            h.update(('%s|%d|%d\n' % (os.path.abspath(p), st.st_size, int(st.st_mtime))).encode())
+        else:
+            h.update(('%s|-\n' % p).encode())
+    return h.hexdigest()
+
+
+def _sig_rooms():
+    h = hashlib.sha1()
+    for base in (cfg.get('cls_dir'), cfg.get('extra_cls_dir')):
+        if not base:
+            continue
+        d = os.path.join(base, 'map')
+        if not os.path.isdir(d):
+            continue
+        for room in sorted(os.listdir(d)):
+            rd = os.path.join(d, room)
+            if not os.path.isdir(rd):
+                continue
+            for e in sorted(os.scandir(rd), key=lambda x: x.name):
+                if e.is_file() and e.name.endswith(('_cls.bin', '_info.bin', '_jmp.bin', '_chp.bin')):
+                    st = e.stat()
+                    h.update(('%s/%s|%d|%d\n' % (room, e.name, st.st_size, int(st.st_mtime))).encode())
+    return h.hexdigest()
+
+
+if CACHE_DIR:
+    import hashlib
+    import shutil
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    _here = os.path.dirname(os.path.abspath(__file__))
+    _code = sorted(os.path.join(_here, f) for f in os.listdir(_here) if f.endswith('.py') and not f.startswith('test_'))
+    _CACHE_GLOBAL = hashlib.sha1(('\n'.join([
+        hashlib.sha1(b''.join(open(p, 'rb').read() for p in _code)).hexdigest(),
+        _sig_files([cfg.get(k) for k in ('template', 'enemies', 'orig_points', 'world_links', 'rooms_check', 'rooms', 'special_rooms')]),
+        _sig_rooms()])).encode()).hexdigest()
+    _cache_hits = _cache_misses = 0
+
+
+def _cache_key(sp, is_event):
+    return hashlib.sha1((_CACHE_GLOBAL + json.dumps(sp, sort_keys=True, ensure_ascii=False) + str(is_event)).encode('utf-8')).hexdigest()
+
+
+def _cache_files(sid):
+    """the entry's header and parts _00, _01 ... up to the first one missing (no listing of the big output folder)"""
+    pre = 'mappoi_stg%05d' % sid
+    files = [pre + '.bin'] if os.path.exists(os.path.join(out, pre + '.bin')) else []
+    k = 0
+    while os.path.exists(os.path.join(out, '%s_%02d.bin' % (pre, k))):
+        files.append('%s_%02d.bin' % (pre, k))
+        k += 1
+    return files
+
+
+def _cache_store(pending):
+    """after an entry was generated: its pristine files, POI entry, report row(s) and skipped mark into the cache"""
+    sid, key, nrep = pending
+    cd = os.path.join(CACHE_DIR, str(sid))
+    if os.path.isdir(cd):
+        shutil.rmtree(cd)
+    os.makedirs(cd)
+    files = _cache_files(sid)
+    for f in files:
+        shutil.copyfile(os.path.join(out, f), os.path.join(cd, f))
+    meta = {'key': key, 'files': files, 'poi': POI.get(str(sid)), 'report': report[nrep:], 'skipped': sid in skipped}
+    json.dump(meta, open(os.path.join(cd, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+
+
+def _cache_restore(sid, key):
+    """a hit: True after the entry's files, POI, report row(s) and skipped mark were restored"""
+    cd = os.path.join(CACHE_DIR, str(sid))
+    mp = os.path.join(cd, 'meta.json')
+    if not os.path.exists(mp):
+        return False
+    meta = json.load(open(mp, encoding='utf-8'))
+    if meta.get('key') != key or not all(os.path.exists(os.path.join(cd, f)) for f in meta['files']):
+        return False
+    for f in meta['files']:
+        shutil.copyfile(os.path.join(cd, f), os.path.join(out, f))
+    if meta.get('poi') is not None:
+        POI[str(sid)] = meta['poi']
+    report.extend(meta.get('report') or [])
+    if meta.get('skipped'):
+        skipped.append(sid)
+    return True
+
+
 if generated:
     for sp, is_event in generated:
         sid = sp['stageId']
+        if CACHE_DIR:
+            if _cache_pending:
+                _cache_store(_cache_pending)
+                _cache_pending = None
+            _key = _cache_key(sp, is_event)
+            if _cache_restore(sid, _key):
+                _cache_hits += 1
+                continue
+            _cache_misses += 1
+            _cache_pending = (sid, _key, len(report))
         exact_one = True
         if is_event and sp.get('areas') and len(sp['areas']) == 1 and not any(usable_room(c) for c in sp['areas'][0].get('roomCodes', [])):
             # one area whose codes name no usable room: the room of the flat rule below (khuxwiki room name, else a stable pick)
@@ -2622,6 +2733,11 @@ if generated:
                            **({'widePool': [{'part': 0, 'cover': prefer['cover'], 'points': len(dist)}]} if is_event and prefer else {}),
                            **({'layout': sp['layout'].get('source')} if is_event and sp.get('layout') else {})))
         print('event' if is_event else 'special', sid, folder, len(ens), 'nemici')
+    if CACHE_DIR:
+        if _cache_pending:
+            _cache_store(_cache_pending)
+            _cache_pending = None
+        print('event_cache: %d from the cache, %d generated (%s)' % (_cache_hits, _cache_misses, CACHE_DIR))
 # Missioni «zoo» per provare i nemici: tutti gli enemyId di zoo_enemies, zoo_per_stage per
 # missione, in aree da 5 nella stanza zoo_room; stageId 990001.. (righe nel master con
 # KHUX_ZOO=1 in make-game-tables.js). All'avvio il campo carica la grafica di tutti.
