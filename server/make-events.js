@@ -1147,7 +1147,10 @@ function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous,
   });
   const entry = { stageId, world: q.worldId, name: q.name, room: areas[0].room, roomCodes: areas[0].roomCodes, target, targetId, level: q.level || 1,
     enemies: areas.flatMap((a) => a.enemies), treasures: [], rooms: areas.length, areas, targetArea: tGroups[0], targetWith,
-    backExits: backExitsOf(ga), layoutSource: ga.source || null };
+    backExits: ga.graph === true ? false : backExitsOf(ga), layoutSource: ga.source || null,
+    // a hub map whose areas list their own doors (genAreas.graph, every area's layout.doors: gen_story_maps.py build_event_graph,
+    // user 13-12-2026 EV-0030): no chain, no back doors of the chain
+    ...(ga.graph === true ? { graph: true } : {}) };
   // one area: gen_story_maps.py builds it from the top-level list (chance indexes into entry.enemies, the same as the area's)
   if (areas.length === 1 && areas[0].chance) entry.chance = areas[0].chance;
   if (areas.length === 1 && areas[0].materials) entry.materials = areas[0].materials;

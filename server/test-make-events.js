@@ -2411,6 +2411,27 @@ const tests = {
     assert.deepStrictEqual(lv.map((x) => [x.name, x.level, x.count, x.target]),
       [['Foe B', 25, 2, false], ['Foe B', 80, 1, false], ['Foe B', ql, 1, false], ['Foe B', 400, 2, false], ['Foe A', ql, 1, true]]);
   },
+  // graph map (user 13-12-2026, EV-0030 hub): genAreas.graph -> entry.graph true, no chain back doors even with backExits true in
+  // the record, every area's layout (doors, groups, start) carried as it is for gen_story_maps.py build_event_graph
+  wiki_areas_graph() {
+    const doors0 = [{ at: [100, 100], to: 1, arrive: [50, 50] }];
+    const ga = { graph: true, backExits: true, areas: [
+      { label: 'Hub', room: 'DG_0200_27_00', groups: [{ members: [{ name: 'Foe B', n: 2 }] }], chests: 0,
+        layout: { start: [10, 10], groups: [[20, 20]], doors: doors0 } },
+      { label: 'Side', room: 'DG_0200_27_00', groups: [{ target: true, members: [{ name: 'Foe A', n: 1 }] }], chests: 0,
+        layout: { target: [[30, 30]], doors: [{ at: [40, 40], to: 0, arrive: [60, 60] }] } }],
+    source: 'video', why: 'w' };
+    const out = me.buildEvents([record('E-G', [genQuest(702310, { genAreas: ga, wikiEnemies: { 'Foe B': 2, 'Foe A': 1 } })])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+    const q = entry(out, 'E-G').quests[0];
+    assert.ok(q.served, JSON.stringify(q));
+    const e = out.genMaps[0];
+    assert.strictEqual(e.graph, true);
+    assert.strictEqual(e.backExits, false);
+    assert.deepStrictEqual(e.areas.map((a) => a.layout.doors), [doors0, [{ at: [40, 40], to: 0, arrive: [60, 60] }]]);
+    // without graph: no key, the chain as before
+    const out2 = me.buildEvents([record('E-H', [genQuest(702310, { genAreas: { ...ga, graph: undefined }, wikiEnemies: { 'Foe B': 2, 'Foe A': 1 } })])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+    assert.ok(!('graph' in out2.genMaps[0]));
+  },
   // branched multi-area map (HSC pages with one path per attribute, 16-11-2026; JP 300370 / 300390 / 300400: a start part with
   // three exits, three chains, one common target part): an area's `next` (the areas its exits lead to, later areas only) goes to
   // entry.areas[].next; a next pointing back or past the end, or a target area that is not the last, holds the quest
