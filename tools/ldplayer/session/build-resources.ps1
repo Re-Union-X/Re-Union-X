@@ -545,7 +545,8 @@ if (-not $Quick -or $instPacks -contains 'raid_gen') {
     if (Test-Path "$sg\files\$rd") { Remove-Item "$sg\files\$rd" -Recurse -Force }
   }
 }
-python -I recon\tools\resource_pack.py "$sg\files" $key "$sg\gen.mp4" "$sg\gen.png"
+$genReuse = @(); if ($fast) { $genReuse = @('--reuse') }   # records of unchanged files taken from the previous pack (13-12-2026)
+python -I recon\tools\resource_pack.py @genReuse "$sg\files" $key "$sg\gen.mp4" "$sg\gen.png"
 # pacchetti statici (medaglie, stanze, nemici) con --cache: rifatti solo se i loro file cambiano
 # pacchetto delle immagini delle medaglie (fetch_medal_images.py, ~150 MB): solo nelle
 # versioni complete, come penultimo pezzo; -Quick riscrive solo l'ultimo (quello generato)

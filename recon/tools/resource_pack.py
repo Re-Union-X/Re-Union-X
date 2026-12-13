@@ -7,11 +7,12 @@ cifratura 3 (ChaCha8) con la chiave di sessione (la chiave 5.0.1). L'indice e' u
 BGI versione 3 senza strato interno, in un record "/" non cifrato: resource_merge
 lo legge e ne scrive uno nuovo nel formato completo.
 
-    python -I recon/tools/resource_pack.py [--cache] <cartella> <chiave hex> <uscita.mp4> <uscita.png>
+    python -I recon/tools/resource_pack.py [--cache | --reuse] <cartella> <chiave hex> <uscita.mp4> <uscita.png>
 
 I nomi dei file sono i percorsi relativi alla cartella, con «/» (es. stage/x.bin).
 """
 import hashlib
+import json
 import os
 import struct
 import sys
@@ -76,6 +77,11 @@ def main():
     cache = '--cache' in args
     if cache:
         args.remove('--cache')
+    # --reuse: only the record reuse below (the generated pack: rebuilt at every build, its files' dates change; --cache would re-read
+    # every file to compare the content)
+    reuse_on = cache or '--reuse' in args
+    if '--reuse' in args:
+        args.remove('--reuse')
     root, key, out_data, out_index = args[0], bytes.fromhex(args[1]), args[2], args[3]
     stamps = file_stamps(root)
     files = [n for n, _, _ in stamps]
@@ -105,13 +111,34 @@ def main():
     # sidecar <out_data>.rec (resource_cache.py): per record its length and the sha1 of its bytes, and the sha1 of its plain
     # content, so resource_delta.py neither re-reads nor decrypts this pack
     side_recs, side_plain = {}, {}
-    jobs = [(root, name, key) for name in files]
+    # --cache, record reuse (13-12-2026: the generated pack, ~82k files, was rebuilt at every build because a few of its files
+    # changed date, 135-376 s of opens): <uscita.png>.recmap = {name: [size, mtime_ns, offset, length, sha1 of the plain]} of the
+    # pack on disk (tied to its key, size and mtime); a file with the same name, size and mtime takes its record bytes from the old
+    # pack (one sequential file) instead of being read and encrypted again. A record depends only on name, bytes and key: the same.
+    recmap_path = out_index + '.recmap'
+    reuse, old_data = {}, None
+    if reuse_on and os.path.exists(recmap_path) and os.path.exists(out_data):
+        try:
+            rm = json.load(open(recmap_path, encoding='utf-8'))
+            dst = os.stat(out_data)
+            if rm.get('key') == hashlib.sha1(key).hexdigest() and rm.get('data') == [dst.st_size, dst.st_mtime_ns]:
+                by_stamp = {n: (s, m) for n, s, m in stamps}
+                reuse = {n: v for n, v in rm['files'].items() if by_stamp.get(n) == (v[0], v[1])}
+        except (OSError, ValueError, KeyError):
+            reuse = {}
+    if reuse:
+        old_data = open(out_data, 'rb')
+    recmap = {}
+    jobs = [(root, name, key) for name in files if name not in reuse]
+    fresh_names = [j[1] for j in jobs]
     sidecar = resource_cache.sidecar_path(out_data)
     if os.path.exists(sidecar):
         os.remove(sidecar)
     # scritto in un file temporaneo e poi rinominato: un pacchetto finito non cambia mai sul posto (le versioni di risorse lo
     # collegano con un hard link invece di copiarlo) e un build interrotto non lascia un pacchetto a meta' al posto di quello buono
     tmp_data, tmp_index = out_data + '.tmp', out_index + '.tmp'
+
+    st_of = {n: (s, m) for n, s, m in stamps}
 
     def put(rec, digest, size, name):
         nonlocal pos
@@ -120,17 +147,29 @@ def main():
         raw = hashlib.sha1(rec).digest()
         side_recs[pos] = (len(rec), raw)
         side_plain[raw] = bytes.fromhex(digest)
+        recmap[name] = [st_of[name][0], st_of[name][1], pos, len(rec), digest]
         pos += len(rec)
         items.append((name, size, digest))
+
+    def emit(fresh):
+        """every file in name order: its reused record from the old pack, or the next freshly built one"""
+        for name in files:
+            if name in reuse:
+                v = reuse[name]
+                old_data.seek(v[2])
+                put(old_data.read(v[3]), v[4], v[0], name)
+            else:
+                rec, digest, size = next(fresh)
+                put(rec, digest, size, name)
     with open(tmp_data, 'wb') as out:                   # scritto man mano: niente GB in memoria
         if WORKERS > 1 and len(jobs) > 64:
             with Pool(WORKERS) as pool:
-                for (rec, digest, size), name in zip(pool.imap(make_record, jobs, chunksize=16), files):
-                    put(rec, digest, size, name)
+                emit(iter(pool.imap(make_record, jobs, chunksize=16)))
         else:
-            for job in jobs:
-                rec, digest, size = make_record(job)
-                put(rec, digest, size, job[1])
+            emit(make_record(job) for job in jobs)
+    if old_data is not None:
+        old_data.close()
+    print('records: %d reused from the previous pack, %d built' % (len(reuse), len(fresh_names)))
 
     pool_names, name_offs = bytearray(), []
     for name in files:
@@ -148,6 +187,15 @@ def main():
     with open(src, 'w') as fh:
         fh.write(stamp + '\n' + content_stamp(key, items))
     resource_cache.write_sidecar(out_data, side_recs, side_plain)
+    if reuse_on:
+        dst = os.stat(out_data)
+        tmp_map = recmap_path + '.tmp'
+        with open(tmp_map, 'w', encoding='utf-8') as fh:
+            json.dump({'key': hashlib.sha1(key).hexdigest(), 'data': [dst.st_size, dst.st_mtime_ns], 'files': recmap}, fh,
+                      separators=(',', ':'))
+        os.replace(tmp_map, recmap_path)
+    elif os.path.exists(recmap_path):
+        os.remove(recmap_path)              # a pack built without --cache: the map no longer describes it
     print('%d file, %d byte -> %s, %s' % (n, pos, out_data, out_index))
 
 
