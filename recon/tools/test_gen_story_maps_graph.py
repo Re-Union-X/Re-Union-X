@@ -73,6 +73,7 @@ def run(entries):
     # the build's own event map config (collision dirs, rooms_check, orig points), its outputs moved into tmp
     cfg = json.load(open(REAL_CFG, encoding='utf-8-sig')) if os.path.exists(REAL_CFG) else {
         'rooms': os.path.join(HERE, 'story_rooms.json'), 'template': TEMPLATE, 'cls_dir': CLS, 'enemies': ENEMIES}
+    cfg.pop('event_cache', None)   # the build's own cache: never in a test run
     cfg['rooms'] = os.path.join(HERE, 'story_rooms.json')
     cfg['enemies'] = ENEMIES
     cfg.update({'out': out, 'report': os.path.join(tmp, 'report.json'), 'poi': poi, 'events': os.path.join(tmp, 'events.json')})

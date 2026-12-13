@@ -368,6 +368,9 @@ if (Test-Path server\game_data\event_gen_maps.json) {
     out = "$sg\files\stage"; report = "$evMaps\gen_report.json"; poi = $evPoi; events = 'server/game_data/event_gen_maps.json'
     orig_points = $origPts; world_links = 'recon/tools/world_links.json'
   }
+  # -Append: the event map cache (gen_story_maps.py event_cache, 13-12-2026): only the maps whose entry, room or generator changed are
+  # generated again (a full pass of ~920 maps took ~14 min); the cache holds the pristine maps, the tester reviews below apply after
+  if ($fast) { $evCfg['event_cache'] = "$D\stage_gen\event_gen_cache" }
   $evCfg | ConvertTo-Json | Set-Content -Encoding utf8 "$sg\event_gen_cfg.json"
   python -I recon\tools\gen_story_maps.py "$sg\event_gen_cfg.json"
   if ($LASTEXITCODE) { throw 'gen_story_maps (event maps) fallito' }

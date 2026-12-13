@@ -47,6 +47,7 @@ def run(name, events, cache=None):
     json.dump(events, open(os.path.join(d, 'events.json'), 'w', encoding='utf-8'))
     json.dump({}, open(os.path.join(d, 'poi.json'), 'w'))
     cfg = json.load(open(REAL_CFG, encoding='utf-8-sig'))
+    cfg.pop('event_cache', None)   # the build's own cache: never in a test run
     cfg['rooms'] = os.path.join(HERE, 'story_rooms.json')
     cfg['enemies'] = os.path.join(ROOT, 'server', 'master_data', 'enemy.json')
     cfg['world_links'] = os.path.join(HERE, 'world_links.json')
