@@ -1920,9 +1920,21 @@ def build_event_graph(sp):
             doubts.append('area %d: door to %d kept at %s (keep: outside our walk reading)' % (k, d['to'], tuple(d['at'])))
             return (int(d['at'][0]), int(d['at'][1]))
         return fix(k, d['at'], 'door to %d' % d['to'])
+    def arrive_at(k, d):
+        """the door's arrival in its area; «keepArrive»: true leaves it as placed (the cottage stairs are walkable in the game,
+        user 13-12, though our collision reading leaves them out)"""
+        if d.get('keepArrive'):
+            doubts.append('area %d: arrival from %d kept at %s (keepArrive: outside our walk reading)' % (d['to'], k, tuple(d['arrive'])))
+            return (int(d['arrive'][0]), int(d['arrive'][1]))
+        return fix(d['to'], d['arrive'], 'arrival from %d' % k)
     for k, lay in enumerate(lays):
-        doors.append([(door_at(k, d), d['to'], fix(d['to'], d['arrive'], 'arrival from %d' % k), d) for d in lay['doors']])
-    entry = [start] + [next((a for kk in range(R) for (_, n, a, _) in doors[kk] if n == k), None) for k in range(1, R)]
+        doors.append([(door_at(k, d), d['to'], arrive_at(k, d), d) for d in lay['doors']])
+    # the entry of an area (where its walk is measured from): its first arrival in its walk component; a kept arrival off the walk
+    # (keepArrive) is passed over, else the first arrival snapped into the walk
+    def entry_of(k):
+        arr = [a for kk in range(R) for (_, n, a, _) in doors[kk] if n == k]
+        return next((a for a in arr if _pc_all[folders_[k]](*a) == labs[k]), None) or fix(k, arr[0], 'entry')
+    entry = [start] + [entry_of(k) for k in range(1, R)]
     dists = [geodesic(_pc_all[folders_[k]], pts[k], entry[k]) for k in range(R)]
     uid, placed = 1, []
     target_uid = None
