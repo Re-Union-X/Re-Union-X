@@ -2591,7 +2591,10 @@ if CACHE_DIR:
     import shutil
     os.makedirs(CACHE_DIR, exist_ok=True)
     _here = os.path.dirname(os.path.abspath(__file__))
-    _code = sorted(os.path.join(_here, f) for f in os.listdir(_here) if f.endswith('.py') and not f.startswith('test_'))
+    # the code that makes a map: this script and the modules of recon/tools it has loaded (13-12-2026: every script of the folder
+    # invalidated the cache, a change to resource_pack.py regenerated all ~920 maps)
+    _code = sorted({os.path.abspath(__file__)} | {os.path.abspath(m.__file__) for m in list(sys.modules.values())
+                                                   if getattr(m, '__file__', None) and os.path.dirname(os.path.abspath(m.__file__)) == _here})
     _CACHE_GLOBAL = hashlib.sha1(('\n'.join([
         hashlib.sha1(b''.join(open(p, 'rb').read() for p in _code)).hexdigest(),
         _sig_files([cfg.get(k) for k in ('template', 'enemies', 'orig_points', 'world_links', 'rooms_check', 'rooms', 'special_rooms')]),
