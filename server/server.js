@@ -2760,14 +2760,15 @@ function respondMyPage(res) {
     isNewAlbumChallenge: 0,
     isMissionReward: false,
   });
-  // a High Score «Score Ranking Results» popup waits for the Rankings screen (routes-hsc.js; flag meaning not seen on the bench)
-  let hscWaiting = false;
-  try { hscWaiting = hsc().pendingResult(); } catch (e) { console.log(`[hsc] pendingResult: ${e.message}`); }
+  // High Score «Score Ranking Results» (routes-hsc.js): rankingHighScore stays 0, as rankingPvp below. With 1 the home sends
+  // /ranking/reward/check {type 5} and shows the popup, and its OK crashes the client (SIGSEGV null pointer, bench 13-12, with the
+  // event listed or not): the same home-without-context crash as PvP. The HSC Rankings screen sends {type 5} by itself on entry,
+  // so the waiting result shows there.
   // PvP end-of-week result (PvP Part 5): rankingPvp stays 0. With 1 the home sends /ranking/reward/check {type 6} and shows
   // Ranking_Result_PvP; its OK goes back to the PvP top scene (FUN_00d666d4 -> FUN_00b41ee4), which reads the PvP context
   // (session +0x930) that only exists after the PvP scene was opened: null at the home -> SIGSEGV (bench 01-12). The PvP top
   // scene sends {type 6} by itself on entry, so the result shows there (routes-pvp.js rewardCheck).
-  body.rankingRewards = { ...(body.rankingRewards || {}), rankingHighScore: hscWaiting ? 1 : 0, rankingPvp: 0 };
+  body.rankingRewards = { ...(body.rankingRewards || {}), rankingHighScore: 0, rankingPvp: 0 };
   send(res, 200, body);
 }
 

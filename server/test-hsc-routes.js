@@ -258,7 +258,9 @@ function wiring() {
     const ev = call(t.respondStageEvent, { eventCategory: 2 });
     const st = (id) => ev.events.flatMap((c) => c.stages).find((s) => s.stageId === id);
     assert.deepStrictEqual([st(SH).score, st(S1).score, ev.highScoreRank], [2500, 50, 51], 'HSC best on the HSC quest, Lux elsewhere, shown rank');
-    assert.strictEqual(call(t.respondMyPage).rankingRewards.rankingHighScore, 1, 'a result popup waits');
+    // a result waits, but never announced to the home: the popup's OK there crashes the client (bench 13-12); it opens in Rankings
+    assert.strictEqual(t.hsc().pendingResult(), true, 'a result popup waits');
+    assert.strictEqual(call(t.respondMyPage).rankingRewards.rankingHighScore, 0, 'not from the home (OK crash, bench 13-12)');
     assert.deepStrictEqual(call((res) => t.hsc().respondRewardCheck(res, { type: 1 })).openRankingIds, [], 'another ranking: not consumed');
     const chk = call((res) => t.hsc().respondRewardCheck(res, { type: 5 }));
     assert.deepStrictEqual([chk.lastRankingResults, chk.rankingRewardIds, chk.openRankingIds], [[{ lastRankingId: 8001, lastRank: 51, lastUnionRank: 0, pvpClass: 0 }], [8000102], [8001]]);
