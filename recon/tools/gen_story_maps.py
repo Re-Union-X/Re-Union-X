@@ -1854,6 +1854,174 @@ def spread_spots(spots, n, taken=(), gap=None):
     return out
 
 
+# a graph map's points come from footage (± ~150 units): snapped up to this far into the walk, every move noted in the doubts
+GRAPH_SNAP = 600
+
+
+def build_event_graph(sp):
+    """A generated event map whose areas are joined by explicit doors (entry "graph": true, user 13-12-2026, EV-0030 «Score Big for
+    Attack Boosts!»: the original is a hub, the Dark Forest Entrance with doors to every other area and every area back to it, read
+    on the 2016 run video): not the chain of build_event_areas. Everything is given by the layout of each area (map units of its room):
+      start [x, y] (area 0), groups [[x, y] per normal group], target [[x, y] target, then its escorts] (target area), chests
+      [[x, y]...] (at most the area's «chests»), doors [{at: [x, y], to: area, arrive: [x, y] in that area, angle?, facing?}].
+    Points are snapped into the walk component of the area's first entry (start / first arrival) at most SNAP_MAX (noted in the
+    doubts); a point farther off is an error. The target stays in the last area (targetArea = R - 1). Exit field4 / route = the door
+    graph's shortest way to the target (parts, straight lines), as the chain maps."""
+    sid, areas = sp['stageId'], sp['areas']
+    R, level = len(areas), sp.get('level', 1)
+    tk = sp.get('targetArea', R - 1)
+    assert tk == R - 1, 'stage %s: the target must be in the last area (targetArea %s of %d)' % (sid, tk, R)
+    folders_ = []
+    for a in areas:
+        f = next((c for c in a.get('roomCodes', []) if usable_room(c)), None)
+        assert f, 'stage %s: area «%s» has no room with a collision file (%s)' % (sid, a.get('room'), a.get('roomCodes'))
+        folders_.append(f)
+    lays = [dict(a.get('layout') or {}) for a in areas]
+    for k, lay in enumerate(lays):
+        assert lay.get('doors'), 'stage %s: graph area %d has no doors' % (sid, k)
+        for d in lay['doors']:
+            assert 0 <= d['to'] < R and d['to'] != k, 'stage %s: area %d door to %s' % (sid, k, d['to'])
+    assert lays[0].get('start'), 'stage %s: graph map without a start' % sid
+    doubts = []
+    grids = [walk_grid(f) for f in folders_]
+    pts = [set(g[1]) for g in grids]
+    cents = [centroid(p) for p in pts]
+    # the entries of each area: area 0 its start, every area the arrivals of the doors that lead into it
+    arrivals = [[] for _ in range(R)]
+    for k, lay in enumerate(lays):
+        for d in lay['doors']:
+            arrivals[d['to']].append(tuple(d['arrive']))
+    entry0 = [tuple(lays[0]['start'])] + [arrivals[k][0] if arrivals[k] else None for k in range(1, R)]
+    assert all(entry0), 'stage %s: an area no door leads into (%s)' % (sid, [k for k in range(R) if not entry0[k]])
+    # the walk component of each area: the one of its first entry when walkable, else the room's main walk (walk_grid start),
+    # where the entries themselves are snapped below
+    labs = []
+    for k in range(R):
+        pc = _pc_all[folders_[k]]
+        labs.append(pc(*entry0[k]) or pc(*grids[k][0]))
+        assert labs[-1], 'stage %s: area %d: no walk component in %s' % (sid, k, folders_[k])
+
+    def fix(k, p, what):
+        """p snapped into area k's entry component (at most SNAP_MAX), noted when moved"""
+        p = (int(p[0]), int(p[1]))
+        if _pc_all[folders_[k]](*p) == labs[k]:
+            return p
+        q = snap_in(folders_[k], labs[k], p, GRAPH_SNAP)
+        assert q, 'stage %s: area %d %s %s not walkable within %d of the entry component in %s' % (sid, k, what, p, GRAPH_SNAP, folders_[k])
+        doubts.append('area %d: %s %s snapped to %s (%d units)' % (k, what, p, q, round(dd(p, q))))
+        return q
+    start = fix(0, lays[0]['start'], 'start')
+    doors = []
+    for k, lay in enumerate(lays):
+        doors.append([(fix(k, d['at'], 'door to %d' % d['to']), d['to'], fix(d['to'], d['arrive'], 'arrival from %d' % k), d) for d in lay['doors']])
+    entry = [start] + [next((a for kk in range(R) for (_, n, a, _) in doors[kk] if n == k), None) for k in range(1, R)]
+    dists = [geodesic(_pc_all[folders_[k]], pts[k], entry[k]) for k in range(R)]
+    uid, placed = 1, []
+    target_uid = None
+    for k in range(R):
+        f, lay, pool = folders_[k], lays[k], dists[k]
+        lay_g = [fix(k, p, 'group %d' % i) if p else None for i, p in enumerate(lay.get('groups') or [])]
+        lay_t = [fix(k, p, 'target') for p in (lay.get('target') or [])]
+        normal = [{'members': [(x['name'], x.get('n', 1), x.get('reward', 1), x.get('enemyId'), x.get('level')) for x in g]} for g in areas[k].get('enemies', [])]
+        assert len(lay_g) >= len(normal) and all(lay_g[:len(normal)]), 'stage %s: graph area %d: %d groups, %d placed' % (sid, k, len(normal), len([p for p in lay_g if p]))
+        order = [(g, False, lay_g[i]) for i, g in enumerate(normal)]
+        if k == tk:
+            assert lay_t, 'stage %s: graph map without the target point' % sid
+            order.append(({'members': [(sp['target'], 1, sp.get('targetReward', 1), sp.get('targetId'))]
+                           + [(x['name'], x.get('n', 1), x.get('reward', 1), x.get('enemyId'), x.get('level')) for x in sp.get('targetWith', [])]}, True, lay_t[0]))
+        recs, ens = [], []
+        kinds = lay.get('kinds') or areas[k].get('kinds') or []
+        for i, (g, is_t, (cx, cy)) in enumerate(order):
+            near = sorted(pool, key=lambda p: ((p[0] - cx) ** 2 + (p[1] - cy) ** 2, p))
+            members = []
+            for m in g['members']:
+                eid = (m[3] if len(m) > 3 and m[3] else None) or enemy_id(m[0], is_t and not members)
+                members += [(eid, member_reward(m), (m[4] if len(m) > 4 and m[4] else None) or level)] * m[1]
+            if not members:
+                continue
+            rec = bytearray(ARENA if is_t else NORMAL)
+            struct.pack_into('<2i', rec, 0, len(ens), len(members))
+            struct.pack_into('<i', rec, 0x14, uid)
+            if is_t:
+                target_uid = uid
+            uid += 1
+            kind = (lay.get('targetKind') or areas[k].get('targetKind')) if is_t else (kinds[i] if i < len(kinds) else None)
+            if all(m[0] in MIMIC_NAMES for m in g['members']):
+                kind = MIMIC_KIND
+            if kind:
+                struct.pack_into('<i', rec, 0x18, int(kind))
+            if is_t:
+                struct.pack_into('<8i', rec, 0x24, *([v for p in lay['arena'] for v in p] if lay.get('arena') else [0] * 8))
+            mpts = member_points(near, len(members), None)
+            for j, (eid, rw, lv) in enumerate(members):
+                if is_t and j < len(lay_t):
+                    x, y = lay_t[j]
+                elif j == 0:
+                    x, y = cx, cy
+                else:
+                    x, y = mpts[j]
+                ens.append((x, y, eid, 1, 1, lv, rw, uid))
+                uid += 1
+            recs.append(bytes(rec))
+        for d, n, a, _ in doors[k]:
+            g_ = min(ens, key=lambda e: dd(d, e)) if ens else None
+            if g_ and dd(d, g_) < EXIT_KEEP:
+                doubts.append('area %d: door to %d at %s has an enemy %d units away (kept: explicit layout)' % (k, n, d, round(dd(d, g_))))
+        chests = []
+        codes = areas[k].get('chestCodes') or []
+        crw = areas[k].get('chestRewards') or {}
+        for c in (lay.get('chests') or [])[:areas[k].get('chests', 0)]:
+            c = fix(k, c, 'chest')
+            chests.append((c[0], c[1]) + chest_of(codes, len(chests), crw) + (uid,))
+            uid += 1
+        if len(chests) < areas[k].get('chests', 0):
+            doubts.append('area %d: %d chests placed of %d (the layout names fewer)' % (k, len(chests), areas[k].get('chests', 0)))
+        taken = {(e[0], e[1]) for e in ens} | {(c[0], c[1]) for c in chests}
+        dpts = [d for d, _, _, _ in doors[k]]
+        by_d = sorted(pool, key=lambda p: pool[p])
+        mats = material_spots(areas[k].get('materials'), [p for p in by_d[len(by_d) // 4:] if p not in taken and all(dd(p, d) >= EXIT_KEEP for d in dpts)])
+        if lay.get('materials'):
+            mats = [tuple(lay['materials'][j]) + tuple(m[2:]) if j < len(lay['materials']) else m for j, m in enumerate(mats)]
+        placed.append((recs, ens, chests, mats))
+    # route left to the target over the door graph (Dijkstra on straight lines: entry of the area -> door -> arrival ...)
+    t_recs, t_ens = placed[tk][0], placed[tk][1]
+    tpos = t_ens[struct.unpack_from('<i', t_recs[-1], 0)[0]][:2]
+    INF = 10 ** 12
+    rem, steps = [INF] * R, [INF] * R
+    rem[tk], steps[tk] = int(round(dd(entry[tk], tpos))), 0
+    for _ in range(R):
+        for k in range(R):
+            for d, n, a, _ in doors[k]:
+                if rem[n] < INF:
+                    r_ = int(round(dd(entry[k], d) + dd(a, entry[n]))) + rem[n]
+                    if r_ < rem[k]:
+                        rem[k] = r_
+                    steps[k] = min(steps[k], steps[n] + 1)
+    assert all(r < INF for r in rem), 'stage %s: an area with no way to the target (%s)' % (sid, [k for k in range(R) if rem[k] >= INF])
+    face = lambda k, p: 1 if cents[k][0] < p[0] else 2  # noqa: E731
+    parts, tot_a, tot_e, tot_c, target_id = [], 0, 0, 0, None
+    for k in range(R):
+        f = folders_[k]
+        recs, ens, chests, mats = placed[k]
+        ex = []
+        for d, n, a, raw in doors[k]:
+            ang = raw.get('angle', exit_angle(f, pts[k], d, cents[k]))
+            fac = raw.get('facing') if raw.get('facing') in (1, 2) else face(n, a)
+            ex.append((d[0], d[1], ang, rem[n] + int(round(dd(a, entry[n]))), steps[n] + 1, a[0], a[1], n, fac))
+        npcs = [(e[0] + 5, e[1] - 10, PORTAL_EXIT) for e in ex] if f in PORTAL_ROOMS else []
+        parts.append(mr_body(f, ex, recs, ens, chests, npcs, mats))
+        if k == tk:
+            target_id = ens[struct.unpack_from('<i', recs[-1], 0)[0]][2]
+        poi_add(sid, k, ens, chests, mats=mats)
+        tot_a, tot_e, tot_c = tot_a + len(recs), tot_e + len(ens), tot_c + len(chests)
+    poi_add(sid, tk, [], [], (), None, rate=sp.get('chanceRate'))
+    hdr = struct.pack('<16i', 4674643, 16, R, start[0], start[1], lays[0]['startFacing'] if lays[0].get('startFacing') in (0, 1, 2) else 2, target_id, 1, tot_a, tot_e,
+                      0, level, tk, 0, tot_c, sum(len(p[3]) for p in placed))
+    return hdr, parts, {'parts': R, 'folders': folders_, 'graph': True, 'groups_per_room': [len(p[0]) for p in placed],
+                        'chests_per_room': [len(p[2]) for p in placed], 'doubts': doubts, 'start': 'layout',
+                        'doors': [[(n, list(d)) for d, n, _, _ in doors[k]] for k in range(R)]}, tot_e, tot_c
+
+
 def build_event_areas(sp):
     sid, areas = sp['stageId'], sp['areas']
     R, level = len(areas), sp.get('level', 1)
@@ -2379,7 +2547,7 @@ if generated:
         if is_event and sp.get('areas'):
             # areas (make-events.js genAreasOf): one part per area, build_event_areas; one area too since 04-12-2026 (its chests, chest
             # codes, kinds and layout: the old one-part path dropped them, Going the Distance R1 «Open all treasure chests» had none)
-            hdr, parts, info, ne, nc = build_event_areas(sp)
+            hdr, parts, info, ne, nc = build_event_graph(sp) if sp.get('graph') else build_event_areas(sp)
             open(os.path.join(out, 'mappoi_stg%05d.bin' % sid), 'wb').write(hdr)
             for k, p in enumerate(parts):
                 open(os.path.join(out, 'mappoi_stg%05d_%02d.bin' % (sid, k)), 'wb').write(p)
