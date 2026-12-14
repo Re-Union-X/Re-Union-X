@@ -2016,7 +2016,7 @@ def build_event_graph(sp):
         by_d = sorted(pool, key=lambda p: pool[p])
         mats = material_spots(areas[k].get('materials'), [p for p in by_d[len(by_d) // 4:] if p not in taken and all(dd(p, d) >= EXIT_KEEP for d in dpts)])
         if lay.get('materials'):
-            mats = [tuple(lay['materials'][j]) + tuple(m[2:]) if j < len(lay['materials']) else m for j, m in enumerate(mats)]
+            mats = [tuple(lay['materials'][j]) + tuple(m[2:]) if j < len(lay['materials']) and lay['materials'][j] else m for j, m in enumerate(mats)]  # null = the rule's spot
         placed.append((recs, ens, chests, mats))
     # route left to the target over the door graph (Dijkstra on straight lines: entry of the area -> door -> arrival ...)
     t_recs, t_ens = placed[tk][0], placed[tk][1]
@@ -2488,7 +2488,7 @@ def build_event_areas(sp):
         mats = material_spots(areas[k].get('materials'), [p for p in spots if p not in taken and all(dd(p, d) >= EXIT_KEEP for d in doors_k)])
         # I-423 (user review 11-12-2026): layout «materials» [[x, y]...] pins the material spots in order (same items, other place)
         if lay.get('materials'):
-            mats = [tuple(lay['materials'][j]) + tuple(m[2:]) if j < len(lay['materials']) else m for j, m in enumerate(mats)]
+            mats = [tuple(lay['materials'][j]) + tuple(m[2:]) if j < len(lay['materials']) and lay['materials'][j] else m for j, m in enumerate(mats)]  # null = the rule's spot
         placed.append((recs, ens, chests, mats))
     # target point, route left (straight lines, as build_multi) and parts left to the target
     t_recs, t_ens = placed[tk][0], placed[tk][1]
