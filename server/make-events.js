@@ -1000,6 +1000,9 @@ function genMapOf(q, stageId, look) {
   const roomCodes = [...new Set([...(q.thumbRoomCodes || []), ...(room ? ((q.wikiRoomCodes || {})[room] || []) : [])])];
   const entry = { stageId, world: q.worldId, name: q.name, room, roomCodes, target, targetId, level: q.level || 1,
     enemies: groups, treasures: [], rooms: 1 };
+  // material spots of a one-room generated map (record genMaterials [{materialId, n}], 14-12-2026: the khuxwiki infobox totals;
+  // gen_story_maps.py build_part places them, ceil(n / 2) spots each, as on the multi-area maps)
+  if (Array.isArray(q.genMaterials) && q.genMaterials.length) entry.materials = q.genMaterials.map((m) => ({ materialId: m.materialId, n: m.n }));
   if (lay) {
     entry.layout = { room: lay.room, start: lay.start, groups: lay.groups || [], target: lay.target || [], source: lay.source || null };
     if (lay.arena) entry.layout.arena = lay.arena;
