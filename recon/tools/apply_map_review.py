@@ -146,7 +146,7 @@ def weighted(pool, n):
     return out
 
 
-def apply_item(m, item, log, room_pool=None):
+def apply_item(m, item, log, room_pool=None, replace_rule=False):
     ch = item.get('changes') or {}
     notes = {mk['label']: mk.get('note') or '' for mk in item.get('marks', [])}
     # 1. spawn
@@ -242,9 +242,38 @@ def apply_item(m, item, log, room_pool=None):
     # 5. new chests / materials
     uid = 1 + max([c[4] for p in m['parts'] for c in p['chests']] + [t['rec'][5] for p in m['parts'] for t in p['teams']] +
                   [e[7] for p in m['parts'] for t in p['teams'] for e in t['members']] + [0])
+    newmats = [mk for mk in item.get('marks', []) if mk['change'] == 'new' and mk['kind'] == 'mat']
+    preset, mids = None, []
+    if replace_rule and newmats and any(p['mats'] for p in m['parts']):
+        # replaceRuleMaterials (14-12-2026): the quest's spots came from the rule (infobox totals, points picked by the generator) and the
+        # tester placed his own: his new spots replace the rule's, sharing the same totals; spots the review moved stay where he put them
+        moved = {(n['new']['part'], n['new']['x'], n['new']['y']) for n in ((item.get('changes') or {}).get('nodes') or []) if n.get('kind') == 'mat'}
+        totals = collections.Counter()
+        for k, p in enumerate(m['parts']):
+            for x in p['mats']:
+                if (k, x[0], x[1]) not in moved:
+                    totals[x[2]] += x[3]
+        n = len(newmats)
+        mids = [mid for mid, _ in totals.most_common()]
+    if replace_rule and newmats and any(p['mats'] for p in m['parts']) and mids:
+        slots = {mid: 0 for mid in mids}
+        for j in range(min(n, len(mids))):
+            slots[mids[j]] = 1
+        for j in range(n - sum(slots.values())):   # the rest in proportion to what is left per slot
+            mid = max(mids, key=lambda x: (totals[x] / (slots[x] + 1), -mids.index(x)))
+            slots[mid] += 1
+        # a material with no new spot (fewer new spots than materials) keeps its rule spots; the others' rule spots go
+        for k, p in enumerate(m['parts']):
+            p['mats'] = [x for x in p['mats'] if (k, x[0], x[1]) in moved or not slots.get(x[2])]
+        preset = []
+        for mid in mids:
+            k_ = slots[mid]
+            q, r = divmod(totals[mid], k_) if k_ else (0, 0)
+            preset += [(mid, max(1, q + (1 if j < r else 0))) for j in range(k_)]
+        log.append('rule materials replaced by %d tester spots (totals %s)' % (n, dict(totals)))
     pool = [x[2:] for p in m['parts'] for x in p['mats']]
     nnew = {'chest': 0, 'mat': 0}
-    if not pool:
+    if not pool and preset is None:
         want = collections.Counter(mk['area'] - 1 for mk in item.get('marks', []) if mk['change'] == 'new' and mk['kind'] == 'mat')
         if want and not room_pool:
             raise ValueError('new materials but the quest has none and no --mat-pool entry')
@@ -258,7 +287,7 @@ def apply_item(m, item, log, room_pool=None):
             m['parts'][part]['chests'].append([mk['mapX'], mk['mapY'], rw, look, uid])
             uid += 1
         elif mk['kind'] == 'mat':
-            mid, q = pool[nnew['mat'] % len(pool)] if pool else picks[part].pop(0)
+            mid, q = preset[nnew['mat']] if preset is not None else pool[nnew['mat'] % len(pool)] if pool else picks[part].pop(0)
             m['parts'][part]['mats'].append([mk['mapX'], mk['mapY'], mid, q])
         else:
             raise ValueError('new %s %s not supported' % (mk['kind'], mk['label']))
@@ -280,6 +309,8 @@ def main(argv=None):
     ap.add_argument('--snap', default='', help='label=x,y;... final positions for marks just off the walkable area (stageId:label=x,y)')
     ap.add_argument('--mat-pool', default='', help='json {stageId: {part: [[materialId, quantity, weight], ...]}} for quests without materials')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--replace-rule-materials', action='store_true',
+                    help='new material spots of the review replace the quest\'s rule-placed spots, sharing their totals')
     a = ap.parse_args(argv)
     if a.list:
         lst = json.load(open(a.list, encoding='utf-8'))
@@ -293,6 +324,8 @@ def main(argv=None):
                 args += ['--snap', e['snap']]
             if e.get('matPool'):
                 args += ['--mat-pool', rel(e['matPool'])]
+            if e.get('replaceRuleMaterials'):
+                args.append('--replace-rule-materials')
             if a.dry_run:
                 args.append('--dry-run')
             main(args)
@@ -327,7 +360,7 @@ def main(argv=None):
             if (sid, n['node']) in snap and not n.get('members'):
                 n['new']['x'], n['new']['y'] = snap[(sid, n['node'])]
         log = []
-        m = apply_item(model(raw, stg, parts), it, log, pools.get(str(sid)))
+        m = apply_item(model(raw, stg, parts), it, log, pools.get(str(sid)), a.replace_rule_materials)
         st, pb = write(m, raw[0])
         if len(pb) != len(parts):
             raise ValueError('part count changed')
