@@ -1,0 +1,137 @@
+{
+ "installer": [
+  {
+   "id": "installer-0.2.21",
+   "kind": "installer",
+   "version": "0.2.21",
+   "date": "2026-12-12T15:08Z",
+   "text": "**Dark Road BP**\n• Next to the Jewels button of a save there is now a purple **Dark Road BP** button: set the BP of that save, like Jewels. It is enabled once the save has started Dark Road."
+  },
+  {
+   "id": "installer-0.2.20",
+   "kind": "installer",
+   "version": "0.2.20",
+   "date": "2026-12-12T09:06Z",
+   "text": "**Fixed: closing on Android 14 and newer**\n• **Android 14 and newer:** the game no longer closes after the Dark Road tutorial or when you switch to another app.\n• **Dark Road:** a fixed Dark Road file is now picked up before Play (Xehanort's face in the tutorial Results)."
+  },
+  {
+   "id": "installer-0.2.19",
+   "kind": "installer",
+   "version": "0.2.19",
+   "date": "2026-12-11T21:27Z",
+   "text": "**Ready for Dark Road**\n• **Dark Road:** before Play the installer prepares the Dark Road files the game needs, so **KHDR START** works (on Android 10 and older it asks once for storage access).\n• **Saves:** each save shows its Dark Road level too (**DR LV**), and **New game** reminds you that every new save starts Dark Road from the beginning."
+  },
+  {
+   "id": "installer-0.2.18",
+   "kind": "installer",
+   "version": "0.2.18",
+   "date": "2026-12-10T10:05Z",
+   "text": "**Settings › Game: clearer note**\n• «Changes apply from the next Play.» is now written once, in gold at the top, instead of under every setting."
+  },
+  {
+   "id": "installer-0.2.17",
+   "kind": "installer",
+   "version": "0.2.17",
+   "date": "2026-12-10T09:56Z",
+   "text": "**Japanese voices: a shorter title**\n• **Settings › Japanese voices** has a shorter title that fits on phones. The voices play in special attacks and in the Medal detail."
+  },
+  {
+   "id": "installer-0.2.16",
+   "kind": "installer",
+   "version": "0.2.16",
+   "date": "2026-12-10T09:49Z",
+   "text": "**New setting: Japanese voices in special attacks**\n• **Settings › Japanese voices** (off by default): Special Attacks play the voice lines of the Japanese game. Off: no voices, as in the worldwide game."
+  },
+  {
+   "id": "installer-0.2.15",
+   "kind": "installer",
+   "version": "0.2.15",
+   "date": "2026-12-09T16:30Z",
+   "text": "**New start save: ENDGAME**\n• **New game › ENDGAME**: every story quest 1-979 cleared with its rewards (level 296, Jewels, keyblades, titles), the campaign gifts waiting in Presents, and only the 3 starting medals, so you build your own collection with the Shop and the Moogle Shop. Proud Mode, events, raids, Coliseum and Union Cross start from zero.\n• Your existing saves are not touched."
+  },
+  {
+   "id": "installer-0.2.14",
+   "kind": "installer",
+   "version": "0.2.14",
+   "date": "2026-12-08T21:28Z",
+   "text": "**Fixed: the first Play**\n• Tapping **Play** while the game was still open (or right after **Check for updates**) needed a second tap. Now the first Play starts the game."
+  },
+  {
+   "id": "installer-0.2.13",
+   "kind": "installer",
+   "version": "0.2.13",
+   "date": "2026-12-04T13:18Z",
+   "text": "**Free AP refill**\n• **Free AP refill** (Settings, under Full screen): refilling AP costs 0 Jewels instead of 100. **Off by default**, for the original experience.\n• **Fix:** on some phones the server could stop at start («Starting the server…» forever)."
+  },
+  {
+   "id": "installer-0.2.11",
+   "kind": "installer",
+   "version": "0.2.11",
+   "date": "2026-12-04T09:53Z",
+   "text": "**A new home and new Credits**\n• **News**, **Credits** and **Settings** are three tiles resting on the castle roofline, so the saves get more room.\n• The **saves list scrolls inside its own box**, and every save card has the same height.\n• A brand new **Credits** page in the style of our website: thethiny's golden card, the friends of the restoration, the ReLux Team, our Dandelions of testing and a message to the community."
+  },
+  {
+   "id": "installer-0.2.10",
+   "kind": "installer",
+   "version": "0.2.10",
+   "date": "2026-12-02T08:30Z",
+   "text": "**Settings close with an X**\n• Settings now close with a round **X at the top right**, instead of a Close button at the bottom of the long panel. Thanks **Mufi (Mufyaki)** for the idea!\n• **Credits** wears the purple-pink colours of the Credits banner."
+  },
+  {
+   "id": "installer-0.2.9",
+   "kind": "installer",
+   "version": "0.2.9",
+   "date": "2026-12-01T18:06Z",
+   "text": "**Full screen on more phones**\n• **Settings › Full screen** now works on more phones: on some Android 17 phones (Pixel 6a, Galaxy S23 Ultra) the game stayed at 16:9 with a black bar on the right. Thanks **JCastro** and **sjorakh14** for the reports!\n• **Credits:** welcome to our new «Dandelions of testing»: **Chunchunmaru**, **JCastro**, **Mufi (Mufyaki)**, **NanoCupcakes**, **O_Rob_IV**, **sjorakh14**, **Vincent Morietti (Sean)** and **WizardOfCerne**!"
+  },
+  {
+   "id": "installer-0.2.8",
+   "kind": "installer",
+   "version": "0.2.8",
+   "date": "2026-11-27T11:02Z",
+   "text": "**Whale badge** 🐋\n• **Manage › Jewels** now warns that the game is balanced for free to play and VIP. Changing the Jewels marks that save, and every copy of it, **forever** with the **Whale** badge.\n• The whale icon appears next to the save name, and Manage shows how many times the Jewels were changed and since when.\n• **Credits:** the Re-Union X Project team comes first, as on the website; our testers are the **«Dandelions of testing»**. Welcome **emestus**!"
+  },
+  {
+   "id": "installer-0.2.7",
+   "kind": "installer",
+   "version": "0.2.7",
+   "date": "2026-11-25T14:27Z",
+   "text": "**Switching saves works on the first tap**\n• **Switching save with the game still open** now works on the first tap: before, the first **Play** on another save did nothing.\n• **Credits:** welcome to our new testers **D3ADLY** and **numnums**! **Drybomber** now also appears among the ReLux Team members, as on the website."
+  },
+  {
+   "id": "installer-0.2.6",
+   "kind": "installer",
+   "version": "0.2.6",
+   "date": "2026-11-25T13:51Z",
+   "text": "**Fixes for new players**\n• No more crash right after entering your name: a new player now downloads the game data before the tutorial.\n• The first **KHUX START** goes straight to the **Download** prompt (before, «Game data has been updated» sent you back to the title once).\n• No more crash on **«Try it now»** of the «Powerful Medals Pt. 1» popup after the tutorial draw.\nTested from a clean install through the whole tutorial to the home screen, and with existing saves."
+  },
+  {
+   "id": "installer-0.2.5",
+   "kind": "installer",
+   "version": "0.2.5",
+   "date": "2026-11-24T14:18Z",
+   "text": "**Full screen fix**\n• The **Full screen** option no longer stretches the artwork.\n• Welcome to our new testers **Bepporn** and **Pizzino Ossicino-Cristian** in the Credits!"
+  },
+  {
+   "id": "installer-0.2.4",
+   "kind": "installer",
+   "version": "0.2.4",
+   "date": "2026-11-12T18:36Z",
+   "text": "**Credits: the testers**\n• The Credits have a new **Testers** section with the names of our testers."
+  },
+  {
+   "id": "installer-0.2.3",
+   "kind": "installer",
+   "version": "0.2.3",
+   "date": "2026-11-12T15:42Z",
+   "text": "**Fixed: restart after typing your name**\n• The game no longer restarts when the keyboard closes after typing your name (tablets, emulators with a PC keyboard). Thanks to the first tester report!\n• The test save's player name is now «Player»."
+  },
+  {
+   "id": "installer-0.2.2",
+   "kind": "installer",
+   "version": "0.2.2",
+   "date": "2026-11-12T14:40Z",
+   "text": "**First test build**\n• Play on a modern Android phone, no PC needed: the first build of the easy installer goes to a small group of testers.\n• Your saves live in the installer: rename, copy, export and import them.\n• New game data arrives from **Settings → Game data → Check for updates**."
+  }
+ ]
+}

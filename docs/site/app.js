@@ -127,21 +127,23 @@
     return html + (list ? '</ul>' : '');
   }
   function foot(u, p) {
+    if (u.kind === 'installer') return '<div class="up-foot"><span class="up-id">Easy installer ' + esc(u.version) + '</span></div>';
     if (u.from) return '<div class="up-foot"><span class="up-id">Before the release notes: a summary of the week\'s work</span></div>';
     return '<div class="up-foot">' + (p.size ? '<span class="up-size">' + esc(p.size) + '</span>' : '') + '<span class="up-id">Package ' + esc(u.id) + '</span></div>';
   }
   function longDate(d) { return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
   function latestCard(u) {
     var p = parse(u), d = new Date(u.date);
-    return '<article class="up-latest"><div class="up-lhead"><span class="up-ribbon">LATEST UPDATE</span><span class="up-ldate">' + esc(longDate(d)) + '</span></div>'
+    return '<article class="up-latest' + (u.kind === 'installer' ? ' up-inst' : '') + '"><div class="up-lhead"><span class="up-ribbon">' + (u.kind === 'installer' ? 'LATEST: EASY INSTALLER ' + esc(u.version) : 'LATEST UPDATE') + '</span><span class="up-ldate">' + esc(longDate(d)) + '</span></div>'
       + '<h3 class="up-ltitle">' + esc(p.title) + '</h3><div class="up-body">' + body(p.lines) + foot(u, p) + '</div></article>';
   }
   function item(u) {
     var p = parse(u), d = new Date(u.date), from = u.from ? new Date(u.from) : null;
     var day = from ? '<span class="up-day up-week"><b>' + from.getUTCDate() + '–' + d.getUTCDate() + '</b><i>' + MONTHS[from.getUTCMonth()].slice(0, 3) + (from.getUTCMonth() !== d.getUTCMonth() ? '–' + MONTHS[d.getUTCMonth()].slice(0, 3) : '') + '</i></span>'
       : '<span class="up-day"><b>' + d.getUTCDate() + '</b><i>' + DAYS[d.getUTCDay()] + '</i></span>';
-    return '<li' + (from ? ' class="up-msli"' : '') + '><details class="up-item' + (from ? ' up-ms' : '') + '"><summary>' + day
-      + '<span class="up-head">' + (from ? '<span class="up-pill">PROGRESS REPORT</span>' : '') + '<span class="up-title">' + esc(p.title) + '</span>' + (p.sum ? '<span class="up-sum">' + esc(p.sum) + '</span>' : '') + '</span>'
+    var inst = u.kind === 'installer';
+    return '<li' + (from ? ' class="up-msli"' : inst ? ' class="up-instli"' : '') + '><details class="up-item' + (from ? ' up-ms' : inst ? ' up-inst' : '') + '"><summary>' + day
+      + '<span class="up-head">' + (from ? '<span class="up-pill">PROGRESS REPORT</span>' : inst ? '<span class="up-pill up-pill-inst">EASY INSTALLER ' + esc(u.version) + '</span>' : '') + '<span class="up-title">' + esc(p.title) + '</span>' + (p.sum ? '<span class="up-sum">' + esc(p.sum) + '</span>' : '') + '</span>'
       + '<span class="up-chev" aria-hidden="true"></span></summary><div class="up-body">' + body(p.lines) + foot(u, p) + '</div></details></li>';
   }
   var upAll = [], upShown = 0, upMonth = '', UP_PAGE = 12;
@@ -166,9 +168,11 @@
   // site/milestones.json: {milestones: [{id, from, date, text}]}: weekly progress reports of the weeks before the
   // release notes started (13 November 2026), merged into the same timeline
   var getJson = function (url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { return r.json(); }); };
-  Promise.all([getJson('site/updates.json'), getJson('site/milestones.json').catch(function () { return {}; })]).then(function (res) {
+  // site/installer.json: {installer: [{id, kind: "installer", version, date, text}]}: updates of the easy installer
+  var none = function () { return {}; };
+  Promise.all([getJson('site/updates.json'), getJson('site/milestones.json').catch(none), getJson('site/installer.json').catch(none)]).then(function (res) {
     var data = res[0];
-    upAll = ((data && data.updates) || []).concat((res[1] && res[1].milestones) || [])
+    upAll = ((data && data.updates) || []).concat((res[1] && res[1].milestones) || [], (res[2] && res[2].installer) || [])
       .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
     doc.getElementById('updates-list').innerHTML = '';
     upMore();

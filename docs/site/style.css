@@ -393,3 +393,11 @@ h1,h2,h3,.ttl,.tab,.tabs,.tag,.btn,.big,.brand{font-family:var(--font)}
 .up-week b{font-size:15px;padding-top:3px}
 .up-pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;color:#fff;background:var(--t-campaign);border-radius:3px;padding:1px 8px;margin-bottom:3px}
 .up-week i{font-size:10px;letter-spacing:0}
+/* easy installer updates: orange, like the help banner */
+.up-inst.up-item{border-color:#b8742a;background:linear-gradient(90deg,rgba(255,154,59,.16),var(--row) 40%)}
+.up-inst.up-item:hover,.up-inst.up-item[open]{border-color:#ffb347}
+.up-instli:before{background:#ffb347!important;box-shadow:0 0 0 3px var(--inner),0 0 8px rgba(255,179,71,.6)!important}
+.up-inst .up-day{border-color:#ffb347}
+.up-pill-inst{background:#d8701a}
+.up-latest.up-inst{border-color:#ffc27a;background:linear-gradient(#7a4a16,#0f3a5c 140px)}
+.up-latest.up-inst .up-ribbon{background:#d8701a}

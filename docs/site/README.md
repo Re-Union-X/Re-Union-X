@@ -11,6 +11,7 @@ within a minute or two. Nothing to build.
 | `app.js` | Tabs (by address hash, e.g. `#status`), status list, gallery and lightbox |
 | `status.json` | **The facts of the Status section** |
 | `updates.json` | **The Updates section**: one entry per published update, newest first (generated with the release notes, never by hand) |
+| `installer.json` | Updates of the easy installer (written by hand in public form: no APK, install steps or tester channels), shown in orange |
 | `milestones.json` | Weekly progress reports of 6 October - 12 November 2026, before the release notes started (static) |
 | `gallery.json` + `gallery/` | **The Gallery** |
 
