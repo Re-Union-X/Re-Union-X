@@ -1,0 +1,324 @@
+{
+ "updates": [
+  {
+   "id": "2026-12-14.1704",
+   "date": "2026-12-14T16:08Z",
+   "text": "**Materials in 305 more rebuilt event quests**\nThe original run videos show materials to pick up in every room of an event quest, not only in the quests that ask you to «Collect all materials». 305 rebuilt event quests had none: they now have the material totals of the original quest, spread over all their rooms. The spots are placed by our map rules, not read from footage yet: if you know where they were, the map review sheet is the way to tell us.\n\nSmall download."
+  },
+  {
+   "id": "2026-12-14.1619",
+   "date": "2026-12-14T15:23Z",
+   "text": "**Calling All Treasure Hunters! and Hide and Seek with Alice!: three maps rebuilt from the original footage**\n• **A Collection of Treasures & Materials Pt. 7**: the right rooms at last. You start in the Morning Dew Grove Clearing, climb the flower to the Upper Level (the leaves map), and come back for the Growth Egg. Materials in both rooms.\n• **A Collection of Treasures & Materials Pt. 9**: all 8 rooms of the original. The Bazaar is the hub again, with its doors to the Guard Quarters, the Guard Station, the Merchant's Dwelling, the Abandoned Building and the Storehouse (the five chests). Materials in every room.\n• **Hide-and-Seek with Alice: Legendary**: the dusk Garden Maze, the original start, teams, chests and materials. The Cheshire Cat and Alice are back with their lines, and the hollow trunk opens onto the maze.\nThanks to Drybomber for the report and the reviews.\n\n**Prize chests**\nIn 41 rebuilt event quests, the prize chests were served as special gauge chests. They are prize chests again, with the original contents: a Moogle and a chance of Huey, Louie or Dewey.\n\nSmall download."
+  },
+  {
+   "id": "2026-12-14.1034",
+   "date": "2026-12-14T09:39Z",
+   "text": "**Score Big for Attack Boosts!: the map is a hub again, as in the original**\nThe High Score Challenge «Score Big for Attack Boosts!» (July 2016) had its rooms in a chain, and area 3 used the night version of the Hollow Tree. Its map has been rebuilt from footage of the original 2016 event: the Dark Forest Entrance is the hub again, with its doors to the Hollow Tree, the Depths, the Jaws of the Crocodile and the Dwarf's Cottage, and every area leads back to it. Area 3 is now the daytime Hollow Tree. Thanks to Drybomber for the report and the review.\n\n**Score Ranking Results no longer crashes the game**\nAfter a High Score Challenge reached a new reward threshold, the «Score Ranking Results» popup could open on the home screen, and its OK button closed the game. The popup now opens in the High Score Challenge Rankings screen, as in the original. Rewards were already sent to your Presents, so nothing was lost.\n\nSmall download."
+  },
+  {
+   "id": "2026-12-13.1421",
+   "date": "2026-12-13T13:26Z",
+   "text": "**Moogle O' Glory: the Kupo quests drop their materials again**\nIn Special → «Get the Moogle O' Glory and level it up, kupo!», every enemy of Kupo Seeds, Kupo Leaves, Kupo Blossoms and Kupo Dew Drops now drops that quest's Kupo material (x1 or x2), as in the original. The fix was announced on 10 December, but the quest maps that carry the drops had not been rebuilt, so the enemies still dropped nothing. Moogle O' Glory can now be levelled past LV 23.\n\nSmall download."
+  },
+  {
+   "id": "2026-12-12.2307",
+   "date": "2026-12-12T22:11Z",
+   "text": "**New ENDGAME saves open x3 right away**\nA new save made with New game → ENDGAME showed «Let's play KINGDOM HEARTS Union Cross!» when its first stop was x3 [ex tres], and sent you to KHUX first: the save did not count the KHUX tutorial as done. New ENDGAME saves now do, and x3 opens directly. ENDGAME saves you already made are fine after one visit to KHUX.\n\nSmall download, about 5 MB."
+  },
+  {
+   "id": "2026-12-12.2232",
+   "date": "2026-12-12T21:37Z",
+   "text": "**Dark Road fixes**\n• **Crash at the Dark Road home:** entering Dark Road after KHUX START or x3 in the same game session could close the game as soon as the Dark Road home appeared. Fixed. After this update the game downloads its data once more on the first KHUX START or KHDR START (tap **Download**): that download is what repairs it.\n• **Tutorial Results:** Xehanort now has both legs on the Results screen of the first Dark Road battle.\n\n**PvP notice**\nCorrected: each PvP week asks for its own Keyblades. Without the ones of the current week the PVP card shows «No event is being held.»; from Story Quest 761 there is a week that only asks for Starlight, so everybody can play. «You cannot participate yet.» means no Spirit (you get one after Story Quest 14).\n\nThe download is about 233 MB: it is the whole Dark Road file of the game again (same size, new content)."
+  },
+  {
+   "id": "2026-12-12.1559",
+   "date": "2026-12-12T15:08Z",
+   "text": "**Event map fixes from Drybomber's review**\nThanks to **Drybomber**, who went through the generated event maps one by one and sent a full review. It is applied to 17 quests:\n• **Calling All Treasure Hunters!** Pt. 1-6, 8 and 10\n• **Try the High Score Challenge!**\n• **Daily Challenges, Daily Prizes!** (6 quests)\n• **Hide and Seek with Alice!** Pt. 1-2\n\nWhat changes there: start points, enemy groups (caution, hidden and patrolling groups), chest prizes and their look, many more material spots and fewer unreachable ones, area exits and arrivals.\n• **Chests you could not open:** a chest placed just off the path could be walked on but not opened. Every reviewed chest now sits on a spot where the original maps put chests (or enemy groups), so all of them open.\n• Pt. 7 and Pt. 9 of Calling All Treasure Hunters! are not changed yet: they need different rooms, coming later.\n\n**PvP notice**\nThe PvP notice now says when PvP opens: from about Story Quest 750 (always from 751), with the Keyblades Three Wishes, Sleeping Lion and Darkgnaw, and a Spirit. Without them the game shows «You cannot participate yet.»\n\nThe download is about 55 MB."
+  },
+  {
+   "id": "2026-12-12.0958",
+   "date": "2026-12-12T09:05Z",
+   "text": "**Dark Road fixes**\n• **Tutorial Results:** Xehanort's face is no longer covered by a black band on the Results screen of the first Dark Road battle (the tutorial reads the Dark Road files of the game before any download; the picture he needs there is fixed).\n• Already past the tutorial? Nothing to replay: the World Battle Results were already right.\n\nThe download is about 233 MB: it is the whole Dark Road file of the game again (same size, new content)."
+  },
+  {
+   "id": "2026-12-11.2144",
+   "date": "2026-12-11T21:26Z",
+   "text": "**New: Dark Road**\n• **KHDR START** on the title screen opens **Dark Road** again, played with the content of its final offline version (Ver. 5.0.1): the whole story (105 Quests to the ending), the original tutorial and cutscenes, and the World Battles of Agrabah, Wonderland and Scala ad Caelum.\n• You grow with the **BP** of World Battles: Level Up in Stats, cards and items in the Shop, Crafting, Album bonuses, 5 accessory slots. Like Ver. 5.0.1 there is no Draw, Missions, Events, Presents, Jewels, Tickets or BP over time.\n• Your Dark Road progress is kept in your save: a new save starts Dark Road from the beginning.\n• Read the in-game Notice «Dark Road» for the details.\n\nThis update is bigger than usual (about 615 MB): it carries the Dark Road data."
+  },
+  {
+   "id": "2026-12-11.1129",
+   "date": "2026-12-11T10:35Z",
+   "text": "**Fixed: generated event maps**\n• **Chests and materials behind the target:** in some quests a chest or material spot stood past the target, so touching the target ended the quest before you could reach it (e.g. «Be Our Guest!» Quest 1, thanks m). 26 quests fixed: chests and materials now stand before the target, split enemy teams stand together again, a wrong exit in Feat of Strength is back on the stairs, and the Neoshadows of Larxene VIII / Vexen IX are single enemies.\n• **Map review sheet:** a new sheet shows the map of every generated event quest, so you can check them without playing them all.\n\n**Fixed: missions and Special quests**\n• **Beginner Missions:** «Complete special quest for EXP Medals of all attributes x 5» now counts the EXP & Evolve Medals quests too, and «... materials for all Keyblades x 5» is completed once your Story passes May 25, 2018 (those quests no longer exist then).\n• **Special Catalog:** old Special quests that the original game replaced (old EXP, Evolve and Munny Medals quests, Daily Challenge: Cid, Skill EXP, Moogle O' Glory weekend) can now be kept and played, with their crowns and rewards. Players who start late could never play them before.\n\n**Changed: draw odds**\n• About 260 more Deals use odds **deduced** from the original «Draw Probabilities» pages of Deals of the same period and kind (2018-2021). Their Probabilities page says «deduced»."
+  },
+  {
+   "id": "2026-12-10.2109",
+   "date": "2026-12-10T20:48Z",
+   "text": "**New: x3 [ex tres]**\n• The **x3** button on the title screen works again: Classic Kingdom with its mini-games, scores, totals, rankings and the Limited-Time Challenge goals.\n• Your first clear of each Classic Kingdom game sends **600 Jewels** to your Presents.\n• «How to Play» shows the original help of each game.\n• Online features (Community, product codes) stay off: there is no other player to meet.\n\n**Fixed**\n• **Moogle O' Glory stuck at LV 23:** the Kupo quests now drop their Kupo materials every time, so the keyblade can be upgraded to the end. Thanks to the tester who reported it.\n• **Holiday Draw Tickets Deal x10:** the SN++ Illustrated Santa Sora guarantee works (it said «not reproduced yet»). Thanks m.\n• **Draws:** 7★ Medals could never drop outside the guarantee in many Deals and Ticket Draws. About 60 banners now use the **original odds**, read from the in-game «Draw Probabilities» pages (archived pages and players' videos). The Probabilities page of each banner says whether its odds are original or reconstructed.\n\nThis update downloads about 55 MB in the game."
+  },
+  {
+   "id": "2026-12-10.1032",
+   "date": "2026-12-10T09:49Z",
+   "text": "**Fixed**\n• **Event quests out of order** («Find the Way to Alice & Cheshire Cat!»: Through the Maze Pt. 1, 10, 11, 2...): every event now lists its quests in the original order. Thanks Drybomber.\n• **PvP point prizes paid many times:** reaching a point prize (for example «PvP: 300 points») sent the same present up to 32 times. It is now paid once. Presents you already received stay yours.\n\n**New: Japanese voices in Special Attacks** (optional, off by default)\n• With the new setting «Japanese voices in special attacks» about a hundred Special Attacks play the **voice lines of the Japanese game**. The worldwide game had none, so with the option off nothing changes.\n• Medals whose Japanese Special Attack had an animation of its own (SN++ FF7R Cloud, HD Aced, HD Sora and many more) show that animation with the option on.\n• A voice belongs to its character: medals that borrow another character's animation stay silent.\n• Opening the **Medal detail** plays the medal's voice line in the background, as in the Japanese game.\nThanks dc__strawhat and Roboloid's voice box for identifying the medals.\n\nThis update downloads about 390 MB in the game."
+  },
+  {
+   "id": "2026-12-09.2016",
+   "date": "2026-12-09T19:22Z",
+   "text": "**Fixed**\n• **Classic Goofy Event!, Quest 2 (Intermediate):** «Defeat the target enemy within 1 turn» no longer needs the whole quest cleared in one turn. Thanks Drybomber.\n\n**Changed**\n• **Beginner's Guide on phones:** a compact layout for small screens, like the catalogs."
+  },
+  {
+   "id": "2026-12-09.1853",
+   "date": "2026-12-09T17:57Z",
+   "text": "**New: Beginner's Guide** (home, right side)\n• A brand-new guide for new players: a welcome, **4 first steps** (Story, Medals, Power up, Jewels) and a tile for every part of the game (battles, Shop, Special quests, events, raids, Union Cross, Coliseum, Avatar Boards, Moogle Shop).\n• Each page explains it in a few simple lines, with the **game's original tutorial pictures**. BACK returns to where you were.\n\n**Changed: Credits** (MENU › Other › Credits)\n• Same look as the Credits of Re-Union X: cards for the team, thethiny, the friends of the restoration, the testers and the community."
+  },
+  {
+   "id": "2026-12-09.1748",
+   "date": "2026-12-09T16:52Z",
+   "text": "**Fixed**\n• **The game sometimes closed a few seconds after Play** (back to the Re-Union X screen): at start the server waited for GitHub and gave up when it answered slowly, even with all the game data already there. Now it only waits when the game really needs data.\n• **ENDGAME save: no player on the home screen.** The new ENDGAME saves have the base avatar, and the ones already created get it at the next start."
+  },
+  {
+   "id": "2026-12-09.1723",
+   "date": "2026-12-09T16:29Z",
+   "text": "**Fixed**\n• **Adamantite Ore Challenge thumbnails:** each quest shows the room it is played in. Thanks Drybomber.\n• **Keyblade Materials quests:** their maps have their material spots again; materials worth 0 Munny can no longer be sold.\n• **Continue with fewer than 100 Jewels** is refused, as in the original game.\n\n**New: Moogle Shop as in the original**\n• Opens with **Ver. 3.4.0** (after story quest 881) and sells the **original lineups** of your story period, from the September 2019 list to the last list of February 2021 (all seven Gems, Skill Medals, Kyroo).\n• Sales, VIP weeks and **Trait Medals** appear in their original weeks; Weekly Jewels Extravaganza offers need the **VIP benefit** of the week.\n• After the story the last list stays open, the five best traits cost **1,000 Jewels**, and a new **Universal Trait Medal** (100 Jewels, not original) gives a trait and a dot to any Medal.\n\n**Changed: Weekly Missions for one player**\n• The original goals were party totals (up to 30 players). Now: **1 / 5 / 15 Raid Bosses**, **4 / 8 / 16 Union Cross quests**, **0.5 / 5 / 10 / 30 million Lux** a week. Completing them all still gives the VIP benefit.\n\n**Changed:** the Special quest maps were rebuilt: a target may stand elsewhere in its room. Please report anything out of place.\n\n**New start save: ENDGAME**: New game › ENDGAME starts with the story 1-979 cleared and its rewards, the campaign gifts in Presents, and only the 3 starting medals. It replaces the TEST SAVE."
+  },
+  {
+   "id": "2026-12-09.1005",
+   "date": "2026-12-09T09:12Z",
+   "text": "**Fixed**\n• **Marluxia B «Merciless Thorns» used the Spark Dash animation:** it now plays its own animation. Thanks Drybomber.\n• **Boss almost off-screen** («Org XIII Event: Number 12, Larxene!», Quest 13/13, Behemoth at the right edge of the corridor): see the rebuilt event maps below. Thanks Drybomber.\n\n**Changed: Special Attack and Supernova animations**\n• Every Special Attack and every Supernova now uses its **original animation**, as in the last version of the global game (from the game data shared by the ReLux Team). About 900 Special Attacks that borrowed another attack's animation now have their own, and each Supernova has its own animation again.\n• In that last version the lower levels of some older Special Attacks use the animation of their higher level, with more hits (for example Spark Dash deals 4 hits): the Medal text says so. The total damage does not change.\n• «Blooming Shine +6» and «Invoked Flame +6» keep a different effect picture: their original effect is lost.\n\n**Changed: rebuilt event maps** (event quests whose original map is lost)\n• The target no longer waits in the farthest corner of the room: it stands where the original maps of that room usually put their teams, in the far half of the way. This moves the target in about half of the rebuilt event quests.\nPlease report a target or enemy that looks out of place (a screenshot helps).\n\nThis update is bigger than usual because of the new animations."
+  },
+  {
+   "id": "2026-12-08.2151",
+   "date": "2026-12-08T20:58Z",
+   "text": "**Fixed**\n• **«Here Comes Santa Sora»:** the result screen crashed and the Medal List showed «unloading» placeholder medals. The quest now drops the real Christmas Sora medals, and the broken copies already in your save turn into Christmas Sora medals at the next start. Two medals of another event had the same problem and are fixed too. Thanks Drybomber.\n• **«A server error has occurred (200 ERROR :76)» when buying a deal near the medal limit:** you can now buy while you are under your storage + 50, as the game says (for example 3044 / 3000 with a 10-medal deal). Thanks sjorakh14.\n• **Chests piled in one corner** («Feat of Strength», Curious Room): chests now use the spots where the original maps of that room put theirs. Thanks Drybomber.\n\n**Changed: rebuilt event maps** (event quests whose original map is lost)\n• Exits sit on the room's real doors more often: when the original maps have a door toward the next room, it is used even where we could not tell how to reach it.\n• Ledges and side areas that the original maps use are now part of the map: enemies, chests and materials spread over the whole room instead of crowding one part.\nPlease report any exit that looks wrong (a screenshot in front of the right door helps)."
+  },
+  {
+   "id": "2026-12-08.1512",
+   "date": "2026-12-08T14:16Z",
+   "text": "**Fixed**\n• **Evolving Chip, Dale and other stackable medals:** when you already owned the evolved medal, the result screen showed an empty grey «No. 0» medal (the medal itself was fine in the Medal List). The result now shows the evolved medal. Thanks Yozora Leonstrife for the report and the video.\n\nNo new game data to download this time."
+  },
+  {
+   "id": "2026-12-08.1441",
+   "date": "2026-12-08T13:47Z",
+   "text": "**Fixed**\n• **«A server error has occurred (200 ERROR :199)» after the login bonus:** on Mondays the weekly PvP «Congratulations!» parade failed to open. One of the generated top 10 players could wear 6 accessories, one more than the game accepts. The parade now opens.\n• **Faster results after a quest or a Union Cross room:** the end-of-battle answer is computed about three times faster, so the wait after a clear is shorter on phones.\n\nNo new game data to download this time."
+  },
+  {
+   "id": "2026-12-08.1316",
+   "date": "2026-12-08T12:22Z",
+   "text": "**Fixed**\n• **Union Cross connection error after a clear:** on phones the room dropped with a connection error (1040) a few seconds after every Union Cross clear. The multiplayer emulator now runs on its own thread and keeps answering while the clear rewards are computed.\n• **Union Cross result screen:** the first panel after a clear no longer says «Raid Boss Defeated!». It is now the original 2018 worldwide panel (Lux and level only).\n• Union Cross Catalog, event Details on phones: the banner «Keep» and «Remove» buttons are aligned.\n\nThe game downloads a small resource update at the next start."
+  },
+  {
+   "id": "2026-12-07.2128",
+   "date": "2026-12-07T20:38Z",
+   "text": "**New**\n• **Union Cross is back (solo rooms):** 1,038 quests from 170 original events, on their original maps with their enemies, chests and rewards. Banners replay at their original weekday and time on your clock. Find them in the **Union Cross Catalog** (Game Catalog), keep a whole event or a single banner from its Details page.\n• **Cross Boards:** 1,047 original boards with their pictures, paid in Cross Coins. Cells unlock the original chat phrases.\n• **Generated event maps:** rooms in the original order, portals with the dark vortex, exits on real doors, chests and teams spread out. Pretenders hide in chests, as in the original.\n• **Event Catalog:** new RECONSTRUCTION filter (original data / reconstructed / generated maps).\n• **Catalog search** finds event and board names, with or without accents.\n\n**Fixed**\n• A kept event shows one card per quest set, and its Event Boards win over the Story week's set.\n• Beginner missions count event quest, Special quest and Coliseum clears.\n• Booster descriptions show the effect, not the bracket name.\n• Thunder overlay on wide screens: kept as in the original client (tester report).\n\nThe Notices explain what differs from the original."
+  },
+  {
+   "id": "2026-12-04.1716",
+   "date": "2026-12-04T16:23Z",
+   "text": "**New**\n• **Proud+ Quests are back:** Power, Speed and Magic, 16 quests each (LV 45 to LV 500), on their original maps with the original objectives and rewards. They follow your Story week from April 2016 to August 2019; after that you can keep them from the Event Catalog.\n• **Timeless River Mickey:** clear any **LV 140** Proud Quest and the Medal of the 2016 «Proud Quest Event!» arrives in your Present Box (once).\n• **Adamantite Ore Challenge is back:** 9 keyblades, 5 quests each, on their original maps (2016-2018 rotation, then you can keep them in Special). Equip the right keyblade for the third objective.\n• **Tutorials in English:** Union Cross, Medals & Traits and Passive Effects pages, rebuilt from the Japanese pages.\n\n**Fixed**\n• First-clear Medals now come with their skill (e.g. Story Quest 120 «Killing Time Pt. 6»: Scrooge with Attack Boost I). Medals already received keep no skill.\n\nThe Notices explain what differs from the original."
+  },
+  {
+   "id": "2026-12-04.1400",
+   "date": "2026-12-04T13:04Z",
+   "text": "**New**\n• **Free AP refill** (Settings, under Full screen): refilling AP costs **0 Jewels** instead of 100. It is **off by default**, for the original experience. It needs this package; switching it on or off makes the game download its data once.\n• **Seasonal Deals:** the Notices now say that Spooky Cookies, Holiday Draw Tickets and Moogle Points Deals can share the Shop (one balance)."
+  },
+  {
+   "id": "2026-12-04.1330",
+   "date": "2026-12-04T12:41Z",
+   "text": "**New**\n• **VIP weekly quests, Dec. 2020 – Feb. 2021:** every week now has the quests and rewards of the original game data, with their banners (VIP! Gems, the Christmas Holiday Draw Tickets quests, the VIP! Moogle Points Quest).\n• **Seasonal currencies:** Spooky Cookies, Holiday Draw Tickets and Moogle Points are now one balance, as in the original. Every reward shows its own original icon and name, and the seasonal Deals can share the Shop. Your old counters are added together.\n\n**Fixes**\n• **Evolve crash:** evolving a medal in your deck when the new cost goes over your equipment cost limit crashed the game. You now get the original «You will exceed your equipment cost. Do it anyway?» popup. Thanks aryna!\n• **Unequip:** removing a medal now also takes it out of Keyblade sub-slots and PvP setups, and the «Remove all following Medals?» list shows every place it is in.\n• **Keyblade levels:** values above +35 now follow the original 2021 data (Equipment multiplier, poses, some material counts).\n\n**Known**\n• Pressing AUTO while a battle is ending can leave the AUTO / Nova buttons on screen: this is how the original game behaved.\n• The «x3 [ex tres]» button on the title screen shows a server error loop: close the game if you tap it by mistake. Fix coming.\n\nThanks to everyone who sent reports!"
+  },
+  {
+   "id": "2026-12-03.2159",
+   "date": "2026-12-03T21:05Z",
+   "text": "**New**\n• **Subslot Medals stack:** the 24 Kyroo [SAB LV 7-10] now stack up to 99 in one cell, as in the original from version 3.4.3. A stack can fill several sub-slots, one copy per slot. Their Medal List icons are now the original pictures.\n\n**Fixes**\n• **Faster quest results on big saves:** the black loading screen of several seconds after a battle is gone.\n• **Medal List «Newest»:** new medals are listed first again, also after the phone date was moved ahead.\n• **Locking a stack** (EXP Medals, Kyroo) now locks the whole stack: no more split or duplicated stacks, no other medals shown locked in Level Up Optimize.\n• **Medal List after a lock / unlock** opens at once again.\n\nThanks to everyone who sent reports!"
+  },
+  {
+   "id": "2026-12-03.1927",
+   "date": "2026-12-03T18:36Z",
+   "text": "**New**\n• **Limited VIP Boards are back:** all 1,288 boards (192 sets, mostly Trait Medal boards of 2019-2021) in **Avatar Boards** during their original dates, and in the **Avatar Board Catalog** to keep (Filters > TYPE > Limited VIP Boards). Each board opens after the one before it is complete.\n• **Limited VIP Coins:** a new Weekly Mission «Bonus: complete the other 10 Weekly Missions» gives 150 each week, and every Shop deal that gave them in the original gives them again with each draw (Banner Catalog > Filters > DRAW BONUS). Board costs are a quarter of the original and never above 300 per board; the coins never expire.\n• **Coin animation** after a deal draw, with its label in English.\n• **Prime 7★ Booster**, from the Premium Limited VIP Board.\n\n**Fixes**\n• **Buff and debuff limit:** checked in game, it follows the Story as in the original: ±3, ±7 from Story Quest 571, ±15 from Story Quest 811. After clearing Story Quest 570 and 810, **close the game and open it again** to get the new limit.\n• Game Catalog: a long kept name no longer hides the Remove button; two coins fit the catalogue headers.\n\nThanks to everyone who sent reports!"
+  },
+  {
+   "id": "2026-12-03.1119",
+   "date": "2026-12-03T10:24Z",
+   "text": "**New**\n• **Every event scene is back:** no event quest is left without its story scenes. The Halloween Scenario animated scenes («Find the Keyblade Wielders #1» and «#10») and «Fetching the Dwarfs Pt. 1» now play in English, with the original game's lines.\n• **3rd Anniversary Pop Quiz:** quizzes 2, 3 and 6 show again the board that explains the answer after the battle.\n• **Characters on the event maps** (Alice, Halloween, Banish the Heartless, 1st Anniversary «Colossal Creatures» quests) now speak English instead of Japanese, and five silent ones in the Alice maze talk again.\n\n**Fixes**\n• **Recurring events pay every run:** the Daily Jewel challenges and every other event that came back later with the same quests now start fresh and pay their Jewels and rewards again each time, as in the original. Progress you already made stays on the first run.\n• **«Save User Data»** on the title screen no longer crashes: it ends with «Data saved.».\n• **Event titles** no longer show notice tags like «[Edited on Nov. 1]» (High Score Challenge Presents, Event Catalog).\n• **The Dark-Winged Warrior 12/12** reruns no longer say in Details that their scenes are missing.\n\nThanks to everyone who sent reports!"
+  },
+  {
+   "id": "2026-12-02.2152",
+   "date": "2026-12-02T20:56Z",
+   "text": "**Fixes**\n• **Keyblade slot arrows:** the red arrow of Power slots was missing, so after browsing the Keyblade list a slot could keep the green or blue arrow of the Keyblade shown before (e.g. Starlight, Treasure Trove). Thanks **aryna** for the report!\n\n**Good to know**\n• **Full screen** (Re-Union X → Settings) is on by default and stretches the picture to fill your screen. Turn it off for the original 16:9 picture with black bars; it applies from the next Play.\n• The «!» in dialogue boxes looks a little like «/»: that is how the original game's font draws it."
+  },
+  {
+   "id": "2026-12-02.2021",
+   "date": "2026-12-02T19:26Z",
+   "text": "**Scenes and dialogues**\n• **Event scenes in English:** about 100 event scenes that were Japanese-only or missing now play in English (A New Friend?, Summer Adventure, Alice, Tag Team, Tasty Treats, Halloween and more), from the original worldwide texts. The Hidden Menace hint boards are rebuilt from footage of the original game.\n• **Story:** 50 dialogue scenes of Quests 526-783 are back. Thanks to the **ReLux Team** for the game data!\n• **The Keyblade War:** its scenes play, each Union with its own.\n\n**Events**\n• **Event Catalog:** filter by TYPE (6 groups) and KIND (10 kinds of Event Quests).\n• **Swiftstriker Championships:** your best time now earns the ranking rewards (thresholds from the original borders).\n• **Tutorial Quests and Training Stage** are available from the start.\n\n**Medals**\n• **Boosted medals** evolve into their boosted copy and keep the original Cost.\n• **Boosted Classic Donald** can drop in the Classic Donald event; Royal Captain and Royal Magician titles can be earned.\n• **Sora & Moogle, Illustrated Moogle, Toon Moogle, KH II Sora & Moogle** are in the game, with their 1,000 Jewel campaigns."
+  },
+  {
+   "id": "2026-12-02.1414",
+   "date": "2026-12-02T13:22Z",
+   "text": "**New quests**\n• **Tutorial Quests** (the six «… for Beginners» quests, from April 2017): a permanent Event, 30 Jewels each, with their original English explanation boards and the original update notes in Details.\n• **Training Stage** (from September 2018): 12 permanent quests against training enemies with huge HP (Single / Multiple, Ground / Aerial, Power / Speed / Magic). Our own Training Grounds stays as before.\n\n**Fixes**\n• **Battle Lux box**: it now counts the big Lux orbs too, so it matches the Lux shown on RESULTS (the big orb picture was missing).\n• **Keyblade slots**: Upright slots are gold and Reversed slots purple again in Equipment.\n• **Generated event maps**: enemies and chests no longer bunch up in one corner in rooms made of islands joined by jumps (e.g. «Challenge Accepted (Speed)»), 76 quests affected.\n• **Event Boards**: with two events in the same week, the boards of the newer event now show (e.g. the Halloween boards during «Frightening Fashion»).\n• **PvP**: the medal in the 6th (Spirit) slot of a PvP deck is now saved for each Keyblade.\n\n**Known original behaviour**\n• Pressing AUTO right as a battle ends can leave the AUTO / Nova buttons on screen until the next battle. The original game did the same: it is not a bug of ours."
+  },
+  {
+   "id": "2026-12-02.0924",
+   "date": "2026-12-02T08:29Z",
+   "text": "**Enemies: their own original stats**\n• The enemies and allies of **Story Quests 526-979** (312 of them) now fight with **their own original stats, abilities and buffs**, from the donated game data of 2021. Before, most of them borrowed the stats of a similar enemy (e.g. **Silver Hammer Frame** now has its own moves and about twice the HP). **Master Ira, Aced, Invi and Gula** too.\n• Enemy **HP above level 999** now follows the original data: it matches the recordings of the original game.\n\n**Levels**\n• **Story Quests 876-979**: enemy levels were doubled by mistake (Quest 876 at LV 2399): now the original levels (Quest 876 LV 1200, the final quests up to LV 5500).\n• **Proud Mode**: every quest now has its original level (fixes Proud 789-790, 876-979 and a few others by 1-3 levels).\n\n**Events**\n• Generated event maps with a «Defeat X within N turns» objective no longer place one enemy too many (Enhancement Support, A Certain Kind).\n• **Buff & Debuff Challenge!** (March 2019) had 6 quests named «A Certain Kind 1/5 … 6/5»: now **1/6 … 6/6** (declared in the Notices).\n\n**Catalogs**\n• The **«Your Story progress is here»** tag now shows in the **Special, Event, Avatar Board** and **Banner** catalogs also when your Story year has no entries yet (an empty tab)."
+  },
+  {
+   "id": "2026-12-01.2121",
+   "date": "2026-12-01T20:29Z",
+   "text": "**Fixes from your reports**\n• **Special tab:** every VIP quest now wears a purple VIP Quest tab with the VIP crown, and a kept quest a purple KEPT SPECIAL tab. The 2016-2018 VIP-only Daily Cid, Skill Quests and Evolve quests (free weekday art before) are now marked as VIP.\n• **Special Catalog:** later quests say Unlocks at Story Quest N, like the other catalogs; Keep buttons on the campaign cards too, also for VIP quests without the VIP benefit, and a weekly campaign can be kept as soon as its week is over.\n• **Proud Mode opens by Story date,** as in the original: Proud Quests 1-50 from the Story week of 26 January 2017, then the later quests with the original updates (no more Story Quest 500 gate).\n• **Weekly Missions are party missions,** as in the original: create a party (Other › Party) to take them on. You are your party's only member, so the party total is your own progress from when you create it. The Weekly VIP needs all 10.\n• **Red Trident Tail and Gummi Hound raids** now give Raid Coins.\n• **Happy Halloween:** Halloween Sora drops much more often: the original drop rows are given to the Pumpkin Soldiers by level (declared on the Details page).\n• **Quest 200** can no longer end with Quest 34's scene."
+  },
+  {
+   "id": "2026-12-01.1649",
+   "date": "2026-12-01T15:57Z",
+   "text": "**PvP is back**\n• **Coliseum PvP:** all 158 original weeks (May 2018 – May 2021), single player against generated opponents. 100 points a win, ranking prizes by wins in your Presents at the week change, Rankings (Top 10 / Border / Me), the «Congratulations!» parade of the week's top 10, PvP Daily and Limited missions by date.\n• **Bronze / Silver / Gold Ticket Draws** and the Platinum Ticket Draw stay in the Shop; the 2018 Blue Fairy Deals are drawable.\n• **Original music** in PvP battles, rebuilt appear/vanish effect for players and Spirits.\n• Read the new IMPORTANT notice **PvP** for every difference from the original."
+  },
+  {
+   "id": "2026-11-30.1423",
+   "date": "2026-11-30T13:30Z",
+   "text": "✨ **Every worldwide event is back**\n• **863 more event quests**: all 5,152 event quests of the worldwide game are served. Back: the last missing events of 2018-2021, the six **Hades Cups** (with the Paradox Cups), the **Moon Gem Cups**, **Proud Event VS Leviathan**, the **KHIII Pop Quiz**, the **Damage Contests** and the **Daily Draw Ticket** event.\n• **April to October 2016**: King Mickey, Seven Dwarfs, KH 2.8, the Daily Jewel Challenges, Challenge Events #1-#2, Zootopia, Sweet-Hearted Beast, Arabian Scout, Pumpkin King, Halloween and more.\n• **1st Anniversary «Colossal Creatures» Pt. 1-30** on their original maps.\n• **2016 Event Coin boards**: King Mickey, Sweetheart Beast, Arabian Scout, Event Support and Halloween, with their bonus boards.\n• **Original drop tables**: many 2016-17 event quests drop what they dropped in the original game data.\n• **Board pictures**: 23 Event Boards with an empty card now have their picture.\n\n🛠️ **Fixes**\n• **Moana boards** (and two other 2016-17 coin events) are now handed out.\n• **Quest Details page**: every «rebuilt value» has a readable line.\n• **Proud Leviathan 9/10-10/10**: right map icon.\n• **Avatar set rewards** now give the parts.\n• The **Spirit** appears right after Quest 14, tutorial in English.\n\nChanges from the original game are in the in-game **Notices**. Thank you all for the reports! 💛"
+  },
+  {
+   "id": "2026-11-28.1557",
+   "date": "2026-11-28T15:20Z",
+   "text": "🛠️ **Fixes from your reports**\n• **Raid quest «Raid Level: Legendary! Don't go alone!»** (Drybomber): the «Collect all materials» objective now has the materials on the map (Iron Ore, Gold Ore, Silver Ore, Scorching Sand) (it was cleared at once on an empty map).\n• **Coliseum «Select a mode.» popup** (Drybomber): it is now the original popup with the PVE / PVP pictures, instead of two plain text buttons.\n• **«All Raid Boards completed» mark** (Drybomber): already there! Every Raid, Event and Coliseum Catalog row shows «Boards completed» next to the crown when all its boards are done.\n\n✨ **New and restored**\n• **Story dialogues 1-525**: the original story scenes and dialogues are back (Quests 34, 200, 201 as in 2021).\n• **Genie Jafar - 1/10 to 10/10**: the ten quests of the 5th-anniversary event, with the full original completion reward.\n• **Happy Halloween!, Coco Screen Debut Celebration and the 2020 Year-End Countdown** are now served, and about 700 event quests play their original music.\n• **Seasonal tickets**: the 2020-21 event challenges now give the Holiday, Spooky and Moogle tickets of their season, as in the original.\n• **Enemy counters**: enemies that counted down to a special move in the original now do it again.\n• **Absorb icon**: enemies that absorb an attribute (Rush Ghost and others) show the absorb icon on their name plate.\n• **Coliseum sounds**: round start, «N ROUNDS UNLOCKED» and victory have their sounds again.\n• **Cheery Ape**: the right shadow and its full animations.\n• Smaller fixes: the COMPLETE ribbon of the boards is the painted original, keyblades of series 12000-16000 hold their own pose, and two draw lists (B0447, B0678) no longer give a 7★ on every draw.\n\nThank you all for the reports! 💛"
+  },
+  {
+   "id": "2026-11-27.1649",
+   "date": "2026-11-27T15:53Z",
+   "text": "🛠️ **Fixes from your reports**\n• **Starlight / Lady Luck slot arrows** (aryna): the Speed slots now show the green arrow again, as in the original (the green arrow image was missing from the worldwide files).\n• **Queen Bee and Queen Bee Ω** (Drybomber): the raid bosses no longer fall apart during their attacks; their textures are now the original ones.\n• **Story Quest 34** (numnums): the Power Bangle scene no longer plays before the mission, only after it.\n• **«Complete within N turns» quests of the later story** (Drybomber): 19 quests, Quest 275 among them, now use the late maps of the original, with only the target to defeat.\n• **Draws near the medal limit** (Pizzino Ossicino-Cristian): no more «200 ERROR :76». As in the original, a draw can take you up to 50 medals over your storage; quests stay locked until you make room.\n• **Game Catalog**: a kept Avatar Board now shows its pictures, and the «Your Story progress is here» tag no longer goes off the screen on small phones.\n\nThank you all for the reports! 💛"
+  },
+  {
+   "id": "2026-11-27.1151",
+   "date": "2026-11-27T10:58Z",
+   "text": "🏛️ **The Coliseum is back!**\n• All **63 monthly Coliseum (PvE) seasons**, from **April 2016 to June 2021**, open from **Story Quest 130**. The season follows your **Story week**, and each season keeps its own progress and coins.\n• Tiers, rounds, Coliseum Coins, **Coliseum Boards** with their cards, Tier rewards and titles (from May 2019 the Tier 10 title «<Month> Victor»).\n• **The May 2019 revamp** is in too: 18 tiers and 4,000 rounds per season, enemy levels up to 4,000, the one-turn shortcut that unlocks up to 199 rounds.\n• The ranking prizes became **score thresholds**: reach a round to earn that bracket's prize.\n• **Coliseum Catalog**: keep any past season and play it again.\n• The **«Coliseum» notice** explains every difference from the original (maps rebuilt from other months, missing data, estimated thresholds).\n\n**Catalogs**\n• A single **Game Catalog** banner in Events opens every catalog.\n• Catalog rows show a board icon after the crown: boards still to complete, or all boards completed.\n• Every catalog opens on **All years**, and an orange tag shows the year your Story is in («Your Story progress is here»).\n• Banner Catalog: four duplicate banners removed.\n\n**Fixes from your reports**\n• **Zootopia Raid Boards:** the board layout now matches the original (START bottom left).\n• **«Your Story is your calendar»** notice: the week / period rule is explained with an example.\n• **Credits:** Drybomber's contributions, and welcome **emestus** among the testers, our «Dandelions of testing»!"
+  },
+  {
+   "id": "2026-11-25.1013",
+   "date": "2026-11-25T09:18Z",
+   "text": "**Fixes from your reports**\n• **5★ Evolve Medals: Power** (and the other Special quests that ask to «Defeat N or more enemies»: the Kupo quests, 4★ Evolve Medals: Speed, 5★ Evolve Medals: Magic) now have enough enemies to clear that objective.\n• **Spirit Rank Up!:** no more Japanese text after the learned skill.\n• **Avatar legs in battle:** the lower left leg follows your outfit again in the battle idle pose, at the end of a battle, when knocked out and in the final pose of the Supernovas (generic SN / SN++ Supernovas, Xion, Anti-Aqua, Dark Baymax, Fiend, Pete, Sephiroth…): no more fixed black boot.\n\n**Quest thumbnails**\n• The map thumbnail of every **Special, event and raid quest** in the quest list now shows the room the quest is actually played in (before, many showed a random room of the same world, e.g. the mines for a Dark Forest quest).\n\n**Maps**\n• The «Warehouse» raids of Agrabah are now played in Agrabah's Storehouse (they were in Daybreak Town's Warehouse), the «Path to the Chateau» raids on the Path to the Chateau (they were in the Ballroom).\n• «Daily Challenge Event (01/02/2017)»: each world's quest starts in its original room again (Bazaar: Upper Level, Storehouse, Mine: Section 2, Coliseum, Ballroom)."
+  },
+  {
+   "id": "2026-11-24.2032",
+   "date": "2026-11-24T19:39Z",
+   "text": "**Shop**\n• **No more «Original details missing» deals in the Banner Catalog:** 10 deals whose details were lost can be drawn again, rebuilt from their original notices and banners (Beginner's Draw 2019-20, HD Naminé, Naminé [EX+], the Dark Riku and Supernova+ - Aced reruns of October 2019…); where no source states the price, the usual 3,000 Jewels of those deals is used and marked in their Details.\n• The **Top-Drawer Deal** of 2018 can be drawn three times per day in its original campaign weeks.\n• 13 catalog rows were the same deal listed twice: removed. The Sephiroth [EX+] and KH II Cloud [EX+] deals of April 2018 can give their Trait Medal again.\n\n**Avatar Boards**\n• **29 boards are back with their original dates:** the Enhancement Set+ Gem Boards of June to September 2019 and the five limited-time **Draw Ticket** boards (March 29 – May 6, 2019), with their cards."
+  },
+  {
+   "id": "2026-11-24.1836",
+   "date": "2026-11-24T17:43Z",
+   "text": "**Events**\n• **«Magic Gems Challenge Event!»** (July 31 – August 7, 2017) is back: its 16 Gauntlet quests (Beginner, Intermediate, Advanced and Legendary, 4 rounds each, LV 25 to 800) were missing and the event showed «Not built yet». Thank you for the report!\n• Its **Magic Gem Board** works again: every objective pays 10 Event Coins, and all 48 objectives fill the board (480 coins), with the Magic Gem, 6★ Chip, Dale, Magic Mirror and Cid.\n• As for the other Gauntlets of 2017, all four difficulties are open for the whole event (the original opened them on 7/31, 8/1, 8/3 and 8/5)."
+  },
+  {
+   "id": "2026-11-24.1510",
+   "date": "2026-11-24T14:18Z",
+   "text": "**Phones: in-game pages made for small screens**\n• **Notices, Details and every Catalog** are now sized for phones (they were made for PC and tablets): smaller text, title and Filters on one line, and the catalogs as a grid of cards, three per row, all the same size.\n• **Keep / Remove buttons** are full width with centred text; the status lines of the cards are aligned.\n• **Long notice tables** (e.g. the Special Attack column of a banner notice) are readable again.\n• **Medal Gallery:** four Medals per row; the medal details fit the screen; **Full Art** shows one card per artwork with the Medals that use it, and tapping an artwork opens it full screen and upright, as in the original.\n\n**Special Catalog by date**\n• One list by date, like the other catalogs: every quest version and every VIP campaign appears once, in the game year it started (the separate «VIP Campaigns» section is gone). The weekly VIP quests are one card per year."
+  },
+  {
+   "id": "2026-11-24.1147",
+   "date": "2026-11-24T10:54Z",
+   "text": "**Fixes from your reports — thank you!**\n• **Evolve / Level Up / Sell:** with more than 99 copies of a material medal the old stacks no longer stay on screen.\n• **Special quests open on the days printed on their original banners** (1-3★ Evolve on Friday, 4-5★ on Saturday and Sunday, Munny Medals Monday to Friday), and the daily ones are listed 1★, 2★, 3★.\n• **Union Cross «Chat Phrases»** works again: 280 original phrases, and the 8 you pick are kept.\n• **Catalog quests** (Raid / Event / Avatar Board Catalog training grounds) give their stars and the crown.\n• **Events and Special «Progress»** now counts every quest listed, catalog quests included.\n• **Events / Special list:** the shade at the bottom covers the whole screen width again, as in the original (the left part was missing).\n\n**Events**\n• **Event Coin drops rebuilt** for the 2016-2017 board events whose original drops are lost: Gold Tricholoma, Shenaneggan and the other coin enemies pay Event Coins again (rebuilt, see Notices).\n• **Event medals drop** from the enemies the original notices name (e.g. the Gold Tricholoma of «Get Meowjesty Medals!»), and «Notice not available» is gone from events that have a notice.\n• **Generated maps:** chests are orange and green and spread over the room, as in the original.\n• **Quest drops are back** on every quest: in packages 2026-11-23.2323 and 2026-11-24.0000 the reward table was not sent to the game.\n• **Event Catalog:** TYPE filters BOOST / COLLAB / SPEC with their labels and icons.\n\n**Known issue:** opening Equipment from the MENU while the «Powerful Medals Pt. 1» tutorial popup is shown can crash the game; tap «Try it now» instead. We are looking into it."
+  },
+  {
+   "id": "2026-11-24.0000",
+   "date": "2026-11-23T23:06Z",
+   "text": "**Fix**\n• **The local server on phones starts again.** Package 2026-11-23.2323 stopped the local server at start on Android (a notice built a date from a board-set name). Fixed; the same notice no longer shows «Invalid Date» on PC either.\n\nEverything else is as in 2026-11-23.2323 (server only, small update).\n\n**Known issue:** opening Equipment from the MENU while the «Powerful Medals Pt. 1» tutorial popup is shown can crash the game; tap «Try it now» instead. We are looking into it."
+  },
+  {
+   "id": "2026-11-23.2323",
+   "date": "2026-11-23T22:30Z",
+   "text": "**What's new**\n• **Every event quest is back: 4,244 of 4,244.** The events of November 2016 – March 2018, a period with no original data left, are rebuilt from the original maps of the time (or generated maps where none survives), with their original cards and the card pictures of their 31 Event Boards. Every rebuilt part is labelled on the quest and explained in the Notices.\n• **New enemies:** Large Fireworks and Greedy Grouch.\n• **Enemies that appear only sometimes**, as in the original: Gold Tricholoma, Fireworks, Eggcognito, Shenaneggan, Gift Shadow, Prize Egg, the Pretenders and others now show up about one run in two (the 2016 Countdown Fireworks 9 runs in 10). «Collect all materials» quests have their material spots.\n• **Booster Challenges of 2017-2018** with their Boosters (Donald, Master Xehanort, Winnie the Pooh, Pinocchio...) and their original icons; **Damage Contests** played as High Score runs; Classic Donald and Classic Goofy hours.\n• **Social-goal prizes** of the original events arrive in your Presents.\n• **Draws:** the rainbow ring on a 7★ drawn at max guilt, and a starburst on the best pulls.\n• **Notices** are easier to read: a short summary on top and closed sections you open one by one. «Events» is now split into 7 notices.\n• **Presents never expire** and the Present Box holds 500 items.\n• Quest screens: TARGET no longer shows «???», «Trigger the skill» objectives name the skill, Mega-Shadow and Gigas Shadow have their right names.\n\n**Known issue:** opening Equipment from the MENU while the «Powerful Medals Pt. 1» tutorial popup is shown can crash the game; tap «Try it now» instead. We are looking into it."
+  },
+  {
+   "id": "2026-11-22.1656",
+   "date": "2026-11-22T15:59Z",
+   "text": "**What's new**\n• **Special login bonuses are never lost when you move fast through the Story:** if your Story week moves ahead by several days or weeks, the special login bonuses of the days you passed since your last login are all given, once each, at your next login. The «Welcome!» screen shows the first 5 of them; the others go straight to your Presents.\n\n**Known issue:** opening Equipment from the MENU while the «Powerful Medals Pt. 1» tutorial popup is shown can crash the game; tap «Try it now» instead. We are looking into it."
+  },
+  {
+   "id": "2026-11-22.1645",
+   "date": "2026-11-22T15:50Z",
+   "text": "**What's new**\n• **Bonus Times are back:** the original campaigns run again on the days of your Story week: **0 AP** on event quests, **Lux x 3** on Story quests, **Medal Fusion EXP x 2** and **Half Munny Cost**, and the **Sp. Atk Bonus** campaign. Each one is open for its whole original day; the quest screens and the Level Up screen show their yellow balloons.\n• **Special login bonuses:** the blue «Welcome!» screens of 2016-2021 are back (anniversaries, film releases, holiday presents, New Year Jewels...). Each one is given **once**, at your first login of a day of your Story week that falls in its original dates; rewards go to your Presents.\n• **Monthly missions:** from April 2018 to February 2021 the «[Monthly]» Limited missions are those of your Story month.\n• **Lux Boost:** the Home button works again: **+5% Lux for 60 minutes**, once a day (back after midnight PT). You need a party, and it cannot be used on the day you create it.\n\nDetails in the in-game Notices («Events»: Bonus Times, Special login bonuses, Lux Boost).\n\n**Known issue:** opening Equipment from the MENU while the «Powerful Medals Pt. 1» tutorial popup is shown can crash the game; tap «Try it now» instead. We are looking into it."
+  },
+  {
+   "id": "2026-11-22.1254",
+   "date": "2026-11-22T11:57Z",
+   "text": "**What's new**\n• **Starlight shown twice** in Equipment: fixed, also on saves that already had it.\n• **Album:** every Medal card shows its own text again (work and year, character line) instead of a copy of its special attack text.\n• **Support Medals as in the original:** Puppies (and the «Puppies #a - b» groups) and Sea-Salt Ice Cream are fusion support Medals again, with their original texts; the Kyroo [SAB LV 7-10] are **Subslot Medals**, so the Medal List «Subslot» filter now lists them.\n• **Event dates:** the Little Mermaid High Score Challenge and «Defeat Upright Defender!» no longer end before they start.\n• **Quest 977:** the allies are named Ephemer, Skuld and Brain.\n• **Sell screen:** support Medals show their use («For Level Up», «For Selling», «For Evolution») instead of an empty label.\n• The adjusted SN++ Medals (Terra, Ventus, Aqua) no longer appear twice in the 2019-2020 banners.\n\n**Known issue:** opening Equipment from the MENU while the «Powerful Medals Pt. 1» tutorial popup is shown can crash the game; tap «Try it now» instead. We are looking into it."
+  },
+  {
+   "id": "2026-11-22.1113",
+   "date": "2026-11-22T10:18Z",
+   "text": "**What's new**\n• **Your reports, fixed:** thank you all! Every point below comes from the testers' reports.\n• **Prize boxes and enemy drops:** prize boxes give their medals again, and enemies drop the medals of the original game. A **gold bag** is a Moogle Medal, as in the original. The rewards follow the last version of the game (2021), shared by the **ReLux Team**: Orichalcum and Mythril are no longer given (Quest 25 now gives Huey and Cid Medals).\n• **Story quests:** every story quest now costs **0 AP**, with the final objectives, names and first-clear rewards of the last version of the game.\n• **Medal evolution:** every 6★ Medal with a 7★ version can now evolve (Pooh & Piglet, Illustrated Sora A and many more), with the original costs.\n• **Moogle o' Glory** is no longer owned from the start: it is the reward of its Special quest. Duplicate Keyblades in the start save are gone.\n• **Keyblade strengthening:** the material counts are right again (\"Not enough materials.\" when you really have none).\n• **Spirit button** on the Equipment screen shows its plate again.\n• **Titles:** \"No title\" on both titles now really shows no title.\n• **Medal list, Score sort:** the bonus marks of every High Score Challenge in Events, kept ones included. After keeping or unkeeping a High Score Challenge the game downloads its data again (~40 MB).\n\n**Please check again and tell us:** Lady Luck slot arrows; a kept High Score Challenge appearing in Events; the Moogle Shop tab corners. For the album (missing medals shown as Sora A, Sebastian's description) we could not reproduce it: a screenshot and the screen you were on would help."
+  },
+  {
+   "id": "2026-11-16.2123",
+   "date": "2026-11-16T20:26Z",
+   "text": "**What's new**\n• **High Score Challenge score stars fixed:** enemies worth 1,000 points or less (for example the first enemies of a challenge) now drop their small score stars, and the score on screen goes up with each hit and defeat. Your recorded results were already correct.\n• **Event Catalog:** new **HIGH SCORE** filter (Rank 1 reached / Not reached), to find the High Score Challenges where you already received every ranking reward.\n• A High Score Challenge's Details now show **Your best score**."
+  },
+  {
+   "id": "2026-11-16.1947",
+   "date": "2026-11-16T18:49Z",
+   "text": "**What's new**\n• **High Score Challenge details on phones:** the score thresholds, point milestones and Score Bonus Medals in an event's Details now show as one card per row on narrow screens, instead of a cramped table."
+  },
+  {
+   "id": "2026-11-16.1919",
+   "date": "2026-11-16T18:26Z",
+   "text": "**What's new**\n• **High Score Challenges are back:** 67 events of 2016-2021 in Quests > Events, with their targets, Score Bonus Medals and point milestones. The red **SCORE +N%** plate of the Keyblade screen shows your bonus, and the bonus medals of the event are marked in your Medal List.\n• **Ranking rewards as score thresholds:** each original rank bracket is now a score to reach with your best run, based on the original players' scores. Brackets above rank 1,000 are lowered to the rank-1,000 score; each event's Details show the original score beside it. Each bracket pays once, and a better run pays the difference.\n• **Supernova Medals** (SN, SN+, SN++) count as their 7★ Score Bonus Medal, as in the original.\n• **Lost High Score maps rebuilt:** 27 maps rebuilt from the community wiki, 14 of them with three separate paths. New enemy graphics: Chipper Chef, Huge Fireworks, Swaying Spook and Bag O' Points.\n• **Story cutscenes fixed:** the closing cutscenes of Story Quests (mostly after Quest 525) play after the map again, no longer all before it. Some missing scenes are back too.\n• Full details in the in-game Notices («Events» > High Score Challenges)."
+  },
+  {
+   "id": "2026-11-16.0805",
+   "date": "2026-11-16T07:09Z",
+   "text": "**What's new**\n• **Raid victory music:** the victory jingle now plays on the CONGRATULATIONS screen after you defeat a raid boss (its sound file was missing).\n• **Event Catalog:** new **EVENT BOARDS** filter (Completed / Not completed), like RAID BOARDS in the Raid Catalog.\n• Reminder: in the Daily Raid Events of July 2017 to January 2018, Event Coins come only every **5 levels** (LV 5, 10 … up to 55 or 50), as in the original notices. A defeat at another level gives no coins."
+  },
+  {
+   "id": "2026-11-16.0654",
+   "date": "2026-11-16T06:00Z",
+   "text": "**What's new**\n• **Avatar Boards are back:** limited, returning and level boards follow your story week like the Shop, with their original Jewel prices, cells and Boosters. The **Start-Up Boost Board** is always on sale. Details in the **Events** notice, section «Avatar boards».\n• **Avatar Board Catalog:** a new banner in the **Special** tab lists the boards of every week, with cards and filters. You can **keep** one past board: it shows up in Avatar Boards as a **KEPT BOARD** card, without a countdown, and its progress is never lost.\n• **Moogle Shop:** original art for the tabs, the Items rows and the Traits rows.\n• **Home banners:** the carousel now shows the live Shop banners and events.\n• **Story music:** Quests 541-551 play the original Daybreak Town tracks (thanks for the Quest 544 report).\n• **Login bonus:** fixed a case where the bonus did not show."
+  },
+  {
+   "id": "2026-11-15.1040",
+   "date": "2026-11-15T09:57Z",
+   "text": "**What's new**\n• **Boosters are back:** event quests, Event Boards and Raid Boards pay their Boosters again (274 of them). See them under **Profile > Boosters**, as the light-blue **+N%** plate on Medal Details, and in battle. A Booster lasts its original number of days counted from when you get it, so one from a kept event or an older board works for its full time too. Details in the **Events** notice, section «Boosters».\n• **Event Boards:** every served board now pays all its cells, Boosters included. The February 2019 **Sora & Peter Pan** boards are back, and the board cards show their original pictures.\n• **Outfits fixed:** the orange **OUTFIT** button no longer crashes the game; you can switch between all 6 outfit slots.\n• **Default avatar parts:** both genders now have the starting clothes, gloves, hairstyles, faces, skin and hair colors in **Outfits**."
+  },
+  {
+   "id": "2026-11-14.1834",
+   "date": "2026-11-14T17:36Z",
+   "text": "**What's new**\n• **Original notices look like the game:** the original notices in the Details pages (Shop banners, events, raids) now use the game's notice card, and their original tables are back (draw rates, Medal tables with Gauge and Tier, schedules) instead of one cell per line.\n• **Medal tiers fold:** \"Tier 9 / 8 / 7 Medals\" in the Shop notices are sections you tap to open, as on the original pages; the stray \"CLOSE\" lines are gone."
+  },
+  {
+   "id": "2026-11-14.1713",
+   "date": "2026-11-14T16:16Z",
+   "text": "**What's new**\n• **Original hit effects for enemy attacks:** 152 attack effects that showed a plain standard hit now look as in the original game: the special attacks and counters of the Organization XIII members, Sephiroth, Ifrit, Leviathan, Demon Tide and many other event bosses. Example: in \"Great Battle vs. Sephiroth\", his counter after your slot 5 attack is visible again.\n• **Notices:** the \"Events\" notice has a new \"Org XIII events\" section, and the \"Enemy attacks\" notice is updated."
+  },
+  {
+   "id": "2026-11-14.1517",
+   "date": "2026-11-14T14:20Z",
+   "text": "**What's new**\n• **Fixed:** the game closed when your turn started while you were paralyzed (e.g. Quest 344 \"Race Back to the Coliseum Pt. 2\", where the Bad Dogs strike first). You can now keep playing while paralyzed, as in the original game."
+  },
+  {
+   "id": "2026-11-13.2239",
+   "date": "2026-11-13T21:44Z",
+   "text": "**What's new**\n• **Ephemer & Skuld:** the boss of Quest 979 now fights with its original moves and animations: the rainbow Keyblade special (22 hits), the golden burst attack and the cyan orb attack, each with its original effect. Before, it used three generic attacks.\n• **12 new enemies:** the challenge bosses that were missing are now in the game with their original graphics, e.g. Weapon Master & Mysterious Sir, Loudmouth Parade, Gummi Dragon, Jewel Princess, Upright and Reversed Warlock. 66 more event quests are playable (Event Catalog).\n• **Original enemy graphics:** many enemies now use their exact original images and animations, including the special attacks of 70 enemies (Jafar's snake attack, for example) and their original hit effects.\n• **Original music:** event quests play their own music again, e.g. Battle at the Big Bridge and Dancing Mad in \"Defeat Weapon Master & Mysterious Sir!\", One-Winged Angel in the Sephiroth events. Story quests 556-979 also got their original music back.\n• **Fixed:** some event objectives showed \"<br>\" in their text."
+  },
+  {
+   "id": "2026-11-13.1418",
+   "date": "2026-11-13T13:24Z",
+   "text": "**What's new**\n• **Quest 7:** the objective «Defeat the target enemy within 1 turn» can be completed again. The quest had two Nosy Moles marked as the target, so the turn count could never be 1; now only one is the target and the other is a normal Nosy Mole.\n• **World Tours removed:** the 8 «Tour» quests that appeared after Quest 979 are gone. They were test maps, not original quests: the Story list now ends at Quest 979."
+  },
+  {
+   "id": "2026-11-13.1042",
+   "date": "2026-11-13T10:08Z",
+   "text": "**What's new**\n• **Quest 813:** the objective «Defeat Dark Wisp x 10» can be completed again: the Dark Wisps in the quest are now really called Dark Wisp.\n• **Enemy names:** six enemies of the later quests showed up as «Armored Knight». They now have their real names and attributes: Dark Wisp (813-814), Polliwog (832-833), Blizzard Lord (760), Wily Cat and Sly Cat (660), Shadow (662, 668, 720)."
+  },
+  {
+   "id": "2026-11-13.1018",
+   "date": "2026-11-13T09:20Z",
+   "text": "**What's new**\n• **Proud Mode objectives:** 9 Proud quests (193, 288, 311, 321, 401, 426, 486, 503, 535) asked to defeat an enemy that is not in the quest. They now ask for the right enemy, as in the original game (for example Proud 401: «Defeat the Cannon Gun within 1 turn»)."
+  },
+  {
+   "id": "2026-11-13.1002",
+   "date": "2026-11-13T09:05Z",
+   "text": "**What's new**\n• **Quest 7:** the map is back to the original layout, so the «Defeat Yellow Opera» objective can be completed again.\n• **Quests 902 and 946:** the enemy objectives now count the enemies that really appear in the quest.\n• Thanks for the testers' reports! The Proud quest objectives are fixed in the next update; Quest 813 stays as it is for now."
+  },
+  {
+   "id": "2026-11-13.0907",
+   "date": "2026-11-13T08:21Z",
+   "text": "**What's new**\n• **Notices:** a new gold **READ FIRST** notice at the top, *Differences from the original game*: the rules of this server in short (weekly and monthly refreshes, banner rotation, raids, events, kept items). The full list is right under it, in *Differences in detail*.\n• **Catalogs on phones:** the Banner, Special, Raid and Event Catalogs have a phone layout: big Filters button, one filter per row, full-width cards and buttons, tables that fit the screen.\n• **Event Catalog:** now has **Filters** like the Raid Catalog (search by event, quest or reward name, state, progress, event type).\n• **Filters:** Show and Progress come first; the Raid Catalog lists every year (the confusing year chips are gone); searches show a «Matches:» line.\n• **Test save:** a new test save no longer starts with a banner, a Spirit deal or a raid already kept."
+  }
+ ]
+}

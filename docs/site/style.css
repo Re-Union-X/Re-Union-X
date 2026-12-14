@@ -43,7 +43,7 @@ h1 span{color:#9fe6ff}
 .ic{display:inline-block;width:18px;height:18px;flex:none;background:#ffd84a;border-radius:50%;
   box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
 .ic-status{border-radius:3px;background:linear-gradient(90deg,#7fe07a 60%,#0a2f55 60%);border:2px solid #fff}
-.ic-help{background:#ff9a3b}
+.ic-updates{border-radius:0;box-shadow:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M16.2 7.6A6.6 6.6 0 0 0 4.3 6' fill='none' stroke='%23ffd84a' stroke-width='2.6' stroke-linecap='round'/><path d='M17.6 3.2l-.9 5.4-5.2-1.7z' fill='%23ffd84a'/><path d='M3.8 12.4A6.6 6.6 0 0 0 15.7 14' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/><path d='M2.4 16.8l.9-5.4 5.2 1.7z' fill='%23fff'/></svg>") center/contain no-repeat}
 .ic-play{border-radius:0;background:none;width:0;height:0;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;box-shadow:none}
 .ic-notices{border-radius:3px;background:#fff;box-shadow:inset 0 -4px 0 #e0405a}
 .ic-gallery{border-radius:4px;background:#2fd0e8;box-shadow:inset 0 0 0 4px #0b4f8f}
@@ -302,3 +302,94 @@ h1,h2,h3,.ttl,.tab,.tabs,.tag,.btn,.big,.brand{font-family:var(--font)}
 .helper .ded-links{margin-top:2px}
 .helper .members{margin-top:4px}
 @media (max-width:700px){.hgrid{grid-template-columns:1fr}.ded-gold .ded-name{font-size:24px}}
+
+/* Updates tab: help banner on top, the latest update open, then a timeline by month */
+.help-banner{display:grid;grid-template-columns:auto 1fr auto;gap:14px 18px;align-items:center;margin:0 0 22px;padding:16px 18px;
+  border:2px solid #ffb347;border-radius:12px;background:linear-gradient(100deg,rgba(255,154,59,.22),rgba(15,58,92,.9) 55%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 0 18px rgba(255,154,59,.18)}
+.hb-icon{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff 0 18%,#ffd84a 19% 100%);
+  box-shadow:0 0 0 4px #ff9a3b,inset 0 -3px 0 rgba(0,0,0,.2)}
+.hb-kicker{display:block;font-family:var(--font);font-weight:800;font-size:20px;color:#ffcf6b;margin-bottom:2px}
+.hb-text p{margin:0;font-size:15.5px;line-height:1.55}
+.hb-btns{display:flex;flex-direction:column;gap:10px}
+.hb-btns .btn{font-size:16px;padding:7px 18px 8px;text-align:center}
+.up-intro{color:var(--muted);margin:0 0 14px}
+
+.up-latest{border:3px solid #7fc8ff;border-radius:14px;margin:0 0 8px;overflow:hidden;
+  background:linear-gradient(#155a8c,#0f3a5c 140px);box-shadow:0 0 22px rgba(63,162,255,.25),inset 0 2px 0 rgba(255,255,255,.15)}
+.up-lhead{display:flex;align-items:center;gap:12px;padding:12px 20px 0;flex-wrap:wrap}
+.up-ribbon{font-family:var(--font);font-weight:800;font-size:13px;letter-spacing:.8px;color:#fff;background:var(--t-update);
+  padding:4px 12px;border-radius:3px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.up-ldate{color:var(--cyan);font-weight:700}
+.up-ltitle{font-family:var(--font);font-size:24px;line-height:1.3;color:#fff;margin:8px 20px 0;text-shadow:0 2px 0 var(--panel-dark)}
+.up-latest .up-body{padding:12px 20px 14px}
+
+.up-month{display:flex;align-items:center;gap:12px;margin:26px 0 12px;font-family:var(--font);font-size:18px;color:var(--cyan)}
+.up-month:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#1e5f80,transparent)}
+.up-month span:before{content:"";display:inline-block;width:12px;height:12px;background:var(--sq);margin-right:10px;transform:rotate(45deg)}
+.up-tl{list-style:none;margin:0;padding:0 0 0 30px;position:relative}
+.up-tl:before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:3px;border-radius:2px;background:#1e5f80}
+.up-tl>li{position:relative;margin:0 0 10px}
+.up-tl>li:before{content:"";position:absolute;left:-25px;top:22px;width:11px;height:11px;border-radius:50%;background:var(--sq);
+  box-shadow:0 0 0 3px var(--inner),0 0 8px rgba(47,208,232,.6)}
+.up-item{background:var(--row);border:2px solid #2a7fb0;border-radius:10px;transition:border-color .15s}
+.up-item:hover,.up-item[open]{border-color:#5fc4ff}
+.up-item summary{display:flex;align-items:center;gap:14px;padding:10px 14px;cursor:pointer;list-style:none}
+.up-item summary::-webkit-details-marker{display:none}
+.up-day{flex:none;width:52px;text-align:center;border-radius:8px;background:#0d3350;border:2px solid #36a6e6;padding:3px 0 2px;line-height:1.1}
+.up-day b{display:block;font-family:var(--font);font-size:22px;color:#fff}
+.up-day i{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.5px}
+.up-head{flex:1;min-width:0}
+.up-title{display:block;font-weight:800;color:#fff;font-size:16.5px;line-height:1.35}
+.up-sum{display:block;color:var(--muted);font-size:14px;line-height:1.45;margin-top:2px}
+.up-item[open] .up-sum{display:none}
+.up-chev{flex:none;width:12px;height:12px;border-right:3px solid var(--cyan);border-bottom:3px solid var(--cyan);transform:rotate(45deg);margin:-6px 6px 0;transition:transform .15s}
+.up-item[open] .up-chev{transform:rotate(-135deg);margin-top:6px}
+.up-item .up-body{padding:4px 18px 12px 80px}
+
+.up-body{font-size:15.5px;line-height:1.6}
+.up-body p{margin:0 0 10px}
+.up-body h4{font-family:var(--font);color:var(--cyan);font-size:16px;margin:14px 0 6px}
+.up-body h4:first-child{margin-top:4px}
+.up-pts{list-style:none;margin:0 0 12px;padding:0}
+.up-pts li{position:relative;padding:0 0 0 20px;margin:0 0 8px}
+.up-pts li:before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;background:var(--key);transform:rotate(45deg)}
+.up-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;padding-top:8px;border-top:2px dotted rgba(143,179,192,.35)}
+.up-size{font-size:13px;font-weight:700;color:#dff6ff;background:rgba(63,127,208,.35);border:1px solid #3f7fd0;border-radius:999px;padding:1px 12px}
+.up-id{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.up-morebox{justify-content:center}
+#updates-more-wrap[hidden]{display:none}
+@media (max-width:640px){
+  .help-banner{grid-template-columns:auto 1fr;padding:14px}
+  .hb-icon{width:36px;height:36px}
+  .hb-btns{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+  .up-ltitle{font-size:20px;margin:8px 14px 0}
+  .up-lhead{padding:10px 14px 0}
+  .up-latest .up-body{padding:10px 14px 12px}
+  .up-tl{padding-left:22px}
+  .up-tl:before{left:7px}
+  .up-tl>li:before{left:-20px}
+  .up-item summary{gap:10px;padding:9px 10px}
+  .up-day{width:44px}
+  .up-item .up-body{padding:4px 12px 12px}
+}
+/* Updates tab: the rounded title font is blurry at these sizes on Windows: the system UI font, crisp */
+.hb-kicker,.up-ribbon,.up-ltitle,.up-month,.up-day b,.up-body h4,.up-title{font-family:var(--font-body)}
+.hb-kicker{font-weight:700;font-size:20px}
+.up-ribbon{font-weight:700;letter-spacing:.6px;box-shadow:none}
+.up-ltitle{font-weight:700;text-shadow:none}
+.up-month{font-weight:700}
+.up-day b{font-weight:700}
+.up-title{font-weight:700}
+.up-body h4{font-weight:700}
+.nw{white-space:nowrap}
+.hb-icon{width:66px;height:66px;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 3px 0 rgba(10,47,85,.8)) drop-shadow(0 0 9px rgba(255,216,74,.5))}
+@media (max-width:640px){.hb-icon{width:42px;height:42px}}
+/* weekly progress reports (before the release notes): purple, like the campaign tags */
+.up-ms{border-color:#7a4fb8;background:linear-gradient(90deg,rgba(138,63,196,.18),var(--row) 40%)}
+.up-ms:hover,.up-ms[open]{border-color:#b98cf0}
+.up-msli:before{background:#b98cf0!important;box-shadow:0 0 0 3px var(--inner),0 0 8px rgba(185,140,240,.6)!important}
+.up-week{border-color:#9a6fd8}
+.up-week b{font-size:15px;padding-top:3px}
+.up-pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;color:#fff;background:var(--t-campaign);border-radius:3px;padding:1px 8px;margin-bottom:3px}
+.up-week i{font-size:10px;letter-spacing:0}

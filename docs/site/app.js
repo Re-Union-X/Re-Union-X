@@ -1,4 +1,4 @@
-// Re-Union X portal: tabs, status list (status.json), gallery (gallery.json) with a lightbox.
+// Re-Union X portal: tabs, status list (status.json), updates (updates.json), gallery (gallery.json) with a lightbox.
 (function () {
   'use strict';
   var doc = document;
@@ -9,12 +9,13 @@
     });
   };
 
-  // ---- tabs: one section visible, chosen by the address hash (#status, #help...);
+  // ---- tabs: one section visible, chosen by the address hash (#status, #updates...);
   // the sections have ids «sec-...» so the browser does not jump down to them ----
   var sections = [].slice.call(doc.querySelectorAll('[data-section]'));
   var tabs = [].slice.call(doc.querySelectorAll('[data-tab]'));
   function show(id, scroll) {
     var key = function (s) { return s.getAttribute('data-section'); };
+    if (id === 'help') id = 'updates'; // the old «Help us» tab became «Updates»
     if (!sections.some(function (s) { return key(s) === id; })) id = 'home';
     sections.forEach(function (s) { s.classList.toggle('on', key(s) === id); });
     tabs.forEach(function (t) {
@@ -69,6 +70,110 @@
   }
   fetch('site/status.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(renderStatus).catch(function () {
     doc.getElementById('status-summary').innerHTML = 'The status list could not be loaded. See the <a href="https://github.com/Re-Union-X/Re-Union-X#status">README</a>.';
+  });
+
+  // ---- updates (site/updates.json: {updates: [{id, date, text}]}, newest first; text = light markdown:
+  // **bold**, *italic*, «• » bullet lines, a line all in bold = a heading, blank line = new paragraph).
+  // The newest is shown open as «Latest update»; the others form a timeline by month, each one a fold
+  // with its title and a one-line summary. ----
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var GENERIC = /^(What's new|New|Fixed|Fixes)$/i;
+  var BULLET = /^[•\-] /;
+  function inline(t) {
+    return esc(t).replace(/\*\*(.+?)\*\*/g, '<b class="k">$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, '$1<i>$2</i>');
+  }
+  function plain(t) { return t.replace(/\*\*?/g, ''); }
+  function isSize(line) { return !BULLET.test(line) && line.length < 170 && /download/i.test(line) && !/\bsheet\b/i.test(line); }
+  function sizeLabel(line) {
+    var m = /(\d[\d,.]*\s*[MG]B)/i.exec(line);
+    return m ? 'Download about ' + m[1] : 'Small download';
+  }
+  // split an update in {title, lines (body), size, more (other bold points, for the summary)}
+  function parse(u) {
+    var lines = u.text.split('\n'), title = '', size = '';
+    var m = /^\*\*([^*]+)\*\*(.*)$/.exec((lines[0] || '').trim());
+    if (m && !GENERIC.test(m[1])) {
+      title = m[1].replace(/[:.]\s*$/, '');
+      if (!m[2].trim()) lines = lines.slice(1); else lines[0] = m[2].trim();
+    } else if (m && !m[2].trim()) {
+      lines = lines.slice(1);  // drop a generic «What's new» / «Fixed» heading
+    }
+    lines = lines.filter(function (l) { if (isSize(l.trim())) { size = sizeLabel(l); return false; } return true; });
+    var leads = [];
+    lines.forEach(function (l) { var b = /^[•\-] \*\*(.+?)\*\*/.exec(l) || /^\*\*([^*]+)\*\*$/.exec(l.trim()); if (b) leads.push(b[1].replace(/[:.]\s*$/, '')); });
+    var own = !!title;
+    if (!title) title = leads.shift() || 'Fixes and improvements';
+    else leads = leads.filter(function (x) { return x !== title; });
+    var sum = leads.length ? (own ? '' : 'Also: ') + leads.join(' · ') : plain((lines.filter(function (l) { return l.trim() && !/^\*\*[^*]+\*\*$/.test(l.trim()); })[0] || '').replace(BULLET, ''));
+    if (sum.length > 150) sum = sum.slice(0, 147).replace(/\s+\S*$/, '') + '…';
+    return { title: title, lines: lines, size: size, sum: sum };
+  }
+  function body(lines) {
+    var html = '', list = false;
+    lines.forEach(function (line) {
+      var bullet = BULLET.test(line);
+      if (list && !bullet) { html += '</ul>'; list = false; }
+      if (!line.trim()) return;
+      if (bullet) {
+        if (!list) { html += '<ul class="up-pts">'; list = true; }
+        html += '<li>' + inline(line.replace(BULLET, '')) + '</li>';
+      } else if (/^\*\*[^*]+\*\*$/.test(line.trim())) {
+        html += '<h4>' + esc(line.trim().slice(2, -2)) + '</h4>';
+      } else {
+        html += '<p>' + inline(line) + '</p>';
+      }
+    });
+    return html + (list ? '</ul>' : '');
+  }
+  function foot(u, p) {
+    if (u.from) return '<div class="up-foot"><span class="up-id">Before the release notes: a summary of the week\'s work</span></div>';
+    return '<div class="up-foot">' + (p.size ? '<span class="up-size">' + esc(p.size) + '</span>' : '') + '<span class="up-id">Package ' + esc(u.id) + '</span></div>';
+  }
+  function longDate(d) { return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+  function latestCard(u) {
+    var p = parse(u), d = new Date(u.date);
+    return '<article class="up-latest"><div class="up-lhead"><span class="up-ribbon">LATEST UPDATE</span><span class="up-ldate">' + esc(longDate(d)) + '</span></div>'
+      + '<h3 class="up-ltitle">' + esc(p.title) + '</h3><div class="up-body">' + body(p.lines) + foot(u, p) + '</div></article>';
+  }
+  function item(u) {
+    var p = parse(u), d = new Date(u.date), from = u.from ? new Date(u.from) : null;
+    var day = from ? '<span class="up-day up-week"><b>' + from.getUTCDate() + '–' + d.getUTCDate() + '</b><i>' + MONTHS[from.getUTCMonth()].slice(0, 3) + (from.getUTCMonth() !== d.getUTCMonth() ? '–' + MONTHS[d.getUTCMonth()].slice(0, 3) : '') + '</i></span>'
+      : '<span class="up-day"><b>' + d.getUTCDate() + '</b><i>' + DAYS[d.getUTCDay()] + '</i></span>';
+    return '<li' + (from ? ' class="up-msli"' : '') + '><details class="up-item' + (from ? ' up-ms' : '') + '"><summary>' + day
+      + '<span class="up-head">' + (from ? '<span class="up-pill">PROGRESS REPORT</span>' : '') + '<span class="up-title">' + esc(p.title) + '</span>' + (p.sum ? '<span class="up-sum">' + esc(p.sum) + '</span>' : '') + '</span>'
+      + '<span class="up-chev" aria-hidden="true"></span></summary><div class="up-body">' + body(p.lines) + foot(u, p) + '</div></details></li>';
+  }
+  var upAll = [], upShown = 0, upMonth = '', UP_PAGE = 12;
+  function upMore() {
+    var list = doc.getElementById('updates-list'), html = '', open = false;
+    if (!upShown && upAll.length) { html += latestCard(upAll[0]); upShown = 1; }
+    upAll.slice(upShown, upShown + UP_PAGE).forEach(function (u) {
+      var d = new Date(u.date), key = MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+      if (key !== upMonth) {
+        if (open) html += '</ol>';
+        html += '<h3 class="up-month"><span>' + esc(key) + '</span></h3><ol class="up-tl">';
+        upMonth = key; open = true;
+      } else if (!open) { html += '<ol class="up-tl">'; open = true; }
+      html += item(u);
+      upShown++;
+    });
+    if (open) html += '</ol>';
+    list.insertAdjacentHTML('beforeend', html);
+    doc.getElementById('updates-more-wrap').hidden = upShown >= upAll.length;
+  }
+  doc.getElementById('updates-more').onclick = upMore;
+  // site/milestones.json: {milestones: [{id, from, date, text}]}: weekly progress reports of the weeks before the
+  // release notes started (13 November 2026), merged into the same timeline
+  var getJson = function (url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { return r.json(); }); };
+  Promise.all([getJson('site/updates.json'), getJson('site/milestones.json').catch(function () { return {}; })]).then(function (res) {
+    var data = res[0];
+    upAll = ((data && data.updates) || []).concat((res[1] && res[1].milestones) || [])
+      .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    doc.getElementById('updates-list').innerHTML = '';
+    upMore();
+  }).catch(function () {
+    doc.getElementById('updates-list').innerHTML = '<p class="note">The updates could not be loaded. Try again later, or see the Discord.</p>';
   });
 
   // ---- gallery (site/gallery.json: [{"file": "x.png", "caption": "..."}], images in site/gallery/) ----

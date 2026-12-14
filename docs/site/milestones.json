@@ -1,0 +1,40 @@
+{
+ "milestones": [
+  {
+   "id": "week-2026-11-10",
+   "from": "2026-11-10T12:00Z",
+   "date": "2026-11-12T12:00Z",
+   "text": "**The Organization XIII events take shape**\n• **Organization XIII:** the first monthly XIII battles (Lexaeus, Larxene, Vexen, Xigbar) built and checked, ahead of their release in the following weeks.\n• **Bigger event maps:** event quests that crossed several areas get multi-area maps, with CAUTION ambushes and Corridor of Darkness portals as in the original.\n• **Enemy fixes:** copied enemies get their original moves back, and the Wandering Spook's cloak its proper colour.\n• **First Draw tutorial and board filter:** the tutorial Jewel Draw and the Avatar Boards Filter now work.\n• **New look for the website:** a twilight theme, the Re-Union X emblem, a Discord link and credits thanking thethiny and the testers."
+  },
+  {
+   "id": "week-2026-11-03",
+   "from": "2026-11-03T12:00Z",
+   "date": "2026-11-09T12:00Z",
+   "text": "**Every worldwide raid is back**\n• **All raids:** the 194 worldwide raids of 2016-2021, with every boss, Raid Boards, the original banners and a Details page per raid.\n• **Raid Catalog and story bosses:** a Raid Catalog with filters, and the story raid bosses of quests 4-825.\n• **Events begin:** an Event Catalog, Gem Quests, Event Coins and Boards, challenge, quiz and Surprise events: 2,210 quests of 307 events by Sunday.\n• **Spirits:** the Spirit Blind Box draws and Draw Points return, with rebuilt Spirit parts.\n• **Extras:** seasonal home plazas, a Medal Gallery with the BGM and Full Art Medals, Help and Credits pages, original notices behind the Shop banners."
+  },
+  {
+   "id": "week-2026-10-27",
+   "from": "2026-10-27T12:00Z",
+   "date": "2026-11-02T12:00Z",
+   "text": "**All 245 enemy families complete**\n• **Enemies:** every enemy family of story quests 1-979 now has its complete look.\n• **Livelier worlds:** original story NPCs, room ambient animations, snow and thunder effects are back.\n• **Special tab:** 479 Special quests with the weekly VIP sets, a Training Grounds map and a Special Catalog.\n• **First raids:** Trickmaster opens the way, then every Weekly and Radiant raid with Raid Boards paid in Raid Coins.\n• **Small things:** titles earned in a quest show their popup, and Settings switches are now remembered."
+  },
+  {
+   "id": "week-2026-10-20",
+   "from": "2026-10-20T12:00Z",
+   "date": "2026-10-26T12:00Z",
+   "text": "**The story is playable to Quest 979**\n• **Quests 526-979:** the late story is served, with variable damage on Special Attacks and enemy HP above Lv 999.\n• **Proud Mode:** Proud quests with their objectives, including the combined «clear all together» animation.\n• **Shop:** seasonal banners, a kept banner and a Banner Catalog by year, plus VIP Draws and a daily Free Deal.\n• **Daily life:** the Login Bonus, Skip Tickets, enemy counters and a solo Party Chat with stickers.\n• **Website:** the project portal opens with a gallery of gameplay screenshots."
+  },
+  {
+   "id": "week-2026-10-13",
+   "from": "2026-10-13T12:00Z",
+   "date": "2026-10-19T12:00Z",
+   "text": "**The Shop and the Medals come alive**\n• **Shop:** Medal draws work, and the list of original banners returns.\n• **Medals:** Supernova with SN/SN+/SN++, Evolve, keyblades up to +60, Medal Level Up and 163 Skills.\n• **Traits:** traits from fusion and Trait Medals, with the original guilt animations.\n• **Menus:** Presents, battle options, the in-game Notices and the Daily and Weekly missions open without crashing."
+  },
+  {
+   "id": "week-2026-10-06",
+   "from": "2026-10-06T12:00Z",
+   "date": "2026-10-12T12:00Z",
+   "text": "**The original game talks to a new server**\n• **First start:** the original 4.3.1 client starts on Android 9 and reaches our new server.\n• **Prologue:** a new player is created, plays the Prologue's battles and chests and arrives at the home screen.\n• **Menus:** Medal List, selling, Equipment, Profile, Moogle Shop and Missions open and work.\n• **Quests and boards:** the first story quests, multi-room maps across worlds and the first Avatar Boards are playable."
+  }
+ ]
+}

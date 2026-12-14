@@ -6,10 +6,12 @@ within a minute or two. Nothing to build.
 
 | File | Purpose |
 |---|---|
-| `../index.html` | The page: all the sections (Home, Status, Help us, Play, Notices, Gallery, Credits) and the footer |
+| `../index.html` | The page: all the sections (Home, Status, Updates, Play, Notices, Gallery, Credits) and the footer |
 | `style.css` | The game-like look (CSS and hand-drawn SVG only) |
 | `app.js` | Tabs (by address hash, e.g. `#status`), status list, gallery and lightbox |
 | `status.json` | **The facts of the Status section** |
+| `updates.json` | **The Updates section**: one entry per published update, newest first (generated with the release notes, never by hand) |
+| `milestones.json` | Weekly progress reports of 6 October - 12 November 2026, before the release notes started (static) |
 | `gallery.json` + `gallery/` | **The Gallery** |
 
 After changing `style.css` or `app.js`, raise the `?v=N` after their names in `index.html`, so browsers do
@@ -34,6 +36,13 @@ Edit `status.json`. Each area:
 - The meter at the top counts the areas in state `done`.
 - Also update `updated` and, when it changes, `summary`. The «Where we are» rows of the Home section are plain HTML
   in `index.html`.
+
+## Updates
+
+`updates.json` is `{"updates": [{"id": "<package>", "date": "<ISO UTC>", "text": "<light markdown>"}]}`, newest first.
+The text uses `**bold**`, `*italic*`, `• ` bullet lines and a line all in bold as a heading; a line about the download
+size becomes the size pill. The newest entry is shown open as «Latest update»; the others form a timeline by month,
+merged with `milestones.json` (same fields plus `from`, the first day of the week). The old `#help` address opens Updates.
 
 ## Adding screenshots to the gallery
 

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1a1250">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Re-Union X">
-<meta property="og:description" content="Fan restoration of Kingdom Hearts Union χ: the original client and a new server. Story quests 1-979, every worldwide raid and all 5,170 event quests are playable again. Status, how to help, how to play.">
+<meta property="og:description" content="Fan restoration of Kingdom Hearts Union χ: the original client and a new server. Story quests 1-979, every worldwide raid and all 5,170 event quests are playable again. Status, updates, how to play.">
 <meta property="og:url" content="https://re-union-x.github.io/Re-Union-X/">
 <meta property="og:image" content="https://re-union-x.github.io/Re-Union-X/site/brand/og.png">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="site/style.css?v=18">
+<link rel="stylesheet" href="site/style.css?v=22">
 <link rel="stylesheet" href="site/theme.css?v=6">
 <script>document.documentElement.className += ' js';</script>
 </head>
@@ -44,7 +44,7 @@
   <nav class="tabs" aria-label="Sections">
     <a href="#home" data-tab="home"><i class="ic ic-home"></i>Home</a>
     <a href="#status" data-tab="status"><i class="ic ic-status"></i>Status</a>
-    <a href="#help" data-tab="help"><i class="ic ic-help"></i>Help us</a>
+    <a href="#updates" data-tab="updates"><i class="ic ic-updates"></i>Updates</a>
     <a href="#play" data-tab="play"><i class="ic ic-play"></i>Play</a>
     <a href="#notices" data-tab="notices"><i class="ic ic-notices"></i>Notices</a>
     <a href="#gallery" data-tab="gallery"><i class="ic ic-gallery"></i>Gallery</a>
@@ -98,7 +98,7 @@
     <p class="note wip-note"><span aria-hidden="true">⚠️</span> Honest status: this is a <b class="k">work in progress</b>. The easy installer is not public yet: it will be released as soon as the last remaining bugs are fixed.</p>
     <div class="btns">
       <a class="btn btn-orange" href="#status">Full status</a>
-      <a class="btn btn-orange" href="#help">How to help</a>
+      <a class="btn btn-orange" href="#updates">Latest updates</a>
       <a class="btn" href="#play">How to play</a>
       <a class="btn btn-discord" href="https://discord.gg/SYhvnke4yY">Join the Discord</a>
     </div>
@@ -117,29 +117,25 @@
   </div>
 </section>
 
-<!-- 3. HOW YOU CAN HELP -->
-<section class="frame" id="sec-help" data-section="help">
-  <h2 class="ttl">How you can help</h2>
+<!-- 3. UPDATES (data: site/updates.json, made from the release notes) -->
+<section class="frame" id="sec-updates" data-section="updates">
+  <h2 class="ttl">Updates</h2>
   <div class="inner">
-    <div class="card">
-      <p class="lead">Much of the game was downloaded from the servers after install and is now rebuilt by the project. What helps most is <b class="k">knowledge</b>: how screens, events and modes looked and worked. We ask only for information, never for game files.</p>
+    <div class="help-banner">
+      <svg class="hb-icon" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hbx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#ffd84a"/><stop offset=".75" stop-color="#f0a818"/><stop offset="1" stop-color="#c97a06"/></linearGradient></defs><path d="M25.5 9.5h13a3 3 0 0 1 3 3.3L38.6 39a3 3 0 0 1-3 2.7h-7.2a3 3 0 0 1-3-2.7L22.5 12.8a3 3 0 0 1 3-3.3z" fill="url(#hbx)" stroke="#fff6d6" stroke-width="2.6" stroke-linejoin="round"/><circle cx="32" cy="52" r="6.2" fill="url(#hbx)" stroke="#fff6d6" stroke-width="2.6"/><path d="M28 15l1.6 19" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/><path d="M50 8q1 4.5 5.5 5.5-4.5 1-5.5 5.5-1-4.5-5.5-5.5 4.5-1 5.5-5.5z" fill="#fff6d6"/></svg>
+      <div class="hb-text">
+        <span class="hb-kicker">Want to help?</span>
+        <p>Share <b class="k">screenshots, videos, guides and memories</b> of how screens, events and modes looked and worked. Maps of rebuilt events are checked together in the <b class="k nw">#map-review</b> forum on Discord. Information only, never game files (APK, OBB, downloaded data, backups).</p>
+      </div>
+      <div class="hb-btns">
+        <a class="btn btn-discord" href="https://discord.gg/SYhvnke4yY">Join the Discord</a>
+        <a class="btn btn-orange" href="https://github.com/Re-Union-X/Re-Union-X/issues">Open an issue</a>
+      </div>
     </div>
-    <h3 class="sq">What we are looking for</h3>
-    <ul class="rows arrows">
-      <li><span class="tag t-important">MOST WANTED</span><span class="x">Screenshots and videos of the <b class="k">36 reconstructed enemy families</b> (Gearbits, Cy-Bugs, Burrfish, Green Requiem, Gummi Saucers... the list is in Status), to check and improve their look, and of the <b class="k">events of November 2016 - March 2018</b>, whose maps and enemies we had to rebuild</span></li>
-      <li><span class="tag t-event">EVENTS</span><span class="x">Screenshots, videos, rules and rewards of the <b class="k">Coliseum, Union Cross and PvP</b>, and of any event, to check the parts we rebuilt</span></li>
-      <li><span class="tag t-info">KNOWLEDGE</span><span class="x"><b class="k">Guides</b>, notes and memories of how a mode or screen worked</span></li>
-      <li><span class="tag t-campaign">ANYTHING</span><span class="x">Your own screenshots and videos of any screen of the game, any year</span></li>
-    </ul>
-    <div class="card">
-      <p>Please do not send or post game files (APK, OBB, downloaded data, backups): we cannot accept them.</p>
-    </div>
-    <h3 class="sq">Get in touch</h3>
-    <div class="btns">
-      <a class="btn btn-discord" href="https://discord.gg/SYhvnke4yY">Join the Discord</a>
-      <a class="btn btn-orange" href="https://github.com/Re-Union-X/Re-Union-X/issues">Open a GitHub issue</a>
-      <a class="btn" href="https://www.reddit.com/r/KingdomHearts/comments/1xcbwjg/help_khux_is_playable_again_story_1979_looking/">The Reddit post</a>
-    </div>
+    <p class="up-intro">Every update of the game data, newest first. The same news is posted in the <b class="k">#updates</b> channel of the Discord.</p>
+    <div id="updates-list"><p class="note">Loading the updates...</p></div>
+    <div class="btns up-morebox" id="updates-more-wrap" hidden><button type="button" class="btn" id="updates-more">Show older updates</button></div>
+    <noscript><p class="note">The updates list needs JavaScript.</p></noscript>
   </div>
 </section>
 
@@ -301,6 +297,6 @@
   <button class="lb-nav lb-next" type="button" aria-label="Next"></button>
 </div>
 
-<script src="site/app.js?v=3"></script>
+<script src="site/app.js?v=5"></script>
 </body>
 </html>
