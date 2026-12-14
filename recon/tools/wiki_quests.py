@@ -54,6 +54,9 @@ for title, text in raw.items():
             bonus_names[name] += 1
     for k, v in p.items():
         if not NOT_REWARD.match(k) and re.fullmatch(r'\d+', v or ''):
+            # a few pages write the material fields with spaces («scarab brooch=18», A Collection of Treasure & Materials Pt. 9):
+            # the same name as the other pages, lower case without spaces (14-12-2026)
+            k = re.sub(r'\s+', '', k).lower()
             q['rewards'][k] = int(v)
             reward_fields[k] += 1
     for code, room in TC.findall(text):
