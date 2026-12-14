@@ -385,6 +385,12 @@ if (Test-Path server\game_data\event_gen_maps.json) {
     if ($LASTEXITCODE) { throw 'apply_map_review fallito (a tester map review no longer fits the generated maps)' }
   }
 }
+# NPC talks of the generated event maps (14-12-2026: Hide-and-Seek with Alice: Legendary, the Cheshire Cat and Alice): the import
+# above runs before these maps exist; the same import again (texts already written are skipped)
+python -I recon\tools\import_npc_talk.py "$D\resource_data\names_v4.tsv" "$refWork\bundle2016" `
+  "$jpData\text\drama" `
+  "$sg\files\stage" "$sg\files" --report "$sg\npc_talk_events.json" @npcTalkEn
+if ($LASTEXITCODE) { throw 'import_npc_talk (event maps) fallito' }
 # LWF del risultato delle estrazioni (raisedraw_gen\files, pacchetto statico: vedi sotto) importati PRIMA di
 # import_jp_coco: i suoni dei loro eventi (x10 draw 509000390, popup del Nova 509000740, I-152) li cerca
 # jp_sound_effects.py, che deve vedere le cartelle gia' scritte anche partendo da raisedraw_gen vuoto. Le
