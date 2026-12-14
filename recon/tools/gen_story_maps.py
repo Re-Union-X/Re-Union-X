@@ -1865,12 +1865,15 @@ def build_event_graph(sp):
       start [x, y] (area 0), groups [[x, y] per normal group], target [[x, y] target, then its escorts] (target area), chests
       [[x, y]...] (at most the area's «chests»), doors [{at: [x, y], to: area, arrive: [x, y] in that area, angle?, facing?}].
     Points are snapped into the walk component of the area's first entry (start / first arrival) at most SNAP_MAX (noted in the
-    doubts); a point farther off is an error. The target stays in the last area (targetArea = R - 1). Exit field4 / route = the door
-    graph's shortest way to the target (parts, straight lines), as the chain maps."""
+    doubts); a point farther off is an error. The target area is sp['targetArea'] (default the last; 14-12-2026, Drybomber's
+    Treasure Hunt Pt. 7: the start area holds the target, as 161 original JP maps whose header target part is not the last, e.g.
+    story 216 with 2 parts and the target in part 0). Chance squads (area «chance» = indexes of its groups) are listed as the chain
+    maps list them (POI random, server stageRandomEnemies). Exit field4 / route = the door graph's shortest way to the target (parts,
+    straight lines), as the chain maps."""
     sid, areas = sp['stageId'], sp['areas']
     R, level = len(areas), sp.get('level', 1)
     tk = sp.get('targetArea', R - 1)
-    assert tk == R - 1, 'stage %s: the target must be in the last area (targetArea %s of %d)' % (sid, tk, R)
+    assert 0 <= tk < R, 'stage %s: targetArea %s of %d' % (sid, tk, R)
     folders_ = []
     for a in areas:
         f = next((c for c in a.get('roomCodes', []) if usable_room(c)), None)
@@ -1937,7 +1940,7 @@ def build_event_graph(sp):
     entry = [start] + [entry_of(k) for k in range(1, R)]
     dists = [geodesic(_pc_all[folders_[k]], pts[k], entry[k]) for k in range(R)]
     uid, placed = 1, []
-    target_uid = None
+    target_uid, random_uids = None, []
     for k in range(R):
         f, lay, pool = folders_[k], lays[k], dists[k]
         lay_g = [fix(k, p, 'group %d' % i) if p else None for i, p in enumerate(lay.get('groups') or [])]
@@ -1964,6 +1967,8 @@ def build_event_graph(sp):
             struct.pack_into('<i', rec, 0x14, uid)
             if is_t:
                 target_uid = uid
+            elif i in set(areas[k].get('chance') or ()):
+                random_uids.append(uid)                             # chance squad, as the chain maps
             uid += 1
             kind = (lay.get('targetKind') or areas[k].get('targetKind')) if is_t else (kinds[i] if i < len(kinds) else None)
             if all(m[0] in MIMIC_NAMES for m in g['members']):
@@ -2034,7 +2039,7 @@ def build_event_graph(sp):
             target_id = ens[struct.unpack_from('<i', recs[-1], 0)[0]][2]
         poi_add(sid, k, ens, chests, mats=mats)
         tot_a, tot_e, tot_c = tot_a + len(recs), tot_e + len(ens), tot_c + len(chests)
-    poi_add(sid, tk, [], [], (), None, rate=sp.get('chanceRate'))
+    poi_add(sid, tk, [], [], random_uids, target_uid if random_uids else None, rate=sp.get('chanceRate'))
     hdr = struct.pack('<16i', 4674643, 16, R, start[0], start[1], lays[0]['startFacing'] if lays[0].get('startFacing') in (0, 1, 2) else 2, target_id, 1, tot_a, tot_e,
                       0, level, tk, 0, tot_c, sum(len(p[3]) for p in placed))
     return hdr, parts, {'parts': R, 'folders': folders_, 'graph': True, 'groups_per_room': [len(p[0]) for p in placed],

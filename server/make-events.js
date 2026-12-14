@@ -1076,7 +1076,9 @@ function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous,
   if (tGroups.length !== 1) missing.push(`genAreas: ${tGroups.length} target groups (one expected)`);
   // the generator ends the map at the target (recon/tools/gen_story_maps.py build_event_areas); a branched map (HSC pages with one
   // path per attribute, 16-11-2026: JP 300370 / 300390 / 300400) lists in `next` the later areas an area's exits lead to
-  else if (tGroups[0] !== ga.areas.length - 1) missing.push(`genAreas: the target area ${tGroups[0]} must be the last (${ga.areas.length - 1})`);
+  // a graph map (explicit doors, build_event_graph) may hold the target in any area (14-12-2026: Treasure Hunt Pt. 7 starts in the
+  // target's room, as original JP maps whose target part is not the last)
+  else if (ga.graph !== true && tGroups[0] !== ga.areas.length - 1) missing.push(`genAreas: the target area ${tGroups[0]} must be the last (${ga.areas.length - 1})`);
   ga.areas.forEach((a, k) => {
     if (a.portals !== undefined && (Array.isArray(a.next) || !Array.isArray(a.portals) || a.portals.some((n) => !Number.isInteger(n) || n <= k + 1 || n >= ga.areas.length))) {
       missing.push(`genAreas: area ${k} portals ${JSON.stringify(a.portals)} (later areas past the next one, not with next)`);
