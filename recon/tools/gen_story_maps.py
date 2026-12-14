@@ -1825,12 +1825,22 @@ MIMIC_KIND = 5
 # item chests (i1 / i2 / i3: kinds 1 / 3 / 5 on the original story maps) with a reward row given by the area (chestRewards
 # {code: rewardId}: the medal of an event whose notice names its chests, make-events genDrops.chests, 25-11-2026)
 ITEM_KIND = {'i1': 1, 'i2': 3, 'i3': 5}
+# a prize chest with no reward row of its own (user 14-12-2026, after the scan of the original maps: ~870 prize chests): the
+# original event prize rows 1628<g><t> (equal to the story rows 20<g><t>), t = the chest's tier as its look (i1 -> 0, i2 -> 1,
+# i3 -> 2: 99% of the originals), g = Huey 0 / Louie 1 / Dewey 2 in turn over the quest's prize chests (the originals mix the
+# three in about equal shares in every world, not by the target's attribute). Before: such a chest became a gauge chest (81, 15).
+PRIZE_ROW = 162800
+_prize_seq = [0]
 
 
 def chest_of(codes, j, rewards=None):
     code = (codes[j] if j < len(codes) else '') or ''
     if rewards and code in rewards and code in ITEM_KIND:
         return (int(rewards[code]), ITEM_KIND[code])
+    if code in ITEM_KIND:
+        g = _prize_seq[0] % 3
+        _prize_seq[0] += 1
+        return (PRIZE_ROW + 10 * g + int(code[1]) - 1, ITEM_KIND[code])
     return CHEST_OF_CODE.get(code, (81, 15))
 
 
@@ -2665,6 +2675,7 @@ def _cache_restore(sid, key):
 if generated:
     for sp, is_event in generated:
         sid = sp['stageId']
+        _prize_seq[0] = 0                                           # Huey / Louie / Dewey in turn from the quest's first prize chest
         if CACHE_DIR:
             if _cache_pending:
                 _cache_store(_cache_pending)
