@@ -2548,8 +2548,8 @@ def drops_of(sp):
 
 # Cache of the generated maps (cfg['event_cache'] = a folder; user 13-12-2026: a build regenerated all ~920 event maps, 14 min, for
 # one changed map). Key of an entry = sha1 of the entry itself + a global signature: this generator and its modules, the cfg input
-# files (template, enemies, orig_points, world_links, rooms_check, rooms, special_rooms) and the collision / info / jump files of every
-# room folder (cls_dir and extra_cls_dir: name, size, mtime). A hit copies the entry's PRISTINE files (as generated, before any tester
+# files (template, enemies, orig_points, world_links, rooms_check, rooms, special_rooms: by content) and the collision / info / jump
+# files of every room folder (cls_dir and extra_cls_dir: name, size, mtime). A hit copies the entry's PRISTINE files (as generated, before any tester
 # review: apply_map_review works on them afterwards) into cfg['out'] and restores its POI entry, report row and «skipped» mark; a miss
 # generates as before and stores them. No key: no cache, byte for byte as before.
 CACHE_DIR = cfg.get('event_cache')
@@ -2557,11 +2557,13 @@ _cache_pending = None
 
 
 def _sig_files(paths):
+    # by content (14-12-2026): a master regeneration rewrites server/master_data/enemy.json with the same bytes and a new mtime, and
+    # an mtime here invalidated the whole cache (678 of 923 maps generated again for one changed map)
     h = hashlib.sha1()
     for p in paths:
         if p and os.path.isfile(p):
-            st = os.stat(p)
-            h.update(('%s|%d|%d\n' % (os.path.abspath(p), st.st_size, int(st.st_mtime))).encode())
+            with open(p, 'rb') as f:
+                h.update(('%s|%s\n' % (os.path.abspath(p), hashlib.sha1(f.read()).hexdigest())).encode())
         else:
             h.update(('%s|-\n' % p).encode())
     return h.hexdigest()
