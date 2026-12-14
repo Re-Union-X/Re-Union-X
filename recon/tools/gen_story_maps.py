@@ -2034,6 +2034,11 @@ def build_event_graph(sp):
             fac = raw.get('facing') if raw.get('facing') in (1, 2) else face(n, a)
             ex.append((d[0], d[1], ang, rem[n] + int(round(dd(a, entry[n]))), steps[n] + 1, a[0], a[1], n, fac))
         npcs = [(e[0] + 5, e[1] - 10, PORTAL_EXIT) for e in ex] if f in PORTAL_ROOMS else []
+        # the area's NPCs and map objects (layout npcs [{id, at, type?, facing?, talk?, talk2?}], 14-12-2026: the Cheshire Cat and
+        # Alice of Hide-and-Seek with Alice: Legendary with their talks, the opened trunk door 5520 of the Fork in the Road, read on
+        # the original run video): as the original maps write them (type 3 = talks, 4 = an object)
+        npcs += [(n['at'][0], n['at'][1], n['id'], n.get('type', 3), n.get('facing', 1), n.get('talk', 0), n.get('talk2', 0))
+                 for n in (lays[k].get('npcs') or [])]
         parts.append(mr_body(f, ex, recs, ens, chests, npcs, mats))
         if k == tk:
             target_id = ens[struct.unpack_from('<i', recs[-1], 0)[0]][2]
