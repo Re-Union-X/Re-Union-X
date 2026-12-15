@@ -70,14 +70,14 @@ from the widget names the client looks up, and from reference images of the time
   enemy stats and levels, objectives, chests and Trophies.
 - **Combat and medals:** Special Attacks with variable damage and enemy attacks; Medal List, selling, Level Up (Special Attack
   dots and Bonus, Skills, traits, Trait Medals), Evolve.
-- **Shop and progression:** Moogle Shop; the Shop with the original banners (807 deals with their guarantees, pity, weekly
+- **Shop and progression:** Moogle Shop; the Shop with the original banners (789 deals with their guarantees, pity, weekly
   rotation, seasonal banners, a kept banner and a filterable catalog); Profile, Missions and Limited campaigns, pet, Lux levels
   up to 999, the Special tab with its catalog.
 - **Raids** (solo), complete since 6 November: all **194** worldwide raids of 2016–2021 (424 tiers, 501 Raid Boards), every boss
   restored (45 models, some reconstructed and approved), the original banners and a Details page per raid, weekly raids
   following the Story, story raid bosses in quests 4–825, Raid Coins and a Raid Catalog. One raid rule is not original
   (Monday–Friday the original AP, Saturday–Sunday 0 AP, Lux x2 and Bonus Time all day).
-- **Event quests**, complete since 30 November: all **5,170** event quests of 668 events (every worldwide event), following the
+- **Event quests**, complete since 30 November: all **5,218** event quests of 671 events (every worldwide event), following the
   Story like the Shop, with an Event Catalog (one past event kept), the original maps, enemies, objectives, rewards and drop
   chances. This includes the Gem Quests, Event Coin events, challenge and battle events, the Organization XIII events, The Keyblade
   War, the **High Score Challenges** (67), the Hades and Moon Gem Cups, Damage Contests and the 2016 events with the 1st

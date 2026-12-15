@@ -70,14 +70,14 @@ vicini, dai nomi dei widget cercati dal client e da immagini di riferimento dell
   statistiche e livelli originali dei nemici, obiettivi, forzieri e Trophy.
 - **Combattimento e medaglie:** Special Attack con danno variabile e attacchi dei nemici; Medal List, vendita, Level Up (pallini e
   guilt, skill, trait, Trait Medal), Evolve.
-- **Shop e progressione:** Moogle Shop; lo Shop con i banner originali (807 deal con garanzie, pity, rotazione settimanale,
+- **Shop e progressione:** Moogle Shop; lo Shop con i banner originali (789 deal con garanzie, pity, rotazione settimanale,
   stagionali, banner fissato e catalogo con filtri); Profilo, Missioni e campagne Limited, pet, livelli Lux fino a 999, la scheda
   Special con il suo catalogo.
 - **Raid** (in solitaria), completi dal 6 novembre: tutti i **194** raid mondiali 2016–2021 (424 livelli, 501 Raid Board), ogni
   boss restaurato (45 modelli, alcuni ricostruiti e approvati), i banner originali e una pagina Details per raid, raid
   settimanali che seguono la Storia, boss raid nelle missioni 4–825, Raid Coin e un Raid Catalog. Una regola raid non è
   originale (lunedì–venerdì l'AP originale, sabato–domenica 0 AP, Lux x2 e Bonus Time tutto il giorno).
-- **Missioni evento**, complete dal 30 novembre: tutte le **5.170** missioni evento di 668 eventi (tutti gli eventi worldwide),
+- **Missioni evento**, complete dal 30 novembre: tutte le **5.218** missioni evento di 671 eventi (tutti gli eventi worldwide),
   che seguono la Storia come lo Shop, con un Event Catalog (un evento passato tenuto), mappe, nemici, obiettivi, premi e
   probabilità di drop originali. Comprende le Gem Quest, gli eventi Event Coin, gli eventi sfida e battaglia, gli eventi
   dell'Organizzazione XIII, The Keyblade War, le **High Score Challenge** (67), le Hades e Moon Gem Cup, i Damage Contest e gli
