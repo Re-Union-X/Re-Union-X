@@ -144,3 +144,100 @@ b.k,.k{color:var(--gold);font-weight:600}
 .btn-discord:active{box-shadow:0 1px 0 #262c80}
 .ct-btns{justify-content:center;margin:14px 0 0}
 .community-thanks .ct-sign{font-style:italic}
+
+/* ---- Status polish, same layout (15-12-2026) ---- */
+.meter{background:linear-gradient(180deg,#0d2c4d,#0a2440);border-color:#3a86d8;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 3px rgba(255,207,107,.12)}
+.mf{background:linear-gradient(90deg,#e9a23b,#ffcf6b 60%,#fff0b8);box-shadow:0 0 10px rgba(255,207,107,.55)}
+.mv{color:var(--gold);text-shadow:0 0 8px rgba(255,207,107,.45)}
+.rows.status{border-radius:12px;overflow:hidden}
+.rows.status li{padding:13px 14px;transition:background .15s}
+.rows.status li:hover{background:rgba(95,224,240,.07)}
+.st .n{font-weight:600;color:var(--gold)}
+.st .cp{display:inline-block;padding:2px 9px;border-radius:10px;background:rgba(255,207,107,.14);color:var(--gold);font-weight:700;font-size:13px}
+.bar{height:6px;margin-top:4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.s-done .bar i{background:linear-gradient(90deg,#5bbf2a,#b8f070);box-shadow:0 0 6px rgba(184,240,112,.45)}
+.parts .pl b{font-weight:600;color:var(--gold)}
+.more summary{font-weight:600}
+.parts .pn{font-weight:600}
+/* Areas working: a light sweep across the gold bar and a soft glow pulse (15-12-2026) */
+.mf{position:relative;overflow:hidden;animation:mfGlow 2.8s ease-in-out infinite}
+.mf::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.75) 50%,transparent);animation:mfSweep 3.2s ease-in-out infinite}
+@keyframes mfSweep{0%{left:-40%}55%,100%{left:110%}}
+@keyframes mfGlow{0%,100%{box-shadow:0 0 6px rgba(255,207,107,.45)}50%{box-shadow:0 0 14px rgba(255,207,107,.85)}}
+@media (prefers-reduced-motion:reduce){.mf,.mf::after{animation:none}}
+
+/* gold highlights in the credits: lighter bold, as b.k (15-12-2026) */
+#sec-credits .gold,#sec-credits .credits-intro .gold{font-weight:600}
+/* team tags: crisper text (15-12-2026: the 12px rounded bold looked grainy) */
+.pt-tags li{font:600 13.5px/1.2 var(--font-body);letter-spacing:.1px;padding:6px 13px;-webkit-font-smoothing:antialiased}
+
+/* ---- Status as a quest log: every area is a panel row (15-12-2026) ---- */
+.ql-group{margin:20px 0 0}
+.ql-group h3.sq{color:var(--gold);font-weight:600}
+.ql{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.ql > li{position:relative;border-radius:12px;padding:12px 16px 12px 18px;
+  background:linear-gradient(180deg,#1a5470,#133e55);border:1px solid rgba(95,190,255,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.3);overflow:hidden}
+.ql > li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#ffe08a,#e9a23b)}
+.ql > li.s-progress{background:linear-gradient(180deg,#3a3550,#2a2440);border-color:rgba(255,174,59,.55)}
+.ql > li.s-progress::before{background:linear-gradient(#ffc070,#f07a12)}
+.ql-top{display:grid;grid-template-columns:auto 1fr auto auto;min-height:34px;align-items:center;gap:4px 14px}
+.stamp{font:700 11px/1 var(--font-body);letter-spacing:1.4px;padding:5px 8px 4px;border-radius:6px;transform:rotate(-4deg);
+  color:#ffe08a;border:2px solid rgba(255,207,107,.8);background:rgba(255,207,107,.08);box-shadow:0 0 8px rgba(255,207,107,.25);white-space:nowrap}
+.s-progress .stamp{color:#ffc070;border-color:rgba(255,160,70,.85);background:rgba(255,140,40,.1)}
+.ql-name{font:600 18px/1.25 var(--font-body);color:var(--gold);min-width:0}
+.ql-num{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
+.qn-badge{display:inline-flex;align-items:center;height:26px;box-sizing:border-box;padding:0 4px 0 11px;border-radius:8px;
+  background:linear-gradient(180deg,#1b5c97 0%,#11426f 48%,#0a2c4f 100%);border:1.5px solid #6cb8ff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.25),0 0 0 1px rgba(4,24,44,.9),0 2px 0 rgba(4,24,44,.8)}
+.qn-badge b{font:700 15px/1 var(--font-body);color:#fff;letter-spacing:.3px;text-shadow:0 1px 0 #04182c,0 0 8px rgba(120,190,255,.35)}
+.qn-of{margin-left:5px;font:600 12px/1 var(--font-body);color:#a9cdee}
+.qn-unit{align-self:stretch;display:inline-flex;align-items:center;margin-left:9px;padding:0 8px;border-left:1px solid rgba(108,184,255,.45);
+  font:700 10px/1 var(--font-body);letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);text-shadow:0 0 6px rgba(255,207,107,.35)}
+.qn-pct{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font:600 12px/1 var(--font-body);
+  color:#cfe0ec;background:rgba(95,224,240,.1);box-shadow:inset 0 0 0 1px rgba(95,224,240,.35)}
+.ql-line{margin:6px 0 0;color:var(--text);font-size:15px;line-height:1.5;height:3em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ql-bar{height:6px;margin-top:9px;border-radius:5px;background:#04182c;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.ql-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#e9a23b,#ffcf6b);box-shadow:0 0 6px rgba(255,207,107,.45)}
+.s-progress .ql-bar i{background:linear-gradient(90deg,#f07a12,#ffb347)}
+/* «More» styled like the game's small blue buttons */
+.ql-morebtn{appearance:none;margin:0;display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;
+  font:600 13.5px/1 var(--font-body);color:var(--gold);letter-spacing:.2px;padding:6px 8px 6px 14px;border-radius:999px;
+  border:1.5px solid rgba(255,207,107,.7);background:linear-gradient(180deg,rgba(18,70,115,.9),rgba(10,40,70,.9));
+  box-shadow:0 2px 0 rgba(4,24,44,.8),inset 0 1px 0 rgba(255,255,255,.08);transition:box-shadow .2s,border-color .2s,background .2s}
+.ql-morebtn::after{content:"";flex:none;width:20px;height:20px;border-radius:50%;
+  background:rgba(255,207,107,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 8l4 4 4-4' fill='none' stroke='%23ffcf6b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;
+  transition:transform .2s}
+.ql-morebtn[aria-expanded="true"]::after{transform:rotate(180deg)}
+.ql-morebtn:hover{border-color:var(--gold);box-shadow:0 2px 0 rgba(4,24,44,.8),0 0 12px rgba(255,207,107,.35)}
+.ql-morebtn[aria-expanded="true"]{background:linear-gradient(180deg,rgba(255,207,107,.22),rgba(255,207,107,.1));border-color:var(--gold)}
+.ql-morebtn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.ql-body{margin-top:10px;padding:14px 16px;border-radius:12px;background:linear-gradient(180deg,rgba(4,24,44,.72),rgba(4,24,44,.5));
+  border:1px solid rgba(95,190,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.ql-body > p{margin:0 0 6px;font-size:14.5px;line-height:1.6;color:#d6e6f1}
+.ql-body h4{margin:14px 0 8px;padding-bottom:6px;font:600 15px/1.3 var(--font-body);color:var(--gold);letter-spacing:.2px;
+  border-bottom:1px solid rgba(255,207,107,.35)}
+.ql-body h4:first-child{margin-top:2px}
+.ql-body .parts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ql-body .parts li{display:grid;grid-template-columns:96px 52px 1fr;gap:4px 12px;align-items:start;padding:10px 12px;border:0;border-radius:10px;
+  background:rgba(14,58,94,.55);box-shadow:inset 0 0 0 1px rgba(95,190,255,.18)}
+.ql-body .parts .tag{justify-self:start;margin-top:2px}
+.ql-body .parts .pn{font:600 20px/1.2 var(--font-body);color:var(--gold);text-align:right}
+.ql-body .parts .pl{font-size:14px;line-height:1.55;color:#cfe0ec}
+.ql-body .parts .pl b{display:block;margin-bottom:2px;font-weight:600;font-size:15px;color:var(--gold)}
+.ql-body .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ql-body .names i{font-style:normal;font-size:12.5px;line-height:1;padding:5px 10px;border-radius:999px;color:#f3e3bd;
+  background:rgba(255,207,107,.08);border:1px solid rgba(255,207,107,.35)}
+.ql-body .pnote{margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.55;color:#a9c3d6;
+  background:rgba(4,24,44,.45);border-left:3px solid rgba(95,224,240,.5)}
+@media (max-width:700px){
+  .ql > li{padding:11px 12px 11px 15px}
+  .ql-top{grid-template-columns:1fr auto auto}
+  .stamp{justify-self:start;grid-column:1/4;font-size:10.5px}
+  .ql-line{height:auto;display:block}
+  .ql-name{font-size:16.5px}
+  .ql-body .parts li{grid-template-columns:auto 1fr;padding:10px}
+  .ql-body .parts .pn{text-align:left}
+  .ql-body .parts .pl{grid-column:1/3}
+}
