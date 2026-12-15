@@ -1003,12 +1003,14 @@ function genMapOf(q, stageId, look) {
   // material spots of a one-room generated map (record genMaterials [{materialId, n}], 14-12-2026: the khuxwiki infobox totals;
   // gen_story_maps.py build_part places them, ceil(n / 2) spots each, as on the multi-area maps)
   if (Array.isArray(q.genMaterials) && q.genMaterials.length) entry.materials = q.genMaterials.map((m) => ({ materialId: m.materialId, n: m.n }));
-  if (lay) {
+  // a genLayout with no start carries only targetWith (Ferry Reaper EV-0877, owner 15-12-2026: the escorts fight inside the target
+  // battle in the original footage; the generator keeps placing the start and the target by its rules, no entry.layout)
+  if (lay && lay.start) {
     entry.layout = { room: lay.room, start: lay.start, groups: lay.groups || [], target: lay.target || [], source: lay.source || null };
     if (lay.arena) entry.layout.arena = lay.arena;
     if (lay.members) entry.layout.members = lay.members; // I-423 (user review 11-12-2026): pinned members of a normal group
-    entry.targetWith = tWith;
   }
+  if (lay) entry.targetWith = tWith;
   const enemies = [...groups.flat().concat(tWith).map((m) => ({ id: m.enemyId, name: m.name, level: q.level, count: m.n, reward: 1, target: false })),
     ...(targetId ? [{ id: targetId, name: target, level: q.level, count: 1, reward: 1, target: true }] : [])];
   return { entry, enemies, targets: targetId ? [{ id: targetId, name: target }] : [], missing: [...new Set(missing)], ambiguous };

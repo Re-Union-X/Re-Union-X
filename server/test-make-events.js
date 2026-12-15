@@ -2167,6 +2167,12 @@ const tests = {
     assert.deepStrictEqual(gl.genMaps[0].layout, { room: 'DB_0000_00_00', start: [100, 200], groups: [[300, 400]], target: [[500, 600], [520, 640]], source: 'JP 1' });
     assert.ok(entry(gl, 'E-W5').quests[0].served);
     assert.ok(!('layout' in th.genMaps[0]) && !('targetWith' in th.genMaps[0]));
+    // a genLayout with only targetWith (no start, Ferry Reaper 15-12-2026): the escorts join the target's team, no entry.layout
+    const tw = me.buildEvents([record('E-W7', [genQuest(702106, { genLayout: { targetWith: { 'Foe B': 7 }, why: 'w' } })])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
+    assert.deepStrictEqual(tw.genMaps[0].enemies, []);
+    assert.deepStrictEqual(tw.genMaps[0].targetWith, [{ name: 'Foe B', enemyId: 502, n: 7, reward: 1 }]);
+    assert.ok(!('layout' in tw.genMaps[0]));
+    assert.ok(entry(tw, 'E-W7').quests[0].served);
     // a targetWith name that is not among the quest's enemies: enemyMissing
     const glBad = me.buildEvents([record('E-W6', [genQuest(702105, { genLayout: { ...lay, targetWith: { 'Foe Q': 1 } } })])], CONFIG, master(), undefined, {}, null, null, { eventEnemyIds: [] });
     assert.deepStrictEqual([entry(glBad, 'E-W6').quests[0].served, entry(glBad, 'E-W6').quests[0].reason], [false, 'enemyMissing']);
