@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-15.1518",
+   "date": "2026-12-15T14:28Z",
+   "text": "**Your map reviews are in!** 🗺️\nEvery review posted in the map review forum so far was checked against its original video and applied, with corrections where the video showed something else. Thank you **Drybomber, LegendBeavis, Rosé, leo121, Cyto, 61espresso, cesar.sith13, Grimmzi** and everyone who shared videos!\n• **Nick and Judy (Going the Distance, all 16 rounds), Daily Challenges are Back, High Score 8/5 and 4/10, Hide and Seek with Alice, Halloween Horror Heartless, Defeat Ramuh, Ferry Reaper, Event Coins Galore 2020, New Year's Challenge 2020, Time Attack (Dodging Darkness), Classic Goofy, Sweet-Hearted Beast:** starts, teams, chests, materials, exits and arrivals as in the original runs.\n• **Defeat the Ferry Reaper:** Sleepy Snoozer and Sleep Archer now fight inside the Ferry Reaper battle, as in the original (no separate team on the map).\n• **Dodging Darkness:** the last area is the Waterfront Park tower top, as in the original (it repeated the Boardwalk before).\n• **Gift Shadow** is a rare enemy again: in the Event Coins quests where it is not the target it appears about 1 run in 2 (it was always there).\n\n**Fixes**\n• **Selling medals** no longer freezes the game for a few seconds with a large medal box.\n\nSmall download."
+  },
+  {
    "id": "2026-12-14.1704",
    "date": "2026-12-14T16:08Z",
    "text": "**Materials in 305 more rebuilt event quests**\nThe original run videos show materials to pick up in every room of an event quest, not only in the quests that ask you to «Collect all materials». 305 rebuilt event quests had none: they now have the material totals of the original quest, spread over all their rooms. The spots are placed by our map rules, not read from footage yet: if you know where they were, the map review sheet is the way to tell us.\n\nSmall download."
