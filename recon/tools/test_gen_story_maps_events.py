@@ -235,7 +235,9 @@ try:
             kb = {tuple(sorted({e['enemyId'] for e in pb[0]['enemies'] if e.get('team') == ti})): t['f6'] for ti, t in enumerate(pb[0]['teams'])}
             check(kb.get((1001,)) == 5 and kb.get((80001,)) == 1, 'team kinds: Pretender team 5 (mimic), Shadow team 1 (%s)' % kb)
             cb = pb[0]['chests']
-            check([(c['reward'], c['kind']) for c in cb] == [(90, 7), (82, 17), (81, 15), (2316200, 5)], 'chest codes h1 / a3 / item without row / item i3 with its medal row (%s)' % cb)
+            # 82b73acc (user 14-12): a prize chest with no reward row of its own takes the original event prize row 1628<g><t>
+            # with the prize look (kind 3), no longer a gauge chest (81, 15)
+            check([(c['reward'], c['kind']) for c in cb] == [(90, 7), (82, 17), (162801, 3), (2316200, 5)], 'chest codes h1 / a3 / item without row / item i3 with its medal row (%s)' % cb)
             check(all(((u['x'] - v['x']) ** 2 + (u['y'] - v['y']) ** 2) ** 0.5 >= 80 for i, u in enumerate(cb) for v in cb[i + 1:]),
                   'chests at least 80 apart (%s)' % [(c['x'], c['y']) for c in cb])
         repa = {x['stageId']: x for x in json.load(open(os.path.join(tmp, 'reporta.json'), encoding='utf-8'))}
