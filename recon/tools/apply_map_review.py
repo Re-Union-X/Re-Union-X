@@ -17,12 +17,21 @@ For each quest: reads the pristine generated files from --base (copied there fro
     (a1-a3 = 80-82 Special gauge, h1-h3 = 90-92 HP), «CAUTION» -> team kind 2, «Hidden» -> kind 4, «east and west» /
     «walks» -> a patrol box like the originals' (+0x08 = 128, +0x1c = 1, 4-point polygon around the team),
     «DELETE MATERIAL» -> the material is removed;
+  - per spot material overrides (15-12-2026): a material mark (new or moved) with «quantity» and / or «materialId» keys
+    gets exactly that (e.g. Icy Crystal x1 per spot as in the original video);
+  - new chests of the sheet's «chesthp» / «chestgauge» kinds (HP / Special gauge chest, level from the note, else level 1);
+  - new teams (15-12-2026): a «team» mark with change «new» and «copy»: {"part", "team"} (base indices) copies that team's
+    members (same enemies, rewards, kind, box) around the mark's point (the sheet's team point = the members' centroid),
+    with new uids; the STG team / enemy totals follow;
+in --list mode a quest named by more than one entry builds on the previous entries' result (e.g. an owner review after a
+tester's: the later entry's ids and «old» points are those of the earlier result);
 then writes the parts (stage_writer.map_part), the STG (start, chest / material totals) and the quest's POI entry (enemies,
 chests, materials rebuilt from the parts; other keys kept). Refuses a quest whose base no longer has the review's «old»
 coordinates (the generator was run again: review it again).
 """
 import argparse
 import collections
+import copy
 import json
 import os
 import re
@@ -36,6 +45,14 @@ from stage_writer import map_part  # noqa: E402
 
 CHEST = {('sp', 1): (80, 13), ('sp', 2): (81, 15), ('sp', 3): (82, 17), ('hp', 1): (90, 7), ('hp', 2): (91, 9), ('hp', 3): (92, 11)}
 PATROL_HALF = (200, 50)        # east-west patrol box half size (originals: 100x350 .. 400x400 boxes, +0x08 = 128, +0x1c = 1)
+
+
+def chest_of_mark(mk):
+    """(reward, look) of a new chest mark: the note's level / kind, else the sheet kind (chesthp / chestgauge level 1, prize = a2)"""
+    c = chest_of_note(mk.get('note'))
+    if c:
+        return c
+    return {'chesthp': CHEST[('hp', 1)], 'chestgauge': CHEST[('sp', 1)]}.get(mk['kind'], (81, 15))
 
 
 def chest_of_note(note):
@@ -116,6 +133,8 @@ def write(m, stg_raw):
     v2 = struct.unpack_from('<hh', st, 8)
     struct.pack_into('<hh', st, 8, v2[0], m['start_part'])
     struct.pack_into('<2i', st, 12, *m['start'])
+    struct.pack_into('<2i', st, 0x20, sum(len(p['teams']) for p in m['parts']),
+                     sum(len(t['members']) for p in m['parts'] for t in p['teams']))
     struct.pack_into('<i', st, 0x38, sum(len(p['chests']) for p in m['parts']))
     struct.pack_into('<i', st, 0x3c, sum(len(p['mats']) for p in m['parts']))
     return bytes(st), parts_b
@@ -155,6 +174,14 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
         if not (m['start_part'] == sp['old']['part'] and near(m['start'], (sp['old']['x'], sp['old']['y']))):
             raise ValueError('spawn: base %s/%s, review old %s' % (m['start_part'], m['start'], sp['old']))
         m['start_part'], m['start'] = sp['new']['part'], [sp['new']['x'], sp['new']['y']]
+    # new teams copy a team as it is before this review's moves (ids = base indices, like the nodes')
+    templates = {}
+    for mk in item.get('marks', []):
+        if mk['change'] == 'new' and mk['kind'] in ('team', 'target'):
+            if not mk.get('copy'):
+                raise ValueError('new team %s without «copy»: {part, team}' % mk['label'])
+            t = m['parts'][mk['copy']['part']]['teams'][mk['copy']['team']]
+            templates[mk['label']] = json.loads(json.dumps(t))
     # 2. nodes (remember objects by identity: moves between parts change the indices)
     objs = []
     for n in ch.get('nodes', []):
@@ -272,7 +299,14 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
             preset += [(mid, max(1, q + (1 if j < r else 0))) for j in range(k_)]
         log.append('rule materials replaced by %d tester spots (totals %s)' % (n, dict(totals)))
     pool = [x[2:] for p in m['parts'] for x in p['mats']]
-    nnew = {'chest': 0, 'mat': 0}
+    nnew = {'chest': 0, 'mat': 0, 'team': 0}
+    # per spot overrides of moved materials (the new ones take theirs below)
+    over = {mk['label']: mk for mk in item.get('marks', []) if mk['kind'] == 'mat' and mk['change'] != 'new'
+            and ('quantity' in mk or 'materialId' in mk)}
+    for n, obj in objs:
+        mk = over.get(n['node'])
+        if n['kind'] == 'mat' and mk:
+            obj[2], obj[3] = mk.get('materialId', obj[2]), mk.get('quantity', obj[3])
     if not pool and preset is None:
         want = collections.Counter(mk['area'] - 1 for mk in item.get('marks', []) if mk['change'] == 'new' and mk['kind'] == 'mat')
         if want and not room_pool:
@@ -282,22 +316,45 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
         if mk['change'] != 'new':
             continue
         part = mk['area'] - 1
-        if mk['kind'] == 'chest':
-            rw, look = chest_of_note(mk.get('note')) or (81, 15)
+        if mk['kind'] in ('chest', 'chesthp', 'chestgauge'):
+            rw, look = chest_of_mark(mk)
             m['parts'][part]['chests'].append([mk['mapX'], mk['mapY'], rw, look, uid])
             uid += 1
+            nnew['chest'] += 1
         elif mk['kind'] == 'mat':
             mid, q = preset[nnew['mat']] if preset is not None else pool[nnew['mat'] % len(pool)] if pool else picks[part].pop(0)
+            mid, q = mk.get('materialId', mid), mk.get('quantity', q)
             m['parts'][part]['mats'].append([mk['mapX'], mk['mapY'], mid, q])
+            nnew['mat'] += 1
+        elif mk['kind'] in ('team', 'target'):
+            t = templates[mk['label']]
+            cx = sum(e[0] for e in t['members']) / len(t['members'])
+            cy = sum(e[1] for e in t['members']) / len(t['members'])
+            dx, dy = round(mk['mapX'] - cx), round(mk['mapY'] - cy)
+            rec = list(t['rec'])
+            rec[5] = uid
+            uid += 1
+            if any(rec[9:17]):
+                for j in range(9, 17, 2):
+                    rec[j], rec[j + 1] = rec[j] + dx, rec[j + 1] + dy
+            k = team_kind_of_note(mk.get('note'))
+            if k:
+                rec[6] = k
+            mem = []
+            for e in t['members']:
+                mem.append([e[0] + dx, e[1] + dy] + e[2:7] + [uid])
+                uid += 1
+            m['parts'][part]['teams'].append({'rec': rec, 'members': mem})
+            nnew['team'] += 1
         else:
             raise ValueError('new %s %s not supported' % (mk['kind'], mk['label']))
-        nnew[mk['kind']] += 1
-    log.append('nodes %d, exits %d, arrivals %d, spawn %s, deleted materials %d, new chests %d, new materials %d' % (
-        len(objs), len(exc.get('changed', [])), len(ch.get('arrivals', [])), bool(sp), dels, nnew['chest'], nnew['mat']))
+    log.append('nodes %d, exits %d, arrivals %d, spawn %s, deleted materials %d, new chests %d, new materials %d%s' % (
+        len(objs), len(exc.get('changed', [])), len(ch.get('arrivals', [])), bool(sp), dels, nnew['chest'], nnew['mat'],
+        ', new teams %d' % nnew['team'] if nnew['team'] else ''))
     return m
 
 
-def main(argv=None):
+def main(argv=None, run=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('review', nargs='?')
     ap.add_argument('--list', default='')
@@ -316,6 +373,7 @@ def main(argv=None):
         lst = json.load(open(a.list, encoding='utf-8'))
         here = os.path.dirname(os.path.abspath(a.list))
         rel = lambda f: f if os.path.isabs(f) else os.path.join(here, f)  # noqa: E731
+        run = {}                                      # stageId -> model after the entries so far (a later entry builds on it)
         for e in lst:
             args = [rel(e['review']), '--stage-dir', a.stage_dir, '--poi', a.poi, '--base', a.base]
             if e.get('skip'):
@@ -328,7 +386,7 @@ def main(argv=None):
                 args.append('--replace-rule-materials')
             if a.dry_run:
                 args.append('--dry-run')
-            main(args)
+            main(args, run)
         return
     rv = json.load(open(a.review, encoding='utf-8'))
     only = {int(x) for x in a.only.split(',') if x}
@@ -344,13 +402,15 @@ def main(argv=None):
     done = []
     for item in rv['items']:
         sid = item['stageId']
-        if (only and sid not in only) or sid in skip or not item.get('changes'):
+        news = any(mk.get('change') == 'new' for mk in item.get('marks', []))   # a review of new chests only has no «changes»
+        if (only and sid not in only) or sid in skip or not (item.get('changes') or news):
             continue
         for f in files_of(a.stage_dir, sid):
             if not os.path.exists(os.path.join(a.base, os.path.basename(f))):
                 shutil.copy2(f, os.path.join(a.base, os.path.basename(f)))
         raw, stg, parts = load(a.base, sid)
         it = json.loads(json.dumps(item))
+        base_m = copy.deepcopy(run[sid]) if run is not None and sid in run else None
         # --snap: final point of a mark (new item) or a moved node, e.g. a chest the tester put just off the walkable area: the
         # client opens a chest only when the player's centre reaches it (bench 12-12, Pt. 1 C4 on the ledge edge)
         for mk in it.get('marks', []):
@@ -360,7 +420,11 @@ def main(argv=None):
             if (sid, n['node']) in snap and not n.get('members'):
                 n['new']['x'], n['new']['y'] = snap[(sid, n['node'])]
         log = []
-        m = apply_item(model(raw, stg, parts), it, log, pools.get(str(sid)), a.replace_rule_materials)
+        if base_m is not None:
+            log.append('on top of an earlier entry')
+        m = apply_item(base_m if base_m is not None else model(raw, stg, parts), it, log, pools.get(str(sid)), a.replace_rule_materials)
+        if run is not None:
+            run[sid] = m
         st, pb = write(m, raw[0])
         if len(pb) != len(parts):
             raise ValueError('part count changed')

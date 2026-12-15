@@ -5,7 +5,10 @@
 Note parsing and the weighted material picks always run. With the local stage files (stage_gen/files/stage) also, on a generated
 quest no review touches (4005330, with chests, teams and materials):
 round trip (a quest rewritten with no change is byte for byte the same, its POI entry too) and a small review applied in a
-temporary folder (a chest moved and turned into an HP chest, a team marked CAUTION, a material deleted, a new chest).
+temporary folder (a chest moved and turned into an HP chest, a team marked CAUTION, a material deleted, a new chest), then
+(15-12-2026) a --list of two entries on the same quest: the first adds a gauge chest («chestgauge»), a material x1
+(«quantity»), sets a moved material's quantity and copies a team; the second builds on that result; a third adds an HP chest
+only (no «changes» block).
 """
 import json
 import os
@@ -90,12 +93,75 @@ def with_data():
         check(not bad, 'check_stage: %s' % bad)
         p2 = json.load(open(os.path.join(tmp, 'poi.json')))[str(sid)]
         check(len(p2['chests']) == len(p0['chests']) + 1 and p2['chests'][0]['reward'] == 90, 'POI follows the parts')
-    return 'round trip and a small review applied'
+    return 'round trip, a small review and a two-entry list applied'
+
+
+def with_list():
+    sid = 4005330
+    if not os.path.exists(os.path.join(BASE, 'mappoi_stg%d.bin' % sid)):
+        return
+    raw, stg, parts = amr.load(BASE, sid)
+    p0 = parts[0]
+    m0, m1 = p0['materials'][0], p0['materials'][1]
+    t0 = p0['enemies'][p0['teams'][0]['first']:p0['teams'][0]['first'] + p0['teams'][0]['count']]
+    nt, ne = stg['teams_total'], stg['enemies_total']
+    dx, dy = round(1000 - sum(f['x'] for f in t0) / len(t0)), round(1000 - sum(f['y'] for f in t0) / len(t0))   # copy offset
+    poi = json.load(open(os.path.join(REPO, 'server', 'game_data', 'stage_poi.json'), encoding='utf-8'))
+    first = {'items': [{'stageId': sid, 'quest': 'test', 'changes': {
+        'spawn': None, 'exits': {'added': [], 'changed': [], 'deleted': []}, 'arrivals': [],
+        'nodes': [{'node': 'M1', 'kind': 'mat', 'id': {'part': 0, 'material': 0}, 'old': {'part': 0, 'x': m0['x'], 'y': m0['y']},
+                   'new': {'part': 0, 'x': m0['x'] + 4, 'y': m0['y']}}]},
+        'marks': [{'label': 'M1', 'kind': 'mat', 'change': 'moved', 'area': 1, 'mapX': m0['x'] + 4, 'mapY': m0['y'], 'quantity': 1},
+                  {'label': 'M90', 'kind': 'mat', 'change': 'new', 'area': 1, 'mapX': m0['x'], 'mapY': m0['y'] + 40,
+                   'quantity': 1, 'materialId': 26},
+                  {'label': 'C90', 'kind': 'chestgauge', 'change': 'new', 'area': 1, 'mapX': m0['x'], 'mapY': m0['y'] + 80},
+                  {'label': 'T90', 'kind': 'team', 'change': 'new', 'area': 1, 'mapX': 1000, 'mapY': 1000,
+                   'copy': {'part': 0, 'team': 0}, 'note': 'CAUTION! PRE-EMPTIVE ATTACK'}]}]}
+    second = {'items': [{'stageId': sid, 'quest': 'test', 'changes': {
+        'spawn': None, 'exits': {'added': [], 'changed': [], 'deleted': []}, 'arrivals': [],
+        'nodes': [{'node': 'M2', 'kind': 'mat', 'id': {'part': 0, 'material': 1}, 'old': {'part': 0, 'x': m1['x'], 'y': m1['y']},
+                   'new': {'part': 0, 'x': m1['x'] + 4, 'y': m1['y']}},
+                  {'node': 'T90', 'kind': 'team', 'id': {'part': 0, 'team': len(p0['teams'])}, 'old': {'part': 0, 'x': 0, 'y': 0},
+                   'new': {'part': 0, 'x': 0, 'y': 0},
+                   'members': [{'old': {'x': e['x'] + dx, 'y': e['y'] + dy}, 'new': {'x': e['x'] + dx + 10, 'y': e['y'] + dy}} for e in t0]}]},
+        'marks': [{'label': 'M2', 'kind': 'mat', 'change': 'moved', 'area': 1, 'mapX': m1['x'] + 4, 'mapY': m1['y']}]}]}
+    with tempfile.TemporaryDirectory() as tmp:
+        sd, bd = os.path.join(tmp, 'stage'), os.path.join(tmp, 'base')
+        os.makedirs(sd)
+        for f in amr.files_of(BASE, sid):
+            shutil.copy2(f, sd)
+        json.dump({str(sid): poi[str(sid)]}, open(os.path.join(tmp, 'poi.json'), 'w'))
+        json.dump(first, open(os.path.join(tmp, 'a.json'), 'w'))
+        json.dump(second, open(os.path.join(tmp, 'b.json'), 'w'))
+        third = {'items': [{'stageId': sid, 'quest': 'test', 'changes': None,
+                            'marks': [{'label': 'C91', 'kind': 'chesthp', 'change': 'new', 'area': 1, 'mapX': m1['x'], 'mapY': m1['y'] + 80}]}]}
+        json.dump(third, open(os.path.join(tmp, 'c.json'), 'w'))
+        json.dump([{'review': 'a.json'}, {'review': 'b.json'}, {'review': 'c.json'}], open(os.path.join(tmp, 'list.json'), 'w'))
+        amr.main(['--list', os.path.join(tmp, 'list.json'), '--stage-dir', sd, '--poi', os.path.join(tmp, 'poi.json'), '--base', bd])
+        raw2, stg2, parts2 = amr.load(sd, sid)
+        q = parts2[0]
+        check((q['materials'][0]['x'], q['materials'][0]['quantity']) == (m0['x'] + 4, 1), 'moved M1 now x1')
+        check((q['materials'][-1]['materialId'], q['materials'][-1]['quantity']) == (26, 1), 'new material = id 26 x1')
+        check(q['materials'][1]['x'] == m1['x'] + 4, 'second entry built on the first (M2 moved too)')
+        check((q['chests'][-2]['reward'], q['chests'][-2]['kind']) == (80, 13), 'chestgauge = SP a1')
+        check((q['chests'][-1]['reward'], q['chests'][-1]['kind']) == (90, 7), 'a review of a new chest only (no «changes») applies: HP h1')
+        check(stg2['teams_total'] == nt + 1 and stg2['enemies_total'] == ne + len(t0), 'STG team / enemy totals follow the new team')
+        nt_ = q['teams'][-1]
+        new = q['enemies'][nt_['first']:nt_['first'] + nt_['count']]
+        check([e['enemyId'] for e in new] == [e['enemyId'] for e in t0] and nt_['f6'] == 2, 'new team = copy of T1, CAUTION')
+        uids = [e['uid'] for p in parts2 for e in p['enemies']] + [t['uid'] for p in parts2 for t in p['teams']] + \
+            [c['uid'] for p in parts2 for c in p['chests']]
+        check(len(uids) == len(set(uids)), 'uids unique')
+        check(abs(sum(e['x'] for e in new) / len(new) - 1000 - 10) <= 1 and abs(sum(e['y'] for e in new) / len(new) - 1000) <= 1,
+              'new team around its point, then moved by the second entry')
+        bad, _ = mapfile.check_stage(stg2, parts2)
+        check(not bad, 'check_stage (list): %s' % bad)
 
 
 if __name__ == '__main__':
     notes()
     extra = with_data()
+    with_list()
     if ERR:
         print('ERRORS (%d)' % len(ERR))
         for e in ERR:
