@@ -95,6 +95,8 @@
     var m = /^\*\*([^*]+)\*\*(.*)$/.exec((lines[0] || '').trim());
     if (m && !GENERIC.test(m[1])) {
       title = m[1].replace(/[:.]\s*$/, '');
+      // only an emoji (or other symbols) after the bold title: it belongs to the title, not to a line of its own
+      if (m[2].trim() && !/[0-9A-Za-zÀ-ɏ]/.test(m[2])) { title += ' ' + m[2].trim(); m[2] = ''; }
       if (!m[2].trim()) lines = lines.slice(1); else lines[0] = m[2].trim();
     } else if (m && !m[2].trim()) {
       lines = lines.slice(1);  // drop a generic «What's new» / «Fixed» heading
