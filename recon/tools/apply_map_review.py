@@ -16,7 +16,7 @@ For each quest: reads the pristine generated files from --base (copied there fro
   - the notes: «SP ... CHEST» / «HP ... CHEST» (LEVEL 2 / 3) -> chest reward + look as gen_story_maps.py CHEST_OF_CODE
     (a1-a3 = 80-82 Special gauge, h1-h3 = 90-92 HP), «CAUTION» -> team kind 2, «Hidden» -> kind 4, «east and west» /
     «walks» -> a patrol box like the originals' (+0x08 = 128, +0x1c = 1, 4-point polygon around the team),
-    «DELETE MATERIAL» -> the material is removed;
+    «DELETE MATERIAL» / «DELETE CHEST» -> the material / chest is removed;
   - per spot material overrides (15-12-2026): a material mark (new or moved) with «quantity» and / or «materialId» keys
     gets exactly that (e.g. Icy Crystal x1 per spot as in the original video);
   - new chests of the sheet's «chesthp» / «chestgauge» kinds (HP / Special gauge chest, level from the note, else level 1);
@@ -238,11 +238,12 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
             if npart != op:
                 m['parts'][op][lst].remove(obj)
                 m['parts'][npart][lst].append(obj)
-    # 3. deletions (materials the tester parked off the map with «DELETE MATERIAL»)
+    # 3. deletions (materials the tester parked off the map with «DELETE MATERIAL»; 15-12-2026 also chests, «DELETE CHEST»:
+    # a chest the original run shows does not exist)
     dels = 0
     for n, obj in objs:
-        if n['kind'] == 'mat' and 'DELETE' in (notes.get(n['node']) or '').upper():
-            m['parts'][n['new']['part']]['mats'].remove(obj)
+        if n['kind'] in ('mat', 'chest') and 'DELETE' in (notes.get(n['node']) or '').upper():
+            m['parts'][n['new']['part']]['mats' if n['kind'] == 'mat' else 'chests'].remove(obj)
             dels += 1
     # 4. exits and arrivals (identity by the base (part, exit) index)
     ex_objs = {}
@@ -348,7 +349,7 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
             nnew['team'] += 1
         else:
             raise ValueError('new %s %s not supported' % (mk['kind'], mk['label']))
-    log.append('nodes %d, exits %d, arrivals %d, spawn %s, deleted materials %d, new chests %d, new materials %d%s' % (
+    log.append('nodes %d, exits %d, arrivals %d, spawn %s, deleted materials / chests %d, new chests %d, new materials %d%s' % (
         len(objs), len(exc.get('changed', [])), len(ch.get('arrivals', [])), bool(sp), dels, nnew['chest'], nnew['mat'],
         ', new teams %d' % nnew['team'] if nnew['team'] else ''))
     return m

@@ -7,8 +7,8 @@ quest no review touches (4005330, with chests, teams and materials):
 round trip (a quest rewritten with no change is byte for byte the same, its POI entry too) and a small review applied in a
 temporary folder (a chest moved and turned into an HP chest, a team marked CAUTION, a material deleted, a new chest), then
 (15-12-2026) a --list of two entries on the same quest: the first adds a gauge chest («chestgauge»), a material x1
-(«quantity»), sets a moved material's quantity and copies a team; the second builds on that result; a third adds an HP chest
-only (no «changes» block).
+(«quantity»), sets a moved material's quantity, copies a team and adds a second gauge chest; the second builds on that result
+and deletes that chest again («DELETE CHEST», 15-12-2026); a third adds an HP chest only (no «changes» block).
 """
 import json
 import os
@@ -115,6 +115,7 @@ def with_list():
                   {'label': 'M90', 'kind': 'mat', 'change': 'new', 'area': 1, 'mapX': m0['x'], 'mapY': m0['y'] + 40,
                    'quantity': 1, 'materialId': 26},
                   {'label': 'C90', 'kind': 'chestgauge', 'change': 'new', 'area': 1, 'mapX': m0['x'], 'mapY': m0['y'] + 80},
+                  {'label': 'C92', 'kind': 'chestgauge', 'change': 'new', 'area': 1, 'mapX': m0['x'], 'mapY': m0['y'] + 120},
                   {'label': 'T90', 'kind': 'team', 'change': 'new', 'area': 1, 'mapX': 1000, 'mapY': 1000,
                    'copy': {'part': 0, 'team': 0}, 'note': 'CAUTION! PRE-EMPTIVE ATTACK'}]}]}
     second = {'items': [{'stageId': sid, 'quest': 'test', 'changes': {
@@ -123,8 +124,12 @@ def with_list():
                    'new': {'part': 0, 'x': m1['x'] + 4, 'y': m1['y']}},
                   {'node': 'T90', 'kind': 'team', 'id': {'part': 0, 'team': len(p0['teams'])}, 'old': {'part': 0, 'x': 0, 'y': 0},
                    'new': {'part': 0, 'x': 0, 'y': 0},
-                   'members': [{'old': {'x': e['x'] + dx, 'y': e['y'] + dy}, 'new': {'x': e['x'] + dx + 10, 'y': e['y'] + dy}} for e in t0]}]},
-        'marks': [{'label': 'M2', 'kind': 'mat', 'change': 'moved', 'area': 1, 'mapX': m1['x'] + 4, 'mapY': m1['y']}]}]}
+                   'members': [{'old': {'x': e['x'] + dx, 'y': e['y'] + dy}, 'new': {'x': e['x'] + dx + 10, 'y': e['y'] + dy}} for e in t0]},
+                  {'node': 'C92', 'kind': 'chest', 'id': {'part': 0, 'chest': len(p0['chests']) + 1},
+                   'old': {'part': 0, 'x': m0['x'], 'y': m0['y'] + 120}, 'new': {'part': 0, 'x': m0['x'], 'y': m0['y'] + 120}}]},
+        'marks': [{'label': 'M2', 'kind': 'mat', 'change': 'moved', 'area': 1, 'mapX': m1['x'] + 4, 'mapY': m1['y']},
+                  {'label': 'C92', 'kind': 'chest', 'change': 'moved', 'area': 1, 'mapX': m0['x'], 'mapY': m0['y'] + 120,
+                   'note': 'DELETE CHEST'}]}]}
     with tempfile.TemporaryDirectory() as tmp:
         sd, bd = os.path.join(tmp, 'stage'), os.path.join(tmp, 'base')
         os.makedirs(sd)
@@ -145,6 +150,8 @@ def with_list():
         check(q['materials'][1]['x'] == m1['x'] + 4, 'second entry built on the first (M2 moved too)')
         check((q['chests'][-2]['reward'], q['chests'][-2]['kind']) == (80, 13), 'chestgauge = SP a1')
         check((q['chests'][-1]['reward'], q['chests'][-1]['kind']) == (90, 7), 'a review of a new chest only (no «changes») applies: HP h1')
+        check(len(q['chests']) == len(p0['chests']) + 2, 'three chests added, one deleted by the second entry')
+        check(not any((c['x'], c['y']) == (m0['x'], m0['y'] + 120) for c in q['chests']), 'C92 deleted (DELETE CHEST)')
         check(stg2['teams_total'] == nt + 1 and stg2['enemies_total'] == ne + len(t0), 'STG team / enemy totals follow the new team')
         nt_ = q['teams'][-1]
         new = q['enemies'][nt_['first']:nt_['first'] + nt_['count']]
