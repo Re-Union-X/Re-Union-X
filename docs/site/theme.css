@@ -257,5 +257,11 @@ b.k,.k{color:var(--gold);font-weight:600}
 /* breakdown rows: room for wide counts like ~4,000 */
 .ql-body .parts li{grid-template-columns:96px 84px 1fr;column-gap:16px}
 @media (max-width:700px){.ql-body .parts li{grid-template-columns:auto 1fr}}
-/* gold highlights inside breakdown rows: not a block like the row title */
-.ql-body .parts .pl b.k{display:inline;margin:0;font-size:inherit}
+/* phones: «More» goes up beside the stamp, the title and the count get a full line each (the count squeezed the title) */
+@media (max-width:700px){
+  .ql-top{grid-template-columns:1fr auto;gap:8px 10px}
+  .stamp{grid-column:1;grid-row:1}
+  .ql-morebtn{grid-column:2;grid-row:1;justify-self:end}
+  .ql-name{grid-column:1/-1;grid-row:2}
+  .ql-num{grid-column:1/-1;grid-row:3;justify-content:flex-start;gap:6px}
+}
