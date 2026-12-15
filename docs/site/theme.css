@@ -49,9 +49,8 @@ h1 span{color:var(--gold);text-shadow:0 3px 0 #5a3a10,0 0 18px rgba(255,190,80,.
 h3.sq{display:flex;align-items:center;border-bottom:0;padding-bottom:8px;position:relative;letter-spacing:.3px}
 h3.sq::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--cyan),rgba(95,224,240,.25) 45%,transparent)}
 h3.sq:before{width:12px;height:12px;transform:rotate(45deg);border-radius:2px;margin-right:12px;box-shadow:0 0 8px rgba(47,208,232,.6)}
-b.k,.k{color:var(--gold)}
-/* update notes: lighter bold, softer gold (15-12-2026: the 800 gold bold was tiring to read in long notes) */
-.up-body b.k,.hb-text b.k,.up-intro b.k{font-weight:600;color:var(--gold)}
+/* gold highlights: lighter bold everywhere (15-12-2026: the 800 gold bold was tiring to read in long texts) */
+b.k,.k{color:var(--gold);font-weight:600}
 .note{color:#b9cfe0}
 
 /* rows */
