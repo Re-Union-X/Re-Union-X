@@ -5075,6 +5075,9 @@ function soldMedalIds(body) {
 
 function respondMedalSell(res, body) {
   const sold = soldMedalIds(body || {});
+  // 15-12: the cells before the sale, to answer with only the cells that changed (the whole userMedals list was ~1 MB with a
+  // large inventory: the client froze for seconds after Sell, as Lock did before I-386). Vanished cells go in sellUserMedalIds.
+  const snap = inventorySnapshot(serverTime());
   const rows = new Map(masterRows('medal').map((r) => [r.medalId, r]));
   // celle impilate: si vendono le prime N copie della pila. Elenco a celle calcolato una
   // volta sola (stackCopies lo ricostruiva per ogni medaglia venduta: vendite lente con
@@ -5120,11 +5123,12 @@ function respondMedalSell(res, body) {
   const now = serverTime();
   const after = stackedMedalList();
   const left = new Set(after.map((m) => m.userMedalId));
+  const medalsAfter = after.map((m) => userMedalElement(m, now));
   send(res, 200, {
     ret: ret(),
     userData: { userPoint: userPointData(now) },
     userSkills: userSkillsData(now),
-    userMedals: after.map((m) => userMedalElement(m, now)),
+    userMedals: snap ? medalsAfter.filter((e) => snap.userMedals.get(e.userMedalId) !== JSON.stringify(e)) : medalsAfter,
     // solo le celle sparite (una pila con copie rimaste resta)
     sellUserMedalIds: goneCellIds(cellsBefore, [...sold.keys()]).filter((id) => !left.has(id)),
   });

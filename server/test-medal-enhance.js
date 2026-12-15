@@ -418,6 +418,9 @@ fmbBefore = cellsOf(FMB);
   console.log = () => {};
   try { t.respondMedalSell(res, { userMedalIds: [fmbBefore[0][0]], numbers: [5] }); } finally { console.log = log; }
   assert.deepEqual(clientView(fmbBefore, out, 'sellUserMedalIds', FMB), sortCells(cellsOf(FMB)), 'Sell: the client view equals the server cells');
+  // 15-12: only the changed cells come back (the whole list froze the client after Sell)
+  assert.ok(out.userMedals.length <= cellsOf(FMB).length && out.userMedals.every((m) => m.medalId === FMB),
+    `Sell: userMedals holds only the touched cells (got ${out.userMedals.length}: ${[...new Set(out.userMedals.map((m) => m.medalId))]})`);
 }
 log('15. I-305: spending copies of a full stack cell removes the old head ids of the cells after it (Evolve, Level Up, Sell)');
 

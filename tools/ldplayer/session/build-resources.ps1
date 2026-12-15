@@ -48,7 +48,7 @@
 #     data files from resource_cache.py (khux_bgi_cache in %TEMP%), the new pack's from its .rec sidecar (resource_pack.py).
 #   -Verify: the independent check (every name of the full build read and decrypted again, md5 of the whole chain read
 #   again, ~15 min more): before a tester package and every ~10 versions (docs). With no change since the latest version it
-#   checks that version the same way, then stops as usual («niente di cambiato»). -NoCache: all of the above off (the run
+#   checks that version the same way and ends with exit 0 when it passes (15-12-2026: was the «niente di cambiato» error). -NoCache: all of the above off (the run
 #   before 15 Nov 2026, for comparisons; implies -Verify).
 #   -OutDir <folder> (tests only): the new incremental version goes to <folder>\<N>, never into resource_data (the server
 #   would announce it). The chain is still read from resource_data.
@@ -795,6 +795,9 @@ if ($Append) {
       python -I recon\tools\resource_delta.py check recon\tools $lib $key $prevIdx ($prevData -join ',') $fullIdx ($fullData -join ',')
       if ($LASTEXITCODE) { throw "la versione $prevV non legge gli stessi file della build completa" }
       "versione ${prevV}: full verification OK (every name of the full build read and decrypted again)"
+      # 15-12-2026: a passed verification is a success (exit 0); nothing new to build is the expected case of -Verify
+      "niente di cambiato rispetto alla versione ${prevV}: nessuna versione nuova (verifica riuscita)"
+      exit 0
     }
     throw "niente di cambiato rispetto alla versione ${prevV}: nessuna versione nuova"
   }
