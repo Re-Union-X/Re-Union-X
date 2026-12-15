@@ -841,6 +841,43 @@ function aliasRewardTypes(q, aliases) {
   return { ...q, objectives: (q.objectives || []).map((o) => (o.reward ? { ...o, reward: as(o.reward) } : o)), firstClear: (q.firstClear || []).map(as) };
 }
 
+// Rare enemies (owner 15-12-2026): the Gift Shadow of the coin quests is a RARE enemy in the original («Spawn the rare Gift Shadow
+// more effectively with the Rare Enemy Perk and collect more coins!», Event Coins Galore notices 04/2019 and 06/2019; khuxwiki
+// {{chance}} on it in the 2019 Event Coins Galore pages; none of the original runs checked on 15-12 shows it). A squad made only of
+// rare names becomes a chance squad (server.js stageRandomEnemies, rate 1/2 or the entry's own) on the flat generated maps and on
+// the original maps; never when the quest's target is a rare name (Quiz / Surprise / Lure Gift Shadows: the Gift Shadow IS the
+// quest) or an objective counts a rare row. The multi-area khuxwiki maps (genAreas) keep the page's own {{chance}} marks.
+// The Rare Enemy Perk (avatar parts luxCategory 3, luxAddRate +N x 100) that raised the rate in the original is not served.
+const RARE_NAMES = new Set(['gift shadow']);
+const isRareName = (n) => RARE_NAMES.has(String(n || '').trim().toLowerCase());
+function rareRuleApplies(q, nameOf) {
+  if (isRareName(((q.targets || [])[0] || {}).name)) return false;
+  return !(q.objectives || []).some((o) => o.idType === 1 && Number.isInteger(o.id) && isRareName(nameOf(o.id)));
+}
+// squad uids of an original map's POI whose members are all rare names, not the target's squad. Every event map lists a squad
+// record, then its enemies with the next uids (team uid u, enemies u+1..u+count: checked on all 2,930 imported maps, 15-12-2026),
+// so a run of consecutive enemy uids of one part is one squad and its uid is the first enemy's minus one.
+function rareSquadsOf(poi, nameOf, targetId) {
+  const ens = [...((poi && poi.enemies) || [])].sort((a, b) => (a.map - b.map) || (a.uid - b.uid));
+  const squads = [];
+  for (const e of ens) {
+    const last = squads[squads.length - 1];
+    const prev = last && last.members[last.members.length - 1];
+    if (prev && prev.map === e.map && prev.uid === e.uid - 1) last.members.push(e);
+    else squads.push({ uid: e.uid - 1, members: [e] });
+  }
+  const target = squads.find((s) => s.members.some((e) => e.enemyId === targetId));
+  return { uids: squads.filter((s) => s !== target && s.members.every((e) => isRareName(nameOf(e.enemyId)))).map((s) => s.uid),
+    target: target ? target.uid : null };
+}
+// random_squads.json entry of a map + its rare squads -> the merged entry (null when neither has a squad)
+function withRareSquads(rs, rare) {
+  if (!rare || !rare.uids.length) return rs || null;
+  const uids = [...new Set([...((rs && rs.uids) || []), ...rare.uids])].sort((a, b) => a - b);
+  const target = rs && Number.isInteger(rs.target) ? rs.target : rare.target;
+  return { ...(rs || {}), uids, ...(Number.isInteger(target) ? { target } : {}) };
+}
+
 // Generated map of a quest with no original map (map.source 'generate', Part 5 Task 3, plan call 1, user 10-11-2026: every source
 // searched first, map.searched): the khuxwiki enemies (wikiEnemies {name: count}, the target counted once among them) in the
 // khuxwiki room of the quest's world, placed by recon/tools/gen_story_maps.py (config key `events`, the rules of the Special
@@ -1000,6 +1037,12 @@ function genMapOf(q, stageId, look) {
   const roomCodes = [...new Set([...(q.thumbRoomCodes || []), ...(room ? ((q.wikiRoomCodes || {})[room] || []) : [])])];
   const entry = { stageId, world: q.worldId, name: q.name, room, roomCodes, target, targetId, level: q.level || 1,
     enemies: groups, treasures: [], rooms: 1 };
+  // rare squads (RARE_NAMES, owner 15-12-2026): a group made only of rare names is a chance squad (gen_story_maps.py build_part lists
+  // its uid in the POI random; the placement is the same)
+  if (rareRuleApplies(q, look.nameOf)) {
+    const ch = groups.map((g, i) => (g.length && g.every((m) => isRareName(m.name)) ? i : -1)).filter((i) => i >= 0);
+    if (ch.length) entry.chance = ch;
+  }
   // material spots of a one-room generated map (record genMaterials [{materialId, n}], 14-12-2026: the khuxwiki infobox totals;
   // gen_story_maps.py build_part places them, ceil(n / 2) spots each, as on the multi-area maps)
   if (Array.isArray(q.genMaterials) && q.genMaterials.length) entry.materials = q.genMaterials.map((m) => ({ materialId: m.materialId, n: m.n }));
@@ -1551,7 +1594,10 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       if (gen && q0.genAreas) ensure('wikiAreas');
       // chance squads (removed at random at /stage/start) and rebuilt material spots (plan 2026-11-23-chance-spawns-materials)
       const gAreas = (gen && q0.genAreas && q0.genAreas.areas) || [];
-      if (gAreas.some((a) => (a.groups || []).some((g) => g.chance && !g.target)) || (!gen && maps && (opts.randomSquads || {})[String(mapKey)])) ensure('chanceSpawns');
+      // the chance squads of an original map: random_squads.json + its rare squads (RARE_NAMES, owner 15-12-2026)
+      const randSq = !gen && maps ? withRareSquads((opts.randomSquads || {})[String(mapKey)],
+        rareRuleApplies(q0, (id) => names.get(id) || null) ? rareSquadsOf(maps.poi[String(mapKey)], (id) => names.get(id) || null, ((q0.targets || [])[0] || {}).id) : null) : null;
+      if (gAreas.some((a) => (a.groups || []).some((g) => g.chance && !g.target)) || randSq) ensure('chanceSpawns');
       if (gAreas.some((a) => Array.isArray(a.materials) && a.materials.length)) ensure('materialSpots');
       if (srcMap === 'jpTwin') ensure('jpTwinMap');
       if ((q0.map || {}).levelShifted) ensure('levelShifted');
@@ -1626,6 +1672,8 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
         const nChests = (g.entry.areas || []).reduce((n, a) => n + (Number(a.chests) || 0), 0);
         if (open.length && !nChests) { item.reason = 'mapUnusable'; item.why = `map not usable: a generated map has no chests for «${open[0].text}» (no treasure on the khuxwiki page)`; continue; }
         genEntry = g.entry;
+        // rare squads of a flat generated map (RARE_NAMES, owner 15-12-2026)
+        if (genEntry.chance && !qLabels.includes('chanceSpawns')) { qLabels.push('chanceSpawns'); used.add('chanceSpawns'); item.labels = qLabels; }
         // Events Part 10b: calibrated drops of a generated map (record genDrops {byName {name: rewardId}, target, rows {rewardId: rows}})
         const gd = q.genDrops;
         if (gd) {
@@ -1850,7 +1898,7 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
       for (const [r, rows, key] of genRows) { if (ownRewards.has(r)) continue; const row = rewardRowOf(r, rows); ownRewards.set(r, { row, key }); put(out.reward, row); }
       if (maps && !gen) {
         for (const [r, d] of newRewards) { const row = rewardRowOf(r, d.rows); ownRewards.set(r, { row, key: d.key }); put(out.reward, row); }
-        out.poi[String(mapKey)] = withRandomSquads(mapKey, maps.poi[String(mapKey)], (opts.randomSquads || {})[String(mapKey)]);
+        out.poi[String(mapKey)] = withRandomSquads(mapKey, maps.poi[String(mapKey)], randSq);
       }
       mapItem.served = true;
 
@@ -2401,4 +2449,4 @@ function patch(masterDir, opts = {}) {
 if (require.main === module) patch(process.argv[2] || path.join(__dirname, 'master_data'));
 
 module.exports = { buildEvents, informativeEntry, questMusic, ordinalName, patch, readRecords, anchorsPathOf, REASONS, allocateIds, allocateRows, labelIds, mapRestoreLabels, daysOf, swapEnemies, dropRows, GENERATED_LABELS, NOT_SERVED,
-  applyDatesOf, aliasRewardTypes, genMapOf, mergeCompletion, loadMaps, playedThumb, UNION_IDS, questSig, sharedDayPages, backExitsOf, isOwnCopy };
+  applyDatesOf, aliasRewardTypes, genMapOf, rareSquadsOf, withRareSquads, rareRuleApplies, mergeCompletion, loadMaps, playedThumb, UNION_IDS, questSig, sharedDayPages, backExitsOf, isOwnCopy };

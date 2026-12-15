@@ -2396,6 +2396,42 @@ const tests = {
     const again = me.buildEvents(records(), CONFIG, mm, undefined, undefined, maps, null, { randomSquads: { 700001: { uids: [1, 3], target: 5, source: 'test' } } });
     assert.deepStrictEqual(again.poi['700001'], out.poi['700001']);
   },
+  // rare squads (owner 15-12-2026, Gift Shadow «rare» in the Event Coins Galore notices): on an original map a squad made only of
+  // Gift Shadows becomes random (merged with random_squads.json), the target's squad never; a quest whose target is the Gift
+  // Shadow, or whose objective counts its row, keeps it fixed
+  rare_squads_original_map() {
+    // squads: uid 1 = [Gift Shadow 53], uid 3 = target [501, 502], uid 5 = [53, 502] (mixed: stays), uid 8 = [53] (part 1)
+    const poi = { enemies: [{ uid: 2, enemyId: 53, reward: 1, map: 0 }, { uid: 4, enemyId: 501, reward: 1, map: 0 }, { uid: 5, enemyId: 502, reward: 1, map: 0 },
+      { uid: 6, enemyId: 53, reward: 1, map: 0 }, { uid: 7, enemyId: 502, reward: 1, map: 0 }, { uid: 9, enemyId: 53, reward: 1, map: 1 }], chests: [] };
+    const names = new Map([[53, 'Gift Shadow'], [501, 'Foe A'], [502, 'Foe B']]);
+    const nameOf = (id) => names.get(id) || null;
+    assert.deepStrictEqual(me.rareSquadsOf(poi, nameOf, 501), { uids: [1, 8], target: 3 });
+    assert.deepStrictEqual(me.withRareSquads({ uids: [5], target: 3, source: 's' }, { uids: [1, 8], target: 3 }), { uids: [1, 5, 8], target: 3, source: 's' });
+    assert.strictEqual(me.withRareSquads(undefined, { uids: [], target: 3 }), null);
+    const q = { targets: [{ id: 501, name: 'Foe A' }], objectives: [] };
+    assert.ok(me.rareRuleApplies(q, nameOf));
+    assert.ok(!me.rareRuleApplies({ ...q, targets: [{ id: 10053, name: 'Gift Shadow' }] }, nameOf), 'target Gift Shadow: fixed');
+    assert.ok(!me.rareRuleApplies({ ...q, objectives: [{ idType: 1, id: 53, num: 3, code: 4 }] }, nameOf), 'objective on its row: fixed');
+    // through buildEvents: the served POI gets the random squad and the chanceSpawns label
+    const mm = { ...master(), enemy: [...master().enemy, { enemyId: 53, name: 'Gift Shadow' }], reward: [{ rewardId: 1 }] };
+    const maps = { status: new Map([[700001, { status: 'imported' }]]), poi: { 700001: poi } };
+    const out = me.buildEvents(records(), CONFIG, mm, undefined, undefined, maps, null, { randomSquads: {} });
+    assert.deepStrictEqual([out.poi['700001'].random, out.poi['700001'].target], [[1, 8], 3]);
+    assert.ok(out.index.entries.flatMap((e) => e.quests).find((x) => x.mapKey === 700001).labels.includes('chanceSpawns'));
+  },
+  // rare squads on a flat generated map: the Gift Shadow groups are entry.chance (indexes of entry.enemies); the groups themselves
+  // (order, ids, counts) are those of before; target Gift Shadow -> no chance
+  rare_squads_flat_generated() {
+    const look = { byName: (n) => (n === 'Foe A' ? [501] : n === 'Foe B' ? [502] : n === 'Gift Shadow' ? [53] : []), nameOf: (id) => ({ 53: 'Gift Shadow', 501: 'Foe A', 502: 'Foe B' })[id] || null, statsOf: () => 'x' };
+    const g = me.genMapOf(genQuest(702310, { wikiEnemies: { 'Gift Shadow': 1, 'Foe B': 6, 'Foe A': 1 } }), 1, look);
+    assert.deepStrictEqual(g.entry.enemies.map((gr) => gr.map((m) => [m.name, m.n])), [[['Gift Shadow', 1], ['Foe B', 4]], [['Foe B', 2]]]);
+    assert.ok(!('chance' in g.entry), 'a group mixing Gift Shadow and others stays fixed');
+    const g2 = me.genMapOf(genQuest(702310, { wikiEnemies: { 'Gift Shadow': 5, 'Foe B': 2, 'Foe A': 1 } }), 1, look);
+    assert.deepStrictEqual(g2.entry.enemies.map((gr) => gr.map((m) => [m.name, m.n])), [[['Gift Shadow', 5]], [['Foe B', 2]]]);
+    assert.deepStrictEqual(g2.entry.chance, [0]);
+    const g3 = me.genMapOf(genQuest(702310, { targets: [{ id: null, name: 'Gift Shadow' }], wikiEnemies: { 'Gift Shadow': 6, 'Foe B': 1 } }), 1, look);
+    assert.ok(!('chance' in g3.entry), 'target Gift Shadow: fixed');
+  },
   // per-group levels of a multi-area map (HSC pages: «LV 25» ... «LV 400» per enemy row, user 16-11-2026): a genAreas group's
   // `level` goes to each of its members (entry.areas[].enemies, targetWith) and to the record-shape enemies; members of the same
   // id at different levels stay apart; a group without level keeps the quest level (no `level` key, the entry shape of before)
