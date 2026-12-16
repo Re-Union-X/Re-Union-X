@@ -384,6 +384,11 @@ if (Test-Path server\game_data\event_gen_maps.json) {
     python -I recon\tools\apply_map_review.py --list $rvList --stage-dir "$sg\files\stage" --poi $evPoi --base "$sg\review_base"
     if ($LASTEXITCODE) { throw 'apply_map_review fallito (a tester map review no longer fits the generated maps)' }
   }
+  # members of a team at least 90 apart (owner bench 16-12-2026: grouped enemies overlapped, one was hard to target; generator
+  # 40, original story maps median 148): after the reviews, which keep their «old» points (recon\tools\spread_members.py)
+  python -I recon\tools\spread_members.py --maps server\game_data\event_gen_maps.json --stage-dir "$sg\files\stage" --poi $evPoi `
+    --cls-dir "$D\maps_x" --cls-dir "$D\rooms_gen\files"
+  if ($LASTEXITCODE) { throw 'spread_members fallito' }
 }
 # NPC talks of the generated event maps (14-12-2026: Hide-and-Seek with Alice: Legendary, the Cheshire Cat and Alice): the import
 # above runs before these maps exist; the same import again (texts already written are skipped)
