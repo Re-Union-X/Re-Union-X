@@ -2628,12 +2628,40 @@ def _cache_key(sp, is_event):
     return hashlib.sha1((_CACHE_GLOBAL + json.dumps(sp, sort_keys=True, ensure_ascii=False) + str(is_event)).encode('utf-8')).hexdigest()
 
 
-def _cache_files(sid):
-    """the entry's header and parts _00, _01 ... up to the first one missing (no listing of the big output folder)"""
+def _drop_stale_parts(sid):
+    """removes the parts _NN at or past the STG's part count (16-12-2026: a quest regenerated with fewer areas kept its old
+    last parts, which the cache then carried on: 28 quests, e.g. 4003950 STG 1 part with a stale _01); the count of parts kept"""
     pre = 'mappoi_stg%05d' % sid
+    hp = os.path.join(out, pre + '.bin')
+    if not os.path.exists(hp):
+        return 0
+    n = struct.unpack_from('<h', open(hp, 'rb').read(12), 8)[0]
+    k = n
+    while os.path.exists(os.path.join(out, '%s_%02d.bin' % (pre, k))):
+        os.remove(os.path.join(out, '%s_%02d.bin' % (pre, k)))
+        k += 1
+    return n
+
+
+def _stale_count(sid):
+    """stale parts removed for sid now (0 when none): the cache-less run's final pass"""
+    pre = 'mappoi_stg%05d' % sid
+    hp = os.path.join(out, pre + '.bin')
+    if not os.path.exists(hp):
+        return 0
+    n = struct.unpack_from('<h', open(hp, 'rb').read(12), 8)[0]
+    had = os.path.exists(os.path.join(out, '%s_%02d.bin' % (pre, n)))
+    _drop_stale_parts(sid)
+    return had
+
+
+def _cache_files(sid):
+    """the entry's header and its parts _00 .. as many as the STG names (stale parts past it removed first)"""
+    pre = 'mappoi_stg%05d' % sid
+    n = _drop_stale_parts(sid)
     files = [pre + '.bin'] if os.path.exists(os.path.join(out, pre + '.bin')) else []
     k = 0
-    while os.path.exists(os.path.join(out, '%s_%02d.bin' % (pre, k))):
+    while k < n and os.path.exists(os.path.join(out, '%s_%02d.bin' % (pre, k))):
         files.append('%s_%02d.bin' % (pre, k))
         k += 1
     return files
@@ -2664,6 +2692,7 @@ def _cache_restore(sid, key):
         return False
     for f in meta['files']:
         shutil.copyfile(os.path.join(cd, f), os.path.join(out, f))
+    _drop_stale_parts(sid)                                          # an entry stored before 16-12-2026 may hold a stale part
     if meta.get('poi') is not None:
         POI[str(sid)] = meta['poi']
     report.extend(meta.get('report') or [])
@@ -2784,6 +2813,7 @@ if generated:
             _cache_store(_cache_pending)
             _cache_pending = None
         print('event_cache: %d from the cache, %d generated (%s)' % (_cache_hits, _cache_misses, CACHE_DIR))
+    print('stale parts: %d quests cleaned' % sum(1 for sp, _ in generated if _stale_count(sp['stageId'])))
 # Missioni «zoo» per provare i nemici: tutti gli enemyId di zoo_enemies, zoo_per_stage per
 # missione, in aree da 5 nella stanza zoo_room; stageId 990001.. (righe nel master con
 # KHUX_ZOO=1 in make-game-tables.js). All'avvio il campo carica la grafica di tutti.
