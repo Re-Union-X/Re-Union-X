@@ -16,7 +16,8 @@ For each quest: reads the pristine generated files from --base (copied there fro
   - the notes: «SP ... CHEST» / «HP ... CHEST» (LEVEL 2 / 3) -> chest reward + look as gen_story_maps.py CHEST_OF_CODE
     (a1-a3 = 80-82 Special gauge, h1-h3 = 90-92 HP), «CAUTION» -> team kind 2, «Hidden» -> kind 4, «east and west» /
     «walks» -> a patrol box like the originals' (+0x08 = 128, +0x1c = 1, 4-point polygon around the team),
-    «DELETE MATERIAL» / «DELETE CHEST» -> the material / chest is removed;
+    «DELETE MATERIAL» / «DELETE CHEST» -> the material / chest is removed; an O / P mark (map object / NPC) noted «DELETE»
+    with its sheet id {part, npc, npcId} -> that npc record is removed (16-12-2026);
   - per spot material overrides (15-12-2026): a material mark (new or moved) with «quantity» and / or «materialId» keys
     gets exactly that (e.g. Icy Crystal x1 per spot as in the original video);
   - new chests of the sheet's «chesthp» / «chestgauge» kinds (HP / Special gauge chest, level from the note, else level 1);
@@ -245,6 +246,29 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
         if n['kind'] in ('mat', 'chest') and 'DELETE' in (notes.get(n['node']) or '').upper():
             m['parts'][n['new']['part']]['mats' if n['kind'] == 'mat' else 'chests'].remove(obj)
             dels += 1
+    # 3b. map objects / NPCs removed (16-12-2026): an O / P mark with «DELETE» in its note and the sheet's id {part, npc, npcId}
+    # (index in that part's npc table as this entry sees it); checked against the record's id and point before removing it
+    gone = collections.defaultdict(list)
+    for mk in item.get('marks', []):
+        if mk['kind'] in ('obj', 'npc') and 'DELETE' in (mk.get('note') or '').upper():
+            i = mk['id']
+            gone[i['part']].append((i['npc'], i['npcId'], mk['mapX'], mk['mapY'], mk['label']))
+    for pi, lst in gone.items():
+        p = m['parts'][pi]
+        b = p['npc_block']
+        n = struct.unpack_from('<i', b, 0)[0]
+        if len(b) < 4 + 32 * n:
+            raise ValueError('part %d: npc table of %d records does not fit (old record size?)' % (pi, n))
+        recs, tail = [b[4 + 32 * k:36 + 32 * k] for k in range(n)], b[4 + 32 * n:]
+        for k, nid, x, y, lab in sorted(lst, reverse=True):
+            if k >= len(recs):
+                raise ValueError('%s: part %d has no npc %d' % (lab, pi, k))
+            rx, ry, rid = struct.unpack_from('<3i', recs[k], 0)
+            if rid != nid or not near((rx, ry), (x, y)):
+                raise ValueError('%s: base npc %d at %s, review %d at %s' % (lab, rid, (rx, ry), nid, (x, y)))
+            del recs[k]
+            dels += 1
+        p['npc_block'] = struct.pack('<i', len(recs)) + b''.join(recs) + tail
     # 4. exits and arrivals (identity by the base (part, exit) index)
     ex_objs = {}
     for k, p in enumerate(m['parts']):
@@ -349,7 +373,7 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
             nnew['team'] += 1
         else:
             raise ValueError('new %s %s not supported' % (mk['kind'], mk['label']))
-    log.append('nodes %d, exits %d, arrivals %d, spawn %s, deleted materials / chests %d, new chests %d, new materials %d%s' % (
+    log.append('nodes %d, exits %d, arrivals %d, spawn %s, deleted materials / chests / objects %d, new chests %d, new materials %d%s' % (
         len(objs), len(exc.get('changed', [])), len(ch.get('arrivals', [])), bool(sp), dels, nnew['chest'], nnew['mat'],
         ', new teams %d' % nnew['team'] if nnew['team'] else ''))
     return m
@@ -403,7 +427,9 @@ def main(argv=None, run=None):
     done = []
     for item in rv['items']:
         sid = item['stageId']
-        news = any(mk.get('change') == 'new' for mk in item.get('marks', []))   # a review of new chests only has no «changes»
+        # a review of new chests or of deleted objects only has no «changes»
+        news = any(mk.get('change') == 'new' or (mk.get('kind') in ('obj', 'npc') and 'DELETE' in (mk.get('note') or '').upper())
+                   for mk in item.get('marks', []))
         if (only and sid not in only) or sid in skip or not (item.get('changes') or news):
             continue
         for f in files_of(a.stage_dir, sid):
