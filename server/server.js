@@ -1779,12 +1779,25 @@ function stageTreasures(stageId, rng = Math.random) {
 // REMOVES from the map for this play (WW 4.3.1 FUN_007a1690 / FUN_00e60610: squad int [5] = uid; the client lowers STG [8]/[9]
 // itself). The POI «random» list (gen_story_maps.py for generated maps, random_squads.json for original ones) holds the squads a
 // source says «can appear»: each is removed with probability 1/2 (our rate, the original one is unknown); the target never.
-function stageRandomEnemies(stageId, rng = Math.random) {
+// Rare Enemy Perk (owner 16-12-2026): the official notice «アバターパーツのラック値について» (sqex-bridge information 20192,
+// 11-08-2016): effect = original effect x (100% + the luck values of the worn parts of that kind, which add up). Avatar parts
+// luxCategory 3 = rare enemy luck, luxAddRate = the value x 100 (+2 = 200). Our chance spawns are the rare enemies: the original
+// base chance is unknown (ours 1/2, randomRate), the perk multiplies it as in the original. Percent points, e.g. +2 +4 +4 = 10.
+const RARE_LUCK_CATEGORY = 3;
+function rareEnemyLuck() {
+  const a = userAvatarData();
+  const worn = new Set([a.hairPartsId, a.hairColorPartsId, a.facePartsId, a.bodyPartsId, a.skinPartsId, ...(a.accessoriesPartsIds || [])]
+    .filter(Boolean));
+  return masterRows('avatarParts').filter((r) => worn.has(r.avatarPartsId) && r.luxCategory === RARE_LUCK_CATEGORY)
+    .reduce((sum, r) => sum + (Number(r.luxAddRate) || 0), 0) / 100;
+}
+
+function stageRandomEnemies(stageId, rng = Math.random, luck = rareEnemyLuck()) {
   const poi = poiOf(stageId);
   if (!poi || !Array.isArray(poi.random)) return [];
   // randomRate (optional, per stage) = the chance to APPEAR (user 23-11: the Countdown Fireworks 0.9, whose «x15» objectives need
-  // almost every squad); default 1/2
-  const rate = Number.isFinite(poi.randomRate) ? poi.randomRate : 0.5;
+  // almost every squad); default 1/2; times (100% + Rare Enemy Perk of the worn avatar parts), at most 1
+  const rate = Math.min(1, (Number.isFinite(poi.randomRate) ? poi.randomRate : 0.5) * (1 + (luck || 0) / 100));
   return poi.random.filter((uid) => uid !== poi.target && rng() < 1 - rate).map((uid) => ({ uniqueSymbolEnemyId: uid }));
 }
 
@@ -7535,7 +7548,7 @@ module.exports._test = {
   // server/test-deck-sets.js
   respondKeybladeUpdate, userDecksData, multiDecksUnlocked, activeDeck, keybladeDeckIds, respondMedalRemove,
   // server/test-pet-tricks.js
-  applySteal, stealMultiplier, stageRandomEnemies, respondStageStart, respondStageClear, STAGE_POI, rewardRowById, ENEMY_DROP_TYPE,
+  applySteal, stealMultiplier, stageRandomEnemies, rareEnemyLuck, respondStageStart, respondStageClear, STAGE_POI, rewardRowById, ENEMY_DROP_TYPE,
   // server/test-limited.js
   missionsData, missionCount, respondMissionReceive, specialMissionCounter, kbSpecialGone, // server/test-mission-settle.js (I-365: respondParty)
   respondParty: (res, kind, body) => respondPartyRanking(partyDeps(), res, kind, `/party/${kind.replace(/^party/, '')}`, body), limitedActive, LIMITED_ROTATION, pet, limitedGroupQuest, forceStoryQuest: (q) => { storyQuestForced = q; },

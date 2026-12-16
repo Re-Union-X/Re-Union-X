@@ -35,9 +35,24 @@ if (typeof t.stageRandomEnemies === 'function') {
   check(JSON.stringify(t.stageRandomEnemies(990005, () => 0.9)) === '[]', 'random without enemies list');
 }
 
+// Rare Enemy Perk (owner 16-12-2026, official notice 20192): appear chance x (100% + luck); luck 10 = +2 +4 +4 worn
+P[990007] = { random: [3], target: 9 };
+check(JSON.stringify(t.stageRandomEnemies(990007, () => 0.46, 10)) === '[]', 'perk 10: 0.55 appear chance keeps the squad at 0.46');
+check(JSON.stringify(t.stageRandomEnemies(990007, () => 0.44, 10)) === '[{"uniqueSymbolEnemyId":3}]', 'perk 10: removed below 0.45');
+check(JSON.stringify(t.stageRandomEnemies(990007, () => 0.46, 0)) === '[{"uniqueSymbolEnemyId":3}]', 'no perk: removed at 0.46 (1/2)');
+P[990008] = { random: [3], target: 9, randomRate: 0.95 };
+check(JSON.stringify(t.stageRandomEnemies(990008, () => 0.001, 10)) === '[]', 'perk: chance capped at 1');
+
 // stage_start_sends_list
 const call = (fn, ...a) => { let b = null; quiet(() => fn({ writeHead() {}, end(x) { b = JSON.parse(x.toString('utf8')); } }, ...a)); return b; };
 call(t.respondUserCreate, { name: 'Prova', unionId: 1 });
+// the worn parts' Rare Enemy Perk: Cheshire Cat: Mask (+2) and Easter Hat (+4) = 6
+check(t.rareEnemyLuck() === 0, 'new player wears no rare enemy perk: ' + t.rareEnemyLuck());
+if (t.player) {
+  t.player.avatar = { ...(t.player.avatar || {}), accessoriesPartsIds: [101029, 101063] };
+  check(t.rareEnemyLuck() === 6, 'worn +2 and +4 = 6: ' + t.rareEnemyLuck());
+  t.player.avatar.accessoriesPartsIds = [];
+}
 P[1010] = Object.assign({}, P[1010], { random: [5] });
 const mr = Math.random;
 Math.random = () => 0;

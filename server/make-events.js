@@ -847,7 +847,8 @@ function aliasRewardTypes(q, aliases) {
 // rare names becomes a chance squad (server.js stageRandomEnemies, rate 1/2 or the entry's own) on the flat generated maps and on
 // the original maps; never when the quest's target is a rare name (Quiz / Surprise / Lure Gift Shadows: the Gift Shadow IS the
 // quest) or an objective counts a rare row. The multi-area khuxwiki maps (genAreas) keep the page's own {{chance}} marks.
-// The Rare Enemy Perk (avatar parts luxCategory 3, luxAddRate +N x 100) that raised the rate in the original is not served.
+// The Rare Enemy Perk (avatar parts luxCategory 3, luxAddRate +N x 100) raises the rate as in the original: server.js rareEnemyLuck
+// (owner 16-12-2026, official notice 20192: chance x (100% + the worn perks)).
 const RARE_NAMES = new Set(['gift shadow']);
 const isRareName = (n) => RARE_NAMES.has(String(n || '').trim().toLowerCase());
 function rareRuleApplies(q, nameOf) {

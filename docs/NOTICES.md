@@ -740,7 +740,7 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - The Event Coin rewards of this event are paid into the balance of its event boards: one balance per board set, shared by the events of the set, and the coins never expire.
 
-- Some enemies of this quest only «can appear» in the original game (the notice, khuxwiki or the footage says so): the original server left them out of some runs. They appear at random here too, each with a chance of 1 in 2 (9 in 10 for the Fireworks of the 2016 Countdown & New Year's Event, whose objectives need almost all of them): that rate is ours, the original one is unknown. Objectives that count them may need more than one run, as in the original.
+- Some enemies of this quest only «can appear» in the original game (the notice, khuxwiki or the footage says so): the original server left them out of some runs. They appear at random here too, each with a chance of 1 in 2 (9 in 10 for the Fireworks of the 2016 Countdown & New Year's Event, whose objectives need almost all of them): that rate is ours, the original one is unknown. The Rare Enemy Perk of the avatar parts you wear raises it as in the original: the chance times 100% plus the perks, which add up (e.g. +2, +4 and +4 worn: 1 in 2 becomes 55%). Objectives that count them may need more than one run, as in the original.
 
 - The enemies of this quest come from the original game data (the stage row and its Japanese map). The only khuxwiki page is of another run of the same quest; it lists the same enemies, so it is taken as their confirmation (ruling of 23-11-2026).
 
@@ -776,6 +776,8 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - The worldwide event enemies of this month come in several rows with the same base strength but rising difficulty (defense buffs, countdowns), one per difficulty tier, and no source says which tier this quest used. Within an event the tier never goes down as the quest level rises and each row belongs to one event only (measured on the surviving maps: 95-99 %): the row is chosen by that order. Chosen by rule, not confirmed (ruling of 23-11-2026).
 
+- The map of this quest spanned several areas (khuxwiki lists them, with the enemies and chests of each area). Its map file is lost, so the areas were rebuilt in that order, in the rooms of the quest's surviving stage data and of the khuxwiki pictures, joined by exits; start points, exits and enemy spots were taken from original maps of the same rooms where they survive, otherwise placed by the generator. The warp portals inside the areas (Xigbar's maze) are not rebuilt. Rebuilt, not original.
+
 - Our game data holds several rows for the target of this quest and no source gives the one of this run: the target is the row our game data keeps for that enemy as a quest target (the 1xxxx target rows), the one the original maps use for it. Chosen by that rule, not confirmed.
 
 - The original question board of this quiz is not in the surviving game files: it comes from a screenshot of the original game (khuxwiki), scaled to the game screen, with the SKIP button of the screenshot removed.
@@ -794,15 +796,13 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - The quest keeps the values of the later game data; the khuxwiki page describes an earlier run of the same quest (2018), so it was not used for this one.
 
-- The map of this quest spanned several areas (khuxwiki lists them, with the enemies and chests of each area). Its map file is lost, so the areas were rebuilt in that order, in the rooms of the quest's surviving stage data and of the khuxwiki pictures, joined by exits; start points, exits and enemy spots were taken from original maps of the same rooms where they survive, otherwise placed by the generator. The warp portals inside the areas (Xigbar's maze) are not rebuilt. Rebuilt, not original.
-
 - The map of this quest is lost, but its original drop rows survive in the game data of 2016. The enemies of the rebuilt map drop them by the convention of the original maps of that year: the normal enemies the first row, the target the second, the one special enemy (the one an objective names, or the strongest of a kind) its own row. Which original enemy carried each row is not known exactly, so a drop may come from more enemies than in the original.
+
+- The material spots of this quest's map are lost with the map. They were rebuilt along the way: the totals of each material match the original results (khuxwiki, checked on footage of the original), the number of spots follows the footage (about one spot for every two units), their positions are not the original ones. Rebuilt, not original.
 
 - The map of this quest is the Japanese map of the same quest, found by its content (the same enemies, counts, target and rooms at the quest's level): the worldwide map file of this run is lost.
 
 - The map of this quest is a Japanese map with the same layout used at another level in the original; here its enemies fight at this quest's own level (khuxwiki), every enemy shifted by the same amount. The original map of this level is lost.
-
-- The material spots of this quest's map are lost with the map. They were rebuilt along the way: the totals of each material match the original results (khuxwiki, checked on footage of the original), the number of spots follows the footage (about one spot for every two units), their positions are not the original ones. Rebuilt, not original.
 
 - During this event's Bonus Time (the hours of the original notice, Pacific time) the Heartless drop rare Medals more often. The notice does not say by how much: here the drop rates are doubled in those hours (not original).
 
@@ -1006,7 +1006,7 @@ The quest lists of the events whose Event Boards are not served yet show no **Ev
 
 The **Organization XIII events** are back: today **33 events** are served, with **505 of their 505 quests** (the monthly XIII Events of 2016-17: 242 of 242 quests; the NEW XIII Events of 2018-19: 198 of 198 quests; Challenge Organization XIII of 2020: 38 of 38 quests; The Keyblade War part 3: 27 of 27 quests).
 
-The monthly **XIII Events** of November 2016 to December 2017 have **no surviving quest record**: their quests are (rebuilt) from the community wiki and from the Japanese tables of their 13 stages (levels, enemies, objectives and rewards). 185 of them are played on the **original Japanese map** of the same quest, found by its content (the same enemies, counts, target and rooms). For the other 57 no original map survives in any source we hold: their map is (rebuilt) in the quest's original room, with the enemies and the target recorded on the community wiki (not original); 18 of them spanned several areas, which are rebuilt in their order and joined by exits.
+The monthly **XIII Events** of November 2016 to December 2017 have **no surviving quest record**: their quests are (rebuilt) from the community wiki and from the Japanese tables of their 13 stages (levels, enemies, objectives and rewards). 185 of them are played on the **original Japanese map** of the same quest, found by its content (the same enemies, counts, target and rooms). For the other 57 no original map survives in any source we hold: their map is (rebuilt) in the quest's original room, with the enemies and the target recorded on the community wiki (not original); 20 of them spanned several areas, which are rebuilt in their order and joined by exits.
 
 The **NEW XIII Events** of 2018-19, the **Organization XIII SP Challenge** and **Challenge Organization XIII** (2020) use their **original quest records**: maps, enemies, objectives and rewards as in the original game. Where a small part of a map was missing from the surviving files, it is completed from the copy the game shared between quests or from another quest of the same event, as the Event Catalog notes.
 

@@ -565,7 +565,7 @@ const EVENT_SHORT = {
   dramaOff: ['rules', 'Scenes', 'The original scenes are not shown yet', 'later'],
   hscThresholds: ['rewards', 'Score thresholds', 'Ranking rewards by your own best score, not by a leaderboard', 'bonus'],
   timeThresholds: ['rewards', 'Time thresholds', 'Ranking rewards by your own best clear time, not by a leaderboard', 'bonus'],
-  chanceSpawns: ['rules', 'Rare enemies', 'They appear at random, 1 run in 2 (our rate), as in the original', 'replaced'],
+  chanceSpawns: ['rules', 'Rare enemies', 'They appear at random, 1 run in 2 (our rate), as in the original; the Rare Enemy Perk of your avatar parts raises it', 'replaced'],
   materialSpots: ['values', 'Material spots', 'Rebuilt: the totals match the original results, not the positions', 'replaced'],
   // 30-11 (bench of I-344 Part F): every label in use has its short line, never the raw code (test-event-pages «every label»)
   wikiRoom: ['values', 'Map', 'Generated in the original room: no map of this quest survives', 'replaced'],
