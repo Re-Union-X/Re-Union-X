@@ -17,6 +17,7 @@ import argparse
 import json
 import math
 import os
+import re
 import struct
 import sys
 
@@ -130,14 +131,19 @@ def main(argv=None):
     ap.add_argument('--cls-dir', action='append', required=True)
     ap.add_argument('--gap', type=int, default=GAP)
     ap.add_argument('--gaps', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spread_members_gaps.json'),
-                    help='per quest gaps {stageId: {gap, why}} (default: spread_members_gaps.json next to this script)')
+                    help='per quest gaps {stageId: {gap, why}, names: [{match, gap, why}]} (default: spread_members_gaps.json next to this script)')
     ap.add_argument('--only', default='')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args(argv)
     only = {int(x) for x in a.only.split(',') if x}
     ids = [r['stageId'] for r in json.load(open(a.maps, encoding='utf-8'))]
     poi = json.load(open(a.poi, encoding='utf-8'))
-    gaps = {int(k): v['gap'] for k, v in json.load(open(a.gaps, encoding='utf-8')).items() if k.isdigit()} if os.path.exists(a.gaps) else {}
+    gcfg = json.load(open(a.gaps, encoding='utf-8')) if os.path.exists(a.gaps) else {}
+    gaps = {int(k): v['gap'] for k, v in gcfg.items() if k.isdigit()}
+    for r in json.load(open(a.maps, encoding='utf-8')):          # name rules: every quest whose name matches (a stageId entry wins)
+        for rule in gcfg.get('names', []):
+            if r['stageId'] not in gaps and re.search(rule['match'], r.get('name') or ''):
+                gaps[r['stageId']] = rule['gap']
     n_q = n_m = 0
     for sid in ids:
         if (only and sid not in only) or not os.path.exists(files_of(a.stage_dir, sid)[0]):
