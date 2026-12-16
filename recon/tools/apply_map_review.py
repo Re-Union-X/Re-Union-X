@@ -333,7 +333,9 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
         if n['kind'] == 'mat' and mk:
             obj[2], obj[3] = mk.get('materialId', obj[2]), mk.get('quantity', obj[3])
     if not pool and preset is None:
-        want = collections.Counter(mk['area'] - 1 for mk in item.get('marks', []) if mk['change'] == 'new' and mk['kind'] == 'mat')
+        # a new spot that names its own materialId needs no pool (16-12-2026: spots the tester named, e.g. «gold ore»)
+        want = collections.Counter(mk['area'] - 1 for mk in item.get('marks', []) if mk['change'] == 'new' and mk['kind'] == 'mat'
+                                   and 'materialId' not in mk)
         if want and not room_pool:
             raise ValueError('new materials but the quest has none and no --mat-pool entry')
         picks = {k: weighted(room_pool[str(k)], n) for k, n in want.items()}
@@ -347,8 +349,11 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
             uid += 1
             nnew['chest'] += 1
         elif mk['kind'] == 'mat':
-            mid, q = preset[nnew['mat']] if preset is not None else pool[nnew['mat'] % len(pool)] if pool else picks[part].pop(0)
-            mid, q = mk.get('materialId', mid), mk.get('quantity', q)
+            if 'materialId' in mk and not pool and preset is None:
+                mid, q = mk['materialId'], mk.get('quantity', 1)
+            else:
+                mid, q = preset[nnew['mat']] if preset is not None else pool[nnew['mat'] % len(pool)] if pool else picks[part].pop(0)
+                mid, q = mk.get('materialId', mid), mk.get('quantity', q)
             m['parts'][part]['mats'].append([mk['mapX'], mk['mapY'], mid, q])
             nnew['mat'] += 1
         elif mk['kind'] in ('team', 'target'):
