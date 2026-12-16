@@ -33,6 +33,7 @@ REACH = 2.2          # candidates within REACH * gap of the anchor
 START_KEEP = 200     # as gen_story_maps.py START_KEEP
 CHEST_KEEP = 60
 BOX_MARGIN = 40
+ANCHOR_SNAP = 60     # a first member on a blocked pixel: search from the nearest free one within this
 _cls = {}
 
 
@@ -71,8 +72,17 @@ def spread_team(t, free, edt, gap, keeps, things):
         return 0
     H, W = free.shape
     a = pts[0]
-    if not (0 <= a[0] < W and 0 <= a[1] < H and free[a[1], a[0]]):
+    if not (0 <= a[0] < W and 0 <= a[1] < H):
         return 0
+    if not free[a[1], a[0]]:
+        # the first member on a pixel the collision map calls blocked (owner 16-12, A Certain Kind 4/5 T1 at the wall's edge): it
+        # stays there, the search starts from the nearest free pixel within ANCHOR_SNAP
+        y0, x0 = max(0, a[1] - ANCHOR_SNAP), max(0, a[0] - ANCHOR_SNAP)
+        ys, xs = np.nonzero(edt[y0:a[1] + ANCHOR_SNAP + 1, x0:a[0] + ANCHOR_SNAP + 1] >= 4)
+        if not len(xs):
+            return 0
+        j = int(np.argmin((xs + x0 - a[0]) ** 2 + (ys + y0 - a[1]) ** 2))
+        a = (int(xs[j] + x0), int(ys[j] + y0))
     clear = min(20.0, float(edt[a[1], a[0]]))
     R = int(REACH * gap)
     xs = np.arange(max(0, a[0] - R), min(W, a[0] + R + 1), STEP)
@@ -80,7 +90,7 @@ def spread_team(t, free, edt, gap, keeps, things):
     gx, gy = np.meshgrid(xs, ys)
     sel = (edt[gy, gx] >= clear) & ((gx - a[0]) ** 2 + (gy - a[1]) ** 2 <= R * R)
     cands = list(zip(gx[sel].tolist(), gy[sel].tolist()))
-    placed, moved = [a], 0
+    placed, moved = [pts[0]], 0         # gaps from the real first member, lines and lattice from a
     for k in range(1, len(pts)):
         cur = pts[k]
         if all(math.dist(cur, q) >= gap for q in placed):
