@@ -7,7 +7,7 @@
 **How to play:** [easy installer in testing](docs/SETUP.md) · **Project site:** [Re-Union X](https://re-union-x.github.io/Re-Union-X/) · **Help wanted:** [Reddit post](https://www.reddit.com/r/KingdomHearts/comments/1xcbwjg/) / [What we are looking for](#what-we-are-looking-for) · **Bugs:** [open a bug report](https://github.com/Re-Union-X/Re-Union-X/issues/new?template=bug_report.yml)
 
 > **How to play:** an easy installer is being tested by a small group of testers. It will be released as soon as
-> the last fixes of the remaining bugs are done; news will be posted here and on our [Discord](https://discord.gg/SYhvnke4yY).
+> the last fixes of the remaining bugs are done; news will be posted here and on our [Discord](https://discord.gg/reunionx).
 
 > **Disclaimer.** This is an unofficial, non-commercial fan project. It is not affiliated with, endorsed or
 > sponsored by Square Enix or Disney. *Kingdom Hearts*, *Kingdom Hearts Union χ[Cross]* and all related names,

@@ -7,7 +7,7 @@
 **Come giocare:** [installer semplice in prova](docs/SETUP.md) (in inglese) · **Sito del progetto:** [Re-Union X](https://re-union-x.github.io/Re-Union-X/) · **Cerchiamo aiuto:** [post su Reddit](https://www.reddit.com/r/KingdomHearts/comments/1xcbwjg/) / [Cosa cerchiamo](#cosa-cerchiamo) · **Bug:** [segnala un bug](https://github.com/Re-Union-X/Re-Union-X/issues/new?template=bug_report.yml)
 
 > **Come giocare:** un installer semplice è in prova presso un piccolo gruppo di tester. Verrà rilasciato appena
-> saranno completate le ultime correzioni dei bug rimasti; le novità saranno pubblicate qui e sul nostro [Discord](https://discord.gg/SYhvnke4yY).
+> saranno completate le ultime correzioni dei bug rimasti; le novità saranno pubblicate qui e sul nostro [Discord](https://discord.gg/reunionx).
 
 > **Avvertenza.** Questo è un progetto amatoriale, non ufficiale e non commerciale. Non è affiliato a Square Enix
 > o Disney, né approvato o sponsorizzato da loro. *Kingdom Hearts*, *Kingdom Hearts Union χ[Cross]* e tutti i
