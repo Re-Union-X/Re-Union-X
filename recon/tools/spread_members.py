@@ -3,7 +3,7 @@ overlap, on the review sheet their dots cover each other and in game a single on
 MEMBER_GAP = 40 apart (median 40); the original story maps keep the members of a team a median 148 apart (first quartile 80).
 
     python -I recon/tools/spread_members.py --maps server/game_data/event_gen_maps.json --stage-dir <dir> --poi <stage_poi.json>
-        --cls-dir <dir> [--cls-dir <dir> ...] [--gap 90] [--only 4003836,...] [--dry-run]
+        --cls-dir <dir> [--cls-dir <dir> ...] [--gap 90] [--gaps spread_members_gaps.json] [--only 4003836,...] [--dry-run]
 
 Runs after apply_map_review.py (build-resources.ps1), so the tester reviews keep their «old» points and their moves; a team whose
 members already stand at least --gap apart is left as it is (the pass can run again on its own output). Per team: the first
@@ -129,12 +129,15 @@ def main(argv=None):
     ap.add_argument('--poi', required=True)
     ap.add_argument('--cls-dir', action='append', required=True)
     ap.add_argument('--gap', type=int, default=GAP)
+    ap.add_argument('--gaps', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spread_members_gaps.json'),
+                    help='per quest gaps {stageId: {gap, why}} (default: spread_members_gaps.json next to this script)')
     ap.add_argument('--only', default='')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args(argv)
     only = {int(x) for x in a.only.split(',') if x}
     ids = [r['stageId'] for r in json.load(open(a.maps, encoding='utf-8'))]
     poi = json.load(open(a.poi, encoding='utf-8'))
+    gaps = {int(k): v['gap'] for k, v in json.load(open(a.gaps, encoding='utf-8')).items() if k.isdigit()} if os.path.exists(a.gaps) else {}
     n_q = n_m = 0
     for sid in ids:
         if (only and sid not in only) or not os.path.exists(files_of(a.stage_dir, sid)[0]):
@@ -152,7 +155,7 @@ def main(argv=None):
                 keeps.append(tuple(m['start']))
             things = [(x[0], x[1]) for x in p['chests']] + [(x[0], x[1]) for x in p['mats']]
             for t in p['teams']:
-                moved += spread_team(t, c[0], c[1], a.gap, keeps, things)
+                moved += spread_team(t, c[0], c[1], gaps.get(sid, a.gap), keeps, things)
         if not moved:
             continue
         st, pb = write(m, raw[0])
