@@ -196,7 +196,7 @@ h1,h2,h3,.ttl,.tab,.tabs,.tag,.btn,.big,.brand{font-family:var(--font)}
 .parts .tag{min-width:96px;margin-top:2px}
 .parts .pn{font-size:20px;font-weight:800;color:var(--key);min-width:2.2em;text-align:right;line-height:1.4}
 .parts .pl{min-width:0;font-size:15px}
-.parts .pl b{display:block;color:#fff}
+.parts .pl b:not(.k){display:block;color:#fff}
 .names{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .names i{font-style:normal;font-size:13px;line-height:1.3;padding:2px 8px;border-radius:10px;background:#0a2440;border:1px solid #36a6e6;overflow-wrap:anywhere}
 .pnote{margin:0;padding:9px 12px;font-size:14px;color:var(--muted)}

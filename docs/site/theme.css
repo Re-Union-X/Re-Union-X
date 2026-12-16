@@ -225,7 +225,7 @@ b.k,.k{color:var(--gold);font-weight:600}
 .ql-body .parts .tag{justify-self:start;margin-top:2px}
 .ql-body .parts .pn{font:600 20px/1.2 var(--font-body);color:var(--gold);text-align:right}
 .ql-body .parts .pl{font-size:14px;line-height:1.55;color:#cfe0ec}
-.ql-body .parts .pl b{display:block;margin-bottom:2px;font-weight:600;font-size:15px;color:var(--gold)}
+.ql-body .parts .pl b:not(.k){display:block;margin-bottom:2px;font-weight:600;font-size:15px;color:var(--gold)}
 .ql-body .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ql-body .names i{font-style:normal;font-size:12.5px;line-height:1;padding:5px 10px;border-radius:999px;color:#f3e3bd;
   background:rgba(255,207,107,.08);border:1px solid rgba(255,207,107,.35)}
