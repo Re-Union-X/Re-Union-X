@@ -17,7 +17,8 @@ For each quest: reads the pristine generated files from --base (copied there fro
     (a1-a3 = 80-82 Special gauge, h1-h3 = 90-92 HP), «CAUTION» -> team kind 2, «Hidden» -> kind 4, «east and west» /
     «walks» -> a patrol box like the originals' (+0x08 = 128, +0x1c = 1, 4-point polygon around the team),
     «DELETE MATERIAL» / «DELETE CHEST» -> the material / chest is removed; an O / P mark (map object / NPC) noted «DELETE»
-    with its sheet id {part, npc, npcId} -> that npc record is removed (16-12-2026);
+    with its sheet id {part, npc, npcId} -> that npc record is removed (16-12-2026); a moved chest mark with «chestReward» and
+    «chestLook» gets exactly that reward row and look (17-12-2026: prize chests, e.g. the quest's own 2316223 / 5 = gold);
   - per spot material overrides (15-12-2026): a material mark (new or moved) with «quantity» and / or «materialId» keys
     gets exactly that (e.g. Icy Crystal x1 per spot as in the original video);
   - new chests of the sheet's «chesthp» / «chestgauge» kinds (HP / Special gauge chest, level from the note, else level 1);
@@ -169,6 +170,7 @@ def weighted(pool, n):
 def apply_item(m, item, log, room_pool=None, replace_rule=False):
     ch = item.get('changes') or {}
     notes = {mk['label']: mk.get('note') or '' for mk in item.get('marks', [])}
+    chest_marks = {mk['label']: mk for mk in item.get('marks', []) if 'chestReward' in mk and 'chestLook' in mk}
     # 1. spawn
     sp = ch.get('spawn')
     if sp:
@@ -250,6 +252,11 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
                 c = chest_of_note(notes.get(n['node']))
                 if c:
                     obj[2], obj[3] = c
+                # explicit chest (reward, look) of the mark (17-12-2026: a gauge chest that the original run shows as a
+                # prize chest takes the quest's own prize row, e.g. {"chestReward": 2316223, "chestLook": 5} = gold)
+                cm = chest_marks.get(n['node'])
+                if cm:
+                    obj[2], obj[3] = cm['chestReward'], cm['chestLook']
             lst = 'chests' if n['kind'] == 'chest' else 'mats'
             if npart != op:
                 m['parts'][op][lst].remove(obj)
