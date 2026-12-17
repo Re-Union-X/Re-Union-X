@@ -1652,7 +1652,10 @@ function buildEvents(records0, config, master, ids, anchors = {}, maps = null, b
         // plain row would be another enemy (plan: a variant is its own enemy, never substituted); held until the record names the Ω row
         const tname = ((q.targets || [])[0] || {}).name || '';
         const jpT = String((q.jpTable || {}).target || '');
-        if (/variant/i.test(jpT) && !/Ω/.test(tname)) { item.reason = 'enemyMissing'; item.why = `enemies not in the master: ${tname} variant (JP table «${jpT}»: the Ω form, not named in the record)`; continue; }
+        // A target read on worldwide footage (source 'footage', owner 17-12-2026: Xemnas XI 701510 shows the plain Trickmaster, model and
+        // HP) rules over the JP table: the WW run did not use the variant
+        const seen = ((q.targets || [])[0] || {}).source === 'footage';
+        if (/variant/i.test(jpT) && !/Ω/.test(tname) && !seen) { item.reason = 'enemyMissing'; item.why = `enemies not in the master: ${tname} variant (JP table «${jpT}»: the Ω form, not named in the record)`; continue; }
         const g = genMapOf(q, stageId, lookGen());
         if (g.missing.length) { item.reason = 'enemyMissing'; item.why = `enemies not in the master: ${g.missing.join(', ')}`; continue; }
         if (g.ambiguous.length) {
