@@ -203,6 +203,21 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
         if pos is not None and not near(pos, (n['old']['x'], n['old']['y'])):
             raise ValueError('%s: base at %s, review old %s' % (n['node'], pos, n['old']))
         objs.append((n, obj))
+    # deleted_nodes (17-12-2026): the sheet's machine form of a material / chest the original run does not show, resolved by
+    # base index and «old» point like the moves (removed in step 3); a team delete is refused (not supported: the STG totals
+    # and the objective counts would follow)
+    gone_nodes = []
+    for n in ch.get('deleted_nodes') or []:
+        i, op = n['id'], n['id']['part']
+        if n['kind'] == 'chest':
+            obj = m['parts'][op]['chests'][i['chest']]
+        elif n['kind'] == 'mat':
+            obj = m['parts'][op]['mats'][i['material']]
+        else:
+            raise ValueError('%s: deleting a %s is not supported' % (n['node'], n['kind']))
+        if not near(obj[:2], (n['old']['x'], n['old']['y'])):
+            raise ValueError('%s: base at %s, review old %s (delete)' % (n['node'], obj[:2], n['old']))
+        gone_nodes.append((n, obj))
     for n, obj in objs:
         op, npart = n['old']['part'], n['new']['part']
         if n['kind'] in ('team', 'target'):
@@ -246,6 +261,9 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
         if n['kind'] in ('mat', 'chest') and 'DELETE' in (notes.get(n['node']) or '').upper():
             m['parts'][n['new']['part']]['mats' if n['kind'] == 'mat' else 'chests'].remove(obj)
             dels += 1
+    for n, obj in gone_nodes:
+        m['parts'][n['id']['part']]['mats' if n['kind'] == 'mat' else 'chests'].remove(obj)
+        dels += 1
     # 3b. map objects / NPCs removed (16-12-2026): an O / P mark with «DELETE» in its note and the sheet's id {part, npc, npcId}
     # (index in that part's npc table as this entry sees it); checked against the record's id and point before removing it
     gone = collections.defaultdict(list)
