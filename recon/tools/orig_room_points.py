@@ -12,6 +12,10 @@ Output (local, never in the repo: it is read from the original maps; gen_story_m
                                "chests": [[x, y, n], ...]}},                             team / every chest of the room (06-12-2026:
                                                                                  the placement pool of the narrow rooms)
    "chains": {"R0|R1|...": [[x, y, facing, n], ...]}}                            start of the maps with that room chain (part order)
+  rooms[room]["walk"] (18-12-2026): [[entries, content], ...] one per original map part in the room: entries = the map's start
+  (start part) and the arrivals of the doors into that part, content = first team members, chests and doors of the part; a part of
+  our collision reading holding content of a map entered elsewhere was walked to (gen_story_maps.proven_links: DB_0008_00_00's
+  upper bridge is only ever entered by its own start / doors, never walked to from the garden)
 Each list holds distinct points, most common first (then by coordinates): n = the number of maps with that point. An exit to a part
 of the same room (DG_0200_27_00 x3, JP 706830) is a door R -> R.
 """
@@ -33,6 +37,7 @@ def _sorted(counter, width):
 def build_index(files):
     """files {(stageId, part|None): path or bytes} -> the index (docstring)"""
     starts, exits, chains, enemies, teams, chests = (collections.defaultdict(collections.Counter) for _ in range(6))
+    walk = collections.defaultdict(list)
     n = 0
     for sid in sorted({k[0] for k in files}):
         try:
@@ -46,6 +51,19 @@ def build_index(files):
         pt = (stg['start'][0], stg['start'][1], stg['start_facing'])
         starts[rooms[stg['start_part']]][pt] += 1
         chains['|'.join(rooms)][pt] += 1
+        ent = collections.defaultdict(list)
+        ent[stg['start_part']].append([stg['start'][0], stg['start'][1]])
+        for p in parts:
+            for e in p['exits']:
+                d = e.get('dest_part')
+                if d is not None and 0 <= d < len(parts):
+                    ent[d].append([e['arrive_x'], e['arrive_y']])
+        for k, p in enumerate(parts):
+            con = [[p['enemies'][t['first']]['x'], p['enemies'][t['first']]['y']] for t in p['teams']
+                   if 0 <= t['first'] < len(p['enemies']) and t['count'] > 0]
+            con += [[c['x'], c['y']] for c in p['chests']]
+            con += [[e['x'], e['y']] for e in p['exits'] if e.get('dest_part') is not None]
+            walk[p['room']].append([ent[k], con])
         for p in parts:
             for e in p['enemies']:
                 enemies[p['room']][(e['x'], e['y'])] += 1
@@ -63,7 +81,7 @@ def build_index(files):
     return {'maps': n,
             'rooms': {r: {'starts': _sorted(starts.get(r, {}), 0), 'exits': _sorted(exits.get(r, {}), 0),
                           'enemies': _sorted(enemies.get(r, {}), 0), 'teams': _sorted(teams.get(r, {}), 0),
-                          'chests': _sorted(chests.get(r, {}), 0)} for r in rooms},
+                          'chests': _sorted(chests.get(r, {}), 0), 'walk': walk.get(r, [])} for r in rooms},
             'chains': {c: _sorted(v, 0) for c, v in sorted(chains.items())}}
 
 
