@@ -147,6 +147,8 @@ def with_list():
         fourth = {'items': [{'stageId': sid, 'quest': 'test', 'marks': [], 'changes': {
             'spawn': None, 'nodes': [], 'exits': {'added': [], 'changed': [], 'deleted': []}, 'arrivals': [],
             'deleted_nodes': [{'node': 'T2', 'kind': 'team', 'id': {'part': 0, 'team': 1}, 'old': {'part': 0, 'x': t1[0]['x'], 'y': t1[0]['y']}}]}}]}
+        fourth['items'][0]['marks'].append({'label': 'T91', 'kind': 'team', 'change': 'new', 'area': 1, 'mapX': 1200, 'mapY': 1000,
+                                            'copy': {'part': 0, 'team': 0, 'count': 1}})
         json.dump(fourth, open(os.path.join(tmp, 'd.json'), 'w'))
         json.dump([{'review': 'a.json'}, {'review': 'b.json'}, {'review': 'c.json'}, {'review': 'd.json'}], open(os.path.join(tmp, 'list.json'), 'w'))
         amr.main(['--list', os.path.join(tmp, 'list.json'), '--stage-dir', sd, '--poi', os.path.join(tmp, 'poi.json'), '--base', bd])
@@ -159,9 +161,10 @@ def with_list():
         check((q['chests'][-1]['reward'], q['chests'][-1]['kind']) == (90, 7), 'a review of a new chest only (no «changes») applies: HP h1')
         check(len(q['chests']) == len(p0['chests']) + 2, 'three chests added, one deleted by the second entry')
         check(not any((c['x'], c['y']) == (m0['x'], m0['y'] + 120) for c in q['chests']), 'C92 deleted (DELETE CHEST)')
-        check(stg2['teams_total'] == nt and stg2['enemies_total'] == ne + len(t0) - len(t1), 'STG team / enemy totals follow the new team and the deleted one')
+        check(stg2['teams_total'] == nt + 1 and stg2['enemies_total'] == ne + len(t0) - len(t1) + 1, 'STG team / enemy totals follow the new teams and the deleted one')
+        check(q['teams'][-1]['count'] == 1 and q['enemies'][q['teams'][-1]['first']]['enemyId'] == t0[0]['enemyId'], 'copy count 1: one member')
         check(not any((e['x'], e['y']) == (t1[0]['x'], t1[0]['y']) and e['enemyId'] == t1[0]['enemyId'] for e in q['enemies']), 'T2 deleted (deleted_nodes team)')
-        nt_ = q['teams'][-1]
+        nt_ = q['teams'][-2]   # T90 (T91 of the fourth entry is last)
         new = q['enemies'][nt_['first']:nt_['first'] + nt_['count']]
         check([e['enemyId'] for e in new] == [e['enemyId'] for e in t0] and nt_['f6'] == 2, 'new team = copy of T1, CAUTION')
         uids = [e['uid'] for p in parts2 for e in p['enemies']] + [t['uid'] for p in parts2 for t in p['teams']] + \

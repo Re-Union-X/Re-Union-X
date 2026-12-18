@@ -24,7 +24,7 @@ For each quest: reads the pristine generated files from --base (copied there fro
     gets exactly that (e.g. Icy Crystal x1 per spot as in the original video);
   - new chests of the sheet's «chesthp» / «chestgauge» kinds (HP / Special gauge chest, level from the note, else level 1);
   - new teams (15-12-2026): a «team» mark with change «new» and «copy»: {"part", "team"} (base indices) copies that team's
-    members (same enemies, rewards, kind, box) around the mark's point (the sheet's team point = the members' centroid),
+    members (same enemies, rewards, kind, box; «count»: N = only its first N members, 18-12-2026) around the mark's point (the sheet's team point = the members' centroid),
     with new uids; the STG team / enemy totals follow;
 in --list mode a quest named by more than one entry builds on the previous entries' result (e.g. an owner review after a
 tester's: the later entry's ids and «old» points are those of the earlier result);
@@ -186,6 +186,8 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
                 raise ValueError('new team %s without «copy»: {part, team}' % mk['label'])
             t = m['parts'][mk['copy']['part']]['teams'][mk['copy']['team']]
             templates[mk['label']] = json.loads(json.dumps(t))
+            if mk['copy'].get('count'):                          # 18-12-2026: only the first N members (e.g. one Dire Plant of a pair)
+                templates[mk['label']]['members'] = templates[mk['label']]['members'][:mk['copy']['count']]
     # 2. nodes (remember objects by identity: moves between parts change the indices)
     objs = []
     for n in ch.get('nodes', []):
