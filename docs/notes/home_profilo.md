@@ -543,7 +543,7 @@ To bench: 1032 / 1033 / 1011 / 1012 move on a clear of an event quest / Coliseum
   motions** `lwf/pet/motion` (wait, walk, battle_normal...: they have the accessory movies; shadow
   97x24 = NPC_SHADOW) instead of ours; battle_all, pvp_start/total_*,
   recovery_skill, rolling3 stay generated (effect textures missing). `petPartsOffset` stays empty (rest
-  positions). `GET /pet/coordinate/members` (pets of the party members) is not handled.
+  positions). `GET /pet/coordinate/members` (177, asked by the home right after `/mypage`: `userDataList[] { userId, pet.userPetCoordinate }`) is answered by `pet.js` `respondCoordinateMembers` with the player's worn coordinate (userId 1): the pet then stands next to the avatar on the home square (bench 18-12-2026, community report). Before it fell to the generic schema reply (empty list) and no pet was drawn on the square.
 - **All Spirit parts (3 Nov 2026, user decision).** Audit: `D:\Progetto_Restauro_KH_UX\tmp\spirit_parts\audit\AUDIT.md` (708
   original ids, 672 rows, 219 obtainable before). Changes:
   - **VIP Spirit Part quests** (22 Special quests): `make-special.js` resolves «Spirit: <name> xN» to reward type 33 from

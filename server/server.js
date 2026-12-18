@@ -6850,6 +6850,7 @@ function handler(scheme) {
       if (kind === 'petprofile') { notePetProfile(entry.bodyDecoded, req.url); return pet().respondProfile(res); }
       if (kind === 'petparts') return pet().respondParts(res);
       if (kind === 'petcoordall') return pet().respondCoordinateAll(res);
+      if (kind === 'petcoordmembers') return pet().respondCoordinateMembers(res);
       if (kind === 'petcoordupdate') return pet().respondCoordinateUpdate(res, entry.bodyDecoded);
       if (kind === 'petname') return pet().respondName(res, entry.bodyDecoded);
       if (kind === 'petsubslot') return pet().respondSubslot(res, entry.bodyDecoded);

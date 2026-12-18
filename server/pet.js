@@ -94,6 +94,7 @@ function routePet(p) {
   if (p === '/pet/profile') return 'petprofile';
   if (p === '/pet/coordinate/parts') return 'petparts';
   if (p === '/pet/coordinate/all') return 'petcoordall';
+  if (p === '/pet/coordinate/members') return 'petcoordmembers';
   if (p === '/pet/coordinate/update') return 'petcoordupdate';
   if (p === '/pet/name') return 'petname';
   if (p === '/pet/subslot') return 'petsubslot';
@@ -432,6 +433,15 @@ function makePet(ctx) {
     ctx.send(res, 200, { ret: ctx.ret(), pet: { userPetCoordinates: coordinatesList() } });
   }
 
+  // GET /pet/coordinate/members (177, chiesto dalla home dopo /mypage): il pet indossato di ogni membro
+  // della piazza, userDataList[] { userId, pet.userPetCoordinate (12 int) }. Prima cadeva sulla risposta
+  // generica (lista vuota) e nessun pet compariva nella piazza (segnalazione della community 17-12).
+  // Qui solo il giocatore (userId 1, come selfElement e /party/member/list): non ci sono altri membri.
+  function respondCoordinateMembers(res) {
+    const st = state();
+    ctx.send(res, 200, { ret: ctx.ret(), userDataList: [{ userId: 1, pet: { userPetCoordinate: coordinate(st.coordinateNo || 1) } }] });
+  }
+
   // POST /pet/coordinate/update (173, corpo myCoordinateNo, defaultFlag, parti):
   // il client legge pet.equipCoordinateNo (uint) e pet.userPetCoordinates
   // I campi stanno in updatePetCoordinateData[] (il client ne scrive uno per coordinato:
@@ -498,7 +508,7 @@ function makePet(ctx) {
   }
 
   return {
-    respondProfile, respondParts, respondCoordinateAll, respondCoordinateUpdate, respondName,
+    respondProfile, respondParts, respondCoordinateAll, respondCoordinateMembers, respondCoordinateUpdate, respondName,
     respondSubslot, respondPreremove, onMedalRemoved, petSubslotData, respondExpedition,
     ownedParts, grantPart, profileData, noteDraw, trainSlotsOpen: (nowMs = ctx.realNow()) => trainSlotsOpen(training(), nowMs),
   };
