@@ -14,5 +14,17 @@
  "4003333": {
   "gap": 40,
   "why": "owner sheet 17-12-2026: Marluxia XII target group too spread at 90 (the members fight together in the target battle); 40 = the generator spacing, left as generated"
+ },
+ "4003326": {
+  "gap": 180,
+  "why": "owner 18-12-2026: Marluxia V, 2 Pink Possessors now inside the Wandering Spook target team (big model): avoid overlap"
+ },
+ "4003330": {
+  "gap": 180,
+  "why": "owner 18-12-2026: Marluxia IX, 6 escorts now inside the Wandering Spook target team: avoid overlap"
+ },
+ "4003331": {
+  "gap": 180,
+  "why": "owner 18-12-2026: Marluxia X, 2 Dire Plants now inside the Wandering Spook target team: avoid overlap"
  }
 }

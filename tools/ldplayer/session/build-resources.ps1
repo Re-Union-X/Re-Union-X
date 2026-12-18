@@ -355,9 +355,10 @@ if (Test-Path server\game_data\event_gen_maps.json) {
   # the JP data once): the generated maps start where the originals of the same rooms start and leave by their doors (world_links
   # doors where no original map joins the two rooms). Delete the file to read the JP maps again. A file with 0 maps (built without
   # the JP data) is built again, and the build stops if it still holds none: never a silent fallback to the old rules. A file
-  # without the rooms' enemy / team / chest points (older than 06-12-2026: the placement pool of the narrow rooms) counts as 0
+  # without the rooms' enemy / team / chest points (older than 06-12-2026: the placement pool of the narrow rooms) or without their
+  # «walk» parts (older than 18-12-2026: gen_story_maps.proven_links, the DB_0008 bridge) counts as 0
   $origPts = "$D\stage_gen\orig_room_points.json"
-  $origMaps = { if (Test-Path $origPts) { [int](python -I -c "import json,sys; d=json.load(open(sys.argv[1], encoding='utf-8')); print(d.get('maps', 0) if any('enemies' in r for r in d.get('rooms', {}).values()) else 0)" $origPts) } else { 0 } }
+  $origMaps = { if (Test-Path $origPts) { [int](python -I -c "import json,sys; d=json.load(open(sys.argv[1], encoding='utf-8')); print(d.get('maps', 0) if any('enemies' in r for r in d.get('rooms', {}).values()) and any('walk' in r for r in d.get('rooms', {}).values()) else 0)" $origPts) } else { 0 } }
   if ((& $origMaps) -eq 0) {
     python -I recon\tools\orig_room_points.py --out $origPts
     if ($LASTEXITCODE) { throw 'orig_room_points fallito' }

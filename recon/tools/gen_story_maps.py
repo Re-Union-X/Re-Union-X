@@ -219,7 +219,8 @@ def proven_links(raw, nlab, proven, walk=None):
     stairs / drops between them, the client does not (DB_0002_00_00: 46 of the 69 original teams on our islands).
     walk (18-12-2026, orig_room_points «walk»: [[entries, content], ...] per original map part): with it a component proven by its
     points also needs one original map that WALKED there: content of a map entered on another component, or the entry component of a
-    map whose content lies elsewhere (a filter: it never adds a component). Points alone do not prove it: DB_0008_00_00's upper bridge holds 89 original teams, but every map that uses it starts
+    map whose content lies elsewhere (a filter: it never adds a component; only in rooms with WALK_MIN_PARTS original map parts or more:
+    16 rooms lose an island with it, 10 of them have 1-3 original maps only and keep the point rule). Points alone do not prove it: DB_0008_00_00's upper bridge holds 89 original teams, but every map that uses it starts
     or arrives on it by its own doors, so our generated maps (which enter by the garden) placed teams the player cannot reach."""
     import numpy as np
     from scipy import ndimage
@@ -241,7 +242,7 @@ def proven_links(raw, nlab, proven, walk=None):
         c = comp_of(x, y)
         if c:
             w[c] += 1
-    if walk is not None:
+    if walk is not None and len(walk) >= WALK_MIN_PARTS:
         walked = set()
         for ent, con in walk:
             ec = {comp_of(x, y) for x, y in ent} - {0}
@@ -281,6 +282,7 @@ def proven_links(raw, nlab, proven, walk=None):
     return out
 
 
+WALK_MIN_PARTS = 5  # original map parts in the room needed before the «walk» filter applies (fewer: too little evidence, points only)
 PROVEN_MIN = 2     # original points (teams, chests, starts, doors, arrivals) that prove a component of our reading reachable
 PROVEN_SNAP = 60
 
