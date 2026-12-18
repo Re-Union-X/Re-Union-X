@@ -16,7 +16,8 @@ For each quest: reads the pristine generated files from --base (copied there fro
   - the notes: «SP ... CHEST» / «HP ... CHEST» (LEVEL 2 / 3) -> chest reward + look as gen_story_maps.py CHEST_OF_CODE
     (a1-a3 = 80-82 Special gauge, h1-h3 = 90-92 HP), «CAUTION» -> team kind 2, «Hidden» -> kind 4, «east and west» /
     «walks» -> a patrol box like the originals' (+0x08 = 128, +0x1c = 1, 4-point polygon around the team),
-    «DELETE MATERIAL» / «DELETE CHEST» -> the material / chest is removed; an O / P mark (map object / NPC) noted «DELETE»
+    «DELETE MATERIAL» / «DELETE CHEST» / «DELETE TEAM» -> the material / chest / team is removed (a team also by
+    «deleted_nodes» kind team; a target team is refused, 18-12-2026); an O / P mark (map object / NPC) noted «DELETE»
     with its sheet id {part, npc, npcId} -> that npc record is removed (16-12-2026); a moved chest mark with «chestReward» and
     «chestLook» gets exactly that reward row and look (17-12-2026: prize chests, e.g. the quest's own 2316223 / 5 = gold);
   - per spot material overrides (15-12-2026): a material mark (new or moved) with «quantity» and / or «materialId» keys
@@ -215,6 +216,16 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
             obj = m['parts'][op]['chests'][i['chest']]
         elif n['kind'] == 'mat':
             obj = m['parts'][op]['mats'][i['material']]
+        elif n['kind'] == 'team':
+            # 18-12-2026 (owner): a team the original run does not show is removed; «old» = its first member's point (or
+            # «members» old points). A target team is refused (the quest objective needs it).
+            obj = m['parts'][op]['teams'][i['team']]
+            olds = [(mm['old']['x'], mm['old']['y']) for mm in n['members']] if n.get('members') else [(n['old']['x'], n['old']['y'])]
+            for mem, o in zip(obj['members'], olds):
+                if not near(mem[:2], o):
+                    raise ValueError('%s: member at %s, review old %s (delete)' % (n['node'], mem[:2], o))
+            gone_nodes.append((n, obj))
+            continue
         else:
             raise ValueError('%s: deleting a %s is not supported' % (n['node'], n['kind']))
         if not near(obj[:2], (n['old']['x'], n['old']['y'])):
@@ -264,12 +275,28 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
     # 3. deletions (materials the tester parked off the map with «DELETE MATERIAL»; 15-12-2026 also chests, «DELETE CHEST»:
     # a chest the original run shows does not exist)
     dels = 0
+    def drop_team(n, obj):
+        for p in m['parts']:
+            if any(t is obj for t in p['teams']):
+                p['teams'] = [t for t in p['teams'] if t is not obj]
+                log.append('  %s: team deleted (enemies %s)' % (n['node'], [e[2] for e in obj['members']]))
+                return
+        raise ValueError('%s: team to delete not found' % n['node'])
     for n, obj in objs:
-        if n['kind'] in ('mat', 'chest') and 'DELETE' in (notes.get(n['node']) or '').upper():
+        note = (notes.get(n['node']) or '').upper()
+        if n['kind'] in ('mat', 'chest') and 'DELETE' in note:
             m['parts'][n['new']['part']]['mats' if n['kind'] == 'mat' else 'chests'].remove(obj)
             dels += 1
+        elif n['kind'] == 'team' and 'DELETE' in note:          # «DELETE TEAM» on a moved team (18-12-2026)
+            drop_team(n, obj)
+            dels += 1
+        elif n['kind'] == 'target' and 'DELETE' in note:
+            raise ValueError('%s: a target team cannot be deleted' % n['node'])
     for n, obj in gone_nodes:
-        m['parts'][n['id']['part']]['mats' if n['kind'] == 'mat' else 'chests'].remove(obj)
+        if n['kind'] == 'team':
+            drop_team(n, obj)
+        else:
+            m['parts'][n['id']['part']]['mats' if n['kind'] == 'mat' else 'chests'].remove(obj)
         dels += 1
     # 3b. map objects / NPCs removed (16-12-2026): an O / P mark with «DELETE» in its note and the sheet's id {part, npc, npcId}
     # (index in that part's npc table as this entry sees it); checked against the record's id and point before removing it

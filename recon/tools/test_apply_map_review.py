@@ -8,7 +8,8 @@ round trip (a quest rewritten with no change is byte for byte the same, its POI 
 temporary folder (a chest moved and turned into an HP chest, a team marked CAUTION, a material deleted, a new chest), then
 (15-12-2026) a --list of two entries on the same quest: the first adds a gauge chest («chestgauge»), a material x1
 («quantity»), sets a moved material's quantity, copies a team and adds a second gauge chest; the second builds on that result
-and deletes that chest again («DELETE CHEST», 15-12-2026); a third adds an HP chest only (no «changes» block).
+and deletes that chest again («DELETE CHEST», 15-12-2026); a third adds an HP chest only (no «changes» block); a fourth deletes
+the base's second team (deleted_nodes kind team, 18-12-2026).
 """
 import json
 import os
@@ -141,7 +142,13 @@ def with_list():
         third = {'items': [{'stageId': sid, 'quest': 'test', 'changes': None,
                             'marks': [{'label': 'C91', 'kind': 'chesthp', 'change': 'new', 'area': 1, 'mapX': m1['x'], 'mapY': m1['y'] + 80}]}]}
         json.dump(third, open(os.path.join(tmp, 'c.json'), 'w'))
-        json.dump([{'review': 'a.json'}, {'review': 'b.json'}, {'review': 'c.json'}], open(os.path.join(tmp, 'list.json'), 'w'))
+        # fourth (18-12-2026): the base's second team deleted by «deleted_nodes» kind team
+        t1 = p0['enemies'][p0['teams'][1]['first']:p0['teams'][1]['first'] + p0['teams'][1]['count']]
+        fourth = {'items': [{'stageId': sid, 'quest': 'test', 'marks': [], 'changes': {
+            'spawn': None, 'nodes': [], 'exits': {'added': [], 'changed': [], 'deleted': []}, 'arrivals': [],
+            'deleted_nodes': [{'node': 'T2', 'kind': 'team', 'id': {'part': 0, 'team': 1}, 'old': {'part': 0, 'x': t1[0]['x'], 'y': t1[0]['y']}}]}}]}
+        json.dump(fourth, open(os.path.join(tmp, 'd.json'), 'w'))
+        json.dump([{'review': 'a.json'}, {'review': 'b.json'}, {'review': 'c.json'}, {'review': 'd.json'}], open(os.path.join(tmp, 'list.json'), 'w'))
         amr.main(['--list', os.path.join(tmp, 'list.json'), '--stage-dir', sd, '--poi', os.path.join(tmp, 'poi.json'), '--base', bd])
         raw2, stg2, parts2 = amr.load(sd, sid)
         q = parts2[0]
@@ -152,7 +159,8 @@ def with_list():
         check((q['chests'][-1]['reward'], q['chests'][-1]['kind']) == (90, 7), 'a review of a new chest only (no «changes») applies: HP h1')
         check(len(q['chests']) == len(p0['chests']) + 2, 'three chests added, one deleted by the second entry')
         check(not any((c['x'], c['y']) == (m0['x'], m0['y'] + 120) for c in q['chests']), 'C92 deleted (DELETE CHEST)')
-        check(stg2['teams_total'] == nt + 1 and stg2['enemies_total'] == ne + len(t0), 'STG team / enemy totals follow the new team')
+        check(stg2['teams_total'] == nt and stg2['enemies_total'] == ne + len(t0) - len(t1), 'STG team / enemy totals follow the new team and the deleted one')
+        check(not any((e['x'], e['y']) == (t1[0]['x'], t1[0]['y']) and e['enemyId'] == t1[0]['enemyId'] for e in q['enemies']), 'T2 deleted (deleted_nodes team)')
         nt_ = q['teams'][-1]
         new = q['enemies'][nt_['first']:nt_['first'] + nt_['count']]
         check([e['enemyId'] for e in new] == [e['enemyId'] for e in t0] and nt_['f6'] == 2, 'new team = copy of T1, CAUTION')
