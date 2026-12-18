@@ -1984,6 +1984,40 @@ def build_event_graph(sp):
         lay_g = [fix(k, p, 'group %d' % i) if p else None for i, p in enumerate(lay.get('groups') or [])]
         lay_t = [fix(k, p, 'target') for p in (lay.get('target') or [])]
         normal = [{'members': [(x['name'], x.get('n', 1), x.get('reward', 1), x.get('enemyId'), x.get('level')) for x in g]} for g in areas[k].get('enemies', [])]
+        if lay.get('autoPlace'):
+            # autoPlace (18-12-2026, side rooms / hubs read on the original videos): the doors come from the layout, the teams, the
+            # target and the chests the layout leaves out are placed by the chain maps' walking-distance rule from the area's
+            # entries, clear of the doors (EXIT_KEEP) and of every arrival into the area (START_KEEP)
+            arr_k = [entry[k]] + [a for kk in range(R) for (_, n, a, _) in doors[kk] if n == k]
+            dpts_k = [d for d, _, _, _ in doors[k]]
+            pc_k = _pc_all[f]
+            comp = {p: v for p, v in pool.items() if pc_k(*p) == labs[k]} or dict(pool)    # the area's entry component only
+            auto = {p: v for p, v in comp.items() if all(dd(p, d) >= EXIT_KEEP for d in dpts_k) and all(dd(p, a) >= START_KEEP for a in arr_k)} or comp
+            by_d_a = sorted(auto, key=lambda p: (auto[p], p))
+            far = max(auto, key=lambda p: (auto[p], -p[1]))
+            if k == tk and not lay_t:
+                lay_t = [orig_target(f, auto, far)]
+                doubts.append('area %d: target placed by the rule at %s' % (k, lay_t[0]))
+            maxd = auto[far] or 1
+            centres = list(lay_t) + [p for p in lay_g if p]
+            lay_g += [None] * (len(normal) - len(lay_g))
+            for i in range(len(normal)):
+                if lay_g[i]:
+                    continue
+                left = sum(1 for j in range(i, len(normal)) if not lay_g[j])
+                lay_g[i] = group_centre(by_d_a, auto, maxd * (i + 1) / (len(normal) + 0.5), None, centres, left)
+                centres.append(lay_g[i])
+            want_c = areas[k].get('chests', 0) - len(lay.get('chests') or [])
+            if want_c > 0:
+                taken_c = centres + list(lay.get('chests') or [])
+                cands = sorted(auto, key=lambda p: (-auto[p], p))
+                extra = []
+                for c in cands:
+                    if len(extra) >= want_c:
+                        break
+                    if all(dd(c, t) >= 200 for t in taken_c + extra):
+                        extra.append(c)
+                lay = dict(lay, chests=list(lay.get('chests') or []) + [list(c) for c in extra])
         assert len(lay_g) >= len(normal) and all(lay_g[:len(normal)]), 'stage %s: graph area %d: %d groups, %d placed' % (sid, k, len(normal), len([p for p in lay_g if p]))
         order = [(g, False, lay_g[i]) for i, g in enumerate(normal)]
         if k == tk:
