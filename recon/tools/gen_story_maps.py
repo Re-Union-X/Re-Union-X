@@ -1840,6 +1840,7 @@ BACK_GAP = 120  # I-397: least distance between an arrival and the doors of its 
 # chest of a khuxwiki treasure code (TC template): reward row and record kind of the original story maps (844 quests whose page and
 # map agree, 25-11-2026): a1 / a2 / a3 the orange chests (rows 80 / 81 / 82), h1 / h2 / h3 the green ones (90 / 91 / 92); another
 # code (i1 / i2 item chests: their reward rows are lost) keeps a2, as before
+DOOR_CHEST = (240, 0)        # chestAtDoors: a chest this far right of its door (HSE 10/9-10/15 hub, owner 18-12-2026)
 CHEST_OF_CODE = {'a1': (80, 13), 'a2': (81, 15), 'a3': (82, 17), 'h1': (90, 7), 'h2': (91, 9), 'h3': (92, 11)}
 CHEST_GAP = 80              # chests at least 2 grid steps apart (bench 25-11: the old (j * 7919) % n pick clustered them)
 CHEST_WIDE = 140            # generated event areas, where the room allows (user 07-12; JP 740435: chests a median 142 apart)
@@ -2227,6 +2228,13 @@ def build_event_areas(sp):
                 src_doors.append('layout')
                 taken.append(tuple(lays[k]['exit']))
                 continue
+            pa_ = lays[k].get('portalAt') or []
+            if j > 0 and j - 1 < len(pa_) and pa_[j - 1]:
+                # the layout's own point for this door (portalAt, the doors after the first in next order) wins over the original
+                # doors of the room (owner 18-12-2026, HSE 10/9-10/15: the three portals stacked at the right of the Garden Maze)
+                src_doors.append('layout')
+                taken.append(tuple(pa_[j - 1]))
+                continue
             c = next(iter(door_cands(k, n, taken)), None)
             if not c:
                 if j == 0:
@@ -2325,9 +2333,12 @@ def build_event_areas(sp):
             # layout portalAt [[x, y]...] (the other doors of the area in next order, user bench 07-12 EV-0112 01/03: with the forward
             # door moved off the farthest point the portal would have taken it, away from its Cannon Gun team)
             pa = (lays[k].get('portalAt') or [])
-            if j - 1 < len(pa) and pa[j - 1] and pc_ok(k, tuple(pa[j - 1])):
-                ds.append((tuple(pa[j - 1]), n))
-                continue
+            if j - 1 < len(pa) and pa[j - 1]:
+                # snapped to the area's walk grid (dists): a point off the 80-unit grid used to fall back to the farthest point
+                q_ = tuple(pa[j - 1]) if pc_ok(k, tuple(pa[j - 1])) else min(dists[k], key=lambda p_: (dd(p_, pa[j - 1]), p_))
+                if dd(q_, pa[j - 1]) <= 2 * GRID:
+                    ds.append((q_, n))
+                    continue
             taken = [d for d, _ in ds]
             cand = sorted(dists[k], key=lambda p: (-dists[k][p], p))
             q = next((c for c in cand if all(dd(c, t) >= HUB_GAP for t in taken)), None) or next(
@@ -2524,6 +2535,18 @@ def build_event_areas(sp):
         chests = []
         codes = areas[k].get('chestCodes') or []
         crw = areas[k].get('chestRewards') or {}
+        if areas[k].get('chestAtDoors'):
+            # chestAtDoors (owner 18-12-2026, HSE 10/9-10/15 Illustrated Donald B: a chest right of each of the three portals of the
+            # hub, in the portals' order): one chest per door of the area, the walkable point nearest DOOR_CHEST to its right
+            at = []
+            for d, _ in doors[k]:
+                want = (d[0] + DOOR_CHEST[0], d[1] + DOOR_CHEST[1])
+                others = [o for o, _ in doors[k] if o != d]
+                cand = [q for q in dist if q not in used and dd(q, d) >= 150 and all(dd(q, t) >= 120 for t in at)
+                        and all(dd(q, d) < dd(q, o) for o in others)]       # nearer its own door than any other
+                if cand:
+                    at.append(min(cand, key=lambda q: (dd(q, want), q)))
+            lay = dict(lay, chests=[list(q) for q in at] + list(lay.get('chests') or []))
         for c in lay.get('chests') or []:
             if len(chests) < areas[k].get('chests', 0):
                 chests.append((c[0], c[1]) + chest_of(codes, len(chests), crw) + (uid,))
@@ -2592,6 +2615,11 @@ def build_event_areas(sp):
         # chain door, where a white vortex would mark the ordinary entrance as a portal too.
         if f not in PORTAL_ROOMS and portal_chain and branched:
             npcs = [(ex[j_][0] + 5, ex[j_][1] - 10, PORTAL_EXIT) for j_ in range(1, len(doors[k]))]
+        pd_ = areas[k].get('portalDoors')
+        if pd_ and f not in PORTAL_ROOMS:
+            # portalDoors (owner 18-12-2026, the portal hubs of the High Score Events: the paths leave the hub, and end, by a dark
+            # portal): the purple vortex on the forward exits it names (true = all of them; a list = the areas they lead to)
+            npcs += [(ex[j_][0] + 5, ex[j_][1] - 10, PORTAL_EXIT) for j_, (_, n) in enumerate(doors[k]) if pd_ is True or n in pd_]
         if f in PORTAL_ROOMS:
             npcs = [(e[0] + 5, e[1] - 10, PORTAL_EXIT) for e in ex]
             # forward arrivals walk out to the right (portal left of the point), back arrivals to the left (portal right of it)

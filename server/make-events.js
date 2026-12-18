@@ -1190,6 +1190,9 @@ function genAreasOf(q, stageId, { target, targetId, members, missing, ambiguous,
       ...(chance.length ? { chance } : {}), ...(a.materials ? { materials: a.materials } : {}),
       // the enemy name whose team guards the area's portal (next[1:], I-397 follow-up): gen_story_maps.py places that team at the portal
       ...(typeof a.shortcutGuard === 'string' && a.shortcutGuard ? { shortcutGuard: a.shortcutGuard } : {}),
+      // portal hubs (owner 18-12-2026): portalDoors (true or [areas]) = the purple vortex on those exits, chestAtDoors = a chest
+      // right of each door (gen_story_maps.py build_event_areas)
+      ...(a.portalDoors === true || Array.isArray(a.portalDoors) ? { portalDoors: a.portalDoors } : {}), ...(a.chestAtDoors === true ? { chestAtDoors: true } : {}),
       // khuxwiki treasure codes of the area's chests (a1-a3 orange, h1-h3 green: gen_story_maps.py CHEST_OF_CODE), bench 25-11
       ...(Array.isArray(a.chestCodes) && a.chestCodes.length ? { chestCodes: a.chestCodes } : {}),
       // team kinds of the khuxwiki {{caution}} rows (04-12-2026: «pre-emptive strike» teams; gen_story_maps.py writes them on the
