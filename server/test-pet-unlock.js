@@ -29,9 +29,11 @@ const off = () => {
   assert.strictEqual(t.stealMultiplier(), 0, 'no steal');
 };
 
-// new player
+// new player: no Spirit on the home square either (owner 19-12)
 quiet(() => t.startSession());
 off();
+const members = () => { let b = null; quiet(() => t.respondPetCoordMembers({ writeHead() {}, end(x) { b = JSON.parse(x.toString('utf8')); } })); return b.userDataList; };
+assert.deepStrictEqual(members(), [], 'new player: no pet on the home square');
 // Quest 13 cleared: still locked
 p.created = true; p.stageScores = { [quest(13)]: 1 };
 quiet(() => t.startSession());
@@ -54,6 +56,7 @@ assert.ok(t.petSubslotNow().magnification > 0, 'own /pet/profile served: real pe
 assert.strictEqual(t.userDetailData().isPet, 1, 'isPet stays 1');
 quiet(() => t.startSession());
 assert.strictEqual(t.userDetailData().isPet, 1, 'next login after Quest 14: isPet 1');
+assert.strictEqual(members()[0]?.pet?.userPetCoordinate?.myCoordinateNo, 1, 'after Quest 14: the Spirit stands on the home square');
 assert.ok(t.petSubslotNow().magnification > 0, 'next login: the startup chain builds the pet');
 // a locked player asking /pet/profile (it never does) gets no pet data
 p.stageScores = { [quest(13)]: 1 };

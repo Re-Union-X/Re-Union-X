@@ -6850,7 +6850,7 @@ function handler(scheme) {
       if (kind === 'petprofile') { notePetProfile(entry.bodyDecoded, req.url); return pet().respondProfile(res); }
       if (kind === 'petparts') return pet().respondParts(res);
       if (kind === 'petcoordall') return pet().respondCoordinateAll(res);
-      if (kind === 'petcoordmembers') return pet().respondCoordinateMembers(res);
+      if (kind === 'petcoordmembers') return respondPetCoordMembers(res);
       if (kind === 'petcoordupdate') return pet().respondCoordinateUpdate(res, entry.bodyDecoded);
       if (kind === 'petname') return pet().respondName(res, entry.bodyDecoded);
       if (kind === 'petsubslot') return pet().respondSubslot(res, entry.bodyDecoded);
@@ -7141,6 +7141,12 @@ function pet() {
 const PET_UNLOCK_QUEST = 14;
 function petUnlocked() {
   return PET_ENABLED && stageNumber(lastStoryStageId()) >= PET_UNLOCK_QUEST; // the Story, not the Tour (lastClearStageId)
+}
+// GET /pet/coordinate/members (177): no Spirit on the home square before Story Quest 14 unlocks it (a new save showed one next
+// to the avatar, owner 19-12): an empty list, as served before 18-12
+function respondPetCoordMembers(res) {
+  if (!petUnlocked()) return send(res, 200, { ret: ret(), userDataList: [] });
+  return pet().respondCoordinateMembers(res);
 }
 function petOn() {
   return player.sessionPet === undefined ? petUnlocked() : player.sessionPet === 1;
@@ -7503,7 +7509,7 @@ module.exports._test = {
   grantClearItems, // server/test-clear-skill.js
   respondTutorialStatus, SPIRIT_TUTORIAL_ENABLED, setSpiritTutorial: (on) => { spiritTutorialEnabled = !!on; }, // server/test-spirit-tutorial.js
   addBattleLux, luxRankFor, // server/test-level-coins.js (I-325)
-  userDetailData, petSubslotNow, notePetProfile, // server/test-pet-unlock.js (I-329)
+  userDetailData, petSubslotNow, notePetProfile, respondPetCoordMembers, // server/test-pet-unlock.js (I-329)
   respondMedalSell, drawPointsUnlocked, // server/test-draw-points.js
   userTitlesData, // server/test-title-popup.js (I-220)
   raid, respondRaidWeb, respondRaidPost, // server/test-raid-routes.js
