@@ -5,6 +5,11 @@
    "match": "Hades (Paradox )?Cup",
    "gap": 140,
    "why": "owner bench 16-12-2026: every group of the Hades Cup rounds and the Hades Paradox Cup still too close at 90 (first: Round 13/15 T1, Chill Ripper + 2 Sleep Archers)"
+  },
+  {
+   "match": "^Beach Fun - ",
+   "gap": 180,
+   "why": "owner 19-12-2026: Beach Fun 1/10-10/10, the Watermelons now all inside the target team (one battle, as in the original footage): spread them wider (Large / Huge are big models)"
   }
  ],
  "4001057": {
