@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.22",
+   "kind": "installer",
+   "version": "0.2.22",
+   "date": "2026-12-19T14:55Z",
+   "text": "• **New game, no sound after SKIP:** if you skipped the opening movie of a new save, music and sound effects were gone until the game was restarted. Fixed: the sound now stays after SKIP.\n• After installing, tap **Play**: the installer updates the game first, as usual.\n• Your existing saves are not touched."
+  },
+  {
    "id": "installer-0.2.21",
    "kind": "installer",
    "version": "0.2.21",
