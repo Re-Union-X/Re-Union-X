@@ -292,7 +292,7 @@
     {
       "name": "Generated map review",
       "state": "progress",
-      "done": 372,
+      "done": 409,
       "total": 923,
       "unit": "maps",
       "detail": "**923 event quests** whose original maps were never preserved play on maps rebuilt from the game's own rooms, and the community is **checking each one against videos of the original game**.",
@@ -302,14 +302,14 @@
           {
             "tag": "CHECKED",
             "kind": "t-update",
-            "count": 372,
+            "count": 409,
             "label": "Checked against the original",
             "detail": "Rooms, exits, enemies, chests and materials **follow what the original videos show**."
           },
           {
             "tag": "TO CHECK",
             "kind": "t-event",
-            "count": 551,
+            "count": 514,
             "label": "Waiting for a review",
             "detail": "**Playable on their rebuilt maps**; rooms, exits or spawn points **may still differ** from the original game."
           }
