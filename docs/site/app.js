@@ -204,6 +204,12 @@
   var none = function () { return {}; };
   Promise.all([getJson('site/updates.json'), getJson('site/milestones.json').catch(none), getJson('site/installer.json').catch(none)]).then(function (res) {
     var data = res[0];
+    // Play: the download card shows the newest app version (site/installer.json, newest first)
+    var latestApp = res[2] && res[2].installer && res[2].installer[0], dlVer = document.getElementById('dl-ver');
+    if (latestApp && dlVer) dlVer.textContent = latestApp.version;
+    // the APK of each release is reunionx-<version>.apk (release tag v<version> on reunionx-releases/app)
+    var dlLink = document.getElementById('dl-link');
+    if (latestApp && dlLink) dlLink.href = 'https://github.com/reunionx-releases/app/releases/download/v' + latestApp.version + '/reunionx-' + latestApp.version + '.apk';
     upAll = ((data && data.updates) || []).concat((res[1] && res[1].milestones) || [], (res[2] && res[2].installer) || [])
       .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
     doc.getElementById('updates-list').innerHTML = '';
