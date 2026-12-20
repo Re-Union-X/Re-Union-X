@@ -9,7 +9,7 @@ temporary folder (a chest moved and turned into an HP chest, a team marked CAUTI
 (15-12-2026) a --list of two entries on the same quest: the first adds a gauge chest («chestgauge»), a material x1
 («quantity»), sets a moved material's quantity, copies a team and adds a second gauge chest; the second builds on that result
 and deletes that chest again («DELETE CHEST», 15-12-2026); a third adds an HP chest only (no «changes» block); a fourth deletes
-the base's second team (deleted_nodes kind team, 18-12-2026).
+the base's second team (deleted_nodes kind team, 18-12-2026). 20-12-2026: a new «portale» object, then moved by a second entry.
 """
 import json
 import os
@@ -176,10 +176,52 @@ def with_list():
         check(not bad, 'check_stage (list): %s' % bad)
 
 
+def with_objects():
+    """20-12-2026: a new «portale» O mark adds the vortex 5528 (type 4), a later entry moves it (O node, same area)"""
+    sid = 4005330
+    if not os.path.exists(os.path.join(BASE, 'mappoi_stg%d.bin' % sid)):
+        return
+    raw, stg, parts = amr.load(BASE, sid)
+    n0 = len(parts[0]['npcs'])
+    poi = json.load(open(os.path.join(REPO, 'server', 'game_data', 'stage_poi.json'), encoding='utf-8'))
+    r1 = {'items': [{'stageId': sid, 'quest': 'test', 'status': 'problem', 'comment': '', 'changes': None,
+                     'marks': [{'label': 'O9', 'kind': 'obj', 'change': 'new', 'area': 1, 'mapX': 700, 'mapY': 800, 'note': 'portale'}]}]}
+    r2 = {'items': [{'stageId': sid, 'quest': 'test', 'status': 'problem', 'comment': '', 'marks': [], 'changes': {
+        'spawn': None, 'exits': {'added': [], 'changed': [], 'deleted': []}, 'arrivals': [],
+        'nodes': [{'node': 'O9', 'kind': 'obj', 'id': {'part': 0, 'npc': n0, 'npcId': 5528},
+                   'old': {'part': 0, 'x': 700, 'y': 800}, 'new': {'part': 0, 'x': 720, 'y': 790}}]}}]}
+    with tempfile.TemporaryDirectory() as tmp:
+        sd, bd = os.path.join(tmp, 'stage'), os.path.join(tmp, 'base')
+        os.makedirs(sd)
+        for f in amr.files_of(BASE, sid):
+            shutil.copy2(f, sd)
+        json.dump({str(sid): poi[str(sid)]}, open(os.path.join(tmp, 'poi.json'), 'w'))
+        json.dump(r1, open(os.path.join(tmp, 'r1.json'), 'w'))
+        json.dump(r2, open(os.path.join(tmp, 'r2.json'), 'w'))
+        json.dump([{'review': 'r1.json'}], open(os.path.join(tmp, 'l1.json'), 'w'))
+        json.dump([{'review': 'r1.json'}, {'review': 'r2.json'}], open(os.path.join(tmp, 'l2.json'), 'w'))
+        args = ['--stage-dir', sd, '--poi', os.path.join(tmp, 'poi.json'), '--base', bd]
+        amr.main(['--list', os.path.join(tmp, 'l1.json')] + args)
+        _, stg1, parts1 = amr.load(sd, sid)
+        q = parts1[0]['npcs']
+        check(len(q) == n0 + 1 and (q[-1]['x'], q[-1]['y'], q[-1]['id'], q[-1]['type'], q[-1]['facing']) == (700, 800, 5528, 4, 1),
+              'new portal 5528 type 4 at the mark: %s' % q[-1:])
+        check(parts1[0]['enemies'] == parts[0]['enemies'] and parts1[0]['exits'] == parts[0]['exits'], 'portal: the rest unchanged')
+        bad, _ = mapfile.check_stage(stg1, parts1)
+        check(not bad, 'check_stage (portal): %s' % bad)
+        amr.main(['--list', os.path.join(tmp, 'l2.json')] + args)
+        _, stg2, parts2 = amr.load(sd, sid)
+        q = parts2[0]['npcs']
+        check(len(q) == n0 + 1 and (q[-1]['x'], q[-1]['y'], q[-1]['id']) == (720, 790, 5528), 'portal moved by the second entry: %s' % q[-1:])
+        bad, _ = mapfile.check_stage(stg2, parts2)
+        check(not bad, 'check_stage (portal moved): %s' % bad)
+
+
 if __name__ == '__main__':
     notes()
     extra = with_data()
     with_list()
+    with_objects()
     if ERR:
         print('ERRORS (%d)' % len(ERR))
         for e in ERR:

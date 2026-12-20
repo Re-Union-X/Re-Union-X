@@ -18,7 +18,8 @@ For each quest: reads the pristine generated files from --base (copied there fro
     «walks» -> a patrol box like the originals' (+0x08 = 128, +0x1c = 1, 4-point polygon around the team),
     «DELETE MATERIAL» / «DELETE CHEST» / «DELETE TEAM» -> the material / chest / team is removed (a team also by
     «deleted_nodes» kind team; a target team is refused, 18-12-2026); an O / P mark (map object / NPC) noted «DELETE»
-    with its sheet id {part, npc, npcId} -> that npc record is removed (16-12-2026); a moved chest mark with «chestReward» and
+    with its sheet id {part, npc, npcId} -> that npc record is removed (16-12-2026); a moved O / P node (same id) moves that
+    record in its area, and a new O mark noted «portal» / «portale» adds the dark portal vortex 5528 there (20-12-2026); a moved chest mark with «chestReward» and
     «chestLook» gets exactly that reward row and look (17-12-2026: prize chests, e.g. the quest's own 2316223 / 5 = gold);
   - per spot material overrides (15-12-2026): a material mark (new or moved) with «quantity» and / or «materialId» keys
     gets exactly that (e.g. Icy Crystal x1 per spot as in the original video);
@@ -152,6 +153,18 @@ def poi_of(m, old):
     return d
 
 
+PORTAL = 5528                  # purple dark portal vortex (gen_story_maps PORTAL_EXIT)
+
+
+def npc_records(p):
+    """a part's npc table: (list of 32-byte records, bytes after them)"""
+    b = p['npc_block']
+    n = struct.unpack_from('<i', b, 0)[0]
+    if len(b) < 4 + 32 * n:
+        raise ValueError('npc table of %d records does not fit (old record size?)' % n)
+    return [b[4 + 32 * k:36 + 32 * k] for k in range(n)], b[4 + 32 * n:]
+
+
 def near(a, b, tol=2):
     return abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol
 
@@ -190,8 +203,12 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
                 templates[mk['label']]['members'] = templates[mk['label']]['members'][:mk['copy']['count']]
     # 2. nodes (remember objects by identity: moves between parts change the indices)
     objs = []
+    obj_moves = []
     for n in ch.get('nodes', []):
         i, op = n['id'], n['id']['part']
+        if n['kind'] in ('obj', 'npc'):                     # map objects / NPCs: moved in step 3a (20-12-2026)
+            obj_moves.append(n)
+            continue
         if n['kind'] in ('team', 'target'):
             obj = m['parts'][op]['teams'][i['team']]
             pos = obj['members'][0][:2] if not n.get('members') else None
@@ -300,6 +317,21 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
         else:
             m['parts'][n['id']['part']]['mats' if n['kind'] == 'mat' else 'chests'].remove(obj)
         dels += 1
+    # 3a. map objects / NPCs moved (20-12-2026, owner sheet: the dark portals 5528 follow their moved exits): the sheet's id
+    # {part, npc, npcId} (base index in that part's npc table), checked against the record's id and «old» point; same area only
+    for n in obj_moves:
+        i = n['id']
+        if n['new']['part'] != i['part']:
+            raise ValueError('%s: map object moved into another area (not supported)' % n['node'])
+        p = m['parts'][i['part']]
+        recs, tail = npc_records(p)
+        if i['npc'] >= len(recs):
+            raise ValueError('%s: part %d has no npc %d' % (n['node'], i['part'], i['npc']))
+        rx, ry, rid = struct.unpack_from('<3i', recs[i['npc']], 0)
+        if rid != i['npcId'] or not near((rx, ry), (n['old']['x'], n['old']['y'])):
+            raise ValueError('%s: base npc %d at %s, review %d at %s' % (n['node'], rid, (rx, ry), i['npcId'], n['old']))
+        recs[i['npc']] = struct.pack('<2i', n['new']['x'], n['new']['y']) + recs[i['npc']][8:]
+        p['npc_block'] = struct.pack('<i', len(recs)) + b''.join(recs) + tail
     # 3b. map objects / NPCs removed (16-12-2026): an O / P mark with «DELETE» in its note and the sheet's id {part, npc, npcId}
     # (index in that part's npc table as this entry sees it); checked against the record's id and point before removing it
     gone = collections.defaultdict(list)
@@ -309,11 +341,7 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
             gone[i['part']].append((i['npc'], i['npcId'], mk['mapX'], mk['mapY'], mk['label']))
     for pi, lst in gone.items():
         p = m['parts'][pi]
-        b = p['npc_block']
-        n = struct.unpack_from('<i', b, 0)[0]
-        if len(b) < 4 + 32 * n:
-            raise ValueError('part %d: npc table of %d records does not fit (old record size?)' % (pi, n))
-        recs, tail = [b[4 + 32 * k:36 + 32 * k] for k in range(n)], b[4 + 32 * n:]
+        recs, tail = npc_records(p)
         for k, nid, x, y, lab in sorted(lst, reverse=True):
             if k >= len(recs):
                 raise ValueError('%s: part %d has no npc %d' % (lab, pi, k))
@@ -430,11 +458,22 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
                 uid += 1
             m['parts'][part]['teams'].append({'rec': rec, 'members': mem})
             nnew['team'] += 1
+        elif mk['kind'] in ('obj', 'npc') and 'PORTAL' in (mk.get('note') or '').upper():
+            # a new dark portal (owner 20-12-2026, «portale» next to an exit): the purple vortex 5528 as a map object (type 4),
+            # at the mark's point (the generator puts it at exit +5, -10; the owner places it by eye)
+            p = m['parts'][part]
+            recs, tail = npc_records(p)
+            if not recs and tail == b'\0' * 60:
+                tail = b''                                   # the empty block (64 zero bytes) becomes a real table
+            recs.append(struct.pack('<3i4h3i', mk['mapX'], mk['mapY'], PORTAL, 4, 0, 1, 0, 0, 0, 0))
+            p['npc_block'] = struct.pack('<i', len(recs)) + b''.join(recs) + tail
+            nnew['portal'] = nnew.get('portal', 0) + 1
         else:
             raise ValueError('new %s %s not supported' % (mk['kind'], mk['label']))
     log.append('nodes %d, exits %d, arrivals %d, spawn %s, deleted materials / chests / objects %d, new chests %d, new materials %d%s' % (
         len(objs), len(exc.get('changed', [])), len(ch.get('arrivals', [])), bool(sp), dels, nnew['chest'], nnew['mat'],
-        ', new teams %d' % nnew['team'] if nnew['team'] else ''))
+        (', new teams %d' % nnew['team'] if nnew['team'] else '') + (', objects moved %d' % len(obj_moves) if obj_moves else '') +
+        (', new portals %d' % nnew['portal'] if nnew.get('portal') else '')))
     return m
 
 
