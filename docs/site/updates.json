@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-20.2202",
+   "date": "2026-12-20T21:57Z",
+   "text": "**Faster first setup** ⚡\n• **New players:** the app now gets the game data with far fewer requests to GitHub, so the «Download stopped» message should show up much less often when many of you install at the same time.\n• **Notices:** a new entry about the Re-Union X app.\n\nSmall download."
+  },
+  {
    "id": "2026-12-20.1915",
    "date": "2026-12-20T18:20Z",
    "text": "**Map reviews, round 10** 🗺️\nRooms that led back into themselves are fixed: about 25 event quests now move through different rooms, as in the original game.\n• **High Score Challenges (Aladdin's, Donald Duck's, Illus. Halloween Goofy, Rare Skills 8/19, Attack Prize Plus, 4-Day Holiday):** paths rebuilt on their original rooms; the start hubs and their dark portals were moved, and Waterfront Park and the Boardwalk are no longer swapped.\n• **Take on All-New Challenge Quests! (Trial #1-#4, Round 4/5):** the left path now loops back to the target room through a dark portal.\n• **Daily Jewels Challenge Event!:** the two Underground Waterway rooms are one area again; doors, arrivals, teams and the target corrected.\n• **Time Attack Daily Challenge Event** and **Time Challenge Quests!:** doors, arrivals, a dark portal and teams moved.\n• **Nova Daily Challenge Quests Return!:** a material spot moved in front of the target.\n• Also checked: Feat of Strength, Chocolatey, Daily Challenge Quests!, Daily Challenges Daily Jewels!, New Year's Challenge #1.\n\nSmall download."
