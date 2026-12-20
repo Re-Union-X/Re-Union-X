@@ -401,3 +401,13 @@ h1,h2,h3,.ttl,.tab,.tabs,.tag,.btn,.big,.brand{font-family:var(--font)}
 .up-pill-inst{background:#d8701a}
 .up-latest.up-inst{border-color:#ffc27a;background:linear-gradient(#7a4a16,#0f3a5c 140px)}
 .up-latest.up-inst .up-ribbon{background:#d8701a}
+
+/* Play: download card of the Re-Union X app */
+.dl-card{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px 20px;margin:4px 0 18px;border-radius:16px;
+ background:linear-gradient(180deg,#14507f,#0b3357);border:3px solid #ffae3b;box-shadow:0 0 0 2px #0a2540,0 8px 24px rgba(0,0,0,.35)}
+.dl-emblem{flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.dl-text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:180px}
+.dl-kicker{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#ffd27a}
+.dl-name{font-size:1.5rem;color:#fff}
+.dl-meta{color:#cfe8ff}
+.dl-btn{font-size:1.1rem;padding:14px 22px}

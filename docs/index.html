@@ -92,14 +92,14 @@
       <div class="fcard ok"><span class="fbadge">WORKS</span><b>Coliseum</b><span>All <b class="k">63</b> PvE seasons of 2016-2021, with a <b class="k">Coliseum Catalog</b> and Coliseum Boards</span></div>
       <div class="fcard ok"><span class="fbadge">WORKS</span><b>PvP</b><span>All <b class="k">158</b> PvP weeks of 2018-2021 against generated opponents, with prizes, rankings and the Ticket Draws</span></div>
       <div class="fcard ok"><span class="fbadge">WORKS</span><b>Union Cross</b><span>The original events of 2017-2021 with their <b class="k">1,038</b> stages and <b class="k">1,102</b> Cross Boards, played alone in the room</span></div>
-      <div class="fcard wip"><span class="fbadge">IN TESTING</span><b>Easy installer</b><span>Being tested by a small group of testers, released once the last bug fixes are done</span></div>
+      <div class="fcard ok"><span class="fbadge">AVAILABLE</span><b>Re-Union X app</b><span>The Android app that sets up the game and its server <b class="k">on your phone</b>, or on PC with an Android emulator</span></div>
     </div>
 
-    <p class="note wip-note"><span aria-hidden="true">⚠️</span> Honest status: this is a <b class="k">work in progress</b>. The easy installer is not public yet: it will be released as soon as the last remaining bugs are fixed.</p>
+    <p class="note wip-note"><span aria-hidden="true">⚠️</span> Honest status: this is a <b class="k">work in progress</b>. The game is playable from start to finish, and we keep fixing bugs and checking maps with the community.</p>
     <div class="btns">
       <a class="btn btn-orange" href="#status">Full status</a>
       <a class="btn btn-orange" href="#updates">Latest updates</a>
-      <a class="btn" href="#play">How to play</a>
+      <a class="btn" href="#play">Download the app</a>
       <a class="btn btn-discord" href="https://discord.gg/reunionx">Join the Discord</a>
     </div>
   </div>
@@ -132,7 +132,7 @@
         <a class="btn btn-orange" href="https://github.com/Re-Union-X/Re-Union-X/issues">Open an issue</a>
       </div>
     </div>
-    <p class="up-intro">Every update of the game data, newest first, with the updates of the <b class="k">easy installer</b> in orange. The game data news is also posted in the <b class="k">#updates</b> channel of the Discord.</p>
+    <p class="up-intro">Every update of the game data, newest first, with the updates of the <b class="k">Re-Union X app</b> in orange. The game data news is also posted in the <b class="k">#updates</b> channel of the Discord.</p>
     <div id="updates-list"><p class="note">Loading the updates...</p></div>
     <div class="btns up-morebox" id="updates-more-wrap" hidden><button type="button" class="btn" id="updates-more">Show older updates</button></div>
     <noscript><p class="note">The updates list needs JavaScript.</p></noscript>
@@ -141,15 +141,37 @@
 
 <!-- 4. HOW TO PLAY + BUGS -->
 <section class="frame" id="sec-play" data-section="play">
-  <h2 class="ttl">How to play</h2>
+  <h2 class="ttl">Play</h2>
   <div class="inner">
-    <div class="card">
-      <p class="lead">An <b class="k">easy installer</b> is on its way: an accessible way to play the game, now being tested by a small group of testers.</p>
-      <p>It will be released <b class="k">as soon as the last fixes of the remaining bugs are done</b>. Thank you for your patience: news will be posted here and on our Discord.</p>
-      <p>No game files are distributed here.</p>
+    <div class="dl-card">
+      <img class="dl-emblem" src="site/brand/emblem.svg" alt="" width="72" height="72">
+      <div class="dl-text">
+        <span class="dl-kicker">Android app</span>
+        <b class="dl-name">Re-Union X app</b>
+        <span class="dl-meta">Version <b class="k" id="dl-ver">0.2.22</b> &middot; about 19 MB</span>
+      </div>
+      <a class="btn btn-orange dl-btn" href="https://github.com/reunionx-releases/app/releases/latest/download/reunionx.apk" id="dl-link"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the app</a>
     </div>
+    <p class="lead">The <b class="k">Re-Union X app</b> runs the restored server on your phone and builds the game from <b class="k">your own copy</b> of the original Android game. Everything stays on your phone, and you can play offline.</p>
+    <h3 class="sq">What you need</h3>
+    <ul class="rows checks">
+      <li><span class="x">An Android phone or tablet, or a PC with an Android emulator</span></li>
+      <li><span class="x">About <b class="k">7 GB</b> of free space</span></li>
+      <li><span class="x">Wi-Fi for the first download of the game data (about 15 minutes)</span></li>
+      <li><span class="x">Your own original game files (APK), which the app asks for during setup</span></li>
+    </ul>
+    <h3 class="sq">Three steps</h3>
+    <div class="how">
+      <div class="how-step"><span class="how-ico" aria-hidden="true">📲</span><b>1. Install</b><span>Download the app and install it (Android asks you to allow the install).</span></div>
+      <span class="how-arrow" aria-hidden="true">→</span>
+      <div class="how-step"><span class="how-ico" aria-hidden="true">🛠️</span><b>2. Set up</b><span>Open the app: it downloads the server data and builds the game from your original files.</span></div>
+      <span class="how-arrow" aria-hidden="true">→</span>
+      <div class="how-step"><span class="how-ico" aria-hidden="true">🎮</span><b>3. Play</b><span>Tap <b class="k">Play</b> on a save. Updates arrive inside the app.</span></div>
+    </div>
+    <p class="small">No game files are distributed here: the app contains only our own code.</p>
     <div class="btns">
       <a class="btn btn-discord" href="https://discord.gg/reunionx">Join the Discord</a>
+      <a class="btn" href="#updates">App updates</a>
     </div>
     <h3 class="sq">Found a bug?</h3>
     <p>Report it with the bug form on GitHub. A good report has:</p>
@@ -285,7 +307,7 @@
 </main>
 
 <footer class="legal">
-  <p><b>Re-Union X</b> is a non-commercial fan restoration of Kingdom Hearts Union χ[Cross]. It is not affiliated with, endorsed or sponsored by Square Enix or Disney. No game files, APKs or assets are distributed or linked here. Kingdom Hearts, Kingdom Hearts Union χ and all related names and trademarks belong to their respective owners.</p>
+  <p><b>Re-Union X</b> is a non-commercial fan restoration of Kingdom Hearts Union χ[Cross]. It is not affiliated with, endorsed or sponsored by Square Enix or Disney. No game files, game APKs or game assets are distributed or linked here: the Re-Union X app contains only our own code. Kingdom Hearts, Kingdom Hearts Union χ and all related names and trademarks belong to their respective owners.</p>
   <p>Re-Union X is not related to <a href="https://x.com/KH_ReUnion">KH ReUnion</a> (@KH_ReUnion), a separate fan project with a similar name.</p>
   <p><a href="https://github.com/Re-Union-X/Re-Union-X">Source on GitHub</a> &middot; <a href="https://discord.gg/reunionx">Discord</a> &middot; <a href="notices/">Notices</a></p>
 </footer>
