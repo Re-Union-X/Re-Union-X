@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.23",
+   "kind": "installer",
+   "version": "0.2.23",
+   "date": "2026-12-20T21:58Z",
+   "text": "• **Downloads paused by GitHub:** when many players download at the same time, GitHub asks to wait. The app no longer says the token is wrong: it shows when the download can continue and **continues by itself** at that time (keep the app open).\n• Your existing saves are not touched."
+  },
+  {
    "id": "installer-0.2.22",
    "kind": "installer",
    "version": "0.2.22",
