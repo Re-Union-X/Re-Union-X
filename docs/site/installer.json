@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.28",
+   "kind": "installer",
+   "version": "0.2.28",
+   "date": "2026-12-21T20:55Z",
+   "text": "• **Settings › Save logs** now also saves the list of the game's requests, so a bug report with the logs tells us exactly what the game was doing when it closed.\n• **Save logs never gives an empty zip any more:** if one part cannot be read, the others are saved anyway (and the zip says which part failed).\n• Your existing saves are not touched, and the game does not need to be rebuilt."
+  },
+  {
    "id": "installer-0.2.27",
    "kind": "installer",
    "version": "0.2.27",
