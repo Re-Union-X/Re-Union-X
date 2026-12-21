@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.27",
+   "kind": "installer",
+   "version": "0.2.27",
+   "date": "2026-12-21T15:44Z",
+   "text": "• **«The server of the other save did not stop»** on a save that was never played: another app of the phone was using port 8080, the port of the game server, and the app took it for its own server. Now it tells you: close or uninstall that app (a local web server, file sharing, ad blocker or VPN app...), or restart the phone, then tap Play again.\n• **«Dark Road files could not be copied (cannot create .../Android/obb/...)»:** on Android 11 and newer Re-Union X may copy the Dark Road files only while it is allowed to install unknown apps. The app now says so: Android Settings › Apps › Re-Union X › Install unknown apps, then tap Play again. KHUX START works anyway.\n• Your existing saves are not touched, and the game does not need to be rebuilt."
+  },
+  {
    "id": "installer-0.2.26",
    "kind": "installer",
    "version": "0.2.26",
