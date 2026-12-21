@@ -93,7 +93,7 @@ from the widget names the client looks up, and from reference images of the time
 - **Coliseum PvP**, complete (December 1, 2026): all 158 original weeks, single player against generated opponents, point and ranking prizes by wins, rankings, the weekly parade, PvP missions and the Ticket Draws (the PvP notice lists every difference).
 - **Union Cross**, complete as single player (December 2026): the original events of 2017–2021 with their **1,038** stages, bosses, maps, rewards and **1,102** Cross Boards, played alone in the room on the ReLux Team's room server (no party play, no other players), a Union Cross Catalog with one kept event, and Cross Coins in one balance that never expires.
 - **Generated maps under review:** **923** event quests whose original maps were never preserved play on maps rebuilt
-  from the game's own rooms; the community checks each one against videos of the original game (**460** checked as of
+  from the game's own rooms; the community checks each one against videos of the original game (**490** checked as of
   21 December), and every review is compared with its video before it goes into the game.
 - **Enemy graphics:** all **245** enemy families of quests 1–979: **209** fully original, **36** restored by reconstruction.
 - Values lost in the original data are rebuilt and declared in the game: the in-game **Notices** explain every difference from

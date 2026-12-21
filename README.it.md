@@ -94,7 +94,7 @@ vicini, dai nomi dei widget cercati dal client e da immagini di riferimento dell
 - **Union Cross**, completo in single player (dicembre 2026): gli eventi originali 2017–2021 con i loro **1.038** stage, boss, mappe, premi e **1.102** Cross Board, giocati da soli nella stanza sul server delle stanze del ReLux Team (niente party, niente altri giocatori), un Union Cross Catalog con un evento tenuto e le Cross Coin in un unico saldo che non scade mai.
 - **Mappe generate in revisione:** **923** missioni evento, le cui mappe originali non sono state conservate, si
   giocano su mappe ricostruite con le stanze del gioco; la community le confronta una per una con i video del gioco
-  originale (**460** controllate al 21 dicembre), e ogni revisione viene verificata sul suo video prima di entrare nel gioco.
+  originale (**490** controllate al 21 dicembre), e ogni revisione viene verificata sul suo video prima di entrare nel gioco.
 - **Grafiche dei nemici:** tutte le **245** famiglie di nemici delle missioni 1–979: **209** del tutto originali, **36**
   restaurate con lavoro di ricostruzione.
 - I valori persi nei dati originali sono ricostruiti e dichiarati nel gioco: le **Notices** in gioco spiegano ogni differenza
