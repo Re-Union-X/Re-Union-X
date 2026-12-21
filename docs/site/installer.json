@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.26",
+   "kind": "installer",
+   "version": "0.2.26",
+   "date": "2026-12-21T14:13Z",
+   "text": "• **Save logs:** Settings › Save logs saves the server logs (with the app, game and phone versions) as one zip wherever you choose. Attach it to your bug reports: it helps us find what went wrong.\n• **«Unable to start service ... process is bad»:** Android blocks the game server after it stopped several times in a row. The app now explains it and opens its app info, where Force stop unblocks it.\n• Your existing saves are not touched, and the game does not need to be rebuilt."
+  },
+  {
    "id": "installer-0.2.25",
    "kind": "installer",
    "version": "0.2.25",
