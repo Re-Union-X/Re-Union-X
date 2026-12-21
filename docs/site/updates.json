@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-21.0904",
+   "date": "2026-12-21T09:49Z",
+   "text": "**Game data in a few big files** 📦\n• **New players:** the game's first download (~6.5 GB) now comes from **5 big files** instead of 266 small ones. A whole install now needs only a handful of requests to GitHub, so the shared limit should no longer pause downloads when many of you install at the same time. The download speed is the same.\n• **Already playing?** Nothing changes for you: updates still download only the new pieces.\n• **When GitHub does ask to wait** right as the game starts downloading, Re-Union X 0.2.24 now says so and when to try again, instead of blaming the token.\n\nSmall download."
+  },
+  {
    "id": "2026-12-20.2202",
    "date": "2026-12-20T21:57Z",
    "text": "**Faster first setup** ⚡\n• **New players:** the app now gets the game data with far fewer requests to GitHub, so the «Download stopped» message should show up much less often when many of you install at the same time.\n• **Notices:** a new entry about the Re-Union X app.\n\nSmall download."
