@@ -24,7 +24,9 @@ import pickle
 import tempfile
 import time
 
-ROOT = os.environ.get('KHUX_BGI_CACHE') or os.path.join(tempfile.gettempdir(), 'khux_bgi_cache')
+# the cache lives in the repo's ignored .cache folder (21-12-2026: several GB, it filled the system drive from the temp folder)
+ROOT = os.environ.get('KHUX_BGI_CACHE') or os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), '.cache', 'khux_bgi_cache')
 RACY = 3.0
 REC_VERSION = 1
 

@@ -67,6 +67,7 @@ sys.path.insert(0, sys.argv[1])
 import bgad                                             # noqa: E402
 from resource_index import obfuscate_name, record      # noqa: E402
 import resource_compact                                 # noqa: E402
+import resource_cache                                   # noqa: E402  (cache folder, 21-12-2026)
 
 lib = bgad.lib_key(sys.argv[2])
 skey = bytes.fromhex(sys.argv[3])
@@ -79,7 +80,7 @@ def read_bgi(path):
     # richiede decine di secondi): chiave = percorso, dimensione, data
     st = os.stat(path)
     tag = hashlib.sha1(('%s|%d|%d' % (os.path.abspath(path), st.st_size, st.st_mtime_ns)).encode()).hexdigest()
-    cache = os.path.join(tempfile.gettempdir(), 'khux_bgi_cache', tag + '.pkl')
+    cache = os.path.join(resource_cache.ROOT, tag + '.pkl')
     if os.path.exists(cache):
         with open(cache, 'rb') as fh:
             return pickle.load(fh)
@@ -162,7 +163,7 @@ if alias_file:
 
 def _keystream(tag, n, gen):
     """Keystream di almeno n byte, in cache su disco (gen(da, a) produce i byte mancanti)."""
-    path = os.path.join(tempfile.gettempdir(), 'khux_bgi_cache', 'ks_' + tag + '.bin')
+    path = os.path.join(resource_cache.ROOT, 'ks_' + tag + '.bin')
     ks = open(path, 'rb').read() if os.path.exists(path) else b''
     if len(ks) < n:
         ks += gen(len(ks), n + (1 << 20))
