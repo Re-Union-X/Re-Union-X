@@ -62,8 +62,11 @@ const COORD_TYPE = {
   accessoryMask: 1, accessoryHat: 2, earPartsId: 3, facePartsId: 4, accessoryNecklace: 5, legPartsId: 6,
   accessoryBackpack: 7, bodyPartsId: 8, tailPartsId: 9, accessorySpecial: 10, accessoryMouth: 11,
 };
-// la serie 001 (Pink Kitstar, l'unica servita dal WW) la possiede chiunque
-const STARTER_PARTS = [303001, 304001, 306001, 308001, 309001];
+// Default Spirit parts (khwiki «Pet», Spirit Parts tables, Obtained = «Default»): Pink and Blue Kitstar, Pink and Blue
+// Pupstar (series 001, 002, 004, 005: ears, head, legs, body, tail), owned by everyone once the Spirit unlocks; the
+// graphics of 002/004/005 come from the JP data (import_jp_coco.py). Before 21-12 only 001 (Jaryan report).
+const STARTER_PARTS = [303001, 304001, 306001, 308001, 309001, 303002, 304002, 306002, 308002, 309002,
+  303004, 304004, 306004, 308004, 309004, 303005, 304005, 306005, 308005, 309005];
 // KHUX_PET_ALL_PARTS=1: tutte le parti della tabella (prove al banco)
 const ALL_PARTS = process.env.KHUX_PET_ALL_PARTS === '1';
 // Spirit Training (I-082). Valori NOSTRI: nessun dump delle risposte originali.

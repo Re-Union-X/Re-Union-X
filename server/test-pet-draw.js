@@ -30,7 +30,7 @@ check(!pd.keepable(bs[0], { periodStart: '2021-01-10', storyQuest: 999 }) && pd.
 // draws: never an owned part; sold out = null; extend gives the parts without another source
 const owned = new Set([303001]);
 const el = pd.elsewhereIds((t) => ({ mission: [{ rewardType: 33, itemId: 405001 }], sphereMasu: [{ rewardSelect: [3, 33], rewardId: [9, 303001] }] }[t]), bs);
-check([...el].sort().join() === [303001, 304001, 306001, 308001, 309001, 304030, 402114, 405001].sort().join(), `elsewhere: starter, missions, boards, pools (${[...el]})`);
+check([...el].sort().join() === [...pd.STARTER, 304030, 402114, 405001].sort().join(), `elsewhere: starter, missions, boards, pools (${[...el]})`);
 check(pd.drawPart(bs[0], owned, rows, el).petPartsId === 402114, 'the only part not owned');
 check(pd.drawPart(bs[0], new Set([402114]), rows, el) === null, 'sold out (B0775 has no extension)');
 const x = pd.drawPart(bs[1], new Set([304030]), rows, el);
