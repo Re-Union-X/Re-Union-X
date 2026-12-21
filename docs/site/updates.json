@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-21.1847",
+   "date": "2026-12-21T17:53Z",
+   "text": "**Special Attacks that ignore attributes** ⚔️\n• Special Attacks that «ignore targets' attributes» (such as SN++ - Illus. KH III Sora, KH II Cloud, TR Mickey, KH II Sephiroth) now deal effective damage to every enemy, whatever its attribute, as in the original. The previous update made them neutral by mistake. Moves «with no attributes» (Blade of Seven, Ragnarok…) stay neutral.\n**Limited Missions keep your progress** 📋\n• A Limited Mission you did not complete now keeps its count: when its period ends, or when its campaign comes back in the rotation, it continues from where you left it (not in the original game, see Notices › Differences). Completed ones restart from zero as before.\nThanks Takaushi and the testers who confirmed the rule!"
+  },
+  {
    "id": "2026-12-21.1816",
    "date": "2026-12-21T17:21Z",
    "text": "**Special Attacks: gauge costs and attributes** ⚔️\n• **0-gauge Special Attacks** cost 1 gauge, such as SN+ - KH III Naminé «Memoria»: they are free again. 181 Special Attacks are fixed; Mighty STR Power/Speed/Magic now cost 4 gauges and Strength Boost S/M 2, as in the original.\n• **«Ignores targets' attributes»** did nothing, such as SN++ - Illus. KH III Sora «Ancient Flames»: those hits now deal neutral damage to every enemy, whatever its attribute (66 Special Attacks).\nThanks Takaushi for the report!"
