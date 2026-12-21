@@ -4413,6 +4413,22 @@ function levelHp(lv = 1) {
 // Le medaglie iniziali del deck (userMedalId 1-3) e quelle ricevute come premio
 // (player.medals, userMedalId da 101). player.medalState[userMedalId] = {medalId, level,
 // exp, removed} sovrascrive entrambe (Level Up, Evolve, materiali consumati).
+// Album (bug report 21-12): the original Album is a collection, a Medal once owned stays in it after it is sold or used.
+// Level Up / Evolve materials stay in player.medals with medalState removed; sold Medals leave player.medals, so the
+// sale writes them first into player.albumSeen {medalId: best guiltFactor} (Medals sold before this fix are lost).
+function albumMedalList() {
+  const st = player.medalState || {};
+  const all = [...startingInventory().medals, ...(player.medals || [])].map((m) => ({ ...m, ...(st[m.userMedalId] || {}) }));
+  for (const [id, f] of Object.entries(player.albumSeen || {})) all.push({ medalId: Number(id), guiltFactor: f });
+  return all;
+}
+
+function noteAlbumSeen(m) {
+  const seen = (player.albumSeen ||= {});
+  const f = m.guiltFactor || 0;
+  if (!(m.medalId in seen) || f > seen[m.medalId]) seen[m.medalId] = f;
+}
+
 function userMedalList() {
   const st = player.medalState || {};
   return [...startingInventory().medals, ...(player.medals || [])]
@@ -5105,8 +5121,10 @@ function respondMedalSell(res, body) {
     return cell ? cell.copies.slice(0, Math.max(1, Number(n) || 1)) : [Number(id)];
   }));
   let gain = 0, points = 0, jewels = 0;
+  const stSold = player.medalState || {};
   player.medals = (player.medals || []).filter((m) => {
     if (!copies.has(m.userMedalId)) return true;
+    noteAlbumSeen({ ...m, ...(stSold[m.userMedalId] || {}) });   // stays in the Album after the sale
     gain += rows.get(m.medalId)?.sell || 0;
     points += rows.get(m.medalId)?.sellTicket || 0;
     jewels += rows.get(m.medalId)?.sellJewel || 0;
@@ -6924,7 +6942,7 @@ function handler(scheme) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': buf.length });
         return res.end(buf);
       }
-      if (kind === 'album') return send(res, 200, { ret: ret(), ...infoAlbum.albumData(userMedalList(), masterRows('medal'),
+      if (kind === 'album') return send(res, 200, { ret: ret(), ...infoAlbum.albumData(albumMedalList(), masterRows('medal'),
         (t) => (medalGuilt.GUILT_RANGES[t] || {}).max || 0) });
       // chat del party: /user/chat (6), /payment/info (24) e il servizio in chiaro sotto /chatsvc (server/routes-chat.js)
       if (['userchat', 'paymentinfo', 'chatsvc'].includes(kind)) {
@@ -7512,7 +7530,7 @@ module.exports._test = {
   respondTutorialStatus, SPIRIT_TUTORIAL_ENABLED, setSpiritTutorial: (on) => { spiritTutorialEnabled = !!on; }, // server/test-spirit-tutorial.js
   addBattleLux, luxRankFor, // server/test-level-coins.js (I-325)
   userDetailData, petSubslotNow, notePetProfile, respondPetCoordMembers, // server/test-pet-unlock.js (I-329)
-  respondMedalSell, drawPointsUnlocked, // server/test-draw-points.js
+  respondMedalSell, drawPointsUnlocked, albumMedalList, // server/test-draw-points.js (album after a sale: bug report 21-12)
   userTitlesData, // server/test-title-popup.js (I-220)
   raid, respondRaidWeb, respondRaidPost, // server/test-raid-routes.js
   eventRoutes, eventIndex, // server/test-event-routes.js

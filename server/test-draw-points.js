@@ -117,5 +117,16 @@ quiet(() => { t.grantItem(37, 0, 2); t.grantItem(38, 0, 1); t.grantItem(39, 0, 3
   check(!logs.some((l) => /tipo 3[789] .*non gestito/.test(l)), 'tickets 37-39 not «non gestito»');
 }
 
+// Album (bug report 21-12): a sold Medal stays in the Album, with its best guilt state
+{
+  const album = () => require('./routes-info-album').albumData(t.albumMedalList(), t.masterRows('medal'), () => 0).userAlbum.albumMedals;
+  const id = T1.medalId;
+  const had = album().some((m) => m.medalId === id);
+  check(had, 'Album: the sold Tier 1 Medal of the test above is still in the Album');
+  sell(give(T5.medalId));
+  check(album().some((m) => m.medalId === T5.medalId), 'Album: a Medal sold just now stays');
+  check(JSON.parse(fs.readFileSync(SAVE, 'utf8')).albumSeen?.[T5.medalId] !== undefined, 'Album: albumSeen saved');
+}
+
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ${errors.join('\n  ')}`); process.exit(1); }
 console.log('OK: draw points');
