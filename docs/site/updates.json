@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-21.1816",
+   "date": "2026-12-21T17:21Z",
+   "text": "**Special Attacks: gauge costs and attributes** ⚔️\n• **0-gauge Special Attacks** cost 1 gauge, such as SN+ - KH III Naminé «Memoria»: they are free again. 181 Special Attacks are fixed; Mighty STR Power/Speed/Magic now cost 4 gauges and Strength Boost S/M 2, as in the original.\n• **«Ignores targets' attributes»** did nothing, such as SN++ - Illus. KH III Sora «Ancient Flames»: those hits now deal neutral damage to every enemy, whatever its attribute (66 Special Attacks).\nThanks Takaushi for the report!"
+  },
+  {
    "id": "2026-12-21.1643",
    "date": "2026-12-21T15:48Z",
    "text": "**Album: no more repeated Medals** 📖\n• In Other › Album, Medals you have not collected yet could show a copy of a Medal 36 slots earlier instead of the grey «?» Medal. The more Medals were missing, the more repeats: new saves saw them everywhere. Fixed: the missing picture is back. Thanks 61espresso for the report!"
