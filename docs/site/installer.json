@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.25",
+   "kind": "installer",
+   "version": "0.2.25",
+   "date": "2026-12-21T10:59Z",
+   "text": "• **No more download limit:** the app gets the game data through our address service instead of asking GitHub each time.\n• **«The game (org.reunionx.game) is not installed»** after Play: the app now explains that the game was turned off (often by Google Play Protect or the phone) and opens its app info, or a new setup.\n• Your existing saves are not touched, and the game does not need to be rebuilt."
+  },
+  {
    "id": "installer-0.2.24",
    "kind": "installer",
    "version": "0.2.24",
