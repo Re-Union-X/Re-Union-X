@@ -17,7 +17,8 @@ let tagAssets = false;       // the release answer lists its assets (GitHub does
 let assetHits = 0;           // asset API requests (each one counts against GitHub's limit)
 let locSerial = 0, locMin = 0;   // redirect addresses below locMin have expired (403)
 let ignoreRange = false;
-let rateLimited = false;     // the API answers 403 with no requests left     // the blob host answers 200 with the whole body
+let rateLimited = false;
+let tagHits = 0;            // requests for the release answer     // the API answers 403 with no requests left     // the blob host answers 200 with the whole body
 let dropNext = 0;            // asset id whose next blob answers stop early
 let drops = 0, dropBytes = 100000;   // how many answers stop, and after how many bytes
 let apiDown = false;         // the API answers 503 (offline after a first success)
@@ -34,6 +35,7 @@ const gh = http.createServer((req, res) => {
     res.writeHead(403, { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1797840000' }); return res.end();
   }
   if (u.pathname === '/repos/K/D/releases/tags/pkg') {
+    tagHits++;
     if (req.headers.authorization !== 'Bearer secret') { res.writeHead(401); return res.end(); }
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(tagAssets ? { id: 7, assets: Object.entries(assets).map(([name, a]) => ({ name, id: a.id })) } : { id: 7 }));
@@ -234,6 +236,14 @@ function child(script, env) {
   rateLimited = false;
   s = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
   if (r.code !== 3 || s.limited !== 1797840000000 || s.denied || s.offline) errors.push('rate limit: exit ' + r.code + ' ' + JSON.stringify(s));
+
+  // reachable() keeps the asset list of its answer: the piece after it asks GitHub only for the piece itself
+  tagAssets = true; let tagHits0 = tagHits; assetHits = 0; listHits = 0;
+  r = await child('const c=require(' + JSON.stringify(path.join(__dirname, 'resource-remote')) + ');out.a=await c.reachable(c.config());' +
+    'const p=await fetchPiece("d0000");out.md5=require("crypto").createHash("md5").update(p.body).digest("hex");', env);
+  tagAssets = false;
+  if (r.out.a !== 'ok' || r.out.md5 !== md5(pieces.d0000)) errors.push('reachable then piece: ' + JSON.stringify(r.out));
+  if (tagHits - tagHits0 !== 1 || listHits !== 0 || assetHits !== 1) errors.push('reachable then piece: ' + (tagHits - tagHits0) + ' release + ' + listHits + ' list + ' + assetHits + ' asset requests (want 1 + 0 + 1)');
 
   // without KHUX_RESOURCE_REMOTE (PC): no listing from data.txt
   r = await child('out.n=t.resourceFiles(112,"data").length;', { ...base });

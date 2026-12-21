@@ -140,7 +140,14 @@ function validUntil(url) {
 async function reachable(cfg, timeoutMs = 8000) {
   try {
     const p = json(cfg, `/repos/${cfg.repo}/releases/tags/${encodeURIComponent(cfg.tag)}`);
-    await Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), timeoutMs))]);
+    const rel = await Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), timeoutMs))]);
+    // the same answer lists the assets: keep them, so the first piece does not ask GitHub again (21-12-2026: on the
+    // day of a new resource version every player costs one request less)
+    if (rel && Array.isArray(rel.assets) && rel.assets.length) {
+      const m = new Map();
+      for (const a of rel.assets) m.set(a.name, a.id);
+      ids = m;
+    }
     return 'ok';
   } catch (e) {
     console.log('[risorse] GitHub: ' + e.message);
