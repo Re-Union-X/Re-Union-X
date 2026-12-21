@@ -3964,7 +3964,12 @@ function missionState(row, realMs) {
   let s = player.missions[row.id];
   if (s && s.period !== period && s.received && limitedUnique(row)) markLimitedOnce(row.id);
   if (!s || s.period !== period) {
-    s = player.missions[row.id] = { period, count: 0, received: false };
+    // Limited missions keep their partial progress (owner 21-12, declared in the Notices): a Limited mission not completed
+    // in its period starts the next one (or its return in the rotation) from the count it had. A completed one goes to the
+    // Presents at the period's end (settleClock) and starts again from 0, as the original.
+    const target = row.targetNum?.[0] || 1;
+    const carry = row.missionType === 4 && s && !s.received && (s.count || 0) > 0 && (s.count || 0) < target ? s.count : 0;
+    s = player.missions[row.id] = { period, count: carry, received: false };
     // a Beginner «Tutorial» row starts as the «Proud Quest» row it replaces ended (notice 25826: «flagged as completed»)
     const c = beginnerSwitch.carried(row.id, player.missions, (id) => masterRows('mission').find((r) => r.id === id)?.targetNum?.[0] || 1);
     if (c && c.reached) Object.assign(s, { count: row.targetNum?.[0] || 1, received: c.received });

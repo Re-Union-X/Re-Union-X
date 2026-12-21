@@ -606,6 +606,7 @@ const DIFFERENCES_BODY = [
   'Completed missions that you did not collect before they end are sent to your Presents.',
   'The maximum LV is **999**, as in the original game from January 2021. The Lux needed for each level up to LV 304 is original; from LV 305 it is {rebuilt} from players’ videos of 2018-2021, because the original values are lost.',
   'Limited Missions rotate among the original campaigns: one monthly Lux campaign and one short campaign each week.',
+  'A Limited Mission you did not complete **keeps its progress**: when its period ends, or when its campaign comes back in the rotation, it starts again from the count you had reached {not original} (in the original game the counters restarted). A completed one restarts from zero, as before.',
   'The Coliseum **Select a mode.** window is the original one; only its two titles, **PVE** and **PVP**, are {rebuilt} in English, because the surviving files hold the Japanese ones.',
   'After a lost PvP match the title **RESULT** is the original one, except its **E** and **T**: they are {rebuilt} in the same style, because the surviving files lost those two letters.',
   'In PvP the data effect that brings the players in and out of the arena, and the Keyblade streak between rounds, for both the avatar and the Spirit, use pictures taken from the same effects elsewhere in the game, because their own were lost; two small pieces (a white cube and one frame of the hexagons) are {rebuilt}.',

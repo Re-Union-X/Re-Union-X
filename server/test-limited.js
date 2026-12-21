@@ -7,7 +7,7 @@
 // - /user/mission/list mandi solo le righe Limited della rotazione attiva;
 // - i Lux del mese facciano completare la prima missione mensile, la riscossione dia la parte dello Spirit
 //   (rewardType 33) e la risposta la riporti in pet.userPetParts;
-// - il mese dopo i contatori ripartano da zero;
+// - il mese dopo una missione completata riparta da zero, una non completata tenga il progresso parziale (owner 21-12);
 // - nessuna riga abbia un premio senza tipo, se non quelle dichiarate ancora da mappare.
 // Non tocca server/save: KHUX_SAVE punta a un file temporaneo nuovo.
 'use strict';
@@ -180,7 +180,7 @@ const back = quiet(() => t.missionsData());
 check(!back.some((m) => m.id === first.id), 'premio unico riscosso: la missione non torna');
 check(!back.some((m) => m.id === second.id), 'premio unico arrivato nei Presents: la missione non torna');
 const again = back.find((m) => m.id === third.id);
-check(again && again.status === 0 && again.numUpper === 0, `non completata in tempo: torna da zero (${JSON.stringify(again)})`);
+check(again && again.status === 0 && again.numUpper > 0 && again.numUpper < again.numLower, `non completata in tempo: torna col progresso parziale (owner 21-12) (${JSON.stringify(again)})`);
 // parte gia' posseduta per altra via: niente premio fantasma
 const fourth = byId.get(month[3]);
 if (fourth && fourth.rewardType === 33) {
