@@ -51,7 +51,7 @@ these models we could never have come this far in so little time, however much w
 | A | Static analysis of the client: hosts and endpoints | ✅ done |
 | B | Minimal REST server → the client reaches the home screen | ✅ **unmodified original** APK 4.3.1 on LDPlayer 9 (Android 9): new player, Prologue, home |
 | C | Field schema of the 54 master tables | ✅ done — 106 tables, 1,739 fields |
-| D | Master data, quests and single-player combat | 🔄 Story, Raids, Events, the Coliseum (PvE), Coliseum PvP and Union Cross (solo) complete — [details below](#phase-d-in-detail) |
+| D | Master data, quests and single-player combat | ✅ done — Story, Raids, Events, the Coliseum (PvE), Coliseum PvP and Union Cross (solo) complete; the generated event maps are still being reviewed — [details below](#phase-d-in-detail) |
 | E | Self-hosted Photon for Union Cross / raids / PvP | ✅ Union Cross played alone in the room on the ReLux Team's room server (December 2026); Re-Union X stays single player: no play with other people |
 
 Status as of 21 December 2026. Screens that the 4.3.1 client can no longer find in its
