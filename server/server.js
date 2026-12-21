@@ -613,7 +613,9 @@ function respondResourceSize(res, req) {
     // so the same way back, with «offline» or «denied» in the state
     remote.reachable(remote.config()).then((how) => {
       if (how === 'ok' || !stillMissing()) return;
-      writeResourceState(state.have, how === 'denied' ? { denied: true } : { offline: true });
+      // limited (21-12-2026): GitHub's request limit, not the token: the app says when to try again
+      writeResourceState(state.have, how === 'limited' ? { limited: remote.reachable.until }
+        : how === 'denied' ? { denied: true } : { offline: true });
       console.log('GitHub ' + how + ' and the game needs the resources: server exits');
       setTimeout(() => process.exit(3), 300);
     });

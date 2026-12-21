@@ -62,6 +62,16 @@ function apiHeaders(cfg, accept) {
   return { Authorization: 'Bearer ' + cfg.token, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28' };
 }
 
+/** 403 / 429 because GitHub's request limit is used up (shared by every player): when it lifts (ms), else null */
+function limitedUntil(res) {
+  const code = res.statusCode, h = res.headers;
+  if (code !== 403 && code !== 429) return null;
+  const now = Date.now();
+  if (/^\d+$/.test(h['retry-after'] || '')) return now + Number(h['retry-after']) * 1000;
+  if (h['x-ratelimit-remaining'] === '0') return /^\d+$/.test(h['x-ratelimit-reset'] || '') ? Number(h['x-ratelimit-reset']) * 1000 : now + 3600000;
+  return code === 429 ? now + 60000 : null;
+}
+
 async function json(cfg, p) {
   const res = await get(cfg.api + p, apiHeaders(cfg, 'application/vnd.github+json'), 15000);
   const parts = [];
@@ -69,6 +79,7 @@ async function json(cfg, p) {
   if (res.statusCode !== 200) {
     const e = new Error('GitHub ' + res.statusCode + ' for ' + p.split('?')[0]);
     e.status = res.statusCode;
+    e.limitedUntil = limitedUntil(res);
     throw e;
   }
   return JSON.parse(Buffer.concat(parts).toString('utf8'));
@@ -122,8 +133,9 @@ function validUntil(url) {
 }
 
 /**
- * Can the pieces come from GitHub now? A real request every time, never the cache. 'ok'; 'denied' when GitHub answers
- * but refuses (token revoked or expired, release gone: 401/403/404); 'offline' when it does not answer in timeoutMs.
+ * Can the pieces come from GitHub now? A real request every time, never the cache. 'ok'; 'limited' when GitHub's
+ * request limit is used up (reachable.until = when it lifts, ms); 'denied' when GitHub answers but refuses (token
+ * revoked or expired, release gone: 401/403/404); 'offline' when it does not answer in timeoutMs.
  */
 async function reachable(cfg, timeoutMs = 8000) {
   try {
@@ -132,6 +144,7 @@ async function reachable(cfg, timeoutMs = 8000) {
     return 'ok';
   } catch (e) {
     console.log('[risorse] GitHub: ' + e.message);
+    if (e.limitedUntil) { reachable.until = e.limitedUntil; return 'limited'; }
     return [401, 403, 404].includes(e.status) ? 'denied' : 'offline';
   }
 }

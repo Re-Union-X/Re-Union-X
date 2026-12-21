@@ -16,7 +16,8 @@ const assets = { 'd0000.aaaaaaaaaaaa': { id: 1, body: pieces.d0000 }, 'd0001.bbb
 let tagAssets = false;       // the release answer lists its assets (GitHub does)
 let assetHits = 0;           // asset API requests (each one counts against GitHub's limit)
 let locSerial = 0, locMin = 0;   // redirect addresses below locMin have expired (403)
-let ignoreRange = false;     // the blob host answers 200 with the whole body
+let ignoreRange = false;
+let rateLimited = false;     // the API answers 403 with no requests left     // the blob host answers 200 with the whole body
 let dropNext = 0;            // asset id whose next blob answers stop early
 let drops = 0, dropBytes = 100000;   // how many answers stop, and after how many bytes
 let apiDown = false;         // the API answers 503 (offline after a first success)
@@ -29,6 +30,9 @@ const gh = http.createServer((req, res) => {
   if (u.pathname === '/down') { apiDown = true; res.writeHead(200); return res.end(); }
   if (u.pathname === '/expire') { locMin = locSerial + 1; res.writeHead(200); return res.end(); }
   if (apiDown && u.pathname.startsWith('/repos/')) { res.writeHead(503); return res.end(); }
+  if (rateLimited && u.pathname.startsWith('/repos/')) {
+    res.writeHead(403, { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1797840000' }); return res.end();
+  }
   if (u.pathname === '/repos/K/D/releases/tags/pkg') {
     if (req.headers.authorization !== 'Bearer secret') { res.writeHead(401); return res.end(); }
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -223,6 +227,13 @@ function child(script, env) {
   ignoreRange = false;
   if (!okBoth(r.out)) errors.push('Range ignored: ' + JSON.stringify(r.out));
   tagAssets = false;
+
+  // GitHub's request limit (403, X-RateLimit-Remaining 0): state «limited» with the reset time, not «denied»
+  rateLimited = true;
+  r = await child('t.respondResourceSize({writeHead(){},end(){}},{resourceRevision:0,masterRevision:0});await new Promise(o=>setTimeout(o,3000));', env);
+  rateLimited = false;
+  s = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  if (r.code !== 3 || s.limited !== 1797840000000 || s.denied || s.offline) errors.push('rate limit: exit ' + r.code + ' ' + JSON.stringify(s));
 
   // without KHUX_RESOURCE_REMOTE (PC): no listing from data.txt
   r = await child('out.n=t.resourceFiles(112,"data").length;', { ...base });
