@@ -6,6 +6,10 @@
 //   KHUX_RESOURCE_REMOTE=<owner>/<repo>@<tag>   KHUX_GITHUB_TOKEN=<read-only token>   KHUX_GITHUB_API (tests)
 // Asset API with the token -> redirect followed WITHOUT the token. The token is never
 // logged.
+// «format 2» (21-12-2026, GitHub's request limit): a line may end with «<bundle> <offset>»: the piece is also inside a
+// big bundle asset at that offset. The server then reads it with a Range of the bundle, and keeps the bundle's
+// signed download address while it is valid (~5 minutes), so a whole install costs a few API requests instead of one
+// per piece. If the bundle is missing or ignores the Range, the piece's own asset is used.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -31,12 +35,16 @@ function remoteEntries(resourceDir, version) {
   let text;
   try { text = fs.readFileSync(path.join(resourceDir, String(version), 'data.txt'), 'utf8'); } catch { return []; }
   const lines = text.split('\n');
-  if (lines[0].trim() !== 'format 1') return [];
+  const format = lines[0].trim();
+  if (format !== 'format 1' && format !== 'format 2') return [];
   const out = [];
   for (const l of lines.slice(1)) {
     const w = l.trim().split(' ');
-    if (w.length !== 4 || !/^\d+$/.test(w[1]) || !/^[0-9a-f]{32}$/.test(w[2])) continue;
-    out.push({ name: w[0], size: Number(w[1]), md5: w[2], asset: w[3] });
+    const bundled = format === 'format 2' && w.length === 6 && /^\d+$/.test(w[5]);
+    if ((w.length !== 4 && !bundled) || !/^\d+$/.test(w[1]) || !/^[0-9a-f]{32}$/.test(w[2])) continue;
+    const e = { name: w[0], size: Number(w[1]), md5: w[2], asset: w[3] };
+    if (bundled) { e.bundle = w[4]; e.offset = Number(w[5]); }
+    out.push(e);
   }
   return out.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
@@ -67,13 +75,21 @@ async function json(cfg, p) {
 }
 
 let ids = null;          // asset name -> id, once per server process (read again if an asset is not in it)
-let reading = null;      // the list being read: requests at the same time wait for the same one
+const reading = {};      // the list being read (normal / fresh): requests at the same time wait for the same one
 function assetIds(cfg, fresh) {
   if (ids && !fresh) return Promise.resolve(ids);
-  if (!reading) {
-    reading = (async () => {
+  const k = fresh ? 'fresh' : 'normal';
+  if (!reading[k]) {
+    reading[k] = (async () => {
       const rel = await json(cfg, `/repos/${cfg.repo}/releases/tags/${encodeURIComponent(cfg.tag)}`);
       const m = new Map();
+      // the release answer already lists its assets: one request instead of one per 100 assets (a fresh read, for an
+      // asset not found there, goes through the pages)
+      if (!fresh && Array.isArray(rel.assets) && rel.assets.length) {
+        for (const a of rel.assets) m.set(a.name, a.id);
+        ids = m;
+        return ids;
+      }
       for (let page = 1; ; page++) {
         const list = await json(cfg, `/repos/${cfg.repo}/releases/${rel.id}/assets?per_page=100&page=${page}`);
         for (const a of list) m.set(a.name, a.id);
@@ -81,9 +97,28 @@ function assetIds(cfg, fresh) {
       }
       ids = m;
       return ids;
-    })().finally(() => { reading = null; });
+    })().finally(() => { reading[k] = null; });
   }
-  return reading;
+  return reading[k];
+}
+
+// asset id -> {url, until}: GitHub's signed download address, valid ~5 minutes (jwt exp / se in the address)
+const locs = new Map();
+function validUntil(url) {
+  const now = Date.now();
+  let until = now + 240000;
+  try {
+    const q = new URL(url).searchParams;
+    const jwt = q.get('jwt');
+    if (jwt) {
+      const p = JSON.parse(Buffer.from(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+      if (p.exp) until = p.exp * 1000;
+    } else if (q.get('se')) {
+      const t = Date.parse(q.get('se'));
+      if (t) until = t;
+    }
+  } catch { /* default */ }
+  return Math.min(until - 30000, now + 600000);
 }
 
 /**
@@ -102,24 +137,43 @@ async function reachable(cfg, timeoutMs = 8000) {
 }
 
 class NoAsset extends Error {}
+class NoRange extends Error {}
 
-/** the asset from byte `from`: a readable response with exactly the bytes from there (skips them if Range is ignored) */
-async function open(cfg, asset, from) {
+/**
+ * the asset from byte `from` (to byte `end` included, for a piece inside a bundle): a readable response with exactly
+ * the bytes from there (skips them if Range is ignored; with `end` an ignored Range is a NoRange)
+ */
+async function open(cfg, asset, from, end = null) {
   let id = (await assetIds(cfg)).get(asset);
   if (id == null) id = (await assetIds(cfg, true)).get(asset);
   if (id == null) throw new NoAsset('the release has no ' + asset);
-  const a = await get(`${cfg.api}/repos/${cfg.repo}/releases/assets/${id}`, apiHeaders(cfg, 'application/octet-stream'), 20000);
-  let res = a;
-  if ([301, 302, 303, 307, 308].includes(a.statusCode)) {
-    a.resume();
-    const range = from > 0 ? { Range: 'bytes=' + from + '-' } : {};
-    res = await get(a.headers.location, { Accept: 'application/octet-stream', ...range }, 30000);   // no token here
-  } else if (from > 0) {
-    a.destroy();
-    throw new Error('no redirect for a resumed piece');
+  const ranged = end != null || from > 0;
+  const range = ranged ? { Range: 'bytes=' + from + '-' + (end != null ? end : '') } : {};
+  for (let fresh = false; ; fresh = true) {
+    const c = locs.get(id);
+    let res, url = !fresh && c && c.until > Date.now() ? c.url : null;
+    const cached = !!url;
+    if (!url) {
+      const a = await get(`${cfg.api}/repos/${cfg.repo}/releases/assets/${id}`, apiHeaders(cfg, 'application/octet-stream'), 20000);
+      if ([301, 302, 303, 307, 308].includes(a.statusCode)) {
+        a.resume();
+        url = a.headers.location;
+        locs.set(id, { url, until: validUntil(url) });
+      } else if (ranged) {
+        a.destroy();
+        throw new Error('no redirect for a resumed piece');
+      } else res = a;
+    }
+    if (url) res = await get(url, { Accept: 'application/octet-stream', ...range }, 30000);   // no token here
+    if (cached && [400, 401, 403, 404, 410].includes(res.statusCode)) {   // the kept address has expired: ask again
+      res.resume();
+      locs.delete(id);
+      continue;
+    }
+    if (res.statusCode !== 200 && res.statusCode !== 206) { res.resume(); throw new Error('GitHub ' + res.statusCode + ' for ' + asset); }
+    if (end != null && res.statusCode !== 206) { res.destroy(); throw new NoRange(asset + ' ignored the Range'); }
+    return { stream: res, skip: res.statusCode === 200 ? from : 0 };
   }
-  if (res.statusCode !== 200 && res.statusCode !== 206) { res.resume(); throw new Error('GitHub ' + res.statusCode + ' for ' + asset); }
-  return { stream: res, skip: res.statusCode === 200 ? from : 0 };
 }
 
 /**
@@ -130,6 +184,7 @@ function serveRemote(cfg, entry, res, done) {
   // the 200 goes out only once GitHub has answered: an asset missing from the release is a 404 at once, a GitHub that
   // never answers a 502, instead of a 200 that breaks later
   let sent = 0, tries = 0, lastSent = 0, finished = false, current = null, headers = false;
+  let bundle = !!entry.bundle;   // inside a bundle: Range of the bundle; on trouble with it, the piece's own asset
   const finish = (ok, why, code) => {
     if (finished) return;
     finished = true;
@@ -144,7 +199,15 @@ function serveRemote(cfg, entry, res, done) {
   res.on('close', () => { if (!res.writableFinished) finish(false, 'the game closed the connection'); });
   const attempt = async () => {
     let s;
-    try { s = await open(cfg, entry.asset, sent); } catch (e) {
+    try {
+      s = bundle ? await open(cfg, entry.bundle, entry.offset + sent, entry.offset + entry.size - 1)
+        : await open(cfg, entry.asset, sent);
+    } catch (e) {
+      if (bundle && (e instanceof NoAsset || e instanceof NoRange)) {
+        console.log(`[risorse] ${entry.name}: ${e.message}, uso il suo asset`);
+        bundle = false;
+        return attempt();
+      }
       if (e instanceof NoAsset) return finish(false, e.message, 404);
       return retry(e.message);
     }

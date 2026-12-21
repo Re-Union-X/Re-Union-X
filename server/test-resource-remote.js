@@ -11,7 +11,12 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'khux-remote-'));
 const errors = [];
 const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
 const pieces = { d0000: Buffer.alloc(300000, 7), d0001: crypto.randomBytes(500000) };
-const assets = { 'd0000.aaaaaaaaaaaa': { id: 1, body: pieces.d0000 }, 'd0001.bbbbbbbbbbbb': { id: 2, body: pieces.d0001 } };
+const assets = { 'd0000.aaaaaaaaaaaa': { id: 1, body: pieces.d0000 }, 'd0001.bbbbbbbbbbbb': { id: 2, body: pieces.d0001 },
+  'resbundle1.cccccccccccc': { id: 3, body: Buffer.concat([Buffer.alloc(1000, 9), pieces.d0000, pieces.d0001]) } };
+let tagAssets = false;       // the release answer lists its assets (GitHub does)
+let assetHits = 0;           // asset API requests (each one counts against GitHub's limit)
+let locSerial = 0, locMin = 0;   // redirect addresses below locMin have expired (403)
+let ignoreRange = false;     // the blob host answers 200 with the whole body
 let dropNext = 0;            // asset id whose next blob answers stop early
 let drops = 0, dropBytes = 100000;   // how many answers stop, and after how many bytes
 let apiDown = false;         // the API answers 503 (offline after a first success)
@@ -22,10 +27,12 @@ const ranges = [];
 const gh = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/down') { apiDown = true; res.writeHead(200); return res.end(); }
+  if (u.pathname === '/expire') { locMin = locSerial + 1; res.writeHead(200); return res.end(); }
   if (apiDown && u.pathname.startsWith('/repos/')) { res.writeHead(503); return res.end(); }
   if (u.pathname === '/repos/K/D/releases/tags/pkg') {
     if (req.headers.authorization !== 'Bearer secret') { res.writeHead(401); return res.end(); }
-    res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ id: 7 }));
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify(tagAssets ? { id: 7, assets: Object.entries(assets).map(([name, a]) => ({ name, id: a.id })) } : { id: 7 }));
   }
   if (u.pathname === '/repos/K/D/releases/7/assets') {
     listHits++;
@@ -35,16 +42,18 @@ const gh = http.createServer((req, res) => {
   const m = /^\/repos\/K\/D\/releases\/assets\/(\d+)$/.exec(u.pathname);
   if (m) {
     if (req.headers.authorization !== 'Bearer secret' || req.headers.accept !== 'application/octet-stream') { res.writeHead(403); return res.end(); }
-    res.writeHead(302, { Location: 'http://127.0.0.1:' + gh.address().port + '/blob/' + m[1] }); return res.end();
+    assetHits++;
+    res.writeHead(302, { Location: 'http://127.0.0.1:' + gh.address().port + '/blob/' + m[1] + '?n=' + (++locSerial) }); return res.end();
   }
   const b = /^\/blob\/(\d+)$/.exec(u.pathname);
   if (b) {
     if (req.headers.authorization) tokenLeak = true;
+    if (Number(u.searchParams.get('n')) < locMin) { res.writeHead(403); return res.end(); }
     const a = Object.values(assets).find((x) => x.id === Number(b[1]));
-    const r = /^bytes=(\d+)-$/.exec(req.headers.range || '');
+    const r = ignoreRange ? null : /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
     const from = r ? Number(r[1]) : 0;
     ranges.push(b[1] + ':' + from);
-    const body = a.body.subarray(from);
+    const body = a.body.subarray(from, r && r[2] ? Number(r[2]) + 1 : undefined);
     res.writeHead(r ? 206 : 200, { 'Content-Type': 'application/octet-stream', 'Content-Length': body.length });
     if (dropNext === a.id && drops > 0) {
       if (--drops === 0) dropNext = 0;
@@ -174,6 +183,46 @@ function child(script, env) {
   r = await child('t.respondResourceSize({writeHead(){},end(){}},{resourceRevision:0,masterRevision:0});await new Promise(o=>setTimeout(o,3000));', { ...env, KHUX_GITHUB_TOKEN: 'revoked' });
   s = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
   if (r.code !== 3 || s.denied !== true || s.offline) errors.push('token refused: exit ' + r.code + ' ' + JSON.stringify(s));
+
+  // format 2: pieces inside a bundle, read with a Range of it; one asset request for both (address kept)
+  const bres = path.join(dir, 'res-bundle');
+  fs.mkdirSync(path.join(bres, '112', 'index'), { recursive: true });
+  fs.writeFileSync(path.join(bres, '112', 'index', 'misc.png'), 'idx');
+  const bundleLines = (bundle) => 'format 2\n' +
+    `d0000 ${pieces.d0000.length} ${md5(pieces.d0000)} d0000.aaaaaaaaaaaa ${bundle} 1000\n` +
+    `d0001 ${pieces.d0001.length} ${md5(pieces.d0001)} d0001.bbbbbbbbbbbb ${bundle} ${1000 + pieces.d0000.length}\n`;
+  fs.writeFileSync(path.join(bres, '112', 'data.txt'), bundleLines('resbundle1.cccccccccccc'));
+  const benv = { ...env, KHUX_RESOURCE_DIR: bres };
+  const both = 'const a=await fetchPiece("d0000");const b=await fetchPiece("d0001");' +
+    'const h=(x)=>require("crypto").createHash("md5").update(x).digest("hex");out.a=h(a.body);out.b=h(b.body);';
+  const okBoth = (o) => o.a === md5(pieces.d0000) && o.b === md5(pieces.d0001);
+  tagAssets = true; assetHits = 0; listHits = 0; ranges.length = 0;
+  r = await child(both, benv);
+  if (!okBoth(r.out)) errors.push('bundle: wrong bytes ' + JSON.stringify(r.out));
+  if (assetHits !== 1) errors.push('bundle: ' + assetHits + ' asset requests for two pieces (want 1)');
+  if (listHits !== 0) errors.push('bundle: asset pages read although the release lists its assets');
+  if (ranges.some((x) => !x.startsWith('3:'))) errors.push('bundle: own assets used ' + ranges.join(','));
+  // a drop inside a bundled piece resumes inside the bundle
+  dropNext = 3; drops = 1; dropBytes = 50000; ranges.length = 0;
+  r = await child(both, benv);
+  drops = 0; dropNext = 0;
+  if (!okBoth(r.out)) errors.push('bundle resume: wrong bytes ' + JSON.stringify(r.out));
+  if (!ranges.includes('3:' + (1000 + 50000))) errors.push('bundle resume: no Range from 51000: ' + ranges.join(','));
+  // the kept address expires: asked again, the piece is still whole
+  r = await child('const a=await fetchPiece("d0000");' + 'await new Promise(o=>require("http").get(' + JSON.stringify('http://127.0.0.1:' + gh.address().port + '/expire') + ',(x)=>{x.resume();x.on("end",o)}));' +
+    'const b=await fetchPiece("d0001");const h=(x)=>require("crypto").createHash("md5").update(x).digest("hex");out.a=h(a.body);out.b=h(b.body);', benv);
+  if (!okBoth(r.out)) errors.push('expired address: ' + JSON.stringify(r.out));
+  // bundle missing from the release, or a host that ignores the Range: the pieces' own assets
+  fs.writeFileSync(path.join(bres, '112', 'data.txt'), bundleLines('resbundle9.ffffffffffff'));
+  ranges.length = 0;
+  r = await child(both, benv);
+  if (!okBoth(r.out) || !ranges.includes('1:0') || !ranges.includes('2:0')) errors.push('missing bundle: ' + JSON.stringify(r.out) + ' ' + ranges.join(','));
+  fs.writeFileSync(path.join(bres, '112', 'data.txt'), bundleLines('resbundle1.cccccccccccc'));
+  ignoreRange = true; ranges.length = 0;
+  r = await child(both, benv);
+  ignoreRange = false;
+  if (!okBoth(r.out)) errors.push('Range ignored: ' + JSON.stringify(r.out));
+  tagAssets = false;
 
   // without KHUX_RESOURCE_REMOTE (PC): no listing from data.txt
   r = await child('out.n=t.resourceFiles(112,"data").length;', { ...base });
