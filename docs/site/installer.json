@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.24",
+   "kind": "installer",
+   "version": "0.2.24",
+   "date": "2026-12-21T09:50Z",
+   "text": "• **Download paused:** the time now follows your phone's clock format (12 or 24 hours) and shows **how many minutes are left**, counting down on screen.\n• **Play** during a GitHub pause now tells you when to tap again, instead of saying the token expired.\n• Your existing saves are not touched, and the game does not need to be rebuilt."
+  },
+  {
    "id": "installer-0.2.23",
    "kind": "installer",
    "version": "0.2.23",
