@@ -201,6 +201,12 @@ if (realMedals) {
 // attack/maxAttack uguali), evoluzione (catena Reference) e attacco speciale (riga burst
 // nuova: nome, gauge, bersaglio, potenza = moltiplicatore x 10000). Immagini:
 // fetch_medal_images.py con --all. Si attivano con KHUX_MEDALS_ALL=1.
+// burst.attribute 5 = a special with no attribute (SE rows such as Blade of Seven «Deals a hit with no attributes»);
+// the rows built here copy a template with 0, so «ignores targets' attributes» did nothing (bug report 21-12,
+// SN++ - Illus. KH III Sora). A «N% chance to ignore» is not the same rule and stays 0.
+const NO_ATTRIBUTE = 5;
+const noAttribute = (text) => /\bwith no attributes?\b|\bignores? (?:the )?targets?'? attributes?\b/i.test(text || '')
+  && !/chance to ignore/i.test(text || '');
 const newBursts = [];
 let roboAdded = 0;
 if (process.env.KHUX_MEDALS_ALL === '1' && ROBO.length) {
@@ -225,7 +231,10 @@ if (process.env.KHUX_MEDALS_ALL === '1' && ROBO.length) {
     const ab = d.Ability || {};
     newBursts.push(Object.assign({ _tpl: base.burstId }, {
       burstId, name: ab.Name || 'Special Attack', description: ab.Text || '',
-      gauge: d.Gauge || 1, target: /single/i.test(d.Target || '') ? 1 : 2,
+      // bug report 21-12 (SN+ - KH III Naminé): a 0-gauge special stays 0 («d.Gauge || 1» made it 1)
+      gauge: Number.isFinite(Number(d.Gauge)) && d.Gauge !== '' && d.Gauge != null ? Number(d.Gauge) : 1,
+      target: /single/i.test(d.Target || '') ? 1 : 2,
+      ...(noAttribute(ab.Text) ? { attribute: NO_ATTRIBUTE } : {}),
       // speciali a danno variabile: il valore singolo e' il minimo LowMulti (il massimo lo mette variable-power.js)
       basePower: Math.round((d.Multi || d.LowMulti || 1) * 10000), maxEnhanceCount: 0,
     }));
@@ -727,7 +736,8 @@ for (const m of medals) {
       burstId: id, motionId: tpl.motionId, effectId: tpl.effectId,
       name: tier > 1 ? `${name} +${tier - 1}` : name,
       description: (w && (w.spdesc6 || w.spdesc)) || tpl.description,
-      gauge: (w && Number(w.gauge)) || tpl.gauge,
+      gauge: w && w.gauge !== undefined && w.gauge !== '' && Number.isFinite(Number(w.gauge)) ? Number(w.gauge) : tpl.gauge,
+      ...(noAttribute(w && (w.spdesc6 || w.spdesc)) ? { attribute: NO_ATTRIBUTE } : {}),
       target: w && /single/i.test(w.tar || '') ? 1 : tpl.target,
     }, tierPower(id, dmg6 ? Math.round(dmg6 * 10000) - 300 * (6 - tier) : tpl.basePower + 300 * (tier - 1)));
   }
@@ -738,8 +748,21 @@ for (const m of medals) {
 
 // attacchi speciali delle medaglie di Roboloid: copia della riga del modello (animazioni,
 // effetti) con nome, gauge, bersaglio e potenza propri
+// gauge cost per special name from the khuxwiki «Special Attack» table (|'''[[Name]]''' then |gauge): Roboloid writes 0
+// also when the cost is missing, so a 0 the table contradicts takes the table's value (bug report 21-12: 72 of 78
+// families confirmed 0; Mighty STR P/S/M 4, Strength Boost S/M 2, Imitation Cost↓ I 1 were not 0)
+const wikiGauge = new Map();
+try {
+  const page = JSON.parse(fs.readFileSync(process.env.KHUX_WIKI_ALL || 'D:\\Progetto_Restauro_KH_UX\\wiki\\wiki_all.json', 'utf8'))['Special Attack'] || '';
+  for (const m of page.matchAll(/\|'''\[\[([^\]|]+)(?:\|[^\]]*)?\]\]'''\s*\n\|\s*(?:rowspan="\d+"\|)?\s*(\d+)\s*\n/g)) {
+    if (!wikiGauge.has(m[1].trim())) wikiGauge.set(m[1].trim(), Number(m[2]));
+  }
+} catch { /* no wiki: Roboloid values as they are */ }
+let gaugeFromWiki = 0;
 for (const nb of newBursts) {
   const { _tpl, ...own } = nb;
+  const wg = wikiGauge.get(String(own.name || '').replace(/ \+\d+$/, ''));
+  if (own.gauge === 0 && wg > 0) { own.gauge = wg; gaugeFromWiki++; }
   const row = Object.assign({}, burstById.get(_tpl) || bursts[0], own);
   const at = bursts.findIndex((b) => b.burstId === own.burstId);   // gia' generata sopra: si sostituisce
   if (at >= 0) bursts[at] = row; else bursts.push(row);
