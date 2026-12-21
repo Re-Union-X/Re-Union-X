@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-21.1153",
+   "date": "2026-12-21T10:59Z",
+   "text": "**Downloads through our own address service** 🌐\n• The game data now comes through a small service of ours that asks GitHub for the download addresses **once for everyone**, so the game's download no longer uses up GitHub's limit, even with many players at once. The data still comes straight from GitHub, at the same speed.\n• If the service is ever unreachable, Re-Union X goes back to GitHub directly by itself.\n\nSmall download."
+  },
+  {
    "id": "2026-12-21.0904",
    "date": "2026-12-21T09:49Z",
    "text": "**Game data in a few big files** 📦\n• **New players:** the game's first download (~6.5 GB) now comes from **5 big files** instead of 266 small ones. A whole install now needs only a handful of requests to GitHub, so the shared limit should no longer pause downloads when many of you install at the same time. The download speed is the same.\n• **Already playing?** Nothing changes for you: updates still download only the new pieces.\n• **When GitHub does ask to wait** right as the game starts downloading, Re-Union X 0.2.24 now says so and when to try again, instead of blaming the token.\n\nSmall download."
