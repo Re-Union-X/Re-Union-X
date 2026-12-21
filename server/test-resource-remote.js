@@ -18,7 +18,8 @@ let assetHits = 0;           // asset API requests (each one counts against GitH
 let locSerial = 0, locMin = 0;   // redirect addresses below locMin have expired (403)
 let ignoreRange = false;
 let rateLimited = false;
-let tagHits = 0;            // requests for the release answer     // the API answers 403 with no requests left     // the blob host answers 200 with the whole body
+let tagHits = 0;            // requests for the release answer
+let brokerHits = 0;     // the API answers 403 with no requests left     // the blob host answers 200 with the whole body
 let dropNext = 0;            // asset id whose next blob answers stop early
 let drops = 0, dropBytes = 100000;   // how many answers stop, and after how many bytes
 let apiDown = false;         // the API answers 503 (offline after a first success)
@@ -29,6 +30,15 @@ const ranges = [];
 const gh = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/down') { apiDown = true; res.writeHead(200); return res.end(); }
+  const bk = /^\/broker\/a\/(.+)$/.exec(u.pathname);
+  if (bk) {                  // the asset address broker: the same signed addresses, no token
+    brokerHits++;
+    const name = decodeURIComponent(bk[1]);
+    const a = name === 'latest.txt' ? { id: 99 } : assets[name];
+    if (!a) { res.writeHead(404); return res.end('{}'); }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ url: 'http://127.0.0.1:' + gh.address().port + '/blob/' + a.id + '?n=' + (++locSerial), until: Date.now() + 240000 }));
+  }
   if (u.pathname === '/expire') { locMin = locSerial + 1; res.writeHead(200); return res.end(); }
   if (apiDown && u.pathname.startsWith('/repos/')) { res.writeHead(503); return res.end(); }
   if (rateLimited && u.pathname.startsWith('/repos/')) {
@@ -244,6 +254,17 @@ function child(script, env) {
   tagAssets = false;
   if (r.out.a !== 'ok' || r.out.md5 !== md5(pieces.d0000)) errors.push('reachable then piece: ' + JSON.stringify(r.out));
   if (tagHits - tagHits0 !== 1 || listHits !== 0 || assetHits !== 1) errors.push('reachable then piece: ' + (tagHits - tagHits0) + ' release + ' + listHits + ' list + ' + assetHits + ' asset requests (want 1 + 0 + 1)');
+
+  // the asset address broker: bundled pieces and the check before the download cost no GitHub API request
+  const kenv = { ...benv, KHUX_ASSET_BROKER: 'http://127.0.0.1:' + gh.address().port + '/broker/' };
+  let tag0 = tagHits; assetHits = 0; listHits = 0; brokerHits = 0; ranges.length = 0;
+  r = await child('const c=require(' + JSON.stringify(path.join(__dirname, 'resource-remote')) + ');out.r=await c.reachable(c.config());' + both, kenv);
+  if (r.out.r !== 'ok' || !okBoth(r.out)) errors.push('broker: ' + JSON.stringify(r.out));
+  if (tagHits !== tag0 || assetHits !== 0 || listHits !== 0) errors.push('broker: GitHub API used (' + (tagHits - tag0) + ' release, ' + assetHits + ' asset, ' + listHits + ' list)');
+  if (brokerHits !== 2) errors.push('broker: ' + brokerHits + ' broker requests (want 2: check + bundle)');
+  // broker down: GitHub directly, still whole
+  r = await child(both, { ...benv, KHUX_ASSET_BROKER: 'http://127.0.0.1:1' });
+  if (!okBoth(r.out)) errors.push('broker down: ' + JSON.stringify(r.out));
 
   // without KHUX_RESOURCE_REMOTE (PC): no listing from data.txt
   r = await child('out.n=t.resourceFiles(112,"data").length;', { ...base });

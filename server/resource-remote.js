@@ -27,6 +27,9 @@ function config() {
     tag: at < 0 ? 'pkg' : r.slice(at + 1),
     token: process.env.KHUX_GITHUB_TOKEN || '',
     api: (process.env.KHUX_GITHUB_API || 'https://api.github.com').replace(/\/$/, ''),
+    // 21-12-2026: the asset address broker (a small web service that asks GitHub for each signed address once every
+    // few minutes for every player, package.env KHUX_ASSET_BROKER); without it, or when it fails, GitHub directly
+    broker: (process.env.KHUX_ASSET_BROKER || '').replace(/\/$/, ''),
   };
 }
 
@@ -138,6 +141,16 @@ function validUntil(url) {
  * revoked or expired, release gone: 401/403/404); 'offline' when it does not answer in timeoutMs.
  */
 async function reachable(cfg, timeoutMs = 8000) {
+  if (cfg.broker) {               // the broker answers for GitHub: no request of this player to GitHub's API
+    try {
+      const r = await Promise.race([brokerAddress(cfg, 'latest.txt'),
+        new Promise((_, no) => setTimeout(() => no(new Error('timeout')), timeoutMs))]);
+      blocs.set('latest.txt', r);
+      return 'ok';
+    } catch (e) {
+      console.log('[risorse] broker: ' + e.message + ', controllo GitHub');
+    }
+  }
   try {
     const p = json(cfg, `/repos/${cfg.repo}/releases/tags/${encodeURIComponent(cfg.tag)}`);
     const rel = await Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), timeoutMs))]);
@@ -163,7 +176,59 @@ class NoRange extends Error {}
  * the asset from byte `from` (to byte `end` included, for a piece inside a bundle): a readable response with exactly
  * the bytes from there (skips them if Range is ignored; with `end` an ignored Range is a NoRange)
  */
+// the broker's addresses by asset name, and a pause after it failed (GitHub directly meanwhile)
+const blocs = new Map();
+let brokerOffUntil = 0;
+
+async function brokerAddress(cfg, asset) {
+  const res = await get(cfg.broker + '/a/' + encodeURIComponent(asset), { Accept: 'application/json' }, 10000);
+  const parts = [];
+  for await (const c of res) parts.push(c);
+  if (res.statusCode === 404) throw new NoAsset('the release has no ' + asset);
+  if (res.statusCode !== 200) throw new Error('broker ' + res.statusCode);
+  const j = JSON.parse(Buffer.concat(parts).toString('utf8'));
+  if (typeof j.url !== 'string' || !/^https?:\/\//.test(j.url)) throw new Error('broker: no address');
+  return { url: j.url, until: Math.min(Number(j.until) || 0, Date.now() + 600000) };
+}
+
+/** through the broker: the response, or null when the broker cannot help now (then GitHub directly) */
+async function openViaBroker(cfg, asset, range, end, from) {
+  for (let fresh = false; ; fresh = true) {
+    const c = blocs.get(asset);
+    let url = !fresh && c && c.until > Date.now() ? c.url : null;
+    const cached = !!url;
+    if (!url) {
+      try {
+        const a = await brokerAddress(cfg, asset);
+        url = a.url;
+        blocs.set(asset, a);
+      } catch (e) {
+        if (e instanceof NoAsset) throw e;
+        console.log('[risorse] broker: ' + e.message + ', uso GitHub');
+        brokerOffUntil = Date.now() + 120000;
+        return null;
+      }
+    }
+    const res = await get(url, { Accept: 'application/octet-stream', ...range }, 30000);
+    if ([400, 401, 403, 404, 410].includes(res.statusCode)) {    // expired address: ask the broker again, once
+      res.resume();
+      blocs.delete(asset);
+      if (cached && !fresh) continue;
+      brokerOffUntil = Date.now() + 120000;
+      return null;
+    }
+    if (res.statusCode !== 200 && res.statusCode !== 206) { res.resume(); throw new Error('GitHub ' + res.statusCode + ' for ' + asset); }
+    if (end != null && res.statusCode !== 206) { res.destroy(); throw new NoRange(asset + ' ignored the Range'); }
+    return { stream: res, skip: res.statusCode === 200 ? from : 0 };
+  }
+}
+
 async function open(cfg, asset, from, end = null) {
+  if (cfg.broker && Date.now() > brokerOffUntil) {
+    const range = end != null || from > 0 ? { Range: 'bytes=' + from + '-' + (end != null ? end : '') } : {};
+    const s = await openViaBroker(cfg, asset, range, end, from);
+    if (s) return s;
+  }
   let id = (await assetIds(cfg)).get(asset);
   if (id == null) id = (await assetIds(cfg, true)).get(asset);
   if (id == null) throw new NoAsset('the release has no ' + asset);
