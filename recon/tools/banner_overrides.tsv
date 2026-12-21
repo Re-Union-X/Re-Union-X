@@ -1988,3 +1988,4 @@ B0476	rarity_odds	5★:70 6★:20 7★:10	DEDUCED (not original), I-421 rule A0:
 B0476	odds_kind	deduced	DEDUCED (not original), I-421 rule A0: the non-VIP rows of 2019-02-22..03-14 whose page is known (B0466 B0468 B0470 B0479) have [General] 7★ 10% 6★ 20% 5★ 70%
 B0476	boost_pct	10	DEDUCED (not original), I-421 rule A0: the non-VIP rows of 2019-02-22..03-14 whose page is known (B0466 B0468 B0470 B0479) have [General] 7★ 10% 6★ 20% 5★ 70%
 B0476	odds_note	Rarity odds deduced from the Supernova rows of February-March 2019 (original pages: 7★ 10% 6★ 20% 5★ 70%).	DEDUCED (not original), I-421 rule A0: the non-VIP rows of 2019-02-22..03-14 whose page is known (B0466 B0468 B0470 B0479) have [General] 7★ 10% 6★ 20% 5★ 70%
+B0812	pool_prefix	sn++ - 	notice 74613 «Draw where you'll be able to receive 10 SN++ medals!»; wiki «Guarantees ten SN++ Medals, including past Event and VIP Medals» (bug report 21-12: the deal drew every 7★ Medal)

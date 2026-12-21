@@ -1140,7 +1140,7 @@ def build_catalog(inputs):
     for o in inputs['overrides']:
         if o.get('field') == 'pity_label':
             labels[o['row_id']]['pity_label'] = o['value']
-        elif o.get('field') in ('price', 'draw_size', 'rarity_mix', 'start_pt', 'end_pt', 'preset', 'slot', 'boosted', 'bonus', 'day_limit', 'total_limit', 'featured', 'pity', 'max_skill', 'not_reproduced', 'skill', 'variant_of', 'rarity_odds', 'odds_weights', 'boost_pct', 'odds_kind', 'list_odds', 'odds_note', 'list_weights'):
+        elif o.get('field') in ('price', 'draw_size', 'rarity_mix', 'start_pt', 'end_pt', 'preset', 'slot', 'boosted', 'bonus', 'day_limit', 'total_limit', 'featured', 'pity', 'max_skill', 'not_reproduced', 'skill', 'variant_of', 'rarity_odds', 'odds_weights', 'boost_pct', 'odds_kind', 'list_odds', 'odds_note', 'list_weights', 'pool_prefix'):
             ov[o['row_id']][o['field']] = o['value']
             ov_src[o['row_id']][o['field']] = o.get('source') or 'override'
 
@@ -1190,6 +1190,11 @@ def build_catalog(inputs):
             end_src = 'original'
         refs = setrefs(notes)
         pool = pool_recipe(r, notes, typ, docs, sub_members, rel, M)
+        # «pool_prefix» (21-12-2026, bug report: the SN++ Deal B0812 drew every released 7★ Medal): the pool is every Medal
+        # whose catalog name starts with the prefix (Event and VIP Medals included), each from its own release date
+        if (ov.get(rid) or {}).get('pool_prefix'):
+            pre = ov[rid]['pool_prefix'].lower()
+            pool.update(mode='list', sets=[], filter=[], inheritAfter=None, names=sorted(n for n in medals if n.startswith(pre)))
         # 2c/G9: vetrina che sta solo nel notice (campo «featured», nomi separati da |; B0204 Illustrated Kairi [EX])
         for n in [x.strip() for x in ((ov.get(rid) or {}).get('featured') or '').split('|') if x.strip()]:
             if n not in pool['featured']:
