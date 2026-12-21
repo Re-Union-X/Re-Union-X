@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.29",
+   "kind": "installer",
+   "version": "0.2.29",
+   "date": "2026-12-21T21:18Z",
+   "text": "• **New app versions are announced inside the app:** when a newer Re-Union X is out, the home screen shows an **UPDATE** card with a button to the download page. Settings › Check for updates updates only the game data, not the app.\n• The game's Notices also tell players with an older app that a new one is out.\n• Your existing saves are not touched, and the game does not need to be rebuilt."
+  },
+  {
    "id": "installer-0.2.28",
    "kind": "installer",
    "version": "0.2.28",
