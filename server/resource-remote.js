@@ -140,7 +140,10 @@ function validUntil(url) {
  * request limit is used up (reachable.until = when it lifts, ms); 'denied' when GitHub answers but refuses (token
  * revoked or expired, release gone: 401/403/404); 'offline' when it does not answer in timeoutMs.
  */
-async function reachable(cfg, timeoutMs = 8000) {
+// 20 s each (21-12-2026, was 8): an old PC running an emulator took longer than 8 s to open a TLS connection (WayToTheDawn,
+// game requests 12-25 s apart), so a reachable GitHub was called offline and the server left. The check does not hold the
+// game's requests: a truly offline phone only waits a little longer for the message.
+async function reachable(cfg, timeoutMs = Number(process.env.KHUX_REACH_TIMEOUT_MS) || 20000) {
   if (cfg.broker) {               // the broker answers for GitHub: no request of this player to GitHub's API
     try {
       const r = await Promise.race([brokerAddress(cfg, 'latest.txt'),
