@@ -1140,7 +1140,7 @@ def build_catalog(inputs):
     for o in inputs['overrides']:
         if o.get('field') == 'pity_label':
             labels[o['row_id']]['pity_label'] = o['value']
-        elif o.get('field') in ('price', 'draw_size', 'rarity_mix', 'start_pt', 'end_pt', 'preset', 'slot', 'boosted', 'bonus', 'day_limit', 'total_limit', 'featured', 'pity', 'max_skill', 'not_reproduced', 'skill', 'variant_of', 'rarity_odds', 'odds_weights', 'boost_pct', 'odds_kind', 'list_odds', 'odds_note', 'list_weights', 'pool_prefix'):
+        elif o.get('field') in ('price', 'draw_size', 'rarity_mix', 'start_pt', 'end_pt', 'preset', 'slot', 'boosted', 'bonus', 'day_limit', 'total_limit', 'featured', 'pity', 'max_skill', 'not_reproduced', 'skill', 'variant_of', 'rarity_odds', 'odds_weights', 'boost_pct', 'odds_kind', 'list_odds', 'odds_note', 'list_weights', 'pool_prefix', 'pool_match'):
             ov[o['row_id']][o['field']] = o['value']
             ov_src[o['row_id']][o['field']] = o.get('source') or 'override'
 
@@ -1194,7 +1194,12 @@ def build_catalog(inputs):
         # whose catalog name starts with the prefix (Event and VIP Medals included), each from its own release date
         if (ov.get(rid) or {}).get('pool_prefix'):
             pre = ov[rid]['pool_prefix'].lower()
-            pool.update(mode='list', sets=[], filter=[], inheritAfter=None, names=sorted(n for n in medals if n.startswith(pre)))
+            pool.update(mode='list', sets=[], filter=[], inheritAfter=None, strict=True, names=sorted(n for n in medals if n.startswith(pre)))
+        # «pool_match» (21-12-2026, bug report: the «KHIII Medal+ ×7» deals of Oct 2020 - Feb 2021 drew any 6★ Medal): the pool is
+        # every Medal whose catalog name contains the text (the guaranteed slots keep their own list)
+        if (ov.get(rid) or {}).get('pool_match'):
+            sub = ov[rid]['pool_match'].lower()
+            pool.update(mode='list', sets=[], filter=[], inheritAfter=None, strict=True, names=sorted(n for n in medals if sub in n))
         # 2c/G9: vetrina che sta solo nel notice (campo «featured», nomi separati da |; B0204 Illustrated Kairi [EX])
         for n in [x.strip() for x in ((ov.get(rid) or {}).get('featured') or '').split('|') if x.strip()]:
             if n not in pool['featured']:

@@ -154,6 +154,7 @@ function expandPool(banner, catalog, at) {
   // nomi solo degli slot Trait (Trait Medal #N, I-084 parte B): li da' solo lo slot, non entrano nel pool generico
   const traitOnly = new Set(res.filter((s) => s.kind === 'trait').flatMap((s) => s.names || []));
   for (const n of [...feat, ...list, ...(p.names || []), ...(g.pityNames || []), ...res.filter((s) => s.kind !== 'trait').flatMap((s) => s.names || [])]) traitOnly.delete(n);
+  const ownNames = new Set(p.names || []);
   const pool = {}, featuredIds = new Set(), listIds = new Set(), byName = new Map(), resByName = new Map();
   const tiers = new Map(), medalInfo = new Map();
   const add = (m, n, rare, id) => { if (!m.has(n)) m.set(n, {}); (m.get(n)[rare] ||= new Set()).add(id); };
@@ -167,7 +168,10 @@ function expandPool(banner, catalog, at) {
   for (const n of names) {
     for (const [id, rare, rd, tier] of medals[n]?.ids || []) {
       if (rd > at) continue;
-      const inPool = rarities.has(rare) && !traitOnly.has(n), inRes = reserved.has(n) && (resRarities.has(rare) || pityAny.has(n));
+      // pool.strict (21-12-2026, the «KHIII Medal+ ×7» deals): the free slots draw only the pool's own list; the guaranteed
+      // names stay in their slots
+      const inPool = rarities.has(rare) && !traitOnly.has(n) && (!p.strict || ownNames.has(n)),
+        inRes = reserved.has(n) && (resRarities.has(rare) || pityAny.has(n));
       if (!inPool && !inRes) continue;
       tiers.set(id, tier || 0);
       medalInfo.set(id, { name: n, rare });
