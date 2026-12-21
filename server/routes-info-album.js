@@ -721,6 +721,30 @@ function updateBody(realMs) {
     'Next update: ' + countdownText(next - realMs),
   ];
 }
+// App update notice (owner 21-12): the package says the latest app version (RX_APP_LATEST, package.env) and the app 0.2.29+
+// says its own (RX_APP_VERSION, set by the app when it starts the server). Older apps set nothing: they are older than any
+// latest the package can name, so they see it too. Pinned at the top, only while the app is older; none without RX_APP_LATEST
+// (PC bench, test runs).
+function versionLess(a, b) {
+  const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const x = pa[i] || 0, y = pb[i] || 0;
+    if (x !== y) return x < y;
+  }
+  return false;
+}
+function appUpdateNotice(env = process.env) {
+  const latest = String(env.RX_APP_LATEST || '').trim();
+  if (!/^\d+(\.\d+)*$/.test(latest)) return null;
+  const mine = String(env.RX_APP_VERSION || '').trim();
+  if (mine && !versionLess(mine, latest)) return null;
+  return { date: '12/21', tag: 'IMPORTANT', title: 'New app version: ' + latest, pinned: 0.5,
+    body: ['A new version of the **Re-Union X app** is out: **' + latest + '**' + (mine ? ' (yours is ' + mine + ').' : '. Yours is older.'),
+      'Download it from the **Play** section of our website (re-union-x.github.io/Re-Union-X) and install it over the app you have: your saves and the game stay as they are.',
+      'Settings › Check for updates in the app updates only the game data, not the app itself.',
+      'This notice disappears once the new app is installed.'] };
+}
+
 function updateNotice(realMs) {
   const today = clock.dayIndex(lastUpdateMs(realMs)) === clock.dayIndex(realMs);
   return { date: '10/16', tag: 'IMPORTANT', title: today ? 'Game data updated today' : 'About game data updates',
@@ -1423,7 +1447,7 @@ const byDate = (list) => list.map((n, i) => [n, i])
 // opts.web: static copy for the project site (docs/notices/, export-notices.js): opts.notices instead of the live list,
 // no timing beacon, a «Notices» frame like the in-game popup, centered, and #nN in the address opens notice N
 function noticesPage(realMs = Date.now(), opts = {}) {
-  const notices = byDate(opts.notices || [updateNotice(realMs), ...NOTICES]);
+  const notices = byDate(opts.notices || [appUpdateNotice(), updateNotice(realMs), ...NOTICES].filter(Boolean));
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // readable notices (plan 2026-11-23-notices-readable): {not original} / {rebuilt} / {later} = small status tags
   const TAGS = { 'not original': ['no', 'NOT ORIGINAL'], rebuilt: ['rb', 'REBUILT'], later: ['la', 'LATER'] };
@@ -1563,4 +1587,4 @@ function albumData(owned, medalRows, maxGuilt) {
   };
 }
 
-module.exports = { NOTICES, monthOfKey, byDate, boosterFacts, updateBody, noticesUrl, informationList, informationPopup, noticesPage, albumData, raidNoticeFacts, raidNoticeLines, raidJpLines, eventNoticeFacts, eventChallengeLines, eventHscLines, swiftNoticeFacts, eventSwiftLines, eventOrgxiiiLines, avatarNoticeFacts, avatarBoardLines, eventBoosterLines, bonusTimeFacts, bonusTimeLines, loginSpecialFacts, loginSpecialLines, luxBoostLines, eventHoleFacts, eventHoleLines, multiNoticeFacts, multiStageLine, multiFirstLine, multiBoardFacts, multiAttachedLine };
+module.exports = { NOTICES, appUpdateNotice, versionLess, monthOfKey, byDate, boosterFacts, updateBody, noticesUrl, informationList, informationPopup, noticesPage, albumData, raidNoticeFacts, raidNoticeLines, raidJpLines, eventNoticeFacts, eventChallengeLines, eventHscLines, swiftNoticeFacts, eventSwiftLines, eventOrgxiiiLines, avatarNoticeFacts, avatarBoardLines, eventBoosterLines, bonusTimeFacts, bonusTimeLines, loginSpecialFacts, loginSpecialLines, luxBoostLines, eventHoleFacts, eventHoleLines, multiNoticeFacts, multiStageLine, multiFirstLine, multiBoardFacts, multiAttachedLine };
