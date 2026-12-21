@@ -4,10 +4,12 @@
 
 **English** | [Italiano](README.it.md)
 
-**How to play:** [easy installer in testing](docs/SETUP.md) · **Project site:** [Re-Union X](https://re-union-x.github.io/Re-Union-X/) · **Help wanted:** [Reddit post](https://www.reddit.com/r/KingdomHearts/comments/1xcbwjg/) / [What we are looking for](#what-we-are-looking-for) · **Bugs:** [open a bug report](https://github.com/Re-Union-X/Re-Union-X/issues/new?template=bug_report.yml)
+**How to play:** [Re-Union X app](https://re-union-x.github.io/Re-Union-X/#play) (Android) · **Project site:** [Re-Union X](https://re-union-x.github.io/Re-Union-X/) · **Help wanted:** [Reddit post](https://www.reddit.com/r/KingdomHearts/comments/1xcbwjg/) / [What we are looking for](#what-we-are-looking-for) · **Bugs:** [open a bug report](https://github.com/Re-Union-X/Re-Union-X/issues/new?template=bug_report.yml)
 
-> **How to play:** an easy installer is being tested by a small group of testers. It will be released as soon as
-> the last fixes of the remaining bugs are done; news will be posted here and on our [Discord](https://discord.gg/reunionx).
+> **How to play:** the **Re-Union X app** is available to everyone since 20 December 2026: download it from the
+> [Play section of the site](https://re-union-x.github.io/Re-Union-X/#play). It runs the restored server on your Android phone (or on a PC with an Android
+> emulator) and builds the game from **your own copy** of the original Android game; updates arrive inside the app.
+> News and help on our [Discord](https://discord.gg/reunionx).
 
 > **Disclaimer.** This is an unofficial, non-commercial fan project. It is not affiliated with, endorsed or
 > sponsored by Square Enix or Disney. *Kingdom Hearts*, *Kingdom Hearts Union χ[Cross]* and all related names,
@@ -52,7 +54,7 @@ these models we could never have come this far in so little time, however much w
 | D | Master data, quests and single-player combat | 🔄 Story, Raids, Events, the Coliseum (PvE), Coliseum PvP and Union Cross (solo) complete — [details below](#phase-d-in-detail) |
 | E | Self-hosted Photon for Union Cross / raids / PvP | ✅ Union Cross played alone in the room on the ReLux Team's room server (December 2026); Re-Union X stays single player: no play with other people |
 
-Status as of 10 December 2026. Screens that the 4.3.1 client can no longer find in its
+Status as of 21 December 2026. Screens that the 4.3.1 client can no longer find in its
 resources (CocoStudio layouts, texts, animations) are **rebuilt**: from nearby originals,
 from the widget names the client looks up, and from reference images of the time.
 
@@ -90,6 +92,9 @@ from the widget names the client looks up, and from reference images of the time
   tab gathers every catalog.
 - **Coliseum PvP**, complete (December 1, 2026): all 158 original weeks, single player against generated opponents, point and ranking prizes by wins, rankings, the weekly parade, PvP missions and the Ticket Draws (the PvP notice lists every difference).
 - **Union Cross**, complete as single player (December 2026): the original events of 2017–2021 with their **1,038** stages, bosses, maps, rewards and **1,102** Cross Boards, played alone in the room on the ReLux Team's room server (no party play, no other players), a Union Cross Catalog with one kept event, and Cross Coins in one balance that never expires.
+- **Generated maps under review:** **923** event quests whose original maps were never preserved play on maps rebuilt
+  from the game's own rooms; the community checks each one against videos of the original game (**460** checked as of
+  21 December), and every review is compared with its video before it goes into the game.
 - **Enemy graphics:** all **245** enemy families of quests 1–979: **209** fully original, **36** restored by reconstruction.
 - Values lost in the original data are rebuilt and declared in the game: the in-game **Notices** explain every difference from
   the original. Japan-only content is not served.

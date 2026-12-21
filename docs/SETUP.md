@@ -1,8 +1,10 @@
 # How to play Re-Union X
 
-An **easy installer**, an accessible way to play the game, is being tested by a small group of testers. It will
-be released as soon as the last fixes of the remaining bugs are done; news will be posted here and on our
-[Discord](https://discord.gg/reunionx).
+Download the **Re-Union X app** from the [Play section of the site](https://re-union-x.github.io/Re-Union-X/#play) (available to everyone since
+20 December 2026). It runs the restored server on your Android phone, or on a PC with an Android emulator, and builds
+the game from **your own copy** of the original Android game: no game files are distributed. The site lists what you
+need (about 7 GB of free space, Wi-Fi for the first download) and the three steps. Updates arrive inside the app;
+news and help on our [Discord](https://discord.gg/reunionx).
 
 > **Unofficial fan project.** It is not affiliated with, endorsed or sponsored by Square Enix or Disney;
 > *Kingdom Hearts* and all related names and assets belong to their owners

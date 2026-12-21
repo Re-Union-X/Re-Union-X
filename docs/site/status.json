@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-15",
-  "summary": "Single player works from a new player to the end of the story (quest 979). Every worldwide raid of 2016-2021 is back (solo), and so are all 5,218 worldwide event quests, all 63 PvE Coliseum seasons (2016-2021), all 158 PvP weeks against generated opponents and Union Cross (alone in the room). Re-Union X is a single-player game: no play with other people. An easy installer is in testing.",
+  "updated": "2026-12-21",
+  "summary": "Single player works from a new player to the end of the story (quest 979). Every worldwide raid of 2016-2021 is back (solo), and so are all 5,218 worldwide event quests, all 63 PvE Coliseum seasons (2016-2021), all 158 PvP weeks against generated opponents and Union Cross (alone in the room). Re-Union X is a single-player game: no play with other people. The Re-Union X app, available to everyone in the Play tab, runs it all on an Android phone.",
   "areas": [
     {
       "name": "Startup and home screen",
@@ -284,9 +284,9 @@
     },
     {
       "name": "Easy way to play",
-      "state": "progress",
-      "detail": "An **easy installer**, an Android app that **runs everything on the phone**, is being tested by a small group of testers. It will be **published in the Play tab** once the last bug fixes are done.",
-      "done": 0,
+      "state": "done",
+      "detail": "The **Re-Union X app**, an Android app that **runs everything on the phone**, is **available to everyone in the Play tab** since 20 December 2026.",
+      "done": 1,
       "total": 1
     },
     {
