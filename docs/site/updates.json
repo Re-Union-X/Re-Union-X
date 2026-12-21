@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-21.2220",
+   "date": "2026-12-21T21:30Z",
+   "text": "**Spirit: the original default parts** 🐱🐶\n• Your Spirit now has the **Pink and Blue Kitstar** and **Pink and Blue Pupstar** parts from the start (head, ears, body, legs, tail), as in the original game: cat or dog, pink or blue. Spirit window › **Outfits**. Before, only the pink cat was available."
+  },
+  {
    "id": "2026-12-21.1847",
    "date": "2026-12-21T17:53Z",
    "text": "**Special Attacks that ignore attributes** ⚔️\n• Special Attacks that «ignore targets' attributes» (such as SN++ - Illus. KH III Sora, KH II Cloud, TR Mickey, KH II Sephiroth) now deal effective damage to every enemy, whatever its attribute, as in the original. The previous update made them neutral by mistake. Moves «with no attributes» (Blade of Seven, Ragnarok…) stay neutral.\n**Limited Missions keep your progress** 📋\n• A Limited Mission you did not complete now keeps its count: when its period ends, or when its campaign comes back in the rotation, it continues from where you left it (not in the original game, see Notices › Differences). Completed ones restart from zero as before.\nThanks Takaushi and the testers who confirmed the rule!"
