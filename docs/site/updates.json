@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-21.1643",
+   "date": "2026-12-21T15:48Z",
+   "text": "**Album: no more repeated Medals** 📖\n• In Other › Album, Medals you have not collected yet could show a copy of a Medal 36 slots earlier instead of the grey «?» Medal. The more Medals were missing, the more repeats: new saves saw them everywhere. Fixed: the missing picture is back. Thanks 61espresso for the report!"
+  },
+  {
    "id": "2026-12-21.1542",
    "date": "2026-12-21T14:47Z",
    "text": "**Shop: KH III Medals in the Falling Price deals** 🛍️\n• **22 deals of October 2020 - February 2021** (the SN++ and Falling Price deals whose banner shows «SN+ Medal+ ×3, KHIII Medal+ ×7», such as SN++ - KH II Sephiroth and KH II Cloud Falling Price Deal): the 7 Medals after the 3 guaranteed ones are now KH III Medals, as the banner promised; before, they could be any 6★ Medal, Trait Medals included. Thanks 61espresso for the report!"
