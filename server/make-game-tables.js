@@ -201,12 +201,18 @@ if (realMedals) {
 // attack/maxAttack uguali), evoluzione (catena Reference) e attacco speciale (riga burst
 // nuova: nome, gauge, bersaglio, potenza = moltiplicatore x 10000). Immagini:
 // fetch_medal_images.py con --all. Si attivano con KHUX_MEDALS_ALL=1.
-// burst.attribute 5 = a special with no attribute (SE rows such as Blade of Seven «Deals a hit with no attributes»);
-// the rows built here copy a template with 0, so «ignores targets' attributes» did nothing (bug report 21-12,
-// SN++ - Illus. KH III Sora). A «N% chance to ignore» is not the same rule and stays 0.
-const NO_ATTRIBUTE = 5;
-const noAttribute = (text) => /\bwith no attributes?\b|\bignores? (?:the )?targets?'? attributes?\b/i.test(text || '')
-  && !/chance to ignore/i.test(text || '');
+// burst.attribute (bench 21-12, owner): 5 = no attribute, neutral damage to every enemy (SE rows such as Blade of Seven
+// «Deals a hit with no attributes»); 6 = «ignores targets' attributes», damage always effective against every attribute
+// (a tester's precision 21-12, confirmed on the bench: Illus. KH III Sora Speed hits Power/Speed/Magic as effective). The
+// rows built here copy a template with 0, so both rules did nothing (bug report 21-12). A «N% chance to ignore» is the
+// Defense Boost rule and stays 0.
+const NO_ATTRIBUTE = 5, IGNORE_ATTRIBUTES = 6;
+const attributeRule = (text) => {
+  const t = text || '';
+  if (/\bignores? (?:the )?targets?'? attributes?\b/i.test(t) && !/chance to ignore targets?'? attributes?/i.test(t)) return IGNORE_ATTRIBUTES;
+  if (/\bwith no attributes?\b/i.test(t)) return NO_ATTRIBUTE;
+  return 0;
+};
 const newBursts = [];
 let roboAdded = 0;
 if (process.env.KHUX_MEDALS_ALL === '1' && ROBO.length) {
@@ -234,7 +240,7 @@ if (process.env.KHUX_MEDALS_ALL === '1' && ROBO.length) {
       // bug report 21-12 (SN+ - KH III Naminé): a 0-gauge special stays 0 («d.Gauge || 1» made it 1)
       gauge: Number.isFinite(Number(d.Gauge)) && d.Gauge !== '' && d.Gauge != null ? Number(d.Gauge) : 1,
       target: /single/i.test(d.Target || '') ? 1 : 2,
-      ...(noAttribute(ab.Text) ? { attribute: NO_ATTRIBUTE } : {}),
+      ...(attributeRule(ab.Text) ? { attribute: attributeRule(ab.Text) } : {}),
       // speciali a danno variabile: il valore singolo e' il minimo LowMulti (il massimo lo mette variable-power.js)
       basePower: Math.round((d.Multi || d.LowMulti || 1) * 10000), maxEnhanceCount: 0,
     }));
@@ -737,7 +743,7 @@ for (const m of medals) {
       name: tier > 1 ? `${name} +${tier - 1}` : name,
       description: (w && (w.spdesc6 || w.spdesc)) || tpl.description,
       gauge: w && w.gauge !== undefined && w.gauge !== '' && Number.isFinite(Number(w.gauge)) ? Number(w.gauge) : tpl.gauge,
-      ...(noAttribute(w && (w.spdesc6 || w.spdesc)) ? { attribute: NO_ATTRIBUTE } : {}),
+      ...(attributeRule(w && (w.spdesc6 || w.spdesc)) ? { attribute: attributeRule(w && (w.spdesc6 || w.spdesc)) } : {}),
       target: w && /single/i.test(w.tar || '') ? 1 : tpl.target,
     }, tierPower(id, dmg6 ? Math.round(dmg6 * 10000) - 300 * (6 - tier) : tpl.basePower + 300 * (tier - 1)));
   }
