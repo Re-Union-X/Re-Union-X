@@ -635,6 +635,20 @@ function build(rules, catalogue, masterRows, look = {}) {
   const story = (masterRows.stage || []).filter((r) => r.stageKind === 1 && r.stageId < 100000 && r.id <= 525).sort((a, b) => a.id - b.id);
   if (!story.length) throw new Error('special: no story rows in the stage table');
   const refByWorld = new Map(story.map((r) => [r.worldId, r]));
+  // I-441: a world without a story row up to 525 (Castle of Dreams, Enchanted Dominion) clones the last row of all, a Beast's Castle
+  // one: only its music is wrong there, so it takes the most used music of the world's own story quests (526-979)
+  const lateMusic = new Map();
+  for (const r of masterRows.stage || []) {
+    if (r.stageKind !== 1 || r.stageId >= 100000 || r.id <= 525 || r.id > 979 || refByWorld.has(r.worldId)) continue;
+    const count = lateMusic.get(r.worldId) || lateMusic.set(r.worldId, new Map()).get(r.worldId);
+    const key = JSON.stringify([r.bgmField, r.bgmBattle, r.bgmBoss]);
+    count.set(key, (count.get(key) || 0) + 1);
+  }
+  const refRow = (worldId) => {
+    const row = JSON.parse(JSON.stringify(refByWorld.get(worldId) || story[story.length - 1]));
+    if (lateMusic.has(worldId)) [row.bgmField, row.bgmBattle, row.bgmBoss] = JSON.parse([...lateMusic.get(worldId)].sort((a, b) => b[1] - a[1])[0][0]);
+    return row;
+  };
   const others = (masterRows.reward || []).filter((r) => !isOwnReward(r));
   if (others.some((r) => r.rewardId >= REWARD_FIRST)) throw new Error(`special: reward rows at or above ${REWARD_FIRST} that are not ours`);
   const medals = new Set((masterRows.medal || []).map((r) => r.medalId));
@@ -644,8 +658,7 @@ function build(rules, catalogue, masterRows, look = {}) {
   const stageRow = (stageId, q, useAp, rewards) => {
     const worldId = WIKI_WORLD[q.world];
     if (!worldId) throw new Error(`special: ${q.quest}: unknown world «${q.world}»`);
-    const ref = refByWorld.get(worldId) || story[story.length - 1];
-    const row = JSON.parse(JSON.stringify(ref));
+    const row = refRow(worldId);
     Object.assign(row, { stageId, stageBinId: stageId, id: stageId, name: q.quest, mapName: q.room, useAp,
       chapterId: Math.floor(stageId / 1000), worldId, onlyDrama: 0, stageKind: STAGE_KIND,
       validBeforeDrama: 0, beforeDramaId: [], beforeDramaType: [], validAfterDrama: 0, afterDramaId: [], afterDramaType: [],
@@ -690,7 +703,7 @@ function build(rules, catalogue, masterRows, look = {}) {
         }
       });
       const stageId = stageIdOf(en.evStageId, (d.part || i + 1) - 1), worldId = d.worldId;
-      const row = JSON.parse(JSON.stringify(refByWorld.get(worldId) || story[story.length - 1]));
+      const row = refRow(worldId);
       const cg = d.clearGetItem || [];
       Object.assign(row, { stageId, stageBinId: sid, id: stageId, name: d.name, mapName: d.mapName, useAp, chapterId: Math.floor(stageId / 1000), worldId,
         onlyDrama: 0, stageKind: STAGE_KIND, validBeforeDrama: 0, beforeDramaId: [], beforeDramaType: [], validAfterDrama: 0, afterDramaId: [], afterDramaType: [],

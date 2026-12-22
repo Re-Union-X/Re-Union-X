@@ -1156,6 +1156,13 @@ for _name, _src in sorted(_ges.items()):
     writes.setdefault(_name, ('jp', _src, None) if _src else ('jp', jp_gestures.SERVED_SHADOW, _ges_shadow))
 print('gestures of the chat phrases: %d files' % len(_ges))
 
+# ---- Guilt background of Tiers 9-10 and Guard Break effect (I-442, jp_battle_effects.py) ------------
+import jp_battle_effects  # noqa: E402
+_fx = jp_battle_effects.collect(JP_ROOT, _served_all)
+for _name, _src in sorted(_fx.items()):
+    writes.setdefault(_name, ('jp', _src, None))
+print('battle effects: %d files' % len(_fx))
+
 # ---- parti dello Spirit (lwf/pet/part, img/petParts) -------------------------------------------
 # Le risorse WW servono solo la serie 001: le altre (specie, colori, accessori) e le icone
 # dell'editor degli outfit vengono dal JP; jp_pet_parts.py ricostruisce i file che la copia

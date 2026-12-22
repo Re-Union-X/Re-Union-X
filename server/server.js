@@ -1694,10 +1694,13 @@ function rewardRowById(rewardId) {
 // /stage/clear da' solo queste posizioni (banco 30-10: prima dava ogni tipo 5 della riga anche dove il client aveva 0)
 // 32: Cross Coins of the Union Cross maps (original rows 800003-800030; no other map cites a type-32 row; bench 06-12)
 const ENEMY_DROP_TYPES = [ENEMY_DROP_TYPE, 3, 15, 32]; // 15: Event Coins of an event quest (Events Part 3 Task 5; no other row has 15)
+// I-440: four original rows (900007, 900030, 900050, 900067) hold a Medal no table we have knows (80073 ...): the client showed it as
+// a blank «No. 0» Medal and closed on Sell or use. Such a position is no prize; the others of the row keep their place
+const missingMedal = (type, id) => type === 3 && !masterDerived('medal', 'ids', (rows) => new Set(rows.map((r) => r.medalId))).has(id);
 function enemyDropTypes(rewardId) {
   const row = rewardRowById(rewardId);
   if (!row) return [];
-  const types = row.type.slice(0, 4).map((t) => (ENEMY_DROP_TYPES.includes(t) ? t : 0));
+  const types = row.type.slice(0, 4).map((t, i) => (ENEMY_DROP_TYPES.includes(t) && !missingMedal(t, row.id?.[i]) ? t : 0));
   while (types.length && !types[types.length - 1]) types.pop();
   return types;
 }
@@ -1750,7 +1753,7 @@ function rollDropTypes(rewardId, types, rng = Math.random) {
 function chestDropTypes(rewardId) {
   const row = rewardRowById(rewardId);
   if (!row) return [];
-  return row.type.slice(0, 4).map((t) => (t === ENEMY_DROP_TYPE ? 0 : t));
+  return row.type.slice(0, 4).map((t, i) => (t === ENEMY_DROP_TYPE || missingMedal(t, row.id?.[i]) ? 0 : t));
 }
 
 // Mappa (POI) dello stage giocato: una riga Proud (stageKind 4, I-200) usa quella della storia (stageBinId, come il
@@ -2883,6 +2886,7 @@ function grantClearItems(stage) {
 function grantItem(type, id, num, ctx = {}) {
   num = Number(num) || 0;
   if (!type || !num) return;
+  if (type === 3 && id && missingMedal(type, id)) { console.log(`  [inventario] medaglia ${id} assente dalla tabella medal: non data (I-440)`); return; }
   if (type === 3 && id) {
     player.medals = player.medals || [];
     // A new medal is never dated before one the player already has: the bench's fake clock (-RealNow differs in every session)
@@ -2900,7 +2904,6 @@ function grantItem(type, id, num, ctx = {}) {
       player.medals.push({ userMedalId, medalId: id, level: 1, getDatetime: got });
     }
     if (ctx.skillId) giveSkill(player.medals.slice(-num), ctx.skillId, ctx.skillLv);
-    if (!masterRows('medal').some((m) => m.medalId === id)) console.log(`  [inventario] medaglia ${id} assente dalla tabella medal`);
   } else if (type === 2) player.freeStone = (player.freeStone || 0) + num;
   else if (type === 4) player.money = (player.money || 0) + num;
   else if (type === 14) player.spherePoint = (player.spherePoint || 0) + num;
@@ -4650,6 +4653,21 @@ function migrateLegacyDropMedals() {
   for (const p of player.presents || []) if (p.resourceType === 3) fix(p, 'resourceId');
   player.legacyDropMedals = 1;
   if (n) console.log(`[save] I-407: ${n} medals of the 2016 drop rows moved to our ids`);
+  savePlayer();
+}
+
+// I-440: the blank Medals already in a save (see missingMedal). Only these four ids, and only while the master has no such Medal
+const MISSING_DROP_MEDALS = new Set([80073, 80303, 80503, 80673]);
+function removeMissingDropMedals() {
+  const gone = new Set((player.medals || []).filter((m) => MISSING_DROP_MEDALS.has(m.medalId) && missingMedal(3, m.medalId)).map((m) => m.userMedalId));
+  if (!gone.size) return;
+  player.medals = player.medals.filter((m) => !gone.has(m.userMedalId));
+  for (const id of gone) for (const k of ['medalState', 'medalLocks', 'medalSkills', 'medalTraits']) if (player[k]) delete player[k][id];
+  const clean = (deck) => (Array.isArray(deck) ? deck.map((id) => (gone.has(id) ? 0 : id)) : deck);
+  if (player.deck) player.deck = clean(player.deck);
+  for (const k of Object.keys(player.keybladeDecks || {})) player.keybladeDecks[k] = clean(player.keybladeDecks[k]);
+  for (const set of Object.values(player.keybladeDeckSets || {})) for (const n of Object.keys(set)) set[n] = clean(set[n]);
+  console.log(`[save] I-440: ${gone.size} blank medals removed`);
   savePlayer();
 }
 
@@ -7509,6 +7527,7 @@ const cutinRenumbered = require('./medal-renumber').syncWithMaster(MASTER_DIR);
 if (!cutinRenumbered) console.warn('[master] medal.json without the cut-in renumbering (I-225): regenerate it (make-game-tables.js) or run node server/medal-renumber.js; save migration off');
 if (player.created) { migrateMedalMap(); if (cutinRenumbered) migrateCutinRenumber(); } else player.medalMapVersion = cutinRenumbered ? 3 : 2;
 if (player.created) migrateLegacyDropMedals(); else player.legacyDropMedals = 1;
+if (player.created) removeMissingDropMedals();
 // I-388 follow-up (user 09-12): a created save with no avatar data (the first ENDGAME start save, made without the tutorial's
 // avatar editor) had no player model on the home screen: the tutorial's base avatar (the bench saves made through it)
 if (player.created && !player.avatar) {
@@ -7528,6 +7547,7 @@ if (require.main === module) start();
 module.exports = { SESSION, parseBody, start, route, multi };
 // per i test senza client (server/test-medal-enhance.js, con KHUX_SAVE e KHUX_MASTER_DIR propri)
 module.exports._test = {
+  enemyDropTypes, chestDropTypes, // test-missing-drop-medals.js (I-440)
   beginStatScope, endStatScope, fileStat, pvp, migrateLegacyDropMedals, respondBeginnerPage, respondBeginnerImg, // test-legacy-drop-medals.js (I-407), test-beginner-guide.js
   checkCampaignGifts, respondUserPresent, respondPresentReceive, livePresents, // server/test-campaign-gifts.js (I-234)
   respondCoppa, // server/test-coppa.js (I-322)

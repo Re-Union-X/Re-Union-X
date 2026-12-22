@@ -4,7 +4,7 @@ param([string]$Out, [ValidateSet('name', 'editor', 'union', 'battle')][string]$U
 # passo tocca un pulsante e attende che la schermata successiva sia riconosciuta dai
 # pixel (bench_lib.ps1, Step); se non cambia, ritocca. Firme (almeno due punti,
 # ricavate dagli screenshot):
-#   contratto     Accept rosso (1080,1000) + Decline arancione (600,990) + bianco (960,500)
+#   contratto     Accept rosso (1080,1000) + Decline arancione (600,990)
 #   nascita       Register rosso (820,715) + fondo blu (960,500)
 #   conferma      Register rosso (1080,815) + Edit arancione (600,815)
 #   download      Download rosso (1080,740) + Cancel arancione (600,740)
@@ -21,8 +21,10 @@ function Fail([string]$what) { LastRequests $Out 4; Status; throw "fermo a: $wha
 $sw = [Diagnostics.Stopwatch]::StartNew()
 
 Sh "logcat -c; rm -f /data/tombstones/*; am force-stop $PKG; monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1" | Out-Null
-$ok = (Step 40 1020 'contratto' @(@(1080, 1000), @(600, 990), @(960, 500)) {
-        param($c) (IsRed $c[0]) -and (IsOrange $c[1]) -and (IsBright $c[2]) } 120) -and
+# a slow PC takes some seconds to open the game: no tap before (Tap stops the script when the game is not running)
+for ($k = 0; $k -lt 30; $k++) { $script:AppSeen = [datetime]::MinValue; if (AppAlive) { break }; Start-Sleep 1 }
+$ok = (Step 40 1020 'contratto' @(@(1080, 1000), @(600, 990)) {
+        param($c) (IsRed $c[0]) -and (IsOrange $c[1]) } 120) -and
       (Step 1080 1000 'data di nascita' @(@(820, 715), @(960, 500)) {
         param($c) (IsRed $c[0]) -and $c[1][2] -gt 120 -and $c[1][0] -lt 40 }) -and
       (Step 820 715 'conferma data' @(@(1080, 815), @(600, 815)) {

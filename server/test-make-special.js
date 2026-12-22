@@ -1006,5 +1006,15 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
     + `entries per period ${[1, 2, 3, 4, 5].map((n) => live.filter((e) => e.periods.includes(n)).length).join('/')})`);
 } else console.log('(local master or private catalogue missing: real build skipped)');
 
+// I-441 (bug report 22-12, «Stroke of Midnight» with the Beast's Castle music): a world the Story reaches only after Quest 525 takes the
+// music of its own story quests, not the one of the fallback row
+{
+  const w3 = [[950, 31], [951, 32], [952, 32]].map(([id, m]) => ({ ...story, stageId: 20000 + id, id, worldId: 3, bgmField: m, bgmBattle: m + 100, bgmBoss: m + 200 }));
+  const r = ms.build(rules, catalogue, { ...master, stage: [{ ...story, bgmField: 11, bgmBattle: 111, bgmBoss: 211 }, ...w3] });
+  const music = (w) => r.stageRows.filter((x) => x.worldId === w).map((x) => [x.bgmField, x.bgmBattle, x.bgmBoss].join('/'));
+  check(music(3).length > 0 && music(3).every((m) => m === '32/132/232'), `world of the late story: its own music (${music(3)})`);
+  check(music(1).length > 0 && music(1).every((m) => m === '11/111/211'), `world of the early story: unchanged (${music(1)})`);
+}
+
 if (errors.length) { console.error(`test-make-special: FAIL\n- ${errors.join('\n- ')}`); process.exit(1); }
 console.log('test-make-special: OK');
