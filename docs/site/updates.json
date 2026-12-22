@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-22.1856",
+   "date": "2026-12-22T18:01Z",
+   "text": "**Download** 📥\n• A short network drop at «Tap Download» no longer closes the game.\n• **Also new today:** the biggest downloads are split into small parts, so if yours kept stopping, please try again.\n\nThanks to WayToTheDawn for the logs! 💙"
+  },
+  {
    "id": "2026-12-22.1833",
    "date": "2026-12-22T17:38Z",
    "text": "**First download** 📥\n• The biggest pieces of the game data (almost 1 GB each) are now downloaded in **small parts**. On some phones the game closed while downloading them, often around 40%: this should help. If your download kept stopping, please update and try again, and tell us if it still happens.\n• If you already have the game data, there is nothing to download again.\n\nThanks to Saffiro, Crevan and Ansam for the reports and logs! 💙"
