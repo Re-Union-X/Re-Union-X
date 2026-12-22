@@ -55,6 +55,23 @@ function makeKeybladeEvo(ctx) {
     return player.starlightKeybladeId || defaultId;
   }
 
+  // Full special gauge of a Keyblade ({userKeybladeId, keybladeId}) in internal units (10000 per gauge): its row's gauges +
+  // the «Max Gauges +N» traits of its deck's Medals (shuffleskill.ability) + the owned «SP ATK Gauge +1» passives, as the
+  // game shows it (bug report 22-12: the refill stopped at 15/17)
+  function fullGauge(k) {
+    const row = rowOf(k.keybladeId);
+    if (!row) return 0;
+    const ability = new Map(ctx.masterRows('shuffleskill').map((r) => [r.shuffleSkillId, r.ability || 0]));
+    let n = row.maxBurstGauge || 0;
+    for (const id of ctx.deckMedalIds ? ctx.deckMedalIds(k.userKeybladeId) : []) {
+      if (id > 0) for (const t of player.medalTraits?.[id] || []) n += ability.get(t.shuffleSkillId) || 0;
+    }
+    const gauge = new Map(ctx.masterRows('passive').map((r) => [r.passiveId, r.abilitygauge || 0]));
+    const set = new Map(ctx.masterRows('passiveSetting').map((r) => [r.passiveSettingId, r.passiveId]));
+    for (const id of ownedPassiveSettingIds()) n += gauge.get(set.get(id)) || 0;
+    return n * 10000;
+  }
+
   function setKeybladeId(userKeybladeId, keybladeId) {
     if (userKeybladeId === ctx.USER_KEYBLADE_ID) player.starlightKeybladeId = keybladeId;
     else {
@@ -94,8 +111,9 @@ function makeKeybladeEvo(ctx) {
       const kk = (player.keyblades || []).find((x) => x.userKeybladeId === id);
       // burst in unita' interne, 10000 per tacca (banco: 24000 = 2, 48068 = 4); confrontato
       // con maxBurstGauge in tacche la gauge finiva a 9 = 0 tacche
-      if (kk && kk.burst > next.maxBurstGauge * 10000) kk.burst = next.maxBurstGauge * 10000;
-      if (id === ctx.USER_KEYBLADE_ID && player.keybladeBurst > next.maxBurstGauge * 10000) player.keybladeBurst = next.maxBurstGauge * 10000;
+      const top = fullGauge({ userKeybladeId: id, keybladeId: next.keybladeId });
+      if (kk && kk.burst > top) kk.burst = top;
+      if (id === ctx.USER_KEYBLADE_ID && player.keybladeBurst > top) player.keybladeBurst = top;
       ctx.savePlayer();
       console.log(`  [keyblade] enhance ${row.name} (${row.keybladeId}) -> ${next.name} (${next.keybladeId})`
         + `${next.displayId !== row.displayId ? ', evoluzione (design ' + next.displayId + ')' : ''}`
@@ -125,12 +143,12 @@ function makeKeybladeEvo(ctx) {
     else if ((player.freeStone || 0) < cost) console.log(`  [keyblade] burst/max: jewel insufficienti (${player.freeStone || 0} < ${cost})`);
     else {
       player.freeStone -= cost;
-      const full = row.maxBurstGauge * 10000;
+      const full = fullGauge(k);
       const kk = (player.keyblades || []).find((x) => x.userKeybladeId === id);
       if (kk) kk.burst = full;
       else if (id === ctx.USER_KEYBLADE_ID) player.keybladeBurst = full;
       ctx.savePlayer();
-      console.log(`  [keyblade] burst/max ${row.name}: gauge ${row.maxBurstGauge} tacche (${full}), -${cost} jewel`);
+      console.log(`  [keyblade] burst/max ${row.name}: gauge ${full / 10000} tacche (${full}), -${cost} jewel`);
     }
     const out = ctx.userKeybladesData().find((x) => x.userKeybladeId === id);
     ctx.send(res, 200, { ret: ctx.ret(), userKeyblade: out || ctx.userKeybladesData()[0] });
@@ -366,7 +384,7 @@ function makeKeybladeEvo(ctx) {
 
   return {
     respondEnhance, respondBurstMax, respondSubslot, userKeybladeSubslotsData, subslotMaxNum, keybladeSubslotRate,
-    starlightKeybladeId, removeMedal, subslotRemovals, respondPassiveList, respondPassivePage,
+    fullGauge, starlightKeybladeId, removeMedal, subslotRemovals, respondPassiveList, respondPassivePage,
   };
 }
 

@@ -3090,9 +3090,9 @@ function respondApRecover(res) {
     player.ap = st.ap + maxAp();
     player.apTime = realNow();
     // «Fills special attack gauges of all Keyblades.» (testo del popup; dopo: «AP and special
-    // attack gauges are fully restored!»): gauge di ogni keyblade al massimo della sua riga
+    // attack gauges are fully restored!»): gauge di ogni keyblade al massimo (riga, trait del deck, passive)
     for (const k of ownedKeyblades()) {
-      const full = (masterRows('keyblade').find((r) => r.keybladeId === k.keybladeId)?.maxBurstGauge || 0) * 10000;
+      const full = kbEvo().fullGauge(k);
       if (k.userKeybladeId === USER_KEYBLADE_ID) player.keybladeBurst = full;
       else {
         const kk = player.keyblades.find((x) => x.userKeybladeId === k.userKeybladeId);
@@ -7170,6 +7170,7 @@ function kbEvo() {
   return kbEvoInstance ??= makeKeybladeEvo({
     ret, send, serverTime, masterRows, player, savePlayer, ownedKeyblades, userMedalList, stackedMedalList,
     userKeybladesData, userDecksData, userMaterialsData, userTitlesData, USER_KEYBLADE_ID,
+    deckMedalIds: (id) => sentKeybladeDeck(id), // full gauge: the traits of the active deck
     luxLevel: () => luxRankFor(player.lux), // condizioni Lux delle passive (PUT /passive/list)
   });
 }
