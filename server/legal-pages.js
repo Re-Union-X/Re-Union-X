@@ -144,4 +144,10 @@ function creditsPage() {
     + CREDITS_CSS + '</head><body>' + body + '</body></html>';
 }
 
-module.exports = { agreementPage, licensePage, helpPage, creditsPage, NOT_AFFILIATED, TESTERS };
+// links of the x3 menu to sites of the original service (Official Site, Official Twitter, The Road to KINGDOM HEARTS III)
+function closedPage() {
+  return page('<h1>Service no longer available</h1><p>This button opened a website or a video of the original game service, which closed in 2021.</p>'
+    + '<p>There is nothing to open here any more. Close this page to go back to the game.</p>');
+}
+
+module.exports = { closedPage, agreementPage, licensePage, helpPage, creditsPage, NOT_AFFILIATED, TESTERS };

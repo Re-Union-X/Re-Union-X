@@ -353,6 +353,7 @@ function route(url) {
   if (p === '/web/license') return 'licensepage';
   if (p === '/web/help') return 'helppage'; // Other > Help (I-110)
   if (p === '/web/credits') return 'creditspage'; // Other > Credits (I-112)
+  if (p === '/web/closed') return 'closedpage'; // x3 menu links of the original service (I-470)
   if (p.startsWith('/user/album/') && !p.startsWith('/user/album/challenge')) return 'album';
   if (p === '/user/sphere') return 'spherelist';
   if (p === '/user/sphere/update') return 'sphereupdate';
@@ -472,6 +473,9 @@ const LOGIN_LINKS = [
   'darkOdds', 'officialTwitterCustom',
 ];
 
+// x3 menu buttons to sites of the original service: with an empty link they did nothing (I-470)
+const CLOSED_LINKS = ['officialSite', 'officialTwitter', 'movie'];
+
 // "data" della risposta di login: almeno 4 stringhe
 // Base64 che il client si aspetta di 8, 32, 32 e 32
 // byte. Hanno l'aria di un seme e di tre chiavi da 256 bit. Il QUARTO e' la chiave
@@ -521,6 +525,7 @@ function respondLogin(res) {
   // Other > Help and Other > Credits: WebView on the links help and staff (server/legal-pages.js)
   body.help = `${SESSION_BASE.replace(/^https:/, 'http:')}/web/help`;
   body.staff = `${SESSION_BASE.replace(/^https:/, 'http:')}/web/credits`;
+  for (const k of CLOSED_LINKS) body[k] = `${SESSION_BASE.replace(/^https:/, 'http:')}/web/closed`;
   // Draw Odds dello Shop (pulsante su ogni piastra, link odds): il client
   // accoda il drawMedalTypeId della piastra all'url (banco 16-10: GET /web/gacha/odds9001), da qui la «/»
   body.odds = `${WEB_BASE}/web/gacha/odds/`;
@@ -7020,9 +7025,9 @@ function handler(scheme) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': buf.length });
         return res.end(buf);
       }
-      if (['agreementpage', 'licensepage', 'helppage', 'creditspage'].includes(kind)) {
+      if (['agreementpage', 'licensepage', 'helppage', 'creditspage', 'closedpage'].includes(kind)) {
         const buf = Buffer.from(withPhone({ agreementpage: legalPages.agreementPage, licensepage: legalPages.licensePage,
-          helppage: legalPages.helpPage, creditspage: legalPages.creditsPage }[kind]()), 'utf8');
+          helppage: legalPages.helpPage, creditspage: legalPages.creditsPage, closedpage: legalPages.closedPage }[kind]()), 'utf8');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': buf.length });
         return res.end(buf);
       }

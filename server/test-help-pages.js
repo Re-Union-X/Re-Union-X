@@ -28,5 +28,10 @@ const src = require('fs').readFileSync(require('path').join(__dirname, 'server.j
 check(/body\.help = `[^`]*\/web\/help`/.test(src) && /body\.staff = `[^`]*\/web\/credits`/.test(src), 'login links help/staff not served');
 check(src.includes("p === '/web/help'") && src.includes("p === '/web/credits'"), 'routes /web/help, /web/credits missing');
 
+// x3 menu: Official Site, Official Twitter and The Road to KH III did nothing with an empty link (Leytrx, 22-12; I-470)
+check(/no longer available/i.test(lp.closedPage()), 'closed service page');
+for (const k of ['officialSite', 'officialTwitter', 'movie']) check(new RegExp(`'${k}'`).test((/CLOSED_LINKS = \[([^\]]*)\]/.exec(src) || [])[1] || ''), `login link ${k} still empty`);
+check(src.includes("p === '/web/closed'") && /closedpage: legalPages\.closedPage/.test(src), 'route /web/closed missing');
+
 if (errors.length) { console.log(`ERRORS (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
 console.log('OK: help-pages');
