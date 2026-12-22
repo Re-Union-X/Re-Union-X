@@ -791,6 +791,9 @@ for (const b of bursts) {
 // burst di thethiny (data/burst.json, gia' in chiaro) dove la descrizione coincide
 const ORIG_BURST = process.env.KHUX_ORIG_BURST || 'D:\\Progetto_Restauro_KH_UX\\external\\thethiny_2026-10-13\\KHUx-Server\\data\\burst.json';
 const origBursts = fs.existsSync(ORIG_BURST) ? new Map(JSON.parse(fs.readFileSync(ORIG_BURST, 'utf8')).map((b) => [b.burstId, b])) : new Map();
+const targetStats = require('./burst-target').applyBurstTargets(medals, bursts,
+  (m) => ROBO_BY_ID.get(m.medalId >= 300000 ? m.medalId - 300000 : MEDAL_MAP[m.medalId]), origBursts);
+console.log(`special attack targets: ${targetStats.orig} rows from the originals, ${targetStats.robo} from Roboloid, split ${JSON.stringify(targetStats.split)}`);
 const buffStats = require('./burst-buffs').applyBurstBuffs(medals, bursts,
   (m) => ROBO_BY_ID.get(m.medalId >= 300000 ? m.medalId - 300000 : MEDAL_MAP[m.medalId]), origBursts);
 // danno fisso (fixed-damage.js): Beast, KH II Yuffie, ... damageType 2 come le righe di thethiny

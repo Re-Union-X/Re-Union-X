@@ -108,6 +108,8 @@ function assignSnMotions(bursts) {
   return changed;
 }
 
+const { targetCode } = require('./burst-target');
+
 function supernovaBursts(medalRows, burstRows, robo, buffFields) {
   const byBurst = new Map(burstRows.map((b) => [b.burstId, b]));
   const zero = (v) => (Array.isArray(v) ? v.map(zero) : typeof v === 'string' ? '' : 0);
@@ -122,7 +124,7 @@ function supernovaBursts(medalRows, burstRows, robo, buffFields) {
     if (!m) continue;
     const s = d.Supernova;
     const id = 4000000 + d.ID;
-    const target = /single/i.test(s.Target || '') ? 1 : 2;
+    const target = targetCode(s.Target) || 2; // 3 = random hits (22-12-2026)
     const power = Math.round((s.Multi || 100) * 10000);
     const motion = motionOf.get(s.Name);
     const row = Object.assign({}, blankRow, {

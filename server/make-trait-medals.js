@@ -89,7 +89,8 @@ function patch(masterDir, list = JSON.parse(fs.readFileSync(path.join(__dirname,
   const prevRows = new Map(all.filter(isTraitMedal).map((r) => [r.medalId, r]));
   const bursts = JSON.parse(fs.readFileSync(burstFile, 'utf8'));
   const byId = new Map(medals.map((r) => [r.medalId, r]));
-  const model = bursts.find((b) => b.burstId === byId.get(10095)?.burstId) || bursts.find((b) => b.target === 1);
+  const model = bursts.find((b) => b.burstId === byId.get(10095)?.burstId)
+    || bursts.find((b) => b.burstId === 10221) || bursts.find((b) => b.target === 1); // 10221 Sonic Blitz
   const want = lesserAttack(model);
   // animazione da 1 colpo come nel testo (burst-anim-fix.js; il modello ha l'animazione della sua medaglia)
   const animFix = require('./burst-anim-fix');

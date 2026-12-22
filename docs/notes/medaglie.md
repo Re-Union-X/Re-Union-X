@@ -83,6 +83,8 @@ attribute with name, gauge, target, description and multiplier from the khuxwiki
 109). 63 rows stay «Special Attack»; animations and effects are those of the template (Thunder
 Raid, Thundaga, Heaven's Sword) (ISSUES I-033).
 
+`target` (1 single, 2 all, 3 random) comes from the original rows, then from Roboloid (`server/burst-target.js`, I-451).
+
 <a id="grafica"></a>
 ## Graphics
 

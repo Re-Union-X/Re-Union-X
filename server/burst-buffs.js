@@ -42,7 +42,7 @@ function buffFields(ability, target) {
   let turns = 0;
   let attacks = 0;
   let guilt = 0;
-  const all = target === 2 ? 'All' : '';
+  const all = target === 2 || target === 3 ? 'All' : ''; // 3 = random hits: the debuff goes to every enemy, as «all»
   const dur = (v) => {
     if (v.DurationType === 'Turn') turns = Math.max(turns, v.DurationCount || 1);
     else if (v.DurationType === 'Attack') attacks = Math.max(attacks, v.DurationCount || 1);
