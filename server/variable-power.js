@@ -33,7 +33,7 @@
 //    Curve senza originale dello stesso tipo, ricostruite (resoconto curveReconstructed): 26/27 (S2 e x dal 27 di
 //    Zone of Ruin), 31 (come il 30), 37 (come 23/25), 39 e 41 (come il 40).
 // **Critical** (18 righe): nessun specialPowerType dedicato; il colpo critico usa criticalPower (moltiplicatore del
-// critico = critical, la probabilita', non si tocca): criticalPower = round(hi/lo·1e4), il tipo resta 1.
+// critico = critical, la probabilita', non si tocca): criticalPower = round(hi/lo·1e4); tipo 36 con sp1 0 (danno come il tipo 1, testo «x a - b»).
 // c. condizioni senza tipo noto: tipo 1, contate nel resoconto (unmapped).
 //
 // make-game-tables.js lo chiama dopo burstPowerFix; da solo corregge il master sul posto (idempotente):
@@ -106,8 +106,16 @@ function variablePower(bursts, opts) {
     const lo = Math.round(d.LowMulti * 10000), hi = Math.round(d.HighMulti * 10000);
     const row = { burstId: b.burstId, roboId: d.ID, condition: cond, low: d.LowMulti, high: d.HighMulti };
     if (cond === 'Critical') {
-      // il critico moltiplica il danno singolo (tipo 1): x lo normale, x hi critico
-      if (hi > lo) { b.criticalPower = Math.round(hi * 10000 / lo); st.critical++; } else st.unverifiedRows.push({ ...row, why: 'HighMulti <= LowMulti' });
+      // the critical multiplies the single damage: x lo normal, x hi critical. The text shows «x lo - hi» only for a type other than
+      // 1 / 2: type 36 (B + S1 when one enemy is left) with S1 = 0 leaves the damage as type 1 (Kun 22-12-2026)
+      if (hi > lo) {
+        const maxOf = (v) => Math.round(v * hi / lo);
+        b.criticalPower = Math.round(hi * 10000 / lo);
+        Object.assign(b, { specialPowerType: 36, sp1: 0, sp2: 0, displayMaxPower: maxOf(b.displayPower),
+          displayMaxPowerPerEnforce: dots(want, (i) => maxOf(b.displayPowerPerEnforce[i]), 0),
+          sp1PerEnforce: [0, 0, 0, 0, 0], sp2PerEnforce: [0, 0, 0, 0, 0] });
+        st.critical++;
+      } else st.unverifiedRows.push({ ...row, why: 'HighMulti <= LowMulti' });
       continue;
     }
     const type = typeOf(d);

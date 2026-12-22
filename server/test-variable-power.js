@@ -116,8 +116,12 @@ check(oneE.specialPowerType === 36 && oneE.sp1 === 13400 && oneE.sp2 === 0 && on
   `OneEnemy tipo 36 (flag): ${oneE.specialPowerType} ${oneE.sp1} ${oneE.sp2} ${oneE.displayMaxPowerPerEnforce}`);
 check(slot4.specialPowerType === 38 && slot4.sp2 === 30000 && slot4.sp1 === 11000 && JSON.stringify(slot4.sp2PerEnforce) === JSON.stringify([30000, 30000, 0, 0, 0]),
   `Slot4 tipo 38, sp2 30000: ${slot4.specialPowerType} ${slot4.sp1} ${slot4.sp2} ${slot4.sp2PerEnforce}`);
-check(crit.specialPowerType === 1 && crit.criticalPower === 25000 && crit.critical === cloud.critical && crit.displayMaxPower === 0,
-  `Critical: tipo 1, criticalPower hi/lo: ${crit.specialPowerType} ${crit.criticalPower} ${crit.critical}`);
+// Kun 22-12-2026: the text shows «x a - b» like the original; type 36 with sp1 0 adds nothing to the normal hit
+check(crit.specialPowerType === 36 && crit.sp1 === 0 && crit.sp2 === 0 && crit.basePower === 14800 && crit.criticalPower === 25000 && crit.critical === cloud.critical,
+  `Critical: type 36 without a bonus, criticalPower hi/lo: ${crit.specialPowerType} ${crit.sp1} ${crit.basePower} ${crit.criticalPower}`);
+check(crit.displayMaxPower === 37000 && crit.displayMaxPowerPerEnforce.slice(0, 3).join() === '37500,38000,38500',
+  `Critical: maximum shown: ${crit.displayMaxPower} ${crit.displayMaxPowerPerEnforce}`);
+check(crit.basePowerPerEnforce.slice(0, 3).join() === '15000,15200,15400' && crit.sp1PerEnforce.every((v) => !v), 'Critical: base per dot unchanged');
 check(drHP.specialPowerType === 5 && drHP.sp1 === 9000 && drHP.sp2 === 4000 && drHP.basePowerPerEnforce[4] === 23400 && drHP.displayMaxPowerPerEnforce[4] === 27400,
   `DrainsHP tipo 5: ${drHP.specialPowerType} ${drHP.sp1} ${drHP.sp2} ${drHP.displayMaxPowerPerEnforce}`);
 check(cyc.specialPowerType === 16 && cyc.sp1 === 1200 && cyc.sp2 === 30000 && blitz.specialPowerType === 16 && blitz.sp1 === 2400 && blitz.sp2 === 30000,
@@ -132,6 +136,7 @@ for (const b of nb) {
   const d = nr.get(b.burstId - 3000000), lo = Math.round(d.LowMulti * 1e4), hi = Math.round(d.HighMulti * 1e4), n = b.maxEnhanceCount;
   check(b.displayPowerPerEnforce[n - 1] === lo && b.displayMaxPowerPerEnforce[n - 1] === hi,
     `${b.burstId}: pallini pieni ${b.displayPowerPerEnforce[n - 1]} - ${b.displayMaxPowerPerEnforce[n - 1]} invece di ${lo} - ${hi}`);
+  if (b.criticalPower > 10000) continue;   // the critical is a ratio: its range is checked above
   check(b.displayMaxPower - b.displayPower === hi - lo &&
     [...Array(n).keys()].every((i) => b.displayMaxPowerPerEnforce[i] - b.displayPowerPerEnforce[i] === hi - lo), `${b.burstId}: divario costante`);
 }

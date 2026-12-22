@@ -65,7 +65,8 @@ function buffFields(ability, target) {
     else if (code === 'CriticalChance' && Number(v)) out.critical = Number(v) * 100;
     else if (/^Renew/.test(code)) {
       const kind = code === 'Renew' ? v : code.slice(5);
-      if (RENEW[kind] !== undefined) out.recurringAttribute = (out.recurringAttribute || 0) | (1 << RENEW[kind]);
+      if (kind === 'General') out.recurringAttribute = 7; // «Medals: SN Renew»: every attribute (SN++ - MoM Kairi)
+      else if (RENEW[kind] !== undefined) out.recurringAttribute = (out.recurringAttribute || 0) | (1 << RENEW[kind]);
       else skipped.push(code);
     } else skipped.push(code);
   }

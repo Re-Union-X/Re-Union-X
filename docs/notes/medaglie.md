@@ -909,7 +909,7 @@ equal to the test on a copy; copy of the before state in `D:\Progetto_Restauro_K
 changed (468 new variable + 18 Critical), displayPower and medal.json unchanged; rows with type > 2: 239 -> **707**.
 - Roboloid rows per type (642): 3: 11, 4: 146, 5: 7, 6: 12, 7: 39, 16: 8, 20: 2, 21: 2, 22: 7, 23: 52, 25: 14, 26: 6,
   27: 3, 28: 7, 30: 13, 31: 3, 36: 130, 37: 6, 38: 19 (Slot3 4, Slot4 6, Slot5 7, Slot6 2), 39: 69, 40: 66, 41: 20.
-  Plus 65 copied from thethiny (precedence), 18 Critical (criticalPower = round(hi/lo·1e4), type 1, `critical` = the
+  Plus 65 copied from thethiny (precedence), 18 Critical (criticalPower = round(hi/lo·1e4), type 1 until 22-12, then 36 with sp1 0 so that the range shows (I-460), `critical` = the
   probability untouched), 1 without condition (3002089) type 1.
 - Saturation (6, 7, 23, 25, 26, 27, 28, 37, 39, 40, 41): sp1 = (hi−lo)/(f(x_hi)−f(x_lo)) computed in rationals,
   base_i = lo_i − sp1·f(x_lo), max_i = lo_i + (hi−lo). Conventions [S2, x_lo, x_hi]: 6 [5,1,10], 7 [6,1,10],
