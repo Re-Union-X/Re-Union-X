@@ -445,8 +445,9 @@ function ret() {
     // master: la revisione della sessione (fissata a /system/login), non quella del momento: se una
     // scadenza passa a gioco aperto il client, vista una versionDat diversa, torna al titolo con
     // «Game data has been updated» (banco 16-10, docs/notes/server.md#orologio)
-    versionDat: sessionRevision(),
-    commonVersionDat: sessionRevision(),
+    // + 1 from the end of the tutorial to the next login (I-443, respondTutorialStatus)
+    versionDat: sessionRevision() + (player.tutorialTitle ? 1 : 0),
+    commonVersionDat: sessionRevision() + (player.tutorialTitle ? 1 : 0),
     // Dark Road resources (I-327): ours when the Dark pack is on disk (!= 10, the APK's: the client then downloads it); without
     // it the old value (Save User Data, I-018, benched with it)
     darkVersionRes: darkRes.revision() > darkRes.APK_REVISION ? darkRes.revision() : REVISION,
@@ -703,6 +704,7 @@ function startSession() {
   }
   if (player.created) freeApSession();
   if (player.created) jpVoiceSession();
+  delete player.tutorialTitle; // I-443: back from the title
   player.sessionRevision = masterRevisionNow();
   player.sessionRealMs = realNow();
   player.sessionPet = petUnlocked() ? 1 : 0; // I-329: the Spirit as the client builds it in the startup chain (petOn)
@@ -1282,6 +1284,14 @@ function respondTutorialStatus(res, req) {
   // restituisce, cosi' chi rientra riprende da li'.
   if (Number.isInteger(req?.phase) && req.phase !== player.tutorialPhase) {
     player.tutorialPhase = req.phase;
+    savePlayer();
+  }
+  // I-443: the session that creates the player never asks /pvp/keyblade (every later login does), so it has no PvP Keyblade
+  // list and the first Evolve (cost check of every deck) reads it and closes the game. From here to the next login ret()
+  // declares a newer master: closing «Bon Voyage!» the client goes back to the title by itself and loads everything. It also
+  // leaves the screen where MENU and the speech bubble ignored the taps (I-364) and opens the login bonus of the first day.
+  if (req?.phase === 1000 && req.isFinished === 1) {
+    player.tutorialTitle = true;
     savePlayer();
   }
   if (Number.isInteger(req?.popupFlag) && req.popupFlag > 0) {
