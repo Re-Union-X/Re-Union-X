@@ -86,7 +86,7 @@ if (fs.existsSync(path.join(MASTER, 'medal.json')) && fs.existsSync(path.join(MA
   const catalog = gd.loadCatalog(CAT);
   const B = (rid) => catalog.banners.find((b) => b.rowId === rid);
   const TWELVE = ['B0646', 'B0637', 'B0638', 'B0545', 'B0523', 'B0526', 'B0548', 'B0797', 'B0803', 'B0807', 'B0788', 'B0792'];
-  const OVER900 = [...TWELVE, 'B0678', 'B0771', 'B0778', 'B0781']; // 901-963 byte: corrette anche con i nomi, ma oltre la soglia
+  const OVER900 = [...TWELVE, 'B0663', 'B0678', 'B0771', 'B0778', 'B0781']; // 901-963 byte: corrette anche con i nomi, ma oltre la soglia
   const LABEL = { B0646: 'SN or higher Medal', B0637: 'SN or higher Medal', B0638: 'SN or higher Medal', B0678: 'SN or higher Medal',
     B0523: 'Medal that can be upgraded to Supernova+', B0526: 'Medal that can be upgraded to Supernova+', B0545: 'Medal that can be upgraded to Supernova+',
     B0548: 'Tier 8 or Tier 9 Medal that can be upgraded to Supernova+' };
@@ -96,8 +96,8 @@ if (fs.existsSync(path.join(MASTER, 'medal.json')) && fs.existsSync(path.join(MA
   const over = catalog.banners.filter((b) => bytes.get(b.rowId) > gacha.WARRANT_LIST_MAX).map((b) => b.rowId).sort();
   check(JSON.stringify(over) === JSON.stringify([...OVER900].sort()), `banner oltre 900: ${over.join(',')}`);
   for (const r of OVER900) {
-    const b = B(r), m = dmt.get(b.drawMedalTypeId), label = LABEL[r] || 'boosted SN++ Medal';
-    check(b.guarantee.pityLabel === label, `${r}: pityLabel ${b.guarantee.pityLabel}`);
+    const b = B(r), m = dmt.get(b.drawMedalTypeId), label = r === 'B0663' ? 'featured Medal' : LABEL[r] || 'boosted SN++ Medal'; // B0663: no pity_label, the fallback
+    check((b.guarantee.pityLabel || 'featured Medal') === label, `${r}: pityLabel ${b.guarantee.pityLabel}`);
     check(m && m.validComment === 1 && m.warrantDisplayOfTime === b.guarantee.pity && m.comment === mb.categoryComment(label), `${r}: riga del master ${m && [m.validComment, m.warrantDisplayOfTime, m.comment]}`);
   }
   check(dmt.get(10637).comment === 'A <important>SN or higher Medal</important> is guaranteed! Draws left: <important>%d</important>', 'B0637: comment della decisione');

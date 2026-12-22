@@ -76,11 +76,9 @@ const TITLE_FALLBACK = [14, 0, 5];
 // Training dummy (spec 7, Task 10): an enemy row copied from the Large Body (its look, no new graphics), the same HP at
 // every level, no exp/munny/lux. HP: the client keeps enemy HP as int64 (I-206: 979 Ephemer & Skuld are served at
 // 6.5e11); 9e14 is the largest round value whose x10000 (a client rate in ten-thousandths, as the heal of an attack
-// row) still fits an int64 and that a double holds exactly. Self heal: the original «Big Self Heal» row 2101 (Wibble
-// Wobble; attack + heal 3500, motion 1) as second skill, usable at any HP (skillRequire 2): with HP this large the
-// original condition (4, HP below a share) would never come true. Without row 2101 in the master: HP only.
+// row) still fits an int64 and that a double holds exactly. It only has the basic attack of the template: the
+// self heal it had (row 2101) was removed on 22-12 (owner: the dummy must not heal on its turn).
 const DUMMY_ENEMY_ID = 970007, DUMMY_TEMPLATE = 'Large Body', DUMMY_NAME = 'Training Dummy', DUMMY_HP = 900000000000000;
-const DUMMY_HEAL = 2101, DUMMY_HEAL_ODDS = 3000;
 // enemies of the training path A: the client adds up the Munny, EXP and Lux of the enemy rows by itself for
 // CONGRATULATIONS (bench 30-10: «Munny 131», nothing granted). Target: the original Shadow row 15001 (10001 with 0 Munny,
 // EXP and Lux; same HP and attack at Lv 1); the others: a copy of the Shadow 8xxxx row with these values at 0
@@ -242,12 +240,9 @@ function dummyRow(masterRows) {
   Object.assign(row, { enemyId: DUMMY_ENEMY_ID, name: DUMMY_NAME, flavor: DUMMY_FLAVOR });
   flat('hp', DUMMY_HP);
   for (const k of ['exp', 'money', 'raidPoint', 'lux']) flat(k, 0);
-  if ((masterRows.enemyAttack || []).some((a) => a.enemyAttackId === DUMMY_HEAL)) {
-    // first skill of the template (its basic attack) kept, the heal second; arrays keep their length
-    const two = (arr, v) => { const o = [...(arr || [0, 0])]; while (o.length < 2) o.push(0); o[1] = v; return o.map((x, i) => (i > 1 ? 0 : x)); };
-    Object.assign(row, { validSkill: 2, skillId: two(row.skillId, DUMMY_HEAL), skillRequire: two(row.skillRequire, 2),
-      skillRequireArg: two(row.skillRequireArg, 0), skillOdds: two(row.skillOdds, DUMMY_HEAL_ODDS) });
-  }
+  // only the first skill of the template (its basic attack); the arrays keep their length
+  row.validSkill = 1;
+  for (const k of ['skillId', 'skillRequire', 'skillRequireArg', 'skillOdds']) row[k] = (row[k] || [0]).map((x, i) => (i ? 0 : x));
   return row;
 }
 

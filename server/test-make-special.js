@@ -188,13 +188,11 @@ check(dummyRows.length === 2 && dmy.enemyId === ms.DUMMY_ENEMY_ID && dmy.name ==
 check(Array.isArray(dmy.hp) && dmy.hp.length === 5 && dmy.hp.every((v) => v === ms.DUMMY_HP) && ms.DUMMY_HP >= 6.5e11
   && ms.DUMMY_HP * 10000 < 2 ** 63 && Number.isSafeInteger(ms.DUMMY_HP), 'dummy HP: the same huge value at every level (int64, x10000 safe)');
 check(['exp', 'money', 'lux', 'raidPoint'].every((k) => dmy[k] && dmy[k].every((v) => v === 0)), 'dummy: no exp, munny, lux');
-check(dmy.validSkill === 2 && dmy.skillId[0] === 700 && dmy.skillId[1] === 2101 && dmy.skillRequire[1] === 2 && dmy.skillRequireArg[1] === 0,
-  'dummy: original Big Self Heal row 2101 attached (always usable)');
+check(dmy.validSkill === 1 && dmy.skillId[0] === 700 && dmy.skillId.slice(1).every((x) => x === 0) && dmy.skillOdds.slice(1).every((x) => x === 0),
+  'dummy: only the basic attack, no self heal (owner 22-12)');
 check(LARGE_BODY.hp[0] === 3784 && LARGE_BODY.skillId[1] === 701, 'the template row is not modified');
 check(index.catalog.dummyEnemyId === ms.DUMMY_ENEMY_ID && (index.catalog.rewardIds || []).join() === String(ms.CP_REWARD_ID), 'index catalog: dummy id and CP row');
 {
-  const noHeal = ms.build(rules, catalogue, { ...master, enemyAttack: [{ enemyAttackId: 700 }] }).enemyRows?.[0];
-  check(noHeal && noHeal.skillId.join() === '700,701' && noHeal.hp.every((v) => v === ms.DUMMY_HP), 'no heal row in the master: HP only');
   let threw = false;
   try { ms.build(rules, catalogue, { ...master, enemy: master.enemy.filter((e) => e.name !== 'Large Body') }); } catch { threw = true; }
   check(threw, 'no Large Body in the master: error');
@@ -1007,7 +1005,7 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
   const v2020 = all.index.entries.find((e) => e.key === 'vip-skill@2020-09-07').stages[0];
   check(v2020.room === "White Rabbit's House" && v2020.target === 'Gift Shadow' && v2020.wikiLv === 15 && !v2020.mapEnemies, "real build: VIP! Skill 2020 keeps White Rabbit's House LV 15");
   const rt = all.maps.find((m) => m.stageId === 970000), rd = all.enemyRows[0];
-  check(rt && rt.training && rt.chests.length === 5 && rd && rd.displayId === 7 && rd.skillId[1] === 2101, 'real build: training map with 5 CP chests, dummy with the heal');
+  check(rt && rt.training && rt.chests.length === 5 && rd && rd.displayId === 7 && rd.validSkill === 1 && !rd.skillId.includes(2101), 'real build: training map with 5 CP chests, dummy without the heal');
   check(!t('enemy').some((e) => e.enemyId === ms.DUMMY_ENEMY_ID && e.name !== 'Training Dummy'), 'real build: enemy id of the dummy free');
   console.log(`(real build: ${all.stageRows.length} stage, ${all.evStageRows.length} evStage, ${all.rewardRows.length} reward rows, ${all.maps.length} maps; `
     + `entries per period ${[1, 2, 3, 4, 5].map((n) => live.filter((e) => e.periods.includes(n)).length).join('/')})`);

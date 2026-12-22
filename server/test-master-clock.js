@@ -47,7 +47,9 @@ check(ms < 200, `respondMaster ${ms.toFixed(1)} ms con la cache`);
 // risorse: versionRes/darkVersionRes non seguono la revisione del master
 // (versionDat e le altre stanno nell'involucro ret() di ogni risposta, non in respondStatus)
 const st = call(t.respondMaster).ret;
-check(st.darkVersionRes === 117 && st.versionDat === rev, `status ${st.versionDat} ${st.darkVersionRes}`);
+// Dark Road: its own resource revision when the Dark files are here (dark-resource.js), else the fixed 117
+const dr = require('./dark-resource'), darkRev = dr.revision() > dr.APK_REVISION ? dr.revision() : 117;
+check(st.darkVersionRes === darkRev && st.versionDat === rev, `status ${st.versionDat} ${st.darkVersionRes}`);
 // la settimana dopo: nuova revisione, nuove scadenze
 at('2026-10-19T09:00:00Z');
 check(t.masterRevisionNow() === rev + 1, 'revisione +1 al lunedi');
