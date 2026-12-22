@@ -1049,11 +1049,18 @@ save_ui('Deck_Medal2.png', Image.merge('RGBA', (_ch[2], _ch[0], _ch[1], _ch[3]))
 print('img/ui/Deck_Mark_Uplight, Deck_Mark_Reverse, Deck_Medal1')# Pulsante Supernova della battaglia (SuperBurst_but di ActionMap_SuperBurst_SelectWindow): al posto
 # della bussola SBurst_but01/02 l'icona SN dei filtri della Medal List (SBurst_Icon1 JP, 112x112,
 # alpha diritta) ridotta a 80x80; premuto = la stessa scurita (decisione dell'utente, 15-10).
+# The JP icons say «SB» (Super Burst), the worldwide game «SN» (bug report 22-12): sn_icons.py; the same six drawings are the
+# badges of the Medals and of the filters (img/ui and cocostudio/publish)
 import private_tools  # noqa: E402  (local reference data folders, see private_tools.py)
+import sn_icons  # noqa: E402
 _jp_sn = private_tools.local_path('jp_data', 'cocostudio', 'publish', 'SBurst_Icon1.png')
 if os.path.exists(_jp_sn):
-    _sn = Image.open(_jp_sn).convert('RGBA').resize((80, 80), Image.LANCZOS)
-    save('SBurst_SN_but01.png', _sn)
+    for _n in (1, 2, 3):
+        _im = sn_icons.to_sn(Image.open(private_tools.local_path('jp_data', 'cocostudio', 'publish', 'SBurst_Icon%d.png' % _n)))
+        save('SBurst_Icon%d.png' % _n, _im)
+        save_ui('SBurst_Icon%d.png' % _n, _im)
+        save_ui('SBurst_Icon%dR.png' % _n, sn_icons.to_sn(Image.open(private_tools.local_path('jp_data', 'img', 'ui', 'SBurst_Icon%dR.png' % _n))))
+    _sn = sn_icons.to_sn(Image.open(_jp_sn)).resize((80, 80), Image.LANCZOS)
     _r, _g, _b, _a = _sn.split()
     _dk = [c.point(lambda v: v * 6 // 10) for c in (_r, _g, _b)]
     save('SBurst_SN_but02.png', Image.merge('RGBA', _dk + [_a]))

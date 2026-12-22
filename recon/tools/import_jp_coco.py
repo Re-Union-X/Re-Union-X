@@ -1006,15 +1006,9 @@ if os.path.isdir(_stamp_dir):
         _rel = 'talkstamp_%d.png' % _n
         if _rel in _stamps and 'img/stamp/' + _rel not in _served_all:
             writes.setdefault('img/stamp/' + _rel, ('jp', _stamps[_rel], None))
-# icone SN/SN+/SN++ della Supernova: img/ui/SBurst_Icon1..3 e ...R (il JP tiene le
-# non R in cocostudio/publish) e le texture del pannello assenti dalle risorse WW
+# Supernova badges SN/SN+/SN++ (SBurst_Icon1..3 and ...R): make_textures.py, with the worldwide «SN» lettering (sn_icons.py)
 _jp_pub = os.path.join(JP_ROOT, 'cocostudio', 'publish')
-for _n in (1, 2, 3):
-    for _name, _src in (('img/ui/SBurst_Icon%dR.png' % _n, os.path.join(JP_ROOT, 'img', 'ui', 'SBurst_Icon%dR.png' % _n)),
-                        ('img/ui/SBurst_Icon%d.png' % _n, os.path.join(_jp_pub, 'SBurst_Icon%d.png' % _n))):
-        if os.path.exists(_src) and _name not in _served_all:
-            writes.setdefault(_name, ('jp', _src, None))
-for _t in ('SBurst_Icon1.png', 'SBurst_Icon2.png', 'SBurst_Icon3.png', 'SBurst_Plate01re.png'):
+for _t in ('SBurst_Plate01re.png',):
     if os.path.exists(os.path.join(_jp_pub, _t)) and 'cocostudio/publish/' + _t not in _served_all:
         writes.setdefault(_t, ('jp', os.path.join(_jp_pub, _t), None))
 
