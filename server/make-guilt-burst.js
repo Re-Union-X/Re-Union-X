@@ -7,9 +7,9 @@
 //   l'attacco non si prepara. Le nostre tabelle hanno solo la 1 (slot vuoto). burstId 11 =
 //   la riga burst «11:ギルトボム» (Guilt Bomb, tutti i nemici, attributo 5) della 5.0.1.
 //   STR/DEF segnaposto (KHUX_GUILT_BURST_STR, default 5000).
-// - burst 11: animazioni lwf/burst/motion/abl_00011 ed effetto eff_00011 assenti dalle risorse:
-//   se mancano si usano quelle di Thundaga (10145 / 110145, tutti i nemici). Base intatta in
-//   burst_base.json.
+// - burst 11: animation lwf/burst/motion/abl_00011 and effect eff_00011, the original «Guilt Bomb» explosion. The 5.0.1
+//   resources lack them: they come from the WW 2018 container (I-447, recon/tools/originals.tsv). Without them the client gets
+//   those of Thundaga (10145 / 110145, all enemies). Base untouched in burst_base.json.
 // - shuffleskill 901 e 902: le legge senza controllo del null (crash all'avvio
 // della battaglia se mancano) e ne usa enemyKind/enemyKindRate come bonus contro
 //   un tipo di nemico: valori originali ignoti, 0 = nessun bonus.
@@ -44,7 +44,8 @@ function patch(dir) {
   const b11 = bursts.find((b) => b.burstId === 11);
   const namesPath = process.env.KHUX_RESOURCE_NAMES || 'D:\\Progetto_Restauro_KH_UX\\resource_data\\names_v4.tsv';
   const names = fs.existsSync(namesPath) ? fs.readFileSync(namesPath, 'utf8') : '';
-  const has = (p) => names.includes(p + '\t') || names.includes(p + '\n');
+  const originals = fs.readFileSync(path.join(__dirname, '..', 'recon', 'tools', 'originals.tsv'), 'utf8');
+  const has = (p) => names.includes(p + '\t') || names.includes(p + '\n') || originals.includes(`\n${p.slice(0, p.lastIndexOf('/') + 1)}\t`);
   const pad = (n) => String(n).padStart(5, '0');
   const served = (b) => has(`lwf/burst/motion/abl_${pad(b.motionId)}/abl_${pad(b.motionId)}.lwf`)
     && has(`lwf/burst/effect/eff_${pad(b.effectId % 100000)}/eff_${pad(b.effectId % 100000)}.lwf`);
@@ -53,6 +54,12 @@ function patch(dir) {
     bursts.push(Object.assign({}, tpl, { burstId: 11, name: 'Burst', description: 'Burst', gauge: 0, attribute: 5 }));
     write('burst', bursts);
     out.push('burst 11 (da 10141)');
+  } else if (served({ motionId: 11, effectId: 100011 })) {
+    if (b11.motionId !== 11 || b11.effectId !== 100011) {
+      Object.assign(b11, { motionId: 11, effectId: 100011 });
+      write('burst', bursts);
+      out.push('burst 11 -> original animation');
+    }
   } else if (names && !served(b11)) {
     Object.assign(b11, { motionId: 10145, effectId: 110145 });
     write('burst', bursts);

@@ -26332,3 +26332,8 @@ lwf/burst/effect/eff_11226/	loc	relux/lwf/burst/effect/eff_11226/
 audio/504015073.akb	loc	=relux/audio/504015073.akb
 audio/504050003.akb	loc	=relux/audio/504050003.akb
 img/medal/Medal_S_0.png	loc	=relux/img/medal/Medal_S_0.png	# I-428 WW original Album «not collected» medal (2018 container record; missing, recycled Album cells kept the old medal)
+
+# I-447 the original Nova explosion (Guilt Bomb; the JP copy lacks 7 textures, the WW 2018 one is complete) and its sound
+lwf/burst/motion/abl_00011/	loc	relux/lwf/burst/motion/abl_00011/
+lwf/burst/effect/eff_00011/	loc	relux/lwf/burst/effect/eff_00011/
+audio/503000001.akb	jp

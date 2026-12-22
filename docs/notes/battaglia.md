@@ -104,8 +104,8 @@ enemies with power from the Burst level (introduced in 1.40; khux-guides.tumblr.
 - **Master rows** (`server/make-guilt-burst.js`, idempotent, also called by
   `make-game-tables.js` and `make-moogleshop.js`): medal 2 «Burst» (copy of 1, STR/DEF 5000
   placeholder `KHUX_GUILT_BURST_STR`, burstId 11); burst 11 = «11:ギルトボム» (Guilt Bomb, all
-  enemies) from 5.0.1, with animations `abl_00011`/`eff_00011` missing -> those of Thundaga
-  (10145/110145); shuffleskill 901/902 (enemyKind 1/2, bonus 0, icons 60/61). Master rev. +1.
+  enemies) from 5.0.1, with its original animations `abl_00011`/`eff_00011` from the WW 2018 container (I-447;
+  before 22-12 a stand-in, Thundaga 10145/110145, still used by the pet Blast); shuffleskill 901/902 (enemyKind 1/2, bonus 0, icons 60/61). Master rev. +1.
 - **Level** (`server/guilt-burst.js`): +`addGuiltBurstLv` (medal row; in the tables 0 ->
   1) at the first guilt of each medal, +`addGuiltBurstLvMax` (0 -> 5) at the first maximum
   guilt. The guilt is the copy's real guilt (`userMedal.guiltFactor`, from the Level Up, [guilt](guilt.md)):

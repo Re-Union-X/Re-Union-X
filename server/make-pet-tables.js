@@ -263,7 +263,7 @@ function patchBlast(dir) {
   const zeroBuffs = Object.fromEntries(Object.keys(b11).filter((k) => /^(de)?buf|^resetBuf|^resetDebuf|^cure|^heal|^recovery/.test(k)).map((k) => [k, 0]));
   const medalRows = BLAST.map((b) => ({ ...m2, medalId: b.medalId, name: b.name, flavor: b.name, advantage: b.name,
     attack: 1, maxAttack: 1, defense: 1, maxDefense: 1, addPetPt: 0, burstId: b.burstId, shuffleSkillGroupId: b.medalId }));
-  const burstRows = BLAST.map((b) => ({ ...b11, ...zeroBuffs, burstId: b.burstId, name: b.name,
+  const burstRows = BLAST.map((b) => ({ ...b11, ...zeroBuffs, motionId: 10145, effectId: 110145, burstId: b.burstId, name: b.name,
     description: `Deals ${b.damage.toLocaleString('en-US')} damage.`, maxEnhanceCount: 0, attribute: 0, target: 2, hitCount: 1,
     gauge: 0, critical: 0, criticalPower: 10000, damageType: 2, specialPowerType: 2, basePower: 0,
     basePowerPerEnforce: [1, 1, 1, 1, 1], sp1: b.damage * 10000, sp2: 0, sp1PerEnforce: [0, 0, 0, 0, 0],
