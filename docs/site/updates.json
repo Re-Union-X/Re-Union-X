@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-22.1300",
+   "date": "2026-12-22T12:14Z",
+   "text": "**Crashes fixed** 🛠️\n• **New games:** the first Evolve no longer closes the game. When the tutorial ends the game goes back to the title screen once: just tap KHUX START again, your progress is safe. You also get your first login bonus right away.\n• **Union Cross:** chat phrases no longer close the game.\n• The blank «No. 0» Medal that closed the game when used or sold is gone, also from existing saves.\n\n**Medals** 🏅\n• **Imitation Medals** now copy the other Medal's Special Attack, and the «Imitation» filter of the Medal List works.\n• **Music:** Illustrated Xion [EX], the five Foretellers [EX], HD King Mickey, HD King Mickey [EX] and Dual Wield Roxas [EX] play their own tracks, and 10 Supernova Medals that were silent have their music.\n• The vortex behind Special Attacks with Guilt is back for Tier 9 and 10 Medals, and so is the Guard Break effect.\n\n**Events** 🎵\n• «Stroke of Midnight» and «Fairy Stars» play the music of their own world.\n• **Nova** has its original blast again (it was a Thundaga stand-in).\n• **Skill EXP** and the VIP «Level Up Skills!» quests really level up skills: 1,800 skill EXP per run.\n• **5★ Evolve Medals: Speed** drops three times as many Medals (it gave fewer than its 4★ quest).\n• **Special Catalog:** every card now opens the version of the quest it shows (Balloon Olaf & Sven no longer opens Balloon Roxas).\n\nThanks to boondocksfan17, QuasarDuelist, Takaushi, Raian, Xion Fan, MonochromeDreamer, John, Sheriff Snorlax, Frank, FishyYoshi, Kholtastrophe, Vexkin, Lucerna, Eringard, AuraMix, Cookie, DayLight, Wildchild and χDespair for the reports! 💙"
+  },
+  {
    "id": "2026-12-21.2237",
    "date": "2026-12-21T21:48Z",
    "text": "**Slow PCs and emulators** 🐢\n• On a very slow device the game data download no longer gives up after 8 seconds: it now waits up to 20 seconds for the download address. Thanks WayToTheDawn for the logs!"
