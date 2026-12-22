@@ -82,10 +82,11 @@
   3001865,
   3001970
  ],
- "remapNote": "Medals whose JP special had a dedicated voiced animation that the worldwide game never used (it served them another medal's animation): with the option on, their burst rows take the JP animation's copy (motion + 20000). Evidence (10-12-2026): exact audio match of the JP voice (5030xxxx7) with Roboloid's KHUX voice box (roboloid.github.io/khux/music?voice=true, pointed out by dc__strawhat) and the same knockback count as the row's hitCount. «deduced»: the Supernova+/SN+ twin of a matched Supernova/SN medal (same served animation and hits).",
+ "remapNote": "Medals whose JP special had a dedicated voiced animation that the worldwide game never used (it served them another medal's animation): with the option on, their burst rows take the JP animation's copy (motion + 20000). Evidence (10-12-2026): exact audio match of the JP voice (5030xxxx7) with Roboloid's KHUX voice box (roboloid.github.io/khux/music?voice=true, pointed out by dc__strawhat) and the same knockback count as the row's hitCount. «deduced»: the Supernova+/SN+ twin of a matched Supernova/SN medal (same served animation and hits). «donor» (22-12-2026, I-458): the worldwide animation that holds the textures the JP 4.3.1 dump lost as duplicates (same texture table; the textures still in both are the same pictures; on every row checked it is also the motion the worldwide game gave that medal).",
  "remap": [
   {
    "motion": 11166,
+   "donor": 10416,
    "medal": "Illustrated Terra A",
    "bursts": [
     3000595
@@ -93,6 +94,7 @@
   },
   {
    "motion": 11176,
+   "donor": 10316,
    "medal": "Illustrated Sephiroth",
    "bursts": [
     3000682,
@@ -101,6 +103,7 @@
   },
   {
    "motion": 11186,
+   "donor": 10926,
    "medal": "Illustrated King Mickey",
    "bursts": [
     3000714,
@@ -109,6 +112,7 @@
   },
   {
    "motion": 11196,
+   "donor": 10556,
    "medal": "Maleficent A",
    "bursts": [
     3000739,
@@ -117,6 +121,7 @@
   },
   {
    "motion": 11206,
+   "donor": 10606,
    "medal": "HD Sora",
    "bursts": [
     3000741,
@@ -125,6 +130,7 @@
   },
   {
    "motion": 11216,
+   "donor": 10916,
    "medal": "HD Riku",
    "bursts": [
     3000743,
@@ -133,6 +139,7 @@
   },
   {
    "motion": 11236,
+   "donor": 10726,
    "medal": "Illustrated Xion",
    "bursts": [
     3000765,
@@ -141,6 +148,7 @@
   },
   {
    "motion": 11246,
+   "donor": 11106,
    "medal": "HD Axel",
    "bursts": [
     3000770,
@@ -149,6 +157,7 @@
   },
   {
    "motion": 11256,
+   "donor": 10586,
    "medal": "Casual Roxas",
    "bursts": [
     3000774,
@@ -157,6 +166,7 @@
   },
   {
    "motion": 11306,
+   "donor": 11126,
    "medal": "Illustrated Sora B",
    "bursts": [
     3000842,
@@ -165,6 +175,7 @@
   },
   {
    "motion": 11326,
+   "donor": 11016,
    "medal": "Illustrated Riku B",
    "bursts": [
     3000853,
@@ -173,6 +184,7 @@
   },
   {
    "motion": 12626,
+   "donor": 12236,
    "medal": "KH II Kairi [EX+]",
    "bursts": [
     3001515,
@@ -181,6 +193,7 @@
   },
   {
    "motion": 12636,
+   "donor": 12326,
    "medal": "Xion [EX+]",
    "bursts": [
     3001525,
@@ -189,6 +202,7 @@
   },
   {
    "motion": 12676,
+   "donor": 15011,
    "medal": "Namine [EX+]",
    "bursts": [
     3001567,
@@ -197,6 +211,7 @@
   },
   {
    "motion": 12706,
+   "donor": 12586,
    "medal": "HD Aced [EX+]",
    "bursts": [
     3001597
@@ -204,6 +219,7 @@
   },
   {
    "motion": 12716,
+   "donor": 12586,
    "medal": "HD Gula [EX+]",
    "bursts": [
     3001598
@@ -211,6 +227,7 @@
   },
   {
    "motion": 13036,
+   "donor": 12416,
    "medal": "Supernova - HD Aqua",
    "bursts": [
     3001671
@@ -218,6 +235,7 @@
   },
   {
    "motion": 13036,
+   "donor": 12416,
    "medal": "Supernova+ - HD Aqua",
    "bursts": [
     3001672
@@ -226,6 +244,7 @@
   },
   {
    "motion": 13046,
+   "donor": 12416,
    "medal": "Supernova - HD Terra",
    "bursts": [
     3001667
@@ -233,6 +252,7 @@
   },
   {
    "motion": 13046,
+   "donor": 12416,
    "medal": "Supernova+ - HD Terra",
    "bursts": [
     3001668
@@ -241,6 +261,7 @@
   },
   {
    "motion": 13056,
+   "donor": 12416,
    "medal": "Supernova - HD Ventus",
    "bursts": [
     3001669
@@ -248,6 +269,7 @@
   },
   {
    "motion": 13056,
+   "donor": 12416,
    "medal": "Supernova+ - HD Ventus",
    "bursts": [
     3001670
@@ -256,6 +278,7 @@
   },
   {
    "motion": 13236,
+   "donor": 10586,
    "medal": "Roxas [+]",
    "bursts": [
     3001782,
@@ -264,11 +287,13 @@
   },
   {
    "motion": 13436,
+   "donor": 13176,
    "medal": "Supernova - KH III Roxas",
    "bursts": []
   },
   {
    "motion": 13506,
+   "donor": 12236,
    "medal": "SN - KH III Kairi B",
    "bursts": [
     3001862
@@ -276,6 +301,7 @@
   },
   {
    "motion": 13506,
+   "donor": 12236,
    "medal": "SN+ - KH III Kairi B",
    "bursts": [
     3001863
@@ -284,6 +310,7 @@
   },
   {
    "motion": 13516,
+   "donor": 12236,
    "medal": "SN - KH III Xion A",
    "bursts": [
     3001864
@@ -291,6 +318,7 @@
   },
   {
    "motion": 13516,
+   "donor": 12236,
    "medal": "SN+ - KH III Xion A",
    "bursts": [
     3001865
@@ -299,6 +327,7 @@
   },
   {
    "motion": 13526,
+   "donor": 12416,
    "medal": "SN - KH III Aqua",
    "bursts": [
     3001866
@@ -306,6 +335,7 @@
   },
   {
    "motion": 13526,
+   "donor": 12416,
    "medal": "SN+ - KH III Aqua",
    "bursts": [
     3001867
@@ -314,6 +344,7 @@
   },
   {
    "motion": 13556,
+   "donor": 11056,
    "medal": "SN - Ultimate Form Sora",
    "bursts": [
     3001872
@@ -321,6 +352,7 @@
   },
   {
    "motion": 13556,
+   "donor": 11056,
    "medal": "SN+ - Ultimate Form Sora",
    "bursts": [
     3001873
@@ -329,6 +361,7 @@
   },
   {
    "motion": 13796,
+   "donor": 12426,
    "medal": "SN++ - KH Sephiroth Dissidia",
    "bursts": [
     3001928
@@ -336,6 +369,7 @@
   },
   {
    "motion": 13806,
+   "donor": 10666,
    "medal": "SN+ - KH Cloud Dissidia",
    "bursts": [
     3001890
@@ -343,6 +377,7 @@
   },
   {
    "motion": 13816,
+   "donor": 10306,
    "medal": "SN+ - KH Leon Dissidia",
    "bursts": [
     3001891
@@ -357,6 +392,7 @@
   },
   {
    "motion": 13966,
+   "donor": 12726,
    "medal": "SN++ - FF7R Sephiroth",
    "bursts": [
     3001967
@@ -364,11 +400,13 @@
   },
   {
    "motion": 13976,
+   "donor": 13186,
    "medal": "SN++ - Key Art #23",
    "bursts": []
   },
   {
    "motion": 13986,
+   "donor": 12836,
    "medal": "SN++ - FF7R Tifa",
    "bursts": [
     3001968
@@ -376,6 +414,7 @@
   },
   {
    "motion": 13996,
+   "donor": 11796,
    "medal": "SN++ - FF7R Aerith",
    "bursts": [
     3001965
@@ -383,21 +422,25 @@
   },
   {
    "motion": 14006,
+   "donor": 13386,
    "medal": "SN++ - Illus. KH III Sora",
    "bursts": []
   },
   {
    "motion": 14016,
+   "donor": 13916,
    "medal": "SN++ - Illus. KH III Riku",
    "bursts": []
   },
   {
    "motion": 14026,
+   "donor": 13486,
    "medal": "SN++ - Illus. KH III Kairi",
    "bursts": []
   },
   {
    "motion": 14036,
+   "donor": 11946,
    "medal": "SN++ - KH II Sephiroth",
    "bursts": [
     3002056
@@ -405,6 +448,7 @@
   },
   {
    "motion": 14046,
+   "donor": 11876,
    "medal": "SN++ - KH II Cloud",
    "bursts": [
     3002057
@@ -412,6 +456,7 @@
   },
   {
    "motion": 14056,
+   "donor": 10536,
    "medal": "SN++ - Axel B",
    "bursts": [
     3002074
@@ -419,6 +464,7 @@
   },
   {
    "motion": 14066,
+   "donor": 10296,
    "medal": "SN++ - Roxas",
    "bursts": [
     3002075
@@ -426,6 +472,7 @@
   },
   {
    "motion": 14076,
+   "donor": 10756,
    "medal": "SN++ - Xion",
    "bursts": [
     3002076
@@ -433,6 +480,7 @@
   },
   {
    "motion": 31086,
+   "donor": 15011,
    "medal": "Illustrated Kairi",
    "bursts": [
     3000698,
