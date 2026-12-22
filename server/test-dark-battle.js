@@ -18,6 +18,7 @@ w('darkEnemyDropList', [{ rewardDropId: 100, tableId: 1, rewardType: 301, itemId
 w('darkWorldStage', []); w('darkPlayer', [{ lv: 1, needBp: 0, hp: 0, attack: 0, defense: 0, magicAttack: 0, magicDefense: 0 },
   { lv: 2, needBp: 5, hp: 10, attack: 3, defense: 0, magicAttack: 0, magicDefense: 0 }]);
 w('darkItemshop', [{ itemshopId: 30001, itemType: 201, itemId: 1001, itemNum: 1, benefitId: 0, payType: 11, price: 2, count: 1 },
+  { itemshopId: 30002, itemType: 301, itemId: 55, itemNum: 1, benefitId: 0, payType: 11, price: 2, count: 1 },
   { itemshopId: 30009, itemType: 201, itemId: 1009, itemNum: 1, benefitId: 0, payType: 11, price: 2 }]);
 w('darkBook', [{ bookId: 1001, category: 1, targetId: 70, validRank: 2, rankNum: [1, 10], rewardType: [231, 231], rewardId: [2, 1], rewardNum: [1, 1] },
   { bookId: 3001, category: 2, targetId: 1001, validRank: 2, rankNum: [1, 3], rewardType: [231, 231], rewardId: [1, 3], rewardNum: [1, 1] }]);
@@ -59,7 +60,20 @@ const eq = b.respond('PUT', '/dark/material/equip', { darkUserMaterialEquips: [{
 assert.deepStrictEqual(eq.darkUserMaterialEquips[0].darkUserMaterialEquipSlots.map((x) => x.userMaterialId), [0, 2, 0, 0, 0], 'owned accessory equipped, unknown id dropped, always 5 slots');
 d.asset.bp = 100;
 assert.strictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30001, num: 1 }, ctx).darkRewardItems.length, 1, 'limited row: one left');
-assert.deepStrictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30001, num: 1 }, ctx).darkRewardItems, [], 'limited row: sold out');
+// a card can always reach the cap (Train, 22-12: ten copies of a new card stopped at +9): one more copy when the card was not a start card
+{
+  const it = { itemshopId: 1, itemType: 201, itemId: 7, itemNum: 1, count: 10 };
+  const left = (enh, bought) => b.shopLeft(it, { cards: enh === null ? [] : [{ cardId: 7, enhanceCount: enh }], shopBought: { 1: bought } }, 10);
+  assert.strictEqual(left(null, 0), 11, 'card not owned: the first copy makes it +0');
+  assert.strictEqual(left(9, 10), 1, 'ten copies bought, +9: one left');
+  assert.strictEqual(left(0, 0), 10, 'start card +0');
+  assert.strictEqual(left(10, 11), 0, 'at the cap');
+  assert.strictEqual(b.shopLeft({ itemshopId: 2, itemType: 301, count: 3 }, { cards: [], shopBought: { 2: 1 } }, 10), 2, 'other limited rows as before');
+  assert.strictEqual(b.shopLeft({ itemshopId: 3, itemType: 301, count: 0 }, { cards: [] }, 10), Infinity, 'no limit');
+}
+assert.deepStrictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30002, num: 2 }, ctx).darkRewardItems, [], 'limited material row: two of one refused');
+b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30002, num: 1 }, ctx);
+assert.deepStrictEqual(b.respond('POST', '/dark/itemshop/buy', { itemshopId: 30002, num: 1 }, ctx).darkRewardItems, [], 'limited row: sold out');
 assert.strictEqual(d.cards.find((x) => x.cardId === 1001).enhanceCount, 1, 'owned card bought: enhance + 1');
 b.respond('PUT', '/dark/book', {}, ctx); assert.strictEqual(b.respond('GET', '/dark/notice', {}, ctx).darkUserNotice.bookRewardFlag, 0, 'no new rank: no Album badge');
 assert.strictEqual(b.respond('GET', '/dark/notice', {}, ctx).darkUserNotice.isBookUpdate, 1, 'Album always reloads (no cached rank popup)');

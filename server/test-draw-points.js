@@ -126,6 +126,16 @@ quiet(() => { t.grantItem(37, 0, 2); t.grantItem(38, 0, 1); t.grantItem(39, 0, 3
   sell(give(T5.medalId));
   check(album().some((m) => m.medalId === T5.medalId), 'Album: a Medal sold just now stays');
   check(JSON.parse(fs.readFileSync(SAVE, 'utf8')).albumSeen?.[T5.medalId] !== undefined, 'Album: albumSeen saved');
+  // Album (GitHub issue 7, 22-12): an evolved Medal keeps every rank it had in the Album, evolutions made before the fix too
+  const rows = t.masterRows('medal'), byId = new Map(rows.map((r) => [r.medalId, r]));
+  const seen = new Set(album().map((m) => m.medalId));
+  const a = rows.find((r) => r.validEvolve && byId.get(r.evolveId)?.validEvolve && byId.get(byId.get(r.evolveId).evolveId) &&
+    ![r.medalId, r.evolveId, byId.get(r.evolveId).evolveId].some((x) => seen.has(x)));
+  const b = byId.get(a.evolveId), c = byId.get(b.evolveId);
+  const uid = give(a.medalId);
+  (p.medalState ||= {})[uid] = { ...(p.medalState[uid] || {}), medalId: c.medalId, level: 1, exp: 0 };
+  const now = new Set(album().map((m) => m.medalId));
+  check([a, b, c].every((r) => now.has(r.medalId)), `Album: ${a.name} evolved twice stays with its three ranks (${[a, b, c].map((r) => now.has(r.medalId))})`);
 }
 
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ${errors.join('\n  ')}`); process.exit(1); }

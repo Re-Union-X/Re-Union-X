@@ -1099,6 +1099,8 @@ require('./make-pet-tables').patch(OUT);
 require('./make-skill-table').patch(OUT);
 // Base buff: addBase* della tabella burst dalle descrizioni «Medal STR/DEF ±N» (make-base-buff.js, I-155)
 require('./make-base-buff').patch(OUT);
+// effects missing in rows with the original text, from the 2021 table (burst-effects-2021.js, I-466)
+require('./burst-effects-2021').patch(OUT);
 // Renumbered medals (I-225, medal-renumber.js): the ids ending in 2/4 whose cut-in row id-1 is another medal take
 // medal_renumber.json's id from here on (the patches below see the new ids; the banner catalogue is mapped when read)
 const medalRenumber = require('./medal-renumber');

@@ -4477,6 +4477,17 @@ function levelHp(lv = 1) {
 function albumMedalList() {
   const st = player.medalState || {};
   const all = [...startingInventory().medals, ...(player.medals || [])].map((m) => ({ ...m, ...(st[m.userMedalId] || {}) }));
+  // GitHub issue 7 (22-12): Evolve writes the new medalId in medalState, the Medal as first obtained stays in player.medals:
+  // every rank on the evolveId path from that one to the present one was owned
+  const rows = new Map(masterRows('medal').map((r) => [r.medalId, r]));
+  for (const m of [...startingInventory().medals, ...(player.medals || [])]) {
+    const now = st[m.userMedalId]?.medalId;
+    if (!now || now === m.medalId) continue;
+    const path = [];
+    let id = m.medalId;
+    while (id && id !== now && !path.includes(id)) { path.push(id); id = rows.get(id)?.validEvolve ? rows.get(id).evolveId : 0; }
+    if (id === now) for (const x of path) all.push({ medalId: x, guiltFactor: x === m.medalId ? m.guiltFactor || 0 : 0 });
+  }
   for (const [id, f] of Object.entries(player.albumSeen || {})) all.push({ medalId: Number(id), guiltFactor: f });
   return all;
 }

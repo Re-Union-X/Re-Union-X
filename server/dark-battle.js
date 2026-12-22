@@ -70,6 +70,15 @@ function status(level, d) {
   return st;
 }
 
+// copies of a shop row still on sale. Cards (22-12, Train): the first copy makes the card +0, so the ten of the row stopped a
+// card that is not a start card at +9; what is left is what the card needs to reach the cap (the offline original counts no limit)
+function shopLeft(it, d, cap = misc(10402, 10)) {
+  if (!it || !it.count) return Infinity;
+  if (it.itemType !== 201) return Math.max(0, it.count - ((d.shopBought || {})[it.itemshopId] || 0));
+  const c = (d.cards || []).find((x) => x.cardId === it.itemId);
+  return c ? Math.max(0, cap - c.enhanceCount) : cap + 1;
+}
+
 // a card gained (shop 287, drops 201): owned -> enhance + n (cap misc 10402), new -> enhance n - 1
 function addCard(d, cardId, n, now) {
   const cap = misc(10402, 10);
@@ -260,7 +269,7 @@ function respond(m, p, b, ctx, rnd = Math.random) {
     const n = Math.max(1, Number(b && (b.number || b.num || b.buyNum || b.count)) || 1);
     const rewards = [];
     d.shopBought = d.shopBought || {};
-    const left = it && it.count ? it.count - (d.shopBought[it.itemshopId] || 0) : Infinity;   // limited rows (count > 0)
+    const left = shopLeft(it, d);
     if (it && it.payType === 11 && n <= left && d.asset.bp >= it.price * n) {
       d.asset.bp -= it.price * n;
       if (it.count) d.shopBought[it.itemshopId] = (d.shopBought[it.itemshopId] || 0) + n;
@@ -322,4 +331,4 @@ function respond(m, p, b, ctx, rnd = Math.random) {
   return null;
 }
 
-module.exports = { respond, state, status, playableOpen, encounters, rollDrop, bookCounts, addCard };
+module.exports = { respond, state, status, playableOpen, encounters, rollDrop, bookCounts, addCard, shopLeft };
