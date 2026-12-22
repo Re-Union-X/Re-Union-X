@@ -1608,7 +1608,7 @@ function respondAvatarUpdate(res, body) {
 
 // The default avatar parts every player owns, both genders (I-263, 15-11): khuxwiki «Avatar Parts», «Obtained: Default» = the
 // clothes Sporty Blue/Yellow, Cool Black/Red (M), Action Pink/Black, Cosmic Sky/Amber (F) with their gloves, the hairstyles Short,
-// Faux Hawk, Layered (M), Asymmetrical, Layered Bob, Chignon Bun (F); faces (type 4, the status 1 rows: the others never served),
+// Faux Hawk, Layered (M), Asymmetrical, Layered Bob, Chignon Bun (F); faces (type 4: all 18 per gender, those with status 0 too, as the character creation offers them; I-471),
 // skin colors (type 5) and hair colors (type 6) were all free choices (khuxwiki changelog: «New facial expressions and skin colors
 // have been added» for everyone).
 const AVATAR_DEFAULT_IDS = [1, 2, 7, 8, 11, 12, 13, 14, 109001, 109002, 109007, 109008, 109011, 109012, 109013, 109014,
@@ -1617,7 +1617,7 @@ function avatarDefaultIds() {
   const rows = masterRows('avatarParts');
   const have = new Set(rows.map((r) => r.avatarPartsId));
   return [...AVATAR_DEFAULT_IDS.filter((id) => have.has(id)),
-    ...rows.filter((r) => (r.partsType === 4 && r.status === 1) || r.partsType === 5 || r.partsType === 6).map((r) => r.avatarPartsId)];
+    ...rows.filter((r) => r.partsType === 4 || r.partsType === 5 || r.partsType === 6).map((r) => r.avatarPartsId)];
 }
 
 // the moment a part is earned (real ms), once: userAvatarPartsData sends it as getDatetime
