@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-22.2336",
+   "date": "2026-12-22T22:46Z",
+   "text": "**Medals** ⚔️\n• Demyx [+], HD Aced [EX] and [EX+] play their attack with «Japanese voices» on: no more crash or missing animation.\n• «Next Medal: group attack» and «Next Medal turns Power / Speed / Magic» now work.\n• About 390 Special Attacks do everything their text says: [Mastery], «Pierces Defense Boost», «Reflects», Dispel, «Gauge use» and more. Their base power is the same.\n• No more thunder over the buff Medals, such as KH II Kairi, Vivi and DiZ.\n• SN++ - MoM Kairi renews the other Supernovas, and critical multipliers are back in the text.\n• The Album keeps every rank of an evolved Medal.\n\n**Draws** 💎\n• The 2016 Epic Medal Carnivals always give the Epic Medals they promised, and Sephiroth or Sora & Donald & Goofy can come out by chance (exact odds reconstructed, see Details).\n\n**Quests and events** 🗺️\n• EXP Medals: tier I gives 1★ / 3★, II 3★ / 5★, III 5★ / 6★ (the planes).\n• Going the Distance Round 9/15: the last three Large Bodies are back on the bridge.\n• Training Grounds: the Training Dummy no longer heals itself.\n• A kept Surprise Event tells you the weekday it opens.\n\n**Other** ✨\n• Outfits: all 18 faces per gender.\n• Dark Road shop: weapons can reach +10.\n• x3 menu: the buttons of closed services now say so.\n\nThanks to PrOswald, Kun, Mixael, John, Zeii, Shadow87_56, 61espresso, Train, RiceMov, Leytrx and OrionTheStarhog! 💙"
+  },
+  {
    "id": "2026-12-22.1856",
    "date": "2026-12-22T18:01Z",
    "text": "**Download** 📥\n• A short network drop at «Tap Download» no longer closes the game.\n• **Also new today:** the biggest downloads are split into small parts, so if yours kept stopping, please try again.\n\nThanks to WayToTheDawn for the logs! 💙"
