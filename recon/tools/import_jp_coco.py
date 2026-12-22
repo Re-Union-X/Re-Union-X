@@ -1145,6 +1145,17 @@ if os.path.isdir(_gen_npc) and os.path.isdir(_npc_root):
     print('NPC originali JP: %d importati (%s), %d con parti mancanti restano vuoti'
           % (len(_npc_ok), ' '.join(_npc_ok), len(_npc_skip)))
 
+# ---- gestures of the Union Cross chat phrases (lwf/gesture/motion, I-439) --------------------------
+# a phrase whose gesture has no animation closes the game: the 8 not served come from the JP data (jp_gestures.py)
+import jp_gestures  # noqa: E402
+_ges = jp_gestures.collect(JP_ROOT, _served_all)
+_ges_shadow = _served_bytes(jp_gestures.SERVED_SHADOW) if _ges else None
+if _ges and not _ges_shadow:
+    raise SystemExit('gestures: the served shadow %s was not read' % jp_gestures.SERVED_SHADOW)
+for _name, _src in sorted(_ges.items()):
+    writes.setdefault(_name, ('jp', _src, None) if _src else ('jp', jp_gestures.SERVED_SHADOW, _ges_shadow))
+print('gestures of the chat phrases: %d files' % len(_ges))
+
 # ---- parti dello Spirit (lwf/pet/part, img/petParts) -------------------------------------------
 # Le risorse WW servono solo la serie 001: le altre (specie, colori, accessori) e le icone
 # dell'editor degli outfit vengono dal JP; jp_pet_parts.py ricostruisce i file che la copia
