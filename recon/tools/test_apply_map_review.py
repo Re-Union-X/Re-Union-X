@@ -217,8 +217,22 @@ def with_objects():
         check(not bad, 'check_stage (portal moved): %s' % bad)
 
 
+def merge():
+    """merge_teams (22-12-2026): two teams of one area become one battle around «at»"""
+    team = lambda box, *e: {'rec': [0, len(e), 0, 0, 0, 0, 1, 0, 0] + box, 'members': [[x, y, i, 1, 1, 9, 1, u] for x, y, i, u in e]}
+    m = {'start_part': 0, 'start': [0, 0], 'parts': [{'exits': [], 'chests': [], 'mats': [], 'npc_block': b'',
+         'teams': [team([0] * 8, (100, 100, 7, 3), (100, 200, 7, 4)), team([10] * 8, (400, 150, 10107, 6))]}]}
+    item = {'stageId': 1, 'marks': [], 'changes': {'nodes': [], 'merge_teams': [
+        {'from': {'part': 0, 'team': 0}, 'into': {'part': 0, 'team': 1}, 'at': {'x': 300, 'y': 150}}]}}
+    amr.apply_item(m, item, [])
+    t = m['parts'][0]['teams']
+    check(len(t) == 1 and [e[:3] for e in t[0]['members']] == [[500, 150, 10107], [200, 100, 7], [200, 200, 7]], 'merge: %s' % t)
+    check(t[0]['rec'][9:17] == [110, 10] * 4, 'merge: the box follows')
+
+
 if __name__ == '__main__':
     notes()
+    merge()
     extra = with_data()
     with_list()
     with_objects()

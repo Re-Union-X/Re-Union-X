@@ -23,6 +23,7 @@ For each quest: reads the pristine generated files from --base (copied there fro
     «chestLook» gets exactly that reward row and look (17-12-2026: prize chests, e.g. the quest's own 2316223 / 5 = gold);
   - per spot material overrides (15-12-2026): a material mark (new or moved) with «quantity» and / or «materialId» keys
     gets exactly that (e.g. Icy Crystal x1 per spot as in the original video);
+  - «merge_teams» [{"from", "into": {"part", "team"}, "at": {"x", "y"}}] (22-12-2026): two teams of one area become one battle;
   - new chests of the sheet's «chesthp» / «chestgauge» kinds (HP / Special gauge chest, level from the note, else level 1);
   - new teams (15-12-2026): a «team» mark with change «new» and «copy»: {"part", "team"} (base indices) copies that team's
     members (same enemies, rewards, kind, box; «count»: N = only its first N members, 18-12-2026) around the mark's point (the sheet's team point = the members' centroid),
@@ -201,6 +202,7 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
             templates[mk['label']] = json.loads(json.dumps(t))
             if mk['copy'].get('count'):                          # 18-12-2026: only the first N members (e.g. one Dire Plant of a pair)
                 templates[mk['label']]['members'] = templates[mk['label']]['members'][:mk['copy']['count']]
+    merges = [dict(g, objs=[m['parts'][g[k]['part']]['teams'][g[k]['team']] for k in ('from', 'into')]) for g in ch.get('merge_teams') or []]
     # 2. nodes (remember objects by identity: moves between parts change the indices)
     objs = []
     obj_moves = []
@@ -317,6 +319,24 @@ def apply_item(m, item, log, room_pool=None, replace_rule=False):
         else:
             m['parts'][n['id']['part']]['mats' if n['kind'] == 'mat' else 'chests'].remove(obj)
         dels += 1
+    # 2b. merge_teams (22-12-2026, owner): the enemies of «from» join the battle of «into» (base indices); the merged group keeps
+    # its members' relative places, its centre goes to «at». The joined team must hold no target; the STG totals follow.
+    for g in merges:
+        src_t, dst_t = g['objs']
+        part = next(p for p in m['parts'] if any(t is dst_t for t in p['teams']))
+        if src_t is dst_t or not any(t is src_t for t in part['teams']):
+            raise ValueError('merge_teams: the two teams must be different and in the same area')
+        dst_t['members'] += src_t['members']
+        part['teams'] = [t for t in part['teams'] if t is not src_t]
+        dx = round(g['at']['x'] - sum(e[0] for e in dst_t['members']) / len(dst_t['members']))
+        dy = round(g['at']['y'] - sum(e[1] for e in dst_t['members']) / len(dst_t['members']))
+        for e in dst_t['members']:
+            e[0], e[1] = e[0] + dx, e[1] + dy
+        rec = dst_t['rec']
+        if any(rec[9:17]):
+            for j in range(9, 17, 2):
+                rec[j], rec[j + 1] = rec[j] + dx, rec[j + 1] + dy
+        log.append('  merge: enemies %s in one battle at (%d,%d)' % ([e[2] for e in dst_t['members']], g['at']['x'], g['at']['y']))
     # 3a. map objects / NPCs moved (20-12-2026, owner sheet: the dark portals 5528 follow their moved exits): the sheet's id
     # {part, npc, npcId} (base index in that part's npc table), checked against the record's id and «old» point; same area only
     for n in obj_moves:
