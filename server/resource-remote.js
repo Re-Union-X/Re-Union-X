@@ -10,6 +10,9 @@
 // big bundle asset at that offset. The server then reads it with a Range of the bundle, and keeps the bundle's
 // signed download address while it is valid (~5 minutes), so a whole install costs a few API requests instead of one
 // per piece. If the bundle is missing or ignores the Range, the piece's own asset is used.
+// «format 3» (22-12-2026, I-453): a line may be one slice of a big piece: «<name>.<NNN> <bytes> <md5> <asset> <bundle or ->
+// <offset in the bundle> <offset in the asset>». The game keeps every piece it downloads in memory until it is written,
+// so a piece of almost 1 GB closes a 32-bit game; it joins the pieces in list order, so slices give the same file.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -33,20 +36,22 @@ function config() {
   };
 }
 
-/** pieces of resources/<version>/data.txt: [{name, size, md5, asset}], [] if missing or broken */
+/** pieces of resources/<version>/data.txt: [{name, size, md5, asset, bundle?, offset?, assetOffset?}], [] if missing or broken */
 function remoteEntries(resourceDir, version) {
   let text;
   try { text = fs.readFileSync(path.join(resourceDir, String(version), 'data.txt'), 'utf8'); } catch { return []; }
   const lines = text.split('\n');
   const format = lines[0].trim();
-  if (format !== 'format 1' && format !== 'format 2') return [];
+  if (!['format 1', 'format 2', 'format 3'].includes(format)) return [];
   const out = [];
   for (const l of lines.slice(1)) {
     const w = l.trim().split(' ');
-    const bundled = format === 'format 2' && w.length === 6 && /^\d+$/.test(w[5]);
-    if ((w.length !== 4 && !bundled) || !/^\d+$/.test(w[1]) || !/^[0-9a-f]{32}$/.test(w[2])) continue;
+    const slice = format === 'format 3' && w.length === 7 && /^\d+$/.test(w[5]) && /^\d+$/.test(w[6]);
+    const bundled = slice ? w[4] !== '-' : format !== 'format 1' && w.length === 6 && /^\d+$/.test(w[5]);
+    if ((w.length !== 4 && !bundled && !slice) || !/^\d+$/.test(w[1]) || !/^[0-9a-f]{32}$/.test(w[2])) continue;
     const e = { name: w[0], size: Number(w[1]), md5: w[2], asset: w[3] };
     if (bundled) { e.bundle = w[4]; e.offset = Number(w[5]); }
+    if (slice) e.assetOffset = Number(w[6]);
     out.push(e);
   }
   return out.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
@@ -289,7 +294,9 @@ function serveRemote(cfg, entry, res, done) {
     let s;
     try {
       s = bundle ? await open(cfg, entry.bundle, entry.offset + sent, entry.offset + entry.size - 1)
-        : await open(cfg, entry.asset, sent);
+        : entry.assetOffset != null
+          ? await open(cfg, entry.asset, entry.assetOffset + sent, entry.assetOffset + entry.size - 1)
+          : await open(cfg, entry.asset, sent);
     } catch (e) {
       if (bundle && (e instanceof NoAsset || e instanceof NoRange)) {
         console.log(`[risorse] ${entry.name}: ${e.message}, uso il suo asset`);

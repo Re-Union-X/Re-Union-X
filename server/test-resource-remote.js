@@ -238,6 +238,34 @@ function child(script, env) {
   r = await child(both, benv);
   ignoreRange = false;
   if (!okBoth(r.out)) errors.push('Range ignored: ' + JSON.stringify(r.out));
+  // format 3: d0001 in three slices, listed in order; joined they are the piece; from the bundle, from the piece's own
+  // asset (no bundle, or a missing one) and resumed inside the slice after a drop
+  const cut = [200000, 200000, 100000];
+  const sliceLines = (bundle) => {
+    let at = 0;
+    return 'format 3\n' + `d0000 ${pieces.d0000.length} ${md5(pieces.d0000)} d0000.aaaaaaaaaaaa\n` + cut.map((n, k) => {
+      const l = `d0001.00${k} ${n} ${md5(pieces.d0001.subarray(at, at + n))} d0001.bbbbbbbbbbbb ${bundle} ${bundle === '-' ? 0 : 1000 + pieces.d0000.length + at} ${at}\n`;
+      at += n;
+      return l;
+    }).join('');
+  };
+  const joined = 'out.names=t.resourceFiles(112,"data").map(x=>x.url.split("/").pop());const ps=[];' +
+    'for(const n of ["d0001.000","d0001.001","d0001.002"])ps.push(await fetchPiece(n));' +
+    'out.cl=ps.map(p=>Number(p.head.h["Content-Length"]));out.md5=require("crypto").createHash("md5").update(Buffer.concat(ps.map(p=>p.body))).digest("hex");';
+  for (const [bundle, from, why] of [['resbundle1.cccccccccccc', '3:' + (1000 + pieces.d0000.length + 200000), 'bundle'],
+    ['resbundle9.ffffffffffff', '2:200000', 'missing bundle'], ['-', '2:200000', 'own asset']]) {
+    fs.writeFileSync(path.join(bres, '112', 'data.txt'), sliceLines(bundle));
+    for (const drop of [false, true]) {
+      if (drop) { dropNext = bundle.startsWith('resbundle1') ? 3 : 2; drops = 1; dropBytes = 50000; }
+      ranges.length = 0;
+      r = await child(joined, benv);
+      drops = 0; dropNext = 0;
+      if (r.out.md5 !== md5(pieces.d0001) || JSON.stringify(r.out.cl) !== JSON.stringify(cut)) errors.push('slices, ' + why + (drop ? ' + drop' : '') + ': ' + JSON.stringify(r.out));
+      if (!ranges.includes(from)) errors.push('slices, ' + why + ': no Range ' + from + ': ' + ranges.join(','));
+      if (JSON.stringify(r.out.names) !== '["d0000","d0001.000","d0001.001","d0001.002"]') errors.push('slices, order: ' + JSON.stringify(r.out.names));
+    }
+  }
+  fs.writeFileSync(path.join(bres, '112', 'data.txt'), bundleLines('resbundle1.cccccccccccc'));
   tagAssets = false;
 
   // GitHub's request limit (403, X-RateLimit-Remaining 0): state «limited» with the reset time, not «denied»
