@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.31",
+   "kind": "installer",
+   "version": "0.2.31",
+   "date": "2026-12-22T17:32Z",
+   "text": "• **Original game files:** good copies of the worldwide 5.0.1 and 4.3.1 files are no longer refused («not the worldwide 5.0.1...»). The app now checks the game files inside them, and when a file is wrong it says why. If yours was refused, try the same file again.\n• **32-bit devices (in testing):** the app now installs on 32-bit phones and tablets too. So far we could try it only on an emulator: if you have a 32-bit device, please tell us how it goes.\n• Install it over the old one: no new setup, your saves and downloaded data stay.\n\nThanks **BrokenTV** for finding why the files were refused, and **patrickh444** and **avocadogames101** for the reports on GitHub!"
+  },
+  {
    "id": "installer-0.2.30",
    "kind": "installer",
    "version": "0.2.30",
