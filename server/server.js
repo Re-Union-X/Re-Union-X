@@ -1832,6 +1832,13 @@ function startTreasures(req, rng = Math.random) {
 // sacchetti si aprono e rivelano l'oggetto. Non tutti gli uid dei nemici compaiono
 // come record nella mappa (es. 1 nel Prologue): si mandano tutti quelli da 1 al
 // massimo, tolti i forzieri (stesso spazio di id).
+// I-446: a Special entry with bonus drops (make-special.js bonusDrops) shares its reward rows among its quests: the second position is
+// only for the quests marked bonusDrop, the others (bonusDrop false) drop the first alone
+let noBonusStages = null;
+function noBonusDrop(stageId) {
+  if (!noBonusStages) noBonusStages = new Set(specialIndex().entries.flatMap((e) => (e.stages || []).filter((s) => s.bonusDrop === false).map((s) => s.stageId)));
+  return noBonusStages.has(stageId);
+}
 function stageEnemyDrops(stageId, rng = Math.random) {
   const poi = poiOf(stageId);
   if (!poi) return [];
@@ -1842,9 +1849,10 @@ function stageEnemyDrops(stageId, rng = Math.random) {
   const rows = new Map(poi.enemies.map((e) => [e.uid, e.reward]));
   // allenamento (970000): nessun drop, anche se i record della mappa restano sulla riga 1 (revisione finale Special)
   const training = poiStageId(stageId) === TRAINING_STAGE_ID;
+  const plain = noBonusDrop(stageId);
   return ids.map((id) => {
-    const rewardId = rows.get(id) ?? 1;
-    return { uniqueEnemyId: id, dropItemTypeIds: training ? [] : rollDropTypes(rewardId, enemyDropTypes(rewardId), rng), stealType: 0 };
+    const rewardId = rows.get(id) ?? 1, types = enemyDropTypes(rewardId);
+    return { uniqueEnemyId: id, dropItemTypeIds: training ? [] : rollDropTypes(rewardId, plain && rewardId !== 1 ? types.slice(0, 1) : types, rng), stealType: 0 };
   });
 }
 

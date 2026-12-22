@@ -793,6 +793,8 @@ function detailPage(index, evStageId, ctx = {}) {
       // declared by the NOT ORIGINAL badge of its heading and one plain sentence
       const seen = new Set(), rows = (s.dropRewardIds || []).flatMap((rid) => (names.dropRows ? names.dropRows(rid) : names.drop(rid).map((name) => ({ name }))))
         .filter((d) => d.name && !seen.has(`${d.name}|${d.num}|${d.odds}`) && seen.add(`${d.name}|${d.num}|${d.odds}`));
+      // I-446: the bonus position of a shared drop row counts only for its own quest, added to the amount of the first
+      if (s.bonusDrop !== undefined) for (let i = rows.length - 1; i > 0; i--) if (rows[i].name === rows[i - 1].name) { if (s.bonusDrop) rows[i - 1].num += rows[i].num; rows.splice(i, 1); }
       const rate = (o) => (o == null ? '—' : `${(o / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}%`);
       // I-348: a quest on its original map (originalDrops) drops the original rows of that map: no NOT ORIGINAL badge
       const drops = rows.length ? ['medal', 'Drops', (s.originalDrops ? '<p class="n">The original drops of this quest’s map.</p>' : '<p class="n">The original drop data is lost. These drops and their rates are reconstructed.</p>')

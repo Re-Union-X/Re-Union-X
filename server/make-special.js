@@ -834,6 +834,21 @@ function build(rules, catalogue, masterRows, look = {}) {
     const stageDrops = quests.map((q) => (q._drops ? q._drops.map((d) => dropRow(d, !!q._questDrop)) : entryDropIds));
     const dropRewardIds = [...new Set([...entryDropIds, ...stageDrops.flat()])];
     const stages = quests.map((q, i) => ({ ...stageRow(stageIdOf(en.evStageId, i), q, useAp[i], en.rewards), dropRewardIds: stageDrops[i] }));
+    // I-446: bonusDrops {quests, num}: the drop rows of the entry get a second position (the same item x num) that only those quests
+    // drop (stage.bonusDrop, server.js enemyDropTypes)
+    if (en.bonusDrops) {
+      for (const r of rewardRows.filter((x) => entryDropIds.includes(x.rewardId))) {
+        r.validReward = 2;
+        for (const k of ['display', 'type', 'id', 'assignSkillType', 'assignSkillId', 'assignSkillLv', 'odds']) r[k] = [r[k][0], r[k][0]];
+        r.num = [r.num[0], en.bonusDrops.num];
+      }
+      for (const quest of en.bonusDrops.quests) {
+        const st = stages.find((s) => s.quest === quest);
+        if (!st) throw new Error(`special: ${en.key}: bonusDrops quest «${quest}» not in the entry`);
+        st.bonusDrop = true;
+      }
+      for (const s of stages) if (!s.bonusDrop) s.bonusDrop = false;
+    }
     // first-clear item of a quest (entry clearItems {quest name: {type, id, num}}): the keyblade of «A New Keyblade: Moogle
     // O' Glory» (I-278); the client builds the BattleResult_KB popup from these stage fields
     for (const [quest, it] of Object.entries(en.clearItems || {})) {
