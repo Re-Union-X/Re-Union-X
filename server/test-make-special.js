@@ -929,8 +929,15 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
     check(en.stages.slice(1).every((st) => st.dropRewardIds.every((id) => id >= 979900 && id <= 979989)), `${key}: Kupo drop rows in the questDrops block (no renumbering of the other entries)`);
   }
   const kupoStages = new Set(all.index.entries.filter((e) => e.key === 'mog' || e.key === 'mog-weekend').flatMap((e) => e.stageIds.slice(1)));
+  // owner 22-12 (Zeii): the EXP Medals quests by tier, I 1★ / 3★, II 3★ / 5★, III 5★ / 6★ (the planes)
+  const dropMedal = new Map(all.rewardRows.map((r) => [r.rewardId, r.id[0]]));
+  for (const [key, base] of [['exp-power', 90020], ['exp-speed', 90030], ['exp-magic', 90040]]) {
+    const en = all.index.entries.find((e) => e.key === key);
+    check(JSON.stringify(en.stages.map((st) => st.dropRewardIds.map((id) => dropMedal.get(id) - base))) === '[[1,3],[3,5],[5,6]]', `${key}: rarities by tier`);
+    for (const st of en.stages) kupoStages.add(st.stageId);
+  }
   check(all.index.entries.flatMap((e) => e.stages).filter((st) => !kupoStages.has(st.stageId)).every((st) => st.dropRewardIds.every((id) => id < 979900)),
-    'I-418: no other quest uses the questDrops block');
+    'I-418: no quest but the Kupo and EXP Medals ones uses the questDrops block');
   // every period (Task 7): stable ids of the period-4 entries, dates in the index, row counts
   check(['cid-mon', 'mog', 'evolve-legendary', 'skill-exp', 'vip-medal'].every((k) => all.index.entries.find((e) => e.key === k).stageIds[0]
     === 970000 + (real.entries.find((e) => e.key === k).evStageId - 7000) * 10), 'real build: period-4 stage ids unchanged');
