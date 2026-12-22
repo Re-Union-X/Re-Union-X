@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.30",
+   "kind": "installer",
+   "version": "0.2.30",
+   "date": "2026-12-22T15:31Z",
+   "text": "• **Android 13:** fixed «The game did not open» when the game is installed. Android 13 refused the way the app opened it (seen on nubia and ZTE phones).\n• Update the app over the old one, then tap **Play**: no new setup, your saves and downloaded data stay.\n\nThanks **χDespair** and **Rodinger92** for the reports and logs!"
+  },
+  {
    "id": "installer-0.2.29",
    "kind": "installer",
    "version": "0.2.29",
