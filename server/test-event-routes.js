@@ -170,6 +170,15 @@ const tests = {
     // the test clock is a Tuesday: 02-26 (row 29961) and 03-05 (row 29968) both match; one card, the first row
     assert.deepStrictEqual(kept.map((c) => c.eventStageId), [29961]);
   },
+  // Shadow87_56 (22-12): a one-day event kept on another weekday is not in the Events tab: the answer names the day it opens on
+  kept_closed_today_names_its_day() {
+    const ix = INDEX();
+    Object.assign(ix.entries[2], { start: '2019-03-01', end: '2019-03-01', days: ['2019-03-01'], rows: [   // a Friday; the test clock is a Tuesday
+      { evStageId: 29900, start: '2019-03-01', end: '2019-03-01', days: ['2019-03-01'], stageIds: [PAST], available: true }] });
+    const w = world({ index: ix });
+    assert.deepStrictEqual(w.ev.keep(29900), { code: 200, body: { ok: true, opens: 'Fridays' } });
+    assert.strictEqual(w.ev.events().some((c) => c.bannerUrl.endsWith('-kept.png')), false);
+  },
   kept_cumulative_last_row() {
     const ix = INDEX();
     const ids = [PAST, 4009921, 4009922, 4009923, 4009924, 4009925];

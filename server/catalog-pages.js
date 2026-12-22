@@ -51,7 +51,7 @@ const keepJs = (base, noun, where = 'Events') => `var KX_KEEP=${JSON.stringify(k
   + 'el.setAttribute("data-on",kept?"0":"1");el.innerHTML=kept?KX_REMOVE:KX_KEEP;}'
   + 'function kxSay(box,cls,head,sub){box.className=cls;box.innerHTML="";var b=document.createElement("div"),s=document.createElement("small");b.textContent=head;s.textContent=sub;box.appendChild(b);box.appendChild(s);box.style.display="block";if(box.scrollIntoView)box.scrollIntoView(false);}'
   + 'function kxKeep(el,onOk){var on=el.getAttribute("data-on")==="1",box=document.getElementById("pinmsg"),x=new XMLHttpRequest();x.open("POST",el.getAttribute("data-pin"));'
-  + `x.onload=function(){if(x.status===200){if(on)kxSay(box,"pinmsg","Kept!","Leave and re-enter ${where} to see it.");else kxSay(box,"pinmsg off","Removed.","Leave and re-enter ${where}.");if(onOk)onOk(on);}`
+  + `x.onload=function(){if(x.status===200){var o="";try{o=JSON.parse(x.responseText).opens||"";}catch(e){}if(on)kxSay(box,"pinmsg","Kept!",o?"Not open today. It opens on "+o+" (Pacific Time).":"Leave and re-enter ${where} to see it.");else kxSay(box,"pinmsg off","Removed.","Leave and re-enter ${where}.");if(onOk)onOk(on);}`
   + `else kxSay(box,"pinmsg err","Could not change ${where}","This ${noun} cannot be kept.");};`
   + 'x.onerror=function(){kxSay(box,"pinmsg err","Could not reach the server","Try again.");};x.send("");return false;}'
   + KEEP_ROWS_JS;

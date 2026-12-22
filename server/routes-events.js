@@ -368,6 +368,12 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
     const seen = new Set();
     return open.filter((c) => { const k = c.quests.map((q) => q.stageId).sort((a, b) => a - b).join(','); if (seen.has(k)) return false; seen.add(k); return true; });
   }
+  // the weekdays a kept event opens on, for the «Kept!» message when it is closed today (Shadow87_56, 22-12: a Surprise Event kept on
+  // a Tuesday, «re-enter Events to see it», did not appear: it opens on Fridays)
+  const DAY_NAMES = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
+  const openWeekdays = (e) => [...new Set(calendar.builtRows(e).flatMap((row) => (row.days && row.days.length ? row.days
+    : (e.quests || []).filter((q) => q.served && (row.stageIds || []).includes(q.stageId)).flatMap((q) => q.days || []))).map(weekdayOf))]
+    .sort((a, b) => a - b).map((d) => DAY_NAMES[d]).join(', ');
   // an entry by its id or by the id of one of its rows (the Details and Keep buttons of a row card)
   const entryById = (id) => entries().find((x) => x.evStageId === id || (x.rows || []).some((r) => r.evStageId === id));
   // POST /web/event/keep/<evStageId> and /web/event/unkeep (Task 5 buttons): {code, body {ok, why?}}. Only a past event with a
@@ -384,7 +390,8 @@ function routesEvents({ player, savePlayer, masterRows, eventIndex, storyWeek, r
     state().keptAt = Date.now(); // I-404: its Event Boards become the focus (routes-event-boards.js focusSet)
     savePlayer();
     log(`[event] Event Catalog: ${e.censusId} kept`);
-    return { code: 200, body: { ok: true } };
+    const opens = keptCards(e, realNow()).length ? '' : openWeekdays(e);
+    return { code: 200, body: opens ? { ok: true, opens } : { ok: true } };
   }
   function unkeep() {
     migrateKept();
