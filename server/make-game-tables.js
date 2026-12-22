@@ -1002,6 +1002,8 @@ console.log('burst-anim-fix:', JSON.stringify(animFix.applyBurstAnim(bursts, ani
 
 fs.mkdirSync(OUT, { recursive: true });
 if (stagesOut) fs.writeFileSync(stagePath, JSON.stringify(stagesOut));
+// Imitation Medals (I-437): the deck position of the copied Medal, read from the attack's text
+for (const b of bursts) b.imitation = require('./burst-imitation').imitationOffset(b.description);
 fs.writeFileSync(path.join(OUT, 'burst.json'), JSON.stringify(bursts));
 fs.writeFileSync(path.join(OUT, 'mypageBackground.json'), JSON.stringify(backgrounds));
 fs.writeFileSync(path.join(OUT, 'reward.json'), JSON.stringify(rewards));
