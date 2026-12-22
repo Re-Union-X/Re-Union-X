@@ -165,12 +165,20 @@ function expandPool(banner, catalog, at) {
     const rel = (medals[n]?.ids || []).filter(([, , rd]) => rd <= at);
     return rel.length && !rel.some(([, rare]) => resRarities.has(rare));
   }));
+  // pool.tiers [lowest, highest] (22-12-2026: the «Only draws Epic Medals» deals = Tier 3+): the Tier is the one of the Medal's
+  // 6★ version (a 5★ has none yet); the guaranteed names stay in their slots
+  const inTiers = (n) => {
+    if (!p.tiers) return true;
+    const t = Math.max(0, ...(medals[n]?.ids || []).filter(([, r]) => r === 6).map(([, , , x]) => x || 0));
+    return t >= p.tiers[0] && (p.tiers[1] == null || t <= p.tiers[1]);
+  };
   for (const n of names) {
+    const tierOk = inTiers(n);
     for (const [id, rare, rd, tier] of medals[n]?.ids || []) {
       if (rd > at) continue;
       // pool.strict (21-12-2026, the «KHIII Medal+ ×7» deals): the free slots draw only the pool's own list; the guaranteed
       // names stay in their slots
-      const inPool = rarities.has(rare) && !traitOnly.has(n) && (!p.strict || ownNames.has(n)),
+      const inPool = tierOk && rarities.has(rare) && !traitOnly.has(n) && (!p.strict || ownNames.has(n)),
         inRes = reserved.has(n) && (resRarities.has(rare) || pityAny.has(n));
       if (!inPool && !inRes) continue;
       tiers.set(id, tier || 0);

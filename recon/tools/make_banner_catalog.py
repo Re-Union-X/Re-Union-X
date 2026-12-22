@@ -249,6 +249,16 @@ def end_of(row, typ, rows, notices):
 
 
 # ---------- sblocco con la storia ----------
+def pool_tiers(notes):
+    """[lowest, highest] Tier of every Medal of the deal, or None (22-12-2026, bug report: 6★ Medals of Tier 1 / 2 in deals that
+    exclude them). «Only draws Epic Medals» = Tier 3 or higher (notice of the Black Friday Deal, 25 Nov 2016: «all 10 of the Medals
+    will be Epic Medals (Tier 3 or better Special Attack Bonus)»); «Only draws Tier 2 Medals» = that Tier."""
+    if re.search(r'\bonly draws epic medals', notes or '', re.I):
+        return [3, None]
+    m = re.search(r'\bonly draws tier (\d+) medals', notes or '', re.I)
+    return [int(m.group(1)), int(m.group(1))] if m else None
+
+
 def unlock_quest(start, story):
     """«Superata la quest N»: N = first_quest - 1 della tranche WW in corso all'inizio del banner,
     cioe' l'ultima data <= start (decisione dell'utente del 17-10: al lancio WW le quest
@@ -1200,6 +1210,7 @@ def build_catalog(inputs):
         if (ov.get(rid) or {}).get('pool_match'):
             sub = ov[rid]['pool_match'].lower()
             pool.update(mode='list', sets=[], filter=[], inheritAfter=None, strict=True, names=sorted(n for n in medals if sub in n))
+        pool['tiers'] = pool_tiers(notes)
         # 2c/G9: vetrina che sta solo nel notice (campo «featured», nomi separati da |; B0204 Illustrated Kairi [EX])
         for n in [x.strip() for x in ((ov.get(rid) or {}).get('featured') or '').split('|') if x.strip()]:
             if n not in pool['featured']:

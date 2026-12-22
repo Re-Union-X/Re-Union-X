@@ -402,5 +402,18 @@ fs.unlinkSync(tmp);
 check(!('UPGRADE_CHANCE' in g) && !('loadBanners' in g), 'vecchie funzioni rimosse');
 check(g.CATALOG_ID === 9001 && g.EPIC_UPGRADE === 0.15 && g.FEATURED_WEIGHT === 2 && J(g.UPGRADE) === '{"3":0.1,"4":0.06,"5":0.04,"6":0.03}', 'costanti');
 
+{ // pool.tiers (22-12-2026): «Only draws Epic Medals» = Tier 3 or higher, judged on the 6★ version, 5★ copies too
+  const C = { firstRarity: {}, subsets: { s: { date: '2016-04-07', names: ['t1', 't3', 't4', 'g1'] } }, medals: {
+    t1: { std: 1, date: '2016-04-07', ids: [[11, 5, '2016-04-07', 0], [12, 6, '2016-04-07', 1]] },
+    t3: { std: 1, date: '2016-04-07', ids: [[31, 5, '2016-04-07', 0], [32, 6, '2016-04-07', 3]] },
+    t4: { std: 1, date: '2016-04-07', ids: [[42, 6, '2016-04-07', 4]] },
+    g1: { std: 1, date: '2016-04-07', ids: [[52, 6, '2016-04-07', 1]] } } };
+  const deal = (tiers) => g.expandPool({ rarityMix: [[6, 2], [5, 8]], lotCount: 10, pool: { mode: 'sets', sets: ['s'], tiers },
+    guarantee: { slots: [{ kind: 'list', slot: 0, star: 6, names: ['g1'] }] } }, C, '2016-11-25');
+  check(J(deal([3, null]).pool) === '{"5":[31],"6":[32,42]}', 'tiers: solo Tier 3+ ' + J(deal([3, null]).pool));
+  check(J(deal([3, null]).slotNames[0].map(([n]) => n)) === '["g1"]', 'tiers: il nome garantito resta nel suo slot');
+  check(J(deal([1, 1]).pool[6]) === '[12,52]' && J(deal(null).pool[6]) === '[12,32,42,52]', 'tiers: Tier esatto e nessun filtro');
+}
+
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
 console.log('OK: gacha-data');
