@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.32",
+   "kind": "installer",
+   "version": "0.2.32",
+   "date": "2026-12-22T17:55Z",
+   "text": "• **Save logs** now also records why Android closed the app. If your game closes after a few minutes, update, play until it happens, then send us the new logs.\n• **New since 0.2.31:** good copies of the original game files are no longer refused, and 32-bit devices can install the app (in testing).\n• Install it over the old one: no new setup, your saves and downloaded data stay."
+  },
+  {
    "id": "installer-0.2.31",
    "kind": "installer",
    "version": "0.2.31",
