@@ -551,7 +551,7 @@ function oddsTable(banner, ex, medalNames) {
   const rows = gd.slotOdds(banner, ex).map((s) => {
     const lead = s[0]?.list ? `${every ? `every ${ordinal(every)} draw: ` : ''}one of the listed Medals ${s[0].own
       ? '(each at its own rarity, all equally likely)' : '(featured Medals twice as likely)'}` : ''; // own: I-151
-    const kind = s[0]?.kind === 'tier' ? `Tier ${tierWords(s[0].tier)}` : s[0]?.kind === 'trait' ? (s[0].names ? s[0].names.map(traitLabel).join(' or ') : 'Trait Medal slot') : s[0]?.kind === 'pity' ? 'guaranteed Medal slot' : '';
+    const kind = s[0]?.kind === 'epic' ? `Epic Medal, ${s[0].n} equally likely` : s[0]?.kind === 'tier' ? `Tier ${tierWords(s[0].tier)}` : s[0]?.kind === 'trait' ? (s[0].names ? s[0].names.map(traitLabel).join(' or ') : 'Trait Medal slot') : s[0]?.kind === 'pity' ? 'guaranteed Medal slot' : '';
     return { what: [kind, lead].filter(Boolean).join(', '), odds: s };
   });
   const groups = [];
@@ -655,11 +655,14 @@ function guaranteeSection(banner, ex, medalNames, at) {
   const g = banner.guarantee || {}, e = banner.enhance || {}, out = [];
   for (const s of g.slots || []) {
     const n = s.count || 1;
-    if (s.kind === 'tier') out.push(`${n}x ${s.star}★${tierRange(s)}${(s.names || []).length ? ` (or ${niceList(s.names, nm)})` : ''}`);
+    if (s.kind === 'epic') out.push(`${n}x Epic Medal, Tier 3 or higher (original guarantee; every Epic Medal equally likely, reconstructed)`);
+    else if (s.kind === 'tier') out.push(`${n}x ${s.star}★${tierRange(s)}${(s.names || []).length ? ` (or ${niceList(s.names, nm)})` : ''}`);
     else if (s.kind === 'trait' && (s.names || []).some(traitKnown)) out.push(`${n}x ${s.names.map((t) => traitLabel(t).replace(' (for ', ` (${s.star}★, for `)).join(' or ')}`);
     else if (s.kind === 'trait') out.push(`${n}x Trait Medal (${s.star}★)`);
     else out.push(`${n}x one of the listed Medals (${s.star}★${s.up && gd.UPGRADE?.[s.star] ? `, ${Math.round(gd.UPGRADE[s.star] * 100)}% chance of ${s.star + 1}★, reconstructed` : ''})`);
   }
+  // I-472: 6★ Medals of the 5★ slots before 15 July 2016
+  if ((ex?.earlySix || []).length) out.push(`${niceList(ex.earlySix, nm)}: 6★ only, can come out of any 5★ slot (reconstructed)`);
   // testo per voce (2c/G10): prima ogni preset diceva «Special Attack Bonus maxed», anche con 1-3 o 0 pallini
   const presetText = (p) => (p.guilt === 'max' ? 'comes with its Special Attack Bonus maxed'
     : p.dots === 'max' ? 'comes with all Special Attack dots filled'

@@ -157,6 +157,11 @@ function expandPool(banner, catalog, at) {
   const ownNames = new Set(p.names || []);
   const pool = {}, featuredIds = new Set(), listIds = new Set(), byName = new Map(), resByName = new Map();
   const tiers = new Map(), medalInfo = new Map();
+  // I-472: the Epic Medals of May - July 2016 (Sephiroth, Sora & Donald & Goofy, ...) exist only at 6★, before the 6★ of the other
+  // Medals: they came out of the 5★ slots, as likely there as every other Medal
+  const earlySix = (n) => out(6) && rarities.has(5) && Math.min(...(medals[n]?.ids || []).map(([, r]) => r)) === 6;
+  const early = new Set();
+  const tier6 = (n) => Math.max(0, ...(medals[n]?.ids || []).filter(([, r]) => r === 6).map(([, , , x]) => x || 0));
   const add = (m, n, rare, id) => { if (!m.has(n)) m.set(n, {}); (m.get(n)[rare] ||= new Set()).add(id); };
   // a pity target released only at stars the banner never gives (the SN++ Medals of the x10 Ticket Deals 2020-21: 7★
   // only, mix 5★, pity «(5★)») keeps all its released variants: pityVariantStar then gives the lowest one above the
@@ -169,7 +174,7 @@ function expandPool(banner, catalog, at) {
   // 6★ version (a 5★ has none yet); the guaranteed names stay in their slots
   const inTiers = (n) => {
     if (!p.tiers) return true;
-    const t = Math.max(0, ...(medals[n]?.ids || []).filter(([, r]) => r === 6).map(([, , , x]) => x || 0));
+    const t = tier6(n);
     return t >= p.tiers[0] && (p.tiers[1] == null || t <= p.tiers[1]);
   };
   for (const n of names) {
@@ -178,14 +183,16 @@ function expandPool(banner, catalog, at) {
       if (rd > at) continue;
       // pool.strict (21-12-2026, the «KHIII Medal+ ×7» deals): the free slots draw only the pool's own list; the guaranteed
       // names stay in their slots
-      const inPool = tierOk && rarities.has(rare) && !traitOnly.has(n) && (!p.strict || ownNames.has(n)),
+      const asFive = rare === 6 && earlySix(n);
+      const inPool = tierOk && (rarities.has(rare) || asFive) && !traitOnly.has(n) && (!p.strict || ownNames.has(n)),
         inRes = reserved.has(n) && (resRarities.has(rare) || pityAny.has(n));
       if (!inPool && !inRes) continue;
       tiers.set(id, tier || 0);
       medalInfo.set(id, { name: n, rare });
       if (inRes) add(resByName, n, rare, id);
       if (!inPool) continue;
-      (pool[rare] ||= new Set()).add(id);
+      (pool[asFive ? 5 : rare] ||= new Set()).add(id);
+      if (asFive) early.add(n);
       add(byName, n, rare, id);
       if (feat.has(n)) featuredIds.add(id);
       if (list.has(n)) listIds.add(id);
@@ -195,6 +202,8 @@ function expandPool(banner, catalog, at) {
   const bySets = (o) => Object.fromEntries(Object.entries(o).map(([r, s]) => [r, sorted(s)]));
   const named = (ns, w, m = byName) => [...new Set(ns)].filter((n) => m.has(n)).map((n) => [n, w(n), bySets(m.get(n))]);
   const pityNames = named(g.pityNames || [], () => 1, resByName);
+  // two names of the catalogue for the same Medal («sora & donald & goofy» and «... a»): counted once
+  const oncePerMedal = (ns) => { const ids = new Set(); return ns.filter((n) => { const k = JSON.stringify(bySets(byName.get(n))); return !ids.has(k) && ids.add(k); }); };
   const sr = slotRarities(banner), pStar = g.pityStar || (sr[g.pitySlot || 0] ?? sr[0]); // come pityOf: fuori misura -> slot 0
   const pityIds = pityNames.flatMap(([, , v]) => poolOf(v, pityVariantStar(v, pStar)));
   return {
@@ -208,6 +217,9 @@ function expandPool(banner, catalog, at) {
     slotNames: res.map((s) => named(s.names || [], (n) => ((banner.listWeights || []).length && (banner.listWeightsSlot == null || banner.listWeightsSlot === s.slot)
       ? listWeightOf(banner, n) : (!s.own && feat.has(n) ? FEATURED_WEIGHT : 1)), resByName)),
     pityNames, pityIds: sorted(new Set(pityIds)), tiers, medalInfo,
+    // I-472: the Medals an «epic» slot can give (Tier 3 or higher at 6★), all equally likely; earlySix = see above
+    epicNames: res.some((s) => s.kind === 'epic') ? oncePerMedal([...byName.keys()]).filter((n) => tier6(n) >= 3 && Object.keys(byName.get(n)).some((r) => r >= 5)).map((n) => [n, 1, bySets(byName.get(n))]) : [],
+    earlySix: oncePerMedal([...early]),
     // I-420: per-Medal weights inside a star (oddsWeights of the catalogue: [pattern, w], «prefix*» or exact name)
     idWeights: idWeightsOf(banner, medalInfo),
   };
@@ -352,6 +364,22 @@ function pickTier(banner, ex, s, j, rare, rng) {
   }
   return pickSlot(banner, ex.pool, rare, rng, ex.idWeights);
 }
+// «epic» slot (I-472, «Guarantees at least one Epic Medal»): an Epic Medal by name, then its star: the slot's 5★ with the normal
+// upgrade to 6★, or 6★ for the Medals that have no 5★
+function pickEpic(names, rare, rng) {
+  const v = pickName(names, rng);
+  const up = UPGRADE[rare] && poolOf(v, rare).length && poolOf(v, rare + 1).length;
+  return pickVariant(v, up && rng() < UPGRADE[rare] ? rare + 1 : rare, rng);
+}
+function epicOdds(names, rare) {
+  const by = {}, add = (r, p) => { by[r] = (by[r] || 0) + p / names.length; };
+  for (const [, , v] of names) {
+    const up = UPGRADE[rare] && poolOf(v, rare).length && poolOf(v, rare + 1).length ? UPGRADE[rare] : 0;
+    add(pityVariantStar(v, rare), 1 - up);
+    if (up) add(rare + 1, up);
+  }
+  return Object.keys(by).map(Number).sort((a, b) => a - b).map((r) => ({ rare: r, pct: Math.round(by[r] * 10000) / 100, kind: 'epic', n: names.length }));
+}
 // pity: alla pity-esima estrazione senza bersaglio lo slot pitySlot da' un bersaglio alla stella fissa
 // pityStar (se non ancora uscita alla data, la variante piu' alta sotto); con pityGift (medaglia di
 // supporto, Present Box nel Task 6) nessuno slot viene sostituito
@@ -399,6 +427,7 @@ function rollReserved(banner, ex, rng, state) {
       }
       return pickList(ex.slotNames[j], top && rng() < UPGRADE[rare] ? rare + 1 : rare, rng, !!s.own);
     }
+    if (s?.kind === 'epic' && (ex.epicNames || []).length) return pickEpic(ex.epicNames, rare, rng);
     if (s?.kind === 'tier') return pickTier(banner, ex, s, j, rare, rng);
     if (s?.kind === 'trait' && (ex.slotNames?.[j] || []).length) return pickList(ex.slotNames[j], rare, rng); // Trait Medal #N
     return pickSlot(banner, ex.pool, rare, rng, ex.idWeights); // trait senza numero noto (6★ di ripiego) e slot liberi
@@ -518,6 +547,7 @@ function slotOdds(banner, ex) {
       if (tot > 0) return rows.map(([r, p]) => ({ list: true, rare: r, pct: r2(p / tot), kind: 'list', original: true }));
     }
     if (s?.kind === 'list' && (ex.slotNames?.[j] || []).length) return [{ list: true, rare, pct: 100, kind: 'list' }];
+    if (s?.kind === 'epic' && (ex.epicNames || []).length) return epicOdds(ex.epicNames, rare);
     if (s?.kind === 'tier') {
       // la salita conta solo se la stella sopra ha medaglie del Tier
       const up = upgradeOf(banner, ex.pool, rare);

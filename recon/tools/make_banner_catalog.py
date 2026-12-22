@@ -655,6 +655,20 @@ def epic_boost(notes):
     return bool(re.search(r'higher chances? of (being|the other \d+ being) Epic|chance to obtain Epic', notes))
 
 
+EPIC_N = {'a 5★': 1, 'one': 1, 'two': 2}
+
+
+def epic_slots(name, start, notes, mix):
+    """I-472: «Guarantees a 5★ Epic Medal» / «at least one|two Epic Medal(s)» of the 2016 Epic Medal Carnivals -> the first 5★ slots
+    give an Epic Medal (Tier 3 or higher); [] for every other banner"""
+    m = re.search(r'Guarantees (?:at least )?(a 5★|one|two) Epic Medal', notes or '')
+    if not m or name != 'Epic Medal Carnival' or not start or start >= '2017':
+        return []
+    five = dict(map(tuple, mix)).get(5, 0)
+    n = min(EPIC_N[m.group(1)], five)
+    return [{'kind': 'epic', 'slot': 0, 'count': n, 'star': 5, 'names': [], 'tierMin': 3, 'tierMax': None}] if n else []
+
+
 def skill_of(typ, start, override=None):
     """tabella delle abilita' del banner; override = campo «skill» di banner_overrides.tsv («tabella:slot», es.
     «72415:all»: B0794 Draw Points Deal, tabella stampata nel notice 73873)"""
@@ -1375,6 +1389,11 @@ def build_catalog(inputs):
                 if any(n.startswith('trait medal') for n in g['pityNames']):
                     nr.add('trait')
             b['enhance']['notReproduced'] = sorted(nr)
+    for b in out:
+        ep = epic_slots(b['name'], b['start'], b['notes'] + ' | ' + (b['guaranteesText'] or ''), b['rarityMix'])
+        if ep and not b['guarantee']['slots']:
+            b['guarantee']['slots'] = ep
+            b['enhance']['notReproduced'] = [k for k in b['enhance']['notReproduced'] if k != 'epic']
     out.sort(key=lambda b: b['rowId'])
     return {
         'version': 3,

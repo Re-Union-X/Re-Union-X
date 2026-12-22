@@ -761,6 +761,12 @@ check(m.list_names('[[SN++ - Master Eraqus]] [[Supernova+ - Ava]], [[SN+ - X]].'
 check(m.featured_col(R(featured_medals='of the following Medals')) == [], 'I-150 featured «of the following»')
 check(m.featured_col(R(featured_medals='SN+ - Ava; of the following Medals')) == ['sn+ - ava'], 'I-150 featured misto')
 
+# I-472: the guaranteed Epic Medals of the 2016 Epic Medal Carnivals
+EP = lambda n, st='2016-06-10', name='Epic Medal Carnival', mix=((5, 3), (4, 7)): [x['count'] for x in m.epic_slots(name, st, n, mix)]
+check(EP('Guarantees a 5★ Epic Medal.') == [1] and EP('Guarantees at least one Epic Medal, and one medal from set 5.') == [1], 'I-472 one Epic')
+check(EP('Guarantees at least two Epic Medals, and one medal from set 7.') == [2], 'I-472 two Epics')
+check(EP('Guarantees at least one Epic Medal', st='2017-05-22') == [] and EP('Guarantees at least one Epic Medal', name='X') == [] and EP('') == [], 'I-472 other banners')
+
 if errori:
     print(f'ERRORI ({len(errori)})')
     for e in errori:

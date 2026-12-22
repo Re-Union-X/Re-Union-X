@@ -400,6 +400,21 @@ fs.writeFileSync(tmp, '{"banners": 3}');
 check(J(g.loadCatalog(tmp)) === EMPTY, 'senza lista banners -> vuoto');
 fs.unlinkSync(tmp);
 check(!('UPGRADE_CHANCE' in g) && !('loadBanners' in g), 'vecchie funzioni rimosse');
+// I-472: Epic Medal Carnivals of 2016
+{
+  const cat = { firstRarity: { 5: '2016-04-07', 6: '2016-07-15' }, subsets: { 1: { date: '2016-04-07', names: ['a', 'b', 'x', 'six'] } }, medals: {
+    a: { std: true, ids: [[1, 5, '2016-04-07', 0], [2, 6, '2016-04-07', 3]] }, b: { std: true, ids: [[3, 5, '2016-04-07', 0], [4, 6, '2016-04-07', 3]] },
+    x: { std: true, ids: [[5, 4, '2016-04-07', 0], [6, 5, '2016-04-07', 0], [7, 6, '2016-04-07', 1]] }, six: { std: true, ids: [[8, 6, '2016-05-27', 4]] } } };
+  const row = (slots) => ({ drawMedalTypeId: 1, flags: [], start: '2016-06-10', lotCount: 3, rarityMix: [[5, 2], [4, 1]], pool: { mode: 'sets', sets: ['1'], names: [], featured: [] },
+    guarantee: { slots, list: [], pity: null, pityNames: [] } });
+  const seen = (b, at) => { const ex = g.expandPool(b, cat, at), c = [{}, {}, {}]; for (let i = 0; i < 6000; i++) g.rollDraw(b, ex, Math.random).medalIds.forEach((id, k) => { c[k][id] = (c[k][id] || 0) + 1; }); return { ex, c }; };
+  const e = seen(row([{ kind: 'epic', slot: 0, count: 1, star: 5, names: [] }]), '2016-06-10');
+  check(J(Object.keys(e.c[0]).map(Number)) === '[1,3,8]' && Object.values(e.c[0]).every((n) => n > 1800 && n < 2200), `epic slot: three Epic Medals, equally likely ${J(e.c[0])}`);
+  check(J(Object.keys(e.c[1]).map(Number)) === '[1,3,6,8]', `5★ slot before July 2016: the 6★ only Medal too ${J(e.c[1])}`);
+  check(J(g.slotOdds(row([{ kind: 'epic', slot: 0, count: 1, star: 5, names: [] }]), e.ex)[0].map((o) => [o.rare, o.pct])) === '[[5,66.67],[6,33.33]]', 'epic slot odds');
+  const late = g.expandPool(row([]), cat, '2016-08-01');
+  check(!late.earlySix.length && late.pool[6].includes(8) && !late.pool[5].includes(8), 'after 15 July 2016 a 6★ stays among the 6★');
+}
 check(g.CATALOG_ID === 9001 && g.EPIC_UPGRADE === 0.15 && g.FEATURED_WEIGHT === 2 && J(g.UPGRADE) === '{"3":0.1,"4":0.06,"5":0.04,"6":0.03}', 'costanti');
 
 { // pool.tiers (22-12-2026): «Only draws Epic Medals» = Tier 3 or higher, judged on the 6★ version, 5★ copies too
