@@ -839,6 +839,9 @@ JP_LWF += ['lwf/battle/KakuseiAttack_Again_%s' % s for s in ('A', 'B', 'pvp_A', 
 # (finora se ne prendevano solo le texture, in LWF_FILL). Delle sue 6 texture manca solo Medal_L_31306.png, il
 # segnaposto della medaglia (nessuna copia nell'estrazione JP): resta assente, come per le Again si vede la medaglia vera
 JP_LWF += ['lwf/battle/Burst_Medal_Change']
+# «Next Medal turns ...» / «Next Medal: group attack» (burst.attributeChange, I-464): absent from the WW resources too. The JP
+# dump lacks 6 of their pictures (dropped duplicates): the WW originals are kept privately (burst_change_orig, LWF_RECON)
+JP_LWF += ['lwf/battle/Burst_Change_%s' % s for s in ('Red', 'Green', 'Blue', 'White', 'Whole')]
 # PvP battle (PvP Part 3, I-120): avatar motions and turn / result headings the WW client loads by path, absent from WW
 JP_LWF += ['lwf/avatar/motion/%s' % m for m in ('pvp_start', 'pvp_turn_win', 'pvp_turn_lose', 'pvp_total_win', 'pvp_total_lose',
                                                  'pvp_total_draw', 'pvp_player_win', 'pvp_player_lose')]
@@ -909,7 +912,8 @@ LWF_ALIAS = {'lwf/sphere/SphereMap_Complete/SphereMap_Complete_382e706e67.png':
 # from the dumps; the fill by name stretched pictures of unrelated LWFs into them): pvp_appear_recon (README, MAPPING.md)
 # and (user approval 01-12) the Spirit's pvp_start / pvp_total_* (same texture tables as the avatar's) plus the 97x24 shadow of
 # the avatar / Spirit pvp_turn_* / pvp_player_* (the fill gave a 26x26 Burst_Medal_Change picture): pvp_pet_appear_recon
-LWF_RECON = [os.path.join(private_tools.root(), d, 'files') for d in ('result_lose_recon', 'pvp_appear_recon', 'pvp_pet_appear_recon', 'pvp_parade_orig')]
+LWF_RECON = [os.path.join(private_tools.root(), d, 'files') for d in ('result_lose_recon', 'pvp_appear_recon', 'pvp_pet_appear_recon', 'pvp_parade_orig',
+                                                                      'burst_change_orig')]
 
 
 def lwf_recon(name):

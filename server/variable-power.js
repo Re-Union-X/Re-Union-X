@@ -111,7 +111,8 @@ function variablePower(bursts, opts) {
       if (hi > lo) {
         const maxOf = (v) => Math.round(v * hi / lo);
         b.criticalPower = Math.round(hi * 10000 / lo);
-        Object.assign(b, { specialPowerType: 36, sp1: 0, sp2: 0, displayMaxPower: maxOf(b.displayPower),
+        // an Imitation keeps type 1: the «Imitation» filter of the Medal List wants it (3002080)
+        if (!require('./burst-imitation').imitationOffset(b.description)) Object.assign(b, { specialPowerType: 36, sp1: 0, sp2: 0, displayMaxPower: maxOf(b.displayPower),
           displayMaxPowerPerEnforce: dots(want, (i) => maxOf(b.displayPowerPerEnforce[i]), 0),
           sp1PerEnforce: [0, 0, 0, 0, 0], sp2PerEnforce: [0, 0, 0, 0, 0] });
         st.critical++;
