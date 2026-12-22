@@ -22,6 +22,7 @@ for (let k = 900; k <= 907; k++) assert.strictEqual(body.misc[k], misc.get(Strin
 assert.strictEqual(body.misc['905'], 1910, 'birth year from 1910');
 assert.strictEqual(body.misc['906'], 2016, 'birth year to 2016');
 assert.strictEqual(body.misc['116'], 1, 'misc 116 is the server value, not the master one');
-assert.ok('804' in body.misc, 'misc 804 still sent');
+assert.strictEqual(body.misc['804'], misc.get('804'), 'misc 804: master value (name length, «Max 8 char.»)');
+assert.ok(body.misc['804'] > 0, 'name length not 0');
 try { fs.unlinkSync(process.env.KHUX_SAVE); } catch { /* not written */ }
 console.log('test-coppa: OK');

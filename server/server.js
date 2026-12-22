@@ -559,7 +559,8 @@ function respondCoppa(res) {
   // I-322: 900-907 from the master misc (900-902 age brackets, 903/904 spend limits, 905/906 = 1910/2016 the year range of
   // the Birthdate Registration picker: with 0 the Year list was empty)
   for (const r of masterRows('misc')) {
-    if (r.miscId >= 900 && r.miscId <= 907) misc[String(r.miscId)] = Number(r.value) || 0;
+    // 804 = longest player name (GitHub issue 4: with 0 the name window said «Max 0 char.»)
+    if (r.miscId === 804 || (r.miscId >= 900 && r.miscId <= 907)) misc[String(r.miscId)] = Number(r.value) || 0;
   }
   // misc 116 non puo' essere 0: se coincide con il valore iniziale del client (0), chi rientra
   // va in crash alla fine di ogni aggiornamento dei master (osservato al banco). Con un valore
