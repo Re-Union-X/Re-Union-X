@@ -1240,6 +1240,7 @@ const RAW_NOTICES = [
       '## Not available',
       '**Mythril Madness** is not available: its materials have **no use** in this version of the game.',
       '## Other reconstructed parts',
+      'The quests made to level up skills (**Skill EXP** and the VIP **Level Up Skills!**) give **1,800 skill EXP** per run to every Medal of the Keyblade: the amount is {rebuilt} from the oldest version of Skill EXP, because the values of the Growth Eggs are lost.',
       'The drop rates and some rewards of the Special Quests are {rebuilt}, because the original data is lost; a VIP campaign whose quests are not known has one quest of its theme. Rewards that do not exist in this version are replaced by the closest one or left out.',
       'Two campaign banners, **Anniversary Extravaganza: Limited VIP Boards!** and **Limited VIP Coin Skill Board!**, are {rebuilt} from in-game screenshots of their boards, because the original banners are lost.'] },
   // missioni di storia 526-979 (I-009, piano docs/superpowers/plans/2026-10-21-missioni-526-979.md, make-story-oltre.js):

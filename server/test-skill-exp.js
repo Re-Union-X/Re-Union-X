@@ -106,6 +106,16 @@ if (external) try {
     p.currentUserKeybladeId = 7;
     assert.deepStrictEqual(grant(expToReach(erow, 2)), [5]);
     assert.strictEqual(p.medalSkills[101].level, 3, 'il deck del keyblade 1 non viene toccato');
+
+    // 7. I-445: the Special quests made to level up skills give 1,800 EXP per run at least, every other quest what the client says
+    const { entries } = require('./game_data/special.json');
+    const skillStages = entries.flatMap((e) => (e.stages || []).filter((s) => /^Skill EXP/.test(s.quest || '')).map((s) => s.stageId));
+    assert.ok(skillStages.length >= 20, `skill quests: ${skillStages.length}`);
+    for (const id of skillStages) assert.strictEqual(t.skillExpOf(id, 23), 1800, `stage ${id}`);
+    assert.strictEqual(t.skillExpOf(skillStages[0], 2500), 2500, 'a higher EXP is kept');
+    assert.strictEqual(t.skillExpOf(1170, 14), 14, 'story quest unchanged');
+    for (const bad of [NaN, undefined]) assert.ok(!(t.skillExpOf(1170, bad) > 0), 'no EXP stays none');
+    assert.strictEqual(levelForExp(erow, 10, t.skillExpOf(skillStages[0], 7)), 8, 'a skill of max LV 10 goes from LV 1 to LV 8');
   }
 }
 

@@ -163,6 +163,8 @@ The maximum LV is **999**, as in the original game from January 2021. The Lux ne
 
 Limited Missions rotate among the original campaigns: one monthly Lux campaign and one short campaign each week.
 
+A Limited Mission you did not complete **keeps its progress**: when its period ends, or when its campaign comes back in the rotation, it starts again from the count you had reached (not original) (in the original game the counters restarted). A completed one restarts from zero, as before.
+
 The Coliseum **Select a mode.** window is the original one; only its two titles, **PVE** and **PVP**, are (rebuilt) in English, because the surviving files hold the Japanese ones.
 
 After a lost PvP match the title **RESULT** is the original one, except its **E** and **T**: they are (rebuilt) in the same style, because the surviving files lost those two letters.
@@ -253,7 +255,7 @@ Slot 3 keeps its original rule: 5 draws from 10-Medal Deals paid with Jewels (no
 
 **IMPORTANT** · 12/20
 
-The **Re-Union X app** is now available to everyone, in the **Play** section of our website (re-union-x.github.io/Re-Union-X). It sets up and runs this restored game on **Android phones and tablets**, or on a **PC with an Android emulator**, from your own copy of the original game.
+The **Re-Union X app** is now available to everyone, in the **Play** section of our website (re-union-x.github.io/Re-Union-X). It sets up and runs the game on **Android phones and tablets**, or on a **PC with an Android emulator**, from your own copy of the original game.
 
 The app keeps the game up to date: tap **Play** in the app and it downloads the latest game data before the game starts. New versions of the app are posted on the same page.
 
@@ -1488,6 +1490,8 @@ The day of **Fairy Stars** is not known: it opens on Fridays like its Keyblade M
 **Mythril Madness** is not available: its materials have **no use** in this version of the game.
 
 ### Other reconstructed parts — rebuilt drops and two banners
+
+The quests made to level up skills (**Skill EXP** and the VIP **Level Up Skills!**) give **1,800 skill EXP** per run to every Medal of the Keyblade: the amount is (rebuilt) from the oldest version of Skill EXP, because the values of the Growth Eggs are lost.
 
 The drop rates and some rewards of the Special Quests are (rebuilt), because the original data is lost; a VIP campaign whose quests are not known has one quest of its theme. Rewards that do not exist in this version are replaced by the closest one or left out.
 

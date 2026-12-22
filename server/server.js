@@ -3118,6 +3118,16 @@ function grantDeckSkillExp(gained) {
   return ups;
 }
 
+// I-445: the Special quests made to level up skills («Skill EXP», «Skill EXP and EXP & Evolve & Munny Medals») gave a large skill
+// EXP through their target; those enemy rows are lost and our eggs give 1 each. Rebuilt value: the one original scale left, the
+// old «Skill EXP» quest of the master (Pretender 200 x 3 + target 1,200).
+const SKILL_QUEST_EXP = 1800;
+let skillQuestStages = null;
+function skillExpOf(stageId, exp) {
+  if (!skillQuestStages) skillQuestStages = new Set(specialIndex().entries.flatMap((e) => (e.stages || []).filter((s) => /^Skill EXP/.test(s.quest || '')).map((s) => s.stageId)));
+  return skillQuestStages.has(stageId) ? Math.max(SKILL_QUEST_EXP, Number(exp) || 0) : Number(exp);
+}
+
 // Lux of a battle (userPoint.lux/totalLux e luxRank nella risposta: dopo lo stage).
 // level up: si aggiunge un pieno di AP (il nuovo maxAp) a quello che c'era, anche
 // oltre il massimo (il client lo ammette: non ricarica sopra maxAp)
@@ -3299,7 +3309,7 @@ function respondStageClear(res, req) {
   // Eggcognito points: spawn of the raid boss. A raid error must never turn a quest clear into «200 ERROR :116»
   try { raid().onStageClear(playedId, req?.getPoint); } catch (e) { console.log(`[raid] onStageClear ${playedId}: ${e.message}`); }
   // EXP di skill del combattimento (getPoint.exp) a ogni medaglia del deck con una skill salvata
-  const skillUps = training ? [] : grantDeckSkillExp(Number(req?.getPoint?.exp));
+  const skillUps = training ? [] : grantDeckSkillExp(skillExpOf(stageId, req?.getPoint?.exp));
   if (skillUps.length) console.log(`[skill] salite di livello: userSkillId ${skillUps.join(', ')}`);
   savePlayer();
   const clearTimeMissionIds = Array.isArray(req?.paidTimeMissionIds) ? req.paidTimeMissionIds : []; // set by respondMultiClear
@@ -7592,7 +7602,7 @@ module.exports._test = {
   // server/test-keyblades.js
   kbEvo, ownedKeyblades, grantKeyblade, grantMissingKeyblades, userKeybladesData, userDecksData, masterRows,
   // server/test-keyblade-unlock.js
-  respondUserCreate, respondStageClear, grantDeckSkillExp, respondMultiClear, // server/test-multi-clear.js
+  respondUserCreate, respondStageClear, grantDeckSkillExp, skillExpOf, respondMultiClear, // server/test-multi-clear.js
   multiAchievement, multi, // server/test-achievements.js (Union Cross Progress)
   multiPoiFor, multiEnemyDrops, // server/test-multi-clear.js (Cross Coin drops)
   // server/test-home-banners.js (home banner carousel)
