@@ -56,7 +56,9 @@ function applyBurstAnim(bursts, mapping, { origBursts = null, texts = false } = 
     if (usable(e)) {
       const want = Object.fromEntries(FIELDS.map((k) => [k, e[k]]));
       if (want.distance == null) want.distance = b.distance;
-      if (!COMPLETE.has(e.effectFrom)) want.effectId = b.effectId;
+      // effectFrom 'none' = the original attack has no effect on the enemy (effectId 0: the buff Medals, I-465), it is not a
+      // missing source: only 'missing' keeps the effect of today
+      if (e.effectFrom !== 'none' && !COMPLETE.has(e.effectFrom)) want.effectId = b.effectId;
       if (FIELDS.every((k) => b[k] === want[k])) stats.same++;
       else {
         rescaleFixed(b, b.hitCount, want.hitCount);

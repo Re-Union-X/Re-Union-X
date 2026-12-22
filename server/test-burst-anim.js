@@ -25,6 +25,10 @@ for (const [id, motion] of [[3000724, 11005], [3000725, 11006], [3000726, 11006]
   const b = byId.get(id);
   check(b && b.motionId === motion && b.effectId === 100000 + motion, `I-410 ${id}: motion ${b && b.motionId}, effect ${b && b.effectId} (want ${motion})`);
 }
+// I-465: an attack without an effect on the enemy in the original (buff Medals: Vivi, DiZ, KH II Kairi) keeps none, not the template's thunder
+const none = Object.entries(mapping).filter(([id, e]) => e.effectFrom === 'none' && fix.usable(e) && byId.has(Number(id)));
+const thunder = none.filter(([id]) => byId.get(Number(id)).effectId !== 0);
+check(none.length > 300 && thunder.length === 0, `I-465: ${thunder.length} of ${none.length} attacks have an effect the original lacks`);
 // Supernova: every served row on its 2021 motion (the mapping's «ww2021-sn» rows win over the 5.0.1 rotation)
 const snRows = bursts.filter((b) => b.burstId >= 4000000 && b.burstId < 5000000);
 const snBad = snRows.filter((b) => { const e = mapping[b.burstId]; return !e || e.source !== 'ww2021-sn' || b.motionId !== e.motionId || b.hitCount !== e.hitCount; });
