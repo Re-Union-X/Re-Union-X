@@ -613,8 +613,8 @@ function respondResourceSize(res, req) {
   } else if (state && state.have < state.latest && resourcePlan(state.have).versions.some(needsGitHub)) {
     // the pieces will come from GitHub: without internet (or with a refused token) the game would loop on error 52,
     // so the same way back, with «offline» or «denied» in the state
-    remote.reachable(remote.config()).then((how) => {
-      if (how === 'ok' || !stillMissing()) return;
+    reachableSoon(stillMissing).then((how) => {
+      if (!how || how === 'ok' || !stillMissing()) return;
       // limited (21-12-2026): GitHub's request limit, not the token: the app says when to try again
       writeResourceState(state.have, how === 'limited' ? { limited: remote.reachable.until }
         : how === 'denied' ? { denied: true } : { offline: true });
@@ -631,6 +631,27 @@ function respondResourceSize(res, req) {
 // reaching the home (GET /user/start, noteGameAtHome) means the game has the latest resources, unless in this server
 // session it declared an old revision (resourcesPending) and the last data piece has not been served whole since.
 let resourcesPending = false;
+
+// 22-12-2026 (WayToTheDawn): one failed check closed the game of a player whose network drops for a moment. «offline» now
+// needs REACH_TRIES failed checks in a row, with a pause between them; one round at a time (the game asks three times at
+// each start), null = another round is already running.
+const REACH_TRIES = 3;
+let reachRound = false;
+async function reachableSoon(needed) {
+  if (reachRound) return null;
+  reachRound = true;
+  try {
+    const pause = Number(process.env.KHUX_REACH_PAUSE_MS) || 5000;
+    for (let i = 1; ; i++) {
+      const how = await remote.reachable(remote.config());
+      if (how !== 'offline' || i >= REACH_TRIES || !needed()) return how;
+      console.log('[risorse] offline, check ' + i + '/' + REACH_TRIES + ': again in ' + pause / 1000 + ' s');
+      await new Promise((ok) => setTimeout(ok, pause));
+    }
+  } finally {
+    reachRound = false;
+  }
+}
 
 function noteGameAtHome() {
   if (!resourcesPending) writeResourceState(latestResourceVersion());

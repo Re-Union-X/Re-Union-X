@@ -167,6 +167,14 @@ function child(script, env) {
   let s = {}; try { s = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* none */ }
   if (r.code !== 3) errors.push('offline: exit ' + r.code);
   if (s.offline !== true) errors.push('offline: state ' + JSON.stringify(s));
+  // the network drops for a moment (WayToTheDawn, 22-12-2026): the check asks again, the server stays
+  apiDown = true;
+  setTimeout(() => { apiDown = false; }, 2000);
+  r = await child('t.respondResourceSize({writeHead(){},end(){}},{resourceRevision:0,masterRevision:0});' +
+    't.respondResourceSize({writeHead(){},end(){}},{resourceRevision:0,masterRevision:0});await new Promise(o=>setTimeout(o,7000));',
+    { ...env, KHUX_REACH_PAUSE_MS: '2000' });
+  apiDown = false;
+  if (r.code !== 0) errors.push('network back after a moment: exit ' + r.code);
   // online and behind: no exit
   r = await child('t.respondResourceSize({writeHead(){},end(){}},{resourceRevision:0,masterRevision:0});await new Promise(o=>setTimeout(o,3000));', env);
   if (r.code !== 0) errors.push('online: exit ' + r.code);
