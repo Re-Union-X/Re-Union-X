@@ -1061,6 +1061,7 @@ if os.path.exists(_jp_sn):
         save_ui('SBurst_Icon%d.png' % _n, _im)
         save_ui('SBurst_Icon%dR.png' % _n, sn_icons.to_sn(Image.open(private_tools.local_path('jp_data', 'img', 'ui', 'SBurst_Icon%dR.png' % _n))))
     _sn = sn_icons.to_sn(Image.open(_jp_sn)).resize((80, 80), Image.LANCZOS)
+    save('SBurst_SN_but01.png', _sn)
     _r, _g, _b, _a = _sn.split()
     _dk = [c.point(lambda v: v * 6 // 10) for c in (_r, _g, _b)]
     save('SBurst_SN_but02.png', Image.merge('RGBA', _dk + [_a]))
