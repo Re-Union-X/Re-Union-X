@@ -220,7 +220,8 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   check(ver('EXP &amp; Evolve Medals: Power', 0).includes('data-pin="/web/special/pin/7301"') && !ver('EXP &amp; Evolve Medals: Power', 1).includes('class="pk"'), 'the keepable version: Keep on its card');
   // the card opens the quest's details page (banner, title, «›», and the card itself)
   const pw = ver('EXP &amp; Evolve Medals: Power', 1);
-  check((pw.match(/ href="\/web\/special\/quest\/7301\?from=catalog"/g) || []).length === 3 && pw.includes('data-href="/web/special/quest/7301?from=catalog"'), 'row links to the quest');
+  // I-444: on the version of the card (its own entry), not on the quest's first entry
+  check((pw.match(/ href="\/web\/special\/quest\/7302\?from=catalog"/g) || []).length === 3 && pw.includes('data-href="/web/special/quest/7302?from=catalog"'), 'row links to its version of the quest');
   check(/location\.href=attr\(r\.el,'data-href'\)/.test(h) && /if\(t\.tagName==='A'\)return/.test(h), 'script: tap on the row opens the details, links and buttons keep theirs');
   check(['7301', '7302', '7311', '7327', '7351'].every((id) => (h.match(new RegExp(` id="q${id}"`, 'g')) || []).length === 1), 'one q<id> anchor per entry (BACK)');
   const ids = (h.match(/ id="[^"]+"/g) || []); check(ids.length === new Set(ids).size, 'unique element ids');
@@ -233,11 +234,11 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   check(crs[0].includes('<div class="d">Jun 12, 2017 – Jun 18, 2017</div>') && crs[0].includes('data-periods="1"') && rows.indexOf(crs[0]) === rows.findIndex((x) => x.includes('id="q7302"')) - 1, 'campaign dates, between the versions by start date');
   // tabs / summary
   check(h.includes('<span class="n1">11 quests</span> · 2 campaigns · all years, no filters') && h.includes('id="tcall">13<') && h.includes('id="tc2">3<') && !h.includes('id="tc4"'), `summary and tabs: ${(/<div class="sum"[^>]*>(.*?)<\/div>/.exec(h) || [])[1]} ${(h.match(/id="tc[^"]+">\d+</g) || []).join(' ')}`);
-  // the quest's details page: versions newest first, their own Keep buttons, day text
+  // the quest's details page: the requested version, then the others newest first (I-444), their own Keep buttons, day text
   const q = pages.detailPage(ix, 7311, { ...c4, fromCatalog: true });
   check(q && q.includes('<title>Daily Challenge: Cid</title>') && q.includes('<h1>Daily Challenge: Cid</h1>'), 'details: one page for the quest');
   const vers = (q.match(/<div class="ver [^"]*" id="v\d"><h3>[^<]*<\/h3>/g) || []).map((x) => />([^<]*)<\/h3>/.exec(x)[1]);
-  check(vers.length === 2 && /^2017–\d{4} · Free$/.test(vers[0]) && vers[1] === '2016–2017 · VIP', `versions newest first: ${vers}`);
+  check(vers.length === 2 && /^2017–\d{4} · Free$/.test(vers[1]) && vers[0] === '2016–2017 · VIP', `requested version first: ${vers}`);
   check(q.includes('One quest per day: Mon, Tue, Wed, Thu, Fri, Sat, Sun.') && (q.match(/<div class="mem"/g) || []).length === 14, 'days as text; one line per day where the days differ or can be kept (both versions, user 11-12)');
   check(/id="m7322"><b>Tue<\/b><span class="s s-now">/.test(q) && /id="m7321"><b>Mon<\/b><span class="s s-other">/.test(q), 'each day with its own status');
   const qp = pages.detailPage(ix, 7302, { ...c4, fromCatalog: true });
@@ -440,7 +441,7 @@ function h0() { return html; }
   check(w2.includes('This week · VIP'), `card status: this week's version (${w2.slice(w2.indexOf('<span class="s'), w2.indexOf('<span class="s') + 120)})`);
   const d = pages.detailPage(ix, 7703, c);
   const vers = (d.match(/<div class="ver [^"]*" id="v\d"><h3>[^<]*<\/h3>/g) || []).map((x) => />([^<]*)<\/h3>/.exec(x)[1]);
-  check(vers.join('|') === 'Week of Jun 1, 2020|Week of Apr 22, 2019|Mar 4 – Mar 17, 2019|2019 · VIP only', `details: weeks newest first, then the set's entry (${vers.join('|')})`);
+  check(vers.join('|') === 'Week of Apr 22, 2019|Week of Jun 1, 2020|Mar 4 – Mar 17, 2019|2019 · VIP only', `details: the requested week, the others newest first, then the set's entry (${vers.join('|')})`);
   check(d.includes('SN++ - KH III Cid') && d.includes('Get one 7★ KH III Sora!'), 'details: the original week titles');
   const dp = pages.detailPage(ix, 7703, { ...c, period: 5, shopFrom: '2020-11-16', shopTo: '2020-11-22' });
   check(['7700', '7703', '7724'].every((id) => dp.includes(`data-pin="/web/special/pin/${id}"`)), 'details: a Keep button per past week version');

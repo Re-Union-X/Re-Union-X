@@ -629,7 +629,7 @@ function catalogPage(index, ctx = {}) {
   // ONE status line (best entry), at most ONE button, «›»; the card opens the quest's details page. Anchors q<id> for
   // every entry (BACK from a details page lands on the card). data-periods = the game year of its start only.
   const row = (f, list, head, dateLine, start) => {
-    const best = statusFor(bestOf(list)), href = questHref(f.key), done = doneOf(list);
+    const best = statusFor(bestOf(list)), href = questHref(head.evStageId), done = doneOf(list); // its own version (I-444)
     const anchors = list.slice(1).map((en) => `<i id="q${en.evStageId}"></i>`).join('');
     const img = `<a class="im" href="${href}"><img loading="lazy" width="320" height="70" src="${special.imgPath(head.evStageId)}" alt=""></a>`;
     return `<div class="row${f.campaign ? ' cr' : ''} ${best.cls}" id="q${list[0].evStageId}" data-href="${href}" data-name="${esc(f.title)}" data-eid="${list.map((en) => en.evStageId).join(' ')}"`
@@ -774,7 +774,11 @@ function detailPage(index, evStageId, ctx = {}) {
   const names = { drop: () => [], stage: () => null, ...(ctx.names || {}) };
   const { statusFor, bestOf, keepFor } = statusTools(ctx, data);
   const button = (list) => keepFor(list, ' onclick="var b=this;return khuxPin(b,document.getElementById(\'pinmsg\'),function(){b.style.display=\'none\';})"', DETAIL_KEEP);
-  const versions = [...f.versions].reverse(), head = versions[0][0], best = statusFor(bestOf(f.list));
+  // the requested version first (I-444: every catalogue card opens on the version it shows), then those of its game year,
+  // then the others, newest first
+  const newest = [...f.versions].reverse(), asked = newest.find((v) => v.some((en) => en.evStageId === Number(evStageId)));
+  const yearOf = (v) => gameYearOf(cardSpan(v, periods)[0]), sameYear = newest.filter((v) => v !== asked && yearOf(v) === yearOf(asked));
+  const versions = [asked, ...sameYear, ...newest.filter((v) => v !== asked && !sameYear.includes(v))], head = asked[0], best = statusFor(bestOf(f.list));
   const quests = (en) => {
     const stages = en.stages && en.stages.length ? en.stages : (en.stageIds || []).map((stageId) => ({ stageId, dropRewardIds: en.dropRewardIds }));
     return stages.map((s, i) => {
