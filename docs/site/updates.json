@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-22.1833",
+   "date": "2026-12-22T17:38Z",
+   "text": "**First download** 📥\n• The biggest pieces of the game data (almost 1 GB each) are now downloaded in **small parts**. On some phones the game closed while downloading them, often around 40%: this should help. If your download kept stopping, please update and try again, and tell us if it still happens.\n• If you already have the game data, there is nothing to download again.\n\nThanks to Saffiro, Crevan and Ansam for the reports and logs! 💙"
+  },
+  {
    "id": "2026-12-22.1619",
    "date": "2026-12-22T15:26Z",
    "text": "**Medals** 🏅\n• **Special Attacks aim as in the original game:** Medals such as Goofy Ver. B, Hercules and KH II Sora Ver. B hit one enemy instead of all of them, and many others hit random enemies.\n• **SN icons:** Supernova Medals and the battle button now say «SN», as in the worldwide version, instead of «SB».\n• **Special gauge:** «Max Out Gauge» and the AP refill now fill it to the maximum shown, counting traits and passives.\n\n**Event maps** 🗺️\n• Many more event quests checked against videos of the original game: starting points, enemies, chests and materials moved to their places.\n• **[Magic] Time Trial Challenge** (rounds 1-5): the enemies are together in one battle, as in the original.\n\n**Shop** 🛍️\n• The «Epic Medals only» deals of November 2016 - May 2017 only draw Tier 3 or better Medals, as their notices said.\n\nThanks to Ragnarok, Leytrx, Ultimis, 61espresso and everyone helping with the map reviews! 💙"
