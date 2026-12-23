@@ -342,7 +342,7 @@ Two Special Attacks, "Blooming Shine +6" and "Invoked Flame +6", keep their anim
 
 **Union Cross** is back: the original events of 2017-2021, always **alone in the room**, no party play (not original).
 
-The event follows your **Story week**, open all day; keep one past event from the **Union Cross Catalog**.
+It opens after **Story Quest 24**. The event follows your **Story week**, open all day; keep one past event from the **Union Cross Catalog**.
 
 Cross Coins go to **one balance** that never expires (not original), spent on the **Cross Boards** of the event shown. Thanks to the **ReLux Team**.
 
@@ -358,11 +358,11 @@ The room runs on a small **room server** inside this server, written by the **Re
 
 Union Cross quests cost **0 AP**, as in the original data.
 
-### The event — follows your Story week, open all day
+### The event — from Story Quest 24, follows your Story week
 
 The event on the Union Cross panel follows your **Story week**, like the other events. In the original the events of a week took turns in daily time windows (some banners name the hours of their Bonus Times or extra hard bosses); here the panel shows the event whose window holds the current time of day, and where the original left a gap between two windows, the nearest one, so Union Cross is **open all day** (not original).
 
-Before **March 20, 2017**, the date of the first Union Cross event (the **Union Cross β Ver** event, whose data opens before the launch of Union Cross on April 6, 2017), the panel shows that first event (not original). After the last event, the final one of March 2021 stays.
+Union Cross opens after **Story Quest 24**: you can play it from then on. Before **March 20, 2017**, the date of the first Union Cross event (the **Union Cross β Ver** event, whose data opens before the launch of Union Cross on April 6, 2017), the panel shows that first event (not original). This date falls in **Story Quests 556-570**, but you do not need to wait for them. We understand that, until Story Quest 556, this first event can be **hard to complete**. After the last event, the final one of March 2021 stays.
 
 The boss of a room is picked as in the original: by the original weights, among the stages of the event shown.
 
