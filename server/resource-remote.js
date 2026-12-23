@@ -156,7 +156,11 @@ async function reachable(cfg, timeoutMs = Number(process.env.KHUX_REACH_TIMEOUT_
       blocs.set('latest.txt', r);
       return 'ok';
     } catch (e) {
-      console.log('[risorse] broker: ' + e.message + ', controllo GitHub');
+      console.log('[risorse] broker: ' + e.message + (cfg.token ? ', controllo GitHub' : ''));
+      if (!cfg.token) {           // 23-12-2026: without a token the broker is the only way
+        if (e.limitedUntil) { reachable.until = e.limitedUntil; return 'limited'; }
+        return e instanceof NoAsset ? 'denied' : 'offline';
+      }
     }
   }
   try {
@@ -193,7 +197,16 @@ async function brokerAddress(cfg, asset) {
   const parts = [];
   for await (const c of res) parts.push(c);
   if (res.statusCode === 404) throw new NoAsset('the release has no ' + asset);
-  if (res.statusCode !== 200) throw new Error('broker ' + res.statusCode);
+  if (res.statusCode !== 200) {
+    const e = new Error('broker ' + res.statusCode);
+    const text = Buffer.concat(parts).toString('utf8');
+    try { e.limitedUntil = Number(JSON.parse(text).limited_until) || null; } catch {
+      // Cloudflare's own page «error code: 1027»: the broker's daily limit, reset at 00:00 UTC (the app knows it by that)
+      if (text.includes('1027')) e.limitedUntil = (Math.floor(Date.now() / 86400000) + 1) * 86400000;
+    }
+    if (!e.limitedUntil) e.limitedUntil = limitedUntil(res);
+    throw e;
+  }
   const j = JSON.parse(Buffer.concat(parts).toString('utf8'));
   if (typeof j.url !== 'string' || !/^https?:\/\//.test(j.url)) throw new Error('broker: no address');
   return { url: j.url, until: Math.min(Number(j.until) || 0, Date.now() + 600000) };
@@ -211,7 +224,7 @@ async function openViaBroker(cfg, asset, range, end, from) {
         url = a.url;
         blocs.set(asset, a);
       } catch (e) {
-        if (e instanceof NoAsset) throw e;
+        if (e instanceof NoAsset || !cfg.token) throw e;       // no token: the caller tries the broker again
         console.log('[risorse] broker: ' + e.message + ', uso GitHub');
         brokerOffUntil = Date.now() + 120000;
         return null;
@@ -222,6 +235,7 @@ async function openViaBroker(cfg, asset, range, end, from) {
       res.resume();
       blocs.delete(asset);
       if (cached && !fresh) continue;
+      if (!cfg.token) throw new Error('GitHub ' + res.statusCode + ' for ' + asset);
       brokerOffUntil = Date.now() + 120000;
       return null;
     }
@@ -232,7 +246,7 @@ async function openViaBroker(cfg, asset, range, end, from) {
 }
 
 async function open(cfg, asset, from, end = null) {
-  if (cfg.broker && Date.now() > brokerOffUntil) {
+  if (cfg.broker && (!cfg.token || Date.now() > brokerOffUntil)) {
     const range = end != null || from > 0 ? { Range: 'bytes=' + from + '-' + (end != null ? end : '') } : {};
     const s = await openViaBroker(cfg, asset, range, end, from);
     if (s) return s;

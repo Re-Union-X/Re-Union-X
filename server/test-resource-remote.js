@@ -302,6 +302,27 @@ function child(script, env) {
   r = await child(both, { ...benv, KHUX_ASSET_BROKER: 'http://127.0.0.1:1' });
   if (!okBoth(r.out)) errors.push('broker down: ' + JSON.stringify(r.out));
 
+  // no token (app 0.2.33): the broker is the only way; down = offline, asked to wait = limited, never GitHub's API
+  tag0 = tagHits; assetHits = 0; listHits = 0;
+  const reach = 'const c=require(' + JSON.stringify(path.join(__dirname, 'resource-remote')) + ');out.r=await c.reachable(c.config());out.u=c.reachable.until||0;';
+  r = await child(reach + both, { ...kenv, KHUX_GITHUB_TOKEN: '' });
+  if (r.out.r !== 'ok' || !okBoth(r.out)) errors.push('no token: ' + JSON.stringify(r.out));
+  r = await child(reach, { ...kenv, KHUX_GITHUB_TOKEN: '', KHUX_ASSET_BROKER: 'http://127.0.0.1:1' });
+  if (r.out.r !== 'offline') errors.push('no token, broker down: ' + JSON.stringify(r.out));
+  let day = false;
+  const busy = http.createServer((q, s) => {
+    if (day) { s.writeHead(429, { 'Content-Type': 'text/plain' }); s.end('error code: 1027'); return; }
+    s.writeHead(503, { 'Content-Type': 'application/json' }); s.end('{"limited_until":1797840000000}');
+  });
+  await new Promise((o) => busy.listen(0, '127.0.0.1', o));
+  r = await child(reach, { ...kenv, KHUX_GITHUB_TOKEN: '', KHUX_ASSET_BROKER: 'http://127.0.0.1:' + busy.address().port });
+  day = true;
+  const r2 = await child(reach, { ...kenv, KHUX_GITHUB_TOKEN: '', KHUX_ASSET_BROKER: 'http://127.0.0.1:' + busy.address().port });
+  if (r2.out.r !== 'limited' || r2.out.u % 86400000 !== 0 || r2.out.u <= Date.now() || r2.out.u > Date.now() + 86400000) errors.push('daily limit: ' + JSON.stringify(r2.out));
+  busy.close();
+  if (r.out.r !== 'limited' || r.out.u !== 1797840000000) errors.push('no token, broker limited: ' + JSON.stringify(r.out));
+  if (tagHits !== tag0 || assetHits !== 0 || listHits !== 0) errors.push('no token: GitHub API used');
+
   // without KHUX_RESOURCE_REMOTE (PC): no listing from data.txt
   r = await child('out.n=t.resourceFiles(112,"data").length;', { ...base });
   if (r.out.n !== 0) errors.push('PC server listed remote pieces: ' + JSON.stringify(r.out));
