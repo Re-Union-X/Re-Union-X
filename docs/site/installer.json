@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.33",
+   "kind": "installer",
+   "version": "0.2.33",
+   "date": "2026-12-23T11:21Z",
+   "text": "• **Connection errors while you play:** some phones stop our server to save battery. The app now asks once, before you play, to let it run in the background. You can change it in **Settings → Battery**. If your phone still stops it, also turn on *auto-start* for Re-Union X, if your phone has it.\n• The **Universal Trait Medal** now works on Medals that already have the maximum bonus.\n• **Safer downloads:** the app now gets the game data only through our own download service. If its daily limit is ever reached, the app tells you, with the time when you can try again.\n• **Save logs** is now a green button in its own section, so it is not mistaken for **Check for updates**.\n\n⚠️ **To update:** install it over the old one, open it and tap the button on the green **UPDATE** card. This time it asks for **your two original game files (5.0.1 and 4.3.1) again**. Your saves and downloaded data stay.\n\nThanks to Quantyk, Gabby, Jungle Bites, JamieBu and greyghost1123 for the reports! 💙"
+  },
+  {
    "id": "installer-0.2.32",
    "kind": "installer",
    "version": "0.2.32",
