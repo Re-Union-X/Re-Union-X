@@ -29,7 +29,7 @@ const SUMMARY = {
   ],
   'Union Cross': [
     '**Union Cross** is back: the original events of 2017-2021, always **alone in the room**, no party play {not original}.',
-    'The event follows your **Story week**, open all day; keep one past event from the **Union Cross Catalog**.',
+    'It opens after **Story Quest 24**. The event follows your **Story week**, open all day; keep one past event from the **Union Cross Catalog**.',
     'Cross Coins go to **one balance** that never expires {not original}, spent on the **Cross Boards** of the event shown. Thanks to the **ReLux Team**.',
   ],
   'Event Quests: how they work': [
@@ -137,7 +137,7 @@ const ONELINER = {
   'Union Cross': {
     'Overview': 'original events, you alone in the room',
     'Rooms': 'you alone, a room server by ReLux',
-    'The event': 'follows your Story week, open all day',
+    'The event': 'from Story Quest 24, follows your Story week',
     'Union Cross Catalog': 'list every event, keep one past event',
     'Rewards': 'original stage rewards, MVP when alone',
     'Cross Coins': 'one balance that never expires',

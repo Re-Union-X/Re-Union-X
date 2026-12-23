@@ -107,9 +107,20 @@ function multiAttachedLine(f = multiBoardFacts()) {
 }
 // the first-event line: the first row of the data (the launch row «Union Cross β Ver» opens on 2017-03-20; the game launched Union
 // Cross on April 6, 2017, report 06-12)
-function multiFirstLine(f = multiNoticeFacts()) {
+// The Story Quests whose tranche holds that date (gacha_catalog.json story) are told too, and since when the mode can be played
+// (misc 130: after Quest 24), user 23-12.
+const MULTI_OPEN_QUEST = 24;
+function storyQuestsOf(iso, file = path.join(__dirname, 'game_data', 'gacha_catalog.json')) {
+  try {
+    const s = JSON.parse(fs.readFileSync(file, 'utf8')).story, day = s.map((r) => r[2]).filter((d) => d <= iso).sort().pop();
+    const rows = s.filter((r) => r[2] === day);
+    return rows.length ? [Math.min(...rows.map((r) => r[0])), Math.max(...rows.map((r) => r[1]))] : null;
+  } catch { return null; }
+}
+function multiFirstLine(f = multiNoticeFacts(), quests = storyQuestsOf(f.first)) {
   const launch = f.first < '2017-04-06' ? ' (the **Union Cross β Ver** event, whose data opens before the launch of Union Cross on April 6, 2017)' : '';
-  return `Before **${usDay(f.first)}**, the date of the first Union Cross event${launch}, the panel shows that first event {not original}. After the last event, the final one of March 2021 stays.`;
+  const story = quests ? ` This date falls in **Story Quests ${quests[0]}-${quests[1]}**, but you do not need to wait for them.` : '';
+  return `Union Cross opens after **Story Quest ${MULTI_OPEN_QUEST}**: you can play it from then on. Before **${usDay(f.first)}**, the date of the first Union Cross event${launch}, the panel shows that first event {not original}.${story} After the last event, the final one of March 2021 stays.`;
 }
 // Event counts and labels for the Events notice (Events Part 1 Task 8), read from the served events.json (make-events.js) and
 // event_config.json (the label texts), so the text follows the data: a quest served later changes the numbers at the next build.
