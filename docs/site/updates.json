@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-23.1359",
+   "date": "2026-12-23T13:15Z",
+   "text": "**Medal fixes**\n• Medals with a damage range show both values again: SN++ - Illustrated Ansem (x 9.13 - 10.50 at full power) and SN++ - Master Xehanort B.\n• 12 Supernovas had the wrong damage: those with \"Damage+: 1 enemy or 0 parts left\" (like KH III Anti-Aqua and HD Terra) now show and use both values, and SN++ - Fiend deals its fixed damage.\n• The damage range is now spaced as in the original game.\n\n**Subslots**\n• The bonus now counts only the Medals set in order, up to the first empty slot, as the Subslot screen shows. If your multipliers drop after this update, fill the empty slot and the full bonus comes back.\n\n**Good to know**\n• \"[Fail to imitate SP attack of 3 Medals before]\" on SN++ - Axel and SN++ - Illus. KH III Lea (Axel) is the original text. They copy the Medal three slots before them; if there is none, they use their own attack.\n• SN++ - Illustrated Ansem no longer appears under the \"Imitation\" filter: the game's filter leaves out Medals with a damage range. It still copies the next Medal."
+  },
+  {
    "id": "2026-12-23.1204",
    "date": "2026-12-23T11:22Z",
    "text": "**AP and Keyblade cost** ⚔️\n• Your maximum AP and Keyblade cost are now those of the original game. They were too high on every save, because levels raised them too. Now they grow only with the **AP** and **COST** nodes of the **Avatar Boards**: up to **198 AP** and **223 cost** with every board open.\n• **If a Keyblade is now over the limit**, it cannot start a quest: open more COST nodes, use **Cid** Medals to lower the cost of its Medals, or put in cheaper ones. The Notices in the game explain it.\n\n**Coliseum** 🏆\n• Hats and hair styles won in the rankings now arrive. The ones you lost are in your **Presents**.\n\nThanks to 61espresso and okami for the reports! 💙"
