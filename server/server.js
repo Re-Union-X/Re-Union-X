@@ -2985,7 +2985,8 @@ function grantItem(type, id, num, ctx = {}) {
   else if (type === 42) player.drawPoints = (player.drawPoints || 0) + num;
   // 7 titolo (userTitles), 20 parte dell'avatar (accessorio, userAvatarParts)
   else if (type === 7 && id) { player.titles = [...new Set([...(player.titles || []), id])]; }
-  else if (type === 20 && id) { player.avatarParts = [...new Set([...(player.avatarParts || []), id])]; markPartTime(id); }
+  // I-477: 19 and 23 are avatar parts too, as on the boards (grantSphereReward): the Coliseum ranking prizes of 2016-17 use 19
+  else if ((type === 19 || type === 20 || type === 23) && id) { player.avatarParts = [...new Set([...(player.avatarParts || []), id])]; markPartTime(id); }
   // 33 parte dello Spirit (itemId = petPartsId; immagine img/petParts/pi%d). Recorded in player.pet also with the pet system off
   // (a Coliseum / avatar board cell, Coliseum Part 3): never lost, shown once the pet is on
   else if (type === 32) player.multiPoint = (player.multiPoint || 0) + num; // Cross Coins (Union Cross): one balance, userPoint.multiPoint, never expiring
@@ -4735,6 +4736,23 @@ function removeMissingDropMedals() {
   for (const k of Object.keys(player.keybladeDecks || {})) player.keybladeDecks[k] = clean(player.keybladeDecks[k]);
   for (const set of Object.values(player.keybladeDeckSets || {})) for (const n of Object.keys(set)) set[n] = clean(set[n]);
   console.log(`[save] I-440: ${gone.size} blank medals removed`);
+  savePlayer();
+}
+
+// I-477: the avatar parts of the Coliseum ranking (type 19) were lost when collected from the Presents. Each one of a bracket already
+// paid that the player neither owns nor has waiting goes back to the Presents, once per save
+function returnLostPartPrizes() {
+  if (player.colosseumPartsBack) return;
+  const have = new Set([...(player.avatarParts || []), ...(player.presents || []).filter((p) => p.resourceType === 19).map((p) => p.resourceId)]);
+  let n = 0;
+  for (const { item, text } of colosseum().paidPartPrizes()) {
+    if (have.has(item.id)) continue;
+    have.add(item.id);
+    addPresent(item.type, item.id, 1, text);
+    n++;
+  }
+  player.colosseumPartsBack = 1;
+  if (n) console.log(`[save] I-477: ${n} Coliseum avatar parts back in the Presents`);
   savePlayer();
 }
 
@@ -7600,6 +7618,7 @@ if (!cutinRenumbered) console.warn('[master] medal.json without the cut-in renum
 if (player.created) { migrateMedalMap(); if (cutinRenumbered) migrateCutinRenumber(); } else player.medalMapVersion = cutinRenumbered ? 3 : 2;
 if (player.created) migrateLegacyDropMedals(); else player.legacyDropMedals = 1;
 if (player.created) removeMissingDropMedals();
+if (player.created && masterRows('rankingReward').length) returnLostPartPrizes();
 // I-388 follow-up (user 09-12): a created save with no avatar data (the first ENDGAME start save, made without the tutorial's
 // avatar editor) had no player model on the home screen: the tutorial's base avatar (the bench saves made through it)
 if (player.created && !player.avatar) {
@@ -7641,6 +7660,7 @@ module.exports._test = {
   eventRoutes, eventIndex, // server/test-event-routes.js
   hsc, // server/test-hsc-routes.js
   multiBoards, // server/test-multi-boards.js
+  returnLostPartPrizes, // test-coliseum-part-prizes.js (I-477)
   colosseum, colosseumBoards, inventoryBlocks, serverTime, respondColosseumWeb, respondColosseumPost, // server/test-colosseum-routes.js, test-colosseum-boards.js
   eventBoards, // server/test-event-board-routes.js
   avatarBoards, avatarCtx, respondSphereBuy, grantSphereReward, // server/test-avatar-boards.js

@@ -142,6 +142,18 @@ function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAt
     return out.due;
   }
 
+  // I-477: the type 19 prizes (avatar parts) of every bracket already paid, for the saves that lost them
+  function paidPartPrizes() {
+    const out = [];
+    for (const [id, st] of Object.entries(root().seasons || {})) {
+      const s = season(id), r = s && st.ranked && st.ranked.paidIndex >= 0 ? rankedOfSeason(s) : null;
+      if (!r) continue;
+      for (const b of r.brackets.slice(0, st.ranked.paidIndex + 1))
+        for (const x of b.rewards) if (x.type === 19) out.push({ item: x, text: `Coliseum ${monthName(s.month)}: lost prize` });
+    }
+    return out;
+  }
+
   // end of the live season, real ms (see the header); start: the same walk backwards
   function seasonBounds(realMs = realNow(), s = liveSeason()) {
     const w = clock.weekIndex(realMs);
@@ -450,7 +462,7 @@ function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAt
       complete: stages.every((x) => [1, 2, 3].every((m) => (x.clearMissionIds || []).includes(m))) ? 1 : 0 }];
   }
 
-  return { list, rewardList, start, retire, clear, ranking, liveSeason, coinsOf, spendCoins, tierReached, addCoins, closeDate, weekCloseDate, shownRankNow, seasonBounds, keep, unkeep, catalogCtx, catalogCard,
+  return { paidPartPrizes, list, rewardList, start, retire, clear, ranking, liveSeason, coinsOf, spendCoins, tierReached, addCoins, closeDate, weekCloseDate, shownRankNow, seasonBounds, keep, unkeep, catalogCtx, catalogCard,
     catalogRows, catalogEvents, seasonDetail,
     seasons: () => SEASONS.map((x) => season(x.colosseumStageId)).filter(Boolean) };
 }
