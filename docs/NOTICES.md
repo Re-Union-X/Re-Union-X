@@ -362,7 +362,7 @@ Union Cross quests cost **0 AP**, as in the original data.
 
 The event on the Union Cross panel follows your **Story week**, like the other events. In the original the events of a week took turns in daily time windows (some banners name the hours of their Bonus Times or extra hard bosses); here the panel shows the event whose window holds the current time of day, and where the original left a gap between two windows, the nearest one, so Union Cross is **open all day** (not original).
 
-Union Cross opens after **Story Quest 24**: you can play it from then on. Before **March 20, 2017**, the date of the first Union Cross event (the **Union Cross β Ver** event, whose data opens before the launch of Union Cross on April 6, 2017), the panel shows that first event (not original). This date falls in **Story Quests 556-570**, but you do not need to wait for them. After the last event, the final one of March 2021 stays.
+Union Cross opens after **Story Quest 24**: you can play it from then on. Before **March 20, 2017**, the date of the first Union Cross event (the **Union Cross β Ver** event, whose data opens before the launch of Union Cross on April 6, 2017), the panel shows that first event (not original). This date falls in **Story Quests 556-570**, but you do not need to wait for them. Until Story Quest 556 this first event can be **hard to complete**: this is intended. After the last event, the final one of March 2021 stays.
 
 The boss of a room is picked as in the original: by the original weights, among the stages of the event shown.
 

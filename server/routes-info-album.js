@@ -119,7 +119,7 @@ function storyQuestsOf(iso, file = path.join(__dirname, 'game_data', 'gacha_cata
 }
 function multiFirstLine(f = multiNoticeFacts(), quests = storyQuestsOf(f.first)) {
   const launch = f.first < '2017-04-06' ? ' (the **Union Cross β Ver** event, whose data opens before the launch of Union Cross on April 6, 2017)' : '';
-  const story = quests ? ` This date falls in **Story Quests ${quests[0]}-${quests[1]}**, but you do not need to wait for them.` : '';
+  const story = quests ? ` This date falls in **Story Quests ${quests[0]}-${quests[1]}**, but you do not need to wait for them. Until Story Quest ${quests[0]} this first event can be **hard to complete**: this is intended.` : '';
   return `Union Cross opens after **Story Quest ${MULTI_OPEN_QUEST}**: you can play it from then on. Before **${usDay(f.first)}**, the date of the first Union Cross event${launch}, the panel shows that first event {not original}.${story} After the last event, the final one of March 2021 stays.`;
 }
 // Event counts and labels for the Events notice (Events Part 1 Task 8), read from the served events.json (make-events.js) and
