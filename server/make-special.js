@@ -164,6 +164,7 @@ function rewardOf(o, L) {
   const q = num(o.qty) || 1;
   if (o.reward === 'Munny') return [4, 0, q];
   if (/^Draw Tickets?$/i.test(o.reward)) return [41, 0, q]; // as make-limited-missions.js
+  if (/^Holiday Draw Tickets?$/i.test(o.reward)) return [41, 1, q]; // the seasonal ticket (gacha.js TICKET_CURRENCIES)
   // «Spirit: Name» = Spirit part, reward type 33 (itemId = petPartsId, as the Limited missions); unknown name -> null
   const sp = /^Spirit:\s*(.+)$/.exec(o.reward);
   if (sp) { const id = L.petPartId ? L.petPartId(sp[1]) : 0; return id ? [33, id, 1] : null; }

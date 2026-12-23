@@ -7230,7 +7230,9 @@ function kbEvo() {
   return kbEvoInstance ??= makeKeybladeEvo({
     ret, send, serverTime, masterRows, player, savePlayer, ownedKeyblades, userMedalList, stackedMedalList,
     userKeybladesData, userDecksData, userMaterialsData, userTitlesData, USER_KEYBLADE_ID,
-    deckMedalIds: (id) => sentKeybladeDeck(id), // full gauge: the traits of the active deck
+    // full gauge: the traits of the active deck and of its 6th slot (Spirit), I-483
+    deckMedalIds: (id) => [...sentKeybladeDeck(id),
+      petOn() ? petBaseSlotMedal(player, deckIdOf(id, activeDeck(id)), new Set(userMedalList().map((m) => m.userMedalId))) : 0],
     luxLevel: () => luxRankFor(player.lux), // condizioni Lux delle passive (PUT /passive/list)
   });
 }
