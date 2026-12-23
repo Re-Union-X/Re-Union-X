@@ -33,7 +33,9 @@
 //    Curve senza originale dello stesso tipo, ricostruite (resoconto curveReconstructed): 26/27 (S2 e x dal 27 di
 //    Zone of Ruin), 31 (come il 30), 37 (come 23/25), 39 e 41 (come il 40).
 // **Critical** (18 righe): nessun specialPowerType dedicato; il colpo critico usa criticalPower (moltiplicatore del
-// critico = critical, la probabilita', non si tocca): criticalPower = round(hi/lo·1e4); tipo 36 con sp1 0 (danno come il tipo 1, testo «x a - b»).
+// critico = critical, la probabilita', non si tocca): criticalPower = round(hi/lo·1e4); tipo 40, sp1 0, sp2 10000 as in all 17 rows of
+// the 2021 worldwide table (damage as type 1, text «x a - b»), the Imitation with a critical (3002080) included.
+// **Supernovas** (burstId 4000000 + id, I-479): two multipliers (OneEnemy, 11 rows) = type 36, fixed damage (Fiend) = damageType 2.
 // c. condizioni senza tipo noto: tipo 1, contate nel resoconto (unmapped).
 //
 // make-game-tables.js lo chiama dopo burstPowerFix; da solo corregge il master sul posto (idempotente):
@@ -43,6 +45,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROBO_BURST = 3000000;
+const ROBO_SUPERNOVA = 4000000;
 // condizione di Roboloid (Ability.Condition) -> specialPowerType (vedi medaglie.md#danno-variabile-tipi).
 // MoreGaugesPrevMedal e' 26 («previous Medal») o 27 («next Medal», dal testo dell'abilita'): vedi typeOf()
 const TYPE_OF_CONDITION = { LowerHP: 3, HigherHP: 4, DrainsHP: 5, MoreTurns: 6, SPSuccession: 7, DrainsDEF: 16, Poison: 20,
@@ -80,11 +83,25 @@ function ext(arr, p0, want, fill) {
 const dots = (want, f, fill) => [0, 1, 2, 3, 4].map((i) => (i < want ? f(i) : fill));
 const count = (o, k) => { o[k] = (o[k] || 0) + 1; };
 
+// Supernova without a single multiplier (I-479: they all had x100): «Damage+: 1 enemy or 0 parts left» = type 36, or fixed damage
+function supernovaPower(b, s) {
+  if (s?.FixedMulti) {
+    const hit = Math.round(s.FixedMulti / b.hitCount) * 10000;
+    Object.assign(b, { damageType: 2, specialPowerType: 2, sp1: hit, sp2: 0, displayPower: hit * b.hitCount, basePower: 0 });
+    return true;
+  }
+  if (!s?.LowMulti || !(s.HighMulti > s.LowMulti)) return false;
+  if (s.Condition !== 'OneEnemy') throw new Error(`Supernova ${b.burstId}: condition ${s.Condition} without a rule`);
+  const lo = Math.round(s.LowMulti * 10000), hi = Math.round(s.HighMulti * 10000);
+  Object.assign(b, { specialPowerType: 36, sp1: hi - lo, sp2: 0, displayPower: lo, basePower: lo, displayMaxPower: hi });
+  return true;
+}
+
 // opts: {origBursts: Map burstId -> riga thethiny, robo: Map id Roboloid -> voce medal_db, medals (non usato: la riga
 // Roboloid si riconosce dall'id 3000000 + id)}
 function variablePower(bursts, opts) {
   const { origBursts = new Map(), robo = new Map() } = opts || {};
-  const st = { orig: 0, ratio: 0, additive: 0, saturating: 0, critical: 0, byType: {}, curveReconstructed: {},
+  const st = { orig: 0, ratio: 0, additive: 0, saturating: 0, critical: 0, supernova: 0, byType: {}, curveReconstructed: {},
     unverifiedRows: [], unmapped: {}, unmappedRows: [], loMismatch: [] };
   for (const b of bursts) {
     if (b.damageType === 2) continue;   // danno fisso (fixed-damage.js): sp1 e' il danno per colpo
@@ -99,27 +116,30 @@ function variablePower(bursts, opts) {
       st.orig++;
       continue;
     }
+    if (b.burstId > ROBO_SUPERNOVA && b.burstId < ROBO_SUPERNOVA + 1000000) {
+      if (supernovaPower(b, robo.get(b.burstId - ROBO_SUPERNOVA)?.Supernova)) st.supernova++;
+      continue;
+    }
     if (!(b.burstId > ROBO_BURST && b.burstId < ROBO_BURST + 1000000)) continue;
     const d = robo.get(b.burstId - ROBO_BURST);
     if (!d || !d.LowMulti || !d.HighMulti) continue;
-    const cond = d.Ability?.Condition || '(none)';
+    const cond = d.Ability?.Condition || (/Damage\+: Higher HP/i.test(d.Ability?.Text || '') ? 'HigherHP' : '(none)');   // 2089 lacks it
     const lo = Math.round(d.LowMulti * 10000), hi = Math.round(d.HighMulti * 10000);
     const row = { burstId: b.burstId, roboId: d.ID, condition: cond, low: d.LowMulti, high: d.HighMulti };
     if (cond === 'Critical') {
       // the critical multiplies the single damage: x lo normal, x hi critical. The text shows «x lo - hi» only for a type other than
-      // 1 / 2: type 36 (B + S1 when one enemy is left) with S1 = 0 leaves the damage as type 1 (Kun 22-12-2026)
+      // 1 / 2: type 40 with S1 = 0 leaves the damage as type 1, the values of the 2021 worldwide table (Kun 22-12-2026, I-479)
       if (hi > lo) {
         const maxOf = (v) => Math.round(v * hi / lo);
         b.criticalPower = Math.round(hi * 10000 / lo);
-        // an Imitation keeps type 1: the «Imitation» filter of the Medal List wants it (3002080)
-        if (!require('./burst-imitation').imitationOffset(b.description)) Object.assign(b, { specialPowerType: 36, sp1: 0, sp2: 0, displayMaxPower: maxOf(b.displayPower),
+        Object.assign(b, { specialPowerType: 40, sp1: 0, sp2: 10000, displayMaxPower: maxOf(b.displayPower),
           displayMaxPowerPerEnforce: dots(want, (i) => maxOf(b.displayPowerPerEnforce[i]), 0),
-          sp1PerEnforce: [0, 0, 0, 0, 0], sp2PerEnforce: [0, 0, 0, 0, 0] });
+          sp1PerEnforce: [0, 0, 0, 0, 0], sp2PerEnforce: dots(want, () => 10000, 0) });
         st.critical++;
       } else st.unverifiedRows.push({ ...row, why: 'HighMulti <= LowMulti' });
       continue;
     }
-    const type = typeOf(d);
+    const type = typeOf(d) || TYPE_OF_CONDITION[cond];
     if (!type) {
       count(st.unmapped, cond);
       st.unmappedRows.push(row);
@@ -186,7 +206,7 @@ function patch(masterDir) {
 }
 
 const summary = (st) => `${st.orig} da thethiny, Roboloid per tipo ${JSON.stringify(st.byType)} (curva ricostruita ` +
-  `${JSON.stringify(st.curveReconstructed)}), ${st.critical} Critical con criticalPower; tipo 1 per condizione senza tipo ` +
+  `${JSON.stringify(st.curveReconstructed)}), ${st.critical} Critical con criticalPower, ${st.supernova} Supernova; tipo 1 per condizione senza tipo ` +
   `${JSON.stringify(st.unmapped)}` + (st.unverifiedRows.length ? `, ${st.unverifiedRows.length} righe senza intervallo` : '') +
   (st.loMismatch.length ? `; ${st.loMismatch.length} righe col valore a pallini pieni diverso da LowMulti` : '');
 

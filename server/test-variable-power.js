@@ -116,12 +116,22 @@ check(oneE.specialPowerType === 36 && oneE.sp1 === 13400 && oneE.sp2 === 0 && on
   `OneEnemy tipo 36 (flag): ${oneE.specialPowerType} ${oneE.sp1} ${oneE.sp2} ${oneE.displayMaxPowerPerEnforce}`);
 check(slot4.specialPowerType === 38 && slot4.sp2 === 30000 && slot4.sp1 === 11000 && JSON.stringify(slot4.sp2PerEnforce) === JSON.stringify([30000, 30000, 0, 0, 0]),
   `Slot4 tipo 38, sp2 30000: ${slot4.specialPowerType} ${slot4.sp1} ${slot4.sp2} ${slot4.sp2PerEnforce}`);
-// Kun 22-12-2026: the text shows «x a - b» like the original; type 36 with sp1 0 adds nothing to the normal hit
-check(crit.specialPowerType === 36 && crit.sp1 === 0 && crit.sp2 === 0 && crit.basePower === 14800 && crit.criticalPower === 25000 && crit.critical === cloud.critical,
-  `Critical: type 36 without a bonus, criticalPower hi/lo: ${crit.specialPowerType} ${crit.sp1} ${crit.basePower} ${crit.criticalPower}`);
+// Kun 22-12-2026: the text shows «x a - b» like the original; type 40 with sp1 0 (2021 table) adds nothing to the normal hit
+check(crit.specialPowerType === 40 && crit.sp1 === 0 && crit.sp2 === 10000 && crit.basePower === 14800 && crit.criticalPower === 25000 && crit.critical === cloud.critical,
+  `Critical: type 40 without a bonus, criticalPower hi/lo: ${crit.specialPowerType} ${crit.sp1} ${crit.basePower} ${crit.criticalPower}`);
 check(crit.displayMaxPower === 37000 && crit.displayMaxPowerPerEnforce.slice(0, 3).join() === '37500,38000,38500',
   `Critical: maximum shown: ${crit.displayMaxPower} ${crit.displayMaxPowerPerEnforce}`);
 check(crit.basePowerPerEnforce.slice(0, 3).join() === '15000,15200,15400' && crit.sp1PerEnforce.every((v) => !v), 'Critical: base per dot unchanged');
+// Supernovas with two multipliers or fixed damage (I-479)
+const snRow = (id, hits) => ({ ...JSON.parse(JSON.stringify(crit)), burstId: 4000000 + id, hitCount: hits, maxEnhanceCount: 0, damageType: 1, specialPowerType: 1,
+  sp1: 0, sp2: 0, displayPower: 1000000, basePower: 1000000, displayMaxPower: 0 });
+const sns = [snRow(1830, 4), snRow(1932, 1), snRow(5, 1)];
+const snSrc = new Map([[1830, { Supernova: { Condition: 'OneEnemy', LowMulti: 110, HighMulti: 160 } }], [1932, { Supernova: { FixedMulti: 13000 } }],
+  [5, { Supernova: { Multi: 100 } }]]);
+for (let i = 0; i < 2; i++) variablePower(sns, { robo: snSrc });
+check(sns[0].specialPowerType === 36 && sns[0].displayPower === 1100000 && sns[0].displayMaxPower === 1600000 && sns[0].sp1 === 500000, 'Supernova x110 - 160');
+check(sns[1].damageType === 2 && sns[1].sp1 === 130000000 && sns[1].displayPower === 130000000, 'Supernova with fixed damage 13000');
+check(sns[2].specialPowerType === 1 && sns[2].displayPower === 1000000, 'Supernova with one multiplier unchanged');
 check(drHP.specialPowerType === 5 && drHP.sp1 === 9000 && drHP.sp2 === 4000 && drHP.basePowerPerEnforce[4] === 23400 && drHP.displayMaxPowerPerEnforce[4] === 27400,
   `DrainsHP tipo 5: ${drHP.specialPowerType} ${drHP.sp1} ${drHP.sp2} ${drHP.displayMaxPowerPerEnforce}`);
 check(cyc.specialPowerType === 16 && cyc.sp1 === 1200 && cyc.sp2 === 30000 && blitz.specialPowerType === 16 && blitz.sp1 === 2400 && blitz.sp2 === 30000,

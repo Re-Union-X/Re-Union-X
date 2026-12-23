@@ -27,7 +27,8 @@ for (const b of rows) {
   assert.strictEqual(b.imitation !== 0, named, `${b.burstId} ${b.name}: imitation ${b.imitation}`);
   if (named) {
     n++;
-    assert.strictEqual(b.specialPowerType, 1, `${b.burstId}: the Imitation filter wants specialPowerType 1`);
+    // the Imitation filter wants type 1; the one with a critical shows «x 9.13 - 10.50» and has type 40 in the 2021 table too (I-479)
+    assert.strictEqual(b.specialPowerType, /critical hit chance/i.test(b.description) ? 40 : 1, `${b.burstId}: specialPowerType`);
     // bit 16 of effectDirectionFix: the Medal's own effects are applied too («1 turn: Medal STR +N. Unleashes ...»)
     assert.strictEqual((b.effectDirectionFix & 16) !== 0, /^\d+ turns?: Medal STR/.test(b.description), `${b.burstId} own effects`);
   }

@@ -37,6 +37,9 @@ OVERRIDE = {
     # segnaposto «[id]»
     'text/ui/106240201.txt': '%d', 'text/ui/106240202.txt': '%d+',
     'text/ui/106240203.txt': '%d', 'text/ui/106240204.txt': '%d+',
+    # second value of the damage range (I-480): the worldwide game showed «x 7.12 - 8.64» (video eLmkNDzwuPE 2:04), the
+    # 4.4.0 text has no space before the dash
+    'text/ui/101200035.txt': ' - %01.2f',
 }
 todo = []
 for line in open(ipa_tsv, encoding='utf-8'):
