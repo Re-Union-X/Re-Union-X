@@ -4,6 +4,7 @@
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,4 +36,10 @@ assert open(new[lwf], 'rb').read(3) == b'LWF', lwf
 assert not [n for n in new if jp_battle_effects.REV.match(n)], 'a revision number left in a name'
 assert new[lwf].endswith('.00334203.lwf'), 'the newest revision is the one served'
 assert not set(new) & served, 'a served original must never be replaced'
+# the game reads shader/ and lwf/ from the root: import_jp_coco.py must not put them under cocostudio/publish/ (I-484)
+src = open(os.path.join(HERE, 'import_jp_coco.py'), encoding='utf-8').read()
+rule = re.search(r"OUT if name\.startswith\((\([^)]*\))\) else pub_out", src)
+assert rule, 'out_path of import_jp_coco.py changed: update this check'
+roots = eval(rule.group(1), {'__builtins__': {}})
+assert not [n for n in new if not n.startswith(roots)], 'effect files written outside the folder the game reads'
 print('OK: Tiers %s, %d files added' % (sorted(tiers), len(new)))

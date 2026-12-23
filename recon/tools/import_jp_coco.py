@@ -1314,7 +1314,7 @@ else:
 
 
 def out_path(name):
-    return os.path.join(OUT if name.startswith(('lwf/', 'img/', 'audio/', 'text/', 'cocostudio/')) else pub_out, *name.split('/'))
+    return os.path.join(OUT if name.startswith(('lwf/', 'img/', 'audio/', 'text/', 'cocostudio/', 'shader/')) else pub_out, *name.split('/'))
 
 
 def _file_blob(src, is_png, made):
