@@ -124,7 +124,7 @@ function build(p, tables, opts = {}) {
       p.medalSkills[id] = { userSkillId, skillId: SKILL_ID, level: skill.maxLv, exp: skillExpRow ? expToReach(skillExpRow, skill.maxLv) : 0, getDatetime: now };
     }
     const strTraits = traits.filter((t) => !special.has(t.shuffleSkillId) && t.shuffleSkillId === 6).length * 1500;
-    picked.push({ id, row, str: row.attack + st.attackUpperNumber + strTraits, cost: row.cost - st.upperCost, guilt: st.guiltFactor, owned: !!owned });
+    picked.push({ id, row, str: row.maxAttack + st.attackUpperNumber + strTraits, cost: row.cost - st.upperCost, guilt: st.guiltFactor, owned: !!owned });
     tierCount[row.guiltValue] = (tierCount[row.guiltValue] || 0) + 1;
   }
 

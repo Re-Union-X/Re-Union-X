@@ -1126,6 +1126,10 @@ require('./make-sell-ticket').patch(OUT);
 // Full artwork «Inspect» (I-237): imageCategory 2 + JP artId on the 55 art families and their boosted copies (medal-art.js);
 // the pictures come from recon/tools/originals.tsv, so the resource build must carry them before this master is served
 require('./medal-art').patch(OUT);
+// Original LV 1 stats and max levels (7★ = LV 120) of the rows built with their maximum only (medal-level.js, I-476)
+require('./medal-level').patch(OUT);
+// Subslot bonus of a Tier 10 Medal (make-subslot-tier.js, I-475)
+require('./make-subslot-tier').patch(OUT);
 // Livelli Lux 302-999 ricostruiti e misc 100 = 999 (make-lux-levels.js, richiesta dell'utente 19-10)
 require('./make-lux-levels').patch(OUT);
 // Login bonus (I-176): Daily 100/100/200/200/300 e Total della 1.1.3 (make-login-bonus.js)

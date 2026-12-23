@@ -584,12 +584,11 @@ The screens have their own APIs, described in the area files: medals
   5.0.1) regenerated: 120 sub-slots per series `{subslotId, category, slotNumber, attribute,
   darklight}` from the khuxwiki tree; `subslots[]` of every keyblade = 120 entries (0 = empty),
   Equipment writes «Subslot n/120» (like the Japanese screenshot).
-  `subslotRate` = sum of the per-tier bonuses (`guiltValue`) of the medals: 1..10 = 1, 2, 5, 8, 12, 16,
-  20, 25, 30, 35 thousandths (user's guide p. 11, khuxwiki for 9-10); `userKeyblades[].subslotRate`
-  = `subslotRate` of the row (16000/12000/10000 = x1.6/1.2/1.0 for 1/2/3 attributes). Texts:
-  `Txt_SubSlot_Rate` «+%01.3f» = (k * subslotRate / 100) / 1000 (k to be verified),
-  `Txt_KeyBlade_Lv_Rate_Label` = subslotRate of the row /10000. `KHUX_SUBSLOT_MAX=0` turns off the
-  sub-slots, `KHUX_SUBSLOT_SCALE` changes the unit.
+  `userKeybladeSubslots[].subslotRate` = sum of the per-tier rows battleMisc 1401..1410 (1/10000: 10, 20, 50, 80, 120, 160, 200,
+  250, 300, 350); the Subslot screen shows it x the row's rate (16000/12000/10000 = x1.6/1.2/1.0 for 1/2/3 attributes).
+  `userKeyblades[].subslotRate` = the final bonus (that sum x the row's rate), which the client **adds** to every slot multiplier
+  (value / 10000, I-475). `Txt_KeyBlade_Lv_Rate_Label` = subslotRate of the row /10000. `KHUX_SUBSLOT_MAX=0` turns off the
+  sub-slots.
 - Sub-slot screen (I-066, crash on tapping «Subslot»): the client loads `DeckEditSubSlotScene_ver340`
   (missing; only `_ver260`/`_ver310` served) and looks up these widgets from the root (recursive):
   `DeckEdit_SubSlot_Select_Medal` (node) > `Win_under` > `Scroll_Area` (medal list),

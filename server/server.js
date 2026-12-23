@@ -65,6 +65,7 @@ const { routePartyRanking, respondPartyRanking } = require('./routes-party-ranki
 const chatRoutes = require('./routes-chat'); // chat del party (I-210)
 const routesXtres = require('./routes-xtres'); // x3 [ex tres] top and Classic Kingdom (I-391)
 const medalSkill = require('./medal-skill');
+const medalLevel = require('./medal-level'); // STR/DEF at a level, LV 120 save migration (I-476)
 const gachaData = require('./gacha-data');
 const moogleshopWindow = require('./moogleshop-window'); // I-164: Moogle Shop rows by story week
 const proudReleases = require('./proud-releases'); // Proud Mode release schedule (I-354)
@@ -1696,7 +1697,7 @@ function deckStats() {
   for (const id of deckMedalIds()) {
     const m = byId.get(id);
     const row = m && medals.find((r) => r.medalId === m.medalId);
-    if (row) { attack += row.attack; defense += row.defense; }
+    if (row) { const s = medalLevel.statsAt(row, m.level); attack += s.attack; defense += s.defense; }
   }
   return { attack, defense };
 }
@@ -5407,8 +5408,8 @@ function keybladeDeckStats(userKeybladeId) {
   let attack = 0;
   let defense = 0;
   for (const id of sentKeybladeDeck(userKeybladeId)) {
-    const row = medals.find((r) => r.medalId === byId.get(id)?.medalId);
-    if (row) { attack += row.attack; defense += row.defense; }
+    const m = byId.get(id), row = m && medals.find((r) => r.medalId === m.medalId);
+    if (row) { const s = medalLevel.statsAt(row, m.level); attack += s.attack; defense += s.defense; }
   }
   return { attack, defense };
 }
@@ -5448,7 +5449,7 @@ function setKeybladeBurst(v) {
 // userKeyblades[], elemento (deckMedals: al massimo 5 uint64).
 // totalAttack/totalDefense = somma del deck, come userPoint.attack/defense. category =
 // quella della tabella keyblade (Starlight 1, Treasure Trove 201, ...).
-function userKeybladeData(k) {
+function userKeybladeData(k, subslotIx) {
   const { attack, defense } = keybladeDeckStats(k.userKeybladeId);
   return {
     userKeybladeId: k.userKeybladeId, // uint64
@@ -5462,13 +5463,14 @@ function userKeybladeData(k) {
     burst: k.burst, totalAttack: attack, totalDefense: defense,
     isFavorite: k.userKeybladeId === favoriteKeybladeId() ? 1 : 0,
     skillUpperTotalHp: 0, skillUpperTotalBurst: 0, skillUpperTotalAttack: 0,
-    skillUpperTotalDefence: 0, subslotRate: kbEvo().keybladeSubslotRate(k.keybladeId), // uint
+    skillUpperTotalDefence: 0, subslotRate: kbEvo().keybladeSubslotRate(k, subslotIx), // uint: the Subslot bonus added to every slot (I-475)
     getDatetime: outTime(k.getDatetime, serverTime()),
   };
 }
 
 function userKeybladesData() {
-  return ownedKeyblades().map(userKeybladeData);
+  const ix = kbEvo().subslotIndex(); // once for the whole list
+  return ownedKeyblades().map((k) => userKeybladeData(k, ix));
 }
 
 function respondUserKeyblade(res) {
@@ -6578,6 +6580,8 @@ function pvpOpponentCtx(pvpRow, playerPower) {
     (parts[r.gender][r.partsType] ||= []).push(r);
   }
   const now = serverTime();
+  const subslotIx = kbEvo().subslotIndex();
+  const subslotBest = Math.max(0, ...ownedKeyblades().map((k) => kbEvo().subslotSum(k, 0, subslotIx)));
   // user 01-12: the medals released up to the story content date, used only when the week's medals cannot reach the band
   const lateDate = String(storyCtx().shopFrom).slice(0, 10);
   return {
@@ -6586,10 +6590,11 @@ function pvpOpponentCtx(pvpRow, playerPower) {
     poolLate: lateDate > weekDate ? pvpOpponents.buildMedalPool(masterRows('medal'), masterRows('burst'), released, lateDate) : [],
     traits: masterRows('shuffleskill').filter((r) => r.type === 1).map((r) => ({ shuffleSkillId: r.shuffleSkillId, type: 1 })),
     petParts: masterRows('petParts'), // the served Spirit parts (make-pet-parts.js): the opponent's random outfit
+    // the opponent's Subslots are as full as the player's best Keyblade (I-475), so filling them never makes the cards uneven
     keybladeElement: (row, userKeybladeId, userDeckId, deckMedals, totalAttack, totalDefense) => ({
       userKeybladeId, userDeckId, userKeybladeSubslotId: userKeybladeId, category: row.category, keybladeId: row.keybladeId, deckMedals,
       burst: 0, totalAttack, totalDefense, isFavorite: 0, skillUpperTotalHp: 0, skillUpperTotalBurst: 0, skillUpperTotalAttack: 0,
-      skillUpperTotalDefence: 0, subslotRate: kbEvo().keybladeSubslotRate(row.keybladeId), getDatetime: now }),
+      skillUpperTotalDefence: 0, subslotRate: Math.trunc(subslotBest * row.subslotRate / 10000), getDatetime: now }),
   };
 }
 
@@ -6607,7 +6612,7 @@ function pvp() {
     deckMedals: () => {
       const rows = new Map(masterRows('medal').map((r) => [r.medalId, r]));
       return userMedalList().filter((m) => { const r = rows.get(m.medalId); return r && r.type === 1 && !r.validPack; })
-        .map((m) => ({ userMedalId: m.userMedalId, attack: rows.get(m.medalId).attack || 0 }));
+        .map((m) => ({ userMedalId: m.userMedalId, attack: medalLevel.statsAt(rows.get(m.medalId), m.level).attack }));
     },
     normalDeck: (kb) => sentKeybladeDeck(kb),
     slots: (kb) => keybladeSlotCount(kb),
@@ -6618,7 +6623,7 @@ function pvp() {
       const now = serverTime();
       const rows = new Map(masterRows('medal').map((r) => [r.medalId, r]));
       const medals = userMedalList();
-      const power = Object.fromEntries(medals.map((m) => { const r = rows.get(m.medalId); return [m.userMedalId, { attack: r?.attack || 0, defense: r?.defense || 0 }]; }));
+      const power = Object.fromEntries(medals.map((m) => { const r = rows.get(m.medalId); return [m.userMedalId, r ? medalLevel.statsAt(r, m.level) : { attack: 0, defense: 0 }]; }));
       return {
         element: selfPlayerElement(now, sharedMedalData(now)),
         userData: { user: userObject(now), userPoint: userPointData(now), userDetail: userDetailData(), stageResumption: stageResumptionData(),
@@ -7601,6 +7606,14 @@ if (player.created && !player.avatar) {
   player.avatar = { ...BASE_AVATAR, accessoriesPartsIds: [...BASE_AVATAR.accessoriesPartsIds] };
   player.gender = BASE_AVATAR.gender;
   console.log('[save] no avatar data: the base avatar of the tutorial');
+}
+// I-476: 7★ Medals reach LV 120: only with a master that has the original levels, else at a later start
+if (!player.created) player.medalLevelVersion = 1;
+else if (masterRows('medal').some((r) => r.type === 1 && r.maxLv === 120)) {
+  const pending = !(player.medalLevelVersion >= 1);
+  const n = medalLevel.migrateSave(player, new Map(masterRows('medal').map((r) => [r.medalId, r])), medalExpToPass, startingInventory().medals);
+  if (n) console.log(`[save] I-476: ${n} 7★ Medal entries moved to the original level curve (old maximum LV 100 -> LV 120)`);
+  if (pending) savePlayer();
 }
 if (player.created) migrateSkills(); else player.skillVersion = 1; // nuovo giocatore: gia' sulla tabella completa
 

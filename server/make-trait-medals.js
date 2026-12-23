@@ -67,6 +67,7 @@ function traitMedalRow(e, med, prev = null) {
     // Tier 1: la guilt si puo' sbloccare (khuxwiki) ma non vale come quella della medaglia (sub-slot, missioni)
     guiltValue: 1, addGuiltBurstLv: 0, addGuiltBurstLvMax: 0,
     autoEnhance: 0, validPack: 1, type: 9, rare: 6, skillSlot: 0, shuffleskillSlot: 0, spShuffleskillSlot: 0, addPetPt: 15,
+    maxLv: 100, expType: 3, growthType: 1, // as in the original rows, not the LV 120 of a 7★ Medal (I-476)
     attack: 1, maxAttack: 1, addMaxAttack: 0, defense: 1, maxDefense: 1, addMaxDefense: 0, cost: 999, minCost: 999,
     validBurst: 1, burstId: LESSER_ATTACK, validSuperBurst: 0, superBurstId: 0, burstEnhanceCategory: [0, 0], groupId: 0,
     sellJewel: 0, sellTicket: 0, enhanceAttack: 0, enhanceDefense: 0, enhanceCost: 0, enhanceGuilt: 0,

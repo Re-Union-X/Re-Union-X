@@ -27,14 +27,9 @@
 // respondPassiveList piu' sotto e server/make-passives.js per le tabelle master.
 'use strict';
 
-// Bonus dei sub-slot per tier della medaglia (guiltValue), in millesimi di moltiplicatore:
-// guida dell'utente (pag. 11) tier 1-8 = +0.001 .. +0.025; 9-10 non documentati (stima).
-const TIER_SUBSLOT = [0, 1, 2, 5, 8, 12, 16, 20, 25, 30, 35];
-// unita' di subslotRate: millesimi * SUBSLOT_SCALE. Txt_SubSlot_Rate scrive
-// «+%01.3f» con (k * subslotRate / 100) / 1000: con k = subslotRate della riga keyblade / 100
-// (160 per Treasure Trove) una tier 8 da' +0.040 = 0.025 x 1.6. k non e' ancora verificato:
-// se il numero sul banco e' 100 volte troppo grande o piccolo, cambiare KHUX_SUBSLOT_SCALE.
-const SUBSLOT_SCALE = Number(process.env.KHUX_SUBSLOT_SCALE || 1);
+// Subslot bonus of a Medal by its Tier (guiltValue): battleMisc 1400 + Tier, in 1/10000 (10 = +0.001), the rows the client reads
+// for its own Subslot screen. Fallback = khuxwiki's table (Tier 1-10 = +0.001 .. +0.035).
+const TIER_SUBSLOT = [0, 10, 20, 50, 80, 120, 160, 200, 250, 300, 350];
 
 function routeKeybladeEvo(p) {
   if (p === '/keyblade/enhance') return 'kbenhance';
@@ -218,15 +213,17 @@ function makeKeybladeEvo(ctx) {
     }
     return 0;
   }
-  // skipId: the rate without that medal (preremove, I-038)
-  function subslotRate(k, skipId = 0, ix = subslotIndex(), medals = subslotMedals(k, ix)) {
+  // skipId: the sum without that medal (preremove, I-038)
+  function subslotSum(k, skipId = 0, ix = subslotIndex(), medals = subslotMedals(k, ix)) {
     const { byId, byUser } = ix;
+    const tiers = new Map(ctx.masterRows('battleMisc').map((r) => [r.battleMiscId - 1400, r.value]));
     let sum = 0;
     for (const s of medals) {
       if (!s.userMedalId || (skipId && s.userMedalId === skipId)) continue;
-      sum += TIER_SUBSLOT[medalTier(byId, byId.get(byUser.get(s.userMedalId)?.medalId))] || 0;
+      const tier = medalTier(byId, byId.get(byUser.get(s.userMedalId)?.medalId));
+      sum += tier ? tiers.get(tier) ?? TIER_SUBSLOT[tier] ?? 0 : 0;
     }
-    return sum * SUBSLOT_SCALE;
+    return sum;
   }
 
   function userKeybladeSubslotsData() {
@@ -235,28 +232,30 @@ function makeKeybladeEvo(ctx) {
       const subslots = subslotMedals(k, ix);
       return {
         keybladeSubslotId: k.userKeybladeId, // = userKeybladeSubslotId del keyblade
-        subslotRate: subslotRate(k, 0, ix, subslots), // uint
+        subslotRate: subslotSum(k, 0, ix, subslots), // uint: the client multiplies it by the row's rate itself
         subslots, // {slotNumber, userMedalId uint64}, 0 = vuoto
       };
     });
   }
 
   // GET /user/medal/preremove (236) removeSubslots (I-038): {userKeybladeId, subslotNumber, subslotRate, updateSubslotRate} for every
-  // sub-slot holding the medal; the rates in the unit of userKeybladeSubslots[].subslotRate (the popup shows «+x -> +y»)
+  // sub-slot holding the medal; the rates in the unit of userKeyblades[].subslotRate (the popup shows «+x -> +y»)
   function subslotRemovals(userMedalId) {
     const id = Number(userMedalId), out = [];
     for (const k of ctx.ownedKeyblades()) {
       const slots = subslotMedals(k).filter((s) => s.userMedalId === id);
       if (!slots.length) continue;
-      const now = subslotRate(k), after = subslotRate(k, id);
+      const now = keybladeSubslotRate(k), after = keybladeSubslotRate(k, undefined, id);
       for (const s of slots) out.push({ userKeybladeId: k.userKeybladeId, subslotNumber: s.slotNumber, subslotRate: now, updateSubslotRate: after });
     }
     return out;
   }
 
-  // subslotRate di userKeyblades[]: il moltiplicatore dei sub-slot della riga keyblade
-  function keybladeSubslotRate(keybladeId) {
-    return rowOf(keybladeId)?.subslotRate ?? 10000;
+  // userKeyblades[].subslotRate: the bonus the client adds to every slot multiplier, in 1/10000 (I-475) = the sum of the Subslot
+  // Medals' Tier values x the Keyblade row's rate (1.6 / 1.2 / 1.0 for one / two / three attributes, Ver 3.4.0). It was the row's rate
+  // itself: +1.0 .. +1.6 on every slot with no Subslot Medal at all, and nothing more with 120 of them.
+  function keybladeSubslotRate(k, ix, skipId = 0) {
+    return Math.trunc(subslotSum(k, skipId, ix) * (rowOf(k.keybladeId)?.subslotRate ?? 10000) / 10000);
   }
 
   // GET (191) / POST (192) /keyblade/subslot
@@ -383,7 +382,7 @@ function makeKeybladeEvo(ctx) {
   }
 
   return {
-    respondEnhance, respondBurstMax, respondSubslot, userKeybladeSubslotsData, subslotMaxNum, keybladeSubslotRate,
+    respondEnhance, respondBurstMax, respondSubslot, userKeybladeSubslotsData, subslotMaxNum, keybladeSubslotRate, subslotIndex, subslotSum,
     fullGauge, starlightKeybladeId, removeMedal, subslotRemovals, respondPassiveList, respondPassivePage,
   };
 }

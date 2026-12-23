@@ -228,8 +228,8 @@ function pickPetLook(rng, petParts, base = {}) {
 const KB_BASE = 7000000;
 // where the power band puts a moved card of the list: easier, even, harder (bench 01-12: the three cards looked alike)
 const SLOT_POWER = [0.8, 0.95, 1.1];
-const atkAt = (m, lv) => m.maxLv > 1 ? Math.round(m.attack + (m.maxAttack - m.attack) * (lv - 1) / (m.maxLv - 1)) : m.attack;
-const defAt = (m, lv) => m.maxLv > 1 ? Math.round(m.defense + (m.maxDefense - m.defense) * (lv - 1) / (m.maxLv - 1)) : m.defense;
+const { statsAt } = require('./medal-level'); // the client's growth (I-476)
+const atkAt = (m, lv) => statsAt(m, lv).attack, defAt = (m, lv) => statsAt(m, lv).defense;
 // decks: [[{m: poolMedal, level}]] -> per-Keyblade totals and their averages (the card's AVERAGE)
 function powerOf(decks) {
   const totals = decks.map((d) => d.reduce((a, x) => ({ attack: a.attack + atkAt(x.m, x.level), defense: a.defense + defAt(x.m, x.level) }),
@@ -255,7 +255,7 @@ function scaleLevels(decks, f) {
     const m = x.m;
     if (m.maxAttack === m.attack || m.maxLv <= 1) continue;
     const want = atkAt(m, x.level) * f;
-    x.level = Math.max(1, Math.min(m.maxLv, Math.round(1 + (want - m.attack) * (m.maxLv - 1) / (m.maxAttack - m.attack))));
+    x.level = Math.max(1, Math.min(m.maxLv, Math.round(1 + (m.maxLv - 1) * Math.max(0, (want - m.attack) / (m.maxAttack - m.attack)) ** (1 / 0.6))));
   }
 }
 
