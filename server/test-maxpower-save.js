@@ -21,7 +21,13 @@ if (!SRC) {
   // two more keyblades, one low (Three Wishes +15, the one in a deck that stopped make-test-save.js) with a deck
   p.keyblades = [{ userKeybladeId: 2, keybladeId: 2000, getDatetime: 0, burst: 0 }, { userKeybladeId: 5, keybladeId: 4150, getDatetime: 0, burst: 0 }];
   p.keybladeDecks = { 5: [1, 2, 0] };
-  p.lux = 139527581; // Lux level 300: deck cost 440, as the story saves
+  p.lux = 139527581; // Lux level 300
+  // I-478: the deck cost comes from the Avatar Boards, not from the level: every level board opened through the server (38 + 117)
+  quiet(() => t.userSphereAll());
+  p.spherePoint = 1e6;
+  for (const id of Object.keys(p.sphere || {})) call(t.respondSphereUpdate, { sphereBoardId: Number(id), allOpen: 1 });
+  // (AP 170, not 182: the eight boards of LV 285-300 are handed out by avatar-boards.js, and give no cost)
+  check(p.sphereBonus?.cost === 117 && p.sphereBonus?.ap === 170, `boards: ${JSON.stringify(p.sphereBonus)}`);
   const out = quiet(() => mp.build(p, mp.loadTables(path.join(__dirname, 'master_data'))));
   check(out.picked.length > 300, `medals picked: ${out.picked.length}`);
   check(out.tierCount[10] > 0 && out.tierCount[9] > 0 && out.tierCount[8] > 0, `tiers: ${JSON.stringify(out.tierCount)}`);

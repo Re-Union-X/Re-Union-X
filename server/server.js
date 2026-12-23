@@ -1941,8 +1941,7 @@ function luxRankFor(lux) {
 // trascorsi) / (misc 101 x 60), fino a maxAp; con ap >= maxAp mostra ap e non ricarica
 // (l'AP oltre il massimo viene dal level up o dal recupero con jewel). Il server tiene
 // ap e l'istante reale da cui conta la ricarica (player.ap, player.apTime) e fa lo
-// stesso conto. maxAp = colonna ap della tabella player al rango Lux (16 al livello 1,
-// 160 dal 200) + i nodi AP degli Avatar Boards.
+// stesso conto. maxAp = misc 301 (16) + i nodi AP degli Avatar Boards (I-478).
 // Optional free AP refill (tester request, user 04-12; off by default = the original 100 Jewels): KHUX_FREE_AP_REFILL=1 makes
 // POST /shop/ap/recover free and serves misc 112 (the price the AP popup shows) as 0. Declared in the Notices.
 const FREE_AP_REFILL = process.env.KHUX_FREE_AP_REFILL === '1';
@@ -1973,10 +1972,10 @@ function apRecoverMs() {
 // HP del giocatore: colonna hp della tabella player al rango Lux + i nodi HP degli Avatar Boards
 const playerHp = () => levelHp(luxRankFor(player.lux)) + sphereBonus().hp;
 
-function maxAp() {
-  const lv = luxRankFor(player.lux); // once, not per row (I-383: one stat + copy of the table per row)
-  return (masterRows('player').find((r) => r.lv === lv)?.ap ?? 16) + sphereBonus().ap;
-}
+// I-478: the level only unlocks Avatar Boards, it raises neither AP nor cost: base misc 301 / 302 + the boards' nodes (198 AP and
+// 223 cost with every board, as in the original videos). The ap / cost columns of the player table are not used.
+const maxAp = () => miscValue(301, 16) + sphereBonus().ap;
+const maxDeckCost = () => miscValue(302, 38) + sphereBonus().cost;
 
 // AP attuale e istante (ms reali) da cui conta il prossimo punto
 function apState(nowMs = realNow()) {
@@ -3047,9 +3046,9 @@ function userDetailData() {
   return {
     level: lv, exp: 0, luxRank: lv, luxGetRatio: 0,
     // maxDeckCost: con 0 «Begin» apre il popup di costo superato (PopupNormal_Cost_Over,
-    // assente dalle risorse): crash. Dal campo cost della tabella player.
+    // assente dalle risorse): crash. misc 302 + Avatar Boards (I-478).
     ...playerTitleIds(),
-    maxDeckCost: (masterRows('player').find((r) => r.lv === lv)?.cost ?? 10) + sphereBonus().cost,
+    maxDeckCost: maxDeckCost(),
     playTimezones: player.playTimezones || [], // int[], al massimo 6 (Play Style del Profilo)
     playFrequently: player.playFrequently || 0,
     partyId: 0, // uint64

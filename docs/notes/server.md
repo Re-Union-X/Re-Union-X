@@ -356,7 +356,7 @@ its saved user data.
 - **Temporary state at 11 October**: `sphereBonus.hp = -2950` (HP 50) to provoke the defeat
   (ISSUES I-028): put back **40** when the test is over. Test `deck` [1,0,3].
 - `userDetail.lastClearStageId` = quest number (field `id` of `stage`), not the stageId;
-  `maxMedal` 300 (placeholder: with 0 missing popup), `maxDeckCost` from the `cost` field of `player`.
+  `maxMedal` 300 (placeholder: with 0 missing popup), `maxDeckCost` from misc 302 + boards (I-478).
 - `sentDeckMedalIds()` removes the zeros from `userDecks`/`userKeyblades` (see
   [battaglia.md](battaglia.md#slot-vuoto)).
 
@@ -367,8 +367,8 @@ its saved user data.
 - **Displayed AP** (client): if `ap < maxAp` and `lastApDatetime` is past, AP = `ap + elapsed / (misc 101
   x 60)`, at most `maxAp`; with `ap >= maxAp` it shows `ap` (even beyond the maximum) and does not
   recharge. **misc 101 = 3: 1 AP every 3 minutes** (from the client, not from online sources).
-- `maxAp` = column `ap` of the `player` table at the Lux rank (16 at level 1, 160 from 200), like
-  `maxDeckCost` from `cost`, + `sphereBonus.ap` (before: fixed 10 + bonus).
+- `maxAp` = misc 301 (16) + `sphereBonus.ap`; `maxDeckCost` = misc 302 (38) + `sphereBonus.cost` (I-478, 23-12): the level
+  only unlocks boards. Every board = 198 AP / 223 cost, as in two original videos; the `ap` / `cost` columns are not used.
 - Server: `player.ap` + `player.apTime` (real ms from which the recharge counts; `lastApDatetime` =
   `serverTimeAt(apTime)`, consistent even after a restart). `apState()` does the same computation as the client,
   `changeAp()` spends (if it was full the recharge starts from now, otherwise it keeps the partial point).
