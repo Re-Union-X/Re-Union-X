@@ -50,4 +50,19 @@ const pre = evo.subslotRemovals(1000).find((x) => x.userKeybladeId === k.userKey
 assert.equal(pre.subslotRate, sent().subslotRate);
 assert.ok(pre.updateSubslotRate < pre.subslotRate);
 log('ok preremove');
+// I-481: as on the client's Subslot screen, the bonus counts the full slots from the first up to the first empty one
+const slots = p.keybladeSubslots[k.userKeybladeId], keep = { ...slots }, rate = rows.get(k.keybladeId).subslotRate;
+const expect = (raw, why) => {
+  assert.equal(sub().subslotRate, raw, `${why}: Subslot screen`);
+  assert.equal(sent().subslotRate, Math.trunc(raw * rate / 10000), `${why}: Keyblade`);
+};
+slots[numbers[4]] = 0; expect(300 + 350 * 3, 'slot 5 empty');
+slots[numbers[4]] = keep[numbers[4]]; expect(sum, 'slot 5 filled again');
+slots[numbers[0]] = 0; expect(0, 'slot 1 empty');
+slots[numbers[0]] = keep[numbers[0]];
+slots[numbers.at(-1)] = 0; expect(sum - 350, 'last slot empty');
+slots[numbers.at(-1)] = keep[numbers.at(-1)];
+const cut = evo.subslotRemovals(1004).find((x) => x.userKeybladeId === k.userKeybladeId);
+assert.equal(cut.updateSubslotRate, Math.trunc((300 + 350 * 3) * rate / 10000), 'preremove: the chain ends at the removed Medal');
+log('ok broken_chain');
 try { fs.unlinkSync(SAVE); } catch { /* none */ }

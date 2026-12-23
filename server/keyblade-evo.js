@@ -213,13 +213,14 @@ function makeKeybladeEvo(ctx) {
     }
     return 0;
   }
-  // skipId: the sum without that medal (preremove, I-038)
+  // I-481: the Medals must be set in order (text 106140377): only the full slots from the first up to the first empty one count, the
+  // rule of the client's own Subslot screen. skipId: the sum without that medal (preremove, I-038)
   function subslotSum(k, skipId = 0, ix = subslotIndex(), medals = subslotMedals(k, ix)) {
     const { byId, byUser } = ix;
     const tiers = new Map(ctx.masterRows('battleMisc').map((r) => [r.battleMiscId - 1400, r.value]));
     let sum = 0;
     for (const s of medals) {
-      if (!s.userMedalId || (skipId && s.userMedalId === skipId)) continue;
+      if (!s.userMedalId || (skipId && s.userMedalId === skipId)) break;
       const tier = medalTier(byId, byId.get(byUser.get(s.userMedalId)?.medalId));
       sum += tier ? tiers.get(tier) ?? TIER_SUBSLOT[tier] ?? 0 : 0;
     }
