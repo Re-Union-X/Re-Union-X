@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2026-12-23.1204",
+   "date": "2026-12-23T11:22Z",
+   "text": "**AP and Keyblade cost** ⚔️\n• Your maximum AP and Keyblade cost are now those of the original game. They were too high on every save, because levels raised them too. Now they grow only with the **AP** and **COST** nodes of the **Avatar Boards**: up to **198 AP** and **223 cost** with every board open.\n• **If a Keyblade is now over the limit**, it cannot start a quest: open more COST nodes, use **Cid** Medals to lower the cost of its Medals, or put in cheaper ones. The Notices in the game explain it.\n\n**Coliseum** 🏆\n• Hats and hair styles won in the rankings now arrive. The ones you lost are in your **Presents**.\n\nThanks to 61espresso and okami for the reports! 💙"
+  },
+  {
    "id": "2026-12-23.1017",
    "date": "2026-12-23T09:40Z",
    "text": "**Keyblades**\n- The Subslot bonus now works. Before, every Keyblade had the same fixed bonus with 0 or 120 Subslot Medals. Now it depends on the Medals you put in: a Keyblade without Subslot Medals is weaker than before, a full one is much stronger.\n- Tier 10 Medals now give +0.035 in a Subslot, more than Tier 9 (+0.030).\n\n**Medals**\n- STR and DEF now grow with the level, as in the original game. A Medal below its maximum level shows lower values than before.\n- 7★ Medals now go up to LV 120 and need more EXP. Your 7★ Medals already at LV 100 become LV 120 by themselves.\n\n**PvP**\n- Opponents now have Subslot bonuses too, in proportion to your best Keyblade.\n\nThanks to Raian, Leytrx, Geiler Gouda and MonochromeDreamer for the reports!"
