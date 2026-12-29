@@ -136,6 +136,7 @@ check(n.NOTICES.some((x) => x.title === 'Differences in detail' && /maximum LV i
   check(/GAME YEAR/.test(all) && /Filters/.test(all) && /Find a Medal/.test(all) && /Paid with/.test(all) && /Show/.test(all), 'Shop: filtri del Catalog');
   const diff = n.NOTICES.find((x) => x.title === 'Differences in detail').body;
   check(/one seasonal currency, so their Deals can share the Shop/.test(all), 'Shop: Deal stagionali insieme (I-389)');
+  check(/the label «PAY WITH» on the banner, added by us/.test(all), 'Shop: ticket label on the seasonal Deals (I-542)');
   check(/the seasonal banner wins, then the kept banner, then the weekly rotation/.test(all) && /never shows Draw Ticket Deals and seasonal Deals/.test(all), 'Shop: precedenza delle valute');
   check(diff.some((s) => /fixed dates of the real calendar/.test(s) && /most recent unlocked edition/.test(s)), 'differenze: stagionali');
   check(diff.some((s) => /Keep in the Shop/.test(s) && /did not exist in the original/.test(s)), 'differenze: banner fissato');

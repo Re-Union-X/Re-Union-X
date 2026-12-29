@@ -2472,11 +2472,13 @@ function respondGachaWeb(res, url) {
   const html = (s, code = 200) => { const b = Buffer.from(withPhone(s), 'utf8'); res.writeHead(code, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length }); res.end(b); };
   const img = /^\/web\/gacha\/img\/(\d+)(?:-kept(\d+)|-v(\d+))?\.png$/i.exec(p);
   if (img) {
+    const row = gachaCatalog().banners.find((b) => b.drawMedalTypeId === Number(img[1])) || {};
     if (img[2] && Number(img[2]) !== gacha.KEPT_STYLE) return html('not found', 404); // stile vecchio o sconosciuto
     // -v<N>: versione della grafica, solo per la piastra Catalog (bannerUrl di gacha.catalogRow), file 9001.png
     // e per la piastra del tutorial (gacha.TUTORIAL_BANNER.imgStyle, file 10.png): il client tiene in cache ogni URL
     const vOk = (Number(img[1]) === gachaData.CATALOG_ID && Number(img[3]) === gacha.CATALOG_PLATE_STYLE)
-      || (Number(img[1]) === gacha.TUTORIAL_BANNER.drawMedalTypeId && Number(img[3]) === gacha.TUTORIAL_BANNER.imgStyle);
+      || (Number(img[1]) === gacha.TUTORIAL_BANNER.drawMedalTypeId && Number(img[3]) === gacha.TUTORIAL_BANNER.imgStyle)
+      || (Number(img[3]) > 0 && Number(img[3]) === gacha.imgStyleOf(row)); // label of the seasonal tickets (I-542)
     if (img[3] && !vOk) return html('not found', 404);
     const file = img[2] ? keptImageFile(Number(img[1])) : path.join(GACHA_IMG, `${Number(img[1])}.png`);
     if (!fs.existsSync(file)) return html('not found', 404);
@@ -2503,7 +2505,7 @@ function respondGachaWeb(res, url) {
   }
   const icon = /^\/web\/gacha\/icon\/([a-z]+)\.png$/.exec(p);
   if (icon) {
-    const file = gacha.PAY_ICON_KEYS.includes(icon[1]) && path.join(SHOP_ICONS, `${icon[1]}.png`);
+    const file = [...gacha.PAY_ICON_KEYS, ...gacha.SEASONAL_ICON_KEYS].includes(icon[1]) && path.join(SHOP_ICONS, `${icon[1]}.png`);
     if (!file || !fs.existsSync(file)) return html('not found', 404);
     const b = fs.readFileSync(file);
     res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': b.length, 'Cache-Control': 'public, max-age=3600' });

@@ -887,6 +887,8 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - The Event Coin rewards of this event are paid into the balance of its event boards: one balance per board set, shared by the events of the set, and the coins never expire.
 
+- The map is the original one, but the strength of its boss at this level is lost: the surviving data hold only the version of a later quest, from LV 4650 up, with no HP at the level of this quest. The boss has the strength of the same enemy in another original event, at the level of this quest.
+
 - Some enemies of this quest only «can appear» in the original game (the notice, khuxwiki or the footage says so): the original server left them out of some runs. They appear at random here too, each with a chance of 1 in 2 (9 in 10 for the Fireworks of the 2016 Countdown & New Year's Event, whose objectives need almost all of them): that rate is ours, the original one is unknown. The Rare Enemy Perk of the avatar parts you wear raises it as in the original: the chance times 100% plus the perks, which add up (e.g. +2, +4 and +4 worn: 1 in 2 becomes 55%). Objectives that count them may need more than one run, as in the original.
 
 - The enemies of this quest come from the original game data (the stage row and its Japanese map). The only khuxwiki page is of another run of the same quest; it lists the same enemies, so it is taken as their confirmation (ruling of 23-11-2026).
@@ -1861,7 +1863,7 @@ Black Friday / Cyber Monday: November 22 – December 9
 
 Winter Holidays: December 7 – January 6
 
-When two seasons overlap, both appear: Spooky Cookies, Moogle Points and Holiday Draw Tickets are one seasonal currency, so their Deals can share the Shop. A seasonal banner that is already in the week's rotation is not shown twice.
+When two seasons overlap, both appear: Spooky Cookies, Moogle Points and Holiday Draw Tickets are one seasonal currency, so their Deals can share the Shop. The game shows the picture of the ordinary Draw Ticket beside their price: the label «PAY WITH» on the banner, added by us, shows the ticket you really spend. A seasonal banner that is already in the week's rotation is not shown twice.
 
 ### Keep one banner in the Shop — one past banner stays every week
 

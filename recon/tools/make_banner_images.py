@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_banner_catalog as cat  # noqa: E402
+import ticket_banner_label  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -97,7 +98,10 @@ def _file(b):
     return b['image'].split(' ')[0] if b.get('image') else None
 
 
-def build_all(banners, img_dir, out_dir, mode):
+ICON_DIR = os.path.join(REPO, 'server', 'game_data', 'shop_icons')  # shop_icons.py first
+
+
+def build_all(banners, img_dir, out_dir, mode, icon_dir=ICON_DIR):
     """scrive un PNG per banner; restituisce i conteggi copiate / ridimensionate / fratello / generate / mb"""
     os.makedirs(out_dir, exist_ok=True)
     by_id = {b['rowId']: b for b in banners}
@@ -133,6 +137,8 @@ def build_all(banners, img_dir, out_dir, mode):
                 n['copiate'] += 1
             else:
                 n['ridimensionate'] += 1
+        if b.get('payType') == 8:  # seasonal tickets: their picture and name (I-542)
+            im = ticket_banner_label.label(im, b.get('currency'), icon_dir)
         path = os.path.join(out_dir, f'{10000 + int(b["rowId"][1:])}.png')
         save_png(im, path, mode)
         total += os.path.getsize(path)

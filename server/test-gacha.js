@@ -600,6 +600,10 @@ try {
   const bu = (id) => gl.gachaList.find((x) => x.drawMedalTypeId === id).bannerUrl;
   check(bu(pin.drawMedalTypeId) === `/web/gacha/img/${pin.drawMedalTypeId}-kept${g.KEPT_STYLE}.png` && bu(sea.drawMedalTypeId) === `/web/gacha/img/${sea.drawMedalTypeId}.png` && bu(rot3[0].drawMedalTypeId).endsWith(`${rot3[0].drawMedalTypeId}.png`) && !bu(rot3[0].drawMedalTypeId).includes('-kept'), 'piastra del fissato: bannerUrl -kept<stile>');
   check(g.KEPT_STYLE >= 2 && !/-kept\.png/.test(bu(pin.drawMedalTypeId)), 'piastra del fissato: URL con versione di stile (niente cache vecchia)');
+  { // I-542: a seasonal ticket deal has its labelled picture; the ordinary Draw Ticket does not
+    const url = (b) => g.gachaListData([b], { gacha: {} }, { realMs: t0, webBase: '', sizes, ...o3, seasonal: [] }).gachaList.find((x) => x.drawMedalTypeId === b.drawMedalTypeId).bannerUrl;
+    check(url(spk).endsWith(`/${spk.drawMedalTypeId}-v${g.TICKET_LABEL_STYLE}.png`) && url(drw).endsWith(`/${drw.drawMedalTypeId}.png`), 'ticket label: versioned picture only on the seasonal deals');
+  }
   check(!g.gachaListData([...rot3, sea], { gacha: {} }, { realMs: t0, webBase: '', sizes, ...o3, seasonal: [sea] }).gachaList.some((x) => x.bannerUrl.includes('-kept')), 'senza fissato: nessun -kept');
 } catch (err) { errors.push(`stagionali: eccezione ${err.stack}`); }
 

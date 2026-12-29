@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageChops  # noqa: E402
 import make_banner_images as m  # noqa: E402
 
 try:
@@ -72,6 +72,19 @@ for b_ in bs:
     fn = os.path.join(tmp, 'out', f'{10000 + int(b_["rowId"][1:])}.png')
     check(os.path.exists(fn) and Image.open(fn).size == (640, 140), f'file {fn}')
 check(not os.path.exists(os.path.join(tmp, 'out', '9001.png')), '9001.png non toccato')
+
+# I-542: label only on the deals of a seasonal ticket, only in the top left corner
+icons = os.path.join(tmp, 'icons')
+os.makedirs(icons)
+Image.new('RGBA', (48, 48), (250, 240, 10, 255)).save(os.path.join(icons, 'holiday.png'))
+ts = [{'rowId': f'B001{i}', 'name': 'T', 'image': 'x.png', 'imageFrom': f'B001{i}', 'payType': p, 'currency': c}
+      for i, (p, c) in enumerate([(8, 'holiday'), (8, 'draw'), (1, None), (8, 'spooky')])]
+m.build_all(ts, img_dir, os.path.join(tmp, 'out2'), 'full', icons)
+got = [Image.open(os.path.join(tmp, 'out2', f'1001{i}.png')).convert('RGB') for i in range(4)]
+flat = Image.new('RGB', (640, 140), (1, 2, 3))
+box = ImageChops.difference(got[0], flat).getbbox()
+check(box and box[0] < 20 and box[1] < 12 and box[2] < 445 and box[3] < 50, f'label at the top left {box}')
+check(all(ImageChops.difference(x, flat).getbbox() is None for x in got[1:]), 'no label: Draw Ticket, Jewels, picture missing')
 
 if errori:
     print(f'ERRORI ({len(errori)})')

@@ -22,6 +22,11 @@ const { SKILL_TABLES } = gd;
 
 // Versione dello stile del bollino «KEPT IN SHOP»: sta nell'URL (<id>-kept<N>.png) cosi' il client non riusa le vecchie immagini
 const KEPT_STYLE = 2;
+// I-542 (owner 29-12): the deals paid with a seasonal ticket carry the label «PAY WITH [ticket] ...» in their picture
+// (recon/tools/ticket_banner_label.py): the client draws the ordinary Draw Ticket beside every payType 8 price. Version in the URL
+// (<id>-v<N>.png), as for the Catalog plate, so that the client downloads the new picture
+const TICKET_LABEL_STYLE = 1;
+const imgStyleOf = (b) => b.imgStyle || (b.payType === 8 && SEASONAL_CURRENCIES.has(b.currency) ? TICKET_LABEL_STYLE : 0);
 // Versione della grafica della piastra «Banner Catalog» (recon/tools/make_shop_art.py catalog_banner): sta nell'URL
 // (9001-v<N>.png, il file resta 9001.png) cosi' il client, che tiene le immagini per URL, scarica quella nuova
 const CATALOG_PLATE_STYLE = 4; // 4: square gold frame (user 04-11)
@@ -252,7 +257,7 @@ function plate(b, webBase, userLimitedCount, price, sortId, warrant = warrantFie
     validAdd: 0, drawMedalTypeId: b.drawMedalTypeId, drawType: b.drawType || 1, sortId, payType: b.payType, price,
     lotCount: b.lotCount, isDayLimited: b.dayLimit || b.vipFree || b.totalLimit ? 1 : 0, userLimitedCount,
     userWarrantDisplayOfTime: warrant.userWarrantDisplayOfTime,
-    name: b.name, description: b.name, bannerUrl: `${webBase}/web/gacha/img/${b.drawMedalTypeId}${kept ? `-kept${KEPT_STYLE}` : b.imgStyle ? `-v${b.imgStyle}` : ''}.png`, // -kept: stessa immagine con il bollino «KEPT IN SHOP»
+    name: b.name, description: b.name, bannerUrl: `${webBase}/web/gacha/img/${b.drawMedalTypeId}${kept ? `-kept${KEPT_STYLE}` : imgStyleOf(b) ? `-v${imgStyleOf(b)}` : ''}.png`, // -kept: stessa immagine con il bollino «KEPT IN SHOP»
     warrantMedalIds: warrant.warrantMedalIds, drawTicketlimitDate: '2030-12-31 23:59:59',
   };
 }
@@ -894,6 +899,7 @@ const isVip = (b) => !!b.vipDraw || (b.flags || []).includes('VIP');
 // Se non si caricano l'<img> resta un quadrato vuoto di misura fissa: l'impaginazione non cambia.
 const PAY_ICON_KEYS = ['jewel', 'platinum', 'draw', 'seasonal', 'vip', 'other', 'bronze', 'silver', 'gold'];
 const payIcon = (k) => `<img class="ic" src="/web/gacha/icon/${k}.png" alt="">`;
+const SEASONAL_ICON_KEYS = [...SEASONAL_CURRENCIES]; // own ticket picture on each row (I-542); «seasonal» stays on the filter
 const PAY_ICON = Object.fromEntries(PAY_ICON_KEYS.map((k) => [k, `${payIcon(k)} `]));
 const PAY_OPTS = [['all', 'All'], ['jewel', `${payIcon('jewel')}Jewels`], ['platinum', `${payIcon('platinum')}Platinum Ticket`], ['draw', `${payIcon('draw')}Draw Ticket`], ['seasonal', `${payIcon('seasonal')}Seasonal tickets`], ['bronze', `${payIcon('bronze')}Bronze Ticket`], ['silver', `${payIcon('silver')}Silver Ticket`], ['gold', `${payIcon('gold')}Gold Ticket`], ['vip', `${payIcon('vip')}VIP`], ['free', 'Free Deals'], ['other', `${payIcon('other')}Other`]];
 // SHOW: «In the Shop now» comprende il fissato; «Unlocked, not in the Shop now» = later e size; i banner solo catalogo
@@ -1057,7 +1063,7 @@ function catalogPage(banners, ctx) {
     return `<div class="b ${st.key}" id="c${b.drawMedalTypeId}" data-year="${y}" data-pay="${pay}" data-vip="${isVip(b) ? 1 : 0}" data-free="${isFreeDaily(b) ? 1 : 0}" data-coin="${vipCoinsOf(b) ? 1 : 0}" data-state="${st.key}" data-kind="medal" data-href="${href}">`
       + `<a class="im" href="${href}"><img loading="lazy" width="640" height="140" src="/web/gacha/img/${b.drawMedalTypeId}.png" alt=""></a>`
       + `<div class="info"><a class="nm" href="${href}">${esc(b.name)}</a><div class="n">${esc(niceRange(b))}</div>`
-      + `${priceLine(b) ? `<div class="pay">${PAY_ICON[pay]}${priceLine(b)}</div>` : ''}<span class="s s-${st.key}">${esc(st.text)}</span>${pk}</div></div>`;
+      + `${priceLine(b) ? `<div class="pay">${pay === 'seasonal' ? `${payIcon(b.currency)} ` : PAY_ICON[pay]}${priceLine(b)}</div>` : ''}<span class="s s-${st.key}">${esc(st.text)}</span>${pk}</div></div>`;
   });
   const tab = (y, name, sub, n) => `<button type="button" class="tab${y === 'all' ? ' on' : ''}" data-y="${y}">${hereMark(ctx, y)}<b>${name}</b><small>${sub}</small><span class="c" id="yc${y}">${n}</span></button>`;
   const opts = (list, cls = () => '') => list.map(([v, l], i) => `<button type="button" class="o${cls(v)}${i ? '' : ' on'}" data-v="${v}">${l}</button>`).join('');
@@ -1101,7 +1107,7 @@ function vipCoinsOf(banner) {
   return d ? Number(d.coins) || 0 : 0;
 }
 module.exports = { spanDays, vipCoinsOf,
-  shopReturnWeeks, KIND_OPTS, niceRange, PAY_ICON, MEDAL_GALLERY_HREF,
+  shopReturnWeeks, KIND_OPTS, niceRange, PAY_ICON, SEASONAL_ICON_KEYS, imgStyleOf, TICKET_LABEL_STYLE, MEDAL_GALLERY_HREF,
   KEPT_STYLE, CATALOG_PLATE_STYLE, CATALOG_PAY_TYPE, PAY_ICON_KEYS, page, PIN_JS, esc,
   TUTORIAL_BANNER, tutorialOpen, tutorialRow, SHOP_MAX, WALLET, withTicketDraws, shopLeaveWeeks, TICKET_CURRENCIES, ticketCurrency, walletKey, addTickets, ticketsOf, walletName, balance, priceFor, drawable, ticketUnlockQuest, shopBanners, listedCurrency, catalogRow, catalogPlate,
   dayLeft, drawsLeft, gachaListData, warrantFields, guardWarrant, warrantDedupe, warrantStripBytes, WARRANT_LIST_MAX, WARRANT_HARD_MAX, checkDraw, payDraw, drawState, drawEffect, giftOf, drawResultFields, detailPage, oddsPage, catalogPage, gameYearOf, GAME_YEARS, hereYear, hereMark, hereRow, HERE_CSS, payGroupOf, isVip, medalSearch, stateOf, RESTORED_QUEST, isFreeLike, isFreeDaily, pinnable, pinnedBanner,

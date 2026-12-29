@@ -21,6 +21,10 @@ ICONS = {
     'platinum': 'img/incentive/draw_Ticket_40.00333866.png',
     'draw': 'img/incentive/draw_Ticket_41.00333865.png',
     'seasonal': 'img/incentive/draw_Ticket_41.png',
+    # each seasonal ticket (I-542): rows of the Banner Catalog and label on the banners (ticket_banner_label.py)
+    'spooky': 'img/incentive/IncentiveIcon_41.png',
+    'holiday': 'img/incentive/IncentiveIcon_41.00000070.png',
+    'moogle': 'img/incentive/IncentiveIcon_41.00000041.png',
     'vip': 'cocostudio/publish/Hs_Ico_Crown.png',
     'other': 'img/incentive/Star7_Ticket_39.png',
     # PvP tickets (PvP Part 6): Bronze / Silver / Gold Ticket (payType 4/5/6)

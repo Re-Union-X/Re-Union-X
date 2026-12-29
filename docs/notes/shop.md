@@ -1091,3 +1091,12 @@ Same day, later (user: «CLOSE» lines and loose numbers such as «1 - 7» in th
 - `▼ Show Tier 9 Medals ▼` … `▲ CLOSE ▲` (the web page's show/hide buttons) is a closed section to tap open, as on the
   original page (`noticeBlocks`, like the raid notices' `▽ … ▽ / △CLOSE△`); `▲ Return to TOP` (a link to the top of the web
   page) is dropped.
+
+## The ticket each seasonal banner asks for (I-542, 29-12-2026)
+
+- The client draws one icon (`draw_Ticket_41`) for every ticket of this kind (I-389): the price of a Holiday, Spooky or Moogle banner
+  shows an ordinary Draw Ticket.
+- `recon/tools/ticket_banner_label.py` adds «PAY WITH [picture] name» at the top left of those six banners, when
+  `make_banner_images.py` builds them; the pictures come from `shop_icons.py`. The label is ours and the notices say so.
+- `TICKET_LABEL_STYLE` of `server/gacha.js` is the version in the address of these six images only: raise it when the label changes.
+  `KEPT_STYLE` stays as it was, because raising it makes every player download all the banners again.
