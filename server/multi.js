@@ -9,16 +9,19 @@
 
 const { shownRow, pickStage } = require('./multi-schedule');
 const { nodesOf } = require('./sphere-board-core');
+const { clearRewards, reportedTimeMissionIds } = require('./multi-rewards');
 
 const PHOTON_PORT = Number(process.env.KHUX_PHOTON_PORT || 5055);
 const toMs = (s) => Date.parse(String(s).replace(' ', 'T').replace(/Z?$/, 'Z'));
 
-function routeMulti(p) {
+function routeMulti(p, {coop = false} = {}) {
   switch (p) {
     case '/multi/status': return 'multistatus';
     case '/multi/talk': return 'multitalk';
     case '/multi/matching/member/list': return 'multimembers';
-    case '/multi/create': case '/multi/recreate': return 'multicreate';
+    case '/multi/create': return 'multicreate';
+    case '/multi/recreate': return coop ? 'multirecreate' : 'multicreate';
+    case '/multi/join': return 'multijoin'; // opt-in internal gameplay adapter; not a stock client route
     case '/multi/start': return 'multistart';
     case '/multi/retire': return 'multiretire';
     case '/multi/continue': return 'multicontinue';
@@ -73,6 +76,25 @@ function talkIdsOf(known, talkStart, unlocked) {
 //        stageTreasures (multiStageId) -> userTreasures, rnd? () -> [0,1), startPhoton? (port, log, address),
 //        boards? () -> game_data/multi_boards.json | null (talkStart), realNow? () -> the real moment (ms, UTC) }
 function makeMulti(ctx) {
+  // Optional request-scoped gameplay context. No change to stock singleton/transport.
+  const coop = ctx.coopRooms;
+  const who = ctx.coopPlayerId;
+  const coResponse = (res, fn) => {
+    try { return ctx.send(res, 200, fn()); }
+    catch (err) { return ctx.send(res, 409, { ret: ctx.ret(), error: err.message }); }
+  };
+  function coopClear(body) {
+    return coop.clear(who, body, (stageId, missions, receiptId) => {
+      const st = ctx.masterRows('multiStage').find((r) => r.multiStageId === stageId);
+      if (!st || !ctx.settleCoopClear) throw new Error('settlement_unavailable');
+      const allowed = new Set(missions);
+      const reported = new Set(reportedTimeMissionIds(body).filter((id) => allowed.has(id)));
+      const tmRows = ctx.masterRows('multiTimemission').filter((r) => reported.has(r.timemissionId));
+      // No real-team award is inferred from solo rank 1 or solo no-help assumptions.
+      const rewards = clearRewards({ ...st, validDamagemvp: 0, nohelpmvpRewardType: 0 }, tmRows, body);
+      return ctx.settleCoopClear({ stageId, receiptId, ...rewards, paidTimeMissionIds: tmRows.map((r) => r.timemissionId) });
+    });
+  }
   const rnd = () => (ctx.rnd ? ctx.rnd() : Math.random());
   const servedIds = () => ctx.masterRows('multiStage').map((r) => r.multiStageId);
   const events = () => {
@@ -147,14 +169,15 @@ function makeMulti(ctx) {
         multiId: row.multiId, useAp: Number(row.useAp ?? m.useAp) || 0,
         endTime: (ctx.endTime && ctx.endTime()) || '2030-12-31 23:59:59', bannerUrl: abs(m.bannerUrl || ''),
       }],
-      multiUsers: [],
+      multiUsers: require('./party-pair-view').others(),
     };
   }
 
   // GET /multi/matching/member/list (166): matchingMemberList[] = Party members looking for companions (as supportUsers).
   // Empty: Button_Last_Member stays hidden.
   function members() {
-    return { ret: ctx.ret(), matchingMemberList: [] };
+    // Synthetic descriptors intentionally do not model the stock supportUser schema.
+    return { ret: ctx.ret(), matchingMemberList: coop ? coop.list(who) : [] };
   }
 
   // the stage's time missions: one per validTimemission slot i, a multiTimemission row of timemissionStartId[i]..EndId[i] picked
@@ -183,7 +206,7 @@ function makeMulti(ctx) {
   // POST /multi/create (160, body {multiId}) and /multi/recreate (161, {multiId, prevMultiRoomId}): the five arrays of
   // /stage/start, then multiStageId (uint) and multiRoomId (uint64). The stage is picked once, from the row of the shown event
   // with the client's multiId (the time of day may have moved since /multi/status), and kept by the room.
-  function create(body) {
+  function create(body, replacing = false) {
     const served = servedIds();
     const want = Number(body?.multiId) || 0;
     const cur = current(served);
@@ -197,17 +220,31 @@ function makeMulti(ctx) {
     }
     if (!row) { row = (want && masterRow(want)) || placeholder(served); event = null; }
     const multiId = want || row.multiId;
-    const multiStageId = pickStage(row, rnd, served) ?? (row.stageStartId?.[0] || served[0] || 0);
+    let multiStageId = pickStage(row, rnd, served) ?? (row.stageStartId?.[0] || served[0] || 0);
     const p = ctx.player;
     const prev = Number(body?.prevMultiRoomId) || 0;
-    p.multiRoomSeq = (p.multiRoomSeq || 0) + 1;
-    const roomId = p.multiRoomSeq;
+
     // one room at a time: a recreate (or a new create) drops the previous room; timeMissionIds = the only ones /multi/clear pays
-    const tmIds = timeMissionIds(multiStageId);
+    let tmIds = timeMissionIds(multiStageId);
+    if (coop) {
+      if (!served.includes(multiStageId)) throw new Error('stage_unavailable');
+      const roomId = replacing ? coop.recreate(who, body?.prevMultiRoomId, multiStageId, multiId, tmIds) : coop.create(who, multiStageId, multiId, tmIds);
+      return {ret: ctx.ret(), userRandomEnemies: [], userRandomEnemyLevel: [], userEnemyDropItems: [], userTreasures: [],
+        timeMissionIds: tmIds, multiStageId, multiRoomId: roomId};
+    }
+    const next = (p.multiRoomSeq || 0) + 1;
+    const chosen = require('./party-launch').select(cur, want,
+      { roomId: next, multiStageId, timeMissionIds: tmIds }, ctx.masterRows, ctx.rollPartyEnemies);
+    if (!chosen) return null;
+    const roomId = chosen.roomId;
+    multiStageId = chosen.multiStageId;
+    tmIds = chosen.timeMissionIds;
+    p.multiRoomSeq = Math.max(next, roomId);
     p.multiRoom = { roomId, multiId, multiStageId, eventKey: event?.eventKey || null, created: Date.now(), cleared: false, timeMissionIds: tmIds };
+    if (chosen.paired) p.multiRoom.partyActor = 0;
     const userTreasures = ctx.stageTreasures ? ctx.stageTreasures(multiStageId) : [];
     // the enemies' Cross Coin bags (bench 06-12: the ReLux flow sent none, the original rows give every enemy one)
-    const userEnemyDropItems = ctx.stageEnemyDrops ? ctx.stageEnemyDrops(multiStageId) : [];
+    const userEnemyDropItems = ctx.stageEnemyDrops ? ctx.stageEnemyDrops(multiStageId, chosen.enemyDrops) : [];
     ctx.savePlayer();
     console.log(`[multi] room ${roomId}${prev ? ` (replaces ${prev})` : ''}: multiId ${multiId}, event ${event?.eventKey || '-'}, `
       + `multiStageId ${multiStageId} (the client now connects to Photon, UDP ${PHOTON_PORT})`);
@@ -222,7 +259,8 @@ function makeMulti(ctx) {
   // POST /multi/start (162; body multiId, multiStageId, userKeybladeId, roomCreateUserId, multiRoomId, isSteal): userData.userPoint,
   // userKeybladeId (uint64), campaigns[]. Sent after entering the Photon room; the room keeps the stage picked at create.
   function start(body) {
-    const room = ctx.player.multiRoom;
+    const room = coop ? null : ctx.player.multiRoom;
+    if (!coop && !require('./party-launch').start(body, room)) return null;
     if (room && body?.multiRoomId && Number(body.multiRoomId) !== room.roomId) {
       console.log(`[multi] start: multiRoomId ${body.multiRoomId} is not the open room ${room.roomId}`);
     }
@@ -252,19 +290,27 @@ function makeMulti(ctx) {
     current,
     realOpts,
     respond(kind, res, body) {
+      const reply = result => result ? ctx.send(res, 200, result)
+        : ctx.send(res, 409, { ret: ctx.ret(), error: 'party_unavailable' });
       switch (kind) {
         case 'multistatus': return ctx.send(res, 200, status());
         case 'multitalk': return ctx.send(res, 200, talk(body));
-        case 'multimembers': return ctx.send(res, 200, members());
-        case 'multicreate': return ctx.send(res, 200, create(body));
-        case 'multistart': return ctx.send(res, 200, start(body));
+        case 'multimembers': return coop ? coResponse(res, members) : ctx.send(res, 200, members());
+        case 'multicreate': return coop ? coResponse(res, () => create(body)) : reply(create(body));
+        case 'multirecreate': return coResponse(res, () => create(body, true));
+        case 'multijoin': return coop ? coResponse(res, () => ({ret: ctx.ret(), ...coop.join(who, body)})) : ctx.send(res, 404, {ret: ctx.ret()});
+        case 'multiclear': if (coop) return coResponse(res, () => coopClear(body)); break;
+        case 'multistart': return coop ? coResponse(res, () => { coop.start(who, body); return start(body); }) : reply(start(body));
         // POST /multi/retire (164): the client reads only ret
-        case 'multiretire': return ctx.send(res, 200, { ret: ctx.ret() });
+        case 'multiretire':
+          if (!coop) require('./party-launch').retire(body, ctx.player.multiRoom);
+          return coop ? coResponse(res, () => { coop.retire(who, body); return {ret: ctx.ret()}; }) : ctx.send(res, 200, { ret: ctx.ret() });
         // POST /multi/continue (165): userKeyblades[]
         case 'multicontinue': return ctx.send(res, 200, { ret: ctx.ret(), userKeyblades: ctx.userKeybladesData() });
         // POST /multi/clear (163) is answered by server.js respondMultiClear (the /stage/clear flow and the clear rewards)
         default: return ctx.send(res, 200, { ret: ctx.ret() });
       }
+      return ctx.send(res, 200, { ret: ctx.ret() });
     },
     // Photon emulator (photon.js) on PHOTON_PORT; the game server address handed to the client is the one of /multi/status
     startPhoton(log = console.log) {

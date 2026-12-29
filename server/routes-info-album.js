@@ -1473,10 +1473,30 @@ const pinRank = (n) => n.pinned || Infinity;
 const byDate = (list) => list.map((n, i) => [n, i])
   .sort(([a, i], [b, j]) => (pinRank(a) - pinRank(b) || 0) || b.date.localeCompare(a.date) || i - j).map(([n]) => n);
 
+function unionNotice(realMs, board) {
+  const week = clock.weekIndex(realMs);
+  const names = ['', 'Ursus', 'Anguis', 'Unicornis', 'Vulpes', 'Leopardus'];
+  const date = ms => new Date(ms).toISOString().slice(0, 10);
+  const body = board.notice(week).flatMap((rows, i) => {
+    const start = clock.weekStartOf(week - i);
+    const title = i ? 'Last week' : 'This week';
+    const heading = `## ${title}, ${date(start)} to ${date(start + 6 * clock.DAY)}`;
+    if (!rows.length) return [heading, 'No Lux earned.'];
+    return [heading, ...rows.map(({ rank, unionId, lux }) => {
+      const shared = rows.filter(row => row.rank === rank).length > 1;
+      return `**${shared ? 'T' : ''}${rank}** ${names[unionId]}  ${lux} Lux`;
+    })];
+  });
+  return { title: 'Union Lux', pinned: 2, tag: 'RANKING', body: ['Weekly totals reset Monday at 08:00 UTC. T means tied.', ...body] };
+}
+
 // opts.web: static copy for the project site (docs/notices/, export-notices.js): opts.notices instead of the live list,
 // no timing beacon, a «Notices» frame like the in-game popup, centered, and #nN in the address opens notice N
 function noticesPage(realMs = Date.now(), opts = {}) {
   const notices = byDate(opts.notices || [appUpdateNotice(), updateNotice(realMs), ...NOTICES].filter(Boolean));
+  const hosted = opts.weeklyBoard && !opts.web && !opts.notices;
+  // Assign the new detail the next free index, preserving all existing anchors.
+  if (hosted) notices.push(unionNotice(realMs, opts.weeklyBoard));
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // readable notices (plan 2026-11-23-notices-readable): {not original} / {rebuilt} / {later} = small status tags
   const TAGS = { 'not original': ['no', 'NOT ORIGINAL'], rebuilt: ['rb', 'REBUILT'], later: ['la', 'LATER'] };
@@ -1513,11 +1533,13 @@ function noticesPage(realMs = Date.now(), opts = {}) {
     }
     return out + flushBrief() + close();
   };
-  const rows = notices.map((n, i) => `<a class="row${n.pinned === 1 ? ' pin' : n.pinned ? ' sub' : ''}" href="#n${i}" onclick="show(${i});return false">`
+  const links = notices.map((n, i) => `<a class="row${n.pinned === 1 ? ' pin' : n.pinned ? ' sub' : ''}" href="#n${i}" onclick="show(${i});return false">`
     + (n.pinned === 1 ? `<span class="d">&#9733;</span><span class="x"><span class="cap">${esc(n.tag)}</span>${esc(n.title)}</span>`
       : n.pinned ? `<span class="d">&#8627;</span><span class="x">${esc(n.title)}</span>`
         : `<span class="d">${esc(n.date)}</span><span class="t" style="background:${TAG_COLOR[n.tag] || '#3f7fd0'}">${esc(n.tag)}</span><span class="x">${esc(n.title)}</span>`)
-    + '<span class="a"></span></a>').join('');
+    + '<span class="a"></span></a>');
+  if (hosted) links.unshift(links.pop());
+  const rows = links.join('');
   // #<slug of the title> in the address opens that notice (e.g. /web/notices#raid-bosses from the raid notice pages, raid-pages.js
   // ruleBox); its BACK then goes back to the page that linked it
   const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

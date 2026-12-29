@@ -100,6 +100,83 @@ const quietLog = (fn) => { const log = console.log, lines = []; console.log = (.
 const KEYS = ['pvpId', 'playNumber', 'pvpPoint', 'pvpClass', 'pvpRank', 'openRankingId', 'numParticipant'];
 
 const tests = {
+  shared_ladder_and_weekly_settlement() {
+    const ladder = rules.createSharedLadder();
+    let day = 14;
+    const event = { pvpId: 7, rankingId: 70, validHoldKeyblade: 1, holdKeyblade: [100], startTime: '2018-01-01 00:00:00', scoreStartReward: 1, scoreEndReward: 1 };
+    const bracket = { rankingRewardId: 31, startRank: 1, endRank: 1, validReward: 1, type: [4], id: [123], num: [5] };
+    const reward = { scoreRewardId: 1, score: 100, validReward: 1, type: [3], id: [901], num: [2] };
+    function context(id, name, medalId, power, shared = ladder) {
+      const player = {}, presents = [], missions = [];
+      let inventory = medalId;
+      const deps = {
+        player, sharedPvp: shared, pvpPlayerId: id, savePlayer() {}, masterRows: n => ({pvp: [event], pvpScoreReward: [reward], rankingReward: [bracket], rankingPvp: [{ rankingId: 70, pvpStartRank: [31], pvpEndRank: [31] }]})[n] || [],
+        realNow: () => day, clock: {dayIndex: d => d, weekIndex: d => Math.floor(d / 7)}, serverTime: () => '2026-12-21',
+        storyDate: () => '2020-01-01', ownedSeries: () => new Set([100]), seriesOf: x => x, ret: () => ({ code: 0 }), petOn: () => false,
+        ownedKeyblades: () => [{userKeybladeId: 5, keybladeId: 100}], deckMedals: () => [{userMedalId: 11, attack: power}],
+        normalDeck: () => [11], slots: () => 1, clearBody: () => ({}), addPresent: (...a) => presents.push(a), missionCount: (...a) => missions.push(a),
+        playerSnapshot: () => ({
+          element: {supportUserId: id, userName: name}, userData: {user: {userId: id, userName: name}, userDetail: {}}, guiltBurstLv: 2,
+          userKeyblades: [{userKeybladeId: 5, keybladeId: 100}], userMedals: [{userMedalId: 11, medalId: inventory}],
+          power: {11: {attack: power, defense: power}}, userAvatar: {gender: id}, emblemIds: [],
+        }),
+      };
+      const routesForContext = routesPvp(deps);
+      return {player, presents, missions, settle: () => routesForContext.settleWeeks(), rewardCheck: () => routesForContext.rewardCheck(), setMedal: value => { inventory = value; }, call: (path, body) => routesForContext.respond(path, body === undefined ? 'GET' : 'POST', body).body};
+    }
+
+    const defender = context(2, 'Defender', 902, 250);
+    const challenger = context(1, 'Challenger', 801, 100);
+    const empty = context(3, 'Not entered', 803, 150);
+    const solo = context(4, 'Offline', 804, 150, null);
+    assert.strictEqual(empty.call('/pvp/vs_list').vsUsers.length, 3);
+    assert.ok(solo.call('/pvp/vs_list').vsUsers.every(x => x.supportUser.userName !== 'Defender'));
+    defender.call('/pvp/keyblade', {userDecks: [{userDeckId: rules.pvpDeckId(5), medals: [11]}]});
+    defender.call('/pvp/entry', {userId: 1234});
+    challenger.call('/pvp/entry', {});
+    const readLadder = who => who.call('/ranking/pvp').pvpRanking.rankingDatas.map(x => [x.userData.user.userId, x.userPvpRanking.rank, x.userPvpRanking.point]);
+    assert.deepStrictEqual(readLadder(challenger), [[2, 1, 0], [1, 2, 0]]);
+    assert.ok(!defender.call('/pvp/vs_list').vsUsers.some(x => x.supportUser.userName === 'Defender'));
+    const cards = challenger.call('/pvp/vs_list').vsUsers;
+    const shared = cards.find(x => x.supportUser.userName === 'Defender');
+    assert.strictEqual(cards.length, 3);
+    assert.strictEqual(shared.pvpRank, 1);
+    assert.strictEqual(shared.attackAverage, 250);
+    defender.setMedal(903);
+    defender.call('/pvp/entry', {});
+    const begin = challenger.call('/pvp/start', {vsUserId: shared.supportUser.supportUserId}).pvp;
+    assert.strictEqual(begin.userData.user.userId, 2);
+    assert.strictEqual(begin.userMedals[0].medalId, 902, 'card pins immutable defender gear');
+    assert.strictEqual(challenger.call('/pvp/clear', {resultType: 1}).userPvpRanking.rank, 1);
+    assert.deepStrictEqual(readLadder(defender), [[1, 1, 100], [2, 2, 0]]);
+    assert.deepStrictEqual(readLadder(challenger), readLadder(defender));
+    assert.deepStrictEqual(ladder.results('2:7').map(r => [r.attackerId, r.defenderId, r.status]), [[1, 2, 1]]);
+    assert.strictEqual(challenger.call('/pvp/clear', {resultType: 1}).userPvpRanking.rank, 1);
+    assert.strictEqual(challenger.presents.length, 1);
+    assert.strictEqual(challenger.missions.length, 1);
+    assert.strictEqual(ladder.results('2:7').length, 1);
+    assert.strictEqual(defender.presents.length, 0);
+    assert.deepStrictEqual(challenger.call('/pvp/rewardlist').scoreRewardId, [1]);
+    assert.strictEqual(challenger.call('/pvp').pvp.pvpRank, 1);
+    assert.strictEqual(challenger.call('/ranking/pvp/own').pvpRankingOwn.rankingDatas[0].userData.user.userId, 1);
+    const nextCard = challenger.call('/pvp/vs_list').vsUsers.find(x => x.supportUser.userName === 'Defender');
+    assert.strictEqual(challenger.call('/pvp/start', {vsUserId: nextCard.supportUser.supportUserId}).pvp.userMedals[0].medalId, 903);
+    challenger.call('/pvp/clear', {resultType: 2});
+    assert.deepStrictEqual(readLadder(defender), [[1, 1, 110], [2, 2, 0]]);
+    assert.strictEqual(challenger.presents.length, 1);
+    day = 21;
+    assert.strictEqual(challenger.settle(), 1);
+    assert.strictEqual(challenger.settle(), 0);
+    assert.strictEqual(challenger.presents.length, 2);
+    assert.strictEqual(challenger.rewardCheck().lastRankingResults[0].lastRank, 1);
+    assert.deepStrictEqual(challenger.rewardCheck().lastRankingResults, []);
+    assert.strictEqual(challenger.call('/pvp/start', {vsUserId: nextCard.supportUser.supportUserId}).pvp, undefined);
+    assert.strictEqual(ladder.results('3:7').length, 0);
+    assert.strictEqual(challenger.call('/pvp/vs_list').vsUsers.some(x => x.supportUser.userName === 'Defender'), false);
+    const generated = solo.call('/pvp/vs_list').vsUsers[0];
+    assert.ok(solo.call('/pvp/start', {vsUserId: generated.supportUser.supportUserId}).pvp);
+    assert.strictEqual(solo.call('/pvp/clear', {resultType: 1}).userPvpRanking.point, 100);
+  },
   pvp_answer_for_live_week() {
     const { r } = server();
     const out = r.respond('/pvp', 'GET', null);

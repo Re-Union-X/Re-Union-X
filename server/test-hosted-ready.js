@@ -1,0 +1,26 @@
+'use strict';
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const pair = require('./test-fixtures/hosted-pair'), web = require('./test-fixtures/hosted-web');
+pair(async ({ h, g, log, profiles, state }) => {
+  const [a, b] = [h, g].map(web);
+  assert.equal((await a.ready()).slot, 0);
+  assert.equal((await b.ready()).both, true);
+  await new Promise(resolve => setTimeout(resolve, 30));
+  assert.equal(fs.existsSync(path.join(state, 'party', 'party-clock-1.json')), false, 'one shared host already has one clock');
+  const first = await a.create(), second = await b.create();
+  assert.deepEqual([first.multiRoomId, second.multiRoomId], [7, 7]);
+  assert.deepEqual([first.multiStageId, second.multiStageId], [42, 42]);
+  assert.deepEqual([first.timeMissionIds, second.timeMissionIds], [[420], [420]]);
+  assert.deepEqual(profiles.map(f => JSON.parse(fs.readFileSync(f)).multiRoomSeq), [7, 12]);
+  assert.deepEqual([first, second].map(r => r.userTreasures[0].i), [0, 1]);
+  await b.call('/multi/start', { multiId: 7, multiStageId: 42, multiRoomId: 7 }, 409);
+  assert.equal(log.filter(t => t.startsWith('[party-stage] create')).length, 2, 'record both scoped creates');
+  assert.equal(log.filter(t => t.startsWith('[party-lobby]')).length, 2);
+  const { safe } = require('./hosted-record');
+  assert.equal(safe('[party-stage] unexpected text'), false);
+  assert.equal(safe('[party-room] actor=1 room=9 stage=2 actors=1,2 extra'), false);
+  assert.equal(safe('[party-lobby] slot=0 action=ready multi=7 ready=11'), true);
+  assert.ok(!log.join('').includes('fixture diagnostics'));
+  assert.equal(fs.existsSync(path.join(state, 'party', 'party-clock-1.json')), false);
+  console.log('PASS both web contexts agree on the launch, retain separate profiles and refuse premature starts');
+}).catch(e => { console.error(e.name, e.message); process.exitCode = 1; });

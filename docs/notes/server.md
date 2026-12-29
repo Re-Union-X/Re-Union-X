@@ -526,7 +526,14 @@ The screens have their own APIs, described in the area files: medals
   `make-game-tables.js` adds an empty burst row 0 (all fields at 0; also added by hand to
   `master_data/burst.json`, master revision +1). Side effect to keep an eye on: with
   the deck `[0,0,0]` the box shows STR/DEF 150/150 (the 0s count as the fake medal) and a
-  quest started with that empty deck would have three fake medals.- Graphics per keyblade and per attribute (I-057): «Select a Keyblade» loads
+  quest started with that empty deck would have three fake medals.
+  With these generated tables in hosted multiplayer, the empty row at ID 0 stops remote
+  basic attacks before damage and leaves the other player waiting in Enemy Turn. The served
+  master moves this generated row to a free nonzero ID and points Stock and support medals
+  without a burst there. The source tables and standalone serving keep this row at ID 0.
+  Both hosted slots use the next base master revision so login refreshes the same tables
+  on either side. Restoring the earlier server revision refreshes the original tables.
+- Graphics per keyblade and per attribute (I-057): «Select a Keyblade» loads
   `lwf/medal/medaldeck/MedalDeck_Type%d` (and `_Type%d1`, `_Type01`) for the attribute of the medal
   in the slot and `img/carouselDeck/Deck%03d.png`, `DeckButton_%03d.png`, `DeckMedalNumUI_%03d.png`
   (`_pvp_`) with displayId/100 of the keyblade. Only Type3 and 001 served: with the Optimize medals

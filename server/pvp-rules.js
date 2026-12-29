@@ -261,5 +261,34 @@ function removeMedalFrom(state, userMedalId) {
   for (const kb of Object.keys(state.pets || {})) if (Number(state.pets[kb]) === id) state.pets[kb] = 0;
 }
 
-module.exports = { TRIES_PER_DAY, VIP_TRIES_BONUS, WIN_POINTS, OTHER_POINTS, newState, pickWeek, triesPerDay, triesLeft, useTry,
+// Optional in-process weekly ladder. Membership and snapshots come from the calling player route, not the request body.
+function createSharedLadder(weeks = new Map()) {
+  const week = (key) => {
+    if (!weeks.has(key)) weeks.set(key, { entries: new Map(), outcomes: new Map() });
+    return weeks.get(key);
+  };
+  const get = (key, id) => week(key).entries.get(id);
+  const ordered = (key) => [...week(key).entries.values()].sort((a, b) => a.rank - b.rank);
+  return {
+    enter(key, id, candidate) {
+      const entries = week(key).entries, previous = entries.get(id);
+      const row = { ...structuredClone(candidate), id, rank: previous?.rank ?? entries.size + 1, point: previous?.point ?? 0 };
+      entries.set(id, row);
+    },
+    rows: (key) => structuredClone(ordered(key)),
+    rank: (key, id) => get(key, id)?.rank,
+    count: (key) => week(key).entries.size,
+    record(key, attackerId, defenderId, seq, status, point) {
+      const a = get(key, attackerId), d = defenderId === null ? null : get(key, defenderId);
+      const outcomes = week(key).outcomes, resultKey = `${attackerId}:${seq}`;
+      if (!a || (defenderId !== null && (!d || d === a)) || outcomes.has(resultKey)) return;
+      if (status === 1 && d && d.rank < a.rank) [a.rank, d.rank] = [d.rank, a.rank];
+      a.point = point;
+      outcomes.set(resultKey, { attackerId, defenderId, status, point, rank: a.rank });
+    },
+    results: (key) => structuredClone([...week(key).outcomes.values()]),
+  };
+}
+
+module.exports = { createSharedLadder, TRIES_PER_DAY, VIP_TRIES_BONUS, WIN_POINTS, OTHER_POINTS, newState, pickWeek, triesPerDay, triesLeft, useTry,
   startBattle, clearBattle, scoreRowsDue, markPaid, NUM_PARTICIPANT, rankOf, topEnd, bracketOf, cutoffs, weeksToSettle, PVP_MISSIONS, PVP_WEEKLY, pvpMissionIds, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf, removeMedalFrom };

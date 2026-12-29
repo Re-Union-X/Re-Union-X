@@ -44,6 +44,9 @@ function routesPvp(deps) {
   const petOn = () => (deps.petOn ? !!deps.petOn() : true);
   const sessionMs = () => (deps.sessionRealMs ? deps.sessionRealMs() : realNow());
   const weeks = () => masterRows('pvp').map((pvp) => ({ pvp }));
+  const shared = Number.isSafeInteger(deps.pvpPlayerId) && deps.pvpPlayerId > 0 ? deps.sharedPvp : null;
+  const sharedKey = (wi, pvpId) => `${wi}:${pvpId}`;
+  const myRank = (wi, pvpId, wins) => shared?.rank(sharedKey(wi, pvpId), deps.pvpPlayerId) ?? rankIn(pvpId, wins);
   const vip = () => !!(deps.vipActive && deps.vipActive());
   const today = () => clock.dayIndex(realNow());
 
@@ -124,7 +127,8 @@ function routesPvp(deps) {
     const snap = deps.playerSnapshot();
     const decks = keybladeAnswer();
     const setups = Object.fromEntries(decks.userDecks.map((d) => [d.userKeybladeId, d.deckMedals]));
-    return { ...snap, kbIds: decks.keybladeIds, setups };
+    const petSlots = Object.fromEntries(decks.userDecks.map(d => [d.userKeybladeId, d.petBaseSlotMedal]));
+    return { ...snap, kbIds: decks.keybladeIds, setups, petSlots };
   }
 
   // Part 4: the opponents are generated (pvp-opponents.js generate) from the server's context (deps.pvpOpponentCtx: medal pool,
@@ -156,6 +160,42 @@ function routesPvp(deps) {
     };
   }
 
+  // Complete the client record at read time. The other worker only supplies public
+  // gameplay fields. In particular, never persist a viewer profile in a defence.
+  function renderDefence(snap, defence) {
+    const local = snap.userData, team = defence.battleData;
+    return {
+      user: { ...local.user, ...team.user },
+      userPoint: { ...local.userPoint, ...team.userPoint },
+      userDetail: { ...local.userDetail, ...team.userDetail },
+      stageResumption: { resumptionStatus: 0, stageId: 0, raidId: 0, colosseumStageId: 0 },
+      medalResumption: { userShuffleSkills: [], resumptionStatus: 0 },
+    };
+  }
+
+  // Capture only the normalized battle data and the public ranking row from this bound player context.
+  function enterShared() {
+    const w = liveWeek();
+    if (!shared || !w) return;
+    const snap = snapshot(), user = snap.userData.user;
+    const m = opponents.mirrorOpponent(snap, { vsUserId: deps.pvpPlayerId, name: user.userName, savedTeam: true });
+    if (!m.keybladeIds.length || m.userKeyblades.length !== m.keybladeIds.length
+      || m.userDecks.some((d) => !d.deckMedals.some((x) => x > 0))) return;
+    const pick = (obj, fields) => Object.fromEntries(fields.filter(k => obj?.[k] !== undefined).map(k => [k, obj[k]]));
+    const battleData = {
+      user: { userId: deps.pvpPlayerId, nativeUserId: deps.pvpPlayerId, userName: user.userName, ...pick(user, ['gender']) },
+      userPoint: pick(snap.userData.userPoint, ['baseHp', 'hp', 'maxHp', 'attack', 'defense', 'guiltBurstLv']),
+      userDetail: { ...pick(snap.userData.userDetail,
+        ['level', 'luxRank', 'isGuilt', 'titleLeftId', 'titleRightId', 'titlePlateId', 'unionId']), isPet: m.pet ? 1 : 0 },
+    };
+    const publicSnap = { userData: battleData, emblemIds: snap.emblemIds.slice() };
+    shared.enter(sharedKey(clock.weekIndex(sessionMs()), w.pvp.pvpId), deps.pvpPlayerId, {
+      m, row: rankingRow(publicSnap, m, battleData.user, 0, 0), battleData,
+      emblemIds: publicSnap.emblemIds, guiltBurstLv: snap.guiltBurstLv, name: user.userName,
+    });
+    if (shared.publish) { savePlayer(); shared.publish(); }
+  }
+
   function vsUsers() {
     const w = liveWeek();
     if (!w) return [];
@@ -171,7 +211,15 @@ function routesPvp(deps) {
     const build = opponentBuilder(w, snap, power);
     // listed from the easiest to the hardest (bench 01-12: inside the band the natural powers can cross); the stable sort
     // keeps the drawn order on equal powers
-    const built = drawn.map((o) => ({ o, m: build(o) })).sort((a, b) => a.m.attackAverage - b.m.attackAverage);
+    const key = sharedKey(wi, w.pvp.pvpId);
+    const defenders = shared?.rank(key, deps.pvpPlayerId)
+      ? shared.rows(key).filter((d) => d.id !== deps.pvpPlayerId).slice(0, drawn.length) : [];
+    const built = drawn.map((o, i) => {
+      const d = defenders[i];
+      if (!d) return { o, m: build(o) };
+      const name = d.name;
+      return { o: { ...o, name, defender: d }, m: { ...d.m, element: { ...d.m.element, supportUserId: o.vsUserId } } };
+    }).sort((a, b) => a.m.attackAverage - b.m.attackAverage);
     const list = built.map((x) => x.o);
     s.vs = { weekIndex: wi, seed, list, power };
     savePlayer();
@@ -179,9 +227,9 @@ function routesPvp(deps) {
     // the hardest far (user 01-12; the cards stay sorted from the easiest to the hardest). Part 5 replaces the rank itself.
     const own = rankIn(w.pvp.pvpId, s.wins[wi]);
     const rankOfCard = (i) => Math.max(1, Math.min(own - 1, Math.round(own * CARD_RANK[i])));
-    return built.map(({ m }, i) => {
+    return built.map(({ m, o }, i) => {
       return { supportUser: m.element, attackAverage: m.attackAverage, defenceAverage: m.defenceAverage,
-        pvpRank: rankOfCard(i), pointRatio: POINT_RATIO,
+        pvpRank: o.defender?.rank ?? rankOfCard(i), pointRatio: POINT_RATIO,
         // the opponent's Spirit outfit on the card (the /pet/coordinate object, as in the battle); no pet: 0 as benched in Part 3
         userPetCoordinate: m.pet && m.pet.userPetCoordinate ? m.pet.userPetCoordinate : 0 };
     });
@@ -192,17 +240,19 @@ function routesPvp(deps) {
     const w = liveWeek();
     if (!w) return refuse('no live week');
     const s = state();
+    if (shared && s.vs?.weekIndex !== clock.weekIndex(sessionMs())) return refuse('stale opponent list');
     const o = (s.vs?.list || []).find((x) => x.vsUserId === Number(body?.vsUserId));
     if (!o) return refuse(`vsUserId ${body?.vsUserId} not in the last list`);
     const snap = snapshot();
-    const m = opponentBuilder(w, snap, Number.isFinite(s.vs.power) ? s.vs.power : undefined)(o);
+    const m = o.defender?.m ?? opponentBuilder(w, snap, Number.isFinite(s.vs.power) ? s.vs.power : undefined)(o);
     const res = rules.startBattle(s, { dayIndex: today(), weekIndex: clock.weekIndex(sessionMs()), vsUserId: o.vsUserId, pvpId: w.pvp.pvpId, vip: vip() });
     if (!res.ok) return refuse(res.why);
+    if (shared) s.battle.defenderId = o.defender?.id ?? null;
     savePlayer();
     const pvp = {
-      keybladeIds: m.keybladeIds, guiltBurstLv: snap.guiltBurstLv, memberCount: m.keybladeIds.length,
-      userData: { ...snap.userData, user: { ...snap.userData.user, userName: o.name } },
-      userKeyblades: m.userKeyblades, userDecks: m.userDecks, userAvatar: m.userAvatar, emblemIds: snap.emblemIds,
+      keybladeIds: m.keybladeIds, guiltBurstLv: o.defender?.guiltBurstLv ?? snap.guiltBurstLv, memberCount: m.keybladeIds.length,
+      userData: o.defender ? renderDefence(snap, o.defender) : { ...snap.userData, user: { ...snap.userData.user, userName: o.name } },
+      userKeyblades: m.userKeyblades, userDecks: m.userDecks, userAvatar: m.userAvatar, emblemIds: o.defender?.emblemIds ?? snap.emblemIds,
       userMedals: m.userMedals, userSkills: m.userSkills,
     };
     // the opponent's pet (mirrorOpponent): Gear medals under synthetic ids, their skills in pet.userSkills (the client resolves the
@@ -233,12 +283,12 @@ function routesPvp(deps) {
     for (const w of rules.weeksToSettle(s, cur)) {
       const pvpId = s.weeks[w], br = bracketsOf(pvpId);
       const row = masterRows('pvp').find((r) => r.pvpId === pvpId);
-      const rank = rules.rankOf(s.wins[w] || 0, rules.topEnd(br)), b = rules.bracketOf(br, rank);
+      const rank = myRank(w, pvpId, s.wins[w]), b = rules.bracketOf(br, rank);
       try {
         for (let k = 0; b && k < (b.validReward || 0); k++) {
           deps.addPresent(b.type[k], b.id[k] || 0, b.num[k], `PvP week prize (rank ${rank})`, b.skillId?.[k] || undefined, b.skillLv?.[k] || undefined);
         }
-      } catch (e) { console.log(`[pvp] week ${w} prize: ${e.message}; retried at the next request`); s.settledBefore = w; savePlayer(); return n; }
+      } catch (e) { if (deps.strictSettlement) throw e; console.log(`[pvp] week ${w} prize: ${e.message}; retried at the next request`); s.settledBefore = w; savePlayer(); return n; }
       (s.results ||= []).push({ rankingId: row ? row.rankingId : pvpId, rank, rankingRewardId: b ? b.rankingRewardId : 0 });
       s.settledBefore = w + 1;
       n++;
@@ -318,6 +368,18 @@ function routesPvp(deps) {
     const answer = (rows, status = 2) => ({ rankingDatas: rows, rankingStatus: status, rankingTermStart: term.start, rankingTermEnd: term.end });
     if (!w) return answer([]);
     const s = state(), wi = clock.weekIndex(sessionMs());
+    const sharedRows = shared?.rows(sharedKey(wi, w.pvp.pvpId)) || [];
+    const enrolled = sharedRows.some(({id}) => id === deps.pvpPlayerId);
+    const viewer = enrolled ? snapshot() : null;
+    const rows = (enrolled ? sharedRows : []).map(entry => {
+      const { user, userDetail } = renderDefence(viewer, entry);
+      return rankingRow({ userData: { userDetail }, emblemIds: entry.emblemIds }, entry.m, user, entry.rank, entry.point);
+    });
+    if (enrolled && p === '/ranking/pvp') return answer(rows.slice(0, 10));
+    if (enrolled && p === '/ranking/pvp/own') {
+      const i = sharedRows.findIndex(({id}) => id === deps.pvpPlayerId);
+      return answer(rows.slice(Math.max(0, i - 1), i + 2));
+    }
     if (p === '/ranking/pvp') return answer(generatedRows('top', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).map((x) => x.row));
     if (p === '/ranking/pvp/border') {
       const ends = [...new Set(bracketsOf(w.pvp.pvpId).map((b) => b.endRank))].sort((a, b) => a - b);
@@ -347,6 +409,19 @@ function routesPvp(deps) {
     savePlayer();
     const row = masterRows('pvp').find((r) => r.pvpId === pvpId);
     if (!row) return none;
+    const key = sharedKey(prev, pvpId);
+    if (shared?.rank(key, deps.pvpPlayerId)) {
+      const top = shared.rows(key).slice(0, 10);
+      const played = new Set(shared.results(key).map(({attackerId}) => attackerId));
+      // A partial shared ladder cannot fill the stock 10 slots. Never synthesize missing
+      // rankers or promote lower ranks into vacancies; unplayed ranks remain unresolved.
+      if (top.length !== 10 || top.some(({id, rank, m}, i) =>
+        rank !== i + 1 || !played.has(id) || !m.userKeyblades[0])) return none;
+      return { pvpClass: 1, rankingPvpTopRanker: top.map(({row: x, m, rank, point}) => ({
+        userData: { user: x.userData.user }, userKeyblade: m.userKeyblades[0],
+        userAvatar: m.userAvatar, rank, point,
+      })) };
+    }
     const week = { pvp: row };
     const ranked = generatedRows(`parade${prev}`, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], week, prev)
       .map(({ m, row: x }) => ({ userData: { user: x.userData.user }, userKeyblade: m.userKeyblades[0], userAvatar: m.userAvatar,
@@ -374,9 +449,17 @@ function routesPvp(deps) {
 
   function clear(body) {
     const s = state();
-    const pvpId = s.battle?.pvpId;
+    const b = s.battle;
     const c = rules.clearBattle(s, body?.resultType);
+    const pvpId = b?.pvpId ?? s.lastClear?.pvpId;
     if (c.counted) {
+      if (shared) {
+        s.lastClear.pvpId = pvpId;
+        if (typeof b.defenderId !== 'undefined' && c.weekIndex === clock.weekIndex(sessionMs())) {
+          shared.record(sharedKey(c.weekIndex, pvpId), deps.pvpPlayerId, b.defenderId, b.n, c.status, c.points);
+        }
+        s.lastClear.sharedRank = myRank(c.weekIndex, pvpId, c.wins);
+      }
       // each reached row is marked paid only once all its presents went out; a row that fails is retried at the next counted
       // clear and never stops the rows after it (final review I2)
       for (const r of rules.scoreRowsDue(s, c.weekIndex, scoreRowsOf(pvpId))) {
@@ -385,15 +468,16 @@ function routesPvp(deps) {
             deps.addPresent(r.type[k], r.id[k] || 0, r.num[k], `PvP: ${r.score} points`, r.skillId?.[k] || undefined, r.skillLv?.[k] || undefined);
           }
           rules.markPaid(s, c.weekIndex, r.scoreRewardId);
-        } catch (e) { console.log(`[pvp] point prize row ${r.scoreRewardId}: ${e.message}`); }
+        } catch (e) { if (deps.strictSettlement) throw e; console.log(`[pvp] point prize row ${r.scoreRewardId}: ${e.message}`); }
       }
-      try { deps.missionCount('pvp', 1); } catch (e) { console.log(`[pvp] mission count: ${e.message}`); }
+      try { deps.missionCount('pvp', 1); } catch (e) { if (deps.strictSettlement) throw e; console.log(`[pvp] mission count: ${e.message}`); }
       console.log(`[pvp] clear resultType ${body?.resultType}: status ${c.status}, +${c.gained} (week ${c.weekIndex}: ${c.points} points, ${c.wins} wins)`);
       savePlayer();
+      shared?.publish?.();
     } else console.log(`[pvp] clear not counted (no battle started), status ${c.status}`);
     // assigning existing keys keeps their place: the client reads the /stage/clear keys in order
     const out = { ret: ret(), ...deps.clearBody() };
-    out.userPvpRanking = { rank: rankIn(pvpId, c.wins), class: 1, point: c.points };
+    out.userPvpRanking = { rank: (shared ? s.lastClear?.sharedRank : undefined) ?? myRank(c.weekIndex, pvpId, c.wins), class: 1, point: c.points };
     out.status = c.status;
     out.getLux = 0;
     return { status: 200, body: out };
@@ -416,7 +500,8 @@ function routesPvp(deps) {
       if (!w) return ok({ pvp: offAnswer(masterRows('pvp')) });
       const s = state(), wi = clock.weekIndex(weekMs);
       return ok({ pvp: { pvpId: w.pvp.pvpId, playNumber: rules.triesLeft(s, today(), vip()), pvpPoint: s.points[wi] || 0, pvpClass: 1,
-        pvpRank: rankIn(w.pvp.pvpId, s.wins[wi]), openRankingId: w.pvp.rankingId, numParticipant: NUM_PARTICIPANT } });
+        pvpRank: myRank(wi, w.pvp.pvpId, s.wins[wi]), openRankingId: w.pvp.rankingId,
+        numParticipant: shared?.rank(sharedKey(wi, w.pvp.pvpId), deps.pvpPlayerId) ? shared.count(sharedKey(wi, w.pvp.pvpId)) : NUM_PARTICIPANT } });
     }
     if (p === '/pvp/keyblade') {
       if (method === 'POST') {
@@ -430,10 +515,15 @@ function routesPvp(deps) {
           if (!res.ok) console.log(`[pvp] setups not saved: ${res.error}`);
         }
         savePlayer();
+        if (shared?.publish) enterShared();
       }
       return ok({ pvp: keybladeAnswer() });
     }
-    if (p === '/pvp/vs_list') return ok({ vsUsers: vsUsers() });
+    if (p === '/pvp/entry' && method === 'POST' && shared) { enterShared(); return ok(); }
+    if (p === '/pvp/vs_list') {
+      if (shared?.publish) enterShared();
+      return ok({ vsUsers: vsUsers() });
+    }
     if (p === '/pvp/start') return start(body, ok);
     if (p === '/pvp/clear') return clear(body);
     // a failure never breaks the scene: empty lists (logged)

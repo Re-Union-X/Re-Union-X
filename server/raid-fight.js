@@ -71,4 +71,4 @@ function clearFight(boss, parts, nowMs) {
   return { victory, allPoints, raidTimeStatus: victory ? RAID_TIME_VICTORY : nowMs >= boss.endsAt ? RAID_TIME_ESCAPED : RAID_TIME_GIVE_UP };
 }
 
-module.exports = { RETURN_RATIO, DOWN_MS, STATUS, RAID_TIME_ESCAPED, newBoss, listView, afterList, startFight, clearFight };
+module.exports = { RETURN_RATIO, DOWN_MS, STATUS, RAID_TIME_ESCAPED, RAID_TIME_GIVE_UP, newBoss, listView, afterList, startFight, clearFight };

@@ -149,7 +149,7 @@ function mirrorOpponent(snapshot, opponent) {
   const totals = [];
   for (const kb of kbIds) {
     const len = Math.max(1, (snapshot.setups[kb] || []).length);
-    const src = (filled(kb).length ? filled(kb) : firstFull).slice(0, len);
+    const src = (opponent.savedTeam || filled(kb).length ? filled(kb) : firstFull).slice(0, len);
     let attack = 0, defense = 0;
     const ids = src.map((oldId) => {
       const id = copyMedal(medalsById.get(oldId), userMedals, userSkills);
@@ -157,8 +157,10 @@ function mirrorOpponent(snapshot, opponent) {
       attack += p.attack || 0; defense += p.defense || 0;
       return id;
     });
+    const petId = opponent.savedTeam && snapshot.petSlots?.[kb];
+    const petBaseSlotMedal = medalsById.has(petId) ? copyMedal(medalsById.get(petId), userMedals, userSkills) : 0;
     const deckMedals = [...ids, ...Array(len - ids.length).fill(0)];
-    userDecks.push({ userDeckId: pvpDeckId(kb), userKeybladeId: kb, deckMedals, petBaseSlotMedal: 0 });
+    userDecks.push({ userDeckId: pvpDeckId(kb), userKeybladeId: kb, deckMedals, petBaseSlotMedal });
     const row = snapshot.userKeyblades.find((k) => k.userKeybladeId === kb);
     if (row) userKeyblades.push({ ...row, userDeckId: pvpDeckId(kb), deckMedals: deckMedals.slice(), totalAttack: attack, totalDefense: defense });
     totals.push({ attack, defense });
@@ -169,6 +171,16 @@ function mirrorOpponent(snapshot, opponent) {
     keybladeIds: kbIds, userKeyblades, userDecks, userMedals, userSkills,
     userAvatar: snapshot.userAvatar, attackAverage: avg('attack'), defenceAverage: avg('defense'),
   };
+  if (opponent.savedTeam) {
+    // Derive the public card from the selected team, never the player's unrelated support medal.
+    const { level, unionId, titleLeftId, titleRightId, titlePlateId, isGuilt, lastActionDatetime } = snapshot.element;
+    const first = userMedals[0];
+    out.element = { supportUserId: opponent.vsUserId, userName: opponent.name, partyId: 0, isParty: 0,
+      level, unionId, titleLeftId, titleRightId, titlePlateId, isGuilt, lastActionDatetime,
+      addKizunaPoint: 0, isLinkThumbnail: 0, earnLuxRank: 0, userAvatar: out.userAvatar,
+      keybladeId: userKeyblades[0]?.keybladeId, userMedal: first,
+      userSkills: userSkills.filter(s => s.userMedalId === first?.userMedalId) };
+  }
   if (snapshot.pet) out.pet = copyPet(snapshot.pet);
   return out;
 }

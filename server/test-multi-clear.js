@@ -41,6 +41,35 @@ run('reported_time_missions', () => {
   assert.deepStrictEqual(reportedTimeMissionIds({}), []);
 });
 
+run('paired_damage_ranks_and_rewards', () => {
+  const { damageRank, forRank } = require('./paired-rewards');
+  const stage = Object.freeze({
+    validDamagemvp: 2, damagemvpRewardType: [32, 3], damagemvpItemId: [0, 123],
+    damagemvpItemNum: [90, 2], damagemvpSkillId: [0, 45], damagemvpSkillLv: [0, 7],
+    nohelpmvpRewardType: 32, nohelpmvpItemNum: 5,
+  });
+  const room = { partyActor: 2, roomId: 3, multiId: 42, multiStageId: 444 };
+  const rank = (damage, other = 90) => damageRank(room, {
+    memberList: [{ userId: 2, totalDamage: damage }, { userId: 1, totalDamage: other }],
+  }, 2);
+  assert.strictEqual(rank(20), 2);
+  assert.strictEqual(rank(100), 1);
+  assert.strictEqual(rank(90), 1);
+  for (const bad of [null, -1, 0.5, Infinity, '2', 2 ** 53]) {
+    assert.strictEqual(rank(bad), null);
+    assert.strictEqual(rank(3, bad), null);
+  }
+  assert.strictEqual(damageRank({ partyActor: 0 }, {}, 1), null);
+  assert.strictEqual(damageRank({}, {}, 1), 1);
+  assert.strictEqual(forRank(stage, 1), stage);
+  assert.deepStrictEqual(clearRewards(forRank(stage, rank(20))), {
+    coins: 5, items: [{ type: 3, id: 123, num: 2, skillId: 45, skillLv: 7 }],
+  });
+  assert.deepStrictEqual(clearRewards(forRank({ ...stage, validDamagemvp: 1 }, 2)), { coins: 5, items: [] });
+  assert.deepStrictEqual(clearRewards(forRank(undefined, 2)), { coins: 0, items: [] });
+  assert.deepStrictEqual(clearRewards(stage), { coins: 95, items: [] });
+});
+
 // ---- the real server (skipped without master_data) ----
 const MASTER = path.resolve(process.argv[2] || path.join(__dirname, 'master_data'));
 if (!fs.existsSync(path.join(MASTER, 'multiStage.json'))) {

@@ -1,6 +1,6 @@
 // Raid calendar: node server/test-raid-calendar.js
-// Fixture rows first; the `real_*` tests build the index from the private sources (as test-make-raid.js real_census_week)
-// and skip when they are not readable.
+// Fixture rows first. The calendar also accepts an existing served index
+// when the optional original census archive is absent.
 'use strict';
 const assert = require('assert');
 const fs = require('fs'); const path = require('path');
@@ -34,9 +34,17 @@ function realIndex() {
   const mr = require('./make-raid');
   let sources;
   try { sources = mr.readSources(process.env.KHUX_RAID_SRC || mr.DEFAULT_SRC, process.env.KHUX_RAID_2016 || mr.DEFAULT_2016); } catch (e) {
-    console.log(`  (skipped: private sources not readable, ${e.code || e.message})`);
-    return null;
+    // Never hide bad input or a missing explicitly configured source.
+    if (e.code !== 'ENOENT' || process.env.KHUX_RAID_SRC || process.env.KHUX_RAID_2016) throw e;
+    const served = path.join(__dirname, 'game_data', 'raids.json');
+    if (!fs.existsSync(served) && !fs.existsSync(path.join(__dirname, 'master_data', 'stage.json'))) return null;
+    const index = JSON.parse(fs.readFileSync(served, 'utf8'));
+    assert.ok(index.entries?.length, 'served calendar has entries');
+    console.log('  Calendar input: served game_data/raids.json (original census unavailable)');
+    realMemo = index;
+    return realMemo;
   }
+  console.log('  Calendar input: regenerated from the original census archive');
   const dir = path.join(__dirname, 'master_data');
   if (!fs.existsSync(path.join(dir, 'stage.json'))) { console.log('  (skipped: no master_data)'); return null; }
   const master = {};
@@ -56,10 +64,10 @@ function realIndex() {
   realMemo = { ...mr.buildRaid({ ...sources, master, models, config, ids }).index, census: sources.census };
   return realMemo;
 }
-// the real part of a test, or a visible SKIP line when the private sources are not readable (the fixture part still ran)
+// Explicit fixture-only status is reserved for a clean, unpopulated checkout.
 function realOrSkip(what) {
   const ix = realIndex();
-  if (!ix) console.log(`  SKIP ${what}: private sources not readable, fixture part only`);
+  if (!ix) console.log(`  SKIP ${what}: neither archive nor served calendar installed, fixtures only`);
   return ix;
 }
 const addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
@@ -206,7 +214,6 @@ const tests = {
     const ix = realOrSkip('monday_changes');
     if (!ix) return;
     const file = path.join(__dirname, 'game_data', 'gacha_catalog.json');
-    if (!fs.existsSync(file)) return;
     // the real story: from one Monday to the next inside a tranche (a row longer than a week, 2021-05-24 to 06-29, stays)
     const real = JSON.parse(fs.readFileSync(file, 'utf8'));
     let changed = 0, same = 0, weeks = 0;

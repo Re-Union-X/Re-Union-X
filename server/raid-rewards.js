@@ -87,13 +87,13 @@ const slotItem = (row, slot) => ({ type: row.type[slot - 1], id: row.id[slot - 1
 
 // Pending reward of a fight, or null when the raid was not won. `rows` = {victory, mvp, all}. The player alone is
 // both summoner and top damage dealer, and MVP/Host pays once. All Points pays only when `allPoints`.
-function pendingEntry({ raid, rows, victory, allPoints, rng }) {
+function pendingEntry({ raid, rows, victory, allPoints, rng, mvp = true }) {
   if (!victory) return null;
   const level = raid.level;
   const withAll = !!(allPoints && rows.all);
-  return { raidId: raid.raidId, level, subdueId: rollReward(rows.victory, level, rng), mvpId: rollReward(rows.mvp, level, rng),
+  return { raidId: raid.raidId, level, subdueId: rollReward(rows.victory, level, rng), mvpId: mvp ? rollReward(rows.mvp, level, rng) : 0,
     partAllId: withAll ? rollReward(rows.all, level, rng) : 0,
-    rewardIds: { victory: rows.victory.raidRewardId, mvp: rows.mvp.raidRewardId, all: withAll ? rows.all.raidRewardId : 0 } };
+    rewardIds: { victory: rows.victory.raidRewardId, mvp: mvp ? rows.mvp.raidRewardId : 0, all: withAll ? rows.all.raidRewardId : 0 } };
 }
 
 function entryItems(entry, rows) {
@@ -108,7 +108,7 @@ function entryItems(entry, rows) {
 // returns the row, or true when only existence is known. /raid/reward runs on every opening of the quest screen.
 function sanitizePending(list, rowExists, log = console.log) {
   return (list || []).filter((e) => {
-    for (const [from, slot, must] of [['victory', e.subdueId, true], ['mvp', e.mvpId, true], ['all', e.partAllId, false]]) {
+    for (const [from, slot, must] of [['victory', e.subdueId, true], ['mvp', e.mvpId, e.rewardIds?.mvp !== 0], ['all', e.partAllId, false]]) {
       if (!must && !slot) continue;
       const id = e.rewardIds?.[from];
       const row = id ? rowExists(id) : null;

@@ -40,7 +40,8 @@ function world(opts = {}) {
   w.weeksAhead = null; // (week) -> shopFrom, null = the same shopFrom every week
   w.stageStates = {};
   w.c = routesColosseum({
-    player: w.player, savePlayer: () => { w.saves++; }, masterRows: (t) => (w.tables[t] || []).slice(), storyWeek: () => w.week,
+    player: w.player, standings: opts.standings, savePlayer: () => { w.saves++; opts.publish?.(); },
+    masterRows: (t) => (w.tables[t] || []).slice(), storyWeek: () => w.week,
     shopFromAtWeek: (wk) => (w.weeksAhead ? w.weeksAhead(wk) : w.week.shopFrom),
     realNow: () => w.now, serverTime: () => fmt(w.now), serverTimeAt: fmt, clock,
     userPointData: (now) => ({ now, ap: w.ap, lux: w.lux, colosseumSpherePoint: w.c.coinsOf() }), userDetailData: () => ({ detail: 1 }),
@@ -74,6 +75,73 @@ const CLEAR_KEYS = ['ret', 'userData', 'clearColosseums', 'userMaterials', 'user
   'subslotMaxNum', 'userKeybladeSubslots', 'getLux'];
 
 const tests = {
+  hosted_seasons() {
+    const { port1, port2 } = new (require('worker_threads').MessageChannel)();
+    const lines = [];
+    function seat(id, port) {
+      const standings = (course, action) => board.colosseum(course, action);
+      const w = world({ standings, publish: () => board.publish() });
+      const board = require('./weekly-lux')(() => ({
+        colosseum: { scores: w.player.colosseum.seasons,
+          row: { userData: { user: { userId: id } }, userMedals: [{ medalId: id }] } },
+      }), { port, id, print: line => lines.push(line) });
+      w.top = () => w.call('ranking', '/ranking/colosseum').colosseumRanking.rankingDatas
+        .map(r => [r.userData.user.userId, r.rank, r.userColosseum.userStageTotalCount, r.userMedals[0].medalId]);
+      w.win = round => { w.start(1, round); w.clear(1, round, true); };
+      return w;
+    }
+    try {
+      const a = seat(1, port1), b = seat(2, port2);
+      assert.strictEqual(world().c.profile(), null);
+      a.week.storyQuest = 129;
+      assert.strictEqual(a.c.profile(), null);
+      a.week.storyQuest = 200;
+      b.win(1);
+      assert.deepStrictEqual(a.top(), [[2, 1, 1, 2]]);
+      assert.strictEqual(a.c.profile().colosseumStatus, 1, 'no place yet');
+      assert.strictEqual(b.c.profile().colosseumStatus, 2, 'ranked profile');
+      assert.strictEqual(b.call('list').colosseumInfo.status, 1, 'the course stays open');
+      assert.strictEqual(a.call('ranking', '/ranking/colosseum/own').colosseumRankingOwn.rankingStatus, 4);
+      a.now += 1000;
+      a.win(1);
+      assert.strictEqual(a.call('list').colosseumRank, 2);
+      assert.strictEqual(a.c.shownRankNow(), 2);
+      assert.deepStrictEqual(a.top(), b.top());
+      assert.strictEqual(a.call('ranking', '/ranking/colosseum/own').colosseumRankingOwn.rankingDatas[0].rank, 2);
+      assert.strictEqual(a.call('ranking', '/ranking/colosseum/border').colosseumRankingBorder.lastRank, 2);
+      a.start(1, 3); a.call('retire', {}); a.clear(1, 3);
+      assert.strictEqual(a.c.shownRankNow(), 2);
+      a.win(3);
+      const original = [[1, 1, 3, 1], [2, 2, 1, 2]];
+      assert.deepStrictEqual(b.top(), original);
+      const prizes = a.presents.length;
+      const personal = () => a.call('ranking', '/ranking/colosseum/border').colosseumRankingBorder.rankingDatas;
+      assert.deepStrictEqual(personal().map(r => r.rank), [1, 1001]);
+      assert.ok(a.player.colosseum.seasons[800].ranked.paidIndex >= 0);
+      assert.ok(prizes > 0);
+      const progress = JSON.stringify(a.player.colosseum.seasons[800]);
+      a.week.shopFrom = '2016-05-05';
+      a.now += WEEK;
+      assert.deepStrictEqual(a.top(), []);
+      a.win(1);
+      assert.deepStrictEqual(a.top(), [[1, 1, 1, 1]]);
+      assert.deepStrictEqual(b.top(), original);
+      assert.ok(a.c.keep(800).body.ok);
+      assert.deepStrictEqual(a.top(), original);
+      assert.strictEqual(a.c.profile().rank, 1);
+      const mine = a.call('ranking', '/ranking/colosseum/own').colosseumRankingOwn.rankingDatas;
+      assert.deepStrictEqual(mine.map(r => r.userData.user.userId), [1]);
+      assert.deepStrictEqual(personal().map(r => r.rank), [1, 1001]);
+      assert.strictEqual(JSON.stringify(a.player.colosseum.seasons[800]), progress);
+      assert.strictEqual(a.presents.length, prizes + 1);
+      a.c.unkeep();
+      assert.deepStrictEqual(a.top(), [[1, 1, 1, 1]]);
+      assert.ok(lines.every(require('./hosted-record').safe));
+    } finally {
+      port1.close();
+      port2.close();
+    }
+  },
   locked_before_130() {
     const w = world();
     w.week.storyQuest = 120;

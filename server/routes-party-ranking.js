@@ -37,6 +37,10 @@
 // - 84 GET /party/detail: {rank uint}.
 // - 80 POST /party/update e 85 POST /party/leave: solo userParty.
 
+const discovery = require('./party-discovery');
+const membership = require('./party-membership');
+const identity = require('./party-pair-view');
+
 const LUX_KEYS = {
   '/ranking/weekly/user': 'luxRankingWeekly', '/ranking/monthly/user': 'luxRankingMonthly',
   '/ranking/weekly/user/own': 'luxRankingWeeklyOwn', '/ranking/monthly/user/own': 'luxRankingMonthlyOwn',
@@ -51,6 +55,8 @@ const EMPTY_KEYS = {
 function routePartyRanking(p) {
   if (p === '/party/login') return 'partylogin';
   if (p === '/party/create') return 'partycreate';
+  if (p === '/party/application/160310') return 'partyemptylist';
+  if (p === '/party/applicant/agree') return 'partyemptylist';
   if (PARTY_EMPTY_LISTS[p]) return 'partyemptylist';
   if (p === '/party/update') return 'partyupdate';
   if (p === '/party/leave') return 'partyleave';
@@ -87,10 +93,12 @@ const PARTY_EMPTY_LISTS = {
 // selfElement(now, partyId), keyblade()
 function respondPartyRanking(deps, res, kind, p, body) {
   const { send, ret, serverTime, player } = deps;
-  if (kind === 'partyemptylist') return send(res, 200, { ret: ret(), ...PARTY_EMPTY_LISTS[p] });
   const now = serverTime();
   let firstReward = 0;
+  if (deps.weeklyBoard && player.party && (kind === 'partycreate' || kind === 'partyleave'))
+    require('./party-lux').disband(deps);
   if (kind === 'partycreate') {
+    membership.cancelOutgoing(deps);
     player.party = {
       name: String(body?.name || `${player.name}'s Party`), message: String(body?.message || ''),
       playStyle: Number(body?.playStyle) || 0, agreeType: Number(body?.agreeType) || 0, createDate: deps.realNow(),
@@ -117,36 +125,110 @@ function respondPartyRanking(deps, res, kind, p, body) {
     deps.onPartyChange?.(); // I-365: leaving drops the Weekly party total
     deps.savePlayer();
   }
+  if (kind === 'partyleave') membership.leave(deps);
   const pt = player.party;
-  const userParty = pt
-    ? { userId: 1, partyId: PARTY_ID, isJoin: 1, isLeader: 1, isAdmin: 0, flagFirstReward: player.partyFirstRewardDone ? 1 : 0, joinDate: deps.outTime(pt.createDate) }
-    : { userId: 1, partyId: 0, isJoin: 0, isLeader: 0, isAdmin: 0, flagFirstReward: player.partyFirstRewardDone ? 1 : 0, joinDate: now };
-  const party = pt && {
-    partyId: PARTY_ID, unionId: player.unionId || 0, rank: 1, name: pt.name, playStyle: pt.playStyle,
-    agreeType: pt.agreeType, message: pt.message, memberCount: 1, leaderUserId: 1, adminUserIds: [],
+  const shared = membership.member(deps);
+  const selfId = identity.localUserId(deps.partyDiscovery);
+  const partyId = deps.weeklyBoard && pt ? selfId : PARTY_ID;
+  const week = () => deps.clock.weekIndex(deps.realNow());
+  const userParty = shared && !pt
+    ? { userId: selfId, partyId: PARTY_ID, isJoin: 1, isLeader: 0, isAdmin: 0, flagFirstReward: 0, joinDate: now }
+    : pt
+    ? { userId: selfId, partyId, isJoin: 1, isLeader: 1, isAdmin: 0, flagFirstReward: player.partyFirstRewardDone ? 1 : 0, joinDate: deps.outTime(pt.createDate) }
+    : { userId: selfId, partyId: 0, isJoin: 0, isLeader: 0, isAdmin: 0, flagFirstReward: player.partyFirstRewardDone ? 1 : 0, joinDate: now };
+  let party = pt && {
+    partyId, unionId: player.unionId || 0, rank: 1, name: pt.name, playStyle: pt.playStyle,
+    agreeType: pt.agreeType, message: pt.message, memberCount: 1, leaderUserId: selfId, adminUserIds: [],
     leaderAppointDate: deps.outTime(pt.createDate), newcomerDate: deps.outTime(pt.createDate), chatId: 1, chatEndpointUrl: deps.chatUrl || '',
   };
-  const withParty = (o) => (pt ? { ret: ret(), userParty, party, ...o } : { ret: ret(), userParty, ...o });
+  if (shared) party = pt ? { ...party, memberCount: 2 } : shared.party;
+  if (kind === 'partycreate' || kind === 'partyupdate' || kind === 'partyleave' || kind === 'partylogin')
+    discovery.publish(deps, pt ? { ...party, memberCount: 1 } : null, () => ({ ...deps.selfElement(now, partyId),
+      userKeyblade: deps.keyblade?.() || {}, userRanking: { lux: deps.weeklyLux?.() || 0, rank: 1 },
+      lastStageId: deps.lastStoryQuest?.() || 0, comment: player.comment || '', linkPlatformId: '',
+      userColosseumRanking: 0, userPvpRanking: 0, raidHelpNumber: 0 }));
+  function withParty(o) {
+    // Discovery snapshots can predate a clear or refer to another season.
+    if (o.partyUserList?.length && deps.colosseumRanks) {
+      const ranks = deps.colosseumRanks();
+      o.partyUserList = o.partyUserList.map(user => ({
+        ...user, userColosseumRanking: ranks.get(user.supportUserId) || 0,
+      }));
+    }
+    return party ? { ret: ret(), userParty, party, ...o } : { ret: ret(), userParty, ...o };
+  }
+  if (kind === 'partyemptylist' && p === '/party/application/160310') {
+    const result = membership.apply(deps, body, now), target = membership.state(deps)?.host;
+      return send(res, 200, { ret: ret(), userParty: result.failedStatus ? userParty
+        : { ...userParty, partyId: target.party.agreeType === 1 ? target.party.partyId : 0,
+          isJoin: target.party.agreeType === 1 ? 1 : 0 },
+        party: membership.member(deps)?.party || target?.party || party || null,
+        firstReward: 0, ...result }); }
+  if (kind === 'partyemptylist' && p === '/party/applicant/agree') { const result = membership.agree(deps, body);
+    return send(res, 200, withParty({ ...result, party: result.failedStatus ? party : { ...party, memberCount: 2 } })); }
+  if (kind === 'partyemptylist' && p === '/party/applicant/list') {
+    const s = membership.state(deps);
+    const users = s?.request && membership.pending(deps) ? [s.request.user] : [];
+    return send(res, 200, withParty({ partyApplicants: users, partyUserList: users }));
+  }
+  if (kind === 'partyemptylist' && p === '/party/application/list') {
+    const s = membership.state(deps), request = s?.ownRequest;
+    const active = request && s?.host?.generation && request.generation === s.host.generation && !s.joined;
+    return send(res, 200, withParty({ partyApplicants: active ? [request.user] : [],
+      partyList: active ? [{ party: s.host.party, partyLeader: s.host.partyLeader }] : [] }));
+  }
+  if (kind === 'partyemptylist') return send(res, 200, { ret: ret(), ...PARTY_EMPTY_LISTS[p] });
   if (kind === 'partycreate') return send(res, 200, withParty({ firstReward }));
   if (kind === 'party' || kind === 'partyupdate' || kind === 'partyleave') return send(res, 200, withParty({}));
-  if (kind === 'partydetail') return send(res, 200, { ret: ret(), rank: 0 });
+  if (kind === 'partydetail') {
+    const rank = deps.weeklyBoard?.party('detail', week()) || 0;
+    return send(res, 200, { ret: ret(), rank });
+  }
   if (kind === 'partymembers') {
-    const partyUserList = pt ? [{
-      ...deps.selfElement(now, PARTY_ID),
+    // An unjoined guest can inspect the published leader before sending a request.
+    if (!party && (body?.partyId === 1 || body?.partyId === '1')) {
+      const [target] = discovery.search(deps, {});
+      if (target?.party.partyId === 1 && target.party.leaderUserId === 1 &&
+          target.partyLeader.supportUserId === 1 && target.partyLeader.partyId === 1)
+        return send(res, 200, withParty({ party: target.party, partyUserList: [target.partyLeader] }));
+    }
+    const partyUserList = party ? [{
+      ...deps.selfElement(now, partyId),
       userKeyblade: deps.keyblade(), userRanking: { lux: deps.weeklyLux(), rank: 1 }, lastStageId: deps.lastStoryQuest(),
       comment: player.comment || '', linkPlatformId: '', userColosseumRanking: 0, userPvpRanking: 0, raidHelpNumber: 0,
     }] : [];
+    if (shared) {
+      partyUserList[0].supportUserId = shared.isLeader ? 1 : 2;
+      partyUserList.push({ ...shared.other, userId: shared.isLeader ? 2 : 1,
+        supportUserId: shared.isLeader ? 2 : 1 });
+    }
+    if (deps.weeklyBoard) for (const user of partyUserList)
+      user.userRanking = deps.weeklyBoard.member(user.supportUserId, week());
     return send(res, 200, withParty({ partyUserList }));
   }
   if (kind === 'partylogin') {
-    return send(res, 200, pt
-      ? withParty({ isAbsenceLeader: 0, partyLeader: deps.selfElement(now, PARTY_ID) })
+    return send(res, 200, party
+      ? withParty({ isAbsenceLeader: 0, partyLeader: shared?.leader
+        ? { ...shared.leader, userId: 1, supportUserId: 1 }
+        : deps.selfElement(now, partyId) })
       : { ret: ret(), userParty, isAbsenceLeader: 0 });
   }
-  if (kind === 'partysearch') return send(res, 200, { ret: ret(), partyList: [] });
+  if (kind === 'partysearch') return send(res, 200, { ret: ret(), partyList: shared ? [] : discovery.search(deps, body) });
   const t = term(deps, /monthly/.test(p));
   const base = { rankingStatus: 2, rankingTermStart: t.start, rankingTermEnd: t.end, lastRank: 0,
     updateTime: now, nextUpdateTime: t.end };
+  if (EMPTY_KEYS[p] && deps.weeklyBoard) {
+    const action = p.endsWith('/border') ? 'border' : p.endsWith('/own') ? 'own' : 'top';
+    const board = deps.weeklyBoard.party(action, week());
+    return send(res, 200, { ret: ret(), [EMPTY_KEYS[p]]: { ...base, ...board } });
+  }
+  if (LUX_KEYS[p] && deps.weeklyBoard && !p.includes('/monthly/')) {
+    const weekly = p.startsWith('/ranking/weekly/');
+    const action = p.endsWith('/border') ? 'border'
+      : p.endsWith('/own') ? (weekly ? 'weekly-own' : 'own') : (weekly ? 'weekly' : 'top');
+    const board = deps.weeklyBoard.view(action, week());
+    return send(res, 200, { ret: ret(), [LUX_KEYS[p]]: { ...base, ...board } });
+  }
   if (LUX_KEYS[p]) {
     // userData.user (il client cerca "user" dentro "userData") e userData.userDetail,
     // come in GET /user; con user e userDetail piatti: «200 ERROR:133» (banco 14-10)

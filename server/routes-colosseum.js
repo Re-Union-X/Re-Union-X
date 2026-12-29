@@ -58,7 +58,7 @@ const copiedFrom = (s) => (COPY_STAGES[s.month] ? [...new Set(COPY_STAGES[s.mont
 // playStatus, clearMissionIds} (the catalog banner's Training Grounds), webBase (banner URLs), log
 function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAtWeek = null, realNow, serverTime, serverTimeAt, clock,
   userPointData, userDetailData, stageResumptionData, inventoryBlocks, inventorySnapshot = () => null, userKeybladesData, send, ret, apNow, changeAp, campaignIds = () => [], campaignAp = (ap) => ap,
-  battlePoints, onRoundsCleared = () => {}, beginBattle = () => {}, grantItem, addPresent, medalCount = () => 0, medalCap = () => Infinity, element, titleIds = () => player.titles || [],
+  battlePoints, standings = null, onRoundsCleared = () => {}, beginBattle = () => {}, grantItem, addPresent, medalCount = () => 0, medalCap = () => Infinity, element, titleIds = () => player.titles || [],
   stageState = () => ({ score: 0, playStatus: 0, clearMissionIds: [] }), webBase = '', log = console.log }) {
   const root = () => (player.colosseum ||= {});
   const stageRow = (id) => masterRows('colosseumStage').find((r) => r.colosseumStageId === id) || null;
@@ -191,20 +191,33 @@ function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAt
       return { rank: p.tier, stageCount: p.round, stageId: s.stage.stageId[p.stageIndex] || s.stage.stageId[0], useAp: t.ap };
     });
   }
+  function seasonStatus(s, st) {
+    // a finished finite (revamp) season (last round cleared, nothing playable): status 2 makes the client show its own «This event is
+    // unavailable.» while the id, rank and progress stay, so Ranking, Tier Rewards and the boards still open (I-332, user 27-11).
+    // The 128 / 126 answers are not touched: the clear of the last round keeps its result screens
+    const finished = rules.total(s.tiers) !== Infinity && st.last >= rules.total(s.tiers) && rules.playable(s.tiers, st).length === 0;
+    return finished ? STATUS_UNAVAILABLE : STATUS_OPEN;
+  }
+  function profile() {
+    const s = standings && liveSeason();
+    if (!s) return null;
+    const st = stateOf(s);
+    const rank = standings(s.id, 'profile').rank;
+    // On two native clients, profile status 2 displayed the earned places and 1 showed dashes.
+    // This field is independent of the course availability status in the list.
+    return { colosseumStageId: s.id, colosseumStatus: rank > 0 ? 2 : 1,
+      rank, userColosseum: userColosseum(s, st.last) };
+  }
   // GET /colosseum (124)
   function list(res) {
     const s = liveSeason();
     if (!s) return send(res, 200, { ret: ret(), ...unavailable() });
     const st = stateOf(s);
-    // a finished finite (revamp) season (last round cleared, nothing playable): status 2 makes the client show its own «This event is
-    // unavailable.» while the id, rank and progress stay, so Ranking, Tier Rewards and the boards still open (I-332, user 27-11).
-    // The 128 / 126 answers are not touched: the clear of the last round keeps its result screens
-    const finished = rules.total(s.tiers) !== Infinity && st.last >= rules.total(s.tiers) && rules.playable(s.tiers, st).length === 0;
     send(res, 200, {
       ret: ret(),
-      colosseumInfo: { colosseumStageId: s.id, status: finished ? STATUS_UNAVAILABLE : STATUS_OPEN },
+      colosseumInfo: { colosseumStageId: s.id, status: seasonStatus(s, st) },
       colosseumStages: stagesOf(s, st),
-      colosseumRank: shownRank(s, st),
+      colosseumRank: standings ? standings(s.id, 'list').rank : shownRank(s, st),
       userColosseum: userColosseum(s, st.last),
     });
   }
@@ -297,8 +310,10 @@ function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAt
       if (fight) root().fight = null;
     }
     // never empty: the round asked for when nothing was cleared now (a retried or stale request)
-    if (!clearColosseums.length) clearColosseums = [{ rank: Number.isFinite(tier) ? tier : 0, stageCount: Number.isFinite(round) ? round : 0 }];
+    const cleared = clearColosseums.length > 0;
+    if (!cleared) clearColosseums = [{ rank: Number.isFinite(tier) ? tier : 0, stageCount: Number.isFinite(round) ? round : 0 }];
     savePlayer();
+    if (cleared) standings?.(s.id, 'clear');
     const inv = inventoryBlocks(now, snap);
     send(res, 200, {
       ret: ret(),
@@ -320,6 +335,10 @@ function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAt
 
   // GET /ranking/colosseum (139 top), /own (140), /border (180): the player's own entry (best progress, the time it was reached);
   // border = one row per threshold, top first (rank = the bracket's best rank, progress = the round needed)
+  function borders(s, r, now) {
+    if (!r) return [];
+    return [...r.thresholds].reverse().map(x => element(now, x.startRank, userColosseum(s, x.score), now));
+  }
   function ranking(res, p) {
     const key = KEYS[p] || KEYS['/ranking/colosseum'];
     const now = serverTime(), realMs = realNow(), s = liveSeason();
@@ -328,6 +347,22 @@ function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAt
     if (!s) return send(res, 200, { ret: ret(), [key]: { ...base, rankingDatas: [] } });
     const st = stateOf(s);
     if (settle(s, st).length) savePlayer();
+    if (standings) {
+      const action = p.endsWith('/own') ? 'own' : p.endsWith('/border') ? 'border' : 'top';
+      const { rows, rank } = standings(s.id, action);
+      const result = { ...base, rankingDatas: [], lastRank: rank };
+      if (action === 'own' && !rank) result.rankingStatus = 4;
+      if (action === 'border') {
+        result.rankingDatas = borders(s, rankedOfSeason(s), now);
+      } else {
+        const selected = action === 'own' ? rows.filter(r => r.rank === rank) : rows;
+        result.rankingDatas = selected.map(({ row, rank, last, arrived }) => ({
+          ...row, rank, userColosseum: userColosseum(s, last),
+          arrivalTime: Number.isFinite(arrived) ? serverTimeAt(arrived) : now,
+        }));
+      }
+      return send(res, 200, { ret: ret(), [key]: result });
+    }
     const r = rankedOfSeason(s), rank = shownRank(s, st);
     const arrival = st.bestAt ? serverTimeAt(Date.parse(st.bestAt)) : now;
     // not ranked yet (no round cleared this season): a row with rank 0 drew the third-place crown (the client asks for
@@ -337,7 +372,7 @@ function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAt
       return send(res, 200, { ret: ret(), [key]: { ...base, rankingStatus: p.endsWith('/own') ? 4 : 2, rankingDatas: [] } });
     }
     const rows = p.endsWith('/border') && r
-      ? [...r.thresholds].reverse().map((x) => element(now, x.startRank, userColosseum(s, x.score), now))
+      ? borders(s, r, now)
       : [element(now, rank, userColosseum(s, st.last), arrival)];
     send(res, 200, { ret: ret(), [key]: { ...base, rankingDatas: rows, lastRank: rank } });
   }
@@ -345,7 +380,8 @@ function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAt
   // 0 = «---»): the same value as the 124 colosseumRank
   function shownRankNow() {
     const s = liveSeason();
-    return s ? shownRank(s, stateOf(s)) : 0;
+    if (!s) return 0;
+    return standings ? standings(s.id, 'tile').rank : shownRank(s, stateOf(s));
   }
 
   // ---- Coliseum Catalog (Task 6) ----
@@ -462,7 +498,7 @@ function routesColosseum({ player, savePlayer, masterRows, storyWeek, shopFromAt
       complete: stages.every((x) => [1, 2, 3].every((m) => (x.clearMissionIds || []).includes(m))) ? 1 : 0 }];
   }
 
-  return { paidPartPrizes, list, rewardList, start, retire, clear, ranking, liveSeason, coinsOf, spendCoins, tierReached, addCoins, closeDate, weekCloseDate, shownRankNow, seasonBounds, keep, unkeep, catalogCtx, catalogCard,
+  return { paidPartPrizes, profile, list, rewardList, start, retire, clear, ranking, liveSeason, coinsOf, spendCoins, tierReached, addCoins, closeDate, weekCloseDate, shownRankNow, seasonBounds, keep, unkeep, catalogCtx, catalogCard,
     catalogRows, catalogEvents, seasonDetail,
     seasons: () => SEASONS.map((x) => season(x.colosseumStageId)).filter(Boolean) };
 }

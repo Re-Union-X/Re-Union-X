@@ -36,6 +36,28 @@ Shared: `Info` = `raidId` uint64, `level`, `useAp`, `timeLeft` and `feverTime` (
   subtract: the server charges at `/raid/start`. At `timeLeft` the map hides the boss; the flee animation needs status 2 once, then 0.
 - **Raid event.** `/stage/event` `events[].eventType` 2 creates the Raid button of the quest list.
 
+## Hosted Party assistance
+
+The two profile workers run independent battles. A first nonlethal finder clear publishes the request to the approved Party, including a zero-damage retreat. The hosted pair uses the same support-medal selection as quests. This mode uses the existing raid endpoints, without Union Cross rooms, network movement or synchronized turns.
+
+These are local restoration decisions. The original protocol still has unanswered questions in the bench notes below.
+
+- The server checks current Party approval and stage availability on list and entry. A helper needs the same playable event tier and occurrence through the current week or their own kept catalog. Story bosses require served stage and enemy rows. Only the finder spends spawn progress, advances their level and receives applicable level gifts.
+- The finder enters once for free. Retries and help cost the boss's configured AP from the request preview. The separate quest schedule still applies. Each attempt carries its own body and point HP snapshot. A later clear subtracts the loss once from the latest HP. Recovered weak points ignore damage from the prior down cycle.
+- Victory, individual defeat missions and any all-points reward go to the participating finder and helpers who removed HP from a part or the main target. Finder and top main-target damage each get the MVP slot, once if identical. Equal totals favor the first to reach that amount. The first terminal hit fixes MVP and the state of the weak points. A qualifying battle already in progress can finish later, report damage and earn personal Lux and rewards. Replaying its clear earns nothing.
+- Use the existing reward tables, coin cutoffs, title handling, item delivery, full-medal-box overflow and event level gifts. Individual Lux still uses the solo calendar and personal boosts. A helper never spends another character's coins or unlocks their boards.
+- The shared file next to the leader profile holds battle state and outstanding participant results. Each worker collects its own results on the next raid request. The host serializes concurrent requests and commits the encounter with a prepared profile save before replying. Restart finishes an interrupted rename if both the original save and prepared copy still match. This file and any adjacent transaction drafts contain private game state.
+
+Native checks on the hosted pair (Dec. 29, 2026) confirmed publication after Give Up, continued HP loss, both finder roles, support-medal use and time status 4 on the surviving player after a peer win. The battle HUD can report far more damage than the participant listing. Store safe per-part damage from the clear for display, with HP removed as the fallback. Count applied HP separately for rewards and main-target MVP. The bench record compares the native result and journal. It cannot show where the higher value was clipped.
+
+An approved player can still have an expired or defeated entry open. A partial answer to action 122 repeated the client error. The hosted handler now returns an empty encounter, `sessionTO` true and `isRetry` false. This intentionally uses the native inactivity alert. One OK returned both clients to the title in the expiry check. The server opens no encounter or settlement from that start. The stock solo late-entry rule below still applies to unpublished bosses.
+
+Expiry closes the shared entry. If a battle already admitted before expiry can still defeat the boss, the finder sees no escape result while that battle is unresolved. The last unfinished battle can still settle a victory. If it ends without a victory, the finder can see the usual escape for a model with that demo. A subsequent qualifying quest can spawn the finder's next boss even while an older admitted battle remains unresolved. Settlement of the older boss keeps the newer boss and any newer occurrence's level counter.
+
+An approval change hides a live request. A fresh finder clear can renew it for the same two approved characters in their original Party. A guest cannot inherit another character's participation by occupying their slot. When an overlapping attempt is still open at victory, the next reward request can settle previously earned credit. A later clear can report personal Lux and participation once. Keep live attempts and unpaid claims through restarts. Once both profiles move on, release resolved battles except for the last visible lists and reward screens.
+
+Run `node server/test-multiplayer.js --raids` with the matching served tables for the raid checks, or omit the flag for the whole suite. The calendar fixture checks can run without the optional private source archive. The two-worker test exercises the served API handlers and saved character balances. Native controls, request flags and reward popups require separate gameplay observation.
+
 ## Data the client dereferences unchecked
 
 - The fight's boss comes from `Info.stageId` -> `stage.raidBoss` -> `raidSetting.bossId`/`rareBossId`, not from `parts[0].raidEnemyId`:

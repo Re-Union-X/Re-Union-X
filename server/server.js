@@ -28,6 +28,7 @@ const codec = require('./khux-codec');
 const { withPhone } = require('./phone-css');   // phone layout of the in-game pages (I-309)
 const { startDns } = require('./dns');
 const { makeMulti, routeMulti } = require('./multi');
+const { makeScopedMulti } = require('./union-cross-composition');
 const multiRewards = require('./multi-rewards'); // Union Cross clear rewards (I-056)
 const multiPages = require('./multi-pages'); // Union Cross Catalog (I-056)
 const { makeKeybladeEvo, routeKeybladeEvo } = require('./keyblade-evo');
@@ -64,6 +65,7 @@ const gameCatalogPages = require('./game-catalog-pages'); // Game Catalog hub pa
 const makeGameCatalog = require('./make-game-catalog'); // Game Catalog banner (evStage 5000)
 const legalPages = require('./legal-pages');
 const { routePartyRanking, respondPartyRanking } = require('./routes-party-ranking');
+const partyPair = require('./party-pair-view');
 const chatRoutes = require('./routes-chat'); // chat del party (I-210)
 const routesXtres = require('./routes-xtres'); // x3 [ex tres] top and Classic Kingdom (I-391)
 const medalSkill = require('./medal-skill');
@@ -289,6 +291,7 @@ function route(url) {
   if (p === '/user/material/sell') return 'materialsell';
   if (p === '/moogleshop/buy') return 'moogleshopbuy';
   if (p === '/shop/medal/max') return 'medalmax';
+  if (weeklyBoard && p === '/ranking/parade') return 'unionparade';
   if (p === '/union/change') return 'unionchange';
   if (p === '/moogleshop/list') return 'moogleshoplist';
   if (/^\/stage\/\d+$/.test(p)) return 'stagelist';
@@ -392,6 +395,7 @@ function respondStatus(res) {
 const clock = require('./clock');
 const STARTED_AT = Date.now();
 const REVISION = Number(process.env.KHUX_REVISION || 0); // BASE della revisione del master
+const HOSTED_BURST_ZERO = require('./hosted-record').hosted && ['0', '1'].includes(process.env.KHUX_PARTY_SLOT);
 // KHUX_BENCH_ENEMY_ATK=N (solo banco, run-server.ps1 -EnemyAtk N): attacco dei nemici della tabella
 // enemy x N nel master servito, per provare skill come Second Chance (serve finire a terra). Il client
 // prende le statistiche dei nemici dal master, non dalle risposte di battaglia. La revisione servita
@@ -716,7 +720,8 @@ const seasonTerm = (realMs) => 1000 * gachaSeasons.activeSeasons(realMs)
   .reduce((n, a) => n + gachaSeasons.SEASONS.findIndex((x) => x.key === a.key) + 1, 0);
 
 // revisione del master calcolata (spec 3.3): BASE = KHUX_REVISION, piu' le scadenze passate
-const masterRevisionNow = () => clock.masterRevision(REVISION, realNow()) + storyTranche() + seasonTerm(realNow()) + (BENCH_ENEMY_ATK > 1 ? 90000 + BENCH_ENEMY_ATK : 0)
+// Hosted players share the next base master revision so login refreshes both sides together.
+const masterRevisionNow = () => clock.masterRevision(REVISION + Number(HOSTED_BURST_ZERO), realNow()) + storyTranche() + seasonTerm(realNow()) + (BENCH_ENEMY_ATK > 1 ? 90000 + BENCH_ENEMY_ATK : 0)
   + (BENCH_SKILL_PROB !== null ? 80000 + BENCH_SKILL_PROB + 1 : 0) + (player.hscListRev || 0) + (player.apFreeRev || 0) + (player.jpVoiceRev || 0);
 // Revisione della sessione: fissata all'inizio di ogni login (POST /system/login, la prima risposta
 // con ret() della sequenza) e usata da ret(), /system/resourcesize e dal master servito per tutta la
@@ -779,6 +784,18 @@ function supernovaGroups() {
 // occorrenza), in ora finta con lo scostamento del mese della revisione
 // I-389: the seasonal currencies (type 41 id 1-3) reach the client as our material rows 901-903 (own name and icon)
 const servedMasterRows = (name, realMs) => seasonalWallet.servedRows(name, servedMasterRowsBase(name, realMs));
+function hostedBurstAlias() {
+  const zero = masterRows('burst').filter(row => row && row.burstId === 0);
+  const blank = value => Array.isArray(value) ? value.every(blank) :
+    typeof value === 'string' ? value === '' : value === 0;
+  if (zero.length !== 1 || !Object.values(zero[0]).every(blank)) return null;
+  const used = new Set([...masterRows('burst'), ...masterRows('medal')]
+    .map(row => row && row.burstId)
+    .filter(id => Number.isInteger(id) && id >= 0 && id <= 2147483647));
+  let id = 1;
+  while (used.has(id) && id < 2147483647) id++;
+  return used.has(id) ? null : id;
+}
 function servedMasterRowsBase(name, realMs) {
   const rows = masterRows(name);
   // buff / debuff cap by Story (buff-cap.js, user 03-12): misc 312 = ±3 / ±7 / ±15
@@ -787,7 +804,13 @@ function servedMasterRowsBase(name, realMs) {
     return FREE_AP_REFILL ? m.map((r) => (r.miscId === 112 ? { ...r, value: 0 } : r)) : m;
   }
   // optional Japanese voices (jp-voices.js, user 09-12-2026): the voiced special attacks on their JP copy
-  if (name === 'burst') return jpVoices.servedBurstRows(rows, JP_VOICES);
+  if (name === 'burst') {
+    if (!HOSTED_BURST_ZERO) return jpVoices.servedBurstRows(rows, JP_VOICES);
+    const alias = hostedBurstAlias();
+    if (alias === null) return jpVoices.servedBurstRows(rows, JP_VOICES);
+    return jpVoices.servedBurstRows(rows.map(row => row.burstId === 0 ?
+      { ...row, burstId: alias } : row), JP_VOICES);
+  }
   if (name === 'skill' && BENCH_SKILL_PROB !== null) {
     return rows.map((r) => ({ ...r, invokeProb: BENCH_SKILL_PROB * 100, invokeProbPerLv: 0 }));
   }
@@ -800,7 +823,12 @@ function servedMasterRowsBase(name, realMs) {
     const roots = supernovaGroups();
     const grouped = rows.map((r) => (roots.has(r.medalId) ? { ...r, groupId: roots.get(r.medalId) } : r));
     // optional Japanese voices (jp-voices.js, user 10-12-2026): the Medal detail plays the medal's JP voice line
-    return jpVoices.servedMedalRows(grouped, masterRows('burst'), JP_VOICES);
+    const served = jpVoices.servedMedalRows(grouped, masterRows('burst'), JP_VOICES);
+    if (!HOSTED_BURST_ZERO) return served;
+    const alias = hostedBurstAlias();
+    if (alias === null) return served;
+    return served.map(row => !row.validBurst && row.burstId === 0 ?
+      { ...row, burstId: alias } : row);
   }
   // drawMedalType: bannerUrl/detailUrl sono percorsi (server/make-banners.js); l'indirizzo http si
   // aggiunge qui (max 128 byte, strncpy del client)
@@ -1556,10 +1584,14 @@ function ensureUnion() {
 }
 ensureUnion();
 
+var raidSaving;
 function savePlayer() {
+  if (raidSaving) return;
   fs.mkdirSync(path.dirname(SAVE_FILE), { recursive: true });
   fs.writeFileSync(SAVE_FILE + '.tmp', JSON.stringify(player, null, 1));
   fs.renameSync(SAVE_FILE + '.tmp', SAVE_FILE);
+  questSupport?.publish();
+  weeklyBoard?.publish();
 }
 
 // L'avatar del giocatore (updateAvatarData di /user/create): userAvatar (elementi di
@@ -1927,9 +1959,9 @@ function applySteal(stageId, drops, rng = Math.random, mult = stealMultiplier())
 }
 
 // /stage/start: the drops rolled for this play, kept for /stage/clear (player.enemyDrops), then the pet Steal
-function startEnemyDrops(req) {
+function startEnemyDrops(req, roomDrops) {
   const stageId = Number(req?.stageId ?? START_STAGE_ID);
-  const drops = stageEnemyDrops(stageId);
+  const drops = roomDrops ?? stageEnemyDrops(stageId);
   player.enemyDrops = { stageId, types: Object.fromEntries(drops.map((d) => [d.uniqueEnemyId, d.dropItemTypeIds])) };
   if (req?.isSteal) return applySteal(stageId, drops);
   player.steal = null;
@@ -2589,15 +2621,26 @@ function respondGachaPost(res, url) {
   return json(200, { ok: true });
 }
 
+function respondUnionParade(res) {
+  const week = clock.weekIndex(realNow()) - 1;
+  return send(res, 200, { ret: ret(), unionParade: {
+    rankingUnionResult: weeklyBoard.parade(week), rankingUnionTopRanker: [],
+  } });
+}
+
 // POST /union/change (azione 74, Other > Transfer Unions > OK > scelta della Union > OK), corpo
 // {unionId} 1-5. Stessa risposta della 71: solo userData.userDetail, i jewel il client li
-// rilegge. «It will cost 100 Jewels»; i lux settimanali/mensili non li teniamo (niente da azzerare).
+// rilegge. «It will cost 100 Jewels». Hosted weekly earnings remain with their original Union.
 const UNION_CHANGE_COST = 100;
 function respondUnionChange(res, body) {
   const now = serverTime();
   const id = Number(body?.unionId);
-  if (id >= 1 && id <= 5 && id !== player.unionId && (player.freeStone || 0) >= UNION_CHANGE_COST) {
+  if (Number.isInteger(id) && id >= 1 && id <= 5 && id !== player.unionId && (player.freeStone || 0) >= UNION_CHANGE_COST) {
     console.log(`  [union] ${player.unionId} -> ${id}, -${UNION_CHANGE_COST} jewel`);
+    if (weeklyBoard) {
+      weeklyLux();
+      player.weeklyLux.lux = 0;
+    }
     player.unionId = id;
     player.freeStone -= UNION_CHANGE_COST;
     savePlayer();
@@ -2614,10 +2657,12 @@ function sharedMedalData(now) {
 }
 
 function selfPlayerElement(now, medal, partyId = 0) {
+  const ownPartyId = partyId || partyPair.localPartyId(player);
   return {
-    supportUserId: 1, level: luxRankFor(player.lux), unionId: player.unionId, userName: player.name,
+    supportUserId: partyPair.localUserId(), level: luxRankFor(player.lux), unionId: player.unionId, userName: player.name,
     ...playerTitleIds(), addKizunaPoint: 0,
-    keybladeId: favoriteKeyblade().keybladeId, partyId, isParty: partyId ? 1 : 0, isGuilt: isGuiltUnlocked(), isLinkThumbnail: 0, // isGuilt 0: il client nasconde l'icona del tier (I-218)
+    keybladeId: favoriteKeyblade().keybladeId, partyId: ownPartyId,
+    isParty: ownPartyId ? 1 : 0, isGuilt: isGuiltUnlocked(), isLinkThumbnail: 0, // isGuilt 0: il client nasconde l'icona del tier (I-218)
     userMedal: medal, userSkills: userSkillsData(now).filter((s) => s.userMedalId === medal.userMedalId),
     userAvatar: userAvatarData(),
     lastActionDatetime: now, earnLuxRank: 0,
@@ -2712,6 +2757,8 @@ function respondStageStart(res, req) {
   // userKeybladeId uint64, clearMissionIds int[] <= 3, stageSkip, eventId,
   // highScore uint64).
   const now = serverTime();
+  const selected = questSupport?.select(req?.supportUserId, req?.stageId ?? START_STAGE_ID,
+    () => selfPlayerElement(now, sharedMedalData(now)));
   // /stage/clear non riporta lo stage: vale quello avviato qui
   // (la variante della Q555 cosi' com'e': i suoi drop; riga e punteggio dalla 18300, stageRowOf)
   player.currentStageId = Number(req?.stageId ?? START_STAGE_ID);
@@ -2741,7 +2788,7 @@ function respondStageStart(res, req) {
     userData: { userPoint: userPointData(now) },
     startStageData: {
       stageId: req?.stageId ?? START_STAGE_ID,
-      supportUserId: req?.supportUserId ?? 0,
+      supportUserId: selected ? selected[0]?.supportUserId || 0 : req?.supportUserId ?? 0,
       userKeybladeId: req?.userKeybladeId ?? USER_KEYBLADE_ID,
       clearMissionIds: startMissions(req?.stageId ?? START_STAGE_ID),
       stageSkip: req?.stageSkip ?? 0,
@@ -2753,9 +2800,8 @@ function respondStageStart(res, req) {
     userTreasures: startTreasures(req),
     campaigns: servedCampaignIds(), // raid AP 0 campaign in the bonus hours (routes-raid.js), bench ids
     luxMagnifications: { campaign: 0, party: 0 },
-    // l'amico scelto (supportUserId 1 = il giocatore stesso, /stage/support/list) con la medaglia condivisa:
-    // con la lista vuota il client non ha la medaglia dell'amico da mettere nel deck della battaglia
-    supportUsers: req?.supportUserId ? [selfPlayerElement(now, sharedMedalData(now))] : [],
+    // Never replace an expired party loan with the borrower's own medal.
+    supportUsers: selected ?? (req?.supportUserId ? [selfPlayerElement(now, sharedMedalData(now))] : []),
     // deck senza gli slot vuoti per la battaglia (vedi sentKeybladeDeck); da verificare che il
     // client li rilegga dalla risposta 113 (I-075)
     userDecks: userDecksData(true),
@@ -2775,7 +2821,7 @@ const DEFAULT_COMMENT = process.env.KHUX_DEFAULT_COMMENT ?? 'Nice to meet you!';
 // userData.user: GET /user, /user/profile, POST /user/update
 function userObject(now) {
   return {
-    userId: 1, // uint64
+    userId: partyPair.localUserId(), // uint64
     nativeUserId: 1, // uint64
     platformId: 0,
     userName: player.name, // max 32 byte
@@ -2936,15 +2982,15 @@ function respondUserProfile(res) {
     userAvatar: userAvatarData(),
     userKeyblade: userKeybladeData(favoriteKeyblade()), // il preferito
     userRecord,
-    userRanking: { lux: 0, rank: 0 },
-    party: {
+    userRanking: weeklyBoard?.view('profile', clock.weekIndex(realNow())) ?? { lux: 0, rank: 0 },
+    party: partyPair.view()?.party || {
       partyId: 0, unionId: player.unionId || 0, rank: 0, name: '', playStyle: 0, agreeType: 0, message: '',
       memberCount: 0, leaderUserId: 0, adminUserIds: [], leaderAppointDate: now, newcomerDate: now, chatId: 0,
       chatEndpointUrl: '',
     },
     linkPlatformId: '',
     isLinkThumbnail: 0,
-    userColosseumRanking: {
+    userColosseumRanking: (weeklyBoard && colosseum().profile()) || {
       colosseumStageId: 0, colosseumStatus: 0, rank: 0,
       userColosseum: { userRank: 0, userStageCount: 0, userStageTotalCount: 0 },
     },
@@ -3095,7 +3141,7 @@ function userDetailData() {
     maxDeckCost: maxDeckCost(),
     playTimezones: player.playTimezones || [], // int[], al massimo 6 (Play Style del Profilo)
     playFrequently: player.playFrequently || 0,
-    partyId: 0, // uint64
+    partyId: partyPair.localPartyId(player), // uint64
     // maxMedal: medaglie possedibili. Con 0 (e 3 medaglie) «Begin» apre il popup di
     // limite superato (PopupNormal_MedalOver.json, assente dalle risorse): crash.
     // 300 e' un segnaposto, il valore iniziale vero non e' noto; sempre sopra le medaglie
@@ -3240,7 +3286,7 @@ function payLevelUpCoins(rankBefore) {
   }
 }
 
-function respondStageClear(res, req) {
+function respondStageClear(res, req, fromRoom = false) {
   // POST /stage/clear (azione 116). Risposta: userData.userPoint,
   // userData.userDetail, il risultato (stageRewardUserMedalIds[]
   // {rewardkind, userMedalId uint64, display}, poi per uno stage normale
@@ -3259,15 +3305,22 @@ function respondStageClear(res, req) {
   // (salto della missione, non provato al banco), currentStageId sarebbe ancora la missione prima, gia'
   // finita. Nessuno stage in corso + currentStageId gia' finito + prossima missione di storia onlyDrama -> quella.
   const pending = player.stageInProgress;
-  player.stageInProgress = false;
+  let next;
   if (req?.stageId === undefined && !pending && playedId in (player.stageScores || {})) {
     // la 978 Proud (1039158, onlyDrama) segue la Proud 977 allo stesso modo
-    const next = stageRowOf(playedId)?.stageKind === PROUD_KIND ? nextProudRow() : nextStoryRow();
-    if (next?.onlyDrama) {
-      console.log(`[stage] /stage/clear senza /stage/start: ${next.stageId} (missione ${next.id}, solo filmato) al posto di ${playedId}`);
-      playedId = next.stageId;
-      player.currentStageId = playedId;
-    }
+    next = stageRowOf(playedId)?.stageKind === PROUD_KIND ? nextProudRow() : nextStoryRow();
+  }
+  if (!fromRoom && require('./hosted-record').hosted) {
+    // Only a matching start can pay Lux. A story-only skip has no battle.
+    const started = pending && playedId === player.currentStageId;
+    const storySkip = next?.onlyDrama && !Number(req?.getPoint?.lux);
+    if (!started && !storySkip) return send(res, 200, { ret: ret(), ...stageClearInventory(now, { snap }) });
+  }
+  player.stageInProgress = false;
+  if (next?.onlyDrama) {
+    console.log(`[stage] /stage/clear senza /stage/start: ${next.stageId} (missione ${next.id}, solo filmato) al posto di ${playedId}`);
+    playedId = next.stageId;
+    player.currentStageId = playedId;
   }
   const stage = stageRowOf(playedId);
   const stageId = stage ? stage.stageId : playedId;
@@ -3402,13 +3455,15 @@ function respondStageClear(res, req) {
 // POST /multi/clear (163, I-056): the client parses the answer as a /stage/clear (StageClear class). The stage is the room's (picked at
 // /multi/create), the body's drops, chests, Lux and objectives go through respondStageClear (its chestDrops guard keys on the
 // multiStageId, the stage the room rolled its treasures for). On top, the clear rewards of the multiStage (multi-rewards.js:
-// completion mission, damage MVP rank 1, «No Support Needed», the time missions of the room the client reports): Cross Coins into
+// completion mission, damage MVP by rank, «No Support Needed», the time missions of the room the client reports): Cross Coins into
 // player.multiPoint, other prizes with their skill. Paid once per room: a second clear of the same room (a resent request) answers
 // the same shape and pays nothing. Origin of the flow: the ReLux Team's multiclear route (stageId from player.multiRoom).
 function respondMultiClear(res, body = {}) {
   const room = player.multiRoom;
-  if (!room || room.cleared) {
-    console.log(`[multi] clear: ${room ? `room ${room.roomId} already paid` : 'no open room'}, nothing paid`);
+  const { damageRank, forRank } = require('./paired-rewards');
+  const rank = room && !room.cleared && damageRank(room, body, partyPair.localUserId());
+  if (!rank) {
+    console.log(`[multi] clear: ${room?.cleared ? `room ${room.roomId} already paid` : 'no open room'}, nothing paid`);
     const now = serverTime();
     return send(res, 200, { ret: ret(), ...stageClearInventory(now, { snap: inventorySnapshot(now) }) });
   }
@@ -3418,14 +3473,14 @@ function respondMultiClear(res, body = {}) {
   const allowed = new Set(room.timeMissionIds || []);
   const done = new Set(multiRewards.reportedTimeMissionIds(body).filter((id) => allowed.has(id)));
   const tmRows = masterRows('multiTimemission').filter((r) => done.has(r.timemissionId));
-  const r = multiRewards.clearRewards(st, tmRows, body);
+  const r = multiRewards.clearRewards(forRank(st, rank), tmRows, body);
   for (const it of r.items) grantItem(it.type, it.id, it.num, { skillId: it.skillId || 0, skillLv: it.skillLv || 0 });
   grantItem(multiRewards.CROSS_COIN, 0, r.coins);
   missionCount('union', 1); // 12 (Weekly, party) and 44 (Beginner «Complete Union Cross quest x 10»)
   body.paidTimeMissionIds = tmRows.map((x) => x.timemissionId);
   console.log(`[multi] clear room ${room.roomId}: stage ${room.multiStageId}${st ? '' : ' (no multiStage row)'}, Cross Coin +${r.coins} `
     + `(total ${player.multiPoint || 0}), items ${JSON.stringify(r.items)}, time missions ${JSON.stringify(body.paidTimeMissionIds)}`);
-  return respondStageClear(res, body);
+  return respondStageClear(res, body, true);
 }
 
 // The /stage/clear answer without ret, in the client's key order (all mandatory, «200 ERROR :116» without one). Shared with
@@ -4119,8 +4174,16 @@ function limitedGone(row, realMs) {
 // delle missioni settimanali (missionType 3), player.weeklyLux = {period, lux}. weeklyLux(n) aggiunge, weeklyLux() legge.
 function weeklyLux(n = 0) {
   const period = clock.weekIndex(realNow());
-  if (!player.weeklyLux || player.weeklyLux.period !== period) player.weeklyLux = { period, lux: 0 };
+  if (!player.weeklyLux || player.weeklyLux.period !== period) {
+    if (weeklyBoard && player.weeklyLux?.period === period - 1) player.previousWeeklyLux = player.weeklyLux;
+    player.weeklyLux = { period, lux: 0 };
+  }
   player.weeklyLux.lux += n;
+  if (weeklyBoard && Number.isSafeInteger(n) && n > 0) {
+    require('./party-lux').credit(player, period, n);
+    const unions = player.weeklyLux.unions ||= {};
+    unions[player.unionId] = (unions[player.unionId] || 0) + n;
+  }
   return player.weeklyLux.lux;
 }
 
@@ -4184,7 +4247,12 @@ function partyDeps() {
   return { send, ret, serverTime, serverTimeAt, clock, realNow, outTime, player, chatUrl: chatRoutes.CHAT_URL({ publicUrl: PUBLIC_URL }), userObject, userDetailData, userAvatarData, savePlayer, addPresent,
     selfElement: (now, partyId) => selfPlayerElement(now, sharedMedalData(now), partyId),
     keyblade: () => userKeybladeData(favoriteKeyblade()), lastStoryQuest: () => stageNumber(lastStoryStageId()), weeklyLux: () => weeklyLux(),
-    onPartyChange: weeklyPartyReset };
+    weeklyBoard, onPartyChange: weeklyPartyReset,
+    colosseumRanks: weeklyBoard && (() => {
+      const season = colosseum().liveSeason();
+      const rows = season ? weeklyBoard.colosseum(season.id, 'members').rows : [];
+      return new Map(rows.map(r => [r.row.userData.user.userId, r.rank]));
+    }) };
 }
 
 // I-365, Weekly missions (missionType 3) are PARTY missions as in the original WW (progress = party total; players
@@ -5983,6 +6051,7 @@ function colosseum() {
     shopFromAtWeek: (week) => gachaData.shopWindow(gachaCatalog(), stageNumber(lastStoryStageId()), week, (player.gacha || {}).rot).from,
     apNow: () => apState().ap, changeAp, campaignIds: () => servedCampaignIds(), campaignAp: (ap) => campaigns().colosseumAp(ap),
     battlePoints: (getPoint, burst) => raidBattlePoints(getPoint, burst),
+    standings: weeklyBoard?.colosseum,
     onRoundsCleared: (n) => missionCount('colosseum', n), // 43 Beginner «Complete Coliseum round x 10» (I-401)
     beginBattle: (userKeybladeId) => { player.currentUserKeybladeId = Number(userKeybladeId) || USER_KEYBLADE_ID; },
     grantItem: grantRaidItem,
@@ -6335,7 +6404,10 @@ function colosseumCoinPoint() {
 }
 var raidRoutes = null; // var: respondStageStart can run before this line
 function raid() {
+  const pair = require('node:worker_threads').workerData?.raids;
   return raidRoutes ??= routesRaid({
+    assistance: pair && { ...pair, id: partyPair.localUserId(), save: SAVE_FILE, view: partyPair.view,
+      deferSave: active => { raidSaving = active; } },
     player, savePlayer, masterRows, raidIndex, realNow, serverTime, serverTimeAt, userPointData, userDetailData, stageResumptionData, inventoryBlocks, inventorySnapshot, send, ret, clock,
     // the Shop week of the story (raid-calendar.js): the same rotation as the Shop and Special tabs, no counter of its own
     storyWeek: () => { const c = storyCtx(); return { shopFrom: c.shopFrom, shopTo: c.shopTo }; },
@@ -6346,8 +6418,11 @@ function raid() {
     // than 2 h (display only, the AP charge stays questApAt's); never in play
     ap0Force: routesRaid.smokeReader(path.join(path.dirname(SAVE_FILE), 'raid_ap0.json'), console.log, 'force'),
     apNow: () => apState().ap, changeAp,
-    raidUser: () => ({ userId: 1, name: player.name, level: luxRankFor(player.lux), userAvatar: userAvatarData() }),
-    supportUsers: (id, now) => { const medal = id && sharedMedalData(now); return medal ? [selfPlayerElement(now, medal)] : []; },
+    raidUser: () => ({ userId: partyPair.localUserId(), name: player.name, level: luxRankFor(player.lux), userAvatar: userAvatarData() }),
+    supportUsers: (id, now) => {
+      const self = () => { const medal = id && sharedMedalData(now); return medal && selfPlayerElement(now, medal); };
+      return questSupport?.select(id, 0, self) ?? [self()].filter(Boolean);
+    },
     guiltLists: () => guiltBurst().lists(),
     battlePoints: raidBattlePoints,
     // Daily 2007, Weekly 3001-3003/3011-3013, Beginner 1023/1024 (conditionId 3 and 6 -> counter 'raid'): one per boss defeated
@@ -6685,9 +6760,11 @@ function pvpOpponentCtx(pvpRow, playerPower) {
   };
 }
 
+var arenaSeats = require('./hosted-pvp')(player);
 var pvpMemo = null;
 function pvp() {
   return pvpMemo ??= routesPvp({
+    ...arenaSeats,
     player, savePlayer, masterRows, realNow, sessionRealMs, clock, serverTime, ret,
     storyDate: () => String(storyCtx().shopFrom).slice(0, 10),
     ownedSeries: () => new Set(ownedKeyblades().map((k) => keybladeSeries(k.keybladeId)).filter((c) => c !== undefined)),
@@ -7080,6 +7157,7 @@ function handler(scheme) {
       if (kind === 'materialsell') return respondMaterialSell(res, entry.bodyDecoded);
       if (kind === 'moogleshopbuy') return respondMoogleshopBuy(res, entry.bodyDecoded);
       if (kind === 'medalmax') return respondMedalMax(res, entry.bodyDecoded);
+      if (kind === 'unionparade') return respondUnionParade(res);
       if (kind === 'unionchange') return respondUnionChange(res, entry.bodyDecoded);
       if (kind === 'userupdate') return respondUserUpdate(res, entry.bodyDecoded);
       // GET /user/mission/list (azione 189): missions[] e beginnerLimitTime
@@ -7115,7 +7193,7 @@ function handler(scheme) {
       }
       if (kind === 'noticespage') {
         noticesServedAt = Date.now();
-        const buf = Buffer.from(withPhone(infoAlbum.noticesPage(realNow())), 'utf8');
+        const buf = Buffer.from(withPhone(infoAlbum.noticesPage(realNow(), { weeklyBoard })), 'utf8');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': buf.length });
         return res.end(buf);
       }
@@ -7214,8 +7292,8 @@ function handler(scheme) {
         return send(res, 200, {
           ret: ret(),
           supportUser: {
-            supportUserId: 1, userName: player.name, level: luxRankFor(player.lux),
-            ...playerTitleIds(), partyId: 0,
+            supportUserId: partyPair.localUserId(), userName: player.name, level: luxRankFor(player.lux),
+            ...playerTitleIds(), partyId: partyPair.localPartyId(player),
             userKeybladeId: favoriteKeybladeId(), keybladeId: favoriteKeyblade().keybladeId,
             userMedalId: m.userMedalId, medalId: m.medalId, lastActionDatetime: serverTime(),
           },
@@ -7229,7 +7307,8 @@ function handler(scheme) {
       if (kind === 'supportlist') {
         const now = serverTime();
         const medal = sharedMedalData(now);
-        const supportUsers = medal ? [selfPlayerElement(now, medal)] : [];
+        const self = medal && selfPlayerElement(now, medal);
+        const supportUsers = questSupport?.list(self) ?? (self ? [self] : []);
         return send(res, 200, { ret: ret(), supportUsers });
       }
       // GET /user/avatar (21), /user/avatar/all (22), /user/avatar/parts (23)
@@ -7380,7 +7459,10 @@ function multiScheduleData() {
   return multiSchedule;
 }
 let multiInstance = null;
-function multi() {
+function multi(scope) {
+  // Ordinary server callers still take the original solo path. An authorized
+  // integration may pass player and room state already scoped to its transaction.
+  if (scope !== undefined) return makeScopedMulti(scope);
   return multiInstance ??= makeMulti({
     ret, send, serverTime, masterRows, userPointData, userKeybladesData, schemaResponse, player, savePlayer,
     publicHost: () => (/^https?:\/\/([^/:]+)/.exec(PUBLIC_URL) || [])[1] || '127.0.0.1',
@@ -7391,6 +7473,7 @@ function multi() {
     realNow, // the kept event replays its original week on the real clock (user 07-12)
     endTime: () => serverTimeAt(clock.weekEnd(realNow())), // end of the Story / Shop week
     stageTreasures: (multiStageId) => { multiPoiFor(multiStageId); return startTreasures({ stageId: multiStageId }); }, // also player.chestDrops for the clear
+    rollPartyEnemies: id => { multiPoiFor(id); return stageEnemyDrops(id); },
     stageEnemyDrops: multiEnemyDrops, // also player.enemyDrops for the clear
     absUrl: (u) => (String(u || '').startsWith('/') ? WEB_BASE + u : u), // the card path of the multi row (make-multi.js)
     boards: multiBoardsData, // talkStart: the chat phrases owned from the start (make-multi-boards.js)
@@ -7411,9 +7494,9 @@ function multiPoiFor(multiStageId) {
 }
 // the enemy drops of a Union Cross room (their Cross Coin bags, original rows 800003-800030), rolled at /multi/create and kept in
 // player.enemyDrops for the clear, as /stage/start; no pet Steal (a solo room)
-function multiEnemyDrops(multiStageId) {
+function multiEnemyDrops(multiStageId, roomDrops) {
   multiPoiFor(multiStageId);
-  const drops = startEnemyDrops({ stageId: multiStageId });
+  const drops = startEnemyDrops({ stageId: multiStageId }, roomDrops);
   player.steal = null;
   return drops;
 }
@@ -7486,6 +7569,7 @@ function multiPageCtx() {
 // BACK with from=catalog; unknown event: 404), /web/multi/board-img/v<N>/<sphereBoardId>.png (the Cross Board web cards) and
 // /web/multi/img/v<N>/<eventKey>.png (its banner; none: 0.png, then 404)
 function respondMultiWeb(res, url) {
+  if (url.startsWith('/web/multi/lobby/')) return require('./party-lobby-web').respond(res, multi, url, false);
   const p = url.split('?')[0];
   const notFound = () => { const b = Buffer.from('not found', 'utf8'); res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length }); return res.end(b); };
   if (/^\/web\/multi\/?$/i.test(p)) {
@@ -7500,8 +7584,10 @@ function respondMultiWeb(res, url) {
     const from = new URLSearchParams(url.split('?')[1] || '').get('from');
     const html = key === null ? null : multiPages.detailPage(multiEvents(), key, { ...multiPageCtx(), fromCatalog: from === 'catalog' });
     if (!html) return notFound();
-    const b = Buffer.from(withPhone(html), 'utf8');
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length });
+    const page = require('./party-lobby-web').detail(multi, key, html);
+    const b = Buffer.from(withPhone(page), 'utf8');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length,
+      ...(page === html ? {} : { 'Cache-Control': 'no-store' }) });
     return res.end(b);
   }
   if (/^\/web\/multi\/board-img\//i.test(p)) return respondBoardCard(res, 'multi', p);
@@ -7514,6 +7600,7 @@ function respondMultiWeb(res, url) {
 }
 // POST /web/multi/keep/<eventKey>[?banner=<bannerKey>] and /web/multi/unkeep (Keep / Remove of the Union Cross Catalog): JSON {ok, why?}
 function respondMultiPost(res, url) {
+  if (url.startsWith('/web/multi/lobby/')) return require('./party-lobby-web').respond(res, multi, url, true);
   const p = url.split('?')[0];
   const json = (code, o) => { const b = Buffer.from(JSON.stringify(o), 'utf8'); res.writeHead(code, { 'Content-Type': 'application/json', 'Content-Length': b.length }); res.end(b); };
   const m = /^\/web\/multi\/keep\/([^/]+)$/i.exec(p);
@@ -7533,7 +7620,11 @@ function respondMultiPost(res, url) {
 // ---------------------------------------------------------------------------
 // Avvio
 // ---------------------------------------------------------------------------
-function start() {
+function start(attach) {
+  const serveGame = (kind, server, ...binding) => {
+    if (typeof attach === 'function') { attach(kind, server); return server; }
+    return server.listen(...binding);
+  };
   console.log('--- server privato KHUX (fase B) ---');
   // MD5 dei pacchetti di risorse calcolati subito, non alla prima richiesta del client;
   // solo l'ultima versione (l'unica annunciata): con tutte, a dozzine di GB, il server si
@@ -7556,7 +7647,7 @@ function start() {
   else console.log(`master                   : ${served} tabelle valide`);
   console.log();
 
-  http.createServer(handler('http')).listen(HTTP_PORT, BIND_HOST, () => {
+  serveGame('http', http.createServer(handler('http')), HTTP_PORT, BIND_HOST, () => {
     console.log(`in ascolto su http://${BIND_HOST}:${HTTP_PORT}`);
   }).on('error', (e) => console.error('HTTP non avviato:', e.message));
 
@@ -7567,7 +7658,7 @@ function start() {
     // poi fallisce: e' l'unico modo di vedere il nome se il DNS non passa da noi
     // (LDPlayer risolve fuori dal guest e noi dirottiamo solo il TCP).
     const sniSeen = new Set();
-    https.createServer(
+    serveGame('https', https.createServer(
       {
         key: fs.readFileSync(key),
         cert: fs.readFileSync(cert),
@@ -7580,7 +7671,7 @@ function start() {
         },
       },
       handler('https')
-    ).listen(HTTPS_PORT, BIND_HOST, () => {
+    ), HTTPS_PORT, BIND_HOST, () => {
       console.log(`in ascolto su https://${BIND_HOST}:${HTTPS_PORT}`);
     }).on('tlsClientError', (e, sock) => {
       const sni = sock.servername || '-';
@@ -7590,6 +7681,7 @@ function start() {
     console.log('HTTPS disattivato: certificato assente. Generalo con server/make-cert.sh');
   }
 
+  if (typeof attach === 'function') return;
   multi().startPhoton(); // Photon emulator for the Union Cross rooms (photon.js; KHUX_PHOTON=0 off, KHUX_PHOTON_PORT)
 
   if (DNS_ENABLED) {
@@ -7715,6 +7807,44 @@ if (player.created) {
   if (JSON.stringify(player.keyblades) !== before) savePlayer();
 }
 
+// Initial migrations can save before the support exchange is ready.
+var questSupport = require('./quest-support')(() => {
+  const id = player.supportUserMedalId;
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  const owned = userMedalList().find(m => m.userMedalId === id);
+  const row = owned && medalSkillTables().medals.get(owned.medalId);
+  if (row?.type !== 1 || row.validPack || !row.validBurst) return null;
+  const now = serverTime();
+  return selfPlayerElement(now, userMedalElement(owned, now), 1);
+});
+questSupport?.publish();
+var weeklyBoard = require('./weekly-lux')(() => {
+  if (!player.created) return null;
+  const userData = { user: userObject(serverTime()), userDetail: userDetailData() };
+  return { row: { userData, userAvatar: userAvatarData() },
+    ...require('./party-lux').project(partyDeps()),
+    colosseum: colosseumProjection(),
+    current: player.weeklyLux, previous: player.previousWeeklyLux };
+});
+
+function colosseumProjection() {
+  const scores = {};
+  for (const [course, { last, bestAt }] of Object.entries(player.colosseum?.seasons || {})) {
+    if (last > 0) scores[course] = { last, bestAt };
+  }
+  if (!Object.keys(scores).length) return null;
+  return { scores, row: hscElement(serverTime(), player.lux || 0, 0) };
+}
+// Loading a save can initialize Coliseum routes before the channel exists.
+if (weeklyBoard) colosseumMemo = null;
+weeklyBoard?.publish();
+
+const savedPair = require('node:worker_threads').workerData?.raids;
+if (savedPair && !player.raid?.character) {
+  require('./raid-rewards').raidState(player).character = savedPair.characters[partyPair.localUserId() - 1];
+  savePlayer();
+}
+
 if (require.main === module) start();
 module.exports = { SESSION, parseBody, start, route, multi };
 // per i test senza client (server/test-medal-enhance.js, con KHUX_SAVE e KHUX_MASTER_DIR propri)
@@ -7755,7 +7885,7 @@ module.exports._test = {
   // server/test-keyblades.js
   kbEvo, ownedKeyblades, grantKeyblade, grantMissingKeyblades, userKeybladesData, userDecksData, masterRows,
   // server/test-keyblade-unlock.js
-  respondUserCreate, respondStageClear, grantDeckSkillExp, skillExpOf, respondMultiClear, // server/test-multi-clear.js
+  respondUserProfile, respondUserCreate, respondStageClear, grantDeckSkillExp, skillExpOf, respondMultiClear, // server/test-multi-clear.js
   multiAchievement, multi, // server/test-achievements.js (Union Cross Progress)
   multiPoiFor, multiEnemyDrops, // server/test-multi-clear.js (Cross Coin drops)
   // server/test-home-banners.js (home banner carousel)
@@ -7776,7 +7906,7 @@ module.exports._test = {
   applySteal, stealMultiplier, stageRandomEnemies, rareEnemyLuck, respondStageStart, respondStageClear, STAGE_POI, rewardRowById, ENEMY_DROP_TYPE,
   // server/test-limited.js
   missionsData, missionCount, respondMissionReceive, specialMissionCounter, kbSpecialGone, // server/test-mission-settle.js (I-365: respondParty)
-  respondParty: (res, kind, body) => respondPartyRanking(partyDeps(), res, kind, `/party/${kind.replace(/^party/, '')}`, body), limitedActive, LIMITED_ROTATION, pet, limitedGroupQuest, forceStoryQuest: (q) => { storyQuestForced = q; },
+  respondUnionParade, respondUnionChange, respondParty: (res, kind, body) => respondPartyRanking(partyDeps(), res, kind, `/party/${kind.replace(/^party/, '')}`, body), limitedActive, LIMITED_ROTATION, pet, limitedGroupQuest, forceStoryQuest: (q) => { storyQuestForced = q; },
   monthlySlot, limitedStoryMonth, forceLimitedStoryDay: (d) => { limitedStoryDayForced = d; },
   forceBeginnerStoryDay: (d) => { beginnerStoryDayForced = d; }, // server/test-beginner-switch.js (I-348 part 5)
   missionPeriod, limitedUnique, forcePvpWeekStart: (d) => { pvpWeekStartForced = d; pvpWeekMemo = { minute: null, start: null }; },

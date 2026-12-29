@@ -52,7 +52,7 @@ these models we could never have come this far in so little time, however much w
 | B | Minimal REST server → the client reaches the home screen | ✅ **unmodified original** APK 4.3.1 on LDPlayer 9 (Android 9): new player, Prologue, home |
 | C | Field schema of the 54 master tables | ✅ done — 106 tables, 1,739 fields |
 | D | Master data, quests and single-player combat | ✅ done — Story, Raids, Events, the Coliseum (PvE), Coliseum PvP and Union Cross (solo) complete; the generated event maps are still being reviewed — [details below](#phase-d-in-detail) |
-| E | Self-hosted Photon for Union Cross / raids / PvP | ✅ Union Cross played alone in the room on the ReLux Team's room server (December 2026); Re-Union X stays single player: no play with other people |
+| E | Self-hosted Photon for Union Cross / raids / PvP | ✅ Union Cross played alone in the room on the ReLux Team's room server (December 2026); the released game and default server remain solo. This branch adds [opt-in two-player sessions](#two-player-multiplayer). |
 
 Status as of 21 December 2026. Screens that the 4.3.1 client can no longer find in its
 resources (CocoStudio layouts, texts, animations) are **rebuilt**: from nearby originals,
@@ -140,6 +140,41 @@ recon/out/              Interface schemas: master table fields and types, respon
                         (the client research scripts are kept private, outside the repository)
 recon/dl/ ext/ web/     Proprietary material — NOT versioned
 ```
+
+### Two-player multiplayer
+
+Hosted Coliseum PvP uses the other player's saved team for asynchronous matches. Each player keeps an independent save.
+
+Open **Other > Notices > Union Lux** to see this week’s totals and last week’s results. A T beside a rank marks a tie. Hosted Union standings count Lux earned in each Union from Monday 08:00 UTC until the next weekly reset. A transfer resets the player's weekly score and leaves earned Lux with its original Union. The parade reports the completed week. Existing scores without Union history remain personal.
+
+Hosted Coliseum ranks players by the furthest round cleared in the selected Story or kept season. Earlier clears break ties, then player ID. Returning to the same season restores its standings. Personal prize thresholds and claims follow each save.
+
+The game endpoints have been tested with Node 18.20.4.
+
+Run `node server/test-multiplayer.js` from the repository root with Node 26. The suite runs the existing Union Cross and PvP scripts, isolated gameplay regressions and two-player HTTP and game traffic over IPv4 loopback. It uses disposable profiles and removes its temporary server tree on exit. No packages, installed certificates or real saves are required for the suite.
+
+A clean checkout lists checks skipped without game tables. To include them, supply the matching local `server/master_data/` and `server/game_data/` tables before running the same command. Incomplete tables fail the run. Test the native UI, movement and reconnects separately on two clients. Physical two-host validation remains separate.
+
+For a private session, use the same revision and game data on both machines with their existing local game endpoints. The host needs two distinct, initialized save copies in leader and guest order. Both copies change during play. Use absolute paths outside the checkout and a fresh run directory.
+
+1. Start `node server/hosted.js "$LEADER_SAVE" "$GUEST_SAVE" "$NEW_RUN_DIRECTORY"` on the host.
+2. Use an existing private link that forwards guest loopback TCP port 15555 to the same loopback port on the host. Keep the link exclusive to one guest. After the host reports `ready players=2 handlers=1`, run `node server/hosted-client.js` on the guest. Wait for `[client] connected` before opening both clients.
+3. Create a Party on the leader, apply from the guest and approve the request. Open the same Union Cross event's Details on both clients and select Ready on each. Close Details and select Begin. Choose Begin Now on the leader first and on the guest within ten seconds. Without a ready pair, play stays solo.
+4. Press Ctrl+C to stop. Restart with the same save copies in the same order and a fresh run directory. Rejoin the Party and ready both players again.
+
+#### Party raid assistance
+
+This branch adds asynchronous help to the existing solo encounters. The hosted pair can test the support request and individual result screens.
+
+Use the hosted pair and approved Party above. The finder spawns the boss by clearing an eligible quest. Finish an attempt without defeating it, including Give Up, to request help. The other player can open the raid list and choose that boss with their own deck. For an event, both characters need the same playable tier and occurrence in their current week or kept raids. The finder can be offline while help is in progress.
+
+The first attempt is free for the finder. Each retry and each helper attempt costs the displayed boss AP. Quest AP follows the separate event schedule. Damage persists on the shared boss. Each player keeps the Lux from their own battle. Check Quests for results and rewards. Only the finder advances that boss's level.
+
+If the request expires or another member wins while your deck is still open, choosing Start can show the native inactivity alert. Press OK once to return to the title and reconnect. This deliberately ends the stale session without charging entry AP. An attempt already underway can still finish. Open Quests after reconnecting to collect any earned results.
+
+Leaving the Party hides the old invitation. If the same two characters rejoin in the same run, the finder can request help on that boss again by completing another nonlethal attempt.
+
+Keep the two save copies and the private `.raids.json` file beside the leader save together across restarts. Restore them as a set with both players stopped. Keep the same slot order and approve membership again in the fresh run directory. The server can resume a dropped start on the same boss without charging twice. [Settlement rules and verification](docs/notes/raid.md#hosted-party-assistance)
 
 ### Bench workflow
 
