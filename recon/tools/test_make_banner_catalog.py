@@ -327,6 +327,11 @@ if os.path.exists(WIKI) and os.path.exists(TSV):
     got7 = {b['rowId'] for b in bs if '2018-05-25' <= b['start'] < '2018-12-31'
             and any(p['guilt'] == 'max' and p['on'].get('slots') == [0] for p in b['enhance']['preset'])}
     check(got7 - {'B0310'} == MAX7, f'I-498: 7★ at the maximum: {sorted(got7 ^ MAX7)}')
+    # I-543: the notice 43031 of the Deal gives the Trait Medal #28, Prime - Roxas & Xion (the wiki row says #26)
+    trait = next(x for x in next(b for b in bs if b['rowId'] == 'B0369')['guarantee']['slots'] if x['kind'] == 'trait')
+    check(trait['names'] == ['trait medal #28'], f'I-543: B0369 {trait}')
+    text = next(b for b in bs if b['rowId'] == 'B0369')['guaranteesText']
+    check('Trait Medal #28.' in text and '#26' not in text, f'I-543: text {text}')
     check(len(bs) == 789, f'banner {len(bs)}')  # 2c: B0507 doppione di B0500 e B0125 di B0126, B0155 di B0153, B0339 di B0340, B0266 di B0267 (campo exclude); B0009 campagna di avatar board (user 23-11); 24-11: 13 notice rows of complete banners (exclude)
     check(not any(b['rowId'] == 'B0009' for b in bs), 'B0009 Zootopia: avatar boards a 3000 Jewel, non un banner (exclude)')
     from collections import Counter

@@ -966,15 +966,26 @@ def apply_slot_override(g, ov_row):
             s['star'] = int(star)
         g['slots'].sort(key=lambda x: x['slot'])
         g['slot'] = next((x['slot'] for x in g['slots'] if x['kind'] == 'list'), 0)
+    # I-543 «1:trait=28» (B0369): the number of a reserved Trait Medal, the slot stays a trait slot
+    elif key == 'trait':
+        if s['kind'] != 'trait':
+            raise SystemExit(f'override slot {v!r}: lo slot {idx} non e\' una Trait Medal')
+        s['names'] = ['trait medal #%d' % int(val)]
     elif key == 'names':
         s.update(kind='list', names=[x.strip() for x in val.split('|') if x.strip()], tierMin=None, tierMax=None)
     else:
-        raise SystemExit(f'override slot {v!r}: atteso tier=, names=, count= o at=')
+        raise SystemExit(f'override slot {v!r}: atteso tier=, names=, count=, trait= o at=')
     if up:
         s['up'] = True
     if own:
         s['own'] = True
     return g
+
+
+def trait_text(text, ov_row):
+    """I-543: the sentence of the Details page names the Trait Medal of the slot override «1:trait=28» too (one per banner)"""
+    m = re.search(r'(?:^|&& )\d+:trait=(\d+)', ((ov_row or {}).get('slot') or ''))
+    return re.sub(r'Trait Medal #\d+', 'Trait Medal #%s' % m.group(1), text or '') if m else text
 
 
 def apply_boosted_override(enh, ov_row):
@@ -1300,7 +1311,7 @@ def build_catalog(inputs):
             'catalogOnly': only, 'completedFrom': completed, 'image': img, 'imageFrom': img_from,
             # 24-11: a campaign row of a permanent deal (field variant_of): the Shop shows it instead of the deal while it is on
             'variantOf': (ov.get(rid) or {}).get('variant_of'),
-            'notes': notes, 'guaranteesText': r['guarantees'], 'notesSource': nsrc,
+            'notes': notes, 'guaranteesText': trait_text(r['guarantees'], ov.get(rid)), 'notesSource': nsrc,
             # I-420: original rarity odds of the draw (in-game Draw Probabilities page), per-Medal weights, boosted share
             **({'rarityOdds': rarity_odds(ov[rid]['rarity_odds']), 'oddsWeights': odds_weights((ov.get(rid) or {}).get('odds_weights')),
                 'boostPct': float(ov[rid]['boost_pct']) if (ov.get(rid) or {}).get('boost_pct') else None,

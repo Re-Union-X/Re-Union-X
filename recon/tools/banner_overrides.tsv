@@ -2032,3 +2032,4 @@ B0388	preset	slots=0;dots=max;guilt=max	notice 44216 ([notice text kept locally]
 B0402	preset	slots=0;dots=max;guilt=max	notice 45999 ([notice text kept locally]): the guaranteed 7★ Medal has its Special Attack Bonus at the maximum (I-498)
 B0403	preset	slots=0;dots=max;guilt=max	notice 46000 ([notice text kept locally]): the guaranteed 7★ Medal has its Special Attack Bonus at the maximum (I-498)
 B0373	max_skill	pity;skills=attack boost vi max|defense boost i max|defense boost ii max|defense boost iii max|atk b v max & ga 1|atk b v max & lux+|triple threat ii	notice 43549: also the Prime - Riku VS Roxas guaranteed within 5 draws (I-498)
+B0369	slot	1:trait=28	notice 43031 ([notice text kept locally]): the Trait Medal #28 (Prime - Roxas & Xion), the wiki row says #26 (I-543)
