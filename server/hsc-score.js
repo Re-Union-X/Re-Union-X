@@ -14,9 +14,16 @@
 // Warrior of Light). The stronger and newer ones have the same points in both. In the challenges of 2018 and later listed in `original`
 // the first ones get the exact points of that table, and only the others take the factor the goal still needs. The challenges of 2016
 // and 2017 stay on one factor: their event rows still had the points of the base ones.
+//
+// I-548: the strongest enemies of the challenges of autumn 2018 (LV 3000 and 4000) took the only event rows left of them, those of other
+// events, with up to 400 times the HP. Original footage gives their full HP (the number under the bar = HP / 20,000 - 5) and, on the
+// enemy cards, their points. `footage` {stageId: {enemyId: {lv, hp}}}: such an enemy gets the growth curve of an original challenge row
+// (CURVE, Martial Monkey) scaled to the HP read; its DEF and ATK come from that curve too (deduced), its points take no factor.
 'use strict';
 
 const MARGIN = 1.2;
+const CURVE = 181011537; // Martial Monkey of this kind of challenge: 9,003,000 points at LV 3000 and 12,003,000 at LV 4000, as on the cards
+const HP_MAX = 2100000000;
 const ORIGINAL_SCALE = 25000; // points at LV 1 from which a base row is a strong enemy, on the original scale already
 // a base row whose original points are those of the 2021 table (Map id -> row); event rows and strong enemies are not
 const isKnown = (id, src, table) => { const t = table && table.get(id); return !!t && id < 100000 && src.score[0] < ORIGINAL_SCALE && t.name === src.name && t.score[0] > 0; };
@@ -27,9 +34,10 @@ const cloneId = (stageId, enemyId) => ID_BASE + (stageId % 1000) * 100000 + (ene
 const isScoreRow = (id) => id >= ID_BASE && id <= ID_END;
 const baseIdOf = (id) => (isScoreRow(id) ? id % 100000 : id);
 
-// score of a row at a level: linear between the baseLv knots, never negative
-function scoreAt(row, lv) {
-  const n = row.validGrowth, b = row.baseLv, s = row.score;
+const scoreAt = (row, lv) => valueAt(row, 'score', lv);
+// a field of a row at a level: linear between the baseLv knots, never negative
+function valueAt(row, key, lv) {
+  const n = row.validGrowth, b = row.baseLv, s = row[key];
   let v = s[n - 1];
   if (lv <= b[0]) v = s[0];
   else for (let i = 1; i < n; i++) if (lv <= b[i]) { v = s[i - 1] + (s[i] - s[i - 1]) * (lv - b[i - 1]) / (b[i] - b[i - 1]); break; }
@@ -69,6 +77,7 @@ function bestPath(map, rowOf) {
 // need it and returns {rows: new enemy rows, report}. Idempotent: rows and ids of an earlier run are taken back first.
 // imported {items (event_maps.json), full {stageId: points of the best path of the copied original map}}: the copy of an original
 // map gets the new ids through enemySwaps (recon/tools/import_event_stages.py)
+// imported.footage: see I-548 above; the points of those enemies belong to `known` of imported.original
 // imported.table: the 2021 enemy table; imported.original {stageId: {known, strong}}: points of the best path from the enemies of
 // isKnown (at the table's points) and from the others (at ours); {} for a generated map, whose path is read here
 function apply(maps, entries, enemies, imported = { items: [], full: {} }) {
@@ -88,6 +97,11 @@ function apply(maps, entries, enemies, imported = { items: [], full: {} }) {
     if (worth(lo) >= need) return lo;
     for (let i = 0; i < 40; i++) { const f = (lo + hi) / 2; if (worth(f) >= need) hi = f; else lo = f; }
     return hi;
+  };
+  // the row of an enemy whose HP was read in footage; one that has the original points already keeps its own curve
+  const readRow = (src, { lv, hp }) => {
+    const curve = rowOf(CURVE), own = src.score.join() === curve.score.join() ? src : curve, f = hp / valueAt(own, 'hp', lv);
+    return { ...Object.fromEntries(['validGrowth', 'baseLv', 'defense', 'attack', 'score'].map((k) => [k, own[k]])), hp: own.hp.map((v) => Math.min(HP_MAX, Math.round(v * f))) };
   };
   const points = (id, factor) => (src) => {
     if (!isKnown(id, src, imported.table)) return src.score.map((s) => s * factor);
@@ -123,10 +137,18 @@ function apply(maps, entries, enemies, imported = { items: [], full: {} }) {
     if (!item || !need) continue;
     const o = partsOf(stageId);
     if (!o && full >= need) { report.push({ stageId, full, need, factor: 1 }); continue; }
-    const factor = o ? factorOf(o, need) : need / full, seen = new Map();
-    const own = (id) => { if (!seen.has(id)) seen.set(id, copyRow(stageId, id, factor, o && points(id, factor))); return seen.get(id); };
+    const factor = o ? factorOf(o, need) : need / full, seen = new Map(), read = (imported.footage || {})[stageId] || {};
+    const own = (id) => {
+      if (seen.has(id)) return seen.get(id);
+      const nid = copyRow(stageId, id, factor, o && points(id, factor));
+      if (read[id]) Object.assign(rows.get(nid), JSON.parse(JSON.stringify(readRow(rowOf(id), read[id]))));
+      seen.set(id, nid);
+      return nid;
+    };
     for (const m of item.enemies) m.enemyId = own(m.enemyId);
     item.targets = item.targets.map(own);
+    const lost = Object.keys(read).filter((id) => !seen.has(Number(id)));
+    if (lost.length) throw new Error(`hsc-score: quest ${stageId} has no enemy ${lost.join(', ')} (hscFootageHp)`);
     item.enemySwaps = [...(item.enemySwaps || []), ...[...seen].map(([from, to]) => ({ from, to }))];
     report.push({ stageId, full, need, factor });
   }

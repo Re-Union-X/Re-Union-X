@@ -3556,3 +3556,18 @@ generator cut in fives. The original videos show 5 to 7 battles per quest; two r
 private patch `patch_winning_streak.py` writes them in the record as `genAreas` with one area: the groups in order, their places, the
 start and the chests. The map reviews of 22-12 on these ten quests are skipped (`reviews.json`, `skip`), because their points belonged
 to the old groups.
+
+## High Score Challenge: HP from footage and kill bonus (I-548, 29-12-2026)
+
+- `hscFootageHp` (event_config.json): full HP of an enemy of one quest at one level, read in original footage. `hsc-score.js` gives its
+  per-quest row the curve of Martial Monkey (181011537) scaled to that HP. The same enemy had other HP in another challenge (Silver Hammer
+  Frame LV 3000: 26,813 here, 19,500 in Zack B, in units of 20,000), so the values are per quest. The points of these enemies belong
+  to `known` of `hscOriginalPoints`.
+- **Kill bonus** (client): bonus = points x b130 / 10000 x x^2 / (b132 + x^2) x Medal multiplier, x = V / b131, V = the largest total
+  damage of one attack on that enemy, b = battleMisc. At most +40 %. Two sets of constants: 2016 master b131 = 1,000, b132 = 20,000;
+  final master (served) 100,000 and 4,000,000.
+- Which one was in force: Zack B (from 5 October 2018) paid the full 40 %, possible only with the first set; Timeless River Sora (from
+  2 November 2018) paid 10.0-10.2 % with hits of about 102,000,000, as the final set gives (the first one would give 40 %). So the constants changed in between.
+- Bench, same weak deck (five 1-star Medals), Soldier LV 50 x3 then Loudmouth LV 100 x3: +601 and +1,002 points with the 2016 set, +6 and +6 with
+  the served one. With a strong deck both give the full 40 % (51,690 for 36,923 points). The served constants are unchanged; battleMisc
+  is one table for the whole game, not per event.

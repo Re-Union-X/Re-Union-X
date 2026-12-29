@@ -78,6 +78,22 @@ assert.deepStrictEqual([two[0].targets, twoOut.rows.map((r) => r.score[0])], [[1
   assert.deepStrictEqual(gen.rows.map((x) => x.score[0]).sort((a, b) => a - b), [5000, 5000, 40000, 185000]);
 }
 
+// I-548: an enemy whose full HP is read in original footage gets a curve through that HP, with the points of the original card
+{
+  const shape = { ...row(181011537, [100, 200, 1000]), baseLv: [1, 100, 9999], validGrowth: 3, hp: [10, 1000, 9000], defense: [1, 2, 3], attack: [4, 5, 6] };
+  const bad = { ...row(180100002, [7, 8, 9]), baseLv: [1, 200, 9999], validGrowth: 3, hp: [1, 5000000, 9000000], defense: [70, 80, 90], attack: [70, 80, 90], burst: 3 };
+  const good = { ...shape, enemyId: 180100003, defense: [11, 12, 13] }; // on the original points already: its own DEF and ATK
+  const its = [{ stageId: 4003821, enemies: [m(180100002, 100), m(180100003, 100), m(3, 1)], targets: [3] }];
+  const r = h.apply([], [entry(4003821, 330000)], [shape, bad, good, row(3, [150000, 300000, 0])], { items: its, full: { 4003821: 160000 },
+    original: { 4003821: { known: 50000, strong: 155000 } }, table: new Map(), footage: { 4003821: { 180100002: { lv: 100, hp: 500 }, 180100003: { lv: 100, hp: 1000 } } } });
+  const [a, b, c] = r.rows;
+  assert.deepStrictEqual([a.hp, a.baseLv, a.defense, a.attack, a.score, a.burst], [[5, 500, 4500], [1, 100, 9999], [1, 2, 3], [4, 5, 6], [100, 200, 1000], 3], 'the curve of the reference row through the HP read, no factor on the points');
+  assert.deepStrictEqual([b.hp, b.defense, b.score], [[10, 1000, 9000], [11, 12, 13], [100, 200, 1000]]);
+  assert.strictEqual(c.score[0], Math.round(150000 * 190000 / 155000), 'the others keep the factor');
+  assert.throws(() => h.apply([], [entry(4003821, 330000)], [shape, row(3, [150000, 300000, 0])], { items: [{ stageId: 4003821, enemies: [m(3, 1)], targets: [3] }], full: { 4003821: 160000 },
+    original: { 4003821: { known: 50000, strong: 155000 } }, table: new Map(), footage: { 4003821: { 999: { lv: 100, hp: 500 } } } }), /999/, 'an enemy the quest has not is an error');
+}
+
 // the served data: every High Score quest (generated, or the copy of an original map) reaches its top prize and its top rank border
 // with its five best bonus medals, and squads to spare
 const data = (p) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, p), 'utf8')); } catch { return null; } };
@@ -94,7 +110,8 @@ if (gen && ev && en && maps2) {
     else {
       assert.ok(full[q.stageId] > 0, `${e.censusId} quest ${q.stageId}: no points of the original map (event_config.json hscImportedFull)`);
       const known = table && data('event_config.json').hscOriginalPoints[q.stageId];
-      const strongRow = (x) => !known || !h.isKnown(x.from, rows.get(x.from), table);
+      const read = (data('event_config.json').hscFootageHp || {})[q.stageId] || {};
+      const strongRow = (x) => !read[x.from] && (!known || !h.isKnown(x.from, rows.get(x.from), table));
       const swap = (item.enemySwaps || []).find((x) => h.isScoreRow(x.to) && strongRow(x) && rows.get(x.from).score.some((v) => v > 1000));
       const k = swap ? rows.get(swap.from).score.findIndex((v) => v > 1000) : 0;
       const factor = swap ? rows.get(swap.to).score[k] / rows.get(swap.from).score[k] : 1;
@@ -108,6 +125,16 @@ if (gen && ev && en && maps2) {
   // I-523: FFRK Warrior of Light, original footage: Shadow LV 25, SCORE 8529
   const wol = (id) => h.scoreAt(rows.get(h.cloneId(4003821, id)), 25) | 0;
   assert.deepStrictEqual([1, 7, 10, 138, 1020, 1021].map(wol), [8529, 42647, 64705, 127941, 64705, 127941]);
+  // I-548: Timeless River Sora (EV-0613), original footage: HP bar numbers (HP / 20,000 - 5) and the points of the enemy cards
+  const at = (r, k, lv) => h.scoreAt({ ...r, score: r[k] }, lv);
+  const trs = items2.get(4003830), high = trs.enemies.filter((x) => x.level >= 3000).map((x) => [rows.get(x.enemyId), x.level]);
+  const bar = Object.fromEntries(high.map(([r, lv]) => [`${r.name} ${lv}`, Math.round(at(r, 'hp', lv) / 20000 - 5)]));
+  assert.deepStrictEqual(bar, { 'Dual Durandal 3000': 30933, 'Ogre 3000': 24745, 'Ratty Rat Trio 3000': 37121, 'Silver Hammer Frame 3000': 26808, 'Possessors 3000': 32995, 'Wandering Spook 3000': 37121,
+    'Thorned Snake 4000': 74995, 'Martial Monkey 4000': 79995, 'Volcanic Lord 4000': 84995, 'Pot Centipede 4000': 69995, 'Flutterings 4000': 79995, 'Ferry Reaper 4000': 79995 });
+  for (const [r, lv] of high) {
+    assert.strictEqual(Math.round(h.scoreAt(r, lv)), lv === 3000 ? 9003000 : 12003000, `${r.name}: points of the original card`);
+    assert.ok(at(r, 'defense', lv) <= 100000 && at(r, 'attack', lv) <= 2600000, `${r.name}: DEF and ATK of the original curve`);
+  }
   // I-525: every enemy of the old scale in these challenges has exactly its points of the 2021 table
   if (table) for (const id of Object.keys(data('event_config.json').hscOriginalPoints)) {
     const item = items2.get(Number(id)), own = en.filter((e) => e.enemyId >= h.cloneId(Number(id), 0) && e.enemyId <= h.cloneId(Number(id), 99999));

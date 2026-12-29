@@ -610,8 +610,25 @@
  },
  "mapEnemySwapsNote": "User ruling 06-11: where the JP map file names another enemy than the WW quest (khuxwiki), the WW enemy. Keyed by map key (the stage row's stageBinId); from/to are enemy ids of our master (story rows); an optional `label` replaces wwEnemy (29-11: 740249, the target's April row read from footage). Read by make-events.js (quest enemies, label wwEnemy) and recon/tools/import_event_stages.py (patches the same ids in the copied map file).",
  "hscImportedFull": {"4003792": 2375, "4003801": 1554274, "4003810": 2252500, "4003814": 5037697, "4003816": 18553236, "4003817": 6921768, "4003818": 14315705, "4003820": 8172112, "4003821": 15176961, "4003823": 23071009, "4003824": 48918902, "4003825": 19917467, "4003826": 41797660, "4003827": 27836207, "4003828": 20141644, "4003829": 16555401, "4003830": 32459758, "4003831": 86211885, "4003832": 29614101, "4003833": 24310863, "4003834": 20816013, "4003835": 23179513, "4003837": 91208496, "4003838": 40833143, "4003839": 44005588, "4003840": 41761000, "4003841": 34288922, "4003842": 42888923, "4003843": 41305588, "4003844": 12000033, "4003845": 15000632, "4003846": 12000033, "4003847": 13500333, "4003848": 13500333, "4003849": 13500333, "4003850": 13500333, "4003851": 13500333, "4003852": 15000632, "4003853": 37500632, "4003854": 37500632, "4004459": 29999997, "4004460": 29999997, "4004461": 29999997, "4005081": 12000033, "4005082": 30000001, "4005083": 10000001},
+ "hscFootageHpNote": "I-548: full HP of the strongest enemies of a High Score quest, read in original footage (the number under the bar = HP / 20,000 - 5): hsc-score.js. Ferry Reaper is in no footage found: the middle of the others of its level (deduced).",
+ "hscFootageHp": {
+  "4003830": {
+    "181010271": { "lv": 3000, "hp": 618760000, "name": "Dual Durandal" },
+    "181011530": { "lv": 3000, "hp": 495000000, "name": "Ogre" },
+    "181012504": { "lv": 3000, "hp": 742520000, "name": "Ratty Rat Trio" },
+    "181010233": { "lv": 3000, "hp": 742520000, "name": "Wandering Spook" },
+    "181010071": { "lv": 3000, "hp": 660000000, "name": "Possessors" },
+    "181011536": { "lv": 3000, "hp": 536260000, "name": "Silver Hammer Frame" },
+    "1808010020": { "lv": 4000, "hp": 1500000000, "name": "Thorned Snake" },
+    "181011537": { "lv": 4000, "hp": 1600000000, "name": "Martial Monkey" },
+    "1808011540": { "lv": 4000, "hp": 1700000000, "name": "Volcanic Lord" },
+    "1808011545": { "lv": 4000, "hp": 1400000000, "name": "Pot Centipede" },
+    "1808011527": { "lv": 4000, "hp": 1600000000, "name": "Flutterings" },
+    "181011539": { "lv": 4000, "hp": 1600000000, "name": "Ferry Reaper", "label": "deduced" }
+  }
+ },
  "hscOriginalPointsNote": "I-523 / I-525: High Score quests from 2018 on with the original points (hsc-score.js): points of the best route from the enemies of the old scale, at the 2021 table, and from the others. {} = a generated map (its path is read in the run).",
- "hscOriginalPoints": {"4003819": {}, "4003820": {"known": 2203240, "strong": 7954789}, "4003821": {"known": 15483544, "strong": 13909355}, "4003822": {}, "4003823": {"known": 53233823, "strong": 13051923}, "4003824": {"known": 15310500, "strong": 47524800}, "4003825": {"known": 17990559, "strong": 16409680}, "4003826": {"known": 85117508, "strong": 33398694}, "4003827": {"known": 19253645, "strong": 21335485}, "4003828": {"known": 8757351, "strong": 19156171}, "4003829": {"known": 14521151, "strong": 7989371}, "4003830": {"known": 10227451, "strong": 31464334}, "4003831": {"known": 2729723, "strong": 85848531}, "4003832": {"known": 9478951, "strong": 22574429}, "4003833": {"known": 5588, "strong": 24309921}, "4003834": {"known": 1760111, "strong": 20639620}, "4003835": {"known": 5588, "strong": 23178571}, "4003836": {}, "4003837": {"known": 5588, "strong": 91207938}},
+ "hscOriginalPoints": {"4003819": {}, "4003820": {"known": 2203240, "strong": 7954789}, "4003821": {"known": 15483544, "strong": 13909355}, "4003822": {}, "4003823": {"known": 53233823, "strong": 13051923}, "4003824": {"known": 15310500, "strong": 47524800}, "4003825": {"known": 17990559, "strong": 16409680}, "4003826": {"known": 85117508, "strong": 33398694}, "4003827": {"known": 19253645, "strong": 21335485}, "4003828": {"known": 8757351, "strong": 19156171}, "4003829": {"known": 14521151, "strong": 7989371}, "4003830": {"known": 44766350, "strong": 11872666}, "4003831": {"known": 2729723, "strong": 85848531}, "4003832": {"known": 9478951, "strong": 22574429}, "4003833": {"known": 5588, "strong": 24309921}, "4003834": {"known": 1760111, "strong": 20639620}, "4003835": {"known": 5588, "strong": 23178571}, "4003836": {}, "4003837": {"known": 5588, "strong": 91207938}},
  "mapEnemySwaps": {
   "715850": [{ "from": 11527, "to": 11523, "names": "Flutterings -> Blitz Spear (Phil Cup Round 15/15, Dec. 2017, EV-1542, I-527 28-12: khuxwiki and the footage of the run, HP number +80 at LV 650)" }],
   "734970": [{ "from": 126, "to": 99, "names": "Gummi Hammer -> Morning Star (Dark-Winged Warrior - 7/12)" }],

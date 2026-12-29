@@ -2400,7 +2400,7 @@ function patch(masterDir, opts = {}) {
   const noKind = require('./event-kinds').unkinded(require('./event-pages').eventEntriesOf(out.index));
   if (noKind.length) throw new Error(`events: ${noKind.map((e) => `${e.censusId} «${e.name}»`).join(', ')} has no KIND: add a name rule (event-kinds.js) or a kindOverrides entry (event_config.json)`);
   // I-493: the rebuilt High Score Challenge maps get enemy rows with the points of their time (hsc-score.js)
-  const scored = hscScore.apply(out.genMaps, out.index.entries, master.enemy, { items: out.maps, full: config.hscImportedFull || {}, original: config.hscOriginalPoints || {},
+  const scored = hscScore.apply(out.genMaps, out.index.entries, master.enemy, { items: out.maps, full: config.hscImportedFull || {}, original: config.hscOriginalPoints || {}, footage: config.hscFootageHp || {},
     table: (require('./enemy-counters-2021').readDonor() || {}).enemies });
   if (scored.rows.length) console.log(`events: ${scored.rows.length} High Score enemy rows for ${scored.report.filter((r) => r.factor !== 1).length} rebuilt challenges`);
   fs.writeFileSync(path.join(masterDir, 'enemy.json'), JSON.stringify([...master.enemy, ...scored.rows]));
