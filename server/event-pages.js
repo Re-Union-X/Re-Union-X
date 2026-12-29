@@ -593,6 +593,7 @@ const EVENT_SHORT = {
   enemiesInferred: ['values', 'Enemy version', 'Taken from other quests of the same event, measured on footage there', 'replaced'],
   enemyRowRebuilt: ['values', 'Enemy data', 'A missing enemy rebuilt from donated worldwide data, checked on footage', 'replaced'],
   hpFromFootage: ['values', 'Enemy HP', 'Estimated from the original footage (the game data says 10 HP)', 'replaced'],
+  rowOtherRun: ['values', 'Boss strength', 'The same boss as in another original event, at the level of this quest', 'replaced'],
   hpCupFootage: ['values', 'Enemy HP', 'Read from the original 2019 footage of this round', 'replaced'],
   levelAbove999: ['values', 'Enemy strength', 'Above level 999: about 1 % off the original curve', 'replaced'],
   levelAboveServed: ['values', 'Enemy strength', 'Above level 999: the curve goes on in a straight line, not the original', 'replaced'],

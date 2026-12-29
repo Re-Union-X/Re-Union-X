@@ -468,6 +468,9 @@ const tests = {
     assert.strictEqual(REAL_CONFIG.mapEnemySwaps['740249'][0].label, 'hpCupFootage');
     assert.deepStrictEqual(me.labelIds('original; enemy HP from the original footage', REAL_CONFIG.labelPhrases), ['hpCupFootage']);
     assert.ok(/footage/.test(REAL_CONFIG.reconstructedWhy.hpCupFootage || ''), 'hpCupFootage has its reason text');
+    // I-541: two JP maps whose boss row survives only from LV 4650 up
+    for (const k of ['360911', '360770']) assert.strictEqual(REAL_CONFIG.mapEnemySwaps[k][0].label, 'rowOtherRun');
+    assert.ok(/lost/.test(REAL_CONFIG.reconstructedWhy.rowOtherRun || ''), 'rowOtherRun has its reason text');
   },
   enemy_swap_ww() {
     const config = { ...CONFIG, mapEnemySwaps: { 700002: [{ from: 502, to: 503 }] } };

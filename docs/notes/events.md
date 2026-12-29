@@ -3530,3 +3530,21 @@ quest and export a JSON (`changes`: spawn, nodes with their part/index ids, exit
 Check before applying: tmp/mapsheet/verify_review.py (every final point walkable, reachable from the new start / arrivals, not
 behind the target); after: make_sheet.py --only <ids> gave 0 warnings on the 17 quests. A full regeneration of the event maps
 overwrites the stage files, so build-resources.ps1 applies every review right after it generates the event maps: list `private\map_reviews\reviews.json` (or KHUX_MAP_REVIEWS; entries {review, skip, snap, matPool}), `apply_map_review.py --list`, base = the maps just generated; a review that no longer fits stops the build (the first build after applying by hand lost the patch: «niente di cambiato rispetto alla versione 284»).
+
+## Enemies without HP at the level of their quest (I-541, 29-12-2026)
+
+- The client's HP are linear between the level knots of the enemy row and go on in a straight line outside them. A row whose first
+  knot is far above the quest gives negative HP: the enemy dies when touched, and if it is the target the quest never ends.
+- `server/test-enemy-levels.js` checks every enemy of every served map at the level of its quest. Six quests failed:
+
+| Quest | Enemy | Row before | Row now | Why |
+|---|---|---|---|---|
+| 4001124, 4001129 | Mega-Shadow | 2003001020 | 11020 | row of the other quests of the series |
+| 4001774 | Paralysis Archer | 190111509 | 1509 | base row, as the other enemies of the quest |
+| 4000228 | High Wizard | 1907010111 | 2004000111 | deduced: at LV 500 its HP and DEF are close to the first quests of the June and August 2019 runs |
+| 4000205 | Savage Spider | 181111029 | 1906011029 | deduced: row of another run |
+| 4004697 | Darkside Ω | 1904010199 | 1710000005 | deduced: row of another run |
+
+- 190700111 was tried first for the High Wizard and is wrong: it is a LV 200 row, with ATK and DEF of 3 million at LV 500.
+- The first four are in the private records (`tmp\events\unbuilt\patch_low_levels.py`, no number, run after the last numbered
+  patch). The last two are original maps: `mapEnemySwaps` of `server/event_config.json`, label `rowOtherRun`.
