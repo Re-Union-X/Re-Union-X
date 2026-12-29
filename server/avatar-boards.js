@@ -495,13 +495,16 @@ function avatarBoardRoutes({ index, master, grantSphereReward = () => {}, now = 
     return { ok: true, price };
   }
 
-  // POST /user/sphere/update on one of these boards: {ok, why?, nodes, cost}. Refused when not listed, on sale (not bought), the
-  // node is not on the board or already open, or the Avatar Coins are short. The completion reward (index 22) once
+  // POST /user/sphere/update on one of these boards: {ok, why?, nodes, cost}. Refused when not listed (nor handed out before), on sale
+  // (not bought), the node is not on the board or already open, or the Avatar Coins are short. The completion reward (index 22) once
   // Task 6c: a twin unlocks the nodes of its original (one state, the original's rows: every reward once across the pair)
   function update(player, boardId, releaseMasuId, allOpen = false, ctx = {}, kept = null) {
     const asked = Number(boardId), id = origOf(asked);
     if (!info(asked)) return { ok: false, why: 'not an avatar board', nodes: [], cost: 0 };
-    if (!pairListed(player, asked, ctx, kept)) return { ok: false, why: 'not listed', nodes: [], cost: 0 };
+    // I-550: a board handed out (it has a state) may still be in the client's list after its story week; the client shows the unlock
+    // as done whatever the answer, so it is accepted. A board on sale keeps its window
+    const handedOut = info(asked).type !== SALE && !!(player.avatarSphere || {})[id];
+    if (!handedOut && !pairListed(player, asked, ctx, kept)) return { ok: false, why: 'not listed', nodes: [], cost: 0 };
     if (onSale(player, id)) return { ok: false, why: 'not bought', nodes: [], cost: 0 };
     const s = stateOf(player, asked), masu = rowOf('sphereMasu', 'masuId', id), nodes = nodesOf(id);
     const todo = allOpen ? nodes.filter((n) => !s.unlock.includes(n)) : [Number(releaseMasuId)].filter((n) => nodes.includes(n) && !s.unlock.includes(n));

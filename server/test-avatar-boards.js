@@ -366,6 +366,34 @@ const tests = {
     assert.ok(r.check(player, { checkTypes: [1, 2], boardTypes: [1, 2, 6, 8, 10, 11] }, WEEK2).add.includes(v2), 'handed out by the check');
     assert.ok(!r.check(player, { checkTypes: [1], boardTypes: [1, 2] }, WEEK2).add.length, 'not for a check without type 11');
   },
+  // I-550: a board handed out stays in the client's list after its story week; its unlock was refused while the game showed «Complete»
+  handed_out_board_unlocks_after_its_week() {
+    const V = 9501, V2 = 9502, W = 9503, LATER = { shopFrom: '2017-05-01', shopTo: '2017-05-07' };
+    const recs = RECORDS();
+    const vb = (id, extra = {}) => board(id, 'Test VIP', 4, { boardId: 11, kindId: 0, cost: 3, ...extra });
+    recs.entries.push({ censusId: 'VIP-001', key: 'vip/001/1', group: 'vipCoin', type: 11, window: ['2017-04-10', '2017-04-16'], price: null, labels: [],
+      boards: [vb(V), vb(V2, { openId: 5, openParam: V })] },
+    { censusId: 'VIP-003', key: 'vip/003/1', group: 'vipCoin', type: 11, window: ['2018-03-19', '2018-03-25'], price: null, labels: [], boards: [vb(W)] });
+    const out = ab.buildAvatarBoards({ records: recs, master: MASTER(), ids: {}, boosters: [] });
+    const v = idOf(out, V), v2 = idOf(out, V2), w = idOf(out, W), sale = idOf(out, A), grants = [];
+    const tables = { sphere: out.sphereRows, sphereArray: out.arrayRows, sphereMasu: out.masuRows };
+    const player = { limitedVipPoint: 100, spherePoint: 100 };
+    const r = ab.avatarBoardRoutes({ index: out.index, master: (t) => tables[t] || [], now: () => 1, nextUserSphereId: (() => { let n = 0; return () => ++n; })(), grantSphereReward: (m, i) => grants.push(i) });
+    const home = { checkTypes: [1, 2], boardTypes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
+    assert.ok(r.check(player, home, WEEK2).add.includes(v), 'handed out in its week');
+    r.check(player, { checkTypes: [3], boardTypes: [1] }, LATER);   // even when the server has already asked to close it
+    assert.ok(!r.listedIds(player, LATER).includes(v), 'no longer listed');
+    const u = r.update(player, v, 0, true, LATER);
+    assert.deepStrictEqual([u.ok, u.nodes.length, u.cost, player.limitedVipPoint], [true, 4, 12, 88], 'nodes and coins recorded');
+    assert.strictEqual(grants.length, 5, 'four nodes and the completion, once each');
+    assert.strictEqual(r.update(player, v, 0, true, LATER).why, 'node', 'never paid twice');
+    assert.strictEqual(r.update(player, v2, 0, true, LATER).why, 'not listed', 'the chained board was never handed out');
+    assert.strictEqual(r.update(player, w, 0, true, LATER).why, 'not listed', 'a board of another week was never handed out');
+    // a board on sale the player saw but did not buy stays refused
+    r.list(player, WEEK1, null, { setSent: true });
+    assert.strictEqual(r.update(player, sale, 0, true, LATER).ok, false);
+    assert.strictEqual(player.limitedVipPoint, 88);
+  },
   // I-330: a kept Limited VIP set lists its runs one after the other (afterRun), each run alone in its own week
   vip_kept_runs_in_order() {
     const R1 = 9601, R2 = 9602;
