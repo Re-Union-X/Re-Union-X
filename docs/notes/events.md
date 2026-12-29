@@ -3548,3 +3548,11 @@ overwrites the stage files, so build-resources.ps1 applies every review right af
 - 190700111 was tried first for the High Wizard and is wrong: it is a LV 200 row, with ATK and DEF of 3 million at LV 500.
 - The first four are in the private records (`tmp\events\unbuilt\patch_low_levels.py`, no number, run after the last numbered
   patch). The last two are original maps: `mapEnemySwaps` of `server/event_config.json`, label `rowOtherRun`.
+
+## Winning Streak: the battles of the videos (I-546, 29-12-2026)
+
+EV-0455, stages 4001120-4001129 (Beginner and Intermediate #1-#5, the same battles). khuxwiki lists the enemies in one row, which the
+generator cut in fives. The original videos show 5 to 7 battles per quest; two readings (ours 22-12, SummersetLeo's 29-12) agree. The
+private patch `patch_winning_streak.py` writes them in the record as `genAreas` with one area: the groups in order, their places, the
+start and the chests. The map reviews of 22-12 on these ten quests are skipped (`reviews.json`, `skip`), because their points belonged
+to the old groups.
