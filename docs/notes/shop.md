@@ -1100,3 +1100,18 @@ Same day, later (user: «CLOSE» lines and loose numbers such as «1 - 7» in th
   `make_banner_images.py` builds them; the pictures come from `shop_icons.py`. The label is ours and the notices say so.
 - `TICKET_LABEL_STYLE` of `server/gacha.js` is the version in the address of these six images only: raise it when the label changes.
   `KEPT_STYLE` stays as it was, because raising it makes every player download all the banners again.
+
+## The number of a reserved Trait Medal (I-543, 29-12-2026)
+
+`slot` override «1:trait=28» in `recon/tools/banner_overrides.tsv`: the number of the Trait Medal in a slot that is already a trait
+slot (another kind of slot is an error). Used once, B0369: the wiki row says #26, the original notice 43031 gives #28, the Trait
+Medal of Prime - Roxas & Xion. The 240 banners with a numbered Trait Medal were compared with their notices; only this one differed.
+The same number goes in the sentence of the Details page (`trait_text`).
+
+## Your tickets in the Banner Catalog (I-547, 29-12-2026)
+
+- `gacha.js` `ticketsPanel` / `TICKET_COUNTERS`: one counter per wallet, zero ones dimmed. The seasonal tickets are one wallet
+  (`walletKey`), so one number: three equal numbers would look like three times the tickets. The page never writes the save.
+- Icon `points` (`shop_icons.py`): `draw_Ticket_42.00391970.png`, the picture the WW game serves; the plain `draw_Ticket_42.png` of
+  the JP data is another one (a golden ticket). Run `shop_icons.py` again on a new machine.
+- Filter group of payType 9: `points` (before: `other`, which held only these banners).

@@ -317,6 +317,22 @@ const inc = sb({ catalogOnly: 'INCOMPLETE', lotCount: null, prices: [], rarityMi
 const dI = g.detailPage(inc, undefined, medalNames, sctx);
 check(dI.includes('Mancante') && dI.includes('Original details missing') && dI.includes('Nota X') && !dI.includes('Draw rates') && !dI.includes('? Medals'), 'dettagli INCOMPLETE');
 check(!g.catalogPage([inc], sctx).includes('? Medals'), 'catalogo INCOMPLETE: niente riga prezzo');
+// I-547 (owner 29-12): the tickets the player has, one counter each at the top; the three seasonal ones are one balance, one number
+{
+  const player = { drawTickets: { draw: 1234, seasonal: 57 }, limitedDrawTicket1: 3, drawTicket1: 0, drawTicket2: 8, drawTicket3: 1, drawPoints: 20500 };
+  const before = JSON.stringify(player), html = g.catalogPage([inc], { ...sctx, player });
+  const chips = [...html.matchAll(/<div class="tk( z)?"[^>]*>(.*?)<\/div>/g)].map((m) => [(m[2].match(/<b>([^<]*)<\/b>/) || [])[1], (m[2].match(/<span>([^<]*)<\/span>/) || [])[1], !!m[1],
+    [...m[2].matchAll(/icon\/([a-z]+)\.png/g)].map((x) => x[1]).join('+')]);
+  check(JSON.stringify(chips) === JSON.stringify([['1,234', 'Draw Tickets', false, 'draw'],
+    ['57', 'Holiday Draw Tickets, Spooky Cookies and Moogle Points', false, 'holiday+spooky+moogle'],
+    ['3', 'Platinum Tickets', false, 'platinum'], ['1', 'Gold Tickets', false, 'gold'], ['8', 'Silver Tickets', false, 'silver'],
+    ['0', 'Bronze Tickets', true, 'bronze'], ['20,500', 'Draw Points', false, 'points']]), `I-547: counters ${JSON.stringify(chips)}`);
+  check(html.includes('one shared balance') && html.indexOf('id="tks"') < html.indexOf('class="cat"'), 'I-547: the shared balance is said, above the list');
+  check(JSON.stringify(player) === before, 'I-547: the page does not change the save');
+  check(!g.catalogPage([inc], sctx).includes('id="tks"'), 'I-547: no player, no counters');
+  const pts = { ...inShop, payType: 9, currency: 'points' };
+  check(/<div class="pay"><img class="ic" src="\/web\/gacha\/icon\/points\.png"/.test(g.catalogPage([pts], sctx)), 'I-547: a Draw Points Deal shows the Draw Points');
+}
 check(!g.oddsPage([{ banner: inc, ex: undefined }]).includes('Mancante'), 'odds: INCOMPLETE saltato');
 check(gd.limitText({ dayLimit: 5 }) === '5 times per day' && gd.limitText({ vipFree: true }) === 'once per day' && gd.limitText({}) === '', 'limitText');
 
@@ -696,7 +712,7 @@ try {
   check(pg({ payType: 1 }) === 'jewel' && pg({ payType: 7, currency: 'platinum' }) === 'platinum', 'payGroupOf: jewel, platinum');
   check(pg({ payType: 8, currency: 'draw' }) === 'draw', 'payGroupOf: Draw Ticket');
   check(['spooky', 'holiday', 'moogle'].every((c) => pg({ payType: 8, currency: c }) === 'seasonal'), 'payGroupOf: stagionali');
-  check(pg({ payType: 9 }) === 'other', 'payGroupOf: other');
+  check(pg({ payType: 9 }) === 'points', 'payGroupOf: Draw Points (I-547)');
   // PvP tickets (PvP Part 6): their own groups and icons
   check([4, 5, 6].map((p) => pg({ payType: p })).join() === 'bronze,silver,gold', 'payGroupOf: PvP tickets');
   check(g.isVip(mk({ flags: ['DAY_LIMITED', 'VIP'] })) && !g.isVip(mk({ flags: [] })) && !g.isVip(mk({ flags: undefined })), 'isVip: flag VIP');
@@ -712,7 +728,7 @@ try {
   for (const t of ['All years', 'Launch year', 'Year 2', 'Year 3', 'Year 4', 'Year 5', 'Final months']) check(yp.includes(`<b>${t}</b>`), `catalogo: scheda ${t}`);
   check(yp.includes('GAME YEAR <span>— each year runs from one anniversary (April 7) to the next</span>'), 'catalogo: titolo GAME YEAR');
   for (const t of ['⚙ Filters', 'FIND A MEDAL', 'Shows the banners where this Medal can be drawn.', 'PAID WITH', 'alt="">Jewels<', 'alt="">Platinum Ticket<', 'alt="">Draw Ticket<',
-    'alt="">Seasonal tickets<', 'alt="">VIP<', '>Other<', '>SHOW<', '>All banners<', '▶ In the Shop now', 'Unlocked, not in the Shop now', '🔒 Still locked', 'Reset filters', 'Show 7 banners', 'Clear all']) {
+    'alt="">Seasonal tickets<', 'alt="">VIP<', 'alt="">Draw Points<', '>SHOW<', '>All banners<', '▶ In the Shop now', 'Unlocked, not in the Shop now', '🔒 Still locked', 'Reset filters', 'Show 7 banners', 'Clear all']) {
     check(yp.includes(t), `catalogo: testo «${t}»`);
   }
   check(!yp.includes('BANNER TYPE') && g.catalogPage(yb, { ...sctx, storyQuest: 525, spirit: true }).includes('<h4>BANNER TYPE</h4>'), 'catalogo: BANNER TYPE solo con ctx.spirit');
@@ -725,7 +741,7 @@ try {
   const row = (b) => rows.find((r) => Number(r[1]) === b.drawMedalTypeId) || [];
   check(yp.includes("querySelectorAll('.cat .b'),function(el){el.onclick=") && yp.includes("if(t.tagName==='A'||t.tagName==='BUTTON'"), 'catalogo: tutta la riga apre i dettagli (come Raid / Event Catalog)');
   check(row(yb[0])[2] === '0' && row(yb[1])[2] === '1' && row(yb[5])[2] === '5', 'catalogo: data-year');
-  check(row(yb[2])[3] === 'seasonal' && row(yb[4])[3] === 'platinum' && row(yb[6])[3] === 'other' && row(yb[3])[4] === '1' && row(yb[0])[4] === '0', 'catalogo: data-pay e data-vip');
+  check(row(yb[2])[3] === 'seasonal' && row(yb[4])[3] === 'platinum' && row(yb[6])[3] === 'points' && row(yb[3])[4] === '1' && row(yb[0])[4] === '0', 'catalogo: data-pay e data-vip');
   check(row(yb[1])[5] === 'locked' && row(yb[5])[5] === 'catalog' && row(yb[0])[5] === 'later', 'catalogo: data-state');
   check(yp.includes(`href="/web/gacha/detail/${yb[0].drawMedalTypeId}?from=catalog"`), 'catalogo: link ai dettagli con from=catalog');
   const counts = (html) => Object.fromEntries([...html.matchAll(/data-y="(\w+)"><b>[^<]+<\/b><small>[^<]*<\/small><span class="c" id="yc\w+">(\d+)<\/span>/g)].map((m) => [m[1], Number(m[2])]));

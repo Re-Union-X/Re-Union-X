@@ -890,6 +890,7 @@ const SEASONAL_CURRENCIES = new Set(['spooky', 'holiday', 'moogle']);
 function payGroupOf(b) {
   if (b.payType === 1) return 'jewel';
   if (b.payType === 7) return 'platinum';
+  if (b.payType === 9) return 'points';
   if (b.payType >= 4 && b.payType <= 6) return ['bronze', 'silver', 'gold'][b.payType - 4]; // PvP tickets (PvP Part 6)
   if (b.payType === 8) return b.currency === 'draw' ? 'draw' : SEASONAL_CURRENCIES.has(b.currency) ? 'seasonal' : 'other';
   return 'other';
@@ -897,11 +898,11 @@ function payGroupOf(b) {
 const isVip = (b) => !!b.vipDraw || (b.flags || []).includes('VIP');
 // icone originali delle valute (JP 4.3.1, servite da /web/gacha/icon/<chiave>.png; recon/tools/shop_icons.py le prepara).
 // Se non si caricano l'<img> resta un quadrato vuoto di misura fissa: l'impaginazione non cambia.
-const PAY_ICON_KEYS = ['jewel', 'platinum', 'draw', 'seasonal', 'vip', 'other', 'bronze', 'silver', 'gold'];
+const PAY_ICON_KEYS = ['jewel', 'platinum', 'draw', 'seasonal', 'vip', 'bronze', 'silver', 'gold', 'points'];
 const payIcon = (k) => `<img class="ic" src="/web/gacha/icon/${k}.png" alt="">`;
 const SEASONAL_ICON_KEYS = [...SEASONAL_CURRENCIES]; // own ticket picture on each row (I-542); «seasonal» stays on the filter
 const PAY_ICON = Object.fromEntries(PAY_ICON_KEYS.map((k) => [k, `${payIcon(k)} `]));
-const PAY_OPTS = [['all', 'All'], ['jewel', `${payIcon('jewel')}Jewels`], ['platinum', `${payIcon('platinum')}Platinum Ticket`], ['draw', `${payIcon('draw')}Draw Ticket`], ['seasonal', `${payIcon('seasonal')}Seasonal tickets`], ['bronze', `${payIcon('bronze')}Bronze Ticket`], ['silver', `${payIcon('silver')}Silver Ticket`], ['gold', `${payIcon('gold')}Gold Ticket`], ['vip', `${payIcon('vip')}VIP`], ['free', 'Free Deals'], ['other', `${payIcon('other')}Other`]];
+const PAY_OPTS = [['all', 'All'], ['jewel', `${payIcon('jewel')}Jewels`], ['platinum', `${payIcon('platinum')}Platinum Ticket`], ['draw', `${payIcon('draw')}Draw Ticket`], ['seasonal', `${payIcon('seasonal')}Seasonal tickets`], ['bronze', `${payIcon('bronze')}Bronze Ticket`], ['silver', `${payIcon('silver')}Silver Ticket`], ['gold', `${payIcon('gold')}Gold Ticket`], ['vip', `${payIcon('vip')}VIP`], ['free', 'Free Deals'], ['points', `${payIcon('points')}Draw Points`]];
 // SHOW: «In the Shop now» comprende il fissato; «Unlocked, not in the Shop now» = later e size; i banner solo catalogo
 // (stato catalog) compaiono solo con «All banners»
 // BANNER TYPE (user request 03-11): medal banners or Spirit Blind Box deals (pet-draw-pages.catalogSection, rows
@@ -1053,6 +1054,26 @@ if(s.q&&s.ids){cur.q=s.q;cur.ids={};s.ids.forEach(function(i){cur.ids[i]=1;});ca
 render();
 var t=location.hash&&document.getElementById(location.hash.slice(1));if(t&&t.className.indexOf(' hide')<0&&t.scrollIntoView)t.scrollIntoView();
 })();`;
+// I-547 (owner 29-12): the tickets the player has, at the top of the Banner Catalog: the Shop shows one ticket balance with one picture
+// for every kind. The three seasonal tickets are one balance (I-389): their three pictures beside one number, never three numbers
+const TICKET_COUNTERS = [
+  [['draw'], 'Draw Tickets', { payType: 8, currency: 'draw' }],
+  [['holiday', 'spooky', 'moogle'], 'Holiday Draw Tickets, Spooky Cookies and Moogle Points', { payType: 8, currency: 'holiday' }],
+  [['platinum'], 'Platinum Tickets', { payType: 7 }], [['gold'], 'Gold Tickets', { payType: 6 }], [['silver'], 'Silver Tickets', { payType: 5 }],
+  [['bronze'], 'Bronze Tickets', { payType: 4 }], [['points'], 'Draw Points', { payType: 9 }]];
+const TICKET_CSS = '#tks{border:1px solid #2f6f93;border-left:4px solid #ffcd4a;border-radius:8px;background:#06283e;padding:6px 12px 8px;margin:4px 0 10px}'
+  + '#tks h4{margin:0 0 5px;color:#ffcd4a;font-size:14px;letter-spacing:.5px}.tks{display:flex;flex-wrap:wrap;gap:6px}'
+  + '.tk{display:flex;align-items:center;gap:6px;background:#0d4a70;border:1px solid #39a7cf;border-radius:8px;padding:4px 10px;font-size:13px;line-height:1.3;color:#d9e6ee}'
+  + '.tk img.ic{width:26px;height:26px;margin:0;flex:none;object-fit:contain}.tk b{color:#ffa500;font-size:17px}.tk.z{opacity:.55}.tk small{display:block;color:#00d4ed;font-size:12px}'
+  + '@media (max-width:700px) and (min-height:481px){.tks{display:block}.tk{margin:0 0 6px;font-size:15px;padding:7px 10px}.tk small{font-size:14px}#tks h4{font-size:16px}}';
+function ticketsPanel(player) {
+  if (!player) return '';
+  const own = { ...player, drawTickets: player.drawTickets && { ...player.drawTickets } }; // ticketsOf may migrate an old save: on a copy
+  return `<style>${TICKET_CSS}</style><div id="tks"><h4>YOUR TICKETS</h4><div class="tks">${TICKET_COUNTERS.map(([icons, name, pay]) => {
+    const n = balance(own, pay);
+    return `<div class="tk${n > 0 ? '' : ' z'}">${icons.map(payIcon).join('')}<b>${n.toLocaleString('en-US')}</b><span>${name}</span>${icons.length > 1 ? '<small>one shared balance</small>' : ''}</div>`;
+  }).join('')}</div></div>`;
+}
 function catalogPage(banners, ctx) {
   const sorted = [...banners].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.drawMedalTypeId - b.drawMedalTypeId));
   const perYear = [0, 0, 0, 0, 0, 0];
@@ -1063,7 +1084,7 @@ function catalogPage(banners, ctx) {
     return `<div class="b ${st.key}" id="c${b.drawMedalTypeId}" data-year="${y}" data-pay="${pay}" data-vip="${isVip(b) ? 1 : 0}" data-free="${isFreeDaily(b) ? 1 : 0}" data-coin="${vipCoinsOf(b) ? 1 : 0}" data-state="${st.key}" data-kind="medal" data-href="${href}">`
       + `<a class="im" href="${href}"><img loading="lazy" width="640" height="140" src="/web/gacha/img/${b.drawMedalTypeId}.png" alt=""></a>`
       + `<div class="info"><a class="nm" href="${href}">${esc(b.name)}</a><div class="n">${esc(niceRange(b))}</div>`
-      + `${priceLine(b) ? `<div class="pay">${pay === 'seasonal' ? `${payIcon(b.currency)} ` : PAY_ICON[pay]}${priceLine(b)}</div>` : ''}<span class="s s-${st.key}">${esc(st.text)}</span>${pk}</div></div>`;
+      + `${priceLine(b) ? `<div class="pay">${pay === 'seasonal' ? `${payIcon(b.currency)} ` : PAY_ICON[pay] || ''}${priceLine(b)}</div>` : ''}<span class="s s-${st.key}">${esc(st.text)}</span>${pk}</div></div>`;
   });
   const tab = (y, name, sub, n) => `<button type="button" class="tab${y === 'all' ? ' on' : ''}" data-y="${y}">${hereMark(ctx, y)}<b>${name}</b><small>${sub}</small><span class="c" id="yc${y}">${n}</span></button>`;
   const opts = (list, cls = () => '') => list.map(([v, l], i) => `<button type="button" class="o${cls(v)}${i ? '' : ' on'}" data-v="${v}">${l}</button>`).join('');
@@ -1078,7 +1099,7 @@ function catalogPage(banners, ctx) {
   return page('Banner Catalog', `<style>${CATALOG_CSS}</style>`
     // entry point of the Medal Gallery (I-242, medal-gallery.js): the Banner Catalog is the server's Medal page the player can
     // reach without a client change (Shop > Banner Catalog > Details); BACK of the gallery comes back here
-    + `<style>${medalGallery().ENTRY_CSS}</style>${medalGallery().entryHtml()}`
+    + `<style>${medalGallery().ENTRY_CSS}</style>${ticketsPanel(ctx.player)}${medalGallery().entryHtml()}`
     + '<div class="gy">GAME YEAR <span>— each year runs from one anniversary (April 7) to the next</span></div>'
     + `<div class="tabs${hereRow(ctx)}">${tab('all', 'All years', '2016–2021', n)}${GAME_YEARS.map((g, i) => (perYear[i] || hereYear(ctx) === i ? tab(i, g.name, g.sub, perYear[i]) : '')).join('')}</div><div class="tabline"></div>`
     + `<div class="sum" id="sum"><span class="n1">${nb}</span> · all years, no filters</div>`

@@ -31,6 +31,8 @@ ICONS = {
     'bronze': 'img/incentive/Star7_Ticket_37.png',
     'silver': 'img/incentive/Star7_Ticket_38.png',
     'gold': 'img/incentive/Star7_Ticket_39.png',
+    # Draw Points (payType 9): ticket counters and rows of the Banner Catalog (I-547); the picture the WW game serves
+    'points': 'img/incentive/draw_Ticket_42.00391970.png',
 }
 
 

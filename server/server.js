@@ -2523,7 +2523,7 @@ function respondGachaWeb(res, url) {
   // I-536: the day each banner of the period comes to the Shop, for the state in the list and the Details
   if (/^\/web\/gacha\/(catalog$|detail\/)/i.test(p)) { ctx.realMs = realNow(); ctx.returnWeeks = gacha.shopReturnWeeks(gachaCatalog(), rotationOpts(ctx.realMs)); }
   if (/^\/web\/gacha\/catalog$/i.test(p)) {
-    const cat = gacha.catalogPage(banners, { ...ctx, spirit: PET_DRAW });
+    const cat = gacha.catalogPage(banners, { ...ctx, spirit: PET_DRAW, player });
     if (!PET_DRAW) return html(cat);
     const pctx = petPageCtx(true);
     return html(cat.replace('<div class="dim" id="dim">', `${petDrawPages.catalogSection(pctx.banners, pctx)}<div class="dim" id="dim">`));

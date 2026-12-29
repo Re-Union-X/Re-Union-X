@@ -325,7 +325,7 @@ w = raw(t.respondGachaWeb, '/web/gacha/catalog');
 {
   const c = String(w.body);
   check(banners.every((b) => c.includes(`/web/gacha/detail/${b.drawMedalTypeId}`)), 'catalogo: tutti i banner');
-  check(['jewel', 'platinum', 'draw', 'seasonal', 'vip', 'other'].every((k) => c.includes(`<img class="ic" src="/web/gacha/icon/${k}.png" alt="">`)), 'catalogo: icona per ogni gruppo PAID WITH');
+  check(['jewel', 'platinum', 'draw', 'seasonal', 'vip', 'points'].every((k) => c.includes(`<img class="ic" src="/web/gacha/icon/${k}.png" alt="">`)), 'catalogo: icona per ogni gruppo PAID WITH');
   check(c.includes('In the Shop now') && c.includes('Not in the Shop now') && c.includes('Medals not available yet'), 'catalogo: stati');
 }
 w = raw(t.respondGachaWeb, '/web/gacha/detail/77');
