@@ -2127,6 +2127,41 @@ def build_event_graph(sp):
                         'doors': [[(n, list(d)) for d, n, _, _ in doors[k]] for k in range(R)]}, tot_e, tot_c
 
 
+EXIT_TRIGGER = 96  # the client takes an exit within this distance (docs/notes/mappe_storia.md, bench 991001)
+
+
+def door_shuts(folder, label, door, entry, pts):
+    """True when a player who enters at entry cannot go past the door without taking it: with the door's trigger disc closed, the
+    entry keeps less than half of the walk points it reaches on foot with the door open (I-539, 5★ Evolve Medals: Magic: way back
+    to Scarab Sands at (2896, 1906), arrival at (3306, 1922), the whole Desert Dusk beyond the door). Islands joined only by jumps
+    are left out: the walk to them is not known here"""
+    import numpy as np
+    from scipy import ndimage
+    if not entry or dd(door, entry) <= EXIT_TRIGGER:
+        return False
+    q = 4                                                        # a quarter of the resolution: corridors here are 33 units or more
+    free = _pc_all[folder].lab[::q, ::q] == label
+    yy, xx = np.ogrid[:free.shape[0], :free.shape[1]]
+    shut = free & ((xx * q - door[0]) ** 2 + (yy * q - door[1]) ** 2 > EXIT_TRIGGER ** 2)
+    far = [p for p in pts if dd(p, door) > EXIT_TRIGGER + REACH_TOL]
+
+    def reached(mask):
+        comp, t = ndimage.label(mask, np.ones((3, 3)))[0], REACH_TOL // q
+
+        def at(p):
+            x, y = int(p[0]) // q, int(p[1]) // q
+            y0, x0 = max(0, y - t), max(0, x - t)
+            win = comp[y0:y + t + 1, x0:x + t + 1]
+            ys, xs = np.nonzero(win)
+            if not len(ys):
+                return 0
+            j = int(((ys + y0 - y) ** 2 + (xs + x0 - x) ** 2).argmin())
+            return int(win[ys[j], xs[j]])
+        e = at(entry)
+        return sum(at(p) == e for p in far) if e else 0
+    return reached(shut) < reached(free) / 2
+
+
 def build_event_areas(sp):
     sid, areas = sp['stageId'], sp['areas']
     R, level = len(areas), sp.get('level', 1)
@@ -2268,7 +2303,10 @@ def build_event_areas(sp):
                 src_back.append('layout')
                 continue
             fwd_k = [tuple(lays[k]['exit'])] if lays[k].get('exit') else []
-            c = next((c for c in door_cands(k, k - 1, fwd_k, back_=True) if c[3] or c[0] == 'original_any'), None)
+            cs = [c for c in door_cands(k, k - 1, fwd_k, back_=True) if c[3] or c[0] == 'original_any']
+            # I-539: the door and the arrival may come from two original maps; a way back that shuts the arrival off is passed over
+            # (all of them do: the first, as before)
+            c = next((c for c in cs if not door_shuts(folders_[k], main[k], c[1], lays[k].get('arrive'), pts[k])), cs[0] if cs else None)
             if not c:
                 src_back.append('rule')
                 continue
