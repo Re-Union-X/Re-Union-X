@@ -530,7 +530,7 @@ after entering the tranche, real Mondays; a deal that runs past the end of its p
 | 2018-04-12 | 736-750 | 735 | 4 | B0278 #5 w1; B0279 #7 w1; B0280 #6 w1; B0283 #8 w2; B0292 #9 w2; B0293 #10 w3; B0294 #11 w3; B0295 #12 w3; B0296 #13 w3; B0299 #14 w4; B0300 #15 w4 |
 | 2018-05-10 | 751-760 | 750 | 6 | B0303 #16 w1; B0324 #18 w5; B0327 #10 w6; B0328 #11 w6; B0329 #12 w6; B0330 #13 w6; B0331 #14 w6; B0332 #15 w6 |
 | 2018-06-21 | 761-775 | 760 | 4 | B0333 #19 w1; B0343 #20 w2; B0352 #22 w4; B0353 #23 w4 |
-| 2018-07-19 | 776-780 | 775 | 4 | B0361 #26 w2; B0362 #19 w2; B0363 #20 w2; B0369 #26 w4; B0371 #30 w4 |
+| 2018-07-19 | 776-780 | 775 | 4 | B0361 #26 w2; B0362 #19 w2; B0363 #20 w2; B0369 #28 w4; B0371 #30 w4 |
 | 2018-08-16 | 781-790 | 780 | 5 | B0374 #31 w1; B0379 #19 w2; B0380 #20 w2; B0384 #33 w3; B0386 #34 w4; B0387 #37 w4; B0388 #36 w4; B0389 #38 w5 |
 | 2018-09-14 | 791-800 | 790 | 4 | B0390 #39 w1; B0391 #40 w1; B0394 #43 w2; B0395 #44 w3; B0396 #45 w3; B0397 #48 w4 |
 | 2018-10-11 | 801-805 | 800 | 4 | B0399 #49 w1; B0402 #19 w3; B0403 #20 w3; B0411 #52 w3; B0412 #54 w4 |
@@ -1278,3 +1278,10 @@ the wiki names their track, but the sound id we gave them was matched by its nei
   under 60 KB), `python recon/tools/test_make_medal_gallery_images.py` (pictures, Ogg cut, groups). Checked in a desktop
   browser with a preview server (not the game server): tabs, filters, variants, detail view, entry block. **Bench pending**
   for the second round (in-game WebView, music).
+
+## Attacks of several hits described as one (I-545, 29-12-2026)
+
+Goofy Ver. A, Yuna, Donald Ver. A and Wakka at 1★ and 2★: the attack gives 2, 2, 2 and 3 hits, the text said «a hit». The game had the
+same mistake until version 2.3.1 (khuxwiki, the four Medal pages). `burst_base.json` already had the right text for six of the eight
+rows, but `burst-anim-fix.js` puts the oldest text back; `burst-original-fix.js`, the last step, now writes the eight texts. The test
+fails on any attack of the master described as «Deals a ... hit.» with more than one hit.

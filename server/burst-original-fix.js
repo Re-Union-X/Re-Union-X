@@ -1,4 +1,4 @@
-// I-506: special attacks whose cost or variable power is older than version 2.3.1 in our base table (thethiny): the values the game had
+// I-506 (I-545: and the text): special attacks whose cost or variable power is older than version 2.3.1 in our base table (thethiny): the values the game had
 // afterwards, as read in the last WW table and confirmed one by one by the khuxwiki Medal pages (gauge / dmg* of InfoMedal; Yuffie:
 // «2500 prior to Version 2.3.1»). RAX 6★ costs 0 gauges (player report, 23-12), SP Roxas 6★ 2, Goofy / Donald / Sora Ver. B 1.
 //   node server/burst-original-fix.js [master folder]     corrects burst.json in place
@@ -23,6 +23,16 @@ const ROWS = {
   10575: { sp1: 2400, sp1PerEnforce: [2400, 2400, 2400, 0, 0] }, // KH CoM Black Coat Riku
   10576: { sp1: 2400, sp1PerEnforce: [2400, 2400, 2400, 2400, 2400] },
   10676: { displayMaxPowerPerEnforce: [24200, 25000, 25800, 26600, 27400] }, // Pain & Panic: x2.74
+  // I-545: the text said one hit where the attack gives more; khuxwiki on each of the four Medal pages (1★ and 2★): «"Deals a ...
+  // hit" prior to Version 2.3.1»
+  10081: { description: 'Deals 3 slightly powerful hits.' }, // Wakka, Blizzard Raid
+  10082: { description: 'Deals 3 slightly powerful hits.' },
+  10091: { description: 'Deals 2 moderately powerful hits.' }, // Goofy Ver. A, Thunder Raid
+  10092: { description: 'Deals 2 moderately powerful hits.' },
+  10121: { description: 'Deals 2 extremely powerful hits.' }, // Yuna, Firaga
+  10122: { description: 'Deals 2 extremely powerful hits.' },
+  10141: { description: 'Deals 2 moderately powerful hits.' }, // Donald Ver. A, Thundaga
+  10142: { description: 'Deals 2 moderately powerful hits.' },
 };
 
 function originalFix(bursts) {
