@@ -125,15 +125,23 @@ if (gen && ev && en && maps2) {
   // I-523: FFRK Warrior of Light, original footage: Shadow LV 25, SCORE 8529
   const wol = (id) => h.scoreAt(rows.get(h.cloneId(4003821, id)), 25) | 0;
   assert.deepStrictEqual([1, 7, 10, 138, 1020, 1021].map(wol), [8529, 42647, 64705, 127941, 64705, 127941]);
-  // I-548: Timeless River Sora (EV-0613), original footage: HP bar numbers (HP / 20,000 - 5) and the points of the enemy cards
+  // I-548, Timeless River Sora (EV-0613): original footage, HP bar numbers (HP / 20,000 - 5) and the points of the enemy cards
   const at = (r, k, lv) => h.scoreAt({ ...r, score: r[k] }, lv);
-  const trs = items2.get(4003830), high = trs.enemies.filter((x) => x.level >= 3000).map((x) => [rows.get(x.enemyId), x.level]);
-  const bar = Object.fromEntries(high.map(([r, lv]) => [`${r.name} ${lv}`, Math.round(at(r, 'hp', lv) / 20000 - 5)]));
-  assert.deepStrictEqual(bar, { 'Dual Durandal 3000': 30933, 'Ogre 3000': 24745, 'Ratty Rat Trio 3000': 37121, 'Silver Hammer Frame 3000': 26808, 'Possessors 3000': 32995, 'Wandering Spook 3000': 37121,
-    'Thorned Snake 4000': 74995, 'Martial Monkey 4000': 79995, 'Volcanic Lord 4000': 84995, 'Pot Centipede 4000': 69995, 'Flutterings 4000': 79995, 'Ferry Reaper 4000': 79995 });
-  for (const [r, lv] of high) {
-    assert.strictEqual(Math.round(h.scoreAt(r, lv)), lv === 3000 ? 9003000 : 12003000, `${r.name}: points of the original card`);
-    assert.ok(at(r, 'defense', lv) <= 100000 && at(r, 'attack', lv) <= 2600000, `${r.name}: DEF and ATK of the original curve`);
+  const bars = {
+    4003830: { 'Dual Durandal 3000': 30933, 'Ogre 3000': 24745, 'Ratty Rat Trio 3000': 37121, 'Silver Hammer Frame 3000': 26808, 'Possessors 3000': 32995, 'Wandering Spook 3000': 37121,
+      'Thorned Snake 4000': 74995, 'Martial Monkey 4000': 79995, 'Volcanic Lord 4000': 84995, 'Pot Centipede 4000': 69995, 'Flutterings 4000': 79995, 'Ferry Reaper 4000': 79995 },
+    // I-549: Boss Xemnas (EV-0563) and Zack B (EV-0585)
+    4003828: { 'Eliminator 3000': 24995, 'Volcanic Lord 3000': 37495, 'Blizzard Lord 3000': 32495, 'Thorned Snake 3000': 28995, 'Pot Centipede 3000': 19995, 'Flutterings 3000': 31495 },
+    4003829: { 'Ratty Rat Trio 3000': 36995, 'Flutterings 3000': 32995, 'Silver Hammer Frame 3000': 19495, 'Jewel Sorceress 3000': 24995, 'Heat Saber 3000': 22995, 'Ogre 3000': 26995 },
+  };
+  for (const [id, want] of Object.entries(bars)) {
+    const high = items2.get(Number(id)).enemies.filter((x) => x.level >= 3000).map((x) => [rows.get(x.enemyId), x.level]);
+    const bar = Object.fromEntries(high.map(([r, lv]) => [`${r.name} ${lv}`, Math.round(at(r, 'hp', lv) / 20000 - 5)]));
+    assert.deepStrictEqual(bar, want, `quest ${id}: HP of the original footage`);
+    for (const [r, lv] of high) {
+      assert.strictEqual(Math.round(h.scoreAt(r, lv)), lv === 3000 ? 9003000 : 12003000, `quest ${id}, ${r.name}: points of the original card`);
+      assert.ok(at(r, 'defense', lv) <= 100000 && at(r, 'attack', lv) <= 2600000, `quest ${id}, ${r.name}: DEF and ATK of the original curve`);
+    }
   }
   // I-525: every enemy of the old scale in these challenges has exactly its points of the 2021 table
   if (table) for (const id of Object.keys(data('event_config.json').hscOriginalPoints)) {

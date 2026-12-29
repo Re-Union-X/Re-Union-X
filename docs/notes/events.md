@@ -3557,12 +3557,15 @@ private patch `patch_winning_streak.py` writes them in the record as `genAreas` 
 start and the chests. The map reviews of 22-12 on these ten quests are skipped (`reviews.json`, `skip`), because their points belonged
 to the old groups.
 
-## High Score Challenge: HP from footage and kill bonus (I-548, 29-12-2026)
+## High Score Challenge: HP from footage and kill bonus (I-548 / I-549, 29-12-2026)
 
 - `hscFootageHp` (event_config.json): full HP of an enemy of one quest at one level, read in original footage. `hsc-score.js` gives its
   per-quest row the curve of Martial Monkey (181011537) scaled to that HP. The same enemy had other HP in another challenge (Silver Hammer
   Frame LV 3000: 26,813 here, 19,500 in Zack B, in units of 20,000), so the values are per quest. The points of these enemies belong
   to `known` of `hscOriginalPoints`.
+- LV 3000 values, units of 20,000 HP. Boss Xemnas: Eliminator 25,000, Volcanic Lord 37,500, Blizzard Lord 32,500, Thorned Snake 29,000,
+  Pot Centipede 20,000, Flutterings 31,500. Zack B: Ratty Rat Trio 37,000, Flutterings 33,000, Silver Hammer Frame 19,500,
+  Jewel Sorceress 25,000, Heat Saber 23,000, Ogre 27,000. All read in footage.
 - **Kill bonus** (client): bonus = points x b130 / 10000 x x^2 / (b132 + x^2) x Medal multiplier, x = V / b131, V = the largest total
   damage of one attack on that enemy, b = battleMisc. At most +40 %. Two sets of constants: 2016 master b131 = 1,000, b132 = 20,000;
   final master (served) 100,000 and 4,000,000.
