@@ -146,6 +146,10 @@ Plan `docs/superpowers/plans/2026-12-01-pvp-part4.md`, ledger `.superpowers/sdd/
 - **Spirit**: the player's pet re-pointed (Part 3) with a **random outfit from the served `petParts`** (one series for ears /
   head / legs / body / tail, up to two accessories); the card's `userPetCoordinate` is the same object (user 01-12: every card
   showed the pink default).
+- **Medal of the Spirit's slot** (I-544, 29-12-2026): `userDecks[].petBaseSlotMedal`, one Medal per Keyblade of the tier's rarity,
+  never one of the decks, at the mean level of its deck, with Traits and SA Bonus of the tier. It has its own random series, so the
+  decks, the look and the AVERAGE did not change; it is not in the AVERAGE, as for the player. No Spirit: 0. The mirror copies the
+  player's own slot (`snapshot.pets`).
 - **Ids**: opponent Keyblades `KB_BASE` 7000000 + n (the synthetic ids work in battle), decks `pvpDeckId`, medals / traits
   8000000 + n. Without the context the mirror is served (`[pvp] generator off: <why>` when the dep fails).
 

@@ -84,7 +84,38 @@ const tests = {
     assert.deepStrictEqual(m.keybladeIds, [5, 7]);
     assert.deepStrictEqual(m.userKeyblades.map((k) => [k.userKeybladeId, k.userDeckId]), [[5, 9000005], [7, 9000007]]);
     for (const k of m.userKeyblades) assert.deepStrictEqual(k.deckMedals, m.userDecks.find((d) => d.userKeybladeId === k.userKeybladeId).deckMedals);
-    assert.ok(m.userDecks.every((d) => d.petBaseSlotMedal === 0));
+    assert.ok(m.userDecks.every((d) => d.petBaseSlotMedal === 0), 'no Spirit: the slot is empty');
+  },
+  // I-544 (player report 29-12): the opponent's Spirit has a Medal in its slot, as the player's
+  mirror_pet_slot() {
+    const s = { ...snapshot(), pet: { petSubslot: {}, userMedals: [] }, pets: { 5: 14, 7: 0 } };
+    const plain = opp.mirrorOpponent({ ...s, pets: {} }, OPP), m = opp.mirrorOpponent(s, OPP);
+    const [d5, d7] = m.userDecks;
+    assert.strictEqual(m.userMedals.find((x) => x.userMedalId === d5.petBaseSlotMedal).medalId, 914);
+    assert.strictEqual(d7.petBaseSlotMedal, 0, 'an empty slot of the player stays empty');
+    assert.ok(!PLAYER_IDS.has(d5.petBaseSlotMedal) && !m.userDecks.some((d) => d.deckMedals.includes(d5.petBaseSlotMedal)));
+    assert.deepStrictEqual(m.userDecks.map((d) => d.deckMedals), plain.userDecks.map((d) => d.deckMedals));
+    assert.deepStrictEqual([m.attackAverage, m.defenceAverage], [plain.attackAverage, plain.defenceAverage], 'not in the AVERAGE');
+    assert.ok(opp.mirrorOpponent({ ...s, pet: null }, OPP).userDecks.every((d) => d.petBaseSlotMedal === 0));
+  },
+  generated_pet_slot() {
+    const pet = { petSubslot: {}, userMedals: [] };
+    for (let tier = 1; tier <= 8; tier++) for (const seed of [1, 7, 99]) {
+      const none = opp.generate(snapshot(), GEN(tier, seed), genCtx()), m = opp.generate({ ...snapshot(), pet }, GEN(tier, seed), genCtx());
+      assert.ok(none.userDecks.every((d) => d.petBaseSlotMedal === 0), 'no Spirit: the slot is empty');
+      const byId = new Map(m.userMedals.map((x) => [x.userMedalId, x]));
+      const slots = m.userDecks.map((d) => byId.get(d.petBaseSlotMedal));
+      assert.ok(slots.every(Boolean), `tier ${tier}: a Medal in every Spirit slot`);
+      const all = m.userMedals.map((x) => x.medalId);
+      assert.strictEqual(new Set(all).size, all.length, 'no Medal twice');
+      const decks = m.userDecks.flatMap((d) => d.deckMedals).map((id) => byId.get(id));
+      assert.ok(slots.every((x) => x.level <= Math.max(...decks.map((y) => y.level)) && x.burstUpperNumber === decks[0].burstUpperNumber));
+      for (const x of slots) assert.deepStrictEqual(Object.keys(x).sort(), MEDAL_KEYS);
+      // the decks, the look and the power of the card do not change
+      assert.deepStrictEqual(m.userDecks.map((d) => d.deckMedals), none.userDecks.map((d) => d.deckMedals));
+      assert.deepStrictEqual(m.userMedals.slice(0, none.userMedals.length), none.userMedals);
+      assert.deepStrictEqual([m.attackAverage, m.defenceAverage, m.element], [none.attackAverage, none.defenceAverage, none.element]);
+    }
   },
   mirror_decks_compact() {
     const m = opp.mirrorOpponent(snapshot({ 5: [0, 11, 12], 7: [13, 0, 0] }), OPP);

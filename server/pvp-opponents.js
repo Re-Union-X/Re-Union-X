@@ -1,7 +1,7 @@
 // PvP opponents (Part 3 Task 2; plan docs/superpowers/plans/2026-11-30-pvp-part3.md, spec docs/superpowers/specs/2026-11-30-pvp-design.md
 // «Opponents»). Pure: the caller passes a snapshot of the player (server.js pvp() dep playerSnapshot):
 //   {element, kbIds, setups {userKeybladeId: userMedalId[]}, userKeyblades [row], userMedals [element], userSkills [element],
-//    power {userMedalId: {attack, defense}}, userAvatar}
+//    power {userMedalId: {attack, defense}}, userAvatar, pet, pets {userKeybladeId: userMedalId in the Spirit's slot, 0 = empty}}
 // Part 3: the MIRROR opponent, a copy of the player's own PvP setups under synthetic ids. Part 4 adds the generator behind the same
 // output shape. Synthetic ids never equal a player id: vsUserId VS_BASE + 1..count, medals / skills / traits MEDAL_BASE + n, decks
 // pvpDeckId (9000000 + userKeybladeId, the Part 2 PvP ids). The opponent's Keyblade rows are the player's rows re-pointed to those
@@ -163,6 +163,14 @@ function mirrorOpponent(snapshot, opponent) {
     if (row) userKeyblades.push({ ...row, userDeckId: pvpDeckId(kb), deckMedals: deckMedals.slice(), totalAttack: attack, totalDefense: defense });
     totals.push({ attack, defense });
   }
+  // I-544: the Medal of the Spirit's slot, outside deckMedals and the AVERAGE as in the player's own setup; copied after the decks,
+  // whose ids stay the same
+  if (snapshot.pet) {
+    for (const d of userDecks) {
+      const m = medalsById.get(Number((snapshot.pets || {})[d.userKeybladeId]) || 0);
+      if (m) d.petBaseSlotMedal = copyMedal(m, userMedals, userSkills);
+    }
+  }
   const avg = (k) => Math.round(totals.reduce((a, t) => a + t[k], 0) / Math.max(1, totals.length));
   const out = {
     element: { ...snapshot.element, supportUserId: opponent.vsUserId, userName: opponent.name, partyId: 0, isParty: 0 },
@@ -302,23 +310,40 @@ function generateFrom(snapshot, opponent, ctx) {
   const userMedals = [], userDecks = [], userKeyblades = [];
   const traitPool = (ctx.traits || []).map((x) => (typeof x === 'number' ? { shuffleSkillId: x, type: 1 } : x));
   const { totals } = powerOf(decks);
+  // a Medal of the opponent's box: Traits and SA Bonus of the tier
+  const addMedal = (m, level, rnd) => {
+    const id = next();
+    const nTraits = Math.min(traitPool.length, t.traits[0] + Math.floor(rnd() * (t.traits[1] - t.traits[0] + 1)));
+    const left = traitPool.slice(), traits = [];
+    for (let k = 0; k < nTraits; k++) {
+      const tr = left.splice(Math.floor(rnd() * left.length), 1)[0];
+      traits.push({ userShuffleSkillId: next(), shuffleSkillId: tr.shuffleSkillId, type: tr.type, getDatetime: ctx.now, userMedalId: id });
+    }
+    userMedals.push({ userMedalId: id, medalId: m.medalId, number: 1, level, exp: 0, attackUpperNumber: 0, defenseUpperNumber: 0,
+      burstUpperNumber: t.sab, lock: 0, upperCost: 0, guiltFactor: 0, userSkills: [], userShuffleSkills: traits, getDatetime: ctx.now });
+    return id;
+  };
   decks.forEach((deck, i) => {
     const kbId = KB_BASE + i + 1;
-    const deckMedals = deck.map(({ m, level }) => {
-      const id = next();
-      const nTraits = Math.min(traitPool.length, t.traits[0] + Math.floor(rng() * (t.traits[1] - t.traits[0] + 1)));
-      const left = traitPool.slice(), traits = [];
-      for (let k = 0; k < nTraits; k++) {
-        const tr = left.splice(Math.floor(rng() * left.length), 1)[0];
-        traits.push({ userShuffleSkillId: next(), shuffleSkillId: tr.shuffleSkillId, type: tr.type, getDatetime: ctx.now, userMedalId: id });
-      }
-      userMedals.push({ userMedalId: id, medalId: m.medalId, number: 1, level, exp: 0, attackUpperNumber: 0, defenseUpperNumber: 0,
-        burstUpperNumber: t.sab, lock: 0, upperCost: 0, guiltFactor: 0, userSkills: [], userShuffleSkills: traits, getDatetime: ctx.now });
-      return id;
-    });
+    const deckMedals = deck.map(({ m, level }) => addMedal(m, level, rng));
     userDecks.push({ userDeckId: pvpDeckId(kbId), userKeybladeId: kbId, deckMedals, petBaseSlotMedal: 0 });
     userKeyblades.push(ctx.keybladeElement(rows[i], kbId, pvpDeckId(kbId), deckMedals.slice(), totals[i].attack, totals[i].defense));
   });
+  // I-544 (player report 29-12: the opponent's SPIRIT turn had no Medal): one more Medal per Keyblade for the Spirit's slot, of the
+  // tier's rarity, not used in the decks, at the deck's mean level. Its own rng, after the decks: the cards (Medals, AVERAGE, look)
+  // stay the same; the slot is outside the AVERAGE as for the player
+  if (snapshot.pet) {
+    const petRng = mulberry32((Number(opponent.seed) || 0) * 17 + tier * 104729);
+    const used = new Set(decks.flat().map((x) => x.m.medalId));
+    decks.forEach((deck, i) => {
+      const c = rarityLevels(tier).map((rares) => ctx.pool.filter((m) => rares.includes(m.rare) && !used.has(m.medalId))).find((l) => l.length);
+      if (!c || !deck.length) return;
+      const m = c[Math.floor(petRng() * c.length)];
+      used.add(m.medalId);
+      const part = deck.reduce((a, x) => a + x.level / x.m.maxLv, 0) / deck.length;
+      userDecks[i].petBaseSlotMedal = addMedal(m, Math.max(1, Math.min(m.maxLv, Math.round(part * m.maxLv))), petRng);
+    });
+  }
   const pw = powerOf(decks);
   const first = userMedals.find((m) => m.userMedalId === (userDecks[0] || {}).deckMedals?.[0]) || userMedals[0];
   // the look has its own rng (seeded only by the opponent): a tier change in the power clamp never changes the outfit

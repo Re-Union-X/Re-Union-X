@@ -124,7 +124,8 @@ function routesPvp(deps) {
     const snap = deps.playerSnapshot();
     const decks = keybladeAnswer();
     const setups = Object.fromEntries(decks.userDecks.map((d) => [d.userKeybladeId, d.deckMedals]));
-    return { ...snap, kbIds: decks.keybladeIds, setups };
+    const pets = Object.fromEntries(decks.userDecks.map((d) => [d.userKeybladeId, d.petBaseSlotMedal])); // the Spirit's slots (I-544)
+    return { ...snap, kbIds: decks.keybladeIds, setups, pets };
   }
 
   // Part 4: the opponents are generated (pvp-opponents.js generate) from the server's context (deps.pvpOpponentCtx: medal pool,
