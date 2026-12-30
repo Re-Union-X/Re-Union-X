@@ -79,6 +79,14 @@ const periodOf = (day, periods) => { let n = periods[0].n; for (const p of perio
 const imgOf = (ctx, id, kept) => `/web/raid/img/v${ctx.imgVersion || 1}/${id}${kept ? '-kept' : ''}.png`;
 const detailHref = (id) => `/web/raid/raid/${id}?from=catalog`;
 
+// The days an event raid is open (raid-calendar.js openNow), also when kept (I-559): [short text of the list, details, sentence], or null
+function openDays(row) {
+  const open = new Set(row.entries.filter((e) => e.available).map((e) => e.open));
+  if (open.has('weekend')) return ['Open on Saturday and Sunday only', 'Saturday and Sunday only (Pacific time)', ' Even when kept, it is in the Events tab on Saturday and Sunday only (Pacific time), its original days.'];
+  if (open.has('day')) return ['Open on the weekday of each boss', 'Each boss on its own weekday (Pacific time)', ' Even when kept, each boss is in the Events tab on its own weekday only (Pacific time).'];
+  return null;
+}
+
 // Status of a row: show (SHOW value), cls (side bar), pill (status line), button (1 Keep, 0 Remove, null none), why (details page)
 function statusOf(row, ctx) {
   const st = calendar.rowState(row, ctx);
@@ -93,12 +101,12 @@ function statusOf(row, ctx) {
   if (st === 'now') return { show: st, cls: 'now', pill: pill('now', 'now', 'In Events this week'), button: null, why: 'It is in the Events tab this week, as in the original game.' };
   if (st === 'kept') {
     return { show: st, cls: 'pinned', pill: pill(PILLS.kept[0], '', PILLS.kept[1]), button: 0,
-      why: 'You keep this raid in the Events tab, beside the raids of the week. Its boss has a level of its own, from LV 1.' };
+      why: 'You keep this raid in the Events tab, beside the raids of the week. Its boss has a level of its own, from LV 1.' + (openDays(row) || ['', '', ''])[2] };
   }
   if (st === 'can') {
     return { show: st, cls: 'can', pill: pill(PILLS.can[0], '', PILLS.can[1]), button: 1,
       why: 'Its week is over: you can keep it in the Events tab, one raid at a time. Its boss starts at LV 1 with a level of its own (the boss of the week keeps its level); '
-        + 'its Raid Boards are the same as in its week, so a board reward is never given twice; Raid Coins are given at every win.' };
+        + 'its Raid Boards are the same as in its week, so a board reward is never given twice; Raid Coins are given at every win.' + (openDays(row) || ['', '', ''])[2] };
   }
   const q = ctx.unlockQuestOf ? ctx.unlockQuestOf(row) : undefined;
   const text = q === undefined ? 'Reached later in the Story' : q === null ? 'Not reached in this version of the Story' : `Unlocks at Story Quest ${q}`;
@@ -228,7 +236,7 @@ function catalogPage(index, ctx = {}) {
     const label = m !== lastM ? `<div class="ml" data-m="${m}">${monthYear(`${m}-01`)}</div>` : '';
     lastM = m;
     const tiers = [...new Set(row.entries.map((e) => e.tier))], done = doneOf(row, ctx), bd = boardsOf(row, ctx);
-    const name = esc(titleOf(row)), line = `${dateRange(row)} · ${tiers.map((t) => esc(tierLabel(t))).join(' · ')}`, search = esc(searchOf(row, ctx));
+    const name = esc(titleOf(row)), line = `${dateRange(row)} · ${tiers.map((t) => esc(tierLabel(t))).join(' · ')}${openDays(row) ? ` · ${openDays(row)[0]}` : ''}`, search = esc(searchOf(row, ctx));
     packed.push({ label, fields: { s: search, d: line, n: name, e: String(row.evStageId), y, t: typeOf(row) }, html: `<div class="row ${st.cls}" id="q${row.evStageId}" data-y="${y}" data-href="${href}" data-name="${esc(titleOf(row))}" data-eid="${row.evStageId}" data-show="${st.show}" data-sec="${secOf(row)}"`
       + ` data-periods="${gameYearOf(row.start)}" data-type="${typeOf(row)}" data-tier="${esc(tiers.map((t) => t.toLowerCase()).join(' '))}" data-search="${search}" data-done="${done ? 1 : 0}" data-boards="${bd}">`
       + `<a class="im" href="${href}"><img width="320" height="70" data-src="${imgOf(ctx, row.evStageId)}" alt=""></a>`
@@ -483,7 +491,7 @@ function detailPage(index, evStageId, ctx = {}) {
   const button = st.button === null ? '' : `<div>${keepButton(row.evStageId, st.button, ' onclick="var b=this;return kxKeep(b,function(){b.style.display=\'none\';})"', DETAIL_KEEP)}</div>`;
   const pName = GAME_YEARS[gameYearOf(row.start)].name;
   // colour roles (detail-cards.js): dates cyan; the tier table by column (detail-cards.js column roles: tier and boss bold, level cyan, HP gold, not built muted)
-  const kv = [['Dates', cards.cyan(esc(dateRange(row)))], ['Type', esc(FAMILY_LABEL[row.family] || row.family)], ['Game year', esc(pName)]].map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('');
+  const kv = [['Dates', cards.cyan(esc(dateRange(row)))], ['Type', esc(FAMILY_LABEL[row.family] || row.family)], ...(openDays(row) ? [['Open', openDays(row)[1]]] : []), ['Game year', esc(pName)]].map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('');
   const tierRows = row.entries.map((e) => `<tr><td>${esc(tierLabel(e.tier))}</td><td>${esc(e.boss || '')}</td><td>${e.level ?? ''}</td>`
     + `<td${e.available ? '' : ' class="r"'}>${e.available ? Number(e.hp || 0).toLocaleString('en-US') : 'Not built yet'}</td></tr>`).join('');
   const ids = [...new Set(row.entries.flatMap((e) => e.sphereBoardIds || []))];

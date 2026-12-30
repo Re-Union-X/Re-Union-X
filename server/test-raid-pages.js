@@ -188,6 +188,20 @@ const tests = {
     assert(pages.detailPage(ix, 8013, ctx({ index: ix })).includes('<td>Weekend Raid</td>'));
     assert(pages.detailPage(ix, 8014, ctx({ index: ix })).includes('<td>Monthly Raid</td>'));
   },
+  opening_days_shown() {
+    // I-559 (player report 30-12): a kept weekend raid is in Events on Saturday and Sunday only; the list and the details say so
+    const ix = index(), WE = 'Open on Saturday and Sunday only';
+    ix.entries.push(tier('WW-E40474-1', 8013, '2018-06-01', '2018-06-03', 'single', 'Blue Trident Tail', { family: 'weekend-only', open: 'weekend' }),
+      tier('WW-E23794-1', 8014, '2016-12-26', '2017-01-01', 'single', 'Darkside', { family: 'daily showdown', open: 'day', day: '2016-12-26' }));
+    for (const kept of [null, 'WW-E40474-1']) {
+      const c = ctx({ index: ix, kept }), page = pages.detailPage(ix, 8013, c);
+      assert(rowOf(catalog(ix, c), 8013).includes(WE), 'list');
+      assert(page.includes('<th>Open</th><td>Saturday and Sunday only (Pacific time)</td>') && page.includes('Even when kept, it is in the Events tab on Saturday and Sunday only'), 'details');
+    }
+    const c = ctx({ index: ix });
+    assert(rowOf(catalog(ix, c), 8014).includes('Open on the weekday of each boss'), 'daily showdown');
+    assert(!/Open on/.test(rowOf(catalog(ix, c), 8100)) && !pages.detailPage(ix, 8100, c).includes('<th>Open</th>'), 'weekly raid: nothing');
+  },
   lists_every_row() {
     const html = catalog(index(), ctx());
     for (const id of [8071, 8100, 8101, 8150, 8180]) assert.strictEqual(count(html, `id="q${id}"`), 1, `row ${id} once`);
