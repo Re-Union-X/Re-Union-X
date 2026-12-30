@@ -1460,6 +1460,7 @@ const PLAYER_NAME = process.env.KHUX_PLAYER_NAME || 'Player';
 // all'avvio: chi ha gia' fatto il tutorial, rientrando, va dritto alla home con i suoi
 // dati. Un solo giocatore per server; per ricominciare da capo si cancella il file.
 const SAVE_FILE = process.env.KHUX_SAVE || path.join(__dirname, 'save', 'player.json');
+const writeSave = require('./save-file').saveWriter(SAVE_FILE);
 const player = {
   name: PLAYER_NAME, gender: 0, unionId: 0, birthday: null, avatar: null, clearMissions: {}, lux: 0,
   created: false, // true dopo POST /user/create: non e' piu' un nuovo giocatore
@@ -1558,8 +1559,7 @@ ensureUnion();
 
 function savePlayer() {
   fs.mkdirSync(path.dirname(SAVE_FILE), { recursive: true });
-  fs.writeFileSync(SAVE_FILE + '.tmp', JSON.stringify(player, null, 1));
-  fs.renameSync(SAVE_FILE + '.tmp', SAVE_FILE);
+  writeSave(JSON.stringify(player, null, 1)); // I-554: on the disk before the rename, backup every 5 minutes
 }
 
 // L'avatar del giocatore (updateAvatarData di /user/create): userAvatar (elementi di

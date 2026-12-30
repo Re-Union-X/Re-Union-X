@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { readSave } = require('./save-file');
+const { readSave, saveWriter } = require('./save-file');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rx-save-'));
 const file = path.join(dir, 'player.json');
@@ -35,8 +35,49 @@ try {
   // the save deleted on purpose: a new game, not the backup
   fs.rmSync(file);
   assert.deepStrictEqual(readSave(file), { data: null, from: 'none' });
+  // I-554: a phone that switches off by itself. Every save is on the disk before it takes the name of the old one
+  const order = [], real = {};
+  for (const f of ['fsyncSync', 'renameSync']) { real[f] = fs[f]; fs[f] = (...a) => { order.push(f); return real[f](...a); }; }
+  let t = 1000000;
+  const write = saveWriter(file, () => t);
+  const at = (lux) => JSON.stringify({ ...player, lux }, null, 1);
+  const bak = () => JSON.parse(fs.readFileSync(file + '.bak', 'utf8')).lux;
+  try {
+    fs.writeFileSync(file, at(1));
+    readSave(file); // the start of the server: backup of 1
+    order.length = 0;
+    write(at(2));
+    assert.deepStrictEqual(order.slice(0, 2), ['fsyncSync', 'renameSync'], 'on the disk first, then the rename');
+    assert.strictEqual(JSON.parse(fs.readFileSync(file, 'utf8')).lux, 2);
+    assert.strictEqual(bak(), 1, 'the backup is not written at every save');
+    // the backup follows the session: hours of play are never one empty file away
+    t += 5 * 60000;
+    write(at(3));
+    assert.strictEqual(bak(), 3, 'backup renewed after 5 minutes');
+    t += 60000;
+    write(at(4));
+    assert.strictEqual(bak(), 3);
+    fs.writeFileSync(file, '');
+    r = readSave(file);
+    assert.deepStrictEqual([r.from, r.data.lux], ['backup', 3]);
+    // a full disk: the save before it stays whole
+    fs.writeFileSync(file, at(5));
+    fs.fsyncSync = () => { throw Object.assign(new Error('full'), { code: 'ENOSPC' }); };
+    assert.throws(() => write(at(6)), /full/);
+    assert.strictEqual(JSON.parse(fs.readFileSync(file, 'utf8')).lux, 5);
+    // a storage without fsync still saves
+    fs.fsyncSync = () => { throw Object.assign(new Error('no'), { code: 'EINVAL' }); };
+    write(at(7));
+    assert.strictEqual(JSON.parse(fs.readFileSync(file, 'utf8')).lux, 7);
+    // a backup that cannot be written never stops the game
+    fs.fsyncSync = real.fsyncSync;
+    fs.renameSync = (a, b) => { if (b.endsWith('.bak')) throw new Error('refused'); return real.renameSync(a, b); };
+    t += 5 * 60000;
+    write(at(8));
+    assert.strictEqual(JSON.parse(fs.readFileSync(file, 'utf8')).lux, 8);
+  } finally { Object.assign(fs, real); }
+  fs.rmSync(file + '.bak', { force: true });
   // unreadable and no backup
-  fs.rmSync(file + '.bak');
   fs.writeFileSync(file, 'garbage');
   assert.strictEqual(readSave(file).from, 'lost');
   assert.strictEqual(fs.readFileSync(file + '.damaged', 'utf8'), 'garbage');

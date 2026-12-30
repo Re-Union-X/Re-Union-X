@@ -2,7 +2,8 @@
 //   readSave(file) -> { data, from } with from = 'file' | 'repaired' | 'backup', or { data: null, from: 'none' | 'lost' }
 // - 'repaired': a whole save followed by leftovers of an older, longer file (an export over an existing file that the phone did not
 //   cut: Android 17, 27-12) is read up to its closing brace;
-// - 'backup': the file is empty or cut short: the last save that could be read (<file>.bak, written at every start);
+// - 'backup': the file is empty or cut short: the last whole save (<file>.bak, written at every start and
+//   every 5 minutes of play);
 // - 'lost': unreadable and no backup: a new player starts. In all three cases the damaged file is kept as <file>.damaged.
 'use strict';
 
@@ -35,11 +36,30 @@ function parseSave(text) {
 
 const readText = (file) => { try { return fs.readFileSync(file, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 
-// a copy that is on the disk for good before it takes its name
-function writeBackup(file, text) {
-  const tmp = file + '.bak.tmp', fd = fs.openSync(tmp, 'w');
-  try { fs.writeSync(fd, text); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-  fs.renameSync(tmp, file + '.bak');
+// a file that is on the disk for good before it takes its name (I-554: with a rename alone, a phone that switches off can leave
+// an empty file under the new name). A storage that does not know fsync is written all the same; any other error leaves the old file
+const NO_FSYNC = new Set(['EINVAL', 'ENOSYS', 'ENOTSUP', 'EPERM']);
+function writeWhole(file, text, tmp) {
+  const fd = fs.openSync(tmp, 'w');
+  try {
+    fs.writeFileSync(fd, text);
+    try { fs.fsyncSync(fd); } catch (e) { if (!NO_FSYNC.has(e.code)) throw e; }
+  } finally { fs.closeSync(fd); }
+  fs.renameSync(tmp, file);
+}
+const writeBackup = (file, text) => writeWhole(file + '.bak', text, file + '.bak.tmp');
+
+// saveWriter(file) -> write(text): the player's save, and its backup every BACKUP_MS (the start of the server wrote the first one)
+const BACKUP_MS = 5 * 60000;
+function saveWriter(file, now = Date.now) {
+  let last = now();
+  return (text) => {
+    writeWhole(file, text, file + '.tmp');
+    const t = now();
+    if (t >= last && t - last < BACKUP_MS) return; // a clock set back counts as time passed
+    last = t;
+    try { writeBackup(file, text); } catch (e) { console.warn(`[save] backup not written: ${e.message}`); }
+  };
 }
 
 function readSave(file) {
@@ -62,4 +82,4 @@ function readSave(file) {
   return { data: null, from: damaged ? 'lost' : 'none' };
 }
 
-module.exports = { readSave, parseSave, endOfObject };
+module.exports = { readSave, saveWriter, parseSave, endOfObject };
