@@ -2243,6 +2243,13 @@ def build_event_areas(sp):
             qb = snap_in(folders_[n], main[n], wb) if wb else None
             g_ = min(pts[n], key=lambda p_: (dd(p_, qb), p_)) if qb else None    # arrival_near walks the grid from a grid point
             out_.append(('world_links', q, None, arrival_near(g_, pts[n], folders_[n]) if g_ else None, None))
+        if not out_ and back_:
+            # I-552 (970540, Merchant's Dwelling 2nd floor): the original way back can be closer than HUB_GAP to the forward door
+            # (stairs 314-381 units from it in the 25 original maps); it is still the way back, before any door toward another room
+            for d, ang, arr, fac in orig_doors(folders_[k], folders_[n]):
+                q = snap_in(folders_[k], main[k], d)
+                if q and ok_in(n, arr) and all(dd(q, a_) >= EXIT_KEEP for a_ in avoid):
+                    out_.append(('original', q, ang, arr, fac))
         if not out_:
             ent = tp(lays[k].get('start') if k == 0 else lays[k].get('arrive')) or grids[k][0]
             anyc = []
