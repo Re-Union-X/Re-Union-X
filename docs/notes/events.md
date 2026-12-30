@@ -3610,3 +3610,24 @@ to the old groups.
 - ATK and DEF: deduced, linear in the level between the rows of the same cup nobody changed; ATK never above the row served before.
 - Private rows: `add_i555_cup_rows.py` (ids + 300,000), served by `mapEnemySwaps`, label `hpCupFootage`. Check: `test-cup-footage-rows.js`.
 - New rows in `enemy.json` empty the cache of the generated event maps: fill it in blocks of 100 before the build (the maps come out the same).
+
+## Hades Cups of September 2019 and April 2020: rows of a later cup (I-556, 30-12-2026)
+
+- The seven other cup editions left open by I-555 were compared with their original videos. Five enemies of two cups held the values of the
+  September 2020 cup; September 2018 (EV-1536, EV-1537) was right but for one enemy (I-557, below). Values at the level of the round:
+
+| Cup, round | Enemy | HP before | HP now | Counter now | Starting boosts now |
+|---|---|---|---|---|---|
+| Sept. 2019, 3 | Aeroplane | 20,000,000 | 5,000,000 | - | S DEF 3 |
+| April 2020, 4 | Large Body | 3,571,429 | 1,000,000 | - | DEF 4 |
+| April 2020, 4 | Armored Knight | 2,857,143 | 760,000 | - | DEF 3 |
+| April 2020, 13 | Ogre | 98.5 billion | 105 billion | 25 hits | Upright, Reverse DEF 14 |
+| April 2020, 14 | Cerberus | 270 billion | 146 billion | 3 attacks | DEF, P, S, M DEF 15 |
+
+- Counters: videos and khuxwiki agree. The buttons cover part of two icons: the second digit of the Ogre's boosts (14 as its partner) and
+  the P / S / M boosts of Cerberus (15 as its DEF) are deduced.
+- ATK and DEF: deduced from the partner of the round or, in round 4 of April 2020, from rounds 3 and 5. There the ATK rises from about 7,000
+  to 419,000: the neighbour rounds, never retuned, have 175,000 and 663,000. The ATK of Cerberus is the served one.
+- Private rows: `add_i556_cup_rows.py` (ids + 300,000), `mapEnemySwaps`, label `hpCupFootage`. Check: `test-cup-footage-rows.js`.
+- Not compared with footage: September 2020 (EV-1268b, whose rows are its own) and the two High Score events EV-1314 and EV-1363 (no sign of a
+  later row).

@@ -466,8 +466,9 @@ const tests = {
     assert.ok(q.served && q.labels.includes('hpCupFootage') && !q.labels.includes('wwEnemy'), JSON.stringify(q.labels));
     assert.deepStrictEqual(out.maps.find((x) => x.key === 700002).enemies.map((e) => e.enemyId), [501, 503]);
     assert.strictEqual(REAL_CONFIG.mapEnemySwaps['740249'][0].label, 'hpCupFootage');
-    // I-555: the other rounds of the April 2019 cup whose donor row is the retune of a later cup
-    for (const k of ['740240', '740241', '740242', '740243', '740244', '740245', '740248', '740250', '740252', '740253']) assert.ok(REAL_CONFIG.mapEnemySwaps[k].every((w) => w.label === 'hpCupFootage'), k);
+    // I-555: the other rounds of the April 2019 cup whose donor row is the retune of a later cup; I-556: September 2019 and April 2020
+    for (const k of ['740240', '740241', '740242', '740243', '740244', '740245', '740248', '740250', '740252', '740253',
+      '740952', '742223', '742232', '742233']) assert.ok(REAL_CONFIG.mapEnemySwaps[k].every((w) => w.label === 'hpCupFootage'), k);
     assert.deepStrictEqual(me.labelIds('original; enemy HP from the original footage', REAL_CONFIG.labelPhrases), ['hpCupFootage']);
     assert.ok(/footage/.test(REAL_CONFIG.reconstructedWhy.hpCupFootage || ''), 'hpCupFootage has its reason text');
     // I-541: two JP maps whose boss row survives only from LV 4650 up
