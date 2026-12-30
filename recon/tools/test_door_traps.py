@@ -1,6 +1,7 @@
 """A door must not cut the player off from the area (I-539): the client takes an exit within 96 units, so a way back between the arrival
 and the rest of a room sends the player back at every step (5★ Evolve Medals: Magic, Desert Dusk). Builds the Special quests with
 several rooms in a temporary folder and walks each part with its doors closed. Local data: skipped without it.
+The build does not generate the Special maps: the files it packs must be the ones the generator writes now (I-553).
 
     python recon/tools/test_door_traps.py [--out folder kept]
 """
@@ -41,6 +42,18 @@ def label_at(lab, x, y, t=64):
         return 0
     j = int(((ys + y0 - y) ** 2 + (xs + x0 - x) ** 2).argmin())
     return int(win[ys[j], xs[j]])
+
+
+def stale(cfg, folder, sid):
+    """the files of the quest that differ from the ones in the Special folder or in the folder the build packs"""
+    out = []
+    for n in sorted(f for f in os.listdir(folder) if f.startswith('mappoi_stg%d' % sid)):
+        new = open(os.path.join(folder, n), 'rb').read()
+        for d in (cfg['out'], os.path.dirname(cfg['template'])):
+            p = os.path.join(d, n)
+            if not os.path.exists(p) or open(p, 'rb').read() != new:
+                out.append('%s: not the map of the generator of today' % p)
+    return out
 
 
 def traps(cfg, folder, sid):
@@ -84,7 +97,7 @@ if __name__ == '__main__':
             json.dump(c, open(os.path.join(d, 'cfg.json'), 'w', encoding='utf-8'))
             r = subprocess.run([sys.executable, os.path.join(HERE, 'gen_story_maps.py'), os.path.join(d, 'cfg.json')], cwd=REPO, capture_output=True, text=True, encoding='utf-8', errors='replace')
             assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-3000:]
-            return [t for q in qs for t in traps(cfg, c['out'], q['stageId'])]
+            return [t for q in qs for t in traps(cfg, c['out'], q['stageId']) + stale(cfg, c['out'], q['stageId'])]
         bad = [t for b in ex.map(build, range(4)) for t in b]
     assert not bad, '\n' + '\n'.join(bad)
     print('test_door_traps: OK (%d quests)' % len(quests))
