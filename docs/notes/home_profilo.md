@@ -692,6 +692,8 @@ To bench: 1032 / 1033 / 1011 / 1012 move on a clear of an event quest / Coliseum
   having to continue») of quests 880 and 885 (Trophy NI), 890, 895, 900, 905 (Trophy CS), 915 (Trophy CK);
   not sellable, used only by BGB (khuxwiki «Keyblade#Trophy»). The 3 rows in `material` and the rewards
   of the third objective of those quests are needed; BGB itself was obtained at quest 880.
+- I-558 (30-12): NI / CS / CK are labels of the khuxwiki. In the original game the name is just «Trophy» (pictures of the results with the
+  gold and the cyber cup); the third one by analogy. The cups keep their own icon and description.
 
 <a id="keyblade-oltre-35"></a>
 ### Beyond +35 (15 October analysis, 16 October tested on the bench)

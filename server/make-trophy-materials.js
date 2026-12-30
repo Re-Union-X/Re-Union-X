@@ -8,8 +8,8 @@
 // [...] exclusively used to strengthen the Bad Guy Breaker Keyblade, and as Trophies are finite in number, they cannot be
 // sold» -> come Dark Matter (58): categoria 1, sell 0. Premi: terzo obiettivo delle 880/885 (NI), 890/895/900/905 (CS),
 // 915 (CK), make-story-oltre.js; passi +4/+9 (NI), +14/+19/+24/+29 (CS), +30 (CK) in make-keyblade-levels.js.
-// Ricostruiti (nessuna riga originale): nomi = etichette della wiki (in gioco erano forse tutti «Trophy»), descrizioni
-// dalla wiki, sortId 93-95 subito dopo Dark Matter (92) come nell'elenco della wiki.
+// Nome: «Trophy» per tutti (I-558, 30-12: immagini originali dei premi delle quest con la coppa NI e la CS; la CK per analogia);
+// NI / CS / CK sono etichette della wiki, usate solo nel codice. Ricostruiti (nessuna riga originale): descrizioni dalla wiki, sortId 93-95 subito dopo Dark Matter (92) come nell'elenco della wiki.
 // Idempotente; in fondo a make-game-tables.js (prima di make-story-oltre.js). Dopo: alzare la revisione del master.
 //
 //   node server/make-trophy-materials.js [cartella master]
@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const TROPHIES = { 61: ['Trophy NI', 'Niceland'], 62: ['Trophy CS', 'the Cy-Bug Sector'], 63: ['Trophy CK', 'the Candy Kingdom'] };
+const TROPHIES = { 61: ['Trophy', 'Niceland'], 62: ['Trophy', 'the Cy-Bug Sector'], 63: ['Trophy', 'the Candy Kingdom'] };
 
 function trophyRows() {
   return Object.entries(TROPHIES).map(([id, [name, world]], i) => ({ materialId: Number(id), category: 1, sortId: 93 + i, name,

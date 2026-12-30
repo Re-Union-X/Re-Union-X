@@ -12,7 +12,7 @@ const check = (ok, msg) => { if (!ok) errors.push(msg); };
 
 // --- righe: come Dark Matter (categoria 1, non vendibile), ids 61 NI / 62 CS / 63 CK ---------------------------
 const rows = trophyRows();
-check(JSON.stringify(rows.map((r) => [r.materialId, r.name])) === '[[61,"Trophy NI"],[62,"Trophy CS"],[63,"Trophy CK"]]',
+check(JSON.stringify(rows.map((r) => [r.materialId, r.name])) === '[[61,"Trophy"],[62,"Trophy"],[63,"Trophy"]]',
   `righe: ${JSON.stringify(rows.map((r) => [r.materialId, r.name]))}`);
 const KEYS = 'materialId,category,sortId,name,description,sell';
 check(rows.every((r) => Object.keys(r).join() === KEYS && r.category === 1 && r.sell === 0 && /Bad Guy Breaker/.test(r.description)),
@@ -37,7 +37,7 @@ check(Object.keys(TROPHIES).join() === '61,62,63', 'TROPHIES 61-63');
     const out = JSON.parse(once);
     check(out.map((r) => r.materialId).join() === '1,58,60,61,62,63', `ordine: ${out.map((r) => r.materialId)}`);
     check(JSON.stringify(out.slice(0, 3)) === JSON.stringify(base.slice(0, 3)), 'altre righe invariate');
-    check(out[3].name === 'Trophy NI' && out[3].sell === 0, 'riga 61 di un giro precedente sostituita');
+    check(out[3].name === 'Trophy' && out[3].sell === 0, 'riga 61 di un giro precedente sostituita');
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 }
 
