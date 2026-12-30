@@ -13,6 +13,16 @@ assert.deepStrictEqual([rows[0].validGrowth, rows[0].baseLv], [6, [1, 35, 100, 3
 assert.deepStrictEqual(rows[1].hp, [38000, 52000, 250000, 550000, 2040000, 0]);
 assert.deepStrictEqual(rows[2].defense, [1, 2, 3, 4, 20, 0], 'other rows untouched');
 assert.deepStrictEqual(enemyOriginalFix(rows), [], 'idempotent');
+// I-557: the Gigas Shadow of the event quests above LV 999 (row 1021); its HP at LV 1600 in the September 2018 Hades Cup is 11.1 million
+// (+551 = HP / 20,000 - 5 in the original video), it was 1.9 million without the LV 9999 values
+{
+  const g = { enemyId: 1021, validGrowth: 5, baseLv: [1, 35, 100, 300, 999], hp: [28500, 90000, 200000, 160000, 1100000], attack: [1650, 2160, 3430, 7246, 18434], defense: [750, 950, 1150, 6150, 7936] };
+  enemyOriginalFix([g]);
+  assert.strictEqual(g.validGrowth, 6, 'row 1021 has a sixth level');
+  assert.deepStrictEqual(g.hp.slice(0, 5), [28500, 90000, 200000, 160000, 1100000], 'HP up to LV 999 untouched (I-256)');
+  const hp = g.hp[4] + (g.hp[5] - g.hp[4]) * (1600 - 999) / 9000;
+  assert.strictEqual(Math.ceil(hp / 20000 - 5), 551, `HP ${hp} at LV 1600`);
+}
 // the served master
 const f = path.join(__dirname, 'master_data', 'enemy.json');
 if (fs.existsSync(f)) {

@@ -3631,3 +3631,13 @@ to the old groups.
 - Private rows: `add_i556_cup_rows.py` (ids + 300,000), `mapEnemySwaps`, label `hpCupFootage`. Check: `test-cup-footage-rows.js`.
 - Not compared with footage: September 2020 (EV-1268b, whose rows are its own) and the two High Score events EV-1314 and EV-1363 (no sign of a
   later row).
+
+## Gigas Shadow above LV 999 (I-557, 30-12-2026)
+
+- Row 1021 ended at LV 999; above it the client went on along the last segment (1.9 million HP at LV 1600). The donated worldwide table has
+  its LV 9999 values (HP 150,973,430, ATK 5,725,059, DEF 317,984). Its HP at LV 1600 is 11.1 million: +551 under the bar, as in the original
+  video of round 9 of the September 2018 cup.
+- Changes 23 event quests from LV 1100 to LV 4200, and the Gigas Shadow of eight High Score events above LV 999 (copies of the row; their
+  points do not change). Up to LV 999 nothing changes (I-256).
+- `enemy-counters-2021.js` had skipped the row because its HP at LV 100 differs from the donated one (200,000 against 70,000: ours is right).
+- Other rows without values above LV 999 are not checked: Darkside 10198 and the enemies of three «Monthly Gem» quests (EV-0400).

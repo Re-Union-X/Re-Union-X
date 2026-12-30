@@ -19,9 +19,11 @@ const ROWS = {
   1023: { hp: [38000, 52000, 250000, 550000, 2040000], defense: [1000, 1200, 1400, 6250, 8063], attack: [1650, 2160, 3247, 11607, 19192] }, // Behemoth
 };
 
-// A sixth level (LV 9999) for the one row used above LV 999 («No Continues: Gem - 3/5», LV 1500); the other per-level
-// values keep the ones of LV 999
-const LV9999 = { 10071: { hp: 176256000, defense: 320004, attack: 11272650 } };
+// A sixth level (LV 9999) for the rows used above LV 999 without one; the other per-level values keep the ones of LV 999
+// - 10071 Possessors: «No Continues: Gem - 3/5», LV 1500
+// - 1021 Gigas Shadow (I-557): 23 event quests from LV 1100 to 4200, too weak without it. Values of the donated worldwide table; the
+//   original video of the September 2018 Hades Cup agrees (LV 1600: +551 under the bar, 11.1 million HP)
+const LV9999 = { 10071: { hp: 176256000, defense: 320004, attack: 11272650 }, 1021: { hp: 150973430, defense: 317984, attack: 5725059 } };
 const PER_LEVEL = ['exp', 'money', 'raidPoint', 'lux', 'score'];
 
 // -> ids of the rows changed
