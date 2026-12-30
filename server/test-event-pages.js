@@ -1389,7 +1389,7 @@ try {
   const html = pages.detailPage({ ...INDEX(), entries: [{ ...INDEX().entries[0], labels: ['hpCupFootage', 'wikiRoom'] }] }, 29900, ctx());
   const page = String(html.body || html);
   assert.ok(!/<b>(hpCupFootage|wikiRoom)<\/b>/.test(page), 'no raw code in the page');
-  assert.ok(page.includes('Enemy HP') && page.includes('Generated in the original room'), 'the short lines are shown');
+  assert.ok(page.includes('attack and defense worked out') && page.includes('Generated in the original room'), 'the short lines are shown');
 } catch (e) { failed++; console.error(`FAIL every_label_short: ${e.stack}`); }
 
 // I-362 (user ruling 01-12-2026): original drop rows given to the enemies by level (label dropsByLevel): its own Drops line

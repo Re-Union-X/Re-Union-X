@@ -95,8 +95,9 @@ try:
         st0, p0 = mapfile.load_stage(files, key)
         raw0 = [open(files[(key, None)], 'rb').read()] + [open(files[(key, k)], 'rb').read() for k in range(len(p0))]
         new, done = ies.patch_swaps(raw0, sw)
-        frm, to = sw[0]['from'], sw[0]['to']
-        n_from = sum(1 for p in p0 for e in p['enemies'] if e['enemyId'] == frm)
+        to = {w['from']: w['to'] for w in sw}
+        n_from = sum(1 for p in p0 for e in p['enemies'] if e['enemyId'] in to)
+        assert to.keys() <= {e['enemyId'] for p in p0 for e in p['enemies']}, (key, 'a swap whose enemy is not on the map')
         assert n_from and len([d for d in done if d['part'] is not None]) == n_from, (key, done)
         changed = 0
         for k, (a, b) in enumerate(zip(raw0, new)):
@@ -106,11 +107,11 @@ try:
             if k:
                 pa, pb = mapfile.parse_map(a, k - 1), mapfile.parse_map(b, k - 1)
                 for ea, eb in zip(pa['enemies'], pb['enemies']):
-                    want = to if ea['enemyId'] == frm else ea['enemyId']
+                    want = to.get(ea['enemyId'], ea['enemyId'])
                     assert eb == dict(ea, enemyId=want), (key, ea, eb)
                 assert pa['chests'] == pb['chests'] and pa['teams'] == pb['teams'] and pa['exits'] == pb['exits']
         assert 0 < changed <= 4 * (len(done)), (key, changed)
-        ids_k = sorted({e['enemyId'] for p in p0 for e in p['enemies']} - {frm} | {to})
+        ids_k = sorted({to.get(e['enemyId'], e['enemyId']) for p in p0 for e in p['enemies']})
         rooms_k = {p['room'] for p in p0}
         rw_k = {e['reward'] for p in p0 for e in p['enemies']} | {c['reward'] for p in p0 for c in p['chests']}
         it = {'stageId': 9, 'key': key, 'name': 'swap', 'enemies': [{'enemyId': i} for i in ids_k]}
