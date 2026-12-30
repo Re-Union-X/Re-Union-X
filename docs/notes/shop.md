@@ -1115,3 +1115,22 @@ The same number goes in the sentence of the Details page (`trait_text`).
 - Icon `points` (`shop_icons.py`): `draw_Ticket_42.00391970.png`, the picture the WW game serves; the plain `draw_Ticket_42.png` of
   the JP data is another one (a golden ticket). Run `shop_icons.py` again on a new machine.
 - Filter group of payType 9: `points` (before: `other`, which held only these banners).
+
+## Medals drawable from the first day of their banner (I-551, 30-12-2026)
+
+A banner with fixed dates draws from its pool **at its start date** (`asOf`), so a Medal dated a few days later never came out of
+it, for the whole banner. `align_debut_dates` already moved the dates of the showcase and guarantee names; five banners name their
+new Medal only in the text of the dots or of the boosted copy («When drawing a KH II Cloud [EX], it comes with...»):
+
+| Banner | Start | Medals | Old date |
+|---|---|---|---|
+| B0106 Anniversary Medal Carnival | 2017-04-06 | Illustrated KH II Sora, Iago, Monstro | 2017-04-10 |
+| B0118 Epic Medal Carnival | 2017-05-05 | Key Art #6 | 2017-05-12 |
+| B0131 EX Medal Deal | 2017-06-08 | KH II Cloud [EX] (and its set 15.1: 2017-06-09) | 2017-06-12 |
+| B0176 EX Medal Deal | 2017-09-29 | HD Xion [EX] | 2017-10-03 |
+| B0184 EX Medal Deal | 2017-10-20 | Riku Art [EX] | 2017-10-23 |
+
+Those names now count too, only when a set of the banner holds the Medal; a set dated after the start moves with it. The pools of
+the other banners are identical before and after. `make-boosted-medals.js` then adds the six boosted rows of Iago and Monstro
+(1300930, 1300931, 1300933, 1300935, 1310933, 1310935). Test on the full catalogue: every Medal of a banner's sets named by its
+dots or boosted text can be drawn at its start.

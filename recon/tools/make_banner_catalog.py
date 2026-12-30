@@ -445,25 +445,34 @@ def pool_names_at(b, medals, sub_members, sub_date, first):
     return {n for n in names if any(i[1] in stars and i[2] <= at for i in medals.get(n, {}).get('ids', []))}
 
 
-def align_debut_dates(banners, medals, first):
+def align_debut_dates(banners, medals, first, sub_members=None, sub_date=None):
     """Vetrina e lista alla data del banner (correzione finale A). La data di una variante (rare_date di
     banner_sources.medal_release) e' interpolata dal numero NA e cade a volte 3-11 giorni dopo l'inizio del banner
     che ha introdotto la medaglia: per ogni nome di pool.featured, guarantee.list, guarantee.slots[].names o
     guarantee.pityNames di un banner estraibile con inizio S, se la medaglia e' uscita entro S (o S e' il primo
     banner estraibile che la nomina), le varianti datate dopo S prendono S, ma solo alle stelle del mix (gia' uscite)
     e alla stella sopra se gia' uscita (le stesse di expandPool in server/gacha-data.js: mai 6★ prima del 15/07/2016
-    ne' 7★ prima del 25/05/2018). Le altre medaglie non cambiano. Restituisce il numero di varianti spostate."""
+    ne' 7★ prima del 25/05/2018). Le altre medaglie non cambiano. Restituisce il numero di varianti spostate.
+    I-551: the Medals that only the dots / boosted texts name count too, when a set of the banner holds them (sub_members);
+    a set of the banner dated after S (sub_date, changed in place) takes S as well, or expandPool would skip it."""
+    sub_members, sub_date = sub_members or {}, sub_date if sub_date is not None else {}
+
+    def named(b):
+        own = {n for k in b['pool'].get('sets', []) for n in sub_members.get(k, [])}
+        enh = b.get('enhance') or {}
+        dots = [n for k in ('preset', 'boosted') for x in enh.get(k, []) for n in x['on'].get('names', []) if n in own]
+        return _dedup(b['pool']['featured'] + guarantee_names(b['guarantee']) + dots)
     live = sorted((b for b in banners if not b['catalogOnly'] and b['start']), key=lambda b: b['start'])
     debut = {}
     for b in live:
-        for n in b['pool']['featured'] + guarantee_names(b['guarantee']):
+        for n in named(b):
             debut.setdefault(n, b['start'])
     moved = 0
     for b in live:
         s = b['start']
         stars = {r for r, _ in b['rarityMix'] if not (first.get(str(r)) and first[str(r)] > s)}
         stars |= {r + 1 for r, _ in b['rarityMix'] if first.get(str(r + 1)) and first[str(r + 1)] <= s}
-        for n in _dedup(b['pool']['featured'] + guarantee_names(b['guarantee'])):
+        for n in named(b):
             v = medals.get(n)
             if not v or not (v['date'] <= s or debut.get(n) == s):
                 continue
@@ -471,6 +480,9 @@ def align_debut_dates(banners, medals, first):
                 if i[1] in stars and i[2] > s:
                     i[2] = s
                     moved += 1
+            for k in b['pool'].get('sets', []):
+                if n in sub_members.get(k, []) and sub_date.get(k, s) > s:
+                    sub_date[k] = s
     return moved
 
 
@@ -1370,7 +1382,7 @@ def build_catalog(inputs):
             b['enhance'][k] = [x for x in b['enhance'][k] if 'names' not in x['on'] or x['on']['names']]
         first = next((s for s in g['slots'] if s['kind'] == 'list'), None)
         g['list'] = list(first['names']) if first else _dedup(resolve_name(n, st, medals, rd) or n for n in g['list'])
-    aligned = align_debut_dates(out, medals, first_rarity(rows))
+    aligned = align_debut_dates(out, medals, first_rarity(rows), sub_members, sub_date)
     clamp_plus_dates(medals, first_rarity(rows))
     # decisione 1 sui nomi risolti (redirect, alias, famiglie SN: i nomi del master non bastano, «Illustrated Sora A»
     # 6★ e' «Illustrated Sora»), dopo le date del debutto, che contano tutti i nomi scritti; poi lista e pitySlot

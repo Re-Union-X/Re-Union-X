@@ -225,6 +225,25 @@ check(MD['riku']['ids'] == [[5, 5, '2016-10-30']], 'debutto: medaglie fuori da v
 check(MD['kairi']['ids'] == [[6, 6, '2018-06-01'], [7, 7, '2018-06-01']], f'debutto: lista e stella sopra dopo il 25/05/2018 {MD["kairi"]}')
 check(n_al == 3, f'varianti spostate {n_al}')
 
+# I-551: a Medal of the banner's own sets that only the dots / boosted texts name («When drawing a KH II Cloud [EX]...») is
+# drawable from the first day too, with its set; a Medal outside the sets of the banner keeps its date
+MD5 = {'cloud ex': {'date': '2017-06-09', 'ids': [[1, 6, '2017-06-12'], [2, 7, '2018-05-14']]},
+       'iago': {'date': '2017-04-06', 'ids': [[3, 5, '2017-04-10'], [4, 6, '2017-04-10']]},
+       'other': {'date': '2017-06-20', 'ids': [[5, 6, '2017-06-20']]}}
+EN5 = lambda preset, boosted: {'preset': [{'on': {'names': preset}, 'dots': 3}, {'on': {'slots': [0]}, 'dots': [1, 3]}],
+                               'boosted': [{'on': {'names': boosted}, 'str': 1000}]}
+BN5 = [{'rowId': 'C1', 'start': '2017-06-08', 'rarityMix': [[6, 1], [5, 9]], 'catalogOnly': None, 'enhance': EN5(['cloud ex', 'other'], ['cloud ex']),
+        'pool': {'featured': [], 'sets': ['1', '15']}, 'guarantee': {'list': []}},
+       {'rowId': 'C2', 'start': '2017-04-06', 'rarityMix': [[6, 1], [5, 9]], 'catalogOnly': None, 'enhance': EN5([], ['iago']),
+        'pool': {'featured': [], 'sets': ['13']}, 'guarantee': {'list': []}}]
+SD5 = {'1': '2016-04-07', '13': '2017-04-06', '15': '2017-06-09', '16': '2017-06-20'}
+m.align_debut_dates(BN5, MD5, FR, {'1': [], '13': ['iago'], '15': ['cloud ex'], '16': ['other']}, SD5)
+check(MD5['cloud ex']['ids'] == [[1, 6, '2017-06-08'], [2, 7, '2018-05-14']], f'I-551 6★ at the start of its banner {MD5["cloud ex"]}')
+check(MD5['iago']['ids'] == [[3, 5, '2017-04-06'], [4, 6, '2017-04-06']], f'I-551 boosted name {MD5["iago"]}')
+check(MD5['other']['ids'] == [[5, 6, '2017-06-20']], f'I-551 not in the sets of the banner {MD5["other"]}')
+check(SD5 == {'1': '2016-04-07', '13': '2017-04-06', '15': '2017-06-08', '16': '2017-06-20'}, f'I-551 date of the set {SD5}')
+
+
 # --- correzione finale B: «Available once.» (formulazione reale delle note: B0510, B0511, B0604, SN 7★ del 2020)
 check(m.total_limit(TXT['k14']) == 1, 'Available once -> 1')
 check(m.total_limit('This deal can only be drawn once.') == 1, 'can only be drawn once -> 1')
@@ -767,6 +786,19 @@ if os.path.exists(WIKI) and os.path.exists(TSV):
     for brutto in ('mcquakc', 'vanderquakc', '"axel [ex]"', '"kairi [ex+]"', 'master eraqus supernova+'):
         check(brutto not in dump, f'I-150 nome guasto {brutto}')
     check(all('of the following' not in ' '.join(b['pool']['featured']) for b in cat['banners']), 'I-150 pool.featured senza «of the following»')
+    # I-551: every Medal of the banner's sets that its dots / boosted texts name can be drawn from the first day (only the five
+    # banners B0106, B0118, B0131, B0176, B0184 failed); a Medal with no version at the stars of the banner is not counted
+    s_mem, s_dat = ({k: v[f] for k, v in cat['subsets'].items()} for f in ('names', 'date'))
+    late = []
+    for b in bs:
+        if b['catalogOnly'] or not b['start']:
+            continue
+        own = {n for k in b['pool']['sets'] for n in s_mem.get(k, [])}
+        mix = {r for r, _ in b['rarityMix'] if cat['firstRarity'].get(str(r), '') <= b['start']}
+        named = {n for k in ('preset', 'boosted') for x in b['enhance'][k] for n in x['on'].get('names', [])}
+        here = m.pool_names_at(b, cat['medals'], s_mem, s_dat, cat['firstRarity'])
+        late += [f"{b['rowId']} {n}" for n in sorted((named & own) - here) if any(i[1] in mix for i in cat['medals'][n]['ids'])]
+    check(not late, f'I-551 Medals of the banner not drawable at its start: {late}')
     integr = ', integrazione'
 else:
     integr = ' (integrazione saltata: dati veri assenti)'
