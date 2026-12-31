@@ -24,6 +24,47 @@ const ROWS = {
 // - 1021 Gigas Shadow (I-557): 23 event quests from LV 1100 to 4200, too weak without it. Values of the donated worldwide table; the
 //   original video of the September 2018 Hades Cup agrees (LV 1600: +551 under the bar, 11.1 million HP)
 const LV9999 = { 10071: { hp: 176256000, defense: 320004, attack: 11272650 }, 1021: { hp: 150973430, defense: 317984, attack: 5725059 } };
+// I-565: rows whose values were not the original ones at any level (Darkside had twice the HP, the Darklings the ones of other enemies) and
+// ended at LV 999. Values of the donated worldwide table; six readings in original videos of 2017-2018 agree to the unit (LV 400-2500:
+// test-enemy-original-fix.js). The score of the High Score events stays ours
+const ORIGINAL = {
+  10198: { // Darkside
+    baseLv: [1, 35, 100, 300, 999, 9999],
+    hp: [210000, 280000, 688000, 1400000, 6000000, 1101600000],
+    attack: [1650, 2160, 3247, 7166, 19192, 10580686],
+    defense: [1100, 1300, 1500, 6250, 8063, 319884],
+    exp: [6, 15, 30, 30, 30, 30],
+    money: [67, 127, 219, 679, 2037, 10185],
+    lux: [40, 90, 145, 350, 1050, 1100],
+  },
+  198: { // Darkside
+    baseLv: [1, 35, 100, 300, 999, 9999],
+    hp: [105000, 420000, 344000, 700000, 6000000, 997542691],
+    attack: [1650, 2160, 3247, 7166, 19192, 8531392],
+    defense: [1100, 1300, 1500, 6250, 8063, 319884],
+    exp: [6, 6, 6, 6, 6, 6],
+    money: [25, 34, 45, 103, 309, 1545],
+    lux: [10, 10, 10, 10, 30, 150],
+  },
+  10213: { // Darkling
+    baseLv: [1, 35, 100, 300, 999, 9999],
+    hp: [8000, 21000, 26500, 70807, 467326, 36723670],
+    attack: [1450, 2115, 3132, 6559, 16548, 10376982],
+    defense: [950, 1150, 1350, 6200, 7991, 324829],
+    exp: [6, 15, 30, 30, 30, 30],
+    money: [67, 127, 219, 679, 2037, 10185],
+    lux: [40, 90, 145, 350, 1050, 1100],
+  },
+  213: { // Darkling
+    baseLv: [1, 35, 100, 300, 999, 9999],
+    hp: [5500, 13500, 19566, 66007, 396040, 33254746],
+    attack: [1350, 1755, 2614, 4758, 11596, 8367142],
+    defense: [950, 1150, 1350, 6200, 7991, 324829],
+    exp: [6, 6, 6, 6, 6, 6],
+    money: [19, 25, 34, 78, 234, 1170],
+    lux: [4, 4, 4, 4, 12, 60],
+  },
+};
 const PER_LEVEL = ['exp', 'money', 'raidPoint', 'lux', 'score'];
 
 // -> ids of the rows changed
@@ -41,6 +82,12 @@ function enemyOriginalFix(enemies) {
       Object.assign(e, Object.fromEntries(Object.entries(last).map(([k, v]) => [k, [...e[k].slice(0, 5), v]])));
       for (const k of PER_LEVEL) if (e[k]) e[k][5] = e[k][4];
     }
+    const row = ORIGINAL[e.enemyId];
+    if (row) {
+      e.validGrowth = 6;
+      for (const [k, v] of Object.entries(row)) e[k] = [...v];
+      if (e.score) e.score[5] = e.score[4];
+    }
     if (JSON.stringify(e) !== before) changed.push(e.enemyId);
   }
   return changed;
@@ -54,4 +101,4 @@ if (require.main === module) {
   console.log(`enemy-original-fix: ${n.length} rows${n.length ? ' (raise KHUX_REVISION)' : ''}`);
 }
 
-module.exports = { enemyOriginalFix, TOP_DEF, ROWS, LV9999 };
+module.exports = { enemyOriginalFix, TOP_DEF, ROWS, LV9999, ORIGINAL };

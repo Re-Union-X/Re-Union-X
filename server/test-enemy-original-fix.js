@@ -3,7 +3,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { enemyOriginalFix, TOP_DEF, ROWS, LV9999 } = require('./enemy-original-fix');
+const { enemyOriginalFix, TOP_DEF, ROWS, LV9999, ORIGINAL } = require('./enemy-original-fix');
 const row = (enemyId, defense) => ({ enemyId, validGrowth: 5, baseLv: [1, 35, 100, 300, 999], hp: [1, 2, 3, 4, 5, 0], defense, attack: [1, 2, 3, 4, 5, 0] });
 const rows = [row(10071, [1100, 1300, 1500, 7350, 36750, 0]), row(1023, [800, 1000, 1200, 9500, 35250, 0]), row(1, [1, 2, 3, 4, 20, 0])];
 assert.deepStrictEqual(enemyOriginalFix(rows), [10071, 1023]);
@@ -23,6 +23,17 @@ assert.deepStrictEqual(enemyOriginalFix(rows), [], 'idempotent');
   const hp = g.hp[4] + (g.hp[5] - g.hp[4]) * (1600 - 999) / 9000;
   assert.strictEqual(Math.ceil(hp / 20000 - 5), 551, `HP ${hp} at LV 1600`);
 }
+// I-565: Darkside and Darkling. The number under the bar in the original videos is HP / 20,000 - 5
+{
+  const base = { validGrowth: 5, baseLv: [1, 35, 100, 300, 999], hp: [1, 2, 3, 4, 5], attack: [1, 2, 3, 4, 5], defense: [1, 2, 3, 4, 5], exp: [1, 1, 1, 1, 1], money: [1, 1, 1, 1, 1], lux: [1, 1, 1, 1, 1], score: [1, 2, 3, 4, 5] };
+  const R = new Map([10198, 198, 10213, 213].map((enemyId) => [enemyId, { ...JSON.parse(JSON.stringify(base)), enemyId }]));
+  assert.deepStrictEqual(enemyOriginalFix([...R.values()]), [10198, 198, 10213, 213]);
+  assert.deepStrictEqual(enemyOriginalFix([...R.values()]), [], 'idempotent');
+  const at = (id, lv) => { const e = R.get(id), i = e.baseLv.findIndex((b) => b >= lv), a = e.baseLv[i - 1]; return e.hp[i - 1] + (e.hp[i] - e.hp[i - 1]) * (lv - a) / (e.baseLv[i] - a); };
+  for (const [id, lv, plus] of [[10198, 600, 164], [10198, 2150, 7301], [10198, 2500, 9432], [198, 400, 68], [198, 475, 97], [198, 2500, 8564]]) assert.strictEqual(Math.ceil(at(id, lv) / 20000 - 5), plus, `${id} at LV ${lv}`);
+  assert.ok(at(10213, 142) < 98577, 'the Darkling of Quest 547 falls to one hit of 98,577');
+  for (const e of R.values()) for (const k of ['baseLv', 'hp', 'attack', 'defense', 'exp', 'money', 'lux', 'score']) assert.strictEqual(e[k].length, 6, `${e.enemyId} ${k}`);
+}
 // the served master
 const f = path.join(__dirname, 'master_data', 'enemy.json');
 if (fs.existsSync(f)) {
@@ -37,6 +48,7 @@ if (fs.existsSync(f)) {
     for (const k of ['baseLv', 'exp', 'money', 'lux', 'score', ...Object.keys(r)]) assert.strictEqual(e[k].length, 6, `${id} ${k}`);
     for (const k of Object.keys(r)) assert.strictEqual(e[k][5], r[k]);
   }
+  for (const [id, r] of Object.entries(ORIGINAL)) for (const k of Object.keys(r)) assert.deepStrictEqual(m.get(Number(id))[k], r[k], `${id} ${k}`);
   for (const [id, r] of Object.entries(ROWS)) for (const k of Object.keys(r)) assert.deepStrictEqual(m.get(Number(id))[k].slice(0, 5), r[k], `${id} ${k}`);
 }
 console.log('test-enemy-original-fix: OK');

@@ -3640,4 +3640,25 @@ to the old groups.
 - Changes 23 event quests from LV 1100 to LV 4200, and the Gigas Shadow of eight High Score events above LV 999 (copies of the row; their
   points do not change). Up to LV 999 nothing changes (I-256).
 - `enemy-counters-2021.js` had skipped the row because its HP at LV 100 differs from the donated one (200,000 against 70,000: ours is right).
-- Other rows without values above LV 999 are not checked: Darkside 10198 and the enemies of three «Monthly Gem» quests (EV-0400).
+- The other rows without values above LV 999 are checked in I-565, below.
+
+## Darkside and Darkling (I-565, 31-12-2026)
+
+- The number under the bar is HP / 20,000 - 5, rounded up. Original videos against the rows:
+
+| Row | Level | Video | Donated table | Before |
+|---|---|---|---|---|
+| 10198 | 600 | «Legendary Challenge 5/5», 2017: +164 | +164 | +293 |
+| 10198 | 2150 | «Event Coins Galore: Advanced - 2/10»: +7301 | +7301 | about +1468 |
+| 10198 | 2500 | High Score Event: Sora & Simba, 2018: +9432 | +9432 | far lower |
+| 198 | 400 | FF Record Keeper Challenge, Round 16: +68 | +68 | +141 |
+| 198 | 475 | FF Record Keeper Challenge, Round 19: +97 | +97 | about +198 |
+| 198 | 2500 | High Score Event: Sora & Simba, 2018: +8564 | +8564 | far lower |
+
+- Rows 213 and 10213 (Darkling, story quests «Inside the Clock Tower»): the values were those of the Darklings (211) and of another boss.
+  Row 10213 is compared with the original video of Quest 547 (LV 142: no number, defeated by one hit of 98,577); row 213 has no footage and
+  follows the same table.
+- High Score events: five copies of the Darkside row follow it. In one of them the points of seven other enemies move by 0.01%, because the
+  total of the event is kept.
+- Nothing to change: the «Monthly Gem» enemies (EV-0400) and rows 80017, 81020, 89007 end at LV 999 in the donated table too, with the same
+  values. Row 20198 (another Darkside) differs from the donated one but no quest uses it.
