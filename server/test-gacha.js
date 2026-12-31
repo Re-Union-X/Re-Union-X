@@ -653,6 +653,23 @@ try {
   check(pl2.gacha.pinned === okb.rowId, 'pinnedBanner: il campo resta nel salvataggio');
   // stato
   check(JSON.stringify(g.stateOf(okb, { ...sctx, ...pc, pinnedRowId: okb.rowId })) === '{"key":"pinned","text":"📌 Kept in the Shop"}', 'stato pinned');
+  // I-561: a kept Draw Ticket banner waits while the season's own ticket Deals are listed (one payType 8 balance in the client)
+  {
+    const kt = { ...okb, payType: 8, currency: 'draw' }, hol = { ...okb, rowId: 'B0758', drawMedalTypeId: 10758, payType: 8, currency: 'holiday' };
+    const wx = { ...sctx, ...pc, pinnedRowId: kt.rowId, seasonal: [hol], seasonEnds: new Map([[10758, Date.UTC(2027, 0, 6, 23, 59, 59, 999)]]) };
+    check(g.pinWaitsUntil(kt, wx) === Date.UTC(2027, 0, 6, 23, 59, 59, 999), 'kept ticket banner: waits for the end of the season');
+    check(g.stateOf(kt, wx).key === 'pinned' && g.stateOf(kt, wx).text === '📌 Kept: in the Shop after January 6', `kept ticket banner: state ${g.stateOf(kt, wx).text}`);
+    check(/after January 6/.test(g.pinNote(kt, wx)) && /Holiday Draw Tickets/.test(g.pinNote(kt, wx)), 'kept ticket banner: the message says when and why');
+    // the catalog's «In the Shop now» filter leaves it out (it counts as «Unlocked, not in the Shop now»)
+    const waiting = g.catalogPage([kt], wx), kept = g.catalogPage([okb], { ...wx, pinnedRowId: okb.rowId });
+    check(/<div class="b pinned" [^>]*data-state="pinned"[^>]* data-wait="1"/.test(waiting) && !/<div class="b [^>]*data-wait/.test(kept), 'kept ticket banner: marked as waiting in the catalog');
+    const src = /var SHOW=.*/.exec(waiting)[0] + (/function shownAs.*/.exec(waiting) || ['function shownAs(r){return r.st;}'])[0];
+    const inNow = (r) => new Function('r', `${src};return !!SHOW.now[shownAs(r)];`)(r);
+    check(!inNow({ st: 'pinned', wait: true }) && inNow({ st: 'pinned', wait: false }) && inNow({ st: 'now' }), 'kept ticket banner: not in «In the Shop now»');
+    check(g.pinWaitsUntil(okb, wx) === null && g.pinNote(okb, wx) === null, 'kept Jewel banner: no wait');
+    check(g.pinWaitsUntil(kt, { ...wx, seasonal: [{ ...hol, payType: 1, currency: 'jewel' }] }) === null, 'season without ticket Deals: no wait');
+    check(g.pinWaitsUntil({ ...kt, currency: 'spooky' }, wx) === null, 'same seasonal wallet: no wait');
+  }
   check(g.stateOf(okb, { ...sctx, ...pc }).text === 'Not in the Shop now — can be kept in the Shop', 'stato later fissabile');
   check(g.stateOf(bad['prices [0]'], { ...sctx, ...pc }).text === 'Not in the Shop now', 'stato later non fissabile');
   // pagine

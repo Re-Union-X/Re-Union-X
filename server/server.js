@@ -2588,7 +2588,9 @@ function respondGachaPost(res, url) {
   }
   (player.gacha ||= {}).pinned = banner.rowId;
   savePlayer();
-  return json(200, { ok: true });
+  // I-561: kept, but the season's ticket Deals hold the one ticket balance of the Shop: the page says from when it shows
+  const now = storyCtx(), note = gacha.pinNote(banner, now);
+  return json(200, note ? { ok: true, note, state: gacha.pinnedText(banner, now) } : { ok: true });
 }
 
 // POST /union/change (azione 74, Other > Transfer Unions > OK > scelta della Union > OK), corpo

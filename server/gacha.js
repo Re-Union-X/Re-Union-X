@@ -16,7 +16,7 @@ const clock = require('./clock');
 const { DETAIL_KEEP } = require('./phone-css'); // the compact Keep / Remove of the detail pages on phones
 const cards = require('./detail-cards'); // section cards and colour roles of the detail pages
 const gd = require('./gacha-data');
-const { seasonOf, windowText } = require('./gacha-seasons');
+const { seasonOf, windowText, mmdd } = require('./gacha-seasons');
 const BOOST_PCT = gd.BOOST_SMALL_CHANCE * 100;
 const { SKILL_TABLES } = gd;
 
@@ -151,6 +151,26 @@ function pinnable(b, ctx) {
   // Anche le Free Deal giornaliere (decisione dell'utente 26-10): fissate o no, tutte insieme danno una sola estrazione al
   // giorno (isFreeDaily, VIP_FREE), quindi fissarne una dopo l'altra non ne aggiunge.
   return (b.end || '2099-12-31') < ctx.periodStart && (!isFreeLike(b) || isFreeDaily(b)) && !seasonOf(b);
+}
+// I-561: the Shop shows one payType 8 balance (shopBanners), and the season's Deals come before the kept banner: a kept Draw Ticket
+// banner is left out while the season lists Deals of another wallet. -> end of that season (real ms), null when it is not waiting.
+function pinWaitsUntil(b, ctx) {
+  if (b.payType !== 8) return null;
+  const other = (ctx?.seasonal || []).filter((s) => s.payType === 8 && walletKey(s.currency) !== walletKey(b.currency));
+  const ends = other.map((s) => ctx.seasonEnds?.get(s.drawMedalTypeId)).filter(Number.isFinite);
+  return ends.length ? Math.max(...ends) : null;
+}
+const WALLET_NAMES = { draw: 'Draw Tickets', holiday: 'Holiday Draw Tickets', spooky: 'Spooky Cookies', moogle: 'Moogle Points' };
+const seasonDay = (ms) => mmdd(new Date(ms).toISOString().slice(5, 10));
+function pinNote(b, ctx) {
+  const end = pinWaitsUntil(b, ctx);
+  if (end === null) return null;
+  const s = ctx.seasonal.find((x) => x.payType === 8 && walletKey(x.currency) !== walletKey(b.currency));
+  return `It comes to the Shop after ${seasonDay(end)}: the Shop shows one kind of ticket at a time, and now it is ${WALLET_NAMES[s.currency] || 'the seasonal ticket'}.`;
+}
+function pinnedText(b, ctx) {
+  const end = pinWaitsUntil(b, ctx);
+  return end === null ? '📌 Kept in the Shop' : `📌 Kept: in the Shop after ${seasonDay(end)}`;
 }
 // Il banner di player.gacha.pinned se e' ancora fissabile (altrimenti null; il campo resta nel salvataggio).
 function pinnedBanner(banners, player, ctx) {
@@ -559,7 +579,7 @@ function stateOf(b, ctx) {
     return { key: 'locked', text: `Unlocks after Story Quest ${b.unlockQuest}${b.unlockQuest > RESTORED_QUEST ? FUTURE : ''}` };
   }
   if (!ctx.sizes.has(b.lotCount)) return { key: 'size', text: 'This draw size is not available yet' };
-  if (ctx.pinnedRowId === b.rowId && pinnable(b, ctx)) return { key: 'pinned', text: '📌 Kept in the Shop' };
+  if (ctx.pinnedRowId === b.rowId && pinnable(b, ctx)) return { key: 'pinned', text: pinnedText(b, ctx) };
   if (ctx.shown?.has(b.drawMedalTypeId)) return { key: 'now', text: 'In the Shop now' };
   const back = ctx.returnWeeks?.get(b.drawMedalTypeId);
   if (back !== undefined) return { key: 'later', text: `In the Shop from ${mondayText(back)}` };
@@ -779,7 +799,7 @@ const PIN_JS = 'var KHUX_PIN={1:["Pinned!","Leave and re-enter the Shop to see i
   + 'function khuxSet(el,id,pinned){var p=el.getAttribute("data-k")==="pet"?"pet":"";el.setAttribute("data-pin",pinned?"/web/gacha/unpin"+p:"/web/gacha/pin"+p+"/"+id);el.setAttribute("data-on",pinned?"0":"1");el.innerHTML=pinned?"Remove from the Shop":"<img class=\\"ic\\" src=\\"/web/special/icon/pin.png\\" alt=\\"\\">Keep in the Shop";}'
   + 'function khuxSay(box,cls,head,sub){box.className=cls;box.innerHTML="";var b=document.createElement("div"),s=document.createElement("small");b.textContent=head;s.textContent=sub;box.appendChild(b);box.appendChild(s);box.style.display="block";if(box.scrollIntoView)box.scrollIntoView(false);}'
   + 'function khuxPin(el,box,onOk){var on=el.getAttribute("data-on")==="1",m=KHUX_PIN[on?1:0],x=new XMLHttpRequest();x.open("POST",el.getAttribute("data-pin"));'
-  + 'x.onload=function(){if(x.status===200){khuxSay(box,m[2],m[0],m[1]);if(onOk)onOk(on);}else khuxSay(box,"pinmsg err","Could not change the Shop","This banner cannot be kept.");};'
+  + 'x.onload=function(){if(x.status===200){var r={};try{r=JSON.parse(x.responseText)||{};}catch(e){}khuxSay(box,m[2],m[0],on&&r.note||m[1]);if(onOk)onOk(on,on&&r.state);}else khuxSay(box,"pinmsg err","Could not change the Shop","This banner cannot be kept.");};'
   + 'x.onerror=function(){khuxSay(box,"pinmsg err","Could not reach the server","Try again.");};x.send("");return false;}';
 // Pulsante dei Details (solo dal Catalog): dopo il POST sparisce e al suo posto compare il riquadro di conferma.
 function pinButton(banner, ctx) {
@@ -828,7 +848,7 @@ function detailPage(banner, ex, medalNames, ctx) {
   const vip = (banner.vipDraw ? `<p class="k">★ ${esc(VIP_DRAW_TEXT)}</p>` : '') + (isFreeDaily(banner) ? `<p class="k">★ ${esc(FREE_DAILY_TEXT)}</p>` : '');
   const back = ctx?.fromCatalog ? `<div class="bar"><a class="back" href="/web/gacha/catalog#c${banner.drawMedalTypeId}">BACK<span></span></a></div>` : '';
   return page(banner.name, `<img src="/web/gacha/img/${banner.drawMedalTypeId}.png" alt="">${head}${vip}`
-    + `<span class="s s-${st.key}">${esc(st.text)}</span>${st.key === 'later' ? `<div class="why later">${laterWhy(banner, ctx?.shopWeek, ctx)}</div>` : STATE_WHY[st.key] ? `<div class="why ${st.key}">${esc(STATE_WHY[st.key])}</div>` : ''}${pinButton(banner, ctx)}`
+    + `<span class="s s-${st.key}">${esc(st.text)}</span>${st.key === 'pinned' && pinNote(banner, ctx) ? `<div class="why later">${esc(pinNote(banner, ctx))}</div>` : st.key === 'later' ? `<div class="why later">${laterWhy(banner, ctx?.shopWeek, ctx)}</div>` : STATE_WHY[st.key] ? `<div class="why ${st.key}">${esc(STATE_WHY[st.key])}</div>` : ''}${pinButton(banner, ctx)}`
     // the sections as cards (detail-cards.js, user 26-11; a heading inside the notice box stays where it is)
     + cards.cardSections(`<h2>Campaign Period</h2><p>Original banner: ${cards.cyan(dates(banner))}.</p>${gtext ? `<h2>Deal Details</h2><p>${gtext}</p>` : ''}`)
     + `${cards.cardSections(`${ctx?.noticeSection || ''}${rates}`)}${back}<style>${cards.CARD_CSS}${cards.KEEP_BTN_CSS}</style>`, back ? 'hb' : '');
@@ -977,10 +997,11 @@ const CATALOG_CSS = 'img.ic{display:inline-block;width:1.3em;height:1.3em;max-wi
 const CATALOG_JS = `(function(){
 var Y=__YEARS__,LAB={pay:__PAY__,show:__SHOW__,kind:__KIND__,gives:__GIVES__};
 var SHOW={now:{now:1,pinned:1},unl:{later:1,size:1},lock:{locked:1}};
+function shownAs(r){return r.st==='pinned'&&r.wait?'later':r.st;}
 var HINT='Shows the banners where this Medal can be drawn.',KEY='khuxCatalog';
 function $(id){return document.getElementById(id);}
 function attr(el,a){return el&&el.getAttribute?el.getAttribute(a):null;}
-var rows=[].map.call(document.querySelectorAll('.cat .b'),function(el){return {el:el,id:el.id.slice(1),y:attr(el,'data-year'),pay:attr(el,'data-pay'),vip:attr(el,'data-vip')==='1',free:attr(el,'data-free')==='1',coin:attr(el,'data-coin')==='1',st:attr(el,'data-state'),kind:attr(el,'data-kind')||'medal'};});
+var rows=[].map.call(document.querySelectorAll('.cat .b'),function(el){return {el:el,id:el.id.slice(1),y:attr(el,'data-year'),pay:attr(el,'data-pay'),vip:attr(el,'data-vip')==='1',free:attr(el,'data-free')==='1',coin:attr(el,'data-coin')==='1',st:attr(el,'data-state'),wait:attr(el,'data-wait')==='1',kind:attr(el,'data-kind')||'medal'};});
 var cur={y:'all',kind:'all',pay:'all',gives:'all',show:'all',q:'',ids:null},dr=null,cache={},timer=null,xhr=null,busy=false,err=false;
 function copy(s){return {y:s.y,kind:s.kind,pay:s.pay,gives:s.gives,show:s.show,q:s.q,ids:s.ids};}
 function match(r,s,anyYear){
@@ -988,7 +1009,7 @@ if(!anyYear&&s.y!=='all'&&r.y!==s.y)return false;
 if(s.kind!=='all'&&r.kind!==s.kind)return false;
 if(s.pay==='vip'?!r.vip:s.pay==='free'?!r.free:(s.pay!=='all'&&r.pay!==s.pay))return false;
 if(s.gives==='vipcoin'&&!r.coin)return false;
-if(s.show!=='all'&&!SHOW[s.show][r.st])return false;
+if(s.show!=='all'&&!SHOW[s.show][shownAs(r)])return false;
 return !s.q||!s.ids||!!s.ids[r.id];}
 function count(s){var n=0;for(var i=0;i<rows.length;i++)if(match(rows[i],s))n++;return n;}
 function nf(s){return (s.kind!=='all'?1:0)+(s.pay!=='all'?1:0)+(s.gives!=='all'?1:0)+(s.show!=='all'?1:0)+(s.q?1:0);}
@@ -1043,10 +1064,10 @@ function boxOf(b){return b.parentNode.querySelector('.pinmsg');}
 function setSt(r,key,text){r.st=key;r.el.className='b '+key;var s=r.el.querySelector('.s');s.className='s s-'+key;s.textContent=text;}
 function later(b){setSt(rowOf(attr(b,'data-id')),'later','Not in the Shop now \u2014 can be kept in the Shop');khuxSet(b,attr(b,'data-id'),false);}
 [].forEach.call(document.querySelectorAll('.cat .pk'),function(b){if(rowOf(attr(b,'data-id')).st==='pinned')K[kd(b)]=b;
-b.onclick=function(){return khuxPin(b,boxOf(b),function(on){
+b.onclick=function(){return khuxPin(b,boxOf(b),function(on,st){
 if(last&&last!==b){last.style.display='';boxOf(last).style.display='none';}
 var kp=K[kd(b)];if(on){if(kp&&kp!==b){later(kp);kp.style.display='';boxOf(kp).style.display='none';}
-setSt(rowOf(attr(b,'data-id')),'pinned','\uD83D\uDCCC Kept in the Shop');khuxSet(b,attr(b,'data-id'),true);K[kd(b)]=b;}
+setSt(rowOf(attr(b,'data-id')),'pinned',st||'\uD83D\uDCCC Kept in the Shop');rowOf(attr(b,'data-id')).wait=!!st;khuxSet(b,attr(b,'data-id'),true);K[kd(b)]=b;}
 else{later(b);if(kp===b)K[kd(b)]=null;}
 b.style.display='none';last=b;render();});};});
 try{var s=null;if(/^#c/.test(location.hash))s=JSON.parse(sessionStorage.getItem(KEY)||'null');else sessionStorage.removeItem(KEY);if(s&&/^(all|[0-5])$/.test(s.y)&&document.querySelector('.tab[data-y="'+s.y+'"]')){cur.y=s.y;cur.kind=LAB.kind[s.kind]?s.kind:'all';cur.pay=LAB.pay[s.pay]?s.pay:'all';cur.gives=LAB.gives[s.gives]?s.gives:'all';cur.show=LAB.show[s.show]?s.show:'all';
@@ -1081,7 +1102,7 @@ function catalogPage(banners, ctx) {
     const st = stateOf(b, ctx), y = gameYearOf(b.start), pay = payGroupOf(b), href = `/web/gacha/detail/${b.drawMedalTypeId}?from=catalog`;
     perYear[y]++;
     const pk = pinnable(b, ctx) ? (() => { const on = st.key !== 'pinned'; return `<div class="pkw"><button type="button" class="pk" data-id="${b.drawMedalTypeId}" data-pin="${on ? `/web/gacha/pin/${b.drawMedalTypeId}` : '/web/gacha/unpin'}" data-on="${on ? 1 : 0}">${on ? `${cards.KEEP_LABEL_ICON}Keep in the Shop` : 'Remove from the Shop'}</button><div class="pinmsg"></div></div>`; })() : '';
-    return `<div class="b ${st.key}" id="c${b.drawMedalTypeId}" data-year="${y}" data-pay="${pay}" data-vip="${isVip(b) ? 1 : 0}" data-free="${isFreeDaily(b) ? 1 : 0}" data-coin="${vipCoinsOf(b) ? 1 : 0}" data-state="${st.key}" data-kind="medal" data-href="${href}">`
+    return `<div class="b ${st.key}" id="c${b.drawMedalTypeId}" data-year="${y}" data-pay="${pay}" data-vip="${isVip(b) ? 1 : 0}" data-free="${isFreeDaily(b) ? 1 : 0}" data-coin="${vipCoinsOf(b) ? 1 : 0}" data-state="${st.key}" data-kind="medal"${st.key === 'pinned' && pinWaitsUntil(b, ctx) !== null ? ' data-wait="1"' : ''} data-href="${href}">`
       + `<a class="im" href="${href}"><img loading="lazy" width="640" height="140" src="/web/gacha/img/${b.drawMedalTypeId}.png" alt=""></a>`
       + `<div class="info"><a class="nm" href="${href}">${esc(b.name)}</a><div class="n">${esc(niceRange(b))}</div>`
       + `${priceLine(b) ? `<div class="pay">${pay === 'seasonal' ? `${payIcon(b.currency)} ` : PAY_ICON[pay] || ''}${priceLine(b)}</div>` : ''}<span class="s s-${st.key}">${esc(st.text)}</span>${pk}</div></div>`;
@@ -1130,6 +1151,6 @@ function vipCoinsOf(banner) {
 module.exports = { spanDays, vipCoinsOf,
   shopReturnWeeks, KIND_OPTS, niceRange, PAY_ICON, SEASONAL_ICON_KEYS, imgStyleOf, TICKET_LABEL_STYLE, MEDAL_GALLERY_HREF,
   KEPT_STYLE, CATALOG_PLATE_STYLE, CATALOG_PAY_TYPE, PAY_ICON_KEYS, page, PIN_JS, esc,
-  TUTORIAL_BANNER, tutorialOpen, tutorialRow, SHOP_MAX, WALLET, withTicketDraws, shopLeaveWeeks, TICKET_CURRENCIES, ticketCurrency, walletKey, addTickets, ticketsOf, walletName, balance, priceFor, drawable, ticketUnlockQuest, shopBanners, listedCurrency, catalogRow, catalogPlate,
+  TUTORIAL_BANNER, tutorialOpen, tutorialRow, SHOP_MAX, WALLET, withTicketDraws, shopLeaveWeeks, TICKET_CURRENCIES, ticketCurrency, walletKey, addTickets, ticketsOf, walletName, balance, priceFor, drawable, ticketUnlockQuest, shopBanners, pinWaitsUntil, pinNote, pinnedText, listedCurrency, catalogRow, catalogPlate,
   dayLeft, drawsLeft, gachaListData, warrantFields, guardWarrant, warrantDedupe, warrantStripBytes, WARRANT_LIST_MAX, WARRANT_HARD_MAX, checkDraw, payDraw, drawState, drawEffect, giftOf, drawResultFields, detailPage, oddsPage, catalogPage, gameYearOf, GAME_YEARS, hereYear, hereMark, hereRow, HERE_CSS, payGroupOf, isVip, medalSearch, stateOf, RESTORED_QUEST, isFreeLike, isFreeDaily, pinnable, pinnedBanner,
 };
