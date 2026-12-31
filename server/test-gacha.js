@@ -1184,6 +1184,24 @@ try {
     check(Math.abs(pc(5) - 50) < 3 && Math.abs(pc(6) - 40) < 3 && Math.abs(pc(7) - 10) < 2 && page(b, ex).includes('which one was opened'),
       `I-421 ${rid}: ${pc(5).toFixed(1)}/${pc(6).toFixed(1)}/${pc(7).toFixed(1)} e nota`);
   }
+  // I-563: the picture tells the two kinds of guaranteed slot apart, as in all 11 original pages read: with «+» («KHIII Medal+») 6★ 50 /
+  // 7★ 50, without «+» («7★ x1», «Supernova Medal x1», «Get 1 of 10 SN medals») always 7★ (B0542, B0645: [Guaranteed A] 7★ 100%)
+  const EXACT7 = ['B0501', 'B0512', 'B0513', 'B0544', 'B0546', 'B0547', 'B0566', 'B0567', 'B0568', 'B0492', 'B0510', 'B0525', 'B0550', 'B0555',
+    'B0562', 'B0564', 'B0569', 'B0572', 'B0576', 'B0589', 'B0592', 'B0594', 'B0621', 'B0629'];
+  for (const rid of EXACT7) {
+    const b = cat.banners.find((x) => x.rowId === rid), ex = gd.expandPool(b, cat, b.start), names = new Set(b.guarantee.slots[0].names);
+    let bad = 0;
+    for (let k = 0; k < 300; k++) {
+      const m = ex.medalInfo.get(gd.rollDraw(b, ex, Math.random, { draws: 0, sinceFeatured: 0 }, {}).medalIds[0]);
+      if (m.rare !== 7 || !names.has(m.name)) bad++;
+    }
+    const o = gd.slotOdds(b, ex)[0];
+    check(!bad && o.length === 1 && o[0].rare === 7 && o[0].pct === 100, `I-563 ${rid}: guaranteed 7★, ${bad} of 300 draws without it, odds ${JSON.stringify(o)}`);
+  }
+  { // B0629 prints both: «New Enemy Medal x1» and «KHIII Medal+ x3»
+    const b = cat.banners.find((x) => x.rowId === 'B0629'), o = gd.slotOdds(b, gd.expandPool(b, cat, b.start));
+    check([1, 2, 3].every((i) => o[i].length === 2 && o[i].every((x) => x.pct === 50)), `I-563 B0629: the three Medal+ slots stay 50/50 ${JSON.stringify(o[1])}`);
+  }
 } catch (err) { errors.push(`I-421: eccezione ${err.stack}`); }
 
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ` + errors.join('\n  ')); process.exit(1); }
