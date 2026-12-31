@@ -132,6 +132,11 @@ if (external) try {
     const skillStages = entries.flatMap((e) => (e.stages || []).filter((s) => /^Skill EXP/.test(s.quest || '')).map((s) => s.stageId));
     assert.ok(skillStages.length >= 20, `skill quests: ${skillStages.length}`);
     for (const id of skillStages) assert.strictEqual(t.skillExpOf(id, 23), 1800, `stage ${id}`);
+    // I-560: the two VIP campaigns of 2016 are the same quest under the campaign's name
+    for (const id of [975010, 975030]) {
+      assert.ok(entries.some((e) => (e.stages || []).some((s) => s.stageId === id && /^VIP Skill Quests/.test(s.quest))), `stage ${id} is a VIP Skill Quest`);
+      assert.strictEqual(t.skillExpOf(id, 7), 1800, `VIP Skill Quest ${id}`);
+    }
     assert.strictEqual(t.skillExpOf(skillStages[0], 2500), 2500, 'a higher EXP is kept');
     assert.strictEqual(t.skillExpOf(1170, 14), 14, 'story quest unchanged');
     for (const bad of [NaN, undefined]) assert.ok(!(t.skillExpOf(1170, bad) > 0), 'no EXP stays none');

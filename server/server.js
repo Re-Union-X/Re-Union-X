@@ -3206,10 +3206,11 @@ function grantDeckSkillExp(gained) {
 // I-445: the Special quests made to level up skills («Skill EXP», «Skill EXP and EXP & Evolve & Munny Medals») gave a large skill
 // EXP through their target; those enemy rows are lost and our eggs give 1 each. Rebuilt value: the one original scale left, the
 // old «Skill EXP» quest of the master (Pretender 200 x 3 + target 1,200).
+// I-560: the two VIP campaigns of 2016 («VIP Skill Quests!», «VIP Skill Quests are Back!») are that quest under the campaign's name.
 const SKILL_QUEST_EXP = 1800;
 let skillQuestStages = null;
 function skillExpOf(stageId, exp) {
-  if (!skillQuestStages) skillQuestStages = new Set(specialIndex().entries.flatMap((e) => (e.stages || []).filter((s) => /^Skill EXP/.test(s.quest || '')).map((s) => s.stageId)));
+  if (!skillQuestStages) skillQuestStages = new Set(specialIndex().entries.flatMap((e) => (e.stages || []).filter((s) => /^(Skill EXP|VIP Skill Quests)/.test(s.quest || '')).map((s) => s.stageId)));
   return skillQuestStages.has(stageId) ? Math.max(SKILL_QUEST_EXP, Number(exp) || 0) : Number(exp);
 }
 
