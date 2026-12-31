@@ -2030,6 +2030,19 @@ function maxMedal() {
 // Lo stato HTTP si cambia con KHUX_CAMPAIGN_ERROR_STATUS (default 400; 503 al banco) senza toccare il codice.
 const CAMPAIGN_ERROR_TEXT = 'Jewels cannot be bought on this server.\nLocked Special quests open on their weekday,\n'
   + 'or every day with the Weekly Missions VIP.\nSee Notices for details.';
+// I-564: the game reads the VIP (GET /user/shop) only at the login and in the chain above (tried: it ignores userBenefits in
+// /gacha/list and /user/mission/list). The Special tab opens by itself (its
+// list comes from here), the VIP Draws of the Shop only after this tap, once the Shop is opened again: say so
+const CAMPAIGN_VIP_TEXT = 'Your Weekly Missions VIP is now active!\nLeave the Shop and come back:\n'
+  + 'the VIP Draws will be open.';
+let vipKnown = null, vipNews = false; // null = the login has not asked yet
+function vipNewLogin() { vipKnown = null; vipNews = false; }
+function respondUserShop(res) {
+  const userBenefits = vipBenefits(), on = userBenefits.length > 0;
+  if (vipKnown === false && on) vipNews = true;
+  vipKnown = on;
+  send(res, 200, { ret: ret(), userBenefits });
+}
 let campaignErrorAt = -Infinity;
 function respondShopCampaign(res, headers, statusOverride) {
   const retry = String((headers || {})['x-sqex-hole-retry'] === undefined ? '0' : headers['x-sqex-hole-retry']).trim();
@@ -2037,7 +2050,9 @@ function respondShopCampaign(res, headers, statusOverride) {
   if (retry === '0' && now - campaignErrorAt >= 10000) {
     campaignErrorAt = now;
     const code = statusOverride || Number(process.env.KHUX_CAMPAIGN_ERROR_STATUS) || 400;
-    return send(res, code, { ret: { ...ret(), error: CAMPAIGN_ERROR_TEXT }, cpType: 0, cpTitle: '' });
+    const error = vipNews ? CAMPAIGN_VIP_TEXT : CAMPAIGN_ERROR_TEXT;
+    vipNews = false;
+    return send(res, code, { ret: { ...ret(), error }, cpType: 0, cpTitle: '' });
   }
   return send(res, 200, { ret: ret(), cpType: 0, cpTitle: '' });
 }
@@ -7043,7 +7058,7 @@ function handler(scheme) {
       if (kind === 'resourceev') return respondResourceEv(res);
       if (kind === 'resourcefile') return respondResourceFile(req, res);
       if (kind === 'tutorialstatus') return respondTutorialStatus(res, entry.bodyDecoded);
-      if (kind === 'khuxlogin') return respondKhuxLogin(res);
+      if (kind === 'khuxlogin') { vipNewLogin(); return respondKhuxLogin(res); }
       if (kind === 'loginbonus') return respondLoginBonus(res);
       if (kind === 'usercreate') return respondUserCreate(res, entry.bodyDecoded);
       if (kind === 'userkeyblade') return respondUserKeyblade(res);
@@ -7252,7 +7267,7 @@ function handler(scheme) {
       // gioco (premi delle missioni), payStone = comprati (sempre 0)
       if (kind === 'userstone') return send(res, 200, { ret: ret(), userStone: { freeStone: player.freeStone || 0, payStone: 0 } });
       // GET /user/shop (azione 8): userBenefits[] {benefitId, endDatetime} = il benefit VIP guadagnato (vip-benefit.js)
-      if (kind === 'usershop') return send(res, 200, { ret: ret(), userBenefits: vipBenefits() });
+      if (kind === 'usershop') return respondUserShop(res);
       // Presents: GET /user/present (azione 20) e POST /user/present/receive (azione 49)
       if (kind === 'userpresent') return respondUserPresent(res);
       if (kind === 'presentreceive') return respondPresentReceive(res, entry.bodyDecoded);
@@ -7747,6 +7762,7 @@ module.exports._test = {
   respondGameCatalogWeb, gameCatalogEvents, gameCatalogCards, gameCatalogOn, eventsTabNow, respondCoinIcon, coinWallet, // server/test-game-catalog.js
   raidIndex, respondSphereCheck, respondSphereUpdate, userSphereAll, raidPageCtx, // server/test-raid-boards.js
   storyCtx, // server/test-raid-routes.js, server/test-raid-boards.js (the Shop week the raids follow)
+  respondUserShop, vipNewLogin, // server/test-shop-campaign.js (I-564)
   respondShopCampaign, // server/test-shop-campaign.js (Task 15)
   fileMd5, MD5_CACHE_FILE, // server/test-md5-cache.js (startup MD5 cache on disk)
   writeResourceState, noteGameAtHome, resourceFiles, resourceChain, resourcePlan, respondResource, // server/test-resource-state.js, test-resource-remote.js

@@ -1198,6 +1198,7 @@ const RAW_NOTICES = [
     body: ['The **VIP Draws** of the original Shop are back: 52 VIP versions of the deals from December 2018 to November 2019. A VIP Draw costs the same as the standard draw and adds the original VIP extras of its deal, such as a closer guarantee of the featured Medal or more Magic Mirrors. The **VIP Free Deals** (one free draw a day) need the VIP benefit too, as in the original.',
       'In the original game VIP Draws needed a **paid weekly pass**. Here nothing is sold: you get the **VIP benefit** by completing **all the Weekly Missions** of a week. It then lasts for the rest of that week and the whole next week {not original}.',
       'The Weekly Missions are party missions, as in the original: create or join a party (**Other › Party**) to take them on. They include Raid Bosses and Union Cross, which are both back (see their notices), so the VIP benefit can be earned; until you earn it, VIP Draws and the VIP Special Quests stay locked.',
+      'When you finish the last Weekly Mission the Special quests open at once, the VIP Draws do not: **tap the padlock** of a VIP Draw, then leave the Shop and come back (or start the game again).',
       'This rule is temporary and will be reviewed when the game balance is studied again.'] },
   // chat del party di un solo giocatore (I-210, routes-chat.js, stamp-table.js)
   { date: '10/25', tag: 'INFORMATION', title: 'Party Chat',

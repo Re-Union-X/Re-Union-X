@@ -39,6 +39,20 @@ const c = raw(t.respondShopCampaign, {});
 check(c.code === 400, 'absent header after 10 s -> 400 again');
 nowMs += 11000;
 check(raw(t.respondShopCampaign, { 'x-sqex-hole-retry': '0' }, 503).code === 503, 'configurable status');
+// I-564: a VIP earned while playing. The game reads /user/shop at the login and in this chain only, so the VIP Draws stay locked until
+// the Shop is opened again: the popup of the tap that brings the news says so, once; a VIP known since the login says nothing new
+const tap = () => { nowMs += 11000; raw(t.respondUserShop); return raw(t.respondShopCampaign, { 'x-sqex-hole-retry': '0' }).body.ret.error; };
+process.env.KHUX_VIP = '0';
+t.vipNewLogin(); raw(t.respondUserShop);
+check(tap() === TEXT, 'no VIP: usual text');
+process.env.KHUX_VIP = '1';
+const news = tap();
+check(/VIP is now active/.test(news) && /come back/.test(news) && news.split('\n').length <= 4 && news.split('\n').every((l) => l.length <= 46), `VIP just earned: ${news}`);
+check(tap() === TEXT, 'told once');
+process.env.KHUX_VIP = '0'; t.vipNewLogin(); raw(t.respondUserShop);
+process.env.KHUX_VIP = '1'; t.vipNewLogin(); raw(t.respondUserShop);
+check(tap() === TEXT, 'VIP known since the login: usual text');
+delete process.env.KHUX_VIP;
 try { fs.unlinkSync(SAVE); } catch { /* ok */ }
 if (errors.length) { console.error('FAIL:\n- ' + errors.join('\n- ')); process.exit(1); }
 console.log('test-shop-campaign: ok');
