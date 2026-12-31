@@ -131,6 +131,12 @@ function patch(masterDir, catalogFile, raidConfigFile = path.join(__dirname, 'ra
     const rowById = new Map(medals.concat(added).map((r) => [r.medalId, r]));
     // only the copies made here (id = variant digit x 10^6 + normal id): never a cut-in alias (make-cutin-alias.js, also groupId)
     const own = (r) => { const n = rowById.get(r.groupId); const v = n && mb.VARIANTS[`${r.attack - n.attack}:${r.defense - n.defense}`]; return v && r.medalId === v * 1000000 + n.medalId; };
+    // I-568: the original rare copies (id 1xxxxx) take the donor Cost too; their Evolve is left as it is
+    for (const r of medals) {
+      const n = allById.get(mb.origBoostedBase(r, allById));
+      const d = n && donor.get(`${mb.norm(r.name)}|${r.rare}|${r.attack - n.attack}:${r.defense - n.defense}`);
+      if (d && (r.cost !== d.cost || r.minCost !== d.minCost)) { r.cost = d.cost; r.minCost = d.minCost; dz.cost++; changed = true; }
+    }
     const queue = medals.concat(added).filter((r) => r.medalId >= 1000000 && r.groupId && own(r));
     while (queue.length) {
       const b = queue.shift(), n = rowById.get(b.groupId);
