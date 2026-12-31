@@ -62,6 +62,8 @@ October). Taps in [banco.md](banco.md#tocchi).
   equal); SN/SN+/SN++ with the same scheme `- n < 2`. None uses `displayId` as an image or table index; 1 falls in no
   badge interval (like 0). `medalId` is read as a 32-bit integer: the ids up to 3,301,993 are well below 2^31.
   Outcome: no blocker.
+  **Original rare copies (I-567, 31-12)**: the 17 rows 1xxxxx of the 1.1.3 client had the `displayId` of the normal Medal, so no BOOSTED
+  band; `make-boosted-medals.js` now gives them the boosted one, as the donated WW table does (1 on all 14 rows it holds).
   Other lookups by name that would see the boosted ones (to be filtered with `isBoosted` in the tasks that touch them):
   `make-limited-missions.js` (name -> row map at maximum rarity: the boosted one, at equal rarity and later, does not
   replace the normal one), `grant-all-medals.js` (would also give the boosted ones), album/Medal List in `server.js`.

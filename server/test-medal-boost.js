@@ -107,6 +107,20 @@ const orig = new Map([[X.medalId, X], [XR.medalId, XR]]);
 check(mb.origBoostedBase(XR, orig) === 31196 && mb.origBoostedBase(X, orig) === 0, 'rara originale: base');
 check(mb.origBoostedBase({ ...XR, name: 'Altro' }, orig) === 0, 'rara originale: nome diverso = no');
 check(mb.boostedIndex([X, { ...XR, groupId: 31196 }]).get('31196:1000:0') === 131196, 'indice: rara originale per differenza di STR');
+// I-567: the client shows the BOOSTED band by displayId; the 1.1.3 rows carried the one of the normal Medal, the donated WW table has 1
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'khux-boost-orig-')), f = path.join(dir, 'medal.json'), c = path.join(dir, 'cat.json');
+  const alias = { ...X, medalId: 131999, groupId: 31196, displayId: 31196 }; // a cut-in alias (same STR): not a boosted copy
+  fs.writeFileSync(f, JSON.stringify([{ ...X, displayId: 31196 }, { ...XR, displayId: 31196, groupId: 31196 }, alias]));
+  fs.writeFileSync(c, JSON.stringify({ ...cat, banners: [] }));
+  console.log = () => {};
+  let again;
+  try { patch(dir, c, null, ''); again = patch(dir, c, null, ''); } finally { console.log = log; }
+  const got = new Map(JSON.parse(fs.readFileSync(f, 'utf8')).map((r) => [r.medalId, r.displayId]));
+  check(got.get(131196) === 1 && got.get(31196) === 31196 && got.get(131999) === 31196, `original rare copy marked as boosted (${JSON.stringify([...got])})`);
+  check(again.regrouped === 0, 'original rare copies: nothing left at the second run');
+  fs.rmSync(dir, { recursive: true, force: true });
+}
 
 // Raid Board boosted medals (raid_config.json boards.boostedMedals, 2ac3b24): a +1,000 STR-only copy matched by name and rarity
 const tmpR = fs.mkdtempSync(path.join(os.tmpdir(), 'khux-boost-raid-'));

@@ -26,6 +26,8 @@ function boostedId(normalId, str, def) {
   return v * 1000000 + normalId;
 }
 
+// the displayId the client reads as «boosted» (BOOSTED band in the draw result, red LV plate)
+const boostedDisplay = (normal) => (BADGES.has(normal.displayId) ? normal.displayId + 1 : 1);
 const isBoosted = (row) => Boolean(row && row.groupId);
 
 // copia della normale: stesse immagini, nome, burst, guiltValue, addMax*, Evolve; cella propria (validPack 0)
@@ -38,7 +40,7 @@ function boostedRow(normal, str, def, donor = null) {
     attack: normal.attack + str, maxAttack: normal.maxAttack + str,
     defense: normal.defense + def, maxDefense: normal.maxDefense + def,
     cost: donor ? donor.cost : Math.max(0, normal.cost - cut), minCost: donor ? donor.minCost : Math.max(0, normal.minCost - cut),
-    displayId: BADGES.has(normal.displayId) ? normal.displayId + 1 : 1,
+    displayId: boostedDisplay(normal),
     groupId: normal.medalId, validPack: 0,
   });
 }
@@ -141,5 +143,5 @@ function supernovaRoots(rows) {
   return out;
 }
 
-module.exports = { VARIANTS, BADGES, norm, boostedId, isBoosted, boostedRow, boostedIndex, origBoostedBase, slotOf, resolveNames, resolveIds, tierMatch,
+module.exports = { VARIANTS, BADGES, norm, boostedId, boostedDisplay, isBoosted, boostedRow, boostedIndex, origBoostedBase, slotOf, resolveNames, resolveIds, tierMatch,
   supernovaRoots };

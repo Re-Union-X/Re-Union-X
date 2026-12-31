@@ -55,8 +55,11 @@ function patch(masterDir, catalogFile, raidConfigFile = path.join(__dirname, 'ra
   const allById = new Map(medals.map((r) => [r.medalId, r]));
   let regrouped = 0;
   for (const r of medals) {
-    const base = !r.groupId && mb.origBoostedBase(r, allById);
-    if (base) { r.groupId = base; regrouped++; }
+    const base = mb.origBoostedBase(r, allById);
+    if (!base) continue;
+    // I-567: and the boosted displayId, as in the donated WW table (the 1.1.3 rows have the one of the normal Medal: no BOOSTED band)
+    const displayId = mb.boostedDisplay(allById.get(base));
+    if (r.groupId !== base || r.displayId !== displayId) { r.groupId = base; r.displayId = displayId; regrouped++; }
   }
   const normals =medals.filter((r) => r.type === 1 && !mb.isBoosted(r) && r.medalId < 1000000);
   const byId = new Map(normals.map((r) => [r.medalId, r]));
