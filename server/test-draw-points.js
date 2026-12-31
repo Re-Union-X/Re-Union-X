@@ -142,6 +142,12 @@ quiet(() => { t.grantItem(37, 0, 2); t.grantItem(38, 0, 1); t.grantItem(39, 0, 3
   const after = new Set(album().map((m) => m.medalId));
   check([a, b, c].every((r) => after.has(r.medalId)), `Album: the evolved ${a.name} sold keeps its three ranks (${[a, b, c].map((r) => after.has(r.medalId))})`);
   check(c.sell !== a.sell && munny() - m0 === c.sell, `sale of an evolved Medal: ${munny() - m0} Munny instead of ${c.sell} (${a.sell} for the first rank)`);
+  // I-570: a boosted 6★ evolved when it still led to the normal 7★ keeps its 6★ rank (the Evolve now leads to the boosted 7★)
+  const x6 = rows.find((r) => r.rare === 6 && r.groupId && byId.get(r.evolveId)?.groupId && !after.has(r.groupId) && !after.has(byId.get(r.evolveId).groupId));
+  const x7 = byId.get(x6.evolveId).groupId, u2 = give(x6.medalId);
+  p.medalState[u2] = { ...(p.medalState[u2] || {}), medalId: x7, level: 1, exp: 0 };
+  const alb = new Set(album().map((m) => m.medalId));
+  check(alb.has(x6.groupId) && alb.has(x7), `Album: boosted ${x6.name} evolved into the normal 7★ keeps both ranks (${alb.has(x6.groupId)},${alb.has(x7)})`);
 }
 
 if (errors.length) { console.log(`ERRORI (${errors.length}):\n  ${errors.join('\n  ')}`); process.exit(1); }

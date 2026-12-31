@@ -119,7 +119,8 @@ check(mb.boostedIndex([X, { ...XR, groupId: 31196 }]).get('31196:1000:0') === 13
   const got = new Map(JSON.parse(fs.readFileSync(f, 'utf8')).map((r) => [r.medalId, r.displayId]));
   check(got.get(131196) === 1 && got.get(31196) === 31196 && got.get(131999) === 31196, `original rare copy marked as boosted (${JSON.stringify([...got])})`);
   check(again.regrouped === 0, 'original rare copies: nothing left at the second run');
-  // I-568: they take the Cost of the donor row too (SP Axel 141026, Illustrated Ventus 142046: 36 / 16); the Evolve stays ours
+  // I-568: they take the Cost of the donor row too (SP Axel 141026, Illustrated Ventus 142046: 36 / 16)
+  // I-570: and evolve into the boosted copy of our 7★, made when missing, as the donor row does (141026 -> 141027)
   const S = { ...X, medalId: 41026, name: 'SP Axel', displayId: 41026, type: 1, cost: 46, minCost: 26, validEvolve: 1, evolveId: 300549 };
   const SR = { ...S, medalId: 141026, attack: 6529 }, S7 = { ...S, medalId: 300549, rare: 7, attack: 9000, validEvolve: 0, evolveId: 0 };
   const dn = path.join(dir, 'donor.json'), d7 = { ...S7, medalId: 41027 };
@@ -128,8 +129,10 @@ check(mb.boostedIndex([X, { ...XR, groupId: 31196 }]).get('31196:1000:0') === 13
   console.log = () => {};
   try { patch(dir, c, null, dn); again = patch(dir, c, null, dn); } finally { console.log = log; }
   const s = new Map(JSON.parse(fs.readFileSync(f, 'utf8')).map((r) => [r.medalId, [r.cost, r.minCost, r.evolveId].join()]));
-  check(s.get(141026) === '36,16,300549' && s.get(41026) === '46,26,300549' && s.size === 3, `original rare copy: donor Cost only (${JSON.stringify([...s])})`);
-  check(again.donor.cost === 0, 'original rare copies: Cost idempotent');
+  check(s.get(141026) === '36,16,1300549' && s.get(41026) === '46,26,300549' && s.size === 4, `original rare copy: donor Cost and boosted Evolve (${JSON.stringify([...s])})`);
+  const t7 = JSON.parse(fs.readFileSync(f, 'utf8')).find((r) => r.medalId === 1300549);
+  check(t7 && t7.attack === 10000 && t7.groupId === 300549 && t7.displayId === 1 && t7.cost === 46, `boosted 7★ of an original rare copy (${JSON.stringify(t7)})`);
+  check(again.donor.cost === 0 && again.donor.evolve === 0 && again.donor.made === 0, 'original rare copies: Cost and Evolve idempotent');
   // I-569: found by id and stats, the donor name may differ («Illustrated Aqua A»); other stats on the same id = another Medal, no change
   const cost = (over) => {
     fs.writeFileSync(f, JSON.stringify([S, SR, S7]));
@@ -139,6 +142,14 @@ check(mb.boostedIndex([X, { ...XR, groupId: 31196 }]).get('31196:1000:0') === 13
     return JSON.parse(fs.readFileSync(f, 'utf8')).find((r) => r.medalId === 141026).cost;
   };
   check(cost({}) === 36, 'original rare copy: donor Cost under another name');
+  check(!JSON.parse(fs.readFileSync(f, 'utf8')).some((r) => r.medalId > 1000000), 'no donor boosted 7★: normal Evolve kept');
+  { // the donor 7★ has other stats than ours: another Medal, normal Evolve kept
+    fs.writeFileSync(f, JSON.stringify([S, SR, S7]));
+    fs.writeFileSync(dn, JSON.stringify([S, { ...SR, evolveId: 141027 }, { ...d7, defense: 1 }, { ...d7, defense: 1, medalId: 141027, attack: 10000 }]));
+    console.log = () => {};
+    try { patch(dir, c, null, dn); } finally { console.log = log; }
+    check(JSON.parse(fs.readFileSync(f, 'utf8')).find((r) => r.medalId === 141026).evolveId === 300549, 'donor 7★ with other stats: normal Evolve kept');
+  }
   check(cost({ attack: 7000 }) === 46, 'original rare copy: other stats on the same id, Cost kept');
   fs.rmSync(dir, { recursive: true, force: true });
 }

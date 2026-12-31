@@ -4558,13 +4558,15 @@ function albumMedalList() {
   return all;
 }
 
-// The ranks an evolved Medal had before the present one (medalId now), from the one first obtained
+// The ranks an evolved Medal had before the present one (medalId now), from the one first obtained. I-570: a boosted 6★ evolved before
+// it led to the boosted 7★ is now its normal 7★ (groupId of the row the path reaches)
 function lowerRanks(m, now, rows) {
   if (!now || now === m.medalId) return [];
   const path = [];
   let id = m.medalId;
-  while (id && id !== now && !path.includes(id)) { path.push(id); id = rows.get(id)?.validEvolve ? rows.get(id).evolveId : 0; }
-  return id === now ? path.map((x) => ({ medalId: x, guiltFactor: x === m.medalId ? m.guiltFactor || 0 : 0 })) : [];
+  const reached = (x) => x === now || (x !== m.medalId && rows.get(x)?.groupId === now);
+  while (id && !reached(id) && !path.includes(id)) { path.push(id); id = rows.get(id)?.validEvolve ? rows.get(id).evolveId : 0; }
+  return id && reached(id) ? path.map((x) => ({ medalId: x, guiltFactor: x === m.medalId ? m.guiltFactor || 0 : 0 })) : [];
 }
 
 function noteAlbumSeen(m) {

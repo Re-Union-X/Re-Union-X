@@ -66,7 +66,10 @@ October). Taps in [banco.md](banco.md#tocchi).
   band; `make-boosted-medals.js` now gives them the boosted one, as the donated WW table does (1 on all 17 rows).
   Cost (I-568 / I-569, 31-12): taken from the donor row of the same id and stats, as the donor name may differ («Illustrated Aqua A»):
   SP Axel 141026, Illustrated Ventus 142046, Illustrated Aqua 143036 and Illustrated Terra 143056 are 36 / 16, the other 13 keep 46 / 26.
-  Evolve: in the donor table the 17 evolve into the boosted 7★, ours into the normal 7★ (not changed).
+  Evolve (I-570, 31-12): the 17 evolve into the +1,000 STR copy of their 7★, as in the donor table (131176 -> 131177, ours 1300444); ten
+  of these copies were missing (Organization XIII) and are made by `make-boosted-medals.js`, all 17 equal to the donor rows in STR, DEF,
+  Cost and slots. After it: `make-nova-rows.js`, `make-trait-groups.js`, `medal-level.js`, `make-cutin-alias.js` (+2 alias rows).
+  A Medal evolved before stays the normal 7★; `lowerRanks` (server.js) still finds its 6★ rank for the Album.
   Other lookups by name that would see the boosted ones (to be filtered with `isBoosted` in the tasks that touch them):
   `make-limited-missions.js` (name -> row map at maximum rarity: the boosted one, at equal rarity and later, does not
   replace the normal one), `grant-all-medals.js` (would also give the boosted ones), album/Medal List in `server.js`.
