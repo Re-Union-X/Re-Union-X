@@ -64,9 +64,9 @@ October). Taps in [banco.md](banco.md#tocchi).
   Outcome: no blocker.
   **Original rare copies (I-567, 31-12)**: the 17 rows 1xxxxx of the 1.1.3 client had the `displayId` of the normal Medal, so no BOOSTED
   band; `make-boosted-medals.js` now gives them the boosted one, as the donated WW table does (1 on all 17 rows).
-  Cost (I-568, 31-12): SP Axel 141026 and Illustrated Ventus 142046 take the donor 36 / 16 too; the other donor rows found by name keep
-  46 / 26. Still open: Illustrated Aqua 143036 and Illustrated Terra 143056 are 36 / 16 in the donor table under the names
-  «Illustrated Aqua A» / «Illustrated Terra A», so the name lookup does not find them (ours 46 / 26).
+  Cost (I-568 / I-569, 31-12): taken from the donor row of the same id and stats, as the donor name may differ («Illustrated Aqua A»):
+  SP Axel 141026, Illustrated Ventus 142046, Illustrated Aqua 143036 and Illustrated Terra 143056 are 36 / 16, the other 13 keep 46 / 26.
+  Evolve: in the donor table the 17 evolve into the boosted 7★, ours into the normal 7★ (not changed).
   Other lookups by name that would see the boosted ones (to be filtered with `isBoosted` in the tasks that touch them):
   `make-limited-missions.js` (name -> row map at maximum rarity: the boosted one, at equal rarity and later, does not
   replace the normal one), `grant-all-medals.js` (would also give the boosted ones), album/Medal List in `server.js`.

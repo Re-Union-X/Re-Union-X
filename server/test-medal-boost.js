@@ -130,6 +130,16 @@ check(mb.boostedIndex([X, { ...XR, groupId: 31196 }]).get('31196:1000:0') === 13
   const s = new Map(JSON.parse(fs.readFileSync(f, 'utf8')).map((r) => [r.medalId, [r.cost, r.minCost, r.evolveId].join()]));
   check(s.get(141026) === '36,16,300549' && s.get(41026) === '46,26,300549' && s.size === 3, `original rare copy: donor Cost only (${JSON.stringify([...s])})`);
   check(again.donor.cost === 0, 'original rare copies: Cost idempotent');
+  // I-569: found by id and stats, the donor name may differ («Illustrated Aqua A»); other stats on the same id = another Medal, no change
+  const cost = (over) => {
+    fs.writeFileSync(f, JSON.stringify([S, SR, S7]));
+    fs.writeFileSync(dn, JSON.stringify([S, { ...SR, name: 'SP Axel A', cost: 36, minCost: 16, ...over }]));
+    console.log = () => {};
+    try { patch(dir, c, null, dn); } finally { console.log = log; }
+    return JSON.parse(fs.readFileSync(f, 'utf8')).find((r) => r.medalId === 141026).cost;
+  };
+  check(cost({}) === 36, 'original rare copy: donor Cost under another name');
+  check(cost({ attack: 7000 }) === 46, 'original rare copy: other stats on the same id, Cost kept');
   fs.rmSync(dir, { recursive: true, force: true });
 }
 

@@ -34,7 +34,7 @@ function donorIndex(file) {
   const byId = new Map(rows.map((r) => [r.medalId, r]));
   const baseOf = (r) => { const n = r && byId.get(r.medalId - 100000); return n && n.name === r.name && n.rare === r.rare && r.attack > n.attack ? n : null; };
   const keyOf = (r, n) => `${mb.norm(r.name)}|${r.rare}|${r.attack - n.attack}:${r.defense - n.defense}`;
-  const out = new Map();
+  const out = Object.assign(new Map(), { byId });
   for (const r of rows) {
     const n = baseOf(r);
     if (!n || out.has(keyOf(r, n))) continue; // a repeated copy: the first row
@@ -131,11 +131,11 @@ function patch(masterDir, catalogFile, raidConfigFile = path.join(__dirname, 'ra
     const rowById = new Map(medals.concat(added).map((r) => [r.medalId, r]));
     // only the copies made here (id = variant digit x 10^6 + normal id): never a cut-in alias (make-cutin-alias.js, also groupId)
     const own = (r) => { const n = rowById.get(r.groupId); const v = n && mb.VARIANTS[`${r.attack - n.attack}:${r.defense - n.defense}`]; return v && r.medalId === v * 1000000 + n.medalId; };
-    // I-568: the original rare copies (id 1xxxxx) take the donor Cost too; their Evolve is left as it is
+    // I-568 / I-569: the original rare copies (id 1xxxxx) take the donor Cost too, from the row of the same id and stats (the donor
+    // name may differ: «Illustrated Aqua A»); their Evolve is left as it is
     for (const r of medals) {
-      const n = allById.get(mb.origBoostedBase(r, allById));
-      const d = n && donor.get(`${mb.norm(r.name)}|${r.rare}|${r.attack - n.attack}:${r.defense - n.defense}`);
-      if (d && (r.cost !== d.cost || r.minCost !== d.minCost)) { r.cost = d.cost; r.minCost = d.minCost; dz.cost++; changed = true; }
+      const d = mb.origBoostedBase(r, allById) && donor.byId.get(r.medalId);
+      if (d && d.rare === r.rare && d.attack === r.attack && d.defense === r.defense && (r.cost !== d.cost || r.minCost !== d.minCost)) { r.cost = d.cost; r.minCost = d.minCost; dz.cost++; changed = true; }
     }
     const queue = medals.concat(added).filter((r) => r.medalId >= 1000000 && r.groupId && own(r));
     while (queue.length) {
