@@ -55,6 +55,7 @@ const keys = Object.keys(r.petGachaBonus).sort().join();
 check(keys === ['addType', 'number', 'pet', 'userAvatarParts', 'userDecks', 'userKeybladeSubslots', 'userKeyblades', 'userMaterials', 'userMedals', 'userSkills', 'userTitles'].sort().join(), `petGachaBonus keys ${keys}`);
 // never a part already owned: own all of the pool but one
 for (const id of pool810) if (id !== pool810[5]) p.pet.parts[id] = '2021-03-01 00:00:00';
+delete p.pet.parts[pool810[5]];   // the random draw above may have given just this one (1 in 78)
 p.freeStone = 1000;
 r = call(t.respondPetDraw, { drawPetTypeId: 20810 });
 check(r.pet?.userPetParts?.[0]?.petPartsId === pool810[5], `last part of the pool (${r.pet?.userPetParts?.[0]?.petPartsId})`);
