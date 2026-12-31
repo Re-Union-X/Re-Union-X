@@ -678,7 +678,7 @@
   "challenge": ["EV-1103", "EV-1273"],
   "keybladeWar": ["EV-0941"]
  },
- "boardArtNote": "Event Board card pictures (img/sphere_incentive/<sphereBoardId>.png, user 14-11): donor board id -> jp = the JP 4.3.1 card with the same picture (identical to the khuxwiki card picture, or to the card seen on the khuxwiki screenshot of the worldwide board when the two differ: the 2019-12 boards); loc = no JP card: the khuxwiki card picture (Cherub) or the card cut from that screenshot (label boardArt), private files in --loc. make-events.js writes game_data/event_board_art.tsv, imported by build-resources.ps1.",
+ "boardArtNote": "Event Board card pictures (img/sphere_incentive/<sphereBoardId>.png, user 14-11): donor board id -> jp = the JP 4.3.1 card with the same picture (identical to the khuxwiki card picture, or to the card seen on the khuxwiki screenshot of the worldwide board when the two differ: the 2019-12 boards); loc = no JP card: the khuxwiki card picture or, with «screenshot», the card cut from that screenshot by recon/tools/event_board_screens.py (label boardArt), private files in --loc. make-events.js writes game_data/event_board_art.tsv, imported by build-resources.ps1.",
  "boardArt": {
   "2300003": {
    "jp": "img/sphere_incentive/2300003.png"
@@ -894,11 +894,13 @@
   },
   "2310079": {
    "loc": "img/sphere_incentive_ev/2310079.png",
-   "from": "wiki card picture"
+   "from": "board screenshot",
+   "screenshot": "Event Board - Cherub (Male) KHUX.png"
   },
   "2310080": {
    "loc": "img/sphere_incentive_ev/2310080.png",
-   "from": "wiki card picture"
+   "from": "board screenshot",
+   "screenshot": "Event Board - Cherub (Female) KHUX.png"
   },
   "2310081": {
    "jp": "img/sphere_incentive/2300177.png"

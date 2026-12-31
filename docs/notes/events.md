@@ -1358,6 +1358,9 @@ ids; Roboloid has none of them; the worldwide resources we hold do not carry the
 - 83 boards (69 served): 79 JP 4.3.1 originals (34 identical to the wiki card, 37 the same picture with the JP glow, checked one by
   one at full size, 8 found from the board screenshot), 2 khuxwiki cards (Cherub Male / Female: no JP card), 2 cut from the
   screenshot (Bad Guy Breaker Booster: the JP card has another drawing; Event Board 1 of October 2019: no JP card), label `boardArt`.
+- Cherub Male / Female (31-12-2026, I-566): the khuxwiki pictures were 187 x 335 and 188 x 327 and the game stretched them to the square
+  card. Now cut from the original board screenshots («screenshot» in `boardArt`, `recon/tools/event_board_screens.py`); `--check` of the
+  same tool stops the resource build when a private Event Board card is not 306 x 306.
 - The worldwide December 2019 boards show the emblem-only cards (JP 2300227-2300245: the 16 keyblades, then P/S/M); the wiki card
   pictures of those boards are the versions with the Cid / Huey-Dewey-Louie medals (other runs): the screenshot rules.
 - `event_config.json` `boardArt` (donor board id -> jp / loc), `event-boards.js` art, `make-events.js` writes
