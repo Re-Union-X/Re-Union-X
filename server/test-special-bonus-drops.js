@@ -1,6 +1,5 @@
 // I-446: «5★ Evolve Medals: Speed» gave 5 + 5 Medals, its 4★ quest 10 + 10 (half the enemies). User 22-12: more drops, same map.
-// The two reward rows of the series hold a second position (the same Medal x2) that only the 5★ quest drops: 15 + 15, as the 5★
-// quests of Power and Magic. The client shows the amounts of its reward table, so what is shown is what is paid.
+// The reward row of the 5★ quest gives 3 of its Medal: 30 in all, as the 5★ quests of Power and Magic. The client shows the amounts of its reward table, so what is shown is what is paid.
 //   node server/test-special-bonus-drops.js   (needs a master made after the change)
 'use strict';
 const assert = require('assert');
@@ -26,6 +25,11 @@ const only = (stageId, ids, n) => {
   assert.deepStrictEqual(Object.keys(p).map(Number), ids, `quest ${stageId}: ${JSON.stringify(p)}`);
   if (n) assert.equal(Object.values(p).reduce((a, b) => a + b, 0), n, `quest ${stageId}: amount`);
 };
+// 01-01-2027 (RedeemedRiku): one position per reward row, or the client lists the same Medal on two lines
+for (const stageId of [970550, 970551]) for (const e of t.STAGE_POI[stageId].enemies) {
+  const row = reward.get(e.reward);
+  if (row) assert.equal(new Set(row.type.map((ty, i) => `${ty}:${row.id[i]}`)).size, row.type.length, `quest ${stageId}: reward ${e.reward} lists an item twice`);
+}
 only(970551, [90105], 30); // 5★ Speed: as many as Power and Magic (I-446)
 only(970550, [90104], 20);
 only(970531, [90095], 30);

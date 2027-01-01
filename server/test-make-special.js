@@ -757,11 +757,11 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
   // disk (each built one: one evStage row); the VIP week versions are the other weekOf entries
   const adBuilt = all.index.entries.filter((e) => e.family === 'SQ08' && e.stageIds.length);
   const weeklyV = all.index.entries.filter((e) => e.weekOf && e.family !== 'SQ08');
-  check(all.evStageRows.length === 1 + live.length - 9 + adBuilt.length + 121 + 206, `real build: ${all.evStageRows.length} evStage rows (1 + ${live.length - 9} + ${adBuilt.length} Adamantite + 121 campaigns + 206 week versions)`);
+  check(all.evStageRows.length === 1 + live.length - 9 + adBuilt.length + 152 + 206, `real build: ${all.evStageRows.length} evStage rows (1 + ${live.length - 9} + ${adBuilt.length} Adamantite + 152 campaigns + 206 week versions)`);
   // the 120 WW week-limited VIP campaigns (Task 12)
   const sp = require('./special');
   const camps = all.index.entries.filter((e) => e.campaign && !e.weekOf);
-  check(camps.length === 121 && camps.map((e) => e.evStageId).sort((a, b) => a - b).every((id, i) => id === 7501 + i) && camps.every((e) => /^C\d+$/.test(e.key)), `real build: 121 campaigns 7501-7621 (120 of 30-10 + C22565 of Part 10d) (${camps.length})`);
+  check(camps.length === 152 && camps.map((e) => e.evStageId).sort((a, b) => a - b).every((id, i) => id === 7501 + i) && camps.every((e) => /^C\d+(-2)?$/.test(e.key)), `real build: 152 campaigns 7501-7652 (120 of 30-10, C22565 of Part 10d, 31 of I-582) (${camps.length})`);
   // final review: the frozen ids are the ones of the live index (server/game_data/special.json, read only)
   check(camps.every((e) => real.campaigns[e.key].evStageId === e.evStageId), 'real build: campaign ids not frozen in special_periods.json');
   const LIVE = path.join(__dirname, 'game_data', 'special.json');
@@ -810,7 +810,7 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
   // original part(s) (Elsa's Magic: graphics awaiting approval -> Moogle 6★ until its row exists)
   const pRows = JSON.parse(fs.readFileSync(path.join(__dirname, 'tables', 'petParts.json'), 'utf8'));
   const pName = new Map(pRows.map((r) => [r.petPartsId, r.name]));
-  const spiritQ = all.index.entries.filter((e) => /spirit/i.test(JSON.stringify(e)));
+  const spiritQ = all.index.entries.filter((e) => /spirit/i.test(JSON.stringify(e)) && e.key !== 'C60975'); // Terra Ornament A: the two avatar parts and the Spirit one
   const objs = (e) => e.stageIds.map((id) => all.stageRows.find((r) => r.stageId === id)).map((r) => r.submissionRewardType.map((t, i) => (t === 33 ? `S:${pName.get(r.submissionItemId[i])}` : `${t}:${r.submissionItemId[i]}`)));
   check(spiritQ.length === 22 && !spiritQ.some((e) => objs(e).flat().some((x) => x.startsWith('20:'))), `real build: 22 Spirit Part quests, no avatar part (${spiritQ.length})`);
   const wkParts = Object.fromEntries(weeklyV.filter((e) => e.weekOf === 'vip-spirit-part').map((e) => [e.key.split('@')[1], objs(e)[0].join('|')]));
@@ -936,6 +936,15 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
   }
   check(all.index.entries.flatMap((e) => e.stages).filter((st) => !kupoStages.has(st.stageId)).every((st) => st.dropRewardIds.every((id) => id < 979900)),
     'I-418: no quest but the Kupo and EXP Medals ones uses the questDrops block');
+  // I-582: every «VIP! Avatar Parts» page of khuxwiki is served in the week of its official notice: its objectives pay the parts, its map has
+  // the teams and the treasures of the page
+  const vap = all.index.entries.flatMap((e) => e.stages.filter((st) => st.quest === 'VIP! Avatar Parts').map((st) => [e, st]));
+  const payOf = (id) => { const r = all.stageRows.find((x) => x.stageId === id); return r.submissionRewardType.map((ty, i) => `${ty}:${r.submissionItemId[i]}`).join(' '); };
+  check(vap.length === 49 && vap.every(([, st]) => /^(20:\d+ ){1,3}|^20:\d+ 20:\d+ 20:\d+$/.test(`${payOf(st.stageId)} `)), `I-582: ${vap.length} VIP! Avatar Parts quests paying avatar parts`);
+  check(vap.every(([, st]) => { const m = all.maps.find((x) => x.stageId === st.stageId); return m.layoutSource && m.areas[0].chests >= 3 && m.targetWith.length + m.enemies.flat().length === (st.target === "Bag O' Jewels" ? 1 : 4); }), 'I-582: teams and treasures of the khuxwiki pages');
+  const choco = all.index.entries.find((e) => e.key === 'C62683');
+  check(choco && choco.campaign.start === '2020-02-10' && choco.campaign.end === '2020-02-16' && payOf(choco.stageIds[0]) === '20:209159 20:209160 3:90016', `I-582: Chocolate Key (${choco && payOf(choco.stageIds[0])})`);
+  check(payOf(all.index.entries.find((e) => e.key === 'C60975').stageIds[0]).includes('33:'), 'I-582: Terra Ornament A with its Spirit part');
   // every period (Task 7): stable ids of the period-4 entries, dates in the index, row counts
   check(['cid-mon', 'mog', 'evolve-legendary', 'skill-exp', 'vip-medal'].every((k) => all.index.entries.find((e) => e.key === k).stageIds[0]
     === 970000 + (real.entries.find((e) => e.key === k).evStageId - 7000) * 10), 'real build: period-4 stage ids unchanged');
@@ -945,7 +954,7 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
   check(all.maps.every((m) => m.targetReward > 0 && m.enemies.flat().every((x) => x.reward > 0)), 'real build: no Special map enemy on reward 0');
   check(all.maps.filter((m) => withDrops.has(m.stageId)).every((m) => m.targetReward !== 1 && (m.layoutSource || m.enemies.flat().every((x) => x.reward !== 1))), 'real build: no enemy on row 1 in a quest with drops');
   // I-505: with the teams of the khuxwiki page only as many enemies carry a Medal as the one-room map had (10-30, target included)
-  const laid = all.maps.filter((m) => m.layoutSource), carriers = (m) => 1 + [...m.enemies.flat(), ...m.targetWith].filter((x) => x.reward !== 1).length;
+  const laid = all.maps.filter((m) => m.layoutSource && withDrops.has(m.stageId)), carriers = (m) => 1 + [...m.enemies.flat(), ...m.targetWith].filter((x) => x.reward !== 1).length;
   check(laid.length === 11 && laid.every((m) => carriers(m) >= 10 && carriers(m) <= 30), `real build: Medals of the laid out quests ${laid.map((m) => `${m.stageId}:${carriers(m)}`)}`);
   check(all.stageRows.every((r) => r.stageId >= 970000 && r.stageId <= 979999) && new Set(all.stageRows.map((r) => r.stageId)).size === all.stageRows.length, 'real build: stage ids unique, in range');
   check(all.stageRows.every((r) => r.stageId < 980000 && ![95100, 95200].includes(r.stageId)), 'real build: no stage 95100 / 95200, all < 980000');
