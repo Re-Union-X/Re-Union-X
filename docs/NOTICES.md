@@ -997,7 +997,7 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - The original drop rows of this quest survive in the game data of 2016, more rows than enemy kinds, but which enemy of the lost map carried which row is not recorded. They are given to the enemies by level: the weakest enemies the first row, the target its own row, and the other rows, which pay more coins and medals, in turn to the stronger squads, the higher the level the higher the row. Our inference, not original data (ruling of 01-12-2026).
 
-- Our game data holds no version of an enemy of this quest made for its own run: the enemy at the strength of that run is lost. The quest uses the version made for a later run of the same event, a year later (October 2017 for the Last Halloween Challenge of October 2016), with the attribute the khuxwiki page gives it. Its strength may differ from the original. Chosen by the ruling of 30-11-2026, not confirmed.
+- The row of the Speed Swaying Spook of October 2016 is lost. An original video of the quest shows the two Speed enemies with the same level and HP as the Magic ones and resistant to Speed and Magic, so they use the October 2016 Magic version with the Speed attribute and those resistances. Attack and defence are those of the Magic version, not confirmed by the video.
 
 - One part of this quest's map is missing from the surviving Japanese files, which kept only one copy of the parts the game shared between quests. Two original parts of the same room fit its header (the same enemies, chests and target); the part of the nearer quest of the same event was used. Rebuilt, not original.
 
@@ -1139,7 +1139,7 @@ Their **Event Coins** go to **5 sets of Event Boards** of the original 2016 game
 
 In the original game **213 of these quests** could make a **raid boss** appear; no raid of those bosses with their strength of the time is served yet, so here they summon none.
 
-**Last Halloween Challenge**: two of its enemies survive only in the version of the October 2017 event, used here (not original).
+**Last Halloween Challenge**: the data of its two Speed enemies is lost; rebuilt from an original video, with the HP of the Magic ones (not original).
 
 The daily quests, the Gauntlet tiers and the quests that opened day by day are all open for the **whole event** (not original) (the original released them day by day).
 
@@ -1826,6 +1826,8 @@ Seasonal banners follow the **real calendar**, and you can keep one past banner.
 The first banner in the Shop, **Banner Catalog**, cannot be drawn: tap its **Details** to see the banners and the Medals they contain. Its price is shown in **Purchased Jewels**, which cannot be bought on this server, so its draw button is greyed out and does nothing, like a deal already used up (not original).
 
 Draws cost Jewels or Tickets earned in the game. **Draw Odds** shows the rates used by this restoration.
+
+Every **7★ Medal** you draw comes with all its dots and its **Special Attack Bonus** at the maximum, as in the original game. The 7★ Medals you already had were raised to the maximum too, once, so your **Nova** level may have gone up.
 
 Guarantees work as on the original banners: the yellow line under a banner counts down the draws left to its guaranteed Medal.
 
