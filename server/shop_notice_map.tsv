@@ -154,10 +154,9 @@ B0150	30708		high	notice audit 17-10
 B0151	30708		high	notice audit 17-10
 B0152	30935		high	notice audit 17-10
 B0153	31346		high	notice audit 17-10
-B0154	31346		low	notice audit 17-10
+B0154	31413		high	I-576: the KH II Cloud [EX] deal (was B0158)
 B0156	31349	31348	high	notice audit 17-10
 B0157	31354		high	notice audit 17-10
-B0158	31413		high	notice audit 17-10
 B0159	31600		high	notice audit 17-10
 B0160	31604		high	notice audit 17-10
 B0161	31604		high	notice audit 17-10
@@ -178,9 +177,8 @@ B0176	32518		high	notice audit 17-10
 B0177	32524		high	notice audit 17-10
 B0178	32524		high	notice audit 17-10
 B0179	32524		high	notice audit 17-10
-B0180	33003		low	notice audit 17-10
+B0180	33005		high	I-576: the Axel Art [EX] deal (was B0182)
 B0181	33003		high	notice audit 17-10
-B0182	33005		high	notice audit 17-10
 B0183	33012		high	notice audit 17-10
 B0184	33505		high	notice audit 17-10
 B0185	33499		high	notice audit 17-10

@@ -1134,3 +1134,9 @@ Those names now count too, only when a set of the banner holds the Medal; a set 
 the other banners are identical before and after. `make-boosted-medals.js` then adds the six boosted rows of Iago and Monstro
 (1300930, 1300931, 1300933, 1300935, 1310933, 1310935). Test on the full catalogue: every Medal of a banner's sets named by its
 dots or boosted text can be drawn at its start.
+
+## Falling Price Deals listed twice (I-576, 01-01-2027)
+
+- B0154 (KH II Cloud [EX], notice 31413, 21-24/08/2017) and B0180 (Axel Art [EX], notice 33005, 09-17/10/2017) had a second row built from
+  the notice (B0158, B0182): excluded. The kept rows take the dates of their notice and its guarantee, one Tier 4-5 Medal with 1-3 dots.
+- B0166 (HD Naminé, notice of 11-09-2017): one Tier 4 or higher Medal in each draw, as its notice says. Catalogue: 787 banners.

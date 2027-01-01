@@ -337,7 +337,7 @@ check(n_md == 1 and MD['sn++ - axel b'] == {'date': '2021-01-01', 'ids': [[30207
 WIKI = os.environ.get('KHUX_WIKI_JSON', m.DEFAULTS['wiki'])
 TSV = os.environ.get('KHUX_BANNERS_TSV', m.DEFAULTS['banners'])
 if os.path.exists(WIKI) and os.path.exists(TSV):
-    TIER_BANNERS = 185  # 27-11: -1 B0266, -1 B0339 (excluded duplicate of B0340); 24-11: +5 Top-Drawer «three times per day» variants of B0242 (Tier 6+ slot), drawable now; + B0267 (D3); audit delle garanzie, appendice A (178) + 5 frasi SAB del 2016 - 3 a lista dal notice (2c/G4) + B0204 (2c/G9)
+    TIER_BANNERS = 187  # I-576: +1 B0154 (Tier 4-5, notice 31413), +1 B0166 (Tier 4+); 27-11: -1 B0266, -1 B0339 (excluded duplicate of B0340); 24-11: +5 Top-Drawer «three times per day» variants of B0242 (Tier 6+ slot), drawable now; + B0267 (D3); audit delle garanzie, appendice A (178) + 5 frasi SAB del 2016 - 3 a lista dal notice (2c/G4) + B0204 (2c/G9)
     cat = m.build_catalog(m.default_inputs())
     bs = cat['banners']
     # I-498: the guaranteed 7★ of these Deals comes with its Special Attack Bonus at the maximum (their notices), the others do not
@@ -351,11 +351,11 @@ if os.path.exists(WIKI) and os.path.exists(TSV):
     check(trait['names'] == ['trait medal #28'], f'I-543: B0369 {trait}')
     text = next(b for b in bs if b['rowId'] == 'B0369')['guaranteesText']
     check('Trait Medal #28.' in text and '#26' not in text, f'I-543: text {text}')
-    check(len(bs) == 789, f'banner {len(bs)}')  # 2c: B0507 doppione di B0500 e B0125 di B0126, B0155 di B0153, B0339 di B0340, B0266 di B0267 (campo exclude); B0009 campagna di avatar board (user 23-11); 24-11: 13 notice rows of complete banners (exclude)
+    check(len(bs) == 787, f'banner {len(bs)}')  # I-576: -2, B0158 = B0154 and B0182 = B0180; 2c: B0507 doppione di B0500 e B0125 di B0126, B0155 di B0153, B0339 di B0340, B0266 di B0267 (campo exclude); B0009 campagna di avatar board (user 23-11); 24-11: 13 notice rows of complete banners (exclude)
     check(not any(b['rowId'] == 'B0009' for b in bs), 'B0009 Zootopia: avatar boards a 3000 Jewel, non un banner (exclude)')
     from collections import Counter
     t = Counter(b['type'] for b in bs)
-    check(t == Counter({'SN': 213, 'FEATURED': 162, 'FALLING': 128, 'SKILL': 69, 'DAILY': 64, 'SEVEN': 43, 'FREE': 33,
+    check(t == Counter({'SN': 213, 'FEATURED': 162, 'FALLING': 126, 'SKILL': 69, 'DAILY': 64, 'SEVEN': 43, 'FREE': 33,
                         'STANDARD': 21, 'T_TICKET': 21, 'ITEM': 18, 'T_POINTS': 7, 'BEGINNER': 5, 'T_EVOLVE': 5}), f'tipi {t}')
     # 85 = 78 della regola vecchia + i 7 banner della tranche 526-540 (12-01-2017 .. 08-02-2017, B0079-B0085),
     # che ora si sbloccano a 525; i 6 del lancio (B0001-B0006) passano da 200 a 0
@@ -476,7 +476,7 @@ if os.path.exists(WIKI) and os.path.exists(TSV):
     n_tier = sum(1 for b in live if any(s['kind'] == 'tier' for s in b['guarantee']['slots']))
     check(n_tier == TIER_BANNERS, f'banner con Tier {n_tier}')
     # 2c/G4 (19-10, banner_overrides.tsv campo «slot»/«boosted»): B0046/B0047 = le 10 Organizzazione XIII del notice
-    # 20865 (5 e 2 copie, versione rara +1000 STR «small»), B0154 = i 17 «recent Tier 5» del notice 31346, Tier
+    # 20865 (5 e 2 copie, versione rara +1000 STR «small»), Tier
     # massimo dal notice su B0120/B0139/B0141/B0146 (4-5) e B0170/B0181 (5-6); quindi 183 - 3 = 180
     org = ['xaldin a', 'saïx a', 'xigbar a', 'demyx a', 'luxord a', 'lexaeus a', 'marluxia a', 'larxene a', 'vexen a', 'zexion a']
     for r, n in (('B0046', 5), ('B0047', 2)):
@@ -487,10 +487,11 @@ if os.path.exists(WIKI) and os.path.exists(TSV):
     # nelle posizioni 6★ e 5★ (decisione dell'utente 19-10, dopo lo screenshot del banner)
     check(B['B0046']['rarityMix'] == [[6, 2], [5, 3], [3, 5]] and B['B0047']['rarityMix'] == [[6, 1], [5, 1], [3, 3]],
           'B0046/B0047 mix della grafica originale')
-    check(B['B0154']['guarantee']['slots'][0]['kind'] == 'list' and len(B['B0154']['guarantee']['slots'][0]['names']) == 17,
-          'B0154 17 recent Tier 5')
+    # I-576: the two Falling Price Deals of an [EX] Medal listed twice: the wiki row (pool, dots) with the dates of its own notice
+    check([(B[r]['start'], B[r]['end']) for r in ('B0154', 'B0180')] == [('2017-08-21', '2017-08-24'), ('2017-10-09', '2017-10-17')]
+          and 'B0158' not in B and 'B0182' not in B, 'I-576 Cloud [EX] / Axel Art [EX] once, notice dates')
     check(all((B[r]['guarantee']['slots'][0]['tierMin'], B[r]['guarantee']['slots'][0]['tierMax']) == t
-              for r, t in (('B0120', (4, 5)), ('B0139', (4, 5)), ('B0141', (4, 5)), ('B0146', (4, 5)), ('B0170', (5, 6)),
+              for r, t in (('B0154', (4, 5)), ('B0180', (4, 5)), ('B0120', (4, 5)), ('B0139', (4, 5)), ('B0141', (4, 5)), ('B0146', (4, 5)), ('B0170', (5, 6)),
                            ('B0181', (5, 6)))), 'Tier massimo dal notice (G4)')
     # 2c/G5 (19-10): «at least one of the new Medals» = riserva a lista sulla prima posizione 5★ (le due 6★ con 3 pallini
     # restano casuali), WoFF sulla 6★ x1 della grafica e pallini solo sulle altre due; date d'uscita dal notice
@@ -568,7 +569,7 @@ if os.path.exists(WIKI) and os.path.exists(TSV):
     # fix 1, punto 6: date dal notice -> fine originale, fonte in datesSource
     check(all(B[r]['endSource'] == 'original' and B[r]['end'] == '2017-12-04' and 'notice 34475' in B[r]['datesSource']
               for r in ('B0199', 'B0200', 'B0201', 'B0202', 'B0203')), 'B0199-B0203 fine originale dal notice')
-    check(sum(1 for b in bs if b['datesSource']) == 12, 'datesSource solo per le date lette dai notice')  # + B0704-B0706 (2c), B0811-B0812 (fine del servizio, 03-11), B0087-B0088 (notice 26296, d35b1c6, 06-11)
+    check(sum(1 for b in bs if b['datesSource']) == 14, 'datesSource solo per le date lette dai notice')  # + B0704-B0706 (2c), B0811-B0812 (fine del servizio, 03-11), B0087-B0088 (notice 26296, d35b1c6, 06-11)
     # fix 1, punto 8: senza stella scritta, pityStar = stella dello slot finale
     import banner_guarantees as _bgm  # `bg` qui sopra e' una garanzia
     PITY_OV = {o['row_id'] for o in m.default_inputs()['overrides'] if o.get('field') == 'pity'}  # stella dal notice
@@ -594,7 +595,7 @@ if os.path.exists(WIKI) and os.path.exists(TSV):
     check('B0310' not in B, 'B0310: duplicate of B0306-B0308, excluded')
     check({'on': {'slots': [0]}, 'dots': [1, 3], 'guilt': None} in B['B0131']['enhance']['preset'], f"B0131 {B['B0131']['enhance']}")
     check({'on': {'names': ['hd terra [ex]']}, 'dots': 5, 'guilt': None} in B['B0243']['enhance']['preset'], f"B0243 {B['B0243']['enhance']}")
-    check(B['B0166']['enhance']['preset'] == [{'on': {'names': ['hd naminé']}, 'dots': 3, 'guilt': None}], f"B0166 {B['B0166']['enhance']}")
+    check(B['B0166']['enhance']['preset'] == [{'on': {'names': ['hd naminé']}, 'dots': 3, 'guilt': None}, {'on': {'slots': [0]}, 'dots': [1, 3], 'guilt': None}], f"B0166 {B['B0166']['enhance']}")
     check(B['B0104']['enhance']['boosted'] == [{'on': {'names': ['dark riku', 'world of chaos']}, 'str': 1000, 'def': 1000, 'chance': 'small'}],
           f"B0104 {B['B0104']['enhance']['boosted']}")
     check(any(x['str'] == 2000 and x['def'] == 2000 and x['on'] == {'names': ['sn - blitz form sora']} for x in B['B0514']['enhance']['boosted']), 'B0514 2000')

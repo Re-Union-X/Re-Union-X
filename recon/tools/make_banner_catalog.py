@@ -925,7 +925,7 @@ def apply_enhance_overrides(enh, ov_row):
 def apply_slot_override(g, ov_row):
     """2c/G4: riserva di uno slot dal notice (campo «slot» di banner_overrides.tsv), prima della risoluzione dei nomi.
     «0:tier=5-6» -> Tier minimo e massimo dello slot 0 (B0170: «one Tier 5 or Tier 6 Medal»); «0:names=a|b|c» ->
-    lo slot 0 diventa una lista di quei nomi (B0154: i 17 «recent Tier 5» del notice 31346; B0046/B0047: le 10
+    lo slot 0 diventa una lista di quei nomi (B0046/B0047: le 10
     Organizzazione XIII del notice 20865). Lo slot deve esistere: un override senza bersaglio e' un errore."""
     v = ((ov_row or {}).get('slot') or '').strip()
     if not v:

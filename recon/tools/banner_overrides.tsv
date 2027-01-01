@@ -5,13 +5,7 @@ B0036	rarity_mix	5★:1	notice 19884 (5 Medals, una 5★ garantita; le altre non
 B0153	price	1st: 3000 2nd: 2500 3rd: 2200 4th: 2000 5th: 1900	notice 31346
 B0153	draw_size	x10	notice 31346
 B0153	rarity_mix	6★:1 5★:9	TSV B0155 (serie gemella, rarity_mix 6★:1 5★:9); prezzo e dimensione: notice 31346
-B0158	price	1st: 3000 2nd: 2500 3rd: 2200 4th: 2000 5th: 1900	notice 31413
-B0158	draw_size	x10	notice 31413
-B0158	rarity_mix	6★:1 5★:9	TSV B0154 (serie gemella, rarity_mix 6★:1 5★:9); prezzo e dimensione: notice 31413
 B0166	draw_size	x10	notice 32026
-B0182	price	1st: 3000 2nd: 2500 3rd: 2200 4th: 2000 5th: 1900	notice 33005
-B0182	draw_size	x10	notice 33005
-B0182	rarity_mix	6★:1 5★:9	TSV B0180 (serie gemella, rarity_mix 6★:1 5★:9); prezzo e dimensione: notice 33005
 B0204	price	1st: 3000 2nd: 2500 3rd: 2200 4th: 2000 5th: 1900	notice 34471
 B0204	draw_size	x10	notice 34471
 B0204	rarity_mix	6★:1 5★:9	TSV B0212 (serie gemella, rarity_mix 6★:1 5★:9); prezzo e dimensione: notice 34471
@@ -73,7 +67,6 @@ B0120	slot	0:tier=4-5	notice 28243 ([notice text kept locally])
 B0139	slot	0:tier=4-5	notice 29799 ([notice text kept locally])
 B0141	slot	0:tier=4-5	notice 30123 ([notice text kept locally])
 B0146	slot	0:tier=4-5	notice 30707 ([notice text kept locally])
-B0154	slot	0:names=illustrated kh ii kairi|illustrated kh ii sora|illustrated roxas|hd naminé|key art #6|key art #7|kh 0.2 aqua|kh 0.2 king mickey a|key art #8|maleficent (dragon)|terra-xehanort a|kh 0.2 riku|sp vanitas|illustrated terra b|kh 0.2 kairi|hd ventus|sp ansem	notice 31346 ([notice text kept locally]; i 17 nomi dell elenco [notice text kept locally] dello stesso notice, chiavi del catalogo)
 B0170	slot	0:tier=5-6	notice 32512 ([notice text kept locally])
 B0181	slot	0:tier=5-6	notice 33003 ([notice text kept locally])
 B0066	slot	new@2x1/5:names=isa|lea|xion a|hd sora	notice 23113 ([notice text kept locally]; le due 6★ con 3 pallini sono casuali, [notice text kept locally]: la garanzia sta sulla prima posizione 5★, dove HD Sora (solo 6★) non entra); grafica 6★ x2 + 5★ x8
@@ -2024,3 +2017,13 @@ B0402	preset	slots=0;dots=max;guilt=max	notice 45999 ([notice text kept locally]
 B0403	preset	slots=0;dots=max;guilt=max	notice 46000 ([notice text kept locally]): the guaranteed 7★ Medal has its Special Attack Bonus at the maximum (I-498)
 B0373	max_skill	pity;skills=attack boost vi max|defense boost i max|defense boost ii max|defense boost iii max|atk b v max & ga 1|atk b v max & lux+|triple threat ii	notice 43549: also the Prime - Riku VS Roxas guaranteed within 5 draws (I-498)
 B0369	slot	1:trait=28	notice 43031 ([notice text kept locally]): the Trait Medal #28 (Prime - Roxas & Xion), the wiki row says #26 (I-543)
+B0154	start_pt	2017-08-21	notice 31413 (KH II Cloud [EX] Falling Price Deal, Aug. 21 - 24, 2017); the wiki row has the week of the August Falling Price Deal (B0153) (I-576)
+B0154	end_pt	2017-08-24	notice 31413 (I-576)
+B0154	slot	0:tier=4-5	notice 31413 (one Tier 4 or 5 Medal with 1 to 3 dots per draw) (I-576)
+B0158	exclude	duplicate	notice 31413 = B0154, which carries the pool, the dots and the boosted version; B0158 is the row without details (I-576)
+B0180	start_pt	2017-10-09	notice 33005 (Axel Art [EX] Falling Price Deal, Oct. 9 - 17, 2017); the wiki row has the week of King's Roar (notice 33003, B0181) (I-576)
+B0180	end_pt	2017-10-17	notice 33005 (I-576)
+B0180	slot	0:tier=4-5	notice 33005 (one Tier 4 or 5 Medal with 1 to 3 dots per draw) (I-576)
+B0182	exclude	duplicate	notice 33005 = B0180, which carries the pool, the dots and the boosted version; B0182 is the row without details (I-576)
+B0166	slot	new@0x1/6:tier=4-	notice 32026 (one Medal with a Tier 4 or higher Special Attack in each draw) (I-576)
+B0166	preset	names=hd naminé;dots=3 || slots=0;dots=1-3	notice 32026 (HD Naminé with 3 dots, the Tier 4+ Medal with 1 to 3) (I-576)
