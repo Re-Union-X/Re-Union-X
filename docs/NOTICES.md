@@ -547,7 +547,7 @@ You also need the **Keyblades** of the week: each PvP week asks for its own. The
 
 ### The week — follows your Keyblades and Story
 
-Your game week plays the next original PvP week you can enter: one whose Keyblades you own and whose date your **Story** has reached (not original) (the original had one week for everybody). It never changes inside a game week. With no such week the PVP card says that no event is being held.
+Your game week plays the next original PvP week you can enter: one whose Keyblades you own and whose date your **Story** has reached (not original) (the original had one week for everybody). It never changes inside a game week. With no such week the PVP card says that no event is being held; when your Story or a new Keyblade makes one playable, it opens the next time you **start the game**.
 
 You have **5 tries a day** (10 with the VIP benefit), as in the original.
 
@@ -911,11 +911,11 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 
 - Our game data holds several versions of an enemy of this quest, with different strength, no source says which one the worldwide quest used, and none carries the year and month of its event. The Japanese maps of the same period place one of them in that role (target or not) in at least 9 of every 10 cases: that version is used. Chosen by rule, not confirmed (ruling of 23-11-2026).
 
+- The map of this quest spanned several areas (khuxwiki lists them, with the enemies and chests of each area). Its map file is lost, so the areas were rebuilt in that order, in the rooms of the quest's surviving stage data and of the khuxwiki pictures, joined by exits; start points, exits and enemy spots were taken from original maps of the same rooms where they survive, otherwise placed by the generator. The warp portals inside the areas (Xigbar's maze) are not rebuilt. Rebuilt, not original.
+
 - No khuxwiki page exists for this quest: its values come from the later game data only, without a second source.
 
 - The original question board of this quiz is not in the surviving game files: it was redrawn in the original style from the question text recorded on khuxwiki.
-
-- The map of this quest spanned several areas (khuxwiki lists them, with the enemies and chests of each area). Its map file is lost, so the areas were rebuilt in that order, in the rooms of the quest's surviving stage data and of the khuxwiki pictures, joined by exits; start points, exits and enemy spots were taken from original maps of the same rooms where they survive, otherwise placed by the generator. The warp portals inside the areas (Xigbar's maze) are not rebuilt. Rebuilt, not original.
 
 - The drop rates of this quest are lost with its map. Its enemies drop what the event's notice named, at the rates of the original drop rows of a quest of the same kind (the KH 3D medal quests of 2017 or the event's own surviving maps). Reconstructed, not original.
 
@@ -932,6 +932,8 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 - The original question board of this quiz is not in the surviving game files: it comes from a screenshot of the original game (khuxwiki), scaled to the game screen, with the SKIP button of the screenshot removed.
 
 - The original question board of this quiz is not in the surviving game files: it was redrawn from footage of the original game, with the same text and layout.
+
+- The original data of some enemies of this round survive only in the version of a later cup, or not at all. Their HP, counters and starting boosts are those of the original footage of this round (a boost the footage half hides was completed from the other enemies of the round): the game draws below each enemy's HP bar a number equal to its HP divided by 20,000, checked on enemies of the same cup whose original data survive and on the damage of the hits shown. The footage does not show attack and defense: they are worked out from the enemies of the same cup whose original data survive, and are not confirmed.
 
 - In the original every player who cleared all the objectives of this event got a bonus sized by how many players did it worldwide (the official result notice gives the count). Here clearing every objective of its quests gives you, once, the bonus the original event reached, in your Presents: the count was of all players then, and is not redone for you alone (not original).
 
@@ -988,8 +990,6 @@ Where a quest or event is not exactly as in the original game, the Event Catalog
 - The worldwide game data keeps one version of each enemy of this New Year event with the event year at the start of its id, made for the level of these quests and used by no other quest or map: that version is used for every enemy of the event, the target too. Chosen by rule, not confirmed (ruling of 29-11-2026).
 
 - In the original this event was open for a short window (minutes to hours); here it is open for its whole original day.
-
-- One enemy of this quest survives in no game data, and the target's surviving row is the version of a later cup. Their HP was read from the original 2019 footage of this round: the game draws below each enemy's HP bar a number equal to its HP divided by 20,000, checked on enemies of the same cup whose original rows survive and on the damage of the hits shown. Attack and defense, which the footage does not show, are the target's original values. HP from the original footage; the rest of the missing enemy from the same enemy of the same month (ruling of 29-11-2026).
 
 - This Hades Cup has no surviving map, and our game data holds several versions of one of its enemies. The cup rounds of the worldwide game took their enemies from rows made for the cups, which later cups reused with their level adjusted (the same pair of enemies appears again in a later cup). The quest takes the cup row of its run: strength (HP, attack, defense) is the original of that row, as tuned by its last cup (ruling of 29-11-2026).
 
@@ -1673,6 +1673,8 @@ In the original game VIP Draws needed a **paid weekly pass**. Here nothing is so
 
 The Weekly Missions are party missions, as in the original: create or join a party (**Other › Party**) to take them on. They include Raid Bosses and Union Cross, which are both back (see their notices), so the VIP benefit can be earned; until you earn it, VIP Draws and the VIP Special Quests stay locked.
 
+When you finish the last Weekly Mission the Special quests open at once, the VIP Draws do not: **tap the padlock** of a VIP Draw, then leave the Shop and come back (or start the game again).
+
 This rule is temporary and will be reviewed when the game balance is studied again.
 
 ## Party Chat
@@ -1863,7 +1865,7 @@ Black Friday / Cyber Monday: November 22 – December 9
 
 Winter Holidays: December 7 – January 6
 
-When two seasons overlap, both appear: Spooky Cookies, Moogle Points and Holiday Draw Tickets are one seasonal currency, so their Deals can share the Shop. The game shows the picture of the ordinary Draw Ticket beside their price: the label «PAY WITH» on the banner, added by us, shows the ticket you really spend. A seasonal banner that is already in the week's rotation is not shown twice.
+When two seasons overlap, both appear: Spooky Cookies, Moogle Points and Holiday Draw Tickets are one seasonal currency, so their Deals can share the Shop. The game shows the picture of the ordinary Draw Ticket beside their price: the label «PAY WITH» on the banner, added by us, shows the ticket you really spend. **Your tickets**, at the top of the Banner Catalog (our addition), counts every kind of ticket you have. A seasonal banner that is already in the week's rotation is not shown twice.
 
 ### Keep one banner in the Shop — one past banner stays every week
 
