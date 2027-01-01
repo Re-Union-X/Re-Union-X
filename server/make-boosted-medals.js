@@ -32,15 +32,23 @@ function donorIndex(file) {
   let rows;
   try { rows = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
   const byId = new Map(rows.map((r) => [r.medalId, r]));
-  const baseOf = (r) => { const n = r && byId.get(r.medalId - 100000); return n && n.name === r.name && n.rare === r.rare && r.attack > n.attack ? n : null; };
+  // I-571: where a family has a +2000 copy too, that one is id + 100000 and the +1000 one id + 200000 (KH II Naminé 143336 / 243336)
+  const baseOf = (r) => [100000, 200000].map((k) => r && byId.get(r.medalId - k))
+    .find((n) => n && n.name === r.name && n.rare === r.rare && mb.VARIANTS[`${r.attack - n.attack}:${r.defense - n.defense}`]) || null;
   const keyOf = (r, n) => `${mb.norm(r.name)}|${r.rare}|${r.attack - n.attack}:${r.defense - n.defense}`;
-  const out = Object.assign(new Map(), { byId, baseOf });
+  // the exact stats first: two ranks of one Medal can share the name (I-571, «SN++ - KH III Terra» Tier 10 and 11)
+  const exact = new Map();
+  const find = (name, rare, bonus, atk, def) => exact.get(`${mb.norm(name)}|${rare}|${bonus}|${atk}:${def}`) || out.get(`${mb.norm(name)}|${rare}|${bonus}`);
+  const out = Object.assign(new Map(), { byId, baseOf, find });
   for (const r of rows) {
     const n = baseOf(r);
-    if (!n || out.has(keyOf(r, n))) continue; // a repeated copy: the first row
+    if (!n) continue;
+    const full = `${keyOf(r, n)}|${r.attack}:${r.defense}`;
+    if (exact.has(full)) continue; // a repeated copy: the first row
     const t = r.validEvolve ? byId.get(r.evolveId) : null, tn = baseOf(t);
-    out.set(keyOf(r, n), { cost: r.cost, minCost: r.minCost,
+    exact.set(full, { cost: r.cost, minCost: r.minCost,
       evolve: tn ? { name: t.name, rare: t.rare, str: t.attack - tn.attack, def: t.defense - tn.defense } : null });
+    if (!out.has(keyOf(r, n))) out.set(keyOf(r, n), exact.get(full)); // our stats differ from the donor's: by name only
   }
   return out;
 }
@@ -151,14 +159,14 @@ function patch(masterDir, catalogFile, raidConfigFile = path.join(__dirname, 'ra
     while (queue.length) {
       const b = queue.shift(), n = rowById.get(b.groupId);
       if (!n) continue;
-      const d = donor.get(`${mb.norm(b.name)}|${b.rare}|${b.attack - n.attack}:${b.defense - n.defense}`);
+      const d = donor.find(b.name, b.rare, `${b.attack - n.attack}:${b.defense - n.defense}`, b.attack, b.defense);
       if (!d) continue;
       if (b.cost !== d.cost || b.minCost !== d.minCost) { b.cost = d.cost; b.minCost = d.minCost; dz.cost++; changed = true; }
       const nx = d.evolve && n.validEvolve ? rowById.get(n.evolveId) : null;
       if (!nx || nx.name !== d.evolve.name || nx.rare !== d.evolve.rare || !mb.VARIANTS[`${d.evolve.str}:${d.evolve.def}`]) continue;
       const tid = mb.boostedId(nx.medalId, d.evolve.str, d.evolve.def);
       if (!rowById.has(tid)) {
-        const td = donor.get(`${mb.norm(nx.name)}|${nx.rare}|${d.evolve.str}:${d.evolve.def}`);
+        const td = donor.find(nx.name, nx.rare, `${d.evolve.str}:${d.evolve.def}`, nx.attack + d.evolve.str, nx.defense + d.evolve.def);
         const t = mb.boostedRow(nx, d.evolve.str, d.evolve.def, td);
         added.push(t); rowById.set(tid, t); queue.push(t); dz.made++;
       }

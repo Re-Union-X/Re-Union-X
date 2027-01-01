@@ -70,6 +70,9 @@ October). Taps in [banco.md](banco.md#tocchi).
   of these copies were missing (Organization XIII) and are made by `make-boosted-medals.js`, all 17 equal to the donor rows in STR, DEF,
   Cost and slots. After it: `make-nova-rows.js`, `make-trait-groups.js`, `medal-level.js`, `make-cutin-alias.js` (+2 alias rows).
   A Medal evolved before stays the normal 7★; `lowerRanks` (server.js) still finds its 6★ rank for the Album.
+  Same-name ranks (I-571, 01-01-2027): the donor copy is looked up by name, stars, bonus **and** STR/DEF, then by name only when our
+  stats differ: Tier 10 and 11 of SN++ - KH III Terra / Ventus share the name. Donor ids: normal + 100000, or + 200000 for the +1,000
+  copy of a family that also has a +2,000 one (KH II Naminé 143336 = +2,000, 243336 = +1,000).
   Other lookups by name that would see the boosted ones (to be filtered with `isBoosted` in the tasks that touch them):
   `make-limited-missions.js` (name -> row map at maximum rarity: the boosted one, at equal rarity and later, does not
   replace the normal one), `grant-all-medals.js` (would also give the boosted ones), album/Medal List in `server.js`.

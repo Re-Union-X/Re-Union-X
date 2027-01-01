@@ -88,6 +88,35 @@ const ids3 = mb.resolveIds({ on: { star: 7 } }, b2, cat2, new Map());
 check(ids3.join() === '11,12', `{star} -> pool della stella (${ids3})`);
 fs.rmSync(tmp, { recursive: true, force: true });
 
+// I-571: the donor copy is found by its stats too. Two ranks of one Medal share the name («SN++ - KH III Terra», Tier 10 and 11), and a
+// family with a +2000 copy keeps it at id + 100000 and the +1000 one at id + 200000 (KH II Naminé)
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'khux-boost-rank-')), f = path.join(dir, 'medal.json'), c = path.join(dir, 'cat.json'), dn = path.join(dir, 'donor.json');
+  fs.writeFileSync(c, JSON.stringify({ ...cat, banners: [] }));
+  const row = (o) => ({ rare: 7, cost: 46, minCost: 26, validEvolve: 0, evolveId: 0, groupId: 0, ...o });
+  const up = (r, id, k, o) => ({ ...r, medalId: id, attack: r.attack + k, defense: r.defense + k, ...o });
+  const t10 = row({ medalId: 301941, name: 'SN++ - T', attack: 32693, defense: 13388, displayId: 1300, validEvolve: 1, evolveId: 302008 });
+  const t11 = row({ medalId: 302008, name: 'SN++ - T', attack: 41193, defense: 16440, displayId: 1300 });
+  const n6 = row({ medalId: 301398, name: 'N', rare: 6, attack: 5727, defense: 5703, displayId: 301398, validEvolve: 1, evolveId: 301399 });
+  const n7 = row({ medalId: 301399, name: 'N', attack: 8932, defense: 8904, displayId: 301399 });
+  const ours = [t10, t11, n6, n7, up(t10, 2301941, 1000, { groupId: 301941, displayId: 1301, cost: 36 }), up(t11, 2302008, 1000, { groupId: 302008, displayId: 1301, cost: 36 }),
+    up(n6, 2301398, 1000, { groupId: 301398, displayId: 1 }), up(n7, 2301399, 1000, { groupId: 301399, displayId: 1 }), up(n6, 3301398, 2000, { groupId: 301398, displayId: 1 }), up(n7, 3301399, 2000, { groupId: 301399, displayId: 1 })];
+  const D10 = { ...t10, medalId: 351427, evolveId: 551427 }, D11 = { ...t11, medalId: 551427 }, d6 = { ...n6, medalId: 43336, evolveId: 43337 }, d7 = { ...n7, medalId: 43337 };
+  const donorRows = [up(D11, 651427, 1000, { displayId: 1301, cost: 36 }), D10, up(D10, 451427, 1000, { displayId: 1301, cost: 36, evolveId: 651427 }), D11, // the Tier 11 copy comes first
+    up(d6, 243336, 1000, { displayId: 1, evolveId: 243337 }), d7, d6, up(d7, 243337, 1000, { displayId: 1 }), up(d7, 143337, 2000, { displayId: 1 }), up(d6, 143336, 2000, { displayId: 1, evolveId: 143337 })];
+  fs.writeFileSync(f, JSON.stringify(ours));
+  fs.writeFileSync(dn, JSON.stringify(donorRows));
+  let again;
+  console.log = () => {};
+  try { patch(dir, c, null, dn); again = patch(dir, c, null, dn); } finally { console.log = log; }
+  const out = JSON.parse(fs.readFileSync(f, 'utf8')), ev = (id) => out.find((r) => r.medalId === id).evolveId;
+  check(ev(2301941) === 2302008, `boosted Tier 10 evolves into the boosted Tier 11 of the same name (${ev(2301941)})`);
+  check(ev(2301398) === 2301399 && ev(3301398) === 3301399, `each bonus evolves into its own copy (${ev(2301398)}, ${ev(3301398)})`);
+  check(ev(301941) === 302008 && ev(301398) === 301399 && out.length === ours.length, 'the normal Evolve and the rows stay');
+  check(again.donor.evolve === 0 && again.donor.cost === 0 && again.donor.made === 0, 'same-name ranks: idempotent');
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 // Fix A: l'album non elenca le boosted (allMedalCount, voci), ma la riga si trova per id e la copia
 // boosted posseduta conta per la normale
 const { albumData } = require('./routes-info-album');
