@@ -62,6 +62,9 @@ dots only with identical copies (medalId) or Mickey & Brooms, as on the wiki.
   medalId` (a boosted medal and its normal one count once, U7 tried on the bench).
 - Draws (`respondGachaDraw`): every drawn 7★ with a Tier has dots and guilt at the Tier maximum, boosted included (original rule,
   `gacha-data.maxGuiltRule`, I-577); the other Medals only from a banner preset ([shop.md#sp2b](shop.md#sp2b)).
+- Owned 7★ (I-581, owner 01-01-2027): `medal-guilt.maxSevenStars` at the load of a save, once (`player.sevenStarBonus`): dots and guilt at the
+  maximum, never lower; not the rows without special attack (the 24 Kyroos, rare 7 with a Tier). The Nova registry follows; the pending
+  popups are dropped (`guiltBurst().lists()`), otherwise the next clear would show hundreds.
 - `userDetail.isGuilt = isGuiltUnlocked()`: quest number >= 34 (Power Bangle; `stageNumber` of
   `lastClearStageId`), or always 1 with `KHUX_GUILT_BURST_LV` > 0 (Burst tests). The client
   allows unlock/reroll and Magic Mirror only with `isGuilt`; the

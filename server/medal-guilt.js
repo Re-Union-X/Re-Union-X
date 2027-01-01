@@ -181,7 +181,31 @@ function burstDotFixes(medalRows, burstRows) {
   return fix;
 }
 
+// I-581 (owner 01-01-2027): the 7★ Medals a save already owns get all their dots and the maximum Special Attack Bonus of their Tier,
+// once (player.sevenStarBonus): in the original game a 7★ never had less (a draw: gacha-data.maxGuiltRule; an Evolve needs the
+// maximum). Values only go up; 6★ and below, removed Medals and the 7★ without a special attack (materials: the Kyroos) are not touched. extra = Medals outside player.medals (the starting
+// deck). -> Medals changed
+function maxSevenStars(player, rowById, burstById, guiltProb, extra = []) {
+  if (player.sevenStarBonus >= 1) return 0;
+  const state = (player.medalState ||= {});
+  let n = 0;
+  for (const m of [...extra, ...(player.medals || [])]) {
+    const s = { ...m, ...(state[m.userMedalId] || {}) }, row = rowById.get(s.medalId);
+    if (s.removed || !row || row.rare !== 7 || !row.validBurst || row.validPack) continue;
+    const tier = row.guiltValue || rowById.get(row.groupId)?.guiltValue || 0;
+    const top = guiltRange(guiltProb, tier).max;
+    if (!top) continue;
+    const dots = burstById.get(row.burstId)?.maxEnhanceCount || 0;
+    if ((s.guiltFactor || 0) >= top && (s.burstUpperNumber || 0) >= dots) continue;
+    state[m.userMedalId] = { ...(state[m.userMedalId] || {}), burstUpperNumber: Math.max(s.burstUpperNumber || 0, dots), guiltFactor: Math.max(s.guiltFactor || 0, top) };
+    n++;
+  }
+  player.sevenStarBonus = 1;
+  return n;
+}
+
 module.exports = {
+  maxSevenStars,
   GUILT_RANGES, guiltProbRows, guiltRange, rollGuilt, isDotMaterial, applyEnhance,
   extraMedalRows, burstDotFixes, BROOM_ID, MICKEY_B_ID,
 };

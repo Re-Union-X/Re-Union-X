@@ -1391,6 +1391,7 @@ const RAW_NOTICES = [
   { date: '10/20', tag: 'INFORMATION', title: 'Shop',
     body: ['The first banner in the Shop, **Banner Catalog**, cannot be drawn: tap its **Details** to see the banners and the Medals they contain. Its price is shown in **Purchased Jewels**, which cannot be bought on this server, so its draw button is greyed out and does nothing, like a deal already used up {not original}.',
       'Draws cost Jewels or Tickets earned in the game. **Draw Odds** shows the rates used by this restoration.',
+      'Every **7★ Medal** you draw comes with all its dots and its **Special Attack Bonus** at the maximum, as in the original game. The 7★ Medals you already had were raised to the maximum too, once, so your **Nova** level may have gone up.',
       'Guarantees work as on the original banners: the yellow line under a banner counts down the draws left to its guaranteed Medal.',
       'When a guarantee covers too many Medals to name them all, the yellow line names the kind of Medal from the banner\'s original notice instead (for example "A SN or higher Medal is guaranteed! Draws left: 3"). This wording is written by this restoration.',
       'Every original banner is in the Banner Catalog. Banners unlock as you progress through the Story; in the original game they followed the calendar.',

@@ -103,7 +103,7 @@ if (fs.existsSync(path.join(MASTER, 'medal.json'))) {
 // 6. save migration (medalMapVersion 2 -> 3)
 const SAVE = path.join(os.tmpdir(), `khux-test-renumber-${process.pid}.json`);
 const T = 1700000000000;
-const save = (extra) => ({ created: true, name: 'Old', clockVersion: 2, skillVersion: 1, medalMapVersion: 2, nextUserSkillId: 6000,
+const save = (extra) => ({ created: true, name: 'Old', clockVersion: 2, skillVersion: 1, medalMapVersion: 2, sevenStarBonus: 1, nextUserSkillId: 6000,
   medals: [
     { userMedalId: 301, medalId: 302084, level: 50, exp: 9, getDatetime: T },       // SN++ - MoM Kairi B
     { userMedalId: 302, medalId: 2302084, level: 1, exp: 0, getDatetime: T + 1 },   // its boosted copy

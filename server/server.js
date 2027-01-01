@@ -7727,6 +7727,15 @@ else if (masterRows('medal').some((r) => r.type === 1 && r.maxLv === 120)) {
   if (n) console.log(`[save] I-476: ${n} 7★ Medal entries moved to the original level curve (old maximum LV 100 -> LV 120)`);
   if (pending) savePlayer();
 }
+// I-581: the 7★ Medals owned before get their dots and bonus at the maximum, once; the Nova level follows with no popup (lists() drops it)
+if (!player.created) player.sevenStarBonus = 1;
+else if (!(player.sevenStarBonus >= 1) && masterRows('guiltProb').length && masterRows('burst').length) {
+  guiltBurst().lists();
+  const n = medalGuilt.maxSevenStars(player, new Map(masterRows('medal').map((r) => [r.medalId, r])), new Map(masterRows('burst').map((b) => [b.burstId, b])), masterRows('guiltProb'), startingInventory().medals);
+  guiltBurst().lists();
+  if (n) console.log(`[save] I-581: ${n} 7★ Medals brought to their maximum dots and Special Attack Bonus`);
+  savePlayer();
+}
 if (player.created) { migrateSkills(); raiseScroogeSkills(); } else player.skillVersion = 1; // nuovo giocatore: gia' sulla tabella completa
 
 if (player.created) {
@@ -7739,6 +7748,7 @@ if (require.main === module) start();
 module.exports = { SESSION, parseBody, start, route, multi };
 // per i test senza client (server/test-medal-enhance.js, con KHUX_SAVE e KHUX_MASTER_DIR propri)
 module.exports._test = {
+  sevenStarProbe: () => ({ level: guiltBurst().level(), lists: guiltBurst().lists() }), // test-seven-star-bonus.js (I-581)
   enemyDropTypes, chestDropTypes, // test-missing-drop-medals.js (I-440)
   beginStatScope, endStatScope, fileStat, pvp, migrateLegacyDropMedals, respondBeginnerPage, respondBeginnerImg, // test-legacy-drop-medals.js (I-407), test-beginner-guide.js
   checkCampaignGifts, respondUserPresent, respondPresentReceive, livePresents, // server/test-campaign-gifts.js (I-234)

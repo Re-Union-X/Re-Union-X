@@ -12,7 +12,7 @@ const SAVE = path.join(os.tmpdir(), `khux-test-orgxiii-mig-${process.pid}.json`)
 const T = 1700000000000;
 const skill = { userSkillId: 5001, skillId: 1100, level: 3, exp: 40, getDatetime: T };
 function save(extra) {
-  return { created: true, name: 'Vecchio', clockVersion: 2, skillVersion: 1, nextUserSkillId: 6000, medalState: {},
+  return { created: true, name: 'Vecchio', clockVersion: 2, skillVersion: 1, sevenStarBonus: 1, nextUserSkillId: 6000, medalState: {},
     medals: [
       { userMedalId: 201, medalId: 300443, level: 7, exp: 90, getDatetime: T },
       { userMedalId: 202, medalId: 300644, level: 1, exp: 0, getDatetime: T + 1 },
