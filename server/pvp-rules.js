@@ -51,6 +51,14 @@ function pickWeek(weeks, state, { weekIndex, ownedSeries, storyDate, seriesOf = 
   return next;
 }
 
+// I-575: a login looks again at a game week left off (NO_WEEK): with a playable week now (the Story or a Keyblade got there) it
+// opens. True = opened: the caller raises the served revision, so the client reads the pvp masters again
+function reopenWeek(weeks, state, ctx) {
+  if (state.weeks[ctx.weekIndex] !== NO_WEEK) return false;
+  delete state.weeks[ctx.weekIndex];
+  return pickWeek(weeks, state, ctx) !== null; // no playable week: NO_WEEK is stored again
+}
+
 const triesPerDay = (vip) => TRIES_PER_DAY + (vip ? VIP_TRIES_BONUS : 0);
 const triesLeft = (state, dayIndex, vip = false) => Math.max(0, triesPerDay(vip) - (state.days[dayIndex] || 0));
 
@@ -261,5 +269,5 @@ function removeMedalFrom(state, userMedalId) {
   for (const kb of Object.keys(state.pets || {})) if (Number(state.pets[kb]) === id) state.pets[kb] = 0;
 }
 
-module.exports = { TRIES_PER_DAY, VIP_TRIES_BONUS, WIN_POINTS, OTHER_POINTS, newState, pickWeek, triesPerDay, triesLeft, useTry,
+module.exports = { TRIES_PER_DAY, VIP_TRIES_BONUS, WIN_POINTS, OTHER_POINTS, newState, pickWeek, reopenWeek, triesPerDay, triesLeft, useTry,
   startBattle, clearBattle, scoreRowsDue, markPaid, NUM_PARTICIPANT, rankOf, topEnd, bracketOf, cutoffs, weeksToSettle, PVP_MISSIONS, PVP_WEEKLY, pvpMissionIds, PVP_DECK_BASE, pvpDeckId, deckSetups, saveSetups, removalsOf, removeMedalFrom };

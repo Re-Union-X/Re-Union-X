@@ -717,7 +717,7 @@ const seasonTerm = (realMs) => 1000 * gachaSeasons.activeSeasons(realMs)
 
 // revisione del master calcolata (spec 3.3): BASE = KHUX_REVISION, piu' le scadenze passate
 const masterRevisionNow = () => clock.masterRevision(REVISION, realNow()) + storyTranche() + seasonTerm(realNow()) + (BENCH_ENEMY_ATK > 1 ? 90000 + BENCH_ENEMY_ATK : 0)
-  + (BENCH_SKILL_PROB !== null ? 80000 + BENCH_SKILL_PROB + 1 : 0) + (player.hscListRev || 0) + (player.apFreeRev || 0) + (player.jpVoiceRev || 0);
+  + (BENCH_SKILL_PROB !== null ? 80000 + BENCH_SKILL_PROB + 1 : 0) + (player.hscListRev || 0) + (player.pvpOpenRev || 0) + (player.apFreeRev || 0) + (player.jpVoiceRev || 0);
 // Revisione della sessione: fissata all'inizio di ogni login (POST /system/login, la prima risposta
 // con ret() della sequenza) e usata da ret(), /system/resourcesize e dal master servito per tutta la
 // sessione. Il master cambia cosi' solo al login successivo, e il contenuto servito (scadenze dei
@@ -732,6 +732,8 @@ function startSession() {
       .map((r) => r.eventStageId).sort((a, b) => a - b).join(',') : null;
     if (sig !== null && sig !== player.hscListSig) { player.hscListSig = sig; player.hscListRev = (player.hscListRev || 0) + 1; }
   }
+  // I-575: a PvP week left off (Story or Keyblades not there yet) opens at the login after the player gets there
+  if (player.created) try { if (pvp().reopen(realNow())) player.pvpOpenRev = (player.pvpOpenRev || 0) + 1; } catch (e) { console.log(`[pvp] reopen: ${e.message}`); }
   if (player.created) freeApSession();
   if (player.created) jpVoiceSession();
   delete player.tutorialTitle; // I-443: back from the title

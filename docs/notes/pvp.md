@@ -10,6 +10,8 @@ Spec `docs/superpowers/specs/2026-11-30-pvp-design.md`, plan `docs/superpowers/p
   stage 78610 / 78620. Revision 421, then 422.
 - **Week** (`server/pvp-rules.js`): one original week per game week, among those whose required Keyblades the player owns
   (by series = `keyblade.category`) and whose date is not after the story date; stored per game week.
+  I-575 (01-01-2027): a game week stored as «off» (0) is looked at again at every login (`reopenWeek`, called by `startSession`): when a
+  week is playable now it opens and `player.pvpOpenRev` raises the served revision, so the client reads the pvp masters again.
 - **Served dates** (`routes-pvp.js servedRows`): the client shows «Ends in %s» from `pvp.endTime`. With the original dates it
   read «Ends in 0 minutes»; the live week's `pvp` / `rankingPvp` row now runs over the current game week (fake time), every
   other row lies in 2015.

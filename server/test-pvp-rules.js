@@ -62,6 +62,17 @@ const tests = {
     assert.strictEqual(rules.pickWeek(ALL, s, { weekIndex: 30, ownedSeries: owned, storyDate: '2019-01-01' }), null);
     assert.strictEqual(rules.pickWeek(ALL, s, { weekIndex: 31, ownedSeries: owned, storyDate: '2019-01-01' }).pvp.pvpId, 1);
   },
+  login_reopens_an_off_week() {
+    // I-575: a login looks again at a game week left off; a week already running, or still without a playable week, does not change
+    const s = rules.newState(), ctx = (o) => ({ weekIndex: 30, ownedSeries: owned, storyDate: '2019-01-01', ...o });
+    assert.strictEqual(rules.reopenWeek(ALL, s, ctx()), false); // nothing stored yet: pickWeek's job
+    assert.strictEqual(rules.pickWeek(ALL, s, ctx({ storyDate: '2018-01-01' })), null);
+    assert.strictEqual(rules.reopenWeek(ALL, s, ctx({ storyDate: '2018-01-01' })), false);
+    assert.strictEqual(s.weeks[30], 0);
+    assert.strictEqual(rules.reopenWeek(ALL, s, ctx()), true);
+    assert.strictEqual(rules.pickWeek(ALL, s, ctx()).pvp.pvpId, 1);
+    assert.strictEqual(rules.reopenWeek(ALL, s, ctx()), false); // once
+  },
   // ---- Part 2: PvP setups ----
   seed_copies_normal_deck() {
     const s = rules.newState();

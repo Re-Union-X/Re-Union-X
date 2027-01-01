@@ -47,10 +47,13 @@ function routesPvp(deps) {
   const vip = () => !!(deps.vipActive && deps.vipActive());
   const today = () => clock.dayIndex(realNow());
 
+  const weekCtx = (realMs) => ({ weekIndex: clock.weekIndex(realMs), ownedSeries: ownedSeries(), storyDate: storyDate(), seriesOf });
+  // at login only (server.js startSession): opens this game week when it was left off and the player can play one now (I-575)
+  const reopen = (realMs) => rules.reopenWeek(weeks(), state(), weekCtx(realMs));
   function liveWeek(realMs = sessionMs()) {
     const s = state();
     const before = JSON.stringify(s.weeks);
-    const w = rules.pickWeek(weeks(), s, { weekIndex: clock.weekIndex(realMs), ownedSeries: ownedSeries(), storyDate: storyDate(), seriesOf });
+    const w = rules.pickWeek(weeks(), s, weekCtx(realMs));
     if (JSON.stringify(s.weeks) !== before) savePlayer();
     return w;
   }
@@ -478,7 +481,7 @@ function routesPvp(deps) {
     return { rankingStatus: w ? STATUS_LIVE : STATUS_NO_EVENT, userPvpRanking: { rank: 0, class: 0, point: 0 } };
   }
 
-  return { respond, liveWeek, servedRows, achievementsRanking, removals, removeMedal, settleWeeks, pendingResult, rewardCheck };
+  return { respond, liveWeek, reopen, servedRows, achievementsRanking, removals, removeMedal, settleWeeks, pendingResult, rewardCheck };
 }
 const PAST = ['2015-01-01 00:00:00', '2015-01-07 23:59:59'];
 const STATUS_LIVE = 2, STATUS_NO_EVENT = 5;
