@@ -46,7 +46,7 @@ for (const [se, copy, robo, seven, plus6, plus7] of TABLE) {
       assert.strictEqual(r.rare, 6, 'rare');
       assert.strictEqual(r.guiltValue, 3, 'guiltValue');
       assert.strictEqual(r.validEvolve, 1, 'validEvolve');
-      assert.strictEqual(r.evolveId, seven, 'evolveId');
+      assert.strictEqual(r.evolveId, id === copy ? 1000000 + seven : seven, 'evolveId'); // I-570: the boosted copy evolves into the boosted 7★
       assert.strictEqual(r.name, byId.get(seven)?.name, 'nome «X A»');
       assert.strictEqual(r.validEvolveNeed, 5, 'validEvolveNeed');
       assert.deepStrictEqual(r.evolveNeedId, [FAIRY_LV3, FAIRY_LV3, FAIRY_LV3, FAIRY_LV3, FAIRY_LV3], 'evolveNeedId');
@@ -82,7 +82,7 @@ for (const [se, copy, robo, seven, plus6, plus7] of TABLE) {
 }
 
 // I-162: the other SE 6★ evolve too (2021 master, EVOLVE_FIX_2021), with the Blue Fairy materials; only support 6★ stay without
-for (const [se, to] of [[43016, 300479], [41036, 300572], [42036, 300576], [141026, 300549]]) {
+for (const [se, to] of [[43016, 300479], [41036, 300572], [42036, 300576], [141026, 1300549]]) { // I-570: a boosted 6★ evolves into the boosted 7★
   check(`evolve ${se}`, () => {
     const r = byId.get(se);
     assert.ok(r && r.validEvolve === 1 && r.evolveId === to, `evolveId ${r && r.evolveId}`);
