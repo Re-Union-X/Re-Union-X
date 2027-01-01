@@ -360,7 +360,7 @@ beginner-switch.js MISSION_COUNTERS, the counters of routes-raid / routes-pvp / 
 | 4 / 9 | Daily 2008-2010, Limited Lux, Weekly party Lux | counter `lux`: stage, raid and Coliseum clears |
 | 12 / 44 | Weekly 3008-3010, Beginner 1034 | counter `union`: one per paid /multi/clear |
 | 28 | Daily / Limited PvP | counter `pvp` (routes-pvp.js) |
-| 30, 31, 32, 33, 34, 39, 40, 41 | Beginner story / power / Keyblade +N / total Lux / SP bonus / Nova / Spirit rank / Proud | derived from the player state |
+| 30, 31, 32, 33, 34, 39, 40, 41 | Beginner story / power / Keyblade +N / total Lux / SP bonus / Nova / Spirit rank / Proud | derived from the player state; 31 = the STR of the Equipment screen of the Keyblade in use (`deck-power.js`, I-583): (STR + boosts + traits) x (slot + Subslot), Spirit slot x (Gear multiplier + Subslot); the client's small constant (250 on a Starlight +25) is not counted |
 | 35 | Beginner Draw Medal | counter `draw` |
 | 36 / 37 | Beginner 1011 / 1012 «Complete special quest for EXP Medals of all attributes / materials for all Keyblades x 5» | **was missing** (never moved): counter `expSpecial` / `kbSpecial`, one per clear of a Special quest of the family SQ01 «EXP Medals» / SQ07 «Keyblade Materials» (as 38 counts any Proud Quest clear; the exact original rule is not documented) |
 | 38 / 45 | Beginner Proud+ / Tutorial | counters of beginner-switch.js |

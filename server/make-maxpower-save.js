@@ -49,14 +49,7 @@ function expToPass(misc, row, lv) {
   return Math.trunc(f(a * f(Math.pow(f(lv / f(n - 1)), f(p / 10000)))));
 }
 
-// slot multiplier (x10000): accord with the same attribute, dlaccord with the same attribute and Upright/Reversed
-// (darklight 3 = none); attribute 4 = any (make-keyblade-levels.js)
-function slotMult(kb, i, row) {
-  const a = kb.attribute[i], d = kb.darklight[i];
-  if (a !== 4 && a !== row.attribute) return 10000;
-  if (d !== 3 && d === row.darklight && kb.dlaccord[i] > 0) return Math.max(kb.accord[i], kb.dlaccord[i]);
-  return kb.accord[i] || 10000;
-}
+const { slotMult } = require('./deck-power');
 
 // picks the medal rows: Tier 8-10 attack medals, last form of the chain, strongest variant
 function pickRows(tables) {

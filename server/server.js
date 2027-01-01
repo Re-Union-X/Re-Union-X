@@ -67,6 +67,7 @@ const { routePartyRanking, respondPartyRanking } = require('./routes-party-ranki
 const chatRoutes = require('./routes-chat'); // chat del party (I-210)
 const routesXtres = require('./routes-xtres'); // x3 [ex tres] top and Classic Kingdom (I-391)
 const medalSkill = require('./medal-skill');
+const { deckPower } = require('./deck-power'); // STR of the Equipment screen (Beginner Missions, conditionId 31)
 const medalLevel = require('./medal-level'); // STR/DEF at a level, LV 120 save migration (I-476)
 const gachaData = require('./gacha-data');
 const moogleshopWindow = require('./moogleshop-window'); // I-164: Moogle Shop rows by story week
@@ -1872,13 +1873,6 @@ function startTreasures(req, rng = Math.random) {
 // sacchetti si aprono e rivelano l'oggetto. Non tutti gli uid dei nemici compaiono
 // come record nella mappa (es. 1 nel Prologue): si mandano tutti quelli da 1 al
 // massimo, tolti i forzieri (stesso spazio di id).
-// I-446: a Special entry with bonus drops (make-special.js bonusDrops) shares its reward rows among its quests: the second position is
-// only for the quests marked bonusDrop, the others (bonusDrop false) drop the first alone
-let noBonusStages = null;
-function noBonusDrop(stageId) {
-  if (!noBonusStages) noBonusStages = new Set(specialIndex().entries.flatMap((e) => (e.stages || []).filter((s) => s.bonusDrop === false).map((s) => s.stageId)));
-  return noBonusStages.has(stageId);
-}
 function stageEnemyDrops(stageId, rng = Math.random) {
   const poi = poiOf(stageId);
   if (!poi) return [];
@@ -1889,10 +1883,9 @@ function stageEnemyDrops(stageId, rng = Math.random) {
   const rows = new Map(poi.enemies.map((e) => [e.uid, e.reward]));
   // allenamento (970000): nessun drop, anche se i record della mappa restano sulla riga 1 (revisione finale Special)
   const training = poiStageId(stageId) === TRAINING_STAGE_ID;
-  const plain = noBonusDrop(stageId);
   return ids.map((id) => {
     const rewardId = rows.get(id) ?? 1, types = enemyDropTypes(rewardId);
-    return { uniqueEnemyId: id, dropItemTypeIds: training ? [] : rollDropTypes(rewardId, plain && rewardId !== 1 ? types.slice(0, 1) : types, rng), stealType: 0 };
+    return { uniqueEnemyId: id, dropItemTypeIds: training ? [] : rollDropTypes(rewardId, types, rng), stealType: 0 };
   });
 }
 
@@ -3977,7 +3970,7 @@ function limitedUnlocked(g) {
   return (!from || gachaData.storyDay(gachaCatalog(), storyQuest) >= from) && storyQuest >= limitedGroupQuest(g);
 }
 // Condizioni delle Beginner (make-beginner-missions.js) calcolate dallo stato del giocatore a ogni elenco,
-// non da un contatore: 30 storia superata fino alla quest targetId, 31 STR del keyblade preferito,
+// non da un contatore: 30 storia superata fino alla quest targetId, 31 potenza del keyblade preferito (keybladePower: la STR della schermata Equipment),
 // 32 livello +N della serie di keyblade targetId (category), 33 Lux totali, 34 medaglie con lo Special
 // Attack Bonus al massimo del tier, 39 livello del Nova (= Guilt Burst, userPoint.guiltBurstLv: +1 alla prima guilt di
 // ogni medaglia, +5 alla prima guilt massima), 40 rango dello Spirit (rango della Gear di pet.js, 17 gradini da petRank).
@@ -3996,7 +3989,7 @@ const MISSION_DERIVED = {
   },
   // la storia piu' avanzata dagli stage superati (1-979), non lastClearStageId: i Tour (id 91xx) lo portano oltre la storia
   30: (r) => (stageNumber(lastStoryStageId()) >= (r.targetId?.[0] || 0) ? 1 : 0),
-  31: () => keybladeDeckStats(favoriteKeybladeId()).attack || 0,
+  31: () => keybladePower(favoriteKeybladeId()),
   32: (r) => {
     const rows = masterRows('keyblade');
     const lv = ownedKeyblades().map((k) => rows.find((x) => x.keybladeId === k.keybladeId))
@@ -5519,6 +5512,22 @@ function keybladeDeckStats(userKeybladeId) {
     if (row) { const s = medalLevel.statsAt(row, m.level); attack += s.attack; defense += s.defense; }
   }
   return { attack, defense };
+}
+
+// total power of a Keyblade's active deck, as the STR of the Equipment screen (deck-power.js)
+function keybladePower(userKeybladeId) {
+  const k = ownedKeyblades().find((x) => x.userKeybladeId === userKeybladeId), kb = k && masterRows('keyblade').find((r) => r.keybladeId === k.keybladeId);
+  if (!kb) return 0;
+  const medals = new Map(userMedalList().map((m) => [m.userMedalId, m])), rows = new Map(masterRows('medal').map((r) => [r.medalId, r]));
+  const traitStr = new Map(masterRows('shuffleskill').map((r) => [r.shuffleSkillId, r.attack || 0]));
+  const of = (id) => {
+    const m = medals.get(id), row = m && rows.get(m.medalId);
+    return row ? { row, str: medalLevel.statsAt(row, m.level).attack + (m.attackUpperNumber || 0)
+      + (player.medalTraits?.[id] || []).reduce((n, t) => n + (traitStr.get(t.shuffleSkillId) || 0), 0) } : null;
+  };
+  const spirit = petOn() ? of(petBaseSlotMedal(player, deckIdOf(userKeybladeId, activeDeck(userKeybladeId)), new Set(medals.keys()))) : null;
+  return deckPower(kb, sentKeybladeDeck(userKeybladeId).map(of), kbEvo().keybladeSubslotRate(k),
+    spirit && { str: spirit.str, magnification: pet().petSubslotData().magnification });
 }
 
 function favoriteKeybladeId() {
@@ -7748,6 +7757,7 @@ if (require.main === module) start();
 module.exports = { SESSION, parseBody, start, route, multi };
 // per i test senza client (server/test-medal-enhance.js, con KHUX_SAVE e KHUX_MASTER_DIR propri)
 module.exports._test = {
+  keybladePower, favoriteKeybladeId: () => favoriteKeybladeId(), ownedKeyblades: () => ownedKeyblades(), missionProgressOf: (id) => MISSION_DERIVED[masterRows('mission').find((r) => r.id === id).conditionId](), // test-deck-power.js
   sevenStarProbe: () => ({ level: guiltBurst().level(), lists: guiltBurst().lists() }), // test-seven-star-bonus.js (I-581)
   enemyDropTypes, chestDropTypes, // test-missing-drop-medals.js (I-440)
   beginStatScope, endStatScope, fileStat, pvp, migrateLegacyDropMedals, respondBeginnerPage, respondBeginnerImg, // test-legacy-drop-medals.js (I-407), test-beginner-guide.js
