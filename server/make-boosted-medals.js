@@ -28,6 +28,9 @@ const familyOf = (on) => (on.tierMin !== undefined ? 'tier' : on.names ? 'names'
 // evolves into the boosted 7★, 123186 -> 123187 Classic Donald). Without the file: the rule of medal-boost.boostedRow, normal Evolve.
 const DONOR_MEDAL = process.env.KHUX_DONOR_MEDAL
   || path.join('D:', path.sep, 'Progetto_Restauro_KH_UX', 'Reddit Donators', 'ReLux Team', 'KHUX_pacchetto_18_11_2026', 'pkg', 'server_master', 'medal.json');
+// I-580: rows are compared by their MAXIMUM stats: in a full master run the LV 1 ones of our 7★ rows come later (medal-level.js), so a
+// comparison by attack / defense found the copies only when this step ran again on a finished master
+const top = (r, str = 0, def = 0) => `${(r.maxAttack ?? r.attack) + str}:${(r.maxDefense ?? r.defense) + def}`;
 function donorIndex(file) {
   let rows;
   try { rows = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
@@ -38,12 +41,12 @@ function donorIndex(file) {
   const keyOf = (r, n) => `${mb.norm(r.name)}|${r.rare}|${r.attack - n.attack}:${r.defense - n.defense}`;
   // the exact stats first: two ranks of one Medal can share the name (I-571, «SN++ - KH III Terra» Tier 10 and 11)
   const exact = new Map();
-  const find = (name, rare, bonus, atk, def) => exact.get(`${mb.norm(name)}|${rare}|${bonus}|${atk}:${def}`) || out.get(`${mb.norm(name)}|${rare}|${bonus}`);
+  const find = (name, rare, bonus, max) => exact.get(`${mb.norm(name)}|${rare}|${bonus}|${max}`) || out.get(`${mb.norm(name)}|${rare}|${bonus}`);
   const out = Object.assign(new Map(), { byId, baseOf, find });
   for (const r of rows) {
     const n = baseOf(r);
     if (!n) continue;
-    const full = `${keyOf(r, n)}|${r.attack}:${r.defense}`;
+    const full = `${keyOf(r, n)}|${top(r)}`;
     if (exact.has(full)) continue; // a repeated copy: the first row
     const t = r.validEvolve ? byId.get(r.evolveId) : null, tn = baseOf(t);
     exact.set(full, { cost: r.cost, minCost: r.minCost,
@@ -148,7 +151,7 @@ function patch(masterDir, catalogFile, raidConfigFile = path.join(__dirname, 'ra
       if (r.cost !== d.cost || r.minCost !== d.minCost) { r.cost = d.cost; r.minCost = d.minCost; dz.cost++; changed = true; }
       // our next Medal: the Evolve of the normal copy (the one of the rare copy may already be the boosted id)
       const nx = rowById.get(rowById.get(r.groupId)?.evolveId), t = d.validEvolve ? donor.byId.get(d.evolveId) : null, tn = donor.baseOf(t);
-      if (!nx || !tn || tn.rare !== nx.rare || tn.attack !== nx.attack || tn.defense !== nx.defense) continue;
+      if (!nx || !tn || tn.rare !== nx.rare || top(tn) !== top(nx)) continue;
       const str = t.attack - tn.attack, def = t.defense - tn.defense;
       if (!mb.VARIANTS[`${str}:${def}`]) continue;
       const tid = mb.boostedId(nx.medalId, str, def);
@@ -159,14 +162,14 @@ function patch(masterDir, catalogFile, raidConfigFile = path.join(__dirname, 'ra
     while (queue.length) {
       const b = queue.shift(), n = rowById.get(b.groupId);
       if (!n) continue;
-      const d = donor.find(b.name, b.rare, `${b.attack - n.attack}:${b.defense - n.defense}`, b.attack, b.defense);
+      const d = donor.find(b.name, b.rare, `${b.attack - n.attack}:${b.defense - n.defense}`, top(b));
       if (!d) continue;
       if (b.cost !== d.cost || b.minCost !== d.minCost) { b.cost = d.cost; b.minCost = d.minCost; dz.cost++; changed = true; }
       const nx = d.evolve && n.validEvolve ? rowById.get(n.evolveId) : null;
       if (!nx || nx.name !== d.evolve.name || nx.rare !== d.evolve.rare || !mb.VARIANTS[`${d.evolve.str}:${d.evolve.def}`]) continue;
       const tid = mb.boostedId(nx.medalId, d.evolve.str, d.evolve.def);
       if (!rowById.has(tid)) {
-        const td = donor.find(nx.name, nx.rare, `${d.evolve.str}:${d.evolve.def}`, nx.attack + d.evolve.str, nx.defense + d.evolve.def);
+        const td = donor.find(nx.name, nx.rare, `${d.evolve.str}:${d.evolve.def}`, top(nx, d.evolve.str, d.evolve.def));
         const t = mb.boostedRow(nx, d.evolve.str, d.evolve.def, td);
         added.push(t); rowById.set(tid, t); queue.push(t); dz.made++;
       }

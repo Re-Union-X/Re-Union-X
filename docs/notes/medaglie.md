@@ -1296,3 +1296,6 @@ Goofy Ver. A, Yuna, Donald Ver. A and Wakka at 1★ and 2★: the attack gives 2
 same mistake until version 2.3.1 (khuxwiki, the four Medal pages). `burst_base.json` already had the right text for six of the eight
 rows, but `burst-anim-fix.js` puts the oldest text back; `burst-original-fix.js`, the last step, now writes the eight texts. The test
 fails on any attack of the master described as «Deals a ... hit.» with more than one hit.
+
+- **I-580 (01-01-2027):** `make-boosted-medals.js` finds the donor copy by the maximum stats (`top`), never by attack / defense: those are the LV 1
+  values, written later in the run by `medal-level.js`. Guard: `test-orgxiii-map.js` on the generated master.
