@@ -25612,6 +25612,12 @@ img/ui/emblem/Emblem_29.png	loc
 #     outside the card frame (the client draws its own frame): made transparent by a flood fill from the border stopped by the
 #     light frame, ~1 px feather, art untouched (private tmp\uc_board_audit\corners\fix_corners.py v2; backup
 #     tmp\uc_board_audit\backup_sphere_incentive_pre_corners).
+#     Avatar Parts family (I-573, 01-01-2027, player report on Balloon Figaro): the container pictures of the seven «Avatar Parts»
+#     boards were one place off (each board showed the picture of the next one, the last was blank; khuxwiki previews and the
+#     sphereMasu rewards agree). Moved one place: 2910667 <- 2910651, 2910674 <- 2910667, 2910753 <- 2910674, 2910790 <- 2910753,
+#     2910805 <- 2910790, 2910843 <- 2910805. Rebuilt {not original}, no picture survives: 2910651 (Daisy Doll) and the blank
+#     2911055-056, 2911066-067, 2911077-078, 2911087-088 = the original part thumbnail img/avatarParts/ai<id> with the family's jewel
+#     (private tmp\r0101\compose.py, backup tmp\r0101\backup_sphere_incentive).
 # 79. Union Cross result, first panel (bench 08-12-2026): the WW resources serve the 2016 BattleResult_MultiBattle_Win_ver150
 #     (tall Result_Clear_Win panel with the raid heading Result_Clear_Raid «Raid Boss Defeated!» and Txt_Wording), so every
 #     Union Cross clear opened with «Raid Boss Defeated!». The WW 2018 download container (ReLux Team donated pack, records at
