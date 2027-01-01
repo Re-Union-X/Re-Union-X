@@ -611,9 +611,9 @@ for (const web of [false, true]) {
   check(!/restored/i.test(l3), 'hole 10c: no «restored» (project rule)');
   check(/For \*\*31 quests\*\* the original drop tables/.test(n.eventHoleLines({ hole: { events: 3, served: 10, quests: 10, generated: 40, originalDrops: 31 } }).join(' ')), 'hole section: original drop rows line');
   // I-344 Part G (30-11): the April-October 2016 paragraph, from the early facts
-  const lG = n.eventHoleLines({ hole: { events: 3, served: 10, quests: 10 }, early: { events: 26, served: 131, quests: 131, generated: 72, originalDrops: 49, boards: 5, laterRunVersion: 2, summonsLater: 90 } }).join(' ');
+  const lG = n.eventHoleLines({ hole: { events: 3, served: 10, quests: 10 }, early: { events: 26, served: 131, quests: 131, generated: 72, originalDrops: 49, boards: 5, videoVersion: 2, summonsLater: 90 } }).join(' ');
   check(/April to October 2016/.test(lG) && /26 events/.test(lG) && /131 of their 131 quests/.test(lG) && /\*\*49\*\*/.test(lG) && /5 sets of Event Boards/.test(lG)
-    && /October 2017 event/.test(lG) && /90 of these quests/.test(lG), 'hole section: April-October 2016 paragraph');
+    && /two Speed enemies is lost/.test(lG) && /90 of these quests/.test(lG), 'hole section: April-October 2016 paragraph');
   check(!/April to October 2016/.test(n.eventHoleLines({ hole: { events: 3, served: 10, quests: 10 } }).join(' ')), 'hole section: no 2016 paragraph without early facts');
   const lAll = n.eventHoleLines({ hole: { events: 3, served: 10, quests: 20, openAllDay: 1 } }).join(' ');
   check(/Classic Donald/.test(lAll) && /open all day/.test(lAll) && /not original/.test(lAll), 'hole: Classic Donald open all day');

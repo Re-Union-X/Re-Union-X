@@ -2337,7 +2337,9 @@ Coin boards (5 sets, 14 boards). Private drivers `tmp/events/i344/build_i344g.py
 - **Original drop rows** (user 30-11): the 2016 reward tables keep the map drop rows at `stageId + k` (+0 page enemies, +1 target,
   +2.. a member named by an objective, coin rows by level); label `originalDrops`. EV-0048 / EV-0054 have no row anywhere (no
   drops). Every page member takes +0 (the original maps gave it to some members of a squad only: declared).
-- **EV-0071**: Speed members on the Oct. 2017 row 171029172 (`laterRunVersion`, user 30-11), the rest on 16102172.
+- **EV-0071**: Speed members on 16109172 (I-578, label `videoVersion`), the rest on 16102172. 16109172 is the Speed twin of 16102172 (private event
+  enemies file): the original video ORZ57ZYTo3w (1:54-2:12) shows both Speed Spooks LV 500 with 8 HP bars and a quarter (the Magic row: 164,966)
+  and the counters Power 1, Speed 2, Magic 2. Until I-578: the Oct. 2017 row 171029172 (81,737 HP, ATK 84,176), too strong in attack.
 - **Fixes:** a data-hole entry whose served quests pay Event Coins by drops (coinDropsRebuilt or original coin rows) hands out
   its board set (EV-0074, EV-0090 Moana, EV-0153 had read noCoinSource; user report 30-11); make-game-tables.js leaves to
   make-events.js every reward row named only by event stage POI keys (generic rows had held 7 October quests).

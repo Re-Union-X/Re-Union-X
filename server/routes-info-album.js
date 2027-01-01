@@ -376,7 +376,7 @@ function earlyFacts(x) {
     generated: qs.filter((q) => q.served && (has(q, 'wikiRoom') || has(q, 'wikiAreas'))).length,
     originalDrops: qs.filter((q) => q.served && has(q, 'originalDrops')).length,
     boards: Object.keys(x.boardSets || {}).filter((k) => /^2016-(0[4-9]|10)-/.test(k)).length,
-    laterRunVersion: qs.filter((q) => q.served && has(q, 'laterRunVersion')).length,
+    videoVersion: qs.filter((q) => q.served && has(q, 'videoVersion')).length,
     summonsLater: qs.filter((q) => q.served && has(q, 'raidSummonLater')).length };
 }
 function eventHoleLines(f) {
@@ -403,7 +403,7 @@ function eventHoleLines(f) {
     out.push(`The events of **April to October 2016** are back too: today **${g.events} events** with **${g.served} of their ${g.quests} quests**, from the original 2016 game data (October from the donated game data only, whose event dates are taken from the original notices). Quests whose map survives are played on the **original Japanese map** (a few on the map of the same round of another trial, at the same level).${g.generated ? ` **${g.generated} quests** are played on maps generated from the community wiki page of the quest, in the original rooms, with the starts and doors taken from the original maps of the same rooms {not original}.` : ''}${g.originalDrops ? ` The original drop tables of the 2016 game data survive for **${g.originalDrops}** of them: every enemy of the page drops from them, the target from its own row {rebuilt} (on the original maps only some enemies of a group carried the drop, so these quests drop a little more often than the original); the other generated quests drop only what their notice or community wiki page names, or nothing.` : ''}`);
     if (g.boards) out.push(`Their **Event Coins** go to **${g.boards} sets of Event Boards** of the original 2016 game data (the King Mickey, Sweetheart Beast, Arabian Scout, Event Support and Halloween boards); all boards of a set are open for the whole event {not original}.`);
     if (g.summonsLater) out.push(`In the original game **${g.summonsLater} of these quests** could make a **raid boss** appear; no raid of those bosses with their strength of the time is served yet, so here they summon none.`);
-    if (g.laterRunVersion) out.push('**Last Halloween Challenge**: two of its enemies survive only in the version of the October 2017 event, used here {not original}.');
+    if (g.videoVersion) out.push('**Last Halloween Challenge**: the data of its two Speed enemies is lost; rebuilt from an original video, with the HP of the Magic ones {not original}.');
   }
   out.push('The daily quests, the Gauntlet tiers and the quests that opened day by day are all open for the **whole event** {not original} (the original released them day by day).');
   out.push('The **daily and weekly missions** are shown before November 9, 2017, the day they started in the original game {not original}.');
