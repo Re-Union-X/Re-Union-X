@@ -30,15 +30,20 @@ check(r10110 && JSON.stringify(r10110.type.slice(0, 4)) === '[3,3,3,3]' && JSON.
 const enemyIds = new Set(Object.values(poi).flatMap((p) => (p.enemies || []).map((e) => e.reward)));
 const origEnemy = [...enemyIds].filter((id) => (reward.get(id)?.type || []).includes(3));
 check(origEnemy.length >= 400, `enemy rows with medals: ${origEnemy.length}`);
-// the 2021 live master (ReLux extract) replaced the Mythril prizes of the story with Moogle/Louie medals: none is left
-// (story stages only, stageKind 1: event quests on their original 2016 drop rows keep them, I-344 Part G3 originalDrops, as the
-// 2016 raid rows of I-282, e.g. EV-0039 stage 4005341 row 500421)
+// the 2021 live master (ReLux extract) replaced the Mythril Stone / Gem / Crystal prizes of the story with Moogle/Louie medals: none is
+// left; since I-587 in no other prize or raid row either (server/mythril.js). The Shard stays: Keyblade upgrades need it
 const storyStages = new Set(t.masterRows('stage').filter((s) => s.stageKind === 1).map((s) => String(s.stageId)));
 const storyRows = Object.entries(poi).filter(([sid]) => storyStages.has(sid))
   .flatMap(([, p]) => [...(p.enemies || []), ...(p.chests || [])].map((e) => e.reward));
 check(storyRows.length >= 1000, `story drop/chest rows: ${storyRows.length}`);
 const mythril = [...new Set(storyRows)].filter((id) => { const r = reward.get(id); return r && r.type.some((ty, i) => ty === 5 && [3, 5, 7].includes(r.id[i])); });
 check(mythril.length === 0, `Mythril still dropped by story rows: ${mythril.join(', ')}`);
+for (const name of ['reward', 'raidReward']) {
+  const left = t.masterRows(name).filter((r) => r.type.slice(0, r.validReward).some((ty, i) => ty === 5 && [3, 5, 7].includes(r.id[i])));
+  check(left.length === 0, `${name}: Mythril still in ${left.map((r) => r.rewardId || r.raidRewardId).join(', ')}`);
+}
+check(JSON.stringify(reward.get(500421).id.slice(0, 3)) === '[90011,90083,90013]', `reward 500421: ${JSON.stringify(reward.get(500421).id)}`);
+check(t.masterRows('moogleshop').some((r) => r.itemType === 5 && r.itemId === 1), 'the Moogle Shop still sells Mythril Shards');
 
 // 2. /stage/start: the chest of stage 1050 (uid 3, row 120) lists the medal positions, rolled (position 1 always, 2 by its odds)
 call(t.respondUserCreate, { name: 'Prova', unionId: 1 });

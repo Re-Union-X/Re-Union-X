@@ -80,6 +80,7 @@ const crypto = require('crypto');
 const { evStageRow, storyRefs } = require('./make-raid');
 const eventBoards = require('./event-boards');
 const { kindOf } = require('./event-kinds');
+const { withoutMythril } = require('./mythril'); // I-587
 
 const STAGE_KIND = 2;
 // raid and Special stage ids (make-special.js 970000-979999, make-raid.js 980000-989999) and the raid target Eggcognito
@@ -574,7 +575,7 @@ function dropRows(q) {
 }
 // a reward row of the master layout (as rewardRow of make-game-tables.js) with the original contents and odds
 // a row with no items keeps one zero position, as the original rows (validReward 0, type / id / num / odds 0)
-const rewardRowOf = (rewardId, items) => rewardRowOfItems(rewardId, items, items.length ? items : [{ type: 0, id: 0, num: 0, odds: 0 }]);
+const rewardRowOf = (rewardId, items) => withoutMythril(rewardRowOfItems(rewardId, items, items.length ? items : [{ type: 0, id: 0, num: 0, odds: 0 }]));
 const rewardRowOfItems = (rewardId, items, rows) => ({ rewardId, validReward: items.length, display: rows.map(() => (items.length ? 1 : 0)), type: rows.map((r) => r.type), id: rows.map((r) => r.id || 0),
   assignSkillType: rows.map(() => 0), assignSkillId: rows.map(() => 0), assignSkillLv: rows.map(() => 0), num: rows.map((r) => r.num), odds: rows.map((r) => r.odds) });
 
