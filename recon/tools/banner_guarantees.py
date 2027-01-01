@@ -441,6 +441,10 @@ def enhance_of(text, slots, featured, medal_rows, skill_rows, mix=None):
             if isinstance(v, list) and re.search(r'\bhave a chance of\b', s):  # «All other medals have a chance of ... 1 and 3»
                 v = [0, v[1]]
             on = target()
+            # I-586: «guarantees two 6★ with ... N times» speaks of the 6★ slots of the draw, not of a 5★ promoted to 6★
+            own = [i for i, r in enumerate(rar) if on and r == on.get('star')]
+            if own and v != 'max':
+                on = {'slots': own}
             if on:
                 add('preset', {'on': on, 'dots': v, 'guilt': 'max' if v == 'max' else None})
                 if 'slots' in on:

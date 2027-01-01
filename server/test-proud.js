@@ -34,6 +34,12 @@ check(F('Only mutliple-target special attacks allowed.').kind === 'multiple', 'r
 check(F('Special attacks allowed only for Upright Medals').kind === 'upright', 'senza punto');
 check(F('Special attacks allowed only for 5★').n === 5, '5★ senza «or higher Medals»');
 check(F('Special attacks allowed only for Medals with a SP attack bonus value of 9 or less.').kind === 'spbonus_le', 'SP attack');
+// I-585: the «bonus value of N» is the Tier, not the dots: the texts go to 9 (dots stop at 5), the events «SP ATK Bonus LV 1..8» use the same
+// text, and an original video of quest 189 plays Tier 3 Medals at 100%
+{
+  const rows = require('./master_data/stage.json').filter((s) => /bonus\s+value\s+of %d(?!%)/.test(String(s.hardmodeName).replace(/\n/g, ' ')));
+  check(rows.length >= 17 && rows.every((s) => s.hardmodeRequire === 6), `bonus value = Tier: ${rows.filter((s) => s.hardmodeRequire !== 6).map((s) => s.stageId).join(' ') || rows.length}`);
+}
 check(F('Special attacks allowed only for Medals with 7500 or higher STR.').n === 7500, 'STR 7500');
 check(proud.wrapName('Only special attacks dealing %d or more hits allowed.') === 'Only special attacks dealing\n%d or more hits allowed.', 'a capo come l\'originale');
 const c13 = proud.conditionCodes('Only special attacks with a bonus value of 40% or higher allowed.');

@@ -112,7 +112,8 @@ const CODES = {
   str_ge: { req: 8, cmp: 3 }, def_ge: { req: 9, cmp: 3 },
   gauge_eq: { req: 10, cmp: 1 }, gauge_le: { req: 10, cmp: 2 }, gauge_ge: { req: 10, cmp: 3 },
   hits_eq: { req: 11, cmp: 1 }, hits_le: { req: 11, cmp: 2 }, hits_ge: { req: 11, cmp: 3 },
-  spbonus_eq: { req: 12, cmp: 1 }, spbonus_le: { req: 12, cmp: 2 }, spbonus_ge: { req: 12, cmp: 3 },
+  // «bonus value of N» = Tier N (I-585); the client's 12 is the dots and no original text asks for them
+  spbonus_eq: { req: 6, cmp: 1 }, spbonus_le: { req: 6, cmp: 2 }, spbonus_ge: { req: 6, cmp: 3 },
   // testo della 1001010 (5.0.1) tale e quale
   bonuspct_ge: { req: 13, cmp: 3, scale: 100, name: 'Only special attacks with a\nbonus value of %d%% or\nhigher allowed.' },
   single: { req: 14, cmp: 1, num: 1 }, multiple: { req: 14, cmp: 1, num: 2 }, random: { req: 14, cmp: 1, num: 3 },

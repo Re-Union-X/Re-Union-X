@@ -352,7 +352,10 @@ check(g.enhance_of(TXT['k77'], [], [], M, S)['preset']
       == [{'on': {'star': 6}, 'dots': 3, 'guilt': None}], 'due 6★ (non riserva) -> stella')
 T31b = (TXT['k78'])
 e = g.enhance_of(T31b, [], [], M, S, mix=[[6, 2], [4, 5], [3, 3]])
-check(e['preset'] == [{'on': {'star': 6}, 'dots': 3, 'guilt': None}, {'on': {'slots': list(range(2, 10))}, 'dots': [0, 3], 'guilt': None}], f'B0031 {e}')
+check(e['preset'] == [{'on': {'slots': [0, 1]}, 'dots': 3, 'guilt': None}, {'on': {'slots': list(range(2, 10))}, 'dots': [0, 3], 'guilt': None}], f'B0031 {e}')
+# I-586: «guarantees two 6★ ... 3 times» (notice 23797 «TWO ★6 Medals will have 3 dots»): the two 6★ slots, not a 5★ promoted to 6★
+check(g.enhance_of(TXT['k77'], [], [], M, S, mix=[[6, 2], [5, 8]])['preset']
+      == [{'on': {'slots': [0, 1]}, 'dots': 3, 'guilt': None}], 'two 6★ with the mix -> their slots')
 check(g.enhance_of(TXT['k79'], [], [], M, S, mix=[[6, 10]])['preset']
       == [{'on': {'slots': list(range(10))}, 'dots': 3, 'guilt': None}], 'B0119 tutte')
 T00 = (TXT['k80'])
