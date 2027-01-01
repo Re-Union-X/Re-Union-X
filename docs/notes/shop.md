@@ -467,21 +467,14 @@ and `node server/make-nova-rows.js` and `node server/make-trait-groups.js` are e
   the Tier-family ones (+1000/+1000) are reconstructed (the sentence does not give the values), explained in the Notices;
 - preset: dots up to `maxEnhanceCount`, guilt at the Tier's maximum (with `guilt: 'max'` the dots too); the preset's
   guilt counts for the Nova even before Power Bangle (probably like the original);
-- 7★ of Tier 9-10 (decision 13-bis, original rule, at the notice dates): a Tier 9 7★ drawn from a banner
-  dated from **2019-01-01** and a Tier 10 7★ from **2019-09-01**, from any banner, boosted included (Tier of the
-  normal one via `groupId` if the boosted one does not have it), arrives with dots at `maxEnhanceCount` and guilt at the Tier's
-  maximum (T9 28000, T10 32000). Draw date = the banner's `gacha-data.asOf`, the same as for the pool medals:
-  the start of the banner, for the PERMANENT ones the story date limited to start-end. Dates and notices in a constant,
-  `gacha-data.MAX_GUILT_FROM`. Before those dates the Tier 9-10 7★ arrive maxed only with the banner's preset.
-  Sources: notice 48236 (01-01-2019, Birth by Sleep falling-price deals): the 7★ of Tier 9 come
-  with the top bonus of 280%; notice 56838 (01-09-2019, Supernova+ Foreteller deals): the 7★ of Tier 10 come with
-  the top bonus of 320%; research in `D:\Progetto_Restauro_KH_UX\tmp\sp2b\guilt-rule.md`. The 7★ of lower
-  Tier stay maxed only with the banner's preset; preset and rule together: the maximum of the two
-  (`respondGachaDraw` in server.js, test 13-bis in test-gacha-server.js). The Nova rises (+1/+5, `make-nova-rows.js` already has
-  1/5 on all the 7★ with a Tier) and the popup appears. Original behaviour: no line in the Notices; in the
-  Details, only where presets are listed on a banner with a 7★ slot and only from the rule's dates, the line «Any 7★
-  Tier 9 Medal: ...» (from 2019-01-01) or «Any 7★ Tier 9-10 Medal: comes with its Special Attack Bonus maxed
-  (original)» (from 2019-09-01), so that the preset on a single slot does not suggest the opposite;
+- drawn 7★ (original rule, I-577, `gacha-data.maxGuiltRule`): every 7★ with a Tier that comes out of a draw, from any banner
+  and at any date, boosted included (Tier of the normal one via `groupId` if the boosted one does not have it), has its dots at
+  `maxEnhanceCount` and its guilt at the Tier's maximum, also when the notice says nothing. Original videos of June 2018: Prime -
+  Buzz Lightyear from the Toy Story Land 7★ Deal (YouTube tN18eQgBNLs, 1:51) and Illustrated Xion from the KH II Kairi [EX+]
+  Falling Price Deal (SXQQquoVe9g, 0:37), both Tier 4, LV 1/120, 5 dots, +130%; in the same draws the 6★ come without it, and
+  Nova rises by 5. Until I-577 the rule was limited to Tier 9 from 2019-01-01 (notice 48236) and Tier 10 from 2019-09-01 (notice
+  56838). Preset and rule together: the higher of the two (`respondGachaDraw` in server.js). In the Details the line «Any 7★
+  Medal: comes with its Special Attack Bonus maxed (original)» appears where presets are listed on a banner with a 7★ slot;
 - maxSkill: 80 drawable banners, 0 covered (skill.json has 12 abilities, none «... Max»): I-146 stays open.
 
 **Bench tests (17-10, resources 41, master BASE 121, no game crash).** Copy of the reduced save in
@@ -1115,6 +1108,9 @@ The same number goes in the sentence of the Details page (`trait_text`).
 - Icon `points` (`shop_icons.py`): `draw_Ticket_42.00391970.png`, the picture the WW game serves; the plain `draw_Ticket_42.png` of
   the JP data is another one (a golden ticket). Run `shop_icons.py` again on a new machine.
 - Filter group of payType 9: `points` (before: `other`, which held only these banners).
+- **I-579 (owner 01-01):** a collapsible section card (`detail-cards.js section`, id `sec-tickets`, open at first) as «How it works»; the
+  counters in a grid of four columns with the number over the name, the shared balance on two cells: two rows instead of four on a phone
+  lying down. Upright (up to 480 px): two columns, the shared balance last.
 
 ## Medals drawable from the first day of their banner (I-551, 30-12-2026)
 

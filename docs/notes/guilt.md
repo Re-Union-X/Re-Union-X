@@ -60,10 +60,8 @@ dots only with identical copies (medalId) or Mickey & Brooms, as on the wiki.
   `GuiltBonus_BurstLvup(_num)`, `GuiltBonus_Wfix0..9`, layout `MedalInfo_Burst_Info.json`, «NOVA» logo from
   `make_nova_logo.py`, resources 41); `KHUX_GUILT_BURST_POPUP=0` turns it off. Registry key: `groupId ||
   medalId` (a boosted medal and its normal one count once, U7 tried on the bench).
-- Draws (`respondGachaDraw`, sub-project 2b): guilt and dots only from a banner preset, plus the original
-  rule for the 7★ of Tier 9-10 (decision 13-bis, `gacha-data.MAX_GUILT_FROM`): dots and guilt at the Tier
-  maximum, boosted included, for Tier 9 from banners dated from 2019-01-01 (notice 48236) and Tier 10 from 2019-09-01
-  (notice 56838); before that only with the preset ([shop.md#sp2b](shop.md#sp2b)).
+- Draws (`respondGachaDraw`): every drawn 7★ with a Tier has dots and guilt at the Tier maximum, boosted included (original rule,
+  `gacha-data.maxGuiltRule`, I-577); the other Medals only from a banner preset ([shop.md#sp2b](shop.md#sp2b)).
 - `userDetail.isGuilt = isGuiltUnlocked()`: quest number >= 34 (Power Bangle; `stageNumber` of
   `lastClearStageId`), or always 1 with `KHUX_GUILT_BURST_LV` > 0 (Burst tests). The client
   allows unlock/reroll and Magic Mirror only with `isGuilt`; the

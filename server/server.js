@@ -2338,7 +2338,6 @@ function respondGachaDraw(res, body) {
     const skills = skillRowsById();
     const skillByName = new Map([...skills.values()].map((r) => [medalBoost.norm(r.name), r]));
     let bursts = null; // masterRows('burst') solo se serve (7 MB)
-    const drawAt = gachaData.asOf(banner, ctx.storyDay); // data dell'estrazione per la regola 13-bis
     draw.medalIds.forEach((medalId, i) => {
       grantItem(3, medalId, 1);
       const newId = player.medals[player.medals.length - 1].userMedalId;
@@ -2356,11 +2355,8 @@ function respondGachaDraw(res, body) {
       const x = draw.extras?.[i], row = medalRows.get(medalId);
       // Tier della riga; una boosted senza Tier prende quello della normale (groupId)
       const tier = row ? row.guiltValue || medalRows.get(row.groupId)?.guiltValue || 0 : 0;
-      // decisione 13-bis, regola originale (gacha-data.MAX_GUILT_FROM: notice 48236, Tier 9 dal 2019-01-01; notice
-      // 56838, Tier 10 dal 2019-09-01): una 7★ di quel Tier estratta da un banner con data (asOf, la stessa delle
-      // medaglie del pool) da quel giorno, boosted comprese, arriva con pallini e guilt al massimo. Prima, e per le
-      // altre, solo col preset.
-      const rule = !!row && gachaData.maxGuiltRule(row.rare, tier, drawAt);
+      // original rule (I-577, gacha-data.maxGuiltRule): a drawn 7-star, boosted included, has its dots and bonus at the maximum
+      const rule = !!row && gachaData.maxGuiltRule(row.rare, tier);
       effects[userMedalIds.length - 1] = gacha.drawEffect({ rare: row?.rare || 0, boosted: !!x?.boostedFrom, topRare,
         guiltMax: !!row && !packed.has(medalId) && (rule || x?.preset?.guilt === 'max') && medalGuilt.guiltRange(masterRows('guiltProb'), tier).max > 0 });
       if ((x?.preset || rule) && row && !packed.has(medalId)) {

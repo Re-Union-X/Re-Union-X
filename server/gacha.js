@@ -698,12 +698,8 @@ const NOT_REPRODUCED_KINDS = {
   pity: 'Pity Medal: not reproduced, the target Medal is not available in this restoration.',
   imitation: 'Imitation Medal bonus: not reproduced.',
 };
-// riga della regola 13-bis alla data del banner (gacha-data.MAX_GUILT_FROM); '' prima del 2019-01-01
-function ruleLine(at) {
-  const tiers = Object.keys(gd.MAX_GUILT_FROM).filter((k) => gd.maxGuiltRule(7, Number(k), at));
-  return tiers.length ? `Any 7★ Tier ${tiers.length > 1 ? `${tiers[0]}-${tiers[tiers.length - 1]}` : tiers[0]} Medal: comes with its Special Attack Bonus maxed (original)` : '';
-}
-function guaranteeSection(banner, ex, medalNames, at) {
+const RULE_LINE = 'Any 7★ Medal: comes with its Special Attack Bonus maxed (original)'; // gacha-data.maxGuiltRule
+function guaranteeSection(banner, ex, medalNames) {
   const nm = namer(ex, medalNames);
   const g = banner.guarantee || {}, e = banner.enhance || {}, out = [];
   for (const s of g.slots || []) {
@@ -722,9 +718,8 @@ function guaranteeSection(banner, ex, medalNames, at) {
       : Array.isArray(p.dots) ? `comes with ${p.dots[0]} to ${p.dots[1]} Special Attack dots`
         : `comes with ${p.dots} Special Attack dot${p.dots === 1 ? '' : 's'}`);
   for (const p of e.preset || []) out.push(`${onText(p.on, nm)}: ${presetText(p)} (original)`);
-  // decisione 13-bis: con i preset elencati, la regola generale delle 7★ di Tier 9-10 alla data del banner (server.js
-  // respondGachaDraw), perche' i preset su altri slot non facciano pensare il contrario
-  if ((e.preset || []).length && (banner.rarityMix || []).some(([r]) => r >= 7) && ruleLine(at)) out.push(ruleLine(at));
+  // with presets listed, the general rule of the drawn 7-stars, so that a preset on one slot does not suggest the opposite
+  if ((e.preset || []).length && (banner.rarityMix || []).some(([r]) => r >= 7)) out.push(RULE_LINE);
   for (const b of e.boosted || []) {
     const stats = [b.str ? `+${b.str} STR` : '', b.def ? `+${b.def} DEF` : ''].filter(Boolean).join(', ');
     const rec = b.on && ('star' in b.on || 'tierMin' in b.on) ? ', reconstructed' : ''; // valori nostri: la frase non li dava
@@ -819,7 +814,7 @@ function detailPage(banner, ex, medalNames, ctx) {
   const evolve = banner.pool?.mode === 'evolve';
   const st = stateOf(banner, ctx);
   const pity = banner.guarantee?.pity ? `<p class="k">★ ${pityText(banner, ex, medalNames)}</p>` : '';
-  const garanzie = !evolve && ex && banner.rarityMix?.length ? guaranteeSection(banner, ex, medalNames, gd.asOf(banner, ctx?.storyDay || banner.start)) : '';
+  const garanzie = !evolve && ex && banner.rarityMix?.length ? guaranteeSection(banner, ex, medalNames) : '';
   const gtext = [banner.guaranteesText, listLost(banner, ex) ? NOT_REPRODUCED : ''].filter(Boolean).map(esc).join(' ');
   const rated = !!(ex && banner.rarityMix?.length) && banner.catalogOnly !== 'INCOMPLETE';
   const featured = new Set(ex?.pityIds || []);
@@ -1082,18 +1077,21 @@ const TICKET_COUNTERS = [
   [['holiday', 'spooky', 'moogle'], 'Holiday Draw Tickets, Spooky Cookies and Moogle Points', { payType: 8, currency: 'holiday' }],
   [['platinum'], 'Platinum Tickets', { payType: 7 }], [['gold'], 'Gold Tickets', { payType: 6 }], [['silver'], 'Silver Tickets', { payType: 5 }],
   [['bronze'], 'Bronze Tickets', { payType: 4 }], [['points'], 'Draw Points', { payType: 9 }]];
-const TICKET_CSS = '#tks{border:1px solid #2f6f93;border-left:4px solid #ffcd4a;border-radius:8px;background:#06283e;padding:6px 12px 8px;margin:4px 0 10px}'
-  + '#tks h4{margin:0 0 5px;color:#ffcd4a;font-size:14px;letter-spacing:.5px}.tks{display:flex;flex-wrap:wrap;gap:6px}'
-  + '.tk{display:flex;align-items:center;gap:6px;background:#0d4a70;border:1px solid #39a7cf;border-radius:8px;padding:4px 10px;font-size:13px;line-height:1.3;color:#d9e6ee}'
-  + '.tk img.ic{width:26px;height:26px;margin:0;flex:none;object-fit:contain}.tk b{color:#ffa500;font-size:17px}.tk.z{opacity:.55}.tk small{display:block;color:#00d4ed;font-size:12px}'
-  + '@media (max-width:700px) and (min-height:481px){.tks{display:block}.tk{margin:0 0 6px;font-size:15px;padding:7px 10px}.tk small{font-size:14px}#tks h4{font-size:16px}}';
+// owner 01-01: a collapsible section as the others, and a grid of four columns (two on an upright phone): the shared balance takes two
+// cells, so the seven counters fill two rows; number over name, no half-empty rows
+const TICKET_CSS = '#sec-tickets{margin:8px 0 10px}#sec-tickets>.csb{padding:6px 8px}.tks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}'
+  + '.tk{display:flex;align-items:center;gap:6px;min-width:0;background:#0d4a70;border:1px solid #39a7cf;border-radius:8px;padding:2px 8px;font-size:12px;line-height:1.2;color:#d9e6ee}'
+  + '.tk.w{grid-column:span 2}.tk img.ic{width:24px;height:24px;margin:0;flex:none;object-fit:contain}.tk p{margin:0;min-width:0}.tk b{display:block;color:#ffa500;font-size:16px;line-height:1.15}'
+  + '.tk.z{opacity:.55}.tk small{color:#00d4ed;font-size:11px;font-weight:normal}'
+  + '@media (max-width:480px) and (min-height:481px){.tks{grid-template-columns:repeat(2,minmax(0,1fr))}.tk.w{order:1}.tk{font-size:13px;padding:4px 8px}.tk small{font-size:12px}}';
 function ticketsPanel(player) {
   if (!player) return '';
   const own = { ...player, drawTickets: player.drawTickets && { ...player.drawTickets } }; // ticketsOf may migrate an old save: on a copy
-  return `<style>${TICKET_CSS}</style><div id="tks"><h4>YOUR TICKETS</h4><div class="tks">${TICKET_COUNTERS.map(([icons, name, pay]) => {
-    const n = balance(own, pay);
-    return `<div class="tk${n > 0 ? '' : ' z'}">${icons.map(payIcon).join('')}<b>${n.toLocaleString('en-US')}</b><span>${name}</span>${icons.length > 1 ? '<small>one shared balance</small>' : ''}</div>`;
-  }).join('')}</div></div>`;
+  const body = `<div class="tks">${TICKET_COUNTERS.map(([icons, name, pay]) => {
+    const n = balance(own, pay), shared = icons.length > 1;
+    return `<div class="tk${shared ? ' w' : ''}${n > 0 ? '' : ' z'}">${icons.map(payIcon).join('')}<p><b>${n.toLocaleString('en-US')}${shared ? ' <small>one shared balance</small>' : ''}</b><span>${name}</span></p></div>`;
+  }).join('')}</div>`;
+  return `<style>${TICKET_CSS}</style>${cards.section('tickets', 'draw', 'Your tickets', body).replace('/web/special/icon/draw.png', '/web/gacha/icon/draw.png')}`;
 }
 function catalogPage(banners, ctx) {
   const sorted = [...banners].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.drawMedalTypeId - b.drawMedalTypeId));

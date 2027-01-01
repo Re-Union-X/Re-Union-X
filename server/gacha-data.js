@@ -85,14 +85,11 @@ function shopWindow(catalog, quest, week, rot) {
   return { day, from, to, k, n, periodEnd: end, qFrom: rows.length ? rows[0][0] : 0, qTo: rows.length ? rows[rows.length - 1][1] : 0 };
 }
 
-// Decisione 13-bis, regola originale: dalla data del notice le 7★ di quel Tier estratte arrivano con pallini e guilt al
-// massimo (server.js respondGachaDraw), confrontata con asOf del banner (la stessa data delle medaglie del pool).
-const MAX_GUILT_FROM = Object.freeze({
-  9: Object.freeze({ date: '2019-01-01', notice: 48236 }),   // deal Birth by Sleep a prezzo calante: i 7★ di Tier 9 col bonus massimo del 280%
-  10: Object.freeze({ date: '2019-09-01', notice: 56838 }),  // deal Supernova+ dei Foreteller: i 7★ di Tier 10 col bonus massimo del 320%
-});
-// true se una 7★ di quel Tier, estratta alla data at (asOf), arriva al massimo per la regola (senza preset)
-const maxGuiltRule = (rare, tier, at) => rare === 7 && !!MAX_GUILT_FROM[tier] && String(at) >= MAX_GUILT_FROM[tier].date;
+// Original rule (I-577): every 7-star Medal with a Tier that comes out of a draw has its dots and its Special Attack Bonus at the
+// maximum (server.js respondGachaDraw), also when the notice of the Deal does not say it. Original videos of June 2018: Prime -
+// Buzz Lightyear (Toy Story Land 7-star Deal) and Illustrated Xion (KH II Kairi [EX+] Falling Price Deal), both Tier 4, LV 1/120,
+// 5 dots, +130%. Before I-577 only Tier 9 from 2019-01-01 (notice 48236) and Tier 10 from 2019-09-01 (notice 56838).
+const maxGuiltRule = (rare, tier) => rare === 7 && tier > 0;
 
 // Data di riferimento del pool: inizio del banner; i PERMANENT seguono il giocatore, limitati a [inizio, fine].
 function asOf(banner, day) {
@@ -613,5 +610,5 @@ const bannerById = (list, id) => list.find((b) => b.drawMedalTypeId === Number(i
 
 module.exports = {
   CATALOG_ID, UPGRADE, oddsTable, boostChanceOf, nameWeight, EPIC_UPGRADE, FEATURED_WEIGHT, BOOST_SMALL_CHANCE, SKILL_TABLES, parseRarityMix, slotRarities, loadCatalog,
-  MAX_GUILT_FROM, maxGuiltRule, storyDay, shopWindow, asOf, expandPool, limitText, slotOdds, rollDraw, reservationOf, rollSkill, drawMedalTypeRow, bannerById,
+  maxGuiltRule, storyDay, shopWindow, asOf, expandPool, limitText, slotOdds, rollDraw, reservationOf, rollSkill, drawMedalTypeRow, bannerById,
 };

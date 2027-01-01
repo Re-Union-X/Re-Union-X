@@ -580,10 +580,8 @@ try {
   delete process.env.KHUX_GUILT_BURST_POPUP;
 } catch (err) { errors.push(`2b: eccezione ${err.stack}`); }
 
-// decisione 13-bis (regola ufficiale, gacha-data.MAX_GUILT_FROM): ogni 7★ di Tier 9 estratta da un banner con data
-// (asOf) dal 2019-01-01 (notice 48236) e ogni 7★ di Tier 10 dal 2019-09-01 (notice 56838) arriva con i pallini e la guilt
-// al massimo, boosted comprese (Tier della normale via groupId se manca); prima di quelle date, e per le 7★ di Tier piu'
-// basso, solo col preset del banner; preset e regola insieme: il massimo dei due
+// general rule (I-577, gacha-data.maxGuiltRule): every drawn 7-star with a Tier has its dots and bonus at the maximum at any
+// date, boosted included (Tier of the normal one via groupId when missing); preset and rule together: the higher of the two
 try {
   const RES7 = { kind: 'tier', slot: 0, count: 1, star: 7, names: [], tierMin: null, tierMax: null };
   const G = { list: [], count: 0, slot: 0, pity: null, every: null, slots: [RES7], pityNames: [], pityStar: null, pitySlot: null,
@@ -617,10 +615,6 @@ try {
   const maxed = (m, id, tier) => m && m.medalId === id && m.burstUpperNumber === 5 && m.guiltFactor === tierMax(tier);
   const plain = (m, id) => m && m.medalId === id && !m.burstUpperNumber && !m.guiltFactor;
   check(tierMax(10) === 32000 && tierMax(9) === 28000, `13-bis: guilt massima T9/T10 ${tierMax(9)}/${tierMax(10)}`);
-  const gd7 = require('./gacha-data');
-  check(gd7.MAX_GUILT_FROM && gd7.MAX_GUILT_FROM[9].date === '2019-01-01' && gd7.MAX_GUILT_FROM[10].date === '2019-09-01',
-    `13-bis: date della regola (${JSON.stringify(gd7.MAX_GUILT_FROM)})`);
-
   // T10 dal 2019-09-01, senza preset: pallini 5, guilt 32000, Nova +1 +5 con la copia in guiltBurstFirst/MaxUserMedalIds
   const lv0 = t.guiltBurst().level();
   let r7 = draw7(b7('supernova+ - ava', '2019-09-01')), g7 = got7(r7);
@@ -628,24 +622,20 @@ try {
   check(r7.guiltBurstFirstUserMedalIds && r7.guiltBurstFirstUserMedalIds.includes(g7.id) && r7.guiltBurstMaxUserMedalIds.includes(g7.id),
     `13-bis: T10 nelle liste del Nova (${JSON.stringify([r7.guiltBurstFirstUserMedalIds, r7.guiltBurstMaxUserMedalIds])})`);
   check(t.guiltBurst().level() === lv0 + 6, `13-bis: Nova +1 +5 (${lv0} -> ${t.guiltBurst().level()})`);
-  // T10 fra 2019-01-01 e 2019-09-01: non al massimo; col preset si'
-  g7 = got7(draw7(b7('supernova+ - ava', '2019-05-01')));
-  check(plain(g7.m, AVA), `13-bis: 7★ T10 del 2019-05-01 non al massimo (${st(g7.m)})`);
-  g7 = got7(draw7(b7('supernova+ - ava', '2019-08-31')));
-  check(plain(g7.m, AVA), `13-bis: 7★ T10 del 2019-08-31 non al massimo (${st(g7.m)})`);
-  g7 = got7(draw7(b7('supernova+ - ava', '2019-05-01', { enhance: EN({ preset: [PRESET] }) })));
-  check(maxed(g7.m, AVA, 10), `13-bis: 7★ T10 del 2019-05-01 col preset al massimo (${st(g7.m)})`);
-  // T9 prima e dopo il 2019-01-01
+  // the same before the old dates, and for the Tiers below 9 (original videos of June 2018, Tier 4)
+  for (const d of ['2018-06-22', '2019-05-01', '2019-08-31']) {
+    g7 = got7(draw7(b7('supernova+ - ava', d)));
+    check(maxed(g7.m, AVA, 10), `I-577: 7-star T10 of ${d} at the maximum (${st(g7.m)})`);
+  }
   g7 = got7(draw7(b7('sn - illustrated cloud', '2018-12-31')));
-  check(plain(g7.m, T9), `13-bis: 7★ T9 del 2018-12-31 non al massimo (${st(g7.m)})`);
-  g7 = got7(draw7(b7('sn - illustrated cloud', '2019-01-01')));
-  check(maxed(g7.m, T9, 9), `13-bis: 7★ T9 del 2019-01-01 al massimo (${st(g7.m)})`);
-  // T8 dopo le due date: come prima (niente senza preset, massimo col preset)
-  r7 = draw7(b7('sn - tsum pooh', '2020-01-01')); g7 = got7(r7);
-  check(plain(g7.m, T8), `13-bis: 7★ T8 invariata (${st(g7.m)})`);
-  check(r7.guiltBurstFirstUserMedalIds && !r7.guiltBurstFirstUserMedalIds.length && !r7.guiltBurstMaxUserMedalIds.length, '13-bis: T8 senza Nova');
-  g7 = got7(draw7(b7('sn - tsum pooh', '2020-01-01', { enhance: EN({ preset: [PRESET] }) })));
-  check(maxed(g7.m, T8, 8), `13-bis: 7★ T8 col preset al massimo (${st(g7.m)})`);
+  check(maxed(g7.m, T9, 9), `I-577: 7-star T9 of 2018-12-31 at the maximum (${st(g7.m)})`);
+  for (const d of ['2018-06-22', '2020-01-01']) {
+    freshNova();
+    r7 = draw7(b7('sn - tsum pooh', d)); g7 = got7(r7);
+    check(maxed(g7.m, T8, 8), `I-577: 7-star T8 of ${d} at the maximum (${st(g7.m)})`);
+    check(r7.guiltBurstMaxUserMedalIds.includes(g7.id), `I-577: T8 of ${d} counted by Nova`);
+  }
+  freshNova();
   // boosted T10: al massimo anche lei; preset piu' basso (dots 2, senza guilt): vince il massimo dei due
   g7 = got7(draw7(b7('supernova+ - ava', '2019-09-01', { enhance: EN({ boosted: [boost(1000)] }) })));
   check(maxed(g7.m, AVA_BOOSTED, 10), `13-bis: boosted T10 al massimo (${st(g7.m)})`);

@@ -321,15 +321,15 @@ check(!g.catalogPage([inc], sctx).includes('? Medals'), 'catalogo INCOMPLETE: ni
 {
   const player = { drawTickets: { draw: 1234, seasonal: 57 }, limitedDrawTicket1: 3, drawTicket1: 0, drawTicket2: 8, drawTicket3: 1, drawPoints: 20500 };
   const before = JSON.stringify(player), html = g.catalogPage([inc], { ...sctx, player });
-  const chips = [...html.matchAll(/<div class="tk( z)?"[^>]*>(.*?)<\/div>/g)].map((m) => [(m[2].match(/<b>([^<]*)<\/b>/) || [])[1], (m[2].match(/<span>([^<]*)<\/span>/) || [])[1], !!m[1],
+  const chips = [...html.matchAll(/<div class="tk(?: w)?( z)?"[^>]*>(.*?)<\/div>/g)].map((m) => [(m[2].match(/<b>([\d,]+)/) || [])[1], (m[2].match(/<span>([^<]*)<\/span>/) || [])[1], !!m[1],
     [...m[2].matchAll(/icon\/([a-z]+)\.png/g)].map((x) => x[1]).join('+')]);
   check(JSON.stringify(chips) === JSON.stringify([['1,234', 'Draw Tickets', false, 'draw'],
     ['57', 'Holiday Draw Tickets, Spooky Cookies and Moogle Points', false, 'holiday+spooky+moogle'],
     ['3', 'Platinum Tickets', false, 'platinum'], ['1', 'Gold Tickets', false, 'gold'], ['8', 'Silver Tickets', false, 'silver'],
     ['0', 'Bronze Tickets', true, 'bronze'], ['20,500', 'Draw Points', false, 'points']]), `I-547: counters ${JSON.stringify(chips)}`);
-  check(html.includes('one shared balance') && html.indexOf('id="tks"') < html.indexOf('class="cat"'), 'I-547: the shared balance is said, above the list');
+  check(html.includes('one shared balance') && html.includes('<details class="cs" id="sec-tickets" open>') && html.indexOf('id="sec-tickets"') < html.indexOf('class="cat"'), 'I-547: the shared balance is said, above the list');
   check(JSON.stringify(player) === before, 'I-547: the page does not change the save');
-  check(!g.catalogPage([inc], sctx).includes('id="tks"'), 'I-547: no player, no counters');
+  check(!g.catalogPage([inc], sctx).includes('id="sec-tickets"'), 'I-547: no player, no counters');
   const pts = { ...inShop, payType: 9, currency: 'points' };
   check(/<div class="pay"><img class="ic" src="\/web\/gacha\/icon\/points\.png"/.test(g.catalogPage([pts], sctx)), 'I-547: a Draw Points Deal shows the Draw Points');
 }
@@ -452,15 +452,9 @@ try {
   check(dBg.includes('boosted version guaranteed (+2000 STR)'), 'T7: boosted garantita');
   const dPs = g.detailPage(g6({ enhance: { preset: [{ on: { slots: [0] }, dots: 'max', guilt: 'max' }] } }), ex6, medalNames, sctx);
   check(dPs.includes('comes with its Special Attack Bonus maxed (original)'), 'T7: preset');
-  // decisione 13-bis: con i preset elencati e slot 7★, la riga della regola generale alle date dei notice (Tier 9 dal
-  // 2019-01-01, Tier 10 dal 2019-09-01); prima del 2019 e senza preset nessuna riga
-  const dPsAt = (start) => g.detailPage({ ...g6({ enhance: { preset: [{ on: { slots: [0] }, dots: 'max', guilt: 'max' }] } }), start, end: '2021-06-30' }, ex6, medalNames, sctx);
-  check(!/Tier 9/.test(dPs), 'T7: niente riga 13-bis su un banner del 2016');
-  check(!/Tier 9/.test(dPsAt('2018-12-31')), 'T7: niente riga 13-bis il 2018-12-31');
-  check(dPsAt('2019-01-01').includes('Any 7★ Tier 9 Medal: comes with its Special Attack Bonus maxed (original)'), 'T7: riga 13-bis Tier 9 dal 2019-01-01');
-  check(!dPsAt('2019-08-31').includes('Tier 9-10'), 'T7: riga 13-bis senza Tier 10 il 2019-08-31');
-  check(dPsAt('2019-09-01').includes('Any 7★ Tier 9-10 Medal: comes with its Special Attack Bonus maxed (original)'), 'T7: riga 13-bis Tier 9-10 dal 2019-09-01');
-  check(!/Tier 9/.test(g.detailPage({ ...g6(), start: '2019-09-01', end: '2021-06-30' }, ex6, medalNames, sctx)), 'T7: niente riga 13-bis senza preset');
+  // with presets listed and a 7-star slot, the line of the general rule (I-577) at any date; without presets no line
+  check(dPs.includes('Any 7★ Medal: comes with its Special Attack Bonus maxed (original)'), 'T7: general 7-star line next to the presets');
+  check(!/Any 7★ Medal/.test(g.detailPage(g6(), ex6, medalNames, sctx)), 'T7: no general 7-star line without presets');
   const dMs = g.detailPage(g6({ enhance: { maxSkill: [{ on: { names: ['zexion [+]'] }, skills: ['paralysis+ ii max'] }] } }), ex6, medalNames, sctx);
   check(/Max-level Skill/.test(dMs) && dMs.includes('Zexion [+]'), 'T7: maxSkill');
   const dEr = g.detailPage(g6({ guarantee: { erratum: 'Original text: <b>5 draws</b>' } }), ex6, medalNames, sctx);
