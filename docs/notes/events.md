@@ -3577,8 +3577,13 @@ to the old groups.
 - Which one was in force: Zack B (from 5 October 2018) paid the full 40 %, possible only with the first set; Timeless River Sora (from
   2 November 2018) paid 10.0-10.2 % with hits of about 102,000,000, as the final set gives (the first one would give 40 %). So the constants changed in between.
 - Bench, same weak deck (five 1-star Medals), Soldier LV 50 x3 then Loudmouth LV 100 x3: +601 and +1,002 points with the 2016 set, +6 and +6 with
-  the served one. With a strong deck both give the full 40 % (51,690 for 36,923 points). The served constants are unchanged; battleMisc
-  is one table for the whole game, not per event.
+  the served one. With a strong deck both give the full 40 % (51,690 for 36,923 points). battleMisc is one table for
+  the whole game, not per event.
+- **Served since I-588** (`era-rules.js`, `server.js` eraSession): the constants of the open challenge are chosen at the login, the 2016 ones
+  for a start before 2 November 2018, else the final ones. The kept challenge decides, else the one of the Story week. A change
+  raises the revision (`player.eraRev`), so the client downloads the table again; a keep in the middle of a session counts from the next login.
+- Only attacks of type 0 (the player's) feed V: enemies beaten by the opening attack of the Spirit give Lux and their points, but no kill bonus,
+  however high the damage (client; bench 01-01-2027: five Soldiers, about 940,000,000 each, +0).
 
 ## A way back close to the forward door (I-552, 30-12-2026)
 

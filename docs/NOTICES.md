@@ -1047,6 +1047,8 @@ The thresholds are the **original scores** of each bracket, from the players' re
 
 The **points of the enemies** were adjusted where the surviving data gave too few of them (not original): when you defeat every group of one route with five different **Score Bonus Medals** of the event in your Keyblade, your score passes the highest point prize and the highest rank threshold by at least 20 percent. HP, attack, prizes and thresholds of these quests did not change.
 
+Every enemy you defeat also gives a **bonus** on its points, up to 40 percent, that grows with the damage of your strongest attack on it (the attacks of your Spirit do not count). The original game made this bonus harder to reach in autumn 2018: the challenges before November 2, 2018 use the first rule, the later ones the last rule. The game can hold one rule at a time: with two High Score Challenges open, the one you **keep** decides (not original). After you keep or release one, log in again.
+
 When a run reaches a new bracket, the original **Score Ranking Results** popup opens at your next visit to the Home screen, and the rewards are in your **Presents**.
 
 In the original game one High Score Challenge ran at a time. Here the week's High Score Challenge and the one you keep from the Event Catalog can be open together: the **score bonus marks** of the Medal List, the Medal details and the **Score** sort then show the Score Bonus Medals of **all of them** at once, each Medal with its highest bonus (not original). In battle and on the Keyblade screen each High Score Challenge still uses only its own Score Bonus Medals. After you keep or release a High Score Challenge, the game downloads its data again (about 40 MB) at the next login.
@@ -1285,7 +1287,7 @@ Defeating enemies in the Story Quests that have a raid boss (replays too) and in
 
 Raid bosses appear again in the Story, from Quest 4 to **Quest 825** (822 quests): **Behemoth** (rare: Behemoth Ω), **Trickmaster** (rare: Trickmaster Ω), **Guard Armor** (rare: Guard Armor Ω), **Darkside** (rare: Darkside Ω), **Savage Spider** (rare: Venomous Spider), **Trident Tail** (rare: Trident Tail Ω) and **Enraged Arachnid**. After Quest 825 raid bosses appear only in raid events, as in the original game.
 
-Their HP, moves and rewards are the original **2016** ones (for example Behemoth has 8,000 HP at LV 1), so they are weak for late quests: no later values survive. They give Medals and Mythril materials, not Raid Coins.
+Their HP, moves and rewards are the original **2016** ones (for example Behemoth has 8,000 HP at LV 1), so they are weak for late quests: no later values survive. They give Medals, not Raid Coins. Behemoth, Trickmaster, Darkside and their Ω forms give **Moogle** and **Louie** Medals in place of the Mythril materials, which have no use in this version. The original game did the same from update 2.6.0 (May 25, 2018); here it applies to the whole Story (not original).
 
 The sources do not name the raid boss of **89 Story Quests** (between Quest 614 and Quest 825): each takes the boss of the nearest quest with a known boss (rebuilt). For 24 quests the sources disagree: the community wiki's boss is used.
 

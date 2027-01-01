@@ -254,7 +254,7 @@ function storyFixture(more = null) {
     for (const [q, [worldId, raidBoss]] of Object.entries(rows)) f.master.stage.push({ stageId: 10000 + Number(q), id: Number(q), stageKind: 1, worldId, mapName: `Map ${q}`, raidBoss, name: `Q${q}`, useAp: 5 });
     f.master.stage.push({ stageId: 1000700, id: 700, stageKind: 4, worldId: 4, mapName: 'Map 700', raidBoss: 5015, name: 'P700', useAp: 5 });
     f.master.world.push({ worldId: 2, raidBackground: 'bg_DW1' }, { worldId: 4, raidBackground: 'bg_AG1' });
-    f.master.medal = [{ medalId: ITEM_MEDAL, rare: 3, name: 'Huey', groupId: 0 }];
+    f.master.medal = [{ medalId: ITEM_MEDAL, rare: 3, name: 'Huey', groupId: 0 }, { medalId: 90013, rare: 3, name: 'Moogle', groupId: 0 }];
     f.master.material = [{ materialId: ITEM_MATERIAL, name: 'Mythril Stone' }];
     Object.assign(f.models, { '0003': f.models['0007'], '0004': f.models['0007'], '0008': f.models['0007'] });
     f.config.story = REAL_CONFIG.story;
@@ -2001,12 +2001,13 @@ const tests = {
         const row = out.rewardRows.find((r) => r.raidRewardId === id);
         assert.ok(row, `${f} ${id}`);
         const types = row.type.slice(0, row.validReward);
-        assert.deepStrictEqual(types, [3, 5], 'medal and material, by level');
+        assert.deepStrictEqual(types, [3, 3], 'two Medals, by level');
+        assert.deepStrictEqual(row.id.slice(0, 2), [ITEM_MEDAL, 90013], 'I-587: Mythril Stone -> Moogle 3★');
         assert.ok(!types.includes(rr.CONFIG.coinType), 'no Raid Coins');
       }
     }
     // a reward item the master does not hold: the boss is not emitted
-    const bad = storyOf(build(storyFixture((f) => { f.master.material = []; })));
+    const bad = storyOf(build(storyFixture((f) => { f.master.medal = f.master.medal.slice(0, 1); })));
     assert.strictEqual(bad.bosses.find((x) => x.boss === 'Behemoth').why, 'rewards');
   },
   unavailable_story_boss() {

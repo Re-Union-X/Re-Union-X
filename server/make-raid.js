@@ -924,6 +924,15 @@ function raidThumbOf(report, thumbs) {
   return f;
 }
 
+// I-587: the Mythril materials have no use in this version. Update 2.6.0 (25 May 2018) took them out of the game and gave Moogle and
+// Louie Medals in their slots of the story raid bosses, with the same numbers and odds (khuxwiki Behemoth, Trickmaster, Darkside: tables
+// before and after 2.6.0). Here the slots give those Medals whatever the Story date (user decision 01-01-2027).
+const MEDAL_OF_MYTHRIL = new Map([[3, 90013], [5, 90015], [7, 90036]]); // Stone: Moogle 3★, Gem: Moogle 5★, Crystal: Louie 6★
+function withoutMythril(row) {
+  const medal = (row.type || []).map((t, i) => (t === 5 ? MEDAL_OF_MYTHRIL.get(row.id[i]) : undefined));
+  return medal.some(Boolean) ? { ...row, type: row.type.map((t, i) => (medal[i] ? 3 : t)), id: row.id.map((v, i) => medal[i] || v) } : row;
+}
+
 function buildRaid({ census, values, rewards, orig2016, boards, eventRewards, master, models, config, ids, notices = null, boosters: boosterIndex, thumbOf = () => null }) {
   checkRanges(master);
   census = applyJpCensus(census, config.jpCensus); // corrections of the JP rows (jpCensus), before anything reads the census
@@ -959,7 +968,7 @@ function buildRaid({ census, values, rewards, orig2016, boards, eventRewards, ma
   const seenReward = new Set(), seenAttack = new Set();
   // event raids: the reward research (raid_rewards/b_events/event_raid_rewards.json) by census id, the 2016 reward rows, medals by name
   const eventRows = new Map(((eventRewards || {}).rows || []).filter((r) => r.region === 'WW').map((r) => [r.row_id, r]));
-  const reward2016 = new Map((orig2016.raidReward || []).map((r) => [r.raidRewardId, r]));
+  const reward2016 = new Map((orig2016.raidReward || []).map((r) => [r.raidRewardId, withoutMythril(r)]));
   const itemIdx = raidBoards.itemIndex(master), medalIndex = itemIdx.medal;
 
   // The rows of one boss of a tier row: {rows, labels, hp, hpSource, template, own, original} or {why}. original: an event
@@ -1588,4 +1597,4 @@ if (require.main === module) {
   else patch(process.argv[2] || path.join(__dirname, 'master_data'));
 }
 
-module.exports = { applyJpCensus, storyPlan, storyKeys, evStageRow, EVSTAGE_MAX_STAGES, storyRefs, buildRaid, raidThumbOf, applyLux, fillPay, atLevel, eventPeriods, eventTierRows, EVENT_FAMILIES, patch, allocateIds, deduceStats, readSources, parseCorrections, parsePartHp, tierHp, stepDate, DEFAULT_SRC, DEFAULT_2016 };
+module.exports = { withoutMythril, applyJpCensus, storyPlan, storyKeys, evStageRow, EVSTAGE_MAX_STAGES, storyRefs, buildRaid, raidThumbOf, applyLux, fillPay, atLevel, eventPeriods, eventTierRows, EVENT_FAMILIES, patch, allocateIds, deduceStats, readSources, parseCorrections, parsePartHp, tierHp, stepDate, DEFAULT_SRC, DEFAULT_2016 };

@@ -38,6 +38,7 @@ const loginBonus = require('./login-bonus');
 const vipBenefit = require('./vip-benefit');
 const beginnerSwitch = require('./beginner-switch'); // Beginner «Proud Quest» -> «Tutorial» rows (I-348 part 5)
 const infoAlbum = require('./routes-info-album');
+const eraRules = require('./era-rules'); // constants that follow the open High Score Challenge (I-588)
 const routesRaid = require('./routes-raid'); // raid routes (docs/notes/raid.md)
 const routesEvents = require('./routes-events'); // event quest routes (docs/notes/events.md)
 const darkSave = require('./dark-save'); // Save User Data: Dark Road responses (I-018)
@@ -718,7 +719,7 @@ const seasonTerm = (realMs) => 1000 * gachaSeasons.activeSeasons(realMs)
 
 // revisione del master calcolata (spec 3.3): BASE = KHUX_REVISION, piu' le scadenze passate
 const masterRevisionNow = () => clock.masterRevision(REVISION, realNow()) + storyTranche() + seasonTerm(realNow()) + (BENCH_ENEMY_ATK > 1 ? 90000 + BENCH_ENEMY_ATK : 0)
-  + (BENCH_SKILL_PROB !== null ? 80000 + BENCH_SKILL_PROB + 1 : 0) + (player.hscListRev || 0) + (player.pvpOpenRev || 0) + (player.apFreeRev || 0) + (player.jpVoiceRev || 0);
+  + (BENCH_SKILL_PROB !== null ? 80000 + BENCH_SKILL_PROB + 1 : 0) + (player.hscListRev || 0) + (player.pvpOpenRev || 0) + (player.apFreeRev || 0) + (player.jpVoiceRev || 0) + (player.eraRev || 0);
 // Revisione della sessione: fissata all'inizio di ogni login (POST /system/login, la prima risposta
 // con ret() della sequenza) e usata da ret(), /system/resourcesize e dal master servito per tutta la
 // sessione. Il master cambia cosi' solo al login successivo, e il contenuto servito (scadenze dei
@@ -737,11 +738,25 @@ function startSession() {
   if (player.created) try { if (pvp().reopen(realNow())) player.pvpOpenRev = (player.pvpOpenRev || 0) + 1; } catch (e) { console.log(`[pvp] reopen: ${e.message}`); }
   if (player.created) freeApSession();
   if (player.created) jpVoiceSession();
+  if (player.created) eraSession();
   delete player.tutorialTitle; // I-443: back from the title
   player.sessionRevision = masterRevisionNow();
   player.sessionRealMs = realNow();
   player.sessionPet = petUnlocked() ? 1 : 0; // I-329: the Spirit as the client builds it in the startup chain (petOn)
 }
+// I-588 (era-rules.js): the rules of this session, fixed at the login because the client reads them from the tables it
+// downloads there; a change raises the revision (never lowers it). A save without them (before its next login) has the tables as they are
+function eraSession() {
+  let era;
+  try {
+    const er = eventRoutes(), kept = er.keptEntry();
+    const open = [...er.currentEntries(), ...(kept ? [kept] : [])].filter((e) => e.hsc).map((e) => ({ start: e.start, kept: e === kept }));
+    era = { earlyKillBonus: eraRules.earlyKillBonus(open) };
+  } catch (e) { console.log(`[era rules] ${e.message}`); return; }
+  if (!!eraOf().earlyKillBonus !== era.earlyKillBonus) player.eraRev = (player.eraRev || 0) + 1;
+  player.era = era;
+}
+const eraOf = () => player.era || {};
 const sessionFixed = () => Number.isFinite(player.sessionRevision) && Number.isFinite(player.sessionRealMs);
 const sessionRevision = () => (sessionFixed() ? player.sessionRevision : masterRevisionNow());
 const sessionRealMs = () => (sessionFixed() ? player.sessionRealMs : realNow());
@@ -881,6 +896,7 @@ function servedMasterRowsBase(name, realMs) {
   if (name === 'pvp' || name === 'rankingPvp') {
     try { return pvp().servedRows(name, rows, realMs); } catch (e) { console.log(`[pvp] served rows: ${e.message}`); return rows; }
   }
+  if (name === 'battleMisc') return eraOf().earlyKillBonus ? eraRules.battleMiscRows(rows) : rows;
   if (name === 'moogleshop') {
     const end = clock.fakeString(clock.weekStartOf(clock.weekIndex(realMs) + 1), clock.twinOffset(realMs));
     return rows.map((r) => (r.display ? { ...r, endDate: end } : r));
@@ -955,6 +971,7 @@ function masterBody(name) {
   // pvp / rankingPvp: the live week (the player's Keyblades and story can change it at the next game week)
   if (name === 'pvp' || name === 'rankingPvp') { try { const w = pvp().liveWeek(sessionRealMs()); key += `:pvp${w ? w.pvp.pvpId : '-'}@${clock.weekIndex(sessionRealMs())}`; } catch (e) { key += `:err${Date.now()}`; } }
   // evStage: the HSC rows served open follow the listed cards (a keep can change mid-session)
+  if (name === 'battleMisc') key += `:era${eraOf().earlyKillBonus ? 1 : 0}`;
   // evMedalList: the phantom's merged list follows the same listed cards (I-287)
   if (name === 'evStage' || name === 'evMedalList') { const ids = hscListedIds(sessionRealMs()); key += `:hsc${ids ? [...ids].sort((a, b) => a - b).join(',') : 'all'}`; }
   const hit = masterBodyCache.get(name);
