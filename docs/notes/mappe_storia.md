@@ -715,6 +715,7 @@ fields: they do not talk.
 ## NPCs without wait.lwf (I-197)
 
 The client loads `lwf/character/npc/<id>/wait/wait.lwf` for every NPC of the map; if it is missing the room crashes. Stages 526-979 use 124 NPC ids (only 4001 is served by the original); `recon/tools/npc_placeholders.py` writes the empty LWF of `recon/tools/empty_lwf.py` for all those without an LWF, before `import_jp_coco.py`, which puts the JP 4.3.1 one where it has all the textures (13 NPCs out of 65 new ones). The remaining 52 (and 1 old one) are invisible but do not crash: to show them the original textures are needed.
+I-574 (01-01-2027): eight more come from the 2018 worldwide records of the ReLux pack (originals.tsv section 82: 11009, 1115, 5551-5553, 5555, 5576, and 11001 = a plain patch in the colour of the racers' board); 19 still have no source.
 
 <a id="musiche-per-missione-i-198"></a>
 ## Music per quest (I-198)
