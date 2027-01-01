@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.35",
+   "kind": "installer",
+   "version": "0.2.35",
+   "date": "2027-01-01T15:12Z",
+   "text": "• **Automatic backup** (new, in **Settings › Saves**): choose a folder on your phone and the app keeps a copy of every save there, every 2 minutes while you play. To get one back, use **Import**.\n• The list of saves now reminds you that **uninstalling the app deletes your saves**. The copies in your backup folder stay.\n• **Settings** are easier to read: four tabs (Game, Saves, System, Help), and the battery button is always there.\n• The list of saves fits the screen, and **About** shows the app and game versions.\n\n⚠️ **To update:** install it over the old one. **Do not uninstall the old app.** Your saves and downloaded data stay.\n\nThank you for your reports! 💙"
+  },
+  {
    "id": "installer-0.2.34",
    "kind": "installer",
    "version": "0.2.34",
