@@ -33,10 +33,20 @@ const iconFor = (title) => (ICONS.find(([re]) => re.test(String(title).replace(/
 
 // title: html (already escaped); key: the id of the card (sec-<key>)
 // a section card is a <details> open by default (user 26-11: «every category collapsible»): its header band is the <summary>, a tap
-// closes / opens it, the chevron turns (the Special quest lists work the same); the state is not kept, as those lists
+// closes / opens it, the chevron turns (the Special quest lists work the same); the state is not kept, as those lists (but see REMEMBER)
 const CHEV = '<span class="chev">▸</span>';
 const section = (key, ic, title, body, badge = '') => `<details class="cs"${key ? ` id="sec-${key}"` : ''} open><summary class="csh">${icon(ic)}<h2>${title}</h2>${badge}${CHEV}</summary>`
   + `<div class="csb">${body}</div></details>`;
+
+// I-600 (owner 02-01-2027): the sections of the catalog list pages stay as the player left them, also after the game is started again.
+// The closed ones are in one cookie, kxshut=<page>.<section>~<page>.<section>: localStorage does not last in the game's web view (tried on a
+// phone, lost when the page is closed), the cookies do. The script is the last thing of the body of the section, which is
+// then already closed when it is first drawn.
+const REMEMBER = "<script>(function(){var d=document.currentScript;while(d&&d.tagName!=='DETAILS')d=d.parentNode;if(!d)return;var id=location.pathname.replace('/web/','')+'.'+d.id;"
+  + "function all(){var m=/(?:^|; )kxshut=([^;]*)/.exec(document.cookie);return m&&m[1]?m[1].split('~'):[];}"
+  + "if(all().indexOf(id)>=0)d.open=false;"
+  + "d.addEventListener('toggle',function(){var a=all().filter(function(x){return x!==id;});if(!d.open)a.push(id);"
+  + "document.cookie='kxshut='+a.join('~')+';path=/;max-age=63072000';});})();</script>";
 
 const slug = (t) => String(t).replace(/<[^>]*>/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // the depth of open <div> / <details> / <table> blocks at the end of a piece of html
@@ -150,7 +160,7 @@ const HEAD_MQ = '(max-height:480px) and (max-width:900px)'; // phone-css.js PHON
 // the intro (user 26-11: «a descriptive section, nicer, as in the details»): a «How it works» section card (section(), open, tap to
 // close), one line per point with its icon (never the icon of the title); lines: [iconKey, html] or html; about: the header icon
 const catalogHead = ({ title, ic, lines = [], side = '', badge = true, about = 'mog' }) => `<div class="hdr chd"><h1>${ic ? icon(ic) : ''}<span>${esc(title)}</span>${badge ? NG : ''}</h1>${side}</div>`
-  + (lines.length ? section('about', about, 'How it works', lines.map((l) => (Array.isArray(l) ? `<div class="ab">${icon(l[0])}<span>${l[1]}</span></div>` : `<div class="ab"><span>${l}</span></div>`)).join('')) : '');
+  + (lines.length ? section('about', about, 'How it works', lines.map((l) => (Array.isArray(l) ? `<div class="ab">${icon(l[0])}<span>${l[1]}</span></div>` : `<div class="ab"><span>${l}</span></div>`)).join('') + REMEMBER) : '');
 const HEAD_CSS = '.hdr.chd{flex-wrap:nowrap}.chd h1{display:inline-flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;color:#ffcd4a;letter-spacing:.03em;margin:6px 0 4px;white-space:nowrap}'
   + '@media (max-width:700px) and (min-height:481px){.hdr.chd{flex-wrap:wrap}.chd h1{flex:1 1 100%;white-space:normal;flex-wrap:wrap}}'
   + '.chd h1>.ic{width:1.45em;height:1.45em;display:inline-block;margin:0;max-width:none}.chd h1 .ng{display:inline-block;background:#e0521a;border:1px solid #ffc27a;color:#fff;border-radius:10px;padding:0 8px;font-size:11px;font-weight:bold;letter-spacing:.6px;line-height:1.7}'
@@ -164,4 +174,4 @@ const HEAD_CSS = '.hdr.chd{flex-wrap:nowrap}.chd h1{display:inline-flex;align-it
 // I-596: the rows of a long list are laid out and drawn only near the screen (several hundred cards in every catalog: on a phone most
 // of the opening time). The height is a guess for the rows not drawn yet, `auto` keeps the real one; an old WebView ignores it all
 const LIST_CSS = (sel) => `${sel}{content-visibility:auto;contain-intrinsic-size:140px;contain-intrinsic-size:auto 140px}`;
-module.exports = { LIST_CSS, catalogHead, HEAD_CSS, LOCATION_ICON, CHEV, KEEP_BTN_CSS, KEEP_LABEL_ICON, section, cardSections, CARD_CSS, NG, CROWN, val, cyan, yes, mu, tn, iconFor, esc, boardTable, questBlock, NB };
+module.exports = { LIST_CSS, REMEMBER, catalogHead, HEAD_CSS, LOCATION_ICON, CHEV, KEEP_BTN_CSS, KEEP_LABEL_ICON, section, cardSections, CARD_CSS, NG, CROWN, val, cyan, yes, mu, tn, iconFor, esc, boardTable, questBlock, NB };

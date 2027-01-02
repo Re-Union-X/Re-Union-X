@@ -757,11 +757,11 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
   // disk (each built one: one evStage row); the VIP week versions are the other weekOf entries
   const adBuilt = all.index.entries.filter((e) => e.family === 'SQ08' && e.stageIds.length);
   const weeklyV = all.index.entries.filter((e) => e.weekOf && e.family !== 'SQ08');
-  check(all.evStageRows.length === 1 + live.length - 9 + adBuilt.length + 152 + 206, `real build: ${all.evStageRows.length} evStage rows (1 + ${live.length - 9} + ${adBuilt.length} Adamantite + 152 campaigns + 206 week versions)`);
+  check(all.evStageRows.length === 1 + live.length - 9 + adBuilt.length + 153 + 206, `real build: ${all.evStageRows.length} evStage rows (1 + ${live.length - 9} + ${adBuilt.length} Adamantite + 152 campaigns + 206 week versions)`);
   // the 120 WW week-limited VIP campaigns (Task 12)
   const sp = require('./special');
   const camps = all.index.entries.filter((e) => e.campaign && !e.weekOf);
-  check(camps.length === 152 && camps.map((e) => e.evStageId).sort((a, b) => a - b).every((id, i) => id === 7501 + i) && camps.every((e) => /^C\d+(-2)?$/.test(e.key)), `real build: 152 campaigns 7501-7652 (120 of 30-10, C22565 of Part 10d, 31 of I-582) (${camps.length})`);
+  check(camps.length === 153 && camps.map((e) => e.evStageId).sort((a, b) => a - b).every((id, i) => id === 7501 + i) && camps.every((e) => /^C\d+(-2)?$/.test(e.key)), `real build: 153 campaigns 7501-7653 (120 of 30-10, C22565 of Part 10d, 31 of I-582, 1 of I-597) (${camps.length})`);
   // final review: the frozen ids are the ones of the live index (server/game_data/special.json, read only)
   check(camps.every((e) => real.campaigns[e.key].evStageId === e.evStageId), 'real build: campaign ids not frozen in special_periods.json');
   const LIVE = path.join(__dirname, 'game_data', 'special.json');
@@ -945,6 +945,13 @@ if (fs.existsSync(path.join(MASTER, 'stage.json')) && fs.existsSync(SRC)) {
   const choco = all.index.entries.find((e) => e.key === 'C62683');
   check(choco && choco.campaign.start === '2020-02-10' && choco.campaign.end === '2020-02-16' && payOf(choco.stageIds[0]) === '20:209159 20:209160 3:90016', `I-582: Chocolate Key (${choco && payOf(choco.stageIds[0])})`);
   check(payOf(all.index.entries.find((e) => e.key === 'C60975').stageIds[0]).includes('33:'), 'I-582: Terra Ornament A with its Spirit part');
+  // I-597: the two Ninja sets are four quests with all their parts (notice 35533, khuxwiki VIP Avatar Quest (1)-(4)); the quests after the
+  // old one keep their ids
+  const ninja = all.index.entries.find((e) => e.key === 'C35533-2'), xeha = all.index.entries.find((e) => e.key === 'C35533');
+  check(ninja && ninja.campaign.start === '2018-01-15' && ninja.campaign.end === '2018-01-21' && ninja.stageIds.map(payOf).join(' | ')
+    === '20:173 20:103173 20:106173 | 20:108173 20:109173 3:90015 | 20:174 20:103174 20:106174 | 20:108174 20:109174 3:90015', `I-597: Ninja parts (${ninja && ninja.stageIds.map(payOf).join(' | ')})`);
+  check(ninja && ninja.stageIds.every((id) => { const m = all.maps.find((x) => x.stageId === id); return m.layoutSource && m.target === "Bag O' Jewels" && m.enemies.flat()[0].name === "Bag O' Coins"; }), 'I-597: teams of the khuxwiki pages');
+  check(xeha.stageIds.join() === '975580,975582,975583', `I-597: the other quests of the campaign keep their ids (${xeha.stageIds.join()})`);
   // every period (Task 7): stable ids of the period-4 entries, dates in the index, row counts
   check(['cid-mon', 'mog', 'evolve-legendary', 'skill-exp', 'vip-medal'].every((k) => all.index.entries.find((e) => e.key === k).stageIds[0]
     === 970000 + (real.entries.find((e) => e.key === k).evStageId - 7000) * 10), 'real build: period-4 stage ids unchanged');

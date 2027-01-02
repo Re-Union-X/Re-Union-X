@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 QUESTS = {970560: '★ Evolve Medals', 970561: '2★ Evolve Medals', 970562: '3★ Evolve Medals', 970570: '4★ Evolve Medals', 970571: '5★ Evolve Medals',
           970530: '4★ Evolve Medals: Power', 970531: '5★ Evolve Medals: Power', 970540: '4★ Evolve Medals: Magic',
           970541: '5★ Evolve Medals: Magic', 970550: '4★ Evolve Medals: Speed', 970551: '5★ Evolve Medals: Speed'}
-VIP_PAGE = 'VIP! Avatar Parts ('   # I-582: the quests of the campaigns of special_periods.json on these pages
+VIP_PAGE = ('VIP! Avatar Parts (', 'VIP Avatar Quest (')   # I-582, I-597: the quests of the campaigns of special_periods.json on these pages
 # start of a room whose original starts are all used once: the Warehouse one of the door to the Market, on the floor of the teams (the
 # first of the list is on the upper walkway, which our collision reading does not join to the floor)
 STARTS = {'DB_0009_00_00': [1936, 954, 0]}

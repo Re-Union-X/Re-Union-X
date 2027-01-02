@@ -81,14 +81,35 @@ const rx = /var tk0=\/(.+?)\/\.exec\(location\.hash\)/.exec(page);
 check(!!rx && new RegExp(rx[1]).exec('#tk-holiday')?.[1] === 'holiday', 'BACK does not open the ticket box');
 // I-596: the index of the tickets is made once, not at every opening (nor once per ticket in the Banner Catalog), and every long list is
 // drawn only near the screen
+const cards = require('./detail-cards');
 const srcMod = require('./ticket-sources'), build0 = srcMod.build;
 let builds = 0;
 srcMod.build = (d) => { builds++; return build0(d); };
 for (const u of ['/web/gacha/catalog', '/web/event/catalog', '/web/special/catalog', '/web/raid/catalog', '/web/multi', '/web/avatar/catalog']) {
   const html = get(u);
   check(/\.(row|b)\{content-visibility:auto/.test(html), `${u}: the whole list is drawn at once`);
+  // I-600: the sections of the page stay closed when the player closed them
+  const secs = (html.match(/<details class="cs" id="sec-/g) || []).length, kept = html.split(cards.REMEMBER).length - 1;
+  check(secs >= 1 && kept === secs, `${u}: ${kept} of ${secs} sections remember that they are closed`);
 }
 srcMod.build = build0;
+// the script itself: closed and open again, two pages that do not touch each other, another cookie left alone
+{
+  const jar = { rxstretch: '1.1' };
+  const document = { get cookie() { return Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; '); }, set cookie(v) { const [, k, x] = /^([^=]+)=([^;]*)/.exec(v); jar[k] = x; } };
+  const js = cards.REMEMBER.replace(/<\/?script>/g, '');
+  const load = (pathname, id) => {
+    const d = { tagName: 'DETAILS', id, open: true, addEventListener(_, f) { this.tap = () => { this.open = !this.open; f(); }; } };
+    document.currentScript = { tagName: 'SCRIPT', parentNode: { tagName: 'DIV', parentNode: d } };
+    new Function('document', 'location', js)(document, { pathname });
+    return d;
+  };
+  load('/web/gacha/catalog', 'sec-about').tap(); load('/web/gacha/catalog', 'sec-tickets').tap(); load('/web/multi', 'sec-about').tap();
+  check(!load('/web/gacha/catalog', 'sec-about').open && !load('/web/gacha/catalog', 'sec-tickets').open && !load('/web/multi', 'sec-about').open, 'closed sections open again');
+  check(load('/web/event/catalog', 'sec-about').open, 'a section closed on another page too');
+  load('/web/gacha/catalog', 'sec-about').tap();
+  check(load('/web/gacha/catalog', 'sec-about').open && !load('/web/gacha/catalog', 'sec-tickets').open && jar.rxstretch === '1.1', 'open again: only that section');
+}
 check(builds === 0, `the index of the tickets was made again ${builds} times`);
 console.log(out.join('\n'));
 if (errors.length) { console.log('ERRORS:\n' + errors.join('\n')); process.exit(1); }

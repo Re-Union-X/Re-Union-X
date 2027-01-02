@@ -395,6 +395,9 @@ if (Test-Path server\game_data\event_gen_maps.json) {
   python -I recon\tools\spread_members.py --maps server\game_data\event_gen_maps.json --stage-dir "$sg\files\stage" --poi $evPoi `
     --cls-dir "$D\maps_x" --cls-dir "$D\rooms_gen\files"
   if ($LASTEXITCODE) { throw 'spread_members fallito' }
+  # I-598: last step on these maps, the TARGET arrow must arrive at the target after the doors and teams the reviews moved
+  python -I recon\tools\reroute_exits.py --maps server\game_data\event_gen_maps.json --stage-dir "$sg\files\stage"
+  if ($LASTEXITCODE) { throw 'reroute_exits failed' }
 }
 # NPC talks of the generated event maps (14-12-2026: Hide-and-Seek with Alice: Legendary, the Cheshire Cat and Alice): the import
 # above runs before these maps exist; the same import again (texts already written are skipped)

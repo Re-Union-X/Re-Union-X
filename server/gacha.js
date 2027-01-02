@@ -1150,7 +1150,7 @@ function ticketsPanel(player, banners, ctx) {
     return `<div class="tk${shared ? ' w' : ''}${n > 0 ? '' : ' z'}" role="button" data-tk="${icons[0]}">${icons.map(payIcon).join('')}<p><b>${n.toLocaleString('en-US')}${shared ? ' <small>one shared balance</small>' : ''}</b><span>${name}</span></p></div>`;
   }).join('')}</div><p class="tkh">Tap a ticket to see how to get it and where to use it.</p>`
     + TICKET_COUNTERS.map(([icons, name, pay]) => ticketInfo(icons[0], name, pay, banners, ctx)).join('');
-  return `<style>${TICKET_CSS}${TICKET_INFO_CSS}</style>${cards.section('tickets', 'draw', 'Your tickets', body).replace('/web/special/icon/draw.png', '/web/gacha/icon/draw.png')}`;
+  return `<style>${TICKET_CSS}${TICKET_INFO_CSS}</style>${cards.section('tickets', 'draw', 'Your tickets', body + cards.REMEMBER).replace('/web/special/icon/draw.png', '/web/gacha/icon/draw.png')}`;
 }
 function catalogPage(banners, ctx) {
   const sorted = [...banners].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.drawMedalTypeId - b.drawMedalTypeId));

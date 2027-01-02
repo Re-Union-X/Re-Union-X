@@ -276,6 +276,7 @@ function evStageRow(evStageId, stageIds, { resetFlag = 0, detailUrl = '' } = {})
 // - {quest, like?, rewards?, useAp?, drops?, dropsFrom?}: a quest named `quest` on the template `like` (a catalogue
 //   quest, default CAMPAIGN_TEMPLATE): world, room, target, level, AP and objective texts of the template, the three
 //   rewards replaced by `rewards` when given; dropsFrom = key of an entry whose drops it copies.
+// - {gap: true}: no quest, one stage id left free (a quest served before and taken out: the next ones keep their ids).
 // Drops are per quest (a part's drops on its quests only); the entry lists the union. Builder's calls in the rules
 // (`generic`: one quest of the theme when the notices give no content, `_note`).
 const CAMPAIGN_EV_FIRST = 7501, CAMPAIGN_TEMPLATE = 'VIP! Medal Quest', FEATURED_JEWELS = 1400;
@@ -309,8 +310,10 @@ function campaignEntries(rules, catalogue) {
     if (!sp || !Array.isArray(sp.parts) || !sp.parts.length) throw new Error(`special: campaign ${key} («${r.title}») has no content in rules.campaigns`);
     const start = sp.start || r.start, end = sp.end || (r.end ? addDays(r.end, -1) : null);
     if (!start || !end || end < start) throw new Error(`special: campaign ${key}: window ${start}..${end}`);
-    const quests = [];
+    const slots = [];
     for (const part of sp.parts) {
+      const quests = slots;
+      if (part.gap) { quests.push(null); continue; }
       if (typeof part === 'string') { quests.push({ ...cat(part, key) }); continue; }
       if (part.set) {
         const set = sets[part.set];
@@ -342,6 +345,7 @@ function campaignEntries(rules, catalogue) {
       }
       throw new Error(`special: ${key}: unknown part ${JSON.stringify(part)}`);
     }
+    const quests = slots.map((q, i) => q && { ...q, _slot: i }).filter(Boolean);
     if (quests.length > 5) throw new Error(`special: campaign ${key}: ${quests.length} quests, at most 5 per banner`);
     const evStageId = sp.evStageId || next++;
     // campaign ids run from 7501 to 7699: 7700 up belongs to the week versions of the recurring VIP sets (round 17)
@@ -830,7 +834,7 @@ function build(rules, catalogue, masterRows, look = {}) {
     const entryDropIds = (en.drops || []).map((d) => dropRow(d));
     const stageDrops = quests.map((q) => (q._drops ? q._drops.map((d) => dropRow(d, !!q._questDrop)) : entryDropIds));
     const dropRewardIds = [...new Set([...entryDropIds, ...stageDrops.flat()])];
-    const stages = quests.map((q, i) => ({ ...stageRow(stageIdOf(en.evStageId, i), q, useAp[i], en.rewards), dropRewardIds: stageDrops[i] }));
+    const stages = quests.map((q, i) => ({ ...stageRow(stageIdOf(en.evStageId, q._slot ?? i), q, useAp[i], en.rewards), dropRewardIds: stageDrops[i] }));
     // I-490: ownDrops {quest name: [medal id]}: each quest drops its own Medals (the khuxwiki page of the quest: «the Player can
     // easily farm ... Medals»), not all those of the series. The rows already exist (this entry or an earlier one); layoutDrops
     // keeps the enemies of the map as they were: only the reward of each enemy changes (mapsOf)

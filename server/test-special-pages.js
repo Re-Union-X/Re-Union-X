@@ -262,7 +262,7 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
   check(/r\.rw/.test(hr) && /s\.reward/.test(hr), 'script filters by reward');
   const bn = pages.buildNames((n) => ({ reward: [{ rewardId: 5, type: [3, 5, 2], id: [9, 8, 0] }], stage: [{ stageId: 3, submissionRewardType: [20, 14, 0], submissionItemId: [1, 0, 0] }] }[n] || []));
   check(bn.dropTypes(5).join() === '3,5,2' && bn.objectiveTypes(3).join() === '20,14' && bn.dropTypes(99).length === 0, 'buildNames reward types');
-  // real local index: 40 quest rows, 152 campaign rows (C22565 of Part 10d, 31 of I-582)
+  // real local index: 40 quest rows, 153 campaign rows (C22565 of Part 10d, 31 of I-582, 1 of I-597)
   let real = null; try { real = require('./game_data/special.json'); } catch { /* no local index */ }
   if (real) {
     const sp = require('./special');
@@ -271,7 +271,7 @@ check(!none.includes('Replaces:'), 'no Replaces without a pin');
     // round 17: the week versions of a recurring VIP set (weekOf) join their set's row
     const fams = new Set(real.entries.filter((en) => !(en.campaign && !en.weekOf) && en.periods).map((en) => en.name.replace(/\s*\((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\)\s*$/, '').replace(/\s+\d+$/, '')));
     const crs = hh.split('<div class="row cr ').slice(1);
-    check(nCamp === 152 && crs.length < nCamp && crs.reduce((t, x) => t + +(/data-nv="(\d+)"/.exec(x) || [0, 0])[1], 0) === nCamp, `real campaigns: ${crs.length} rows for ${nCamp} weeks`);
+    check(nCamp === 153 && crs.length < nCamp && crs.reduce((t, x) => t + +(/data-nv="(\d+)"/.exec(x) || [0, 0])[1], 0) === nCamp, `real campaigns: ${crs.length} rows for ${nCamp} weeks`);
     // 24-11: a card per version, the weeks of a VIP set one card per game year
     const gy = require('./gacha').gameYearOf, fv = pages.familiesOf(real.entries).filter((f) => !f.campaign);
     const want = fv.reduce((t, f) => t + f.versions.filter((v) => !v[0].campaign).length + new Set(f.versions.filter((v) => v[0].campaign).map((v) => gy(v[0].campaign.start))).size, 0);

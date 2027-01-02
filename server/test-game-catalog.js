@@ -109,7 +109,7 @@ run('catalog_head_helper', () => {
   const h = dc.catalogHead({ title: 'X & Y', ic: 'raid', side: '<b>S</b>', lines: [['pin', `a ${dc.val('keep')} b ${dc.cyan('3 weeks')}`], 'c'] });
   assert.strictEqual(h, '<div class="hdr chd"><h1><img class="ic" src="/web/special/icon/raid.png" alt=""><span>X &amp; Y</span><span class="ng">NOT ORIGINAL</span></h1><b>S</b></div>'
     + dc.section('about', 'mog', 'How it works', '<div class="ab"><img class="ic" src="/web/special/icon/pin.png" alt=""><span>a <span class="v">keep</span> b <span class="rd">3 weeks</span></span></div>'
-    + '<div class="ab"><span>c</span></div>'));
+    + '<div class="ab"><span>c</span></div>' + dc.REMEMBER));
   assert.ok(dc.catalogHead({ title: 'T', ic: 'mog', lines: ['x'], about: 'later' }).includes('<img class="ic" src="/web/special/icon/later.png" alt=""><h2>How it works</h2>'), 'header icon of its own');
   assert.ok(!dc.catalogHead({ title: 'T', badge: false }).includes('NOT ORIGINAL') && !dc.catalogHead({ title: 'T' }).includes('sec-about'));
   assert.ok(/\.chd h1\{/.test(dc.HEAD_CSS) && /\.ab\{/.test(dc.HEAD_CSS) && dc.HEAD_CSS.includes('#sec-about') && dc.HEAD_CSS.includes('(max-height:480px) and (max-width:900px)'), 'its CSS, compact on phones');
