@@ -1873,7 +1873,9 @@ Black Friday / Cyber Monday: November 22 – December 9
 
 Winter Holidays: December 7 – January 6
 
-When two seasons overlap, both appear: Spooky Cookies, Moogle Points and Holiday Draw Tickets are one seasonal currency, so their Deals can share the Shop. The game shows the picture of the ordinary Draw Ticket beside their price: the label «PAY WITH» on the banner, added by us, shows the ticket you really spend. **Your tickets**, at the top of the Banner Catalog (our addition), counts every kind of ticket you have. A seasonal banner that is already in the week's rotation is not shown twice.
+When two seasons overlap, both appear: Spooky Cookies, Moogle Points and Holiday Draw Tickets are one seasonal currency, so their Deals can share the Shop. The game shows the picture of the ordinary Draw Ticket beside their price: the label «PAY WITH» on the banner, added by us, shows the ticket you really spend. **Your tickets**, at the top of the Banner Catalog (our addition), counts every kind of ticket you have: tap one to see how to get it and where to use it. A seasonal banner that is already in the week's rotation is not shown twice.
+
+Some rewards of November 2020 – February 2021 (Cross Boards, a few events, special login bonuses) gave **Platinum Tickets** here by mistake: they now give **Draw Tickets**, as their original banners and notices say. In the same way the special login bonuses of Halloween, December and February now give Spooky Cookies, Holiday Draw Tickets and Moogle Points, not plain Draw Tickets. Tickets you already received stay yours. In the original game these tickets were deleted when their event ended; here they **never expire** (not original), and the login bonus texts that said so were changed.
 
 ### Keep one banner in the Shop — one past banner stays every week
 

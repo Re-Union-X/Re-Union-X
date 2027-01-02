@@ -210,12 +210,12 @@ const BOARD_OPTS = [['all', 'All'], ['done', 'Completed', 'bdone'], ['todo', 'No
 const FJS = '(function(){var LAB=__LAB__,PN=__PN__;' + MATCH_JS
   + 'function $(i){return document.getElementById(i);}function at(e,a){return e&&e.getAttribute?e.getAttribute(a):null;}'
   + "if(!$('sum'))return;"
-  + "var R=[].slice.call(document.querySelectorAll('#rows .row')),cur=blank(),dr=null;"
-  + "function blank(){return {p:'all',show:'all',prog:'all',bd:'all',q:''};}function copy(s){return {p:s.p,show:s.show,prog:s.prog,bd:s.bd,q:s.q};}"
-  + "function ok(el,s,anyP){if(!anyP&&s.p!=='all'&&at(el,'data-p')!==s.p)return false;if(s.show!=='all'&&at(el,'data-show')!==s.show)return false;"
+  + "var R=[].slice.call(document.querySelectorAll('#rows .row')),cur=blank(),dr=null;if(window.kxT)cur.gives=kxT.start;"
+  + "function blank(){return {gives:'all',p:'all',show:'all',prog:'all',bd:'all',q:''};}function copy(s){return {gives:s.gives,p:s.p,show:s.show,prog:s.prog,bd:s.bd,q:s.q};}"
+  + "function ok(el,s,anyP){if(s.gives!=='all'&&!kxOnly(el,s.gives))return false;if(!anyP&&s.p!=='all'&&at(el,'data-p')!==s.p)return false;if(s.show!=='all'&&at(el,'data-show')!==s.show)return false;"
   + "if(s.prog!=='all'&&at(el,'data-prog')!==s.prog)return false;if(s.bd!=='all'&&at(el,'data-boards')!==s.bd)return false;return !s.q||khuxMatch(s.q,at(el,'data-search')||'');}"
   + 'function count(s){var n=0,i;for(i=0;i<R.length;i++)if(ok(R[i],s))n++;return n;}'
-  + "function nf(s){return (s.show!=='all'?1:0)+(s.prog!=='all'?1:0)+(s.bd!=='all'?1:0)+(s.q?1:0);}"
+  + "function nf(s){return (s.gives!=='all'?1:0)+(s.show!=='all'?1:0)+(s.prog!=='all'?1:0)+(s.bd!=='all'?1:0)+(s.q?1:0);}"
   + "function pl(n,w){return n+' '+w+(n===1?'':'s');}"
   + "function esc(t){return String(t).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}"
   + 'function tag(g,l){return \'<span class="tag">\'+l+\'<a href="#" data-x="\'+g+\'" aria-label="Remove">×</a></span>\';}'
@@ -225,8 +225,8 @@ const FJS = '(function(){var LAB=__LAB__,PN=__PN__;' + MATCH_JS
   + "for(var k in PN)if($('tc'+k))$('tc'+k).textContent=c[k]||0;if($('tcall'))$('tcall').textContent=c.all;"
   + "var f=nf(cur),h='<span class=\"n1\">'+pl(n,'event')+'</span>';if(cur.p!=='all')h+=' in <b>'+esc(PN[cur.p])+'</b>';if(!f)h+=' · no filters';else{h+=' match your filters:';"
   + "if(cur.show!=='all')h+=' '+tag('show',LAB.show[cur.show]);if(cur.prog!=='all')h+=' '+tag('prog',LAB.prog[cur.prog]);if(cur.bd!=='all')h+=' '+tag('bd',LAB.bd[cur.bd]);"
-  + "if(cur.q)h+=' '+tag('q','Find: &quot;'+esc(cur.q)+'&quot;');h+=' <a href=\"#\" class=\"clear\" data-x=\"all\">Clear all</a>';}"
-  + "$('sum').innerHTML=h;$('fdot').textContent=f?f:'';var no=$('none');no.textContent=n?'':(cur.q?'No events match \"'+cur.q+'\"':'No events match your filters');no.style.display=n?'none':'';}"
+  + "if(cur.gives!=='all')h+=' '+tag('gives',kxT.lab[cur.gives]);if(cur.q)h+=' '+tag('q','Find: &quot;'+esc(cur.q)+'&quot;');h+=' <a href=\"#\" class=\"clear\" data-x=\"all\">Clear all</a>';}"
+  + "$('sum').innerHTML=h;if(window.kxTix)kxTix(cur.gives);$('fdot').textContent=f?f:'';var no=$('none');no.textContent=n?'':(cur.q?'No events match \"'+cur.q+'\"':'No events match your filters');no.style.display=n?'none':'';}"
   + "function sync(){[].forEach.call(document.querySelectorAll('.sheet .opts'),function(box){var g=at(box,'data-g');[].forEach.call(box.children,function(o){o.className=o.className.replace(/ on/g,'')+(at(o,'data-v')===dr[g]?' on':'');});});"
   + "$('fok').textContent='Show '+pl(count(dr),'result');}"
   + "function openF(){dr=copy(cur);$('fq').value=dr.q;if(document.body.className.indexOf('fo')<0)document.body.className+=' fo';sync();}"
@@ -239,7 +239,7 @@ const FJS = '(function(){var LAB=__LAB__,PN=__PN__;' + MATCH_JS
   + "$('fok').onclick=function(){if(!dr)return;var s=dr;s.p=cur.p;closeF();cur=s;render();};"
   + "if($('tabs'))$('tabs').onclick=function(e){var t=e.target;while(t&&t!==this&&!at(t,'data-p'))t=t.parentNode;var p=at(t,'data-p');if(!p)return;cur.p=p;render();};"
   + "$('sum').onclick=function(e){var t=e.target;while(t&&t!==this&&!at(t,'data-x'))t=t.parentNode;var x=at(t,'data-x');if(!x)return;e.preventDefault();"
-  + "if(x==='show'||x==='all')cur.show='all';if(x==='prog'||x==='all')cur.prog='all';if(x==='bd'||x==='all')cur.bd='all';if(x==='q'||x==='all')cur.q='';render();};"
+  + "if(x==='gives'||x==='all')cur.gives='all';if(x==='show'||x==='all')cur.show='all';if(x==='prog'||x==='all')cur.prog='all';if(x==='bd'||x==='all')cur.bd='all';if(x==='q'||x==='all')cur.q='';render();};"
   + 'window.kxRender=render;render();})();';
 
 // Game Catalog hub (game-catalog-pages.js): the events and the kept one's name

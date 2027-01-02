@@ -74,6 +74,8 @@ const gachaData = require('./gacha-data');
 const moogleshopWindow = require('./moogleshop-window'); // I-164: Moogle Shop rows by story week
 const proudReleases = require('./proud-releases'); // Proud Mode release schedule (I-354)
 const gacha = require('./gacha');
+const ticketSources = require('./ticket-sources');
+const { noExpiry } = require('./ticket-codes');
 const seasonalWallet = require('./seasonal-wallet'); // I-389: seasonal rewards served as material rows 901-903
 const shopNoticePages = require('./shop-notice-pages'); // original notices of the Shop banners (Details)
 const homePlaza = require('./home-plaza');
@@ -2546,7 +2548,7 @@ function respondGachaWeb(res, url) {
   // I-536: the day each banner of the period comes to the Shop, for the state in the list and the Details
   if (/^\/web\/gacha\/(catalog$|detail\/)/i.test(p)) { ctx.realMs = realNow(); ctx.returnWeeks = gacha.shopReturnWeeks(gachaCatalog(), rotationOpts(ctx.realMs)); }
   if (/^\/web\/gacha\/catalog$/i.test(p)) {
-    const cat = gacha.catalogPage(banners, { ...ctx, spirit: PET_DRAW, player });
+    const cat = gacha.catalogPage(banners, { ...ctx, spirit: PET_DRAW, player, ticketLinks: (key) => ticketSources.linksOf(ticketGives(), key) });
     if (!PET_DRAW) return html(cat);
     const pctx = petPageCtx(true);
     return html(cat.replace('<div class="dim" id="dim">', `${petDrawPages.catalogSection(pctx.banners, pctx)}<div class="dim" id="dim">`));
@@ -4446,7 +4448,8 @@ function userPresentData() {
     userPresentDatas: list.slice().reverse().map((p) => {
       const [resourceType, resourceId] = seasonalWallet.servedReward(p.resourceType, p.resourceId || 0);
       return { userPresentId: p.userPresentId, resourceType, resourceId,
-        number: p.number, limitDatetime: shownLimit, comment: p.comment || '', created: outTime(p.created) };
+        number: p.number, limitDatetime: shownLimit, comment: noExpiry(p.comment), // I-595: also the Presents already in a save
+        created: outTime(p.created) };
     }),
     presentCount: list.length - stones, presentCountMax: PRESENT_MAX,
     stonePresentCount: stones, stonePresentCountMax: PRESENT_MAX,
@@ -5826,7 +5829,7 @@ function respondSpecialWeb(res, url) {
   const page = (html) => { const b = Buffer.from(withPhone(html), 'utf8'); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length }); return res.end(b); };
   if (p === '/web/special/catalog') {
     // no Avatar Board Catalog block at the top (user 23-11: it is reached from its own banner in the Special tab)
-    return page(withHubBack(specialPages.catalogPage(specialIndex(), { ...specialCtx(), names: specialPages.buildNames(masterRows), unlockQuestOf: specialUnlockQuest, stageDone: catalogStageDone }))); // names: search box (drop and objective rewards)
+    return page(limitGives('special', url, specialPages.catalogPage(specialIndex(), { ...specialCtx(), names: specialPages.buildNames(masterRows), unlockQuestOf: specialUnlockQuest, stageDone: catalogStageDone }))); // names: search box (drop and objective rewards)
   }
   const det = /^\/web\/special\/(?:quest|detail)\/(\d+)$/i.exec(p); // round 13: /quest/<id>; /detail/<id> (vecchi link) e' la stessa pagina
   if (det) {
@@ -6075,6 +6078,18 @@ const eventsTabNow = (realMs = realNow()) => eventsTabOrder(raid().events(realMs
   gameCatalogEvents(realMs));
 // a catalogue list page reached from the hub: its BACK bar to /web/catalog (only while the Game Catalog banner is served)
 const withHubBack = (html) => (gameCatalogOn() ? gameCatalogPages.withHubBack(html) : html);
+// I-594: what gives each ticket (ticket-sources.js), built once per set of tables; a catalog opened with ?gives=<ticket> shows only
+// its rows and goes BACK to the Banner Catalog
+let ticketGivesMemo = null;
+function ticketGives() {
+  const data = { stages: masterRows('stage'), sphere: masterRows('sphere'), sphereMasu: masterRows('sphereMasu'), events: eventIndex(), special: specialIndex(), raids: raidIndex() };
+  const multi = multiEvents(), key = [...Object.values(data), multi];
+  if (!ticketGivesMemo || key.some((x, i) => x !== ticketGivesMemo.key[i])) {
+    ticketGivesMemo = { key, sources: ticketSources.build({ ...data, multi: multi.map((e) => ({ eventKey: e.eventKey, boardIds: multiBoardRoutes.boardIdsOf({ event: e, boards: multiBoardsData() }) })) }) };
+  }
+  return ticketGivesMemo.sources;
+}
+const limitGives = (kind, url, html) => ticketSources.limit(withHubBack(html), kind, url, ticketGives, gameCatalogPages.HUB_URL);
 const countOf = (n, w, ws = `${w}s`) => `${Number(n).toLocaleString('en-US')} ${n === 1 ? w : ws}`;
 // the cards of the hub page (game-catalog-pages.js): one per catalogue, its banner, description, counts, kept item and coins; a
 // catalogue whose data fails is left out (logged), never the whole page
@@ -6505,7 +6520,7 @@ function respondRaidWeb(res, url) {
   const p = url.split('?')[0];
   const notFound = () => { const b = Buffer.from('not found', 'utf8'); res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length }); return res.end(b); };
   const page = (html) => { const b = Buffer.from(withPhone(html), 'utf8'); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length }); return res.end(b); };
-  if (/^\/web\/raid\/catalog$/i.test(p)) return page(withHubBack(raidPages.catalogPage(raidIndex(), raidPageCtx())));
+  if (/^\/web\/raid\/catalog$/i.test(p)) return page(limitGives('raid', url, raidPages.catalogPage(raidIndex(), raidPageCtx())));
   const nt = /^\/web\/raid\/notice\/([^/]*)$/i.exec(p);
   if (nt) {
     const from = new URLSearchParams(url.split('?')[1] || '').get('from');
@@ -6549,7 +6564,7 @@ function respondEventWeb(res, url) {
   const page = (html) => { const b = Buffer.from(withPhone(html), 'utf8'); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length }); return res.end(b); };
   if (/^\/web\/event\/catalog$/i.test(p)) {
     eventRoutes().pruneKept();
-    return page(withHubBack(eventPages.catalogPage(eventIndex(), eventPageCtx())));
+    return page(limitGives('event', url, eventPages.catalogPage(eventIndex(), eventPageCtx())));
   }
   const nt = /^\/web\/event\/notice\/([^/]*)$/i.exec(p);
   if (nt) {
@@ -6623,7 +6638,7 @@ function respondAvatarWeb(res, url) {
   if (/^\/web\/avatar\/catalog$/i.test(p)) {
     eventRoutes().pruneBoardKept();
     // opened from the Special / Event Catalog (?from=): its own BACK bar to that catalogue; else the hub's (withHubBack keeps an own bar)
-    return page(withHubBack(eventPages.boardCatalogPage(eventIndex(), avatarPageCtx({ from }))));
+    return page(limitGives('avatar', url, eventPages.boardCatalogPage(eventIndex(), avatarPageCtx({ from }))));
   }
   const det = /^\/web\/avatar\/board\/(\d+)$/i.exec(p);
   const html = det && eventPages.boardDetailPage(eventIndex(), Number(det[1]), avatarPageCtx({ fromCatalog: from === 'catalog', from, cat: new URLSearchParams(url.split('?')[1] || '').get('cat') }));
@@ -7535,7 +7550,7 @@ function respondMultiWeb(res, url) {
   const p = url.split('?')[0];
   const notFound = () => { const b = Buffer.from('not found', 'utf8'); res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length }); return res.end(b); };
   if (/^\/web\/multi\/?$/i.test(p)) {
-    const b = Buffer.from(withPhone(withHubBack(multiPages.catalogPage(multiEvents(), multiPageCtx()))), 'utf8');
+    const b = Buffer.from(withPhone(limitGives('multi', url, multiPages.catalogPage(multiEvents(), multiPageCtx()))), 'utf8');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': b.length });
     return res.end(b);
   }

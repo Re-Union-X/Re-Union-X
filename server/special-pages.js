@@ -397,9 +397,10 @@ var items=[].map.call(document.querySelectorAll('.row'),function(el){var mp=[];t
 return {el:el,camp:/\\bcr\\b/.test(el.className),ids:(attr(el,'data-eid')||'').split(' '),ss:(attr(el,'data-show')||'').split(' '),mc:(attr(el,'data-mcls')||'').split(' '),mp:mp,
 ps:' '+attr(el,'data-periods')+' ',t:' '+attr(el,'data-type')+' ',rw:' '+(attr(el,'data-reward')||'')+' ',dn:attr(el,'data-done')==='1',ns:(attr(el,'data-search')||'').split(' | '),nv:+attr(el,'data-nv')||1,mt:q(el,'.mt')};});
 for(var i0=0;i0<items.length;i0++){items[i0].mc0=items[i0].mc.slice();items[i0].mp0=items[i0].mp.slice();}
-var cur={p:'all',type:'all',show:'all',reward:'all',prog:'all',q:''},dr=null;
-function copy(s){return {p:s.p,type:s.type,show:s.show,reward:s.reward,prog:s.prog,q:s.q};}
+var cur={gives:window.kxT?kxT.start:'all',p:'all',type:'all',show:'all',reward:'all',prog:'all',q:''},dr=null; 
+function copy(s){return {gives:s.gives,p:s.p,type:s.type,show:s.show,reward:s.reward,prog:s.prog,q:s.q};}
 function match(r,s,anyPeriod){
+if(s.gives!=='all'&&!kxOnly(r.el,s.gives))return false; // TICKETS (ticket-sources.js)
 if(!anyPeriod&&s.p!=='all'&&r.ps.indexOf(' '+s.p+' ')<0)return false;
 if(s.type!=='all'&&r.t.indexOf(' '+s.type+' ')<0)return false;
 if(s.show!=='all'){var want=SHOWSET[s.show]||[s.show],ok=false;for(var w=0;w<want.length;w++)if((' '+r.ss.join(' ')+' ').indexOf(' '+want[w]+' ')>=0)ok=true;if(!ok)return false;}
@@ -409,7 +410,7 @@ return !s.q||hits(r,s.q,1).length>0;}
 // item names of the row matching the query (one name at a time, khuxMatch), at most max
 function hits(r,q,max){var o=[],i;for(i=0;i<r.ns.length&&o.length<max;i++)if(khuxMatch(q,r.ns[i]))o.push(r.ns[i]);return o;}
 function count(s){var n=0;for(var i=0;i<items.length;i++)if(match(items[i],s))n++;return n;}
-function nf(s){return (s.type!=='all'?1:0)+(s.show!=='all'?1:0)+(s.reward!=='all'?1:0)+(s.prog!=='all'?1:0)+(s.q?1:0);}
+function nf(s){return (s.gives!=='all'?1:0)+(s.type!=='all'?1:0)+(s.show!=='all'?1:0)+(s.reward!=='all'?1:0)+(s.prog!=='all'?1:0)+(s.q?1:0);}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function plural(n,w){return n+' '+w+(n===1?'':'s');}
 function tag(g,l){return '<span class="tag">'+l+'<a href="#" data-x="'+g+'" aria-label="Remove">×</a></span>';}
@@ -428,9 +429,10 @@ if(cur.type!=='all')h+=' '+tag('type',LAB.type[cur.type]);
 if(cur.show!=='all')h+=' '+tag('show',LAB.show[cur.show]);
 if(cur.reward!=='all')h+=' '+tag('reward',LAB.reward[cur.reward]);
 if(cur.prog!=='all')h+=' '+tag('prog',LAB.prog[cur.prog]);
+if(cur.gives!=='all')h+=' '+tag('gives',kxT.lab[cur.gives]);
 if(cur.q)h+=' '+tag('q','Find: &quot;'+esc(cur.q)+'&quot;');
 h+=' <a href="#" class="clear" data-x="all">Clear all</a>';}
-$('sum').innerHTML=h;$('fdot').textContent=f?f:'';
+$('sum').innerHTML=h;if(window.kxTix)kxTix(cur.gives);$('fdot').textContent=f?f:'';
 // why a row matched (only while searching), and a message when nothing does
 for(i=0;i<items.length;i++){r=items[i];if(!r.mt)continue;var w=cur.q&&r.el.className.indexOf(' hide')<0?hits(r,cur.q,3):[];r.mt.textContent=w.length?'Matches: '+w.join(', '):'';r.mt.title=r.mt.textContent;r.mt.style.display=w.length?'block':'none';}
 var none=$('none'),any=n+k;var wq=(cur.prog==='done'?'completed ':cur.prog==='todo'?'incomplete ':'')+'quests';none.textContent=any?'':(cur.q?'No '+wq+' match "'+cur.q+'"':'No '+wq+' match your filters');none.style.display=any?'none':'';}
@@ -455,10 +457,10 @@ $('fbtn').onclick=openF;$('fx').onclick=closeF;$('dim').onclick=closeF;
 $('fq').oninput=function(){dr.q=this.value.replace(/\\s+/g,' ').replace(/^ | $/g,'');sync();};
 $('fq').onkeydown=function(e){if(e.keyCode===13)this.blur();};
 [].forEach.call(document.querySelectorAll('.sheet .opts'),function(box){box.onclick=function(e){var t=e.target;while(t&&t!==box&&!attr(t,'data-v'))t=t.parentNode;var v=attr(t,'data-v');if(!v||!dr)return;dr[attr(box,'data-g')]=v;sync();};});
-$('freset').onclick=function(e){e.preventDefault();dr.type='all';dr.show='all';dr.reward='all';dr.prog='all';dr.q='';$('fq').value='';sync();};
+$('freset').onclick=function(e){e.preventDefault();dr.gives='all';dr.type='all';dr.show='all';dr.reward='all';dr.prog='all';dr.q='';$('fq').value='';sync();};
 $('fok').onclick=function(){if(!dr)return;var s=dr;s.p=cur.p;closeF();cur=s;render();};
 $('sum').onclick=function(e){var t=e.target;while(t&&t!==this&&!attr(t,'data-x'))t=t.parentNode;var x=attr(t,'data-x');if(!x)return;e.preventDefault();
-if(x==='type'||x==='all')cur.type='all';if(x==='show'||x==='all')cur.show='all';if(x==='reward'||x==='all')cur.reward='all';if(x==='prog'||x==='all')cur.prog='all';if(x==='q'||x==='all')cur.q='';render();};
+if(x==='gives'||x==='all')cur.gives='all';if(x==='type'||x==='all')cur.type='all';if(x==='show'||x==='all')cur.show='all';if(x==='reward'||x==='all')cur.reward='all';if(x==='prog'||x==='all')cur.prog='all';if(x==='q'||x==='all')cur.q='';render();};
 $('tabs').onclick=function(e){var t=e.target;while(t&&!attr(t,'data-p'))t=t.parentNode;if(!t)return;cur.p=attr(t,'data-p');render();};
 render();
 // BACK from a details page: #q<id> (the card that holds it)

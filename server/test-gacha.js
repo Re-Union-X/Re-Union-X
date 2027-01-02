@@ -271,7 +271,7 @@ const cb = [sb({ name: 'A <b>bold</b>' }), sb({ name: 'Second', catalogOnly: 'VI
 const cp = g.catalogPage(cb, { ...sctx, shown: new Set([inShop.drawMedalTypeId]) });
 check(/\^#c\/\.test\(location\.hash\)/.test(cp) && cp.includes('sessionStorage.removeItem(KEY)'), 'catalogo: filtri ripristinati solo con hash #c, altrimenti azzerati');
 check((cp.match(/loading="lazy"/g) || []).length === 3, 'catalogo: 3 immagini lazy');
-check(g.PAY_ICON_KEYS.every((k) => cp.includes(`<img class="ic" src="/web/gacha/icon/${k}.png" alt="">`)) && !/[💎🎫🎟🎃👑]/u.test(cp), 'catalogo: icone originali al posto delle emoji (filtro, tag, righe)');
+check(g.PAY_ICON_KEYS.flatMap((k) => (k === 'seasonal' ? ['holiday', 'spooky', 'moogle'] : [k])).every((k) => cp.includes(`<img class="ic" src="/web/gacha/icon/${k}.png" alt="">`)) && !/[💎🎫🎟🎃👑]/u.test(cp), 'catalogo: icone originali al posto delle emoji (filtro, tag, righe)');
 check(/data-v="jewel">[^<]*<img class="ic"[^>]*jewel\.png" alt="">Jewels</.test(cp) && cp.includes('class="pay"><img class="ic"'), 'catalogo: icona prima di Jewels e nella riga prezzo');
 check(cp.includes('A &lt;b&gt;bold&lt;/b&gt;') && !cp.includes('<b>bold'), 'catalogo: escape del nome');
 check(cp.includes('In the Shop now') && cp.includes('VIP variant, not reproduced'), 'catalogo: stati');
@@ -330,6 +330,25 @@ check(!g.catalogPage([inc], sctx).includes('? Medals'), 'catalogo INCOMPLETE: ni
   check(html.includes('one shared balance') && html.includes('<details class="cs" id="sec-tickets" open>') && html.indexOf('id="sec-tickets"') < html.indexOf('class="cat"'), 'I-547: the shared balance is said, above the list');
   check(JSON.stringify(player) === before, 'I-547: the page does not change the save');
   check(!g.catalogPage([inc], sctx).includes('id="sec-tickets"'), 'I-547: no player, no counters');
+  // I-594 (owner 02-01-2027): each counter opens its box; quests and seasons come from / agree with the real catalogue and masters
+  const cat = g.withTicketDraws(require('./game_data/gacha_catalog.json')).banners, big = { ...sctx, sizes: new Set([1, 3, 10]), player };
+  const box = (html, k) => html.split(`id="tkd-${k}"`)[1].split(/id="tkd-|<\/details>/)[0];
+  const early = g.catalogPage(cat, { ...big, storyQuest: 300 }), late = g.catalogPage(cat, { ...big, storyQuest: 979 });
+  for (const [k, q, since] of [['draw', 835, 'March 2019'], ['holiday', 940, 'October 2020'], ['platinum', 815], ['gold', 750], ['silver', 790], ['bronze', 750], ['points', 895, 'January 2020']]) {
+    check(early.includes(`data-tk="${k}"`) && new RegExp(`From Story Quest ${q} \\(${since || '[A-Z][a-z]+ 20\\d\\d'}\\) · you are at 300`).test(box(early, k)), `I-594: ${k} starts at ${q}`);
+    check(box(late, k).includes('>Unlocked<') && !box(late, k).includes('you are at'), `I-594: ${k} unlocked at the end of the Story`);
+    const pay = (box(late, k).match(/class="tkb" data-pay="(\w+)"/) || [])[1];
+    check(late.includes(`data-v="${pay}"`) && cat.some((b) => g.payGroupOf(b) === pay), `I-594: ${k}: the button uses a real filter (${pay})`);
+  }
+  check(box(early, 'points').includes('keep your high Tier Medals') && !box(late, 'points').includes('keep your high Tier'), 'I-594: the warning on selling only before the Draw Points');
+  check(box(early, 'holiday').includes('PvP prizes, from Story Quest 950') && !box(late, 'holiday').includes('Story Quest'), 'I-594: Moogle Points later than the others');
+  const MON = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'], day = (d) => `${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;
+  for (const c of ['spooky', 'holiday', 'moogle']) {
+    const b = cat.find((x) => x.payType === 8 && x.currency === c);
+    check(g.TICKET_INFO.holiday.use.includes(`${day(b.start)} – ${day(b.end)}`), `I-594: dates of ${c}: ${day(b.start)} – ${day(b.end)}`);
+  }
+  const rank = require('./master_data/rankingReward.json'), prizes = new Set((Array.isArray(rank) ? rank : rank.rows).flatMap((x) => x.type));
+  check([37, 38, 39, 40, 41].every((t) => prizes.has(t)), 'I-594: PvP ranking prizes give Bronze, Silver, Gold, Platinum and Draw Tickets');
   const pts = { ...inShop, payType: 9, currency: 'points' };
   check(/<div class="pay"><img class="ic" src="\/web\/gacha\/icon\/points\.png"/.test(g.catalogPage([pts], sctx)), 'I-547: a Draw Points Deal shows the Draw Points');
 }

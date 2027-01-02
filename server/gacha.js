@@ -917,7 +917,7 @@ const PAY_ICON_KEYS = ['jewel', 'platinum', 'draw', 'seasonal', 'vip', 'bronze',
 const payIcon = (k) => `<img class="ic" src="/web/gacha/icon/${k}.png" alt="">`;
 const SEASONAL_ICON_KEYS = [...SEASONAL_CURRENCIES]; // own ticket picture on each row (I-542); «seasonal» stays on the filter
 const PAY_ICON = Object.fromEntries(PAY_ICON_KEYS.map((k) => [k, `${payIcon(k)} `]));
-const PAY_OPTS = [['all', 'All'], ['jewel', `${payIcon('jewel')}Jewels`], ['platinum', `${payIcon('platinum')}Platinum Ticket`], ['draw', `${payIcon('draw')}Draw Ticket`], ['seasonal', `${payIcon('seasonal')}Seasonal tickets`], ['bronze', `${payIcon('bronze')}Bronze Ticket`], ['silver', `${payIcon('silver')}Silver Ticket`], ['gold', `${payIcon('gold')}Gold Ticket`], ['vip', `${payIcon('vip')}VIP`], ['free', 'Free Deals'], ['points', `${payIcon('points')}Draw Points`]];
+const PAY_OPTS = [['all', 'All'], ['jewel', `${payIcon('jewel')}Jewels`], ['platinum', `${payIcon('platinum')}Platinum Ticket`], ['draw', `${payIcon('draw')}Draw Ticket`], ['seasonal', `${['holiday', 'spooky', 'moogle'].map(payIcon).join('')}Seasonal tickets`], ['bronze', `${payIcon('bronze')}Bronze Ticket`], ['silver', `${payIcon('silver')}Silver Ticket`], ['gold', `${payIcon('gold')}Gold Ticket`], ['vip', `${payIcon('vip')}VIP`], ['free', 'Free Deals'], ['points', `${payIcon('points')}Draw Points`]];
 // SHOW: «In the Shop now» comprende il fissato; «Unlocked, not in the Shop now» = later e size; i banner solo catalogo
 // (stato catalog) compaiono solo con «All banners»
 // BANNER TYPE (user request 03-11): medal banners or Spirit Blind Box deals (pet-draw-pages.catalogSection, rows
@@ -1049,9 +1049,15 @@ $('fq').onkeydown=function(e){if(e.keyCode===13)this.blur();};
 [].forEach.call(document.querySelectorAll('.sheet .opts'),function(box){box.onclick=function(e){var v=attr(e.target,'data-v');if(!v||!dr)return;dr[attr(box,'data-g')]=v;sync();};});
 $('freset').onclick=function(e){e.preventDefault();stop();dr.kind='all';dr.pay='all';dr.gives='all';dr.show='all';dr.q='';dr.ids=null;$('fq').value='';sync();};
 $('fok').onclick=function(){if(!dr||this.disabled)return;var s=dr;s.y=cur.y;closeF();cur=s;render();};
+var tks=[].slice.call(document.querySelectorAll('.tk,.tkd'));
+[].forEach.call(document.querySelectorAll('.tk'),function(t){t.onclick=function(){var on=t.className.indexOf(' on')<0,d=$('tkd-'+attr(t,'data-tk'));
+tks.forEach(function(x){x.className=x.className.replace(/ on$/,'');});var hp=document.querySelector('.tkh');if(hp)hp.className='tkh'+(on?' hid':'');if(on){t.className+=' on';d.className+=' on';if(t.parentNode.scrollIntoView)t.parentNode.scrollIntoView();}};});
+[].forEach.call(document.querySelectorAll('button.tkb'),function(b){b.onclick=function(){cur={y:'all',kind:'all',pay:attr(b,'data-pay'),gives:'all',show:'all',q:'',ids:null};render();if($('sum').scrollIntoView)$('sum').scrollIntoView();};});
 $('sum').onclick=function(e){var x=attr(e.target,'data-x');if(!x)return;e.preventDefault();
 if(x==='kind'||x==='all')cur.kind='all';if(x==='pay'||x==='all')cur.pay='all';if(x==='gives'||x==='all')cur.gives='all';if(x==='show'||x==='all')cur.show='all';if(x==='q'||x==='all'){cur.q='';cur.ids=null;}render();};
 document.querySelector('.tabs').onclick=function(e){var t=e.target;while(t&&!attr(t,'data-y'))t=t.parentNode;if(!t)return;cur.y=attr(t,'data-y');render();};
+// BACK from a catalog opened by a ticket box: #tk-<ticket> opens the box again
+var tk0=/^#tk-([a-z]+)$/.exec(location.hash);if(tk0)[].forEach.call(document.querySelectorAll('.tk'),function(t){if(attr(t,'data-tk')===tk0[1])t.onclick();});
 var K={},last=null;
 function kd(b){return attr(b,'data-k')||'medal';}
 function rowOf(id){for(var i=0;i<rows.length;i++)if(rows[i].id===id)return rows[i];}
@@ -1084,14 +1090,65 @@ const TICKET_CSS = '#sec-tickets{margin:8px 0 10px}#sec-tickets>.csb{padding:6px
   + '.tk.w{grid-column:span 2}.tk img.ic{width:24px;height:24px;margin:0;flex:none;object-fit:contain}.tk p{margin:0;min-width:0}.tk b{display:block;color:#ffa500;font-size:16px;line-height:1.15}'
   + '.tk.z{opacity:.55}.tk small{color:#00d4ed;font-size:11px;font-weight:normal}'
   + '@media (max-width:480px) and (min-height:481px){.tks{grid-template-columns:repeat(2,minmax(0,1fr))}.tk.w{order:1}.tk{font-size:13px;padding:4px 8px}.tk small{font-size:12px}}';
-function ticketsPanel(player) {
+// I-594 (owner 02-01-2027, preview approved): tap a counter and a box opens under the grid: how to get that ticket, where to use it, the
+// Story Quest it starts from (read from the banners that take it) and a button that filters the list. One text per ticket, checked against
+// the data by test-gacha.js: PvP prizes (master rankingReward / pvpScoreReward / mission 4901-4904), missions 4059 / 4060 / 4091, Special
+// Login Bonus, campaign gifts, VIP quests, events. The Beginner's Guide only points here
+const PVP_OLD = 'in the PvP weeks of May 2018 – March 2019: they come round again';
+const TICKET_INFO = {
+  draw: { get: [['Limited Missions', 'in the scroll under your avatar, at times'], ['VIP', 'quest <b>VIP! Draw Ticket</b>, some weeks'],
+    ['Events', 'quests from March 2019, High Score Challenges'], ['Boards', 'Raid, Cross and a few Avatar Boards'], ['PvP', 'ranking prizes, some weeks from April 2019'],
+    ['Gifts', 'Login Bonuses, <b>Campaign Rewards</b> (Notices)']],
+  use: '<b>Ticket Draw</b> Deals: 1 ticket a draw, 10 for a draw x10.' },
+  holiday: { title: 'Seasonal tickets', wide: true, get: [['Spooky Cookies', 'October events, raids, Union Cross and PvP prizes', 'spooky'],
+    ['Holiday Draw Tickets', 'December events, raids, Union Cross, VIP quests and PvP prizes', 'holiday'], ['Moogle Points', 'February events, raids, Union Cross, VIP quests and PvP prizes', 'moogle']],
+  use: 'The seasonal Deals, by the real calendar: Oct. 12 – Nov. 2, Dec. 7 – Jan. 6, Feb. 8 – Mar. 7. One balance pays for all three. <b>Plain Draw Tickets do not work here.</b>',
+  before: 'The original game had none before. No earlier banner asks for them; any you win sooner stay in your balance.' },
+  platinum: { get: [['PvP', 'ranking prizes, in the PvP weeks of September 2018 – October 2020; from March 2019 also a Limited Mission: 30 battles in a week'],
+    ['Events', 'the 3rd Anniversary quests of April 2019'], ['Limited Missions', 'in the scroll under your avatar, at times']],
+  use: '<b>Platinum Ticket Draw</b>: 1 ticket a draw, always in the Shop.' },
+  gold: { get: [['PvP', `ranking prizes, ${PVP_OLD}`]], use: '<b>Gold Ticket Draw</b>: 5 Blue Fairies LV 5–8 for 1 ticket, always in the Shop.' },
+  silver: { get: [['PvP', `ranking prizes, ${PVP_OLD}`], ['Limited Missions', '15 and 30 PvP battles in a week, in the PvP weeks from September 2018 to March 2019']],
+    use: '<b>Silver Ticket Draw</b>: 5 Blue Fairies LV 4–8 for 1 ticket, always in the Shop.' },
+  bronze: { get: [['PvP', `point and ranking prizes, ${PVP_OLD}`]], use: '<b>Bronze Ticket Draw</b>: 5 Blue Fairies LV 1–3 for 1 ticket, always in the Shop.' },
+  points: { get: [['Sell Medals', 'an Attack Medal of <b>Tier 2 or higher</b> gives as many points as its Tier (Tier 10 = 10 points)']],
+    use: '<b>Draw Points Deal</b>: 100 points a draw.', before: 'Until then, selling a Medal gives no points: keep your high Tier Medals.' } };
+const TICKET_INFO_CSS = '.tk{cursor:pointer;position:relative;padding-right:20px}.tk:after{content:"›";position:absolute;right:7px;top:50%;transform:translateY(-50%);color:#39a7cf;font-size:18px}'
+  + '.tk.on{border-color:#ffd35a;background:#15608f;opacity:1}.tk.on:after{content:"";right:6px;border:5px solid transparent;border-top-color:#ffd35a;transform:translateY(-25%)}'
+  + '.tkh{margin:6px 0 0;color:#bfe3f2;font-size:13px}.tkd{display:none;margin-top:6px;background:#0a3a5a;border:1px solid #ffd35a;border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.35;color:#eaf4fa}.tkd.on{display:block}'
+  + '.tkt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:7px}.tkt b{font-size:16px;color:#fff}.tkc{border-radius:20px;padding:2px 10px;font-size:12px;font-weight:bold;background:#1f8f55;color:#fff}.tkc.lk{background:#8a5a12}'
+  + '.tkg{display:grid;grid-template-columns:3fr 2fr;gap:14px}.tkg h4{margin:0 0 4px;font-size:12px;letter-spacing:.6px;color:#ffd35a}.tkg p{margin:0 0 5px}.tkg p.r{display:grid;grid-template-columns:118px 1fr;gap:8px}'
+  + '.tkg.wd p.r{grid-template-columns:185px 1fr}.tkg p.r>span:first-child{color:#7fe0f5;font-weight:bold}.tkg b{color:#ffa500}.tkd .ic{width:18px;height:18px;margin:0;vertical-align:-4px;object-fit:contain}'
+  + '.tkw{background:#4a3408;border-radius:6px;padding:5px 9px;margin-top:3px}.tkb{display:inline-block;margin-top:5px;background:#1b7fb5;border:1px solid #6fd0f0;border-radius:16px;color:#fff;padding:5px 14px;font:bold 13px sans-serif;cursor:pointer;text-decoration:none}.tkg h4.tkf{margin-top:8px}.tkl{display:flex;flex-wrap:wrap;gap:6px}.tkl .tkb{margin:0}'
+  // phone (phone-css.js PHONE_MQ): the whole box in one screen
+  + '@media (max-height:480px) and (max-width:900px){.tkh.hid{display:none}.tkd{padding:7px 12px;line-height:1.3}.tkt{margin-bottom:4px}.tkg{grid-template-columns:8fr 5fr}.tkg p{margin:0 0 3px}.tkg p.r{grid-template-columns:86px 1fr}.tkg.wd p.r{grid-template-columns:150px 1fr}.tkg .tkb{padding:6px 14px}}'
+  + '@media (max-width:480px) and (min-height:481px){.tkg{grid-template-columns:1fr;gap:6px}.tkg p.r{grid-template-columns:104px 1fr}.tkg.wd p.r{grid-template-columns:120px 1fr}}';
+function ticketInfo(key, name, pay, banners, ctx) {
+  const t = TICKET_INFO[key];
+  const quest = (cur) => banners.filter((b) => b.payType === pay.payType && !b.catalogOnly
+    && (b.payType !== 8 || (cur ? b.currency === cur : walletKey(b.currency) === walletKey(pay.currency)))).reduce((m, b) => Math.min(m, b.unlockQuest), Infinity);
+  const q = quest(), locked = q > ctx.storyQuest;
+  // the month the original game first had a banner paid with it (owner 02-01: «in che senso start at 940?»)
+  const first = banners.filter((b) => b.payType === pay.payType && !b.catalogOnly && b.unlockQuest === q && (b.payType !== 8 || walletKey(b.currency) === walletKey(pay.currency))).map((b) => b.start).sort()[0];
+  const since = first ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(first.slice(5, 7)) - 1]} ${first.slice(0, 4)}` : '';
+  const chip = q === Infinity ? '' : `<span class="tkc${locked ? ' lk' : ''}">${locked ? `From Story Quest ${q} (${since}) · you are at ${ctx.storyQuest}` : 'Unlocked'}</span>`;
+  const rows = t.get.map(([what, how, cur]) => {
+    const own = cur ? quest(cur) : q; // Moogle Points start later than the other two
+    return `<p class="r"><span>${cur ? `${payIcon(cur)} ` : ''}${what}</span><span>${how[0].toUpperCase()}${how.slice(1)}${own !== Infinity && own > q && own > ctx.storyQuest ? `, from Story Quest ${own}` : ''}</span></p>`;
+  }).join('');
+  const links = ctx.ticketLinks ? ctx.ticketLinks(key) : []; // the catalogs with something that gives it (ticket-sources.js)
+  return `<div class="tkd" id="tkd-${key}"><div class="tkt"><b>${t.title || name}</b>${chip}</div><div class="tkg${t.wide ? ' wd' : ''}"><div><h4>HOW TO GET THEM</h4>${rows}`
+    + `${locked && t.before ? `<div class="tkw">${t.before}</div>` : ''}</div><div><h4>WHERE TO USE THEM</h4><p>${t.use}</p><button type="button" class="tkb" data-pay="${payGroupOf(pay)}">See these banners</button>${links.length ? `<h4 class="tkf">FIND THEM IN</h4><div class="tkl">${links.map((l) => `<a class="tkb" href="${esc(l.href)}">${l.label} ›</a>`).join('')}</div>` : ''}</div></div></div>`;
+}
+function ticketsPanel(player, banners, ctx) {
   if (!player) return '';
   const own = { ...player, drawTickets: player.drawTickets && { ...player.drawTickets } }; // ticketsOf may migrate an old save: on a copy
   const body = `<div class="tks">${TICKET_COUNTERS.map(([icons, name, pay]) => {
     const n = balance(own, pay), shared = icons.length > 1;
-    return `<div class="tk${shared ? ' w' : ''}${n > 0 ? '' : ' z'}">${icons.map(payIcon).join('')}<p><b>${n.toLocaleString('en-US')}${shared ? ' <small>one shared balance</small>' : ''}</b><span>${name}</span></p></div>`;
-  }).join('')}</div>`;
-  return `<style>${TICKET_CSS}</style>${cards.section('tickets', 'draw', 'Your tickets', body).replace('/web/special/icon/draw.png', '/web/gacha/icon/draw.png')}`;
+    return `<div class="tk${shared ? ' w' : ''}${n > 0 ? '' : ' z'}" role="button" data-tk="${icons[0]}">${icons.map(payIcon).join('')}<p><b>${n.toLocaleString('en-US')}${shared ? ' <small>one shared balance</small>' : ''}</b><span>${name}</span></p></div>`;
+  }).join('')}</div><p class="tkh">Tap a ticket to see how to get it and where to use it.</p>`
+    + TICKET_COUNTERS.map(([icons, name, pay]) => ticketInfo(icons[0], name, pay, banners, ctx)).join('');
+  return `<style>${TICKET_CSS}${TICKET_INFO_CSS}</style>${cards.section('tickets', 'draw', 'Your tickets', body).replace('/web/special/icon/draw.png', '/web/gacha/icon/draw.png')}`;
 }
 function catalogPage(banners, ctx) {
   const sorted = [...banners].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.drawMedalTypeId - b.drawMedalTypeId));
@@ -1118,7 +1175,7 @@ function catalogPage(banners, ctx) {
   return page('Banner Catalog', `<style>${CATALOG_CSS}</style>`
     // entry point of the Medal Gallery (I-242, medal-gallery.js): the Banner Catalog is the server's Medal page the player can
     // reach without a client change (Shop > Banner Catalog > Details); BACK of the gallery comes back here
-    + `<style>${medalGallery().ENTRY_CSS}</style>${ticketsPanel(ctx.player)}${medalGallery().entryHtml()}`
+    + `<style>${medalGallery().ENTRY_CSS}</style>${ticketsPanel(ctx.player, banners, ctx)}${medalGallery().entryHtml()}`
     + '<div class="gy">GAME YEAR <span>— each year runs from one anniversary (April 7) to the next</span></div>'
     + `<div class="tabs${hereRow(ctx)}">${tab('all', 'All years', '2016–2021', n)}${GAME_YEARS.map((g, i) => (perYear[i] || hereYear(ctx) === i ? tab(i, g.name, g.sub, perYear[i]) : '')).join('')}</div><div class="tabline"></div>`
     + `<div class="sum" id="sum"><span class="n1">${nb}</span> · all years, no filters</div>`
@@ -1146,7 +1203,8 @@ function vipCoinsOf(banner) {
   const d = banner && vipCoinDeals[banner.rowId];
   return d ? Number(d.coins) || 0 : 0;
 }
-module.exports = { spanDays, vipCoinsOf,
+module.exports = {
+  TICKET_INFO, spanDays, vipCoinsOf,
   shopReturnWeeks, KIND_OPTS, niceRange, PAY_ICON, SEASONAL_ICON_KEYS, imgStyleOf, TICKET_LABEL_STYLE, MEDAL_GALLERY_HREF,
   KEPT_STYLE, CATALOG_PLATE_STYLE, CATALOG_PAY_TYPE, PAY_ICON_KEYS, page, PIN_JS, esc,
   TUTORIAL_BANNER, tutorialOpen, tutorialRow, SHOP_MAX, WALLET, withTicketDraws, shopLeaveWeeks, TICKET_CURRENCIES, ticketCurrency, walletKey, addTickets, ticketsOf, walletName, balance, priceFor, drawable, ticketUnlockQuest, shopBanners, pinWaitsUntil, pinNote, pinnedText, listedCurrency, catalogRow, catalogPlate,

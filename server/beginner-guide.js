@@ -56,7 +56,9 @@ const STEPS = [
 // things to do: banner tiles
 const TILES = [
   { id: 'battle', img: 'battle', title: 'Battle basics', pics: [2, 5, 43], lines: ['Tap a Medal to attack the enemy you choose.', 'Swipe a Medal up for its **Special Attack**: it uses the gauges on the top left.', 'Defeat every enemy in 1 turn for a **1 Turn Triumph**.'] },
-  { id: 'shop', img: 'shop', title: 'Shop', pics: [40], lines: ['Draw new Medals with Jewels or tickets.', '**Free Deals** give a free draw every day.'] },
+  { id: 'shop', img: 'shop', title: 'Shop', pics: [40], lines: ['Draw new Medals with Jewels or tickets.', '**Free Deals** give a free draw every day.',
+    'Each ticket works **only in its own Deals**: a Draw Ticket does not pay for a Holiday Draw Tickets Deal.', '**Draw Points** come from selling Medals, from **Story Quest 895**.',
+    'How to get each ticket: **Shop › Banner Catalog › Your tickets**, then tap a ticket.'] },
   { id: 'special', img: 'special', title: 'Special quests', lines: ['Daily quests for EXP, Evolve and Cost Medals, Munny and Keyblade materials.', 'A different quest every weekday.'] },
   { id: 'event', img: 'event', title: 'Events', lines: ['Limited quests with their own boards and rewards.', 'Event Coins never expire: spend them on the Event Boards.'] },
   { id: 'raid', img: 'raid', title: 'Raid Bosses', pics: [11, 20, 21], lines: ['Raid quests make **Raid Bosses** appear.', 'Defeat them for lots of **Lux** and Raid Board rewards.'] },
