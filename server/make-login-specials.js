@@ -12,6 +12,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { ourLogin, noExpiry } = require('./ticket-codes');
 
 const EXTRACT = process.env.KHUX_LOGIN_SPECIALS
   || 'D:/Progetto_Restauro_KH_UX/private/donations/relux_2026-11/verified/login_specials_2021.json';
@@ -20,10 +21,11 @@ const isSpecial = (r) => r.bonusType === 3 || r.bonusType === 4;
 
 // the 14 fields of make-login-bonus.js FIELDS, in the client's order
 function row(x) {
+  const [rewardType, rewardId] = ourLogin(x.rewardType, x.rewardId, x.from); // I-595: the original ticket codes
   return {
-    loginBonusId: x.loginBonusId, bonusType: x.bonusType, title: x.title, description: x.description, comment: x.comment,
+    loginBonusId: x.loginBonusId, bonusType: x.bonusType, title: x.title, description: noExpiry(x.description), comment: noExpiry(x.comment),
     day: 0, startDate: '2016-04-07 00:00:00', endDate: '2099-12-31 23:59:59',
-    rewardType: x.rewardType, rewardId: x.rewardId, rewardAssignSkillType: 0, rewardAssignSkillId: 0, rewardAssignSkillLv: 0,
+    rewardType, rewardId, rewardAssignSkillType: 0, rewardAssignSkillId: 0, rewardAssignSkillLv: 0,
     rewardNum: x.rewardNum,
   };
 }

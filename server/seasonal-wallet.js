@@ -27,6 +27,7 @@ const FIELDS = {
   stage: [['submissionRewardType', 'submissionItemId']],
   sphereMasu: [['rewardSelect', 'rewardId']],
   rankingReward: [['type', 'id']],
+  loginBonus: [['rewardType', 'rewardId']], // I-595
 };
 
 function remapRow(row, pairs) {

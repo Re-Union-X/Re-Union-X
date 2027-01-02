@@ -11,7 +11,7 @@
 //   As in the original, boards share layouts and cells (83 arryIds, 88 masuIds are used by more than one board): a shared row is
 //   written once, so a masu row's own sphereBoardId names only the first board of it (look rows up by board.masuId). A collision
 //   with a row of our master stops the build.
-// - Every reward cell must pay something of ours: 2 Jewels, 40 Draw Ticket (limitedDrawTicket1) and 41 tickets need no row; 3 medal,
+// - Every reward cell must pay something of ours: 2 Jewels and the tickets need no row (40 = the Draw Ticket of Nov. 2020 on, written as 41: I-595); 3 medal,
 //   5 material, 7 title, 20 / 23 avatar part, 31 chat phrase (multiTalk talkId), 33 Spirit part, 34 Booster (game_data/boosters.json)
 //   need the id in our table of that kind. A Booster whose record has the label boosterGroupDeduced (its medal group deduced from
 //   the original notice / khuxwiki, user 06-12: FINAL FANTASY, Organization XIII) gives its board that label (Notice line).
@@ -50,7 +50,7 @@ const DEFAULT_TABLE = 'D:/Progetto_Restauro_KH_UX/private/events/uc_boards/cross
 const CONFIG_FILE = process.env.KHUX_MULTI_BOARDS_CONFIG || path.join(__dirname, 'multi_boards_config.json');
 const TYPE = 9, ID_MIN = 2900001, ID_MAX = 2911102;
 const MASU = 23;
-const ID_FREE = new Set([2, 40]); // Jewels; Draw Ticket of limitedDrawTicket1 (server.js grantItem 40)
+const ID_FREE = new Set([2]); // Jewels
 const TABLE_OF = { 3: 'medal', 5: 'material', 7: 'title', 20: 'avatarParts', 23: 'avatarParts', 31: 'multiTalk', 33: 'petParts' };
 const KEY_OF = { medal: 'medalId', material: 'materialId', title: 'titleId', avatarParts: 'avatarPartsId', multiTalk: 'talkId', petParts: 'petPartsId' };
 // 41: rewardId = index of gacha.js TICKET_CURRENCIES, by the board name
@@ -88,6 +88,9 @@ function buildMultiBoards({ table, rows, master, boosters = null, donorMedals = 
   // {sel, id, value, label?} or {why}
   function resolve(sel, id, value, s) {
     if (ID_FREE.has(sel)) return { sel, id, value };
+    // I-595: the boards with type 40 cells are all of Nov. 2020 - Feb. 2021, when that code was the Draw Ticket (ticket-codes.js; their
+    // names, cards and banners say «Draw Ticket»), not the Platinum Ticket it is for us
+    if (sel === 40) return { sel: 41, id: ticketFor(s), value };
     if (sel === 41) {
       const t = ticketFor(s);
       return { sel, id: t, value, ...(String(s.sphereBoardId) in ticketByBoard ? { label: 'ticketByBoard' } : t !== id ? { label: 'ticketByBoardName' } : {}) };

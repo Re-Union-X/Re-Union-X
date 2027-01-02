@@ -42,8 +42,11 @@ run('rows_copied_unchanged', () => {
   const r = buildMultiBoards({ table: table({ 17: [2910001] }), rows: rowsOf([b]), master: master(), boosters });
   const m = r.sphereMasu[0];
   assert.deepStrictEqual(m.spherePoint, b.masu.spherePoint);
-  assert.deepStrictEqual(m.rewardSelect, b.masu.rewardSelect);
-  assert.deepStrictEqual(m.rewardId, b.masu.rewardId);
+  // the one change: the Draw Ticket under the old Platinum code 40 is written as 41 id 0 (I-595)
+  const was40 = b.masu.rewardSelect.indexOf(40);
+  assert.ok(was40 > 0);
+  assert.deepStrictEqual(m.rewardSelect, b.masu.rewardSelect.map((x, i) => (i === was40 ? 41 : x)));
+  assert.deepStrictEqual(m.rewardId, b.masu.rewardId.map((x, i) => (i === was40 ? 0 : x)));
   assert.deepStrictEqual(m.rewardValue, b.masu.rewardValue);
   assert.deepStrictEqual(r.sphereArray[0], b.array);
   assert.deepStrictEqual(r.sphere[0], { ...b.sphere, detailUrl: '', price: 0 });

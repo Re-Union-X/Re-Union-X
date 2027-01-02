@@ -81,6 +81,7 @@ const { evStageRow, storyRefs } = require('./make-raid');
 const eventBoards = require('./event-boards');
 const { kindOf } = require('./event-kinds');
 const { withoutMythril } = require('./mythril'); // I-587
+const { ourReward } = require('./ticket-codes'); // I-595
 
 const STAGE_KIND = 2;
 // raid and Special stage ids (make-special.js 970000-979999, make-raid.js 980000-989999) and the raid target Eggcognito
@@ -504,6 +505,10 @@ const contradicts = (o) => { const n = /\d[\d,]*/.exec(o.donorText ? o.text || '
 const ownObjectives = (records) => records.map((r) => (!(r.quests || []).some((q) => (q.objectives || []).some(contradicts)) ? r : { ...r,
   quests: r.quests.map((q) => (!(q.objectives || []).some(contradicts) ? q : { ...q,
     objectives: q.objectives.map((o) => ({ ...o, text: o.donorText || o.text, reward: o.donorReward || o.reward })) })) }));
+// I-595: from Oct. 21, 2020 the original code of the Platinum Ticket is the Draw Ticket (ticket-codes.js)
+const ticketCodes = (records) => records.map((r) => (!r.quests ? r : { ...r, quests: r.quests.map((q) => ({ ...q,
+  ...(q.objectives ? { objectives: q.objectives.map((o) => ({ ...o, reward: ourReward(o.reward, r.start) })) } : {}),
+  ...(q.firstClear ? { firstClear: q.firstClear.map((x) => ourReward(x, r.start)) } : {}) })) }));
 // Objectives of the record, in the submission field layout of the stage table. A medal reward with an assigned skill (I-348:
 // the donor row 78520 «Skills for Beginners» pays Scrooge medals with Attack Boost II LV 15 ...: reward {skillId, skillLv,
 // skillType}) writes it in submissionSkill* as the original row; server.js objectiveReward gives the medal that skill
@@ -1367,7 +1372,7 @@ function applyDateFixes(records, fixes = {}) {
 }
 
 function buildEvents(records0, config, master, ids, anchors = {}, maps = null, boardSets = null, opts = {}) {
-  const records = ownObjectives(applyDatesOf(applyDateFixes(records0, config.dateFixes)));
+  const records = ticketCodes(ownObjectives(applyDatesOf(applyDateFixes(records0, config.dateFixes))));
   const dramas = opts.dramas ? new Set(opts.dramas) : null;
   const wwDramas = opts.wwDramas ? new Set(opts.wwDramas) : null;
   const bgmOver = (opts.bgm && opts.bgm.quests) || {};
