@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2027-01-02.1324",
+   "date": "2027-01-02T12:30Z",
+   "text": "**Your tickets: how to get them**\n- In the Banner Catalog, tap a counter under \"Your tickets\": it says how to get that ticket, where to use it and from which Story Quest.\n- \"Find them in\" opens the events, Special quests, raids, Union Cross events or Avatar Boards that give it.\n- The same choice is in the Filters of those catalogs, under \"Tickets\".\n- Three new lines about tickets and Draw Points in the Beginner's Guide, in the Shop page.\n\n**Rewards corrected**\n- Some Cross Boards, three events and some special login bonuses of November 2020 – February 2021 gave Platinum Tickets by mistake: they now give Draw Tickets, as in the original game.\n- The special login bonuses of Halloween, December and February give Spooky Cookies, Holiday Draw Tickets and Moogle Points, not plain Draw Tickets.\n- Their texts no longer say that the tickets will be deleted: here tickets never expire.\n- The tickets you already have stay yours."
+  },
+  {
    "id": "2027-01-02.1042",
    "date": "2027-01-02T09:51Z",
    "text": "**Weekly Raids: the original bosses**\n- From March 2019 on, the weekly Raid Bosses have their **original HP, ATK and DEF**. Before, ATK and DEF were our estimate and the DEF was far too low.\n- **The high tiers are now much harder**, as in the original game: on Epic the boss has 10,000,000 DEF. If a boss is too strong, choose a lower tier.\n- The quests have their original names and order, with the hardest tier first.\n- Numbers and advice are in the Notices, under \"Raid Bosses\".\n\n**Story and Proud Mode**\n- Square of Agrabah (Quest 770 and others): no more black hole over the door.\n- The raid bosses of the story give Medals in place of Mythril Stones, Gems and Crystals.\n- 17 Proud Quests: \"Special attack bonus value of N\" now looks at the Tier of the Medal, not at its dots.\n\n**High Score Challenges**\n- The events before November 2018 give the right bonus for each enemy you defeat.\n\n**Shop**\n- New Year's Deal and 23 other Deals: only the promised 6★ Medals come with 3 dots, as in the original notice.\n\nThank you for your reports!"
