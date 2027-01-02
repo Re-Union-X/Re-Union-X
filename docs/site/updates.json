@@ -1,6 +1,11 @@
 {
  "updates": [
   {
+   "id": "2027-01-02.1803",
+   "date": "2027-01-02T17:20Z",
+   "text": "- **Ninja of the Raven & Ninja of the Mists**: the four original VIP quests with the missing avatar parts of both sets are in the Special Catalog (week of Jan 15, 2018).\n- **TARGET arrow**: in three event maps, one of them in High Score Event 8/5 - 8/11, it led away from the boss. Fixed.\n- **Catalogs**: they open faster, above all the Banner Catalog, and the sections you close («How it works», «Your tickets») stay closed the next time.\n\nThank you to everyone who sent a report!"
+  },
+  {
    "id": "2027-01-02.1324",
    "date": "2027-01-02T12:30Z",
    "text": "**Your tickets: how to get them**\n- In the Banner Catalog, tap a counter under \"Your tickets\": it says how to get that ticket, where to use it and from which Story Quest.\n- \"Find them in\" opens the events, Special quests, raids, Union Cross events or Avatar Boards that give it.\n- The same choice is in the Filters of those catalogs, under \"Tickets\".\n- Three new lines about tickets and Draw Points in the Beginner's Guide, in the Shop page.\n\n**Rewards corrected**\n- Some Cross Boards, three events and some special login bonuses of November 2020 – February 2021 gave Platinum Tickets by mistake: they now give Draw Tickets, as in the original game.\n- The special login bonuses of Halloween, December and February give Spooky Cookies, Holiday Draw Tickets and Moogle Points, not plain Draw Tickets.\n- Their texts no longer say that the tickets will be deleted: here tickets never expire.\n- The tickets you already have stay yours."
