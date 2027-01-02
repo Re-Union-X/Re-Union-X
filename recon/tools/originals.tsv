@@ -26512,3 +26512,9 @@ lwf/character/npc/11009/wait/wait_e38393e38383e38388e3839ee38383e3839720362e706e
 lwf/character/npc/11009/wait/wait_e38393e38383e38388e3839ee38383e3839720372e706e67.png	loc	relux/lwf/character/npc/11009/wait/wait_e38393e38383e38388e3839ee38383e3839720372e706e67.png
 lwf/character/npc/11009/wait/wait_e38393e38383e38388e3839ee38383e3839720382e706e67.png	loc	relux/lwf/character/npc/11009/wait/wait_e38393e38383e38388e3839ee38383e3839720382e706e67.png
 lwf/character/npc/11009/wait/wait_e38393e38383e38388e3839ee38383e3839720392e706e67.png	loc	relux/lwf/character/npc/11009/wait/wait_e38393e38383e38388e3839ee38383e3839720392e706e67.png
+# 83. Square of Agrabah AG_0000_00_00 (I-590, 02-01-2027): the worldwide files served are the first version of the room, with the open door of
+#     the left building painted in obj2b (depth line 1620). The maps of the later quests put the closed door there as an NPC (2006) drawn behind
+#     obj2b: its upper half was covered. The original changed the room (info.00260213, obj2b.00260214 with a hole at the door, obj9 new).
+map/AG_0000_00_00/AG_0000_00_00_info.bin	jp
+map/AG_0000_00_00/AG_0000_00_00_obj2b.png	jp
+map/AG_0000_00_00/AG_0000_00_00_obj9.png	jp
