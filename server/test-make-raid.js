@@ -1050,6 +1050,14 @@ const tests = {
       assert.strictEqual(ev.eventType, 2);
     }
     assert.strictEqual(out.evStageRows.length, 1, 'one evStage per census row');
+    // I-589: the hardest tier first, as in the 91 original rows of several tiers
+    const tierOfStage = new Map(out.index.entries.map((x) => [x.stageId, x.tier]));
+    const order = ['Epic', 'Legendary', 'Advanced', 'Intermediate', 'Beginner'];
+    const got = out.evStageRows[0].stageId.map((id) => tierOfStage.get(id));
+    assert.ok(got.length > 1);
+    assert.deepStrictEqual(got, order.filter((t) => got.includes(t)));
+    assert.strictEqual(out.evStageRows[0].stageStartId, Math.min(...out.evStageRows[0].stageId));
+    assert.strictEqual(out.evStageRows[0].stageEndId, Math.max(...out.evStageRows[0].stageId));
   },
   broken_background_falls_back() {
     const out = build((f) => addWeek(f, 'X', '2019-10-14', '2019-10-20', 'Advanced', 'Trickmaster', 'Castle Courtyard'));
@@ -1089,7 +1097,8 @@ const tests = {
     assert.strictEqual(e.key, 'X/Advanced+gem');
     const row = out.rewardRows.find((r) => r.raidRewardId === enemyOf(out, e.enemyId).rewardId[0]);
     assert.strictEqual(row.validReward, 4);
-    assert.strictEqual(out.stageRows[0].name, '(Advanced) Gem Drop: Raid Time!');
+    assert.strictEqual(out.stageRows[0].name, '[Advanced] Gem Drop: Raid Time!');
+    assert.strictEqual(out.maps[0].name, '(Advanced) Gem Drop: Raid Time!', 'the map list keeps the wiki name (questKey)');
   },
   unavailable_not_emitted() {
     const out = build((f) => { f.models['0007'] = { fight: false, start: true, escape: true, put_down: true }; });

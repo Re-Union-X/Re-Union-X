@@ -243,6 +243,8 @@ User decision (2 Nov): every raid boss is served. `raid_models.txt` lists 45 mod
 
 ## ATK and DEF (Part 2, Task 5: deduced, not original)
 
+**02-01-2027 (I-591): the original values were found** in the donated original data (384 tier rows; table in ISSUES I-591). What follows is what the server still uses until the owner decides.
+
 No ATK or DEF of a raid is known after 2016. `server/raid_stats.json` holds our own deduction, rebuilt with `node server/make-raid.js --stats`; every entry of `raids.json` lists `atk` and `def` in `reconstructed`, and the Notices must declare them.
 
 - **Ratio:** 75, the median of body ATK / reference story enemy ATK (plain Shadow row, same level), over the 96 knots of the 23 weekly bosses that have a 2016 row.

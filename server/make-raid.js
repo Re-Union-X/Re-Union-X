@@ -43,7 +43,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { coinRows, rewardRowId, CONFIG: REWARDS } = require('./raid-rewards');
+const { coinRows, rewardRowId, hardestFirst, CONFIG: REWARDS } = require('./raid-rewards');
 // reward type of the Event Coin (event boards, Events Part 3): never paid by a raid row
 const EVENT_COIN = 15;
 const { objectiveCodes } = require('./make-story-oltre');
@@ -1216,7 +1216,8 @@ function buildRaid({ census, values, rewards, orig2016, boards, eventRewards, ma
       if (w.event && !w.jp && !subs) reconstructed.push('questObjectives');
       subs = subs || questSubs(quest.info, REWARDS.coinType, entry.key);
       // a JP raid reuses the map file of its donor's stage (stageBinId; server.js poiStageId follows it): no new map
-      const stage = { ...JSON.parse(JSON.stringify(ref)), stageId: entry.stageId, stageBinId: donor ? donor.stageId : entry.stageId, id: entry.stageId, name: questKey, mapName: map,
+      const stage = { ...JSON.parse(JSON.stringify(ref)), stageId: entry.stageId, stageBinId: donor ? donor.stageId : entry.stageId, id: entry.stageId,
+        name: w.event ? questKey : questKey.replace(/^\((\w+)\) /, '[$1] '), mapName: map,   // «[Epic] Raid Time!», as the original rows; the wiki writes ( )
         useAp: raidWindows.stageUseAp(entry, config), chapterId: Math.floor(entry.stageId / 1000), worldId: stageWorld, onlyDrama: 0, stageKind: STAGE_KIND,
         // the donor's own hideIcon, never the story row's (a story boss quest hides its target: «???» on the card, bench 23-11)
         hideIcon: donor && donor.hideIcon ? donor.hideIcon : 0,
@@ -1244,7 +1245,13 @@ function buildRaid({ census, values, rewards, orig2016, boards, eventRewards, ma
     // Details of the banner: the raid's original notice (make-raid-notices.js), only when there is one (no dead button). A JP
     // row always has one (task 2, 06-11): its page says whether the JP notice was recovered and gives what is known (jpNoticePage)
     const detailUrl = isJpRow(row) || (notices && notices.rows && notices.rows[row.id]) ? `${NOTICE_URL}${evStageId}` : '';
-    if (stageIds.length) { out.evStageRows.push(evStageRow(evStageId, stageIds, { detailUrl })); withRaid.add(row.id); }
+    if (stageIds.length) {
+      // I-589: the weekly raids list the hardest tier first (91 of 91 original rows, footage of June 2021); our ids go up with the tier
+      const tierAt = new Map(out.index.entries.map((e) => [e.stageId, e]));
+      const listed = EVENT_FAMILIES.has(row.family) || isJpRow(row) ? stageIds : hardestFirst(stageIds.map((id) => tierAt.get(id))).map((e) => e.stageId);
+      out.evStageRows.push({ ...evStageRow(evStageId, listed, { detailUrl }), stageStartId: Math.min(...stageIds), stageEndId: Math.max(...stageIds) });
+      withRaid.add(row.id);
+    }
   };
   // WW rows first: the JP rows take their quests from the WW event raids built before them (jpDonorOf)
   census.rows.filter((r) => !isJpRow(r)).forEach(buildRow);

@@ -508,7 +508,7 @@ function routesRaid({ player, savePlayer, masterRows, raidIndex, storyWeek, smok
     const raidEvents = (list, opts) => {
       const byEvent = new Map();
       for (const e of list) byEvent.set(e.evStageId, [...(byEvent.get(e.evStageId) || []), e]);
-      return [...byEvent].map(([id, tiers]) => event(id, tiers.map((e) => stageOf(e.stageId, questApAt(e, realMs, rules))), opts));
+      return [...byEvent].map(([id, tiers]) => event(id, (tiers.some((e) => e.event) ? tiers : rewards.hardestFirst(tiers)).map((e) => stageOf(e.stageId, questApAt(e, realMs, rules))), opts));
     };
     const cat = raidIndex().catalog;
     const banner = cat && cat.evStageId && (cat.stageIds || []).length

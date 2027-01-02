@@ -10,6 +10,8 @@ const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'raid_config.json'),
 const TYPE_RAID_COIN = CFG.coinType, TYPE_MATERIAL = 5, TYPE_MEDAL = 3;
 const TABLES = ['victory', 'mvp', 'all'];
 const TIER_ORDER = ['Beginner', 'Intermediate', 'Advanced', 'Legendary', 'Epic'];
+// quests of one weekly raid as the original lists them: the hardest tier first (I-589); entries of raids.json, others keep their order
+const hardestFirst = (list) => [...list].sort((a, b) => TIER_ORDER.indexOf(b.tier) - TIER_ORDER.indexOf(a.tier));
 // raidReward id = raidEnemyId * 100 + table * 10 + band (tables 1 Victory, 2 MVP/Host, 3 All Points)
 const rewardRowId = (enemyId, table, band) => enemyId * 100 + table * 10 + band;
 
@@ -147,4 +149,4 @@ function raidState(player) {
   return r;
 }
 
-module.exports = { rewardRowId, coinRows, rollReward, slotItem, pendingEntry, entryItems, sanitizePending, deliverReward, deliverEntry, raidState, CONFIG: CFG };
+module.exports = { hardestFirst, rewardRowId, coinRows, rollReward, slotItem, pendingEntry, entryItems, sanitizePending, deliverReward, deliverEntry, raidState, CONFIG: CFG };

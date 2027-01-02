@@ -1039,7 +1039,7 @@ const tests = {
     assert.strictEqual(ev[0].eventStageId, 8001);
     assert.strictEqual(ev[0].bannerUrl, `http://x/web/raid/img/v${RAID_IMG_VERSION}/8001.png`);
     assert.strictEqual(ev[0].endTime, fmt(TUE + 1000));
-    assert.deepStrictEqual(ev[0].stages.map((s) => [s.stageId, s.useAp]), [[STAGE, 90], [STAGE + 1, 90]], 'only available tiers, AP of the moment');
+    assert.deepStrictEqual(ev[0].stages.map((s) => [s.stageId, s.useAp]), [[STAGE + 1, 90], [STAGE, 90]], 'only available tiers, the hardest first (I-589), AP of the moment');
     assert.deepStrictEqual(keys(ev[0].stages[0]), ['stageId', 'useAp', 'score', 'playStatus', 'clearMissionIds']);
     assert.strictEqual(ev[0].complete, 0, 'no objectives: no crown');
     const done = { score: 1, playStatus: 1, clearMissionIds: [1, 2, 3] };
