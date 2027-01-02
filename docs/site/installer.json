@@ -1,6 +1,13 @@
 {
  "installer": [
   {
+   "id": "installer-0.2.36",
+   "kind": "installer",
+   "version": "0.2.36",
+   "date": "2027-01-02T12:30Z",
+   "text": "• **Buttons out of place** (mostly on Pixel phones with gesture navigation): the picture was drawn lower than the point where the game reads your taps. This version should fix it, so you can go back to gesture navigation.\n• **28 ERROR and downloads that stop on Infinix, Tecno and itel:** these phones freeze our server even when battery optimization is off. On these brands only, the app now keeps itself awake with a silent sound while you play. It may use a little more battery.\n• Small fix to the look of the tabs and buttons.\n\nWe could not try the first two on those phones, so please tell us on Discord if they work for you. If not, send the logs with **Save logs**.\n\n⚠️ **To update:** install it over the old one, open it and tap the button on the green **UPDATE** card. It asks for **your two original game files (5.0.1 and 4.3.1) again**. Your saves and downloaded data stay. **Do not uninstall the old app.**\n\nThanks to LexTalionis, Tsuna2001, Rodrigo Heredia, RoHerex and everyone who sent logs! 💙"
+  },
+  {
    "id": "installer-0.2.35",
    "kind": "installer",
    "version": "0.2.35",
