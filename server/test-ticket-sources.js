@@ -79,6 +79,17 @@ check(pics('/web/event/catalog?gives=holiday') === 'holiday,spooky,moogle' && pi
 // BACK: the page script reads #tk-<ticket> and opens that box
 const rx = /var tk0=\/(.+?)\/\.exec\(location\.hash\)/.exec(page);
 check(!!rx && new RegExp(rx[1]).exec('#tk-holiday')?.[1] === 'holiday', 'BACK does not open the ticket box');
+// I-596: the index of the tickets is made once, not at every opening (nor once per ticket in the Banner Catalog), and every long list is
+// drawn only near the screen
+const srcMod = require('./ticket-sources'), build0 = srcMod.build;
+let builds = 0;
+srcMod.build = (d) => { builds++; return build0(d); };
+for (const u of ['/web/gacha/catalog', '/web/event/catalog', '/web/special/catalog', '/web/raid/catalog', '/web/multi', '/web/avatar/catalog']) {
+  const html = get(u);
+  check(/\.(row|b)\{content-visibility:auto/.test(html), `${u}: the whole list is drawn at once`);
+}
+srcMod.build = build0;
+check(builds === 0, `the index of the tickets was made again ${builds} times`);
 console.log(out.join('\n'));
 if (errors.length) { console.log('ERRORS:\n' + errors.join('\n')); process.exit(1); }
 console.log('OK');

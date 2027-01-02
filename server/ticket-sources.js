@@ -86,7 +86,7 @@ const pageJs = (kind, bySource, start) => {
 const lineOf = (kind, key) => `<span>${iconsOf(key)}Only the ${KINDS.find((x) => x.kind === kind).what} <b>${NAMES[key]}</b></span>`
   + "<a href=\"#\" onclick=\"document.querySelector('#sum [data-x=gives]').click();return false\">Show all</a>";
 // the page opens on that line, its list in view; BACK from a details page (#q<id>) goes to its row instead
-const TOP_JS = 'if(kxT.start!=="all"&&!location.hash)window.addEventListener("load",function(){var b=document.querySelector(".kxg");if(b.scrollIntoView)b.scrollIntoView();});';
+const TOP_JS = 'if(kxT.start!=="all"&&!location.hash)document.addEventListener("DOMContentLoaded",function(){var b=document.querySelector(".kxg");if(b.scrollIntoView)b.scrollIntoView();});';
 // a catalog page (kind of KINDS) for its url: the TICKETS group in its Filters (owner 02-01: the tickets some row gives), on from the
 // start with ?gives=<key>, then BACK (hubUrl: the link to replace) goes to the ticket box it came from
 function limit(html, kind, url, sources, hubUrl) {

@@ -3098,9 +3098,13 @@ function stageNumber(stageId) {
 const BRANCH_VARIANTS = 5;
 function stageRowOf(stageId) {
   const id = Number(stageId);
-  const rows = masterRows('stage');
-  return rows.find((r) => r.stageId === id)
-    || rows.find((r) => r.branchType === 1 && id > r.stageId && id < r.stageId + BRANCH_VARIANTS);
+  // I-596: by id, not a walk of 9,000 rows (the catalogs ask for thousands of quests at every opening); the first row of an id wins
+  const { byId, branches } = masterDerived('stage', 'stageRowOf', (rows) => {
+    const m = new Map();
+    for (const r of rows) if (!m.has(r.stageId)) m.set(r.stageId, r);
+    return { byId: m, branches: rows.filter((r) => r.branchType === 1) };
+  });
+  return byId.get(id) || branches.find((r) => id > r.stageId && id < r.stageId + BRANCH_VARIANTS);
 }
 const storyKeyOf = (stageId) => stageRowOf(stageId)?.stageId ?? Number(stageId);
 
@@ -6082,7 +6086,10 @@ const withHubBack = (html) => (gameCatalogOn() ? gameCatalogPages.withHubBack(ht
 // its rows and goes BACK to the Banner Catalog
 let ticketGivesMemo = null;
 function ticketGives() {
-  const data = { stages: masterRows('stage'), sphere: masterRows('sphere'), sphereMasu: masterRows('sphereMasu'), events: eventIndex(), special: specialIndex(), raids: raidIndex() };
+  // the cached rows themselves: masterRows gives a new copy at every call, so the memo below never matched and the index was made
+  // again at every opening, once per ticket in the Banner Catalog (I-596)
+  const rowsOf = (name) => masterDerived(name, 'rows', (rows) => rows);
+  const data = { stages: rowsOf('stage'), sphere: rowsOf('sphere'), sphereMasu: rowsOf('sphereMasu'), events: eventIndex(), special: specialIndex(), raids: raidIndex() };
   const multi = multiEvents(), key = [...Object.values(data), multi];
   if (!ticketGivesMemo || key.some((x, i) => x !== ticketGivesMemo.key[i])) {
     ticketGivesMemo = { key, sources: ticketSources.build({ ...data, multi: multi.map((e) => ({ eventKey: e.eventKey, boardIds: multiBoardRoutes.boardIdsOf({ event: e, boards: multiBoardsData() }) })) }) };
@@ -6213,7 +6220,7 @@ const boardCardsMemo = {};
 function boardCards(kind) {
   const f = path.join(BOARD_CARD_DIRS[kind], 'cards.json'), memo = boardCardsMemo[kind] || { mtime: -1, version: 1, ids: new Set() };
   try {
-    const mtime = fs.statSync(f).mtimeMs;
+    const mtime = fileStat(f).mtimeMs;
     if (mtime !== memo.mtime) {
       const doc = JSON.parse(fs.readFileSync(f, 'utf8'));
       boardCardsMemo[kind] = { mtime, version: Number(doc.version) || 1, ids: new Set((doc.ids || []).map(Number)) };
@@ -7506,7 +7513,10 @@ function multiStageDrops(multiStageId) {
 // masu is looked up by the board's masuId, routes-multi-boards.js); {} for a board not in the master
 function crossBoardProgress(board) {
   if (!board) return {};
-  const masu = masterRows('sphereMasu').find((r) => r.masuId === board.masuId), nodes = sphereCore.nodesOf(masterRows, board);
+  const masu = masterDerived('sphereMasu', 'byMasuId', (rows) => new Map(rows.map((r) => [r.masuId, r]).reverse())).get(board.masuId);
+  const memo = masterDerived('sphereArray', 'crossNodes', () => new Map()); // the nodes of a grid, shared by many boards
+  if (!memo.has(board.arryId)) memo.set(board.arryId, sphereCore.nodesOf(masterRows, board));
+  const nodes = memo.get(board.arryId);
   const unlock = new Set((((player.multiSphere || {})[board.sphereBoardId] || {}).unlock || []).map(Number)), todo = nodes.filter((n) => !unlock.has(n));
   return { nodes: nodes.length, unlocked: nodes.length - todo.length, coinsLeft: sphereCore.costOf(masu, todo), coinsTotal: sphereCore.costOf(masu, nodes) };
 }

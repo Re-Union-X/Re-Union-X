@@ -283,7 +283,15 @@ const bareReward = (r) => String(r || '').replace(/ x\d+$/, '');
 // a series of quests numbered at the end («Organization XIII No. 11 Marluxia I» … «XIII», «… Advanced #1» … «#3», «Coco
 // Challenge 1/10» … «10/10») counts once, by the name without its numbers (the page stays light: about 3,500 quest names give
 // about 550 names); a name of its own in its event stays whole
+const seriesMemo = new Map(); // I-596: the same few thousand names at every opening of the page
 const seriesBase = (n) => {
+  if (seriesMemo.has(n)) return seriesMemo.get(n);
+  const v = seriesBaseOf(n);
+  if (seriesMemo.size > 20000) seriesMemo.clear();
+  seriesMemo.set(n, v);
+  return v;
+};
+const seriesBaseOf = (n) => {
   let s = String(n || '').replace(/#\d+|\b\d+\/\d*/g, ' '), o;
   do { o = s; s = s.replace(/[\s:#,./-]*(?:\d+|\b[IVXL]+)?[\s:#,./-]*$/, ''); } while (s !== o);
   return s.replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').trim();
@@ -457,7 +465,7 @@ function catalogOf(index, ctx, m) {
     // board mode (Task 5c): the board cards, the Bought / Not bought marks and the node progress (Completed: the crown)
     const mk = m.marks ? m.marks(e, ctx) : null, cards = m.cards ? m.cards(e, ctx) : null;
     const done = mk ? mk.prog === 'done' : doneOf(e, ctx), search = esc(m.search ? m.search(e) : searchOf(e, ctx, index, boards)), t = m.typeOf(e);
-    const card = cards ? `<span class="im bc">${cards.html}</span>` : `<span class="im"><img width="320" height="70" data-src="${imgOf(ctx, e.evStageId)}" alt="" onerror="kxNc(this)"></span>`;
+    const card = cards ? `<span class="im bc">${cards.html}</span>` : `<span class="im"><img width="320" height="70" loading="lazy" data-src="${imgOf(ctx, e.evStageId)}" alt="" onerror="kxNc(this)"></span>`;
     // event mode: the EVENT BOARDS state of the row (packed as a mark, so the rows keep sharing their templates)
     const bd = m.eventBoards ? eventBoardsState(e, index, ctx, boards) : null, hs = m.eventBoards ? hscTopState(e, ctx) : null;
     // I-359: the KIND of an Event Quests row (index field `kind`, make-events.js)

@@ -93,6 +93,7 @@ const CSS = 'body{margin:0;background:#043654;color:#fff;font:17px/1.6 sans-seri
   // every card / campaign row: the same 5px side bar (colour by status, like the Shop's .b.now / .b.pinned) and the same
   // padding; banner at half size (640x140 -> 320x70), the text wraps under it on a narrow phone
   + '.row{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:10px 0 10px 10px;border-left:5px solid #5d8aa6;border-bottom:1px solid #2f5d78;cursor:pointer;position:relative;padding-right:28px}'
+  + cards.LIST_CSS('#rows .row,#quests .row')
   + '.row.vipnow{border-left-color:#2a7a5c}.row.now{border-left-color:#2e9e3e}.row.pinned{border-left-color:#b8860b}.row.can{border-left-color:#1a6fa8}.row.locked{border-left-color:#7d8894}.row.off{border-left-color:#6a7580}'
   + '.row.off .im img,.row.off .th img{opacity:.5;filter:grayscale(.7)}.row.locked .im img{opacity:.6;filter:grayscale(.6)}'
   + '.row .nm{display:block;margin-bottom:2px}.row .s{font-size:14px}'

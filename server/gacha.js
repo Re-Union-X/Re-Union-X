@@ -949,6 +949,7 @@ const CATALOG_CSS = 'img.ic{display:inline-block;width:1.3em;height:1.3em;max-wi
   + '.tag a{display:inline-block;background:#043654;border-radius:10px;width:20px;text-align:center;margin-left:5px;color:#fff;text-decoration:none}.clear{font-size:14px;margin-left:3px;color:#5fe0f0;font-weight:bold}'
   // a side bar on every row (the Raid / Event Catalog rows: neutral, green now, gold kept), so pictures and buttons line up (user 26-11)
   + '.cat .b{border-left:5px solid #5d8aa6;padding-left:10px}.cat .b{display:flex;gap:12px;align-items:center;padding-top:8px;padding-bottom:8px;border-bottom:1px solid #2f5d78}.cat .b.hide{display:none}'
+  + cards.LIST_CSS('.cat .b')
   + '.cat .im{flex:0 0 46%;max-width:300px}.cat .im img{margin:0;border-radius:4px}.cat .info{flex:1;min-width:0;line-height:1.4}'
   + '.cat .nm{color:#fff;font-weight:bold;text-decoration:none}.cat .n,.cat .pay{font-size:14px}.pay{color:#ffcd4a}.cat .s{font-size:13px;margin:3px 0 0}'
   + '.dim{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(1,12,20,.68);z-index:5}'
@@ -1053,6 +1054,7 @@ var tks=[].slice.call(document.querySelectorAll('.tk,.tkd'));
 [].forEach.call(document.querySelectorAll('.tk'),function(t){t.onclick=function(){var on=t.className.indexOf(' on')<0,d=$('tkd-'+attr(t,'data-tk'));
 tks.forEach(function(x){x.className=x.className.replace(/ on$/,'');});var hp=document.querySelector('.tkh');if(hp)hp.className='tkh'+(on?' hid':'');if(on){t.className+=' on';d.className+=' on';if(t.parentNode.scrollIntoView)t.parentNode.scrollIntoView();}};});
 [].forEach.call(document.querySelectorAll('button.tkb'),function(b){b.onclick=function(){cur={y:'all',kind:'all',pay:attr(b,'data-pay'),gives:'all',show:'all',q:'',ids:null};render();if($('sum').scrollIntoView)$('sum').scrollIntoView();};});
+[].forEach.call(document.querySelectorAll('a.tkb'),function(a){a.onclick=function(){a.textContent='Opening…';};});
 $('sum').onclick=function(e){var x=attr(e.target,'data-x');if(!x)return;e.preventDefault();
 if(x==='kind'||x==='all')cur.kind='all';if(x==='pay'||x==='all')cur.pay='all';if(x==='gives'||x==='all')cur.gives='all';if(x==='show'||x==='all')cur.show='all';if(x==='q'||x==='all'){cur.q='';cur.ids=null;}render();};
 document.querySelector('.tabs').onclick=function(e){var t=e.target;while(t&&!attr(t,'data-y'))t=t.parentNode;if(!t)return;cur.y=attr(t,'data-y');render();};

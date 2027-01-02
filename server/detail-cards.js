@@ -161,4 +161,7 @@ const HEAD_CSS = '.hdr.chd{flex-wrap:nowrap}.chd h1{display:inline-flex;align-it
   + '.ab:first-child{border-top:0}.ab>.ic{width:20px;height:20px;flex:none;margin:0;display:inline-block;max-width:none}.ab .v{color:#ffcd4a;font-weight:bold}.ab .rd{color:#00d4ed;font-weight:bold}'
   + `@media ${HEAD_MQ}{.chd h1{font-size:19px;margin:2px 0;gap:6px}.intro{font-size:12px;line-height:1.4;padding:3px 10px;margin:2px 0 6px}.ab{font-size:12px;padding:3px 0;gap:8px}.ab>.ic{width:16px;height:16px}}`;
 
-module.exports = { catalogHead, HEAD_CSS, LOCATION_ICON, CHEV, KEEP_BTN_CSS, KEEP_LABEL_ICON, section, cardSections, CARD_CSS, NG, CROWN, val, cyan, yes, mu, tn, iconFor, esc, boardTable, questBlock, NB };
+// I-596: the rows of a long list are laid out and drawn only near the screen (several hundred cards in every catalog: on a phone most
+// of the opening time). The height is a guess for the rows not drawn yet, `auto` keeps the real one; an old WebView ignores it all
+const LIST_CSS = (sel) => `${sel}{content-visibility:auto;contain-intrinsic-size:140px;contain-intrinsic-size:auto 140px}`;
+module.exports = { LIST_CSS, catalogHead, HEAD_CSS, LOCATION_ICON, CHEV, KEEP_BTN_CSS, KEEP_LABEL_ICON, section, cardSections, CARD_CSS, NG, CROWN, val, cyan, yes, mu, tn, iconFor, esc, boardTable, questBlock, NB };

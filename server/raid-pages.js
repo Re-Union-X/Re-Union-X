@@ -242,7 +242,7 @@ function catalogPage(index, ctx = {}) {
     const name = esc(titleOf(row)), line = `${dateRange(row)} · ${tiers.map((t) => esc(tierLabel(t))).join(' · ')}${openDays(row) ? ` · ${openDays(row)[0]}` : ''}`, search = esc(searchOf(row, ctx));
     packed.push({ label, fields: { s: search, d: line, n: name, e: String(row.evStageId), y, t: typeOf(row) }, html: `<div class="row ${st.cls}" id="q${row.evStageId}" data-y="${y}" data-href="${href}" data-name="${esc(titleOf(row))}" data-eid="${row.evStageId}" data-show="${st.show}" data-sec="${secOf(row)}"`
       + ` data-periods="${gameYearOf(row.start)}" data-type="${typeOf(row)}" data-tier="${esc(tiers.map((t) => t.toLowerCase()).join(' '))}" data-search="${search}" data-done="${done ? 1 : 0}" data-boards="${bd}">`
-      + `<a class="im" href="${href}"><img width="320" height="70" data-src="${imgOf(ctx, row.evStageId)}" alt=""></a>`
+      + `<a class="im" href="${href}"><img width="320" height="70" loading="lazy" data-src="${imgOf(ctx, row.evStageId)}" alt=""></a>`
       + `<div class="info"><a class="nm" href="${href}">${name}${done ? CROWN : ''}${boardMark(bd)}</a><div class="d">${line}</div>${st.pill}`
       + `${replacesLine(st, kept)}${st.button === null ? '' : `<div>${keepButton(row.evStageId, st.button, ' onclick="var b=this;return kxKeep(b,function(on){kxRow(b.getAttribute(\'data-id\'),on);})"', row.jp ? ' jk' : '')}</div>`}`
       + '<div class="mt"></div></div><a class="go" href="' + href + '" aria-label="Details">›</a></div>\n' });
