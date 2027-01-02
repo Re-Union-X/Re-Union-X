@@ -1,0 +1,84 @@
+{
+ "note": "Original ATK and DEF of the weekly raid bosses (I-591), read from the original game data: 304 weekly and 17 Radiant Reward quests matched by date, tier and boss. A period holds until the next one of its tier. single: values at the knots of singleEra (LV 1, 10, 20, 30, 99). part: DEF of every weak point. Before the first period nothing is known: raid_stats.json.",
+ "hpNote": "HP of the same rows. part: HP of a weak point, sixth = 1/6 of the boss each (to September 16, 2019), half = 1/2, 1/4, 1/8, 1/16, 1/32 for weakness 2 to 6 (from September 23, 2019). 22 original rows (Trickmaster 2021, Behemoth Ω 2019-08-12 Beginner, Darkside Ω 2019-06-01) have a boss HP below that of their own weak points, and footage of April 2021 shows 700 billion where the row says 20 million: their HP comes from the weak points. slots: weak points the boss has in the original weekly raids; ours can have more (the client needs one for each target of the model), those keep the 2016 share.",
+ "families": ["weekly", "radiant reward"],
+ "tiers": {
+  "single": [
+   {"from": "2019-03-01", "atk": [30000, 90000, 270000, 600000, 600000], "def": [6000, 27000, 93000, 300000, 300000], "part": [6000, 27000, 93000, 300000, 300000]},
+   {"from": "2019-06-01", "atk": [30000, 90000, 300000, 750000, 750000], "def": [6000, 30000, 99000, 300000, 300000], "part": [6000, 30000, 99000, 300000, 300000]},
+   {"from": "2019-06-17", "atk": [30000, 90000, 300000, 750000, 750000], "def": [6000, 30000, 99000, 360000, 360000], "part": [6000, 30000, 99000, 360000, 360000]}
+  ],
+  "Beginner": [
+   {"from": "2019-08-12", "atk": [60000], "def": [90000], "part": [90000]},
+   {"from": "2020-01-27", "atk": [60000], "def": [90000], "part": [45000]},
+   {"from": "2020-02-01", "atk": [60000], "def": [90000], "part": [90000]},
+   {"from": "2020-02-10", "atk": [60000], "def": [90000], "part": [45000]},
+   {"from": "2020-02-17", "atk": [60000], "def": [90000], "part": [90000]},
+   {"from": "2020-02-24", "atk": [60000], "def": [90000], "part": [45000]},
+   {"from": "2020-03-01", "atk": [60000], "def": [90000], "part": [90000]},
+   {"from": "2020-03-09", "atk": [60000], "def": [90000], "part": [45000]},
+   {"from": "2020-03-16", "atk": [60000], "def": [90000], "part": [90000]},
+   {"from": "2020-04-01", "atk": [60000], "def": [90000], "part": [45000]},
+   {"from": "2020-05-01", "atk": [60000], "def": [90000], "part": [90000]},
+   {"from": "2020-05-11", "atk": [60000], "def": [90000], "part": [45000]},
+   {"from": "2020-05-18", "atk": [60000], "def": [90000], "part": [90000]},
+   {"from": "2020-05-25", "atk": [60000], "def": [90000], "part": [45000]},
+   {"from": "2020-07-13", "atk": [60000], "def": [90000], "part": [90000]},
+   {"from": "2020-07-20", "atk": [60000], "def": [90000], "part": [45000]},
+   {"from": "2020-08-10", "atk": [60000], "def": [90000], "part": [90000]},
+   {"from": "2020-08-17", "atk": [60000], "def": [90000], "part": [45000]}
+  ],
+  "Intermediate": [
+   {"from": "2020-02-24", "atk": [750000], "def": [360000], "part": [360000]},
+   {"from": "2020-10-01", "atk": [750000], "def": [360000], "part": [180000]},
+   {"from": "2020-10-05", "atk": [750000], "def": [360000], "part": [360000]},
+   {"from": "2020-10-12", "atk": [750000], "def": [360000], "part": [180000]},
+   {"from": "2020-11-02", "atk": [750000], "def": [360000], "part": [360000]},
+   {"from": "2020-12-07", "atk": [750000], "def": [360000], "part": [180000]}
+  ],
+  "Advanced": [
+   {"from": "2019-08-12", "atk": [750000], "def": [360000], "part": [360000]},
+   {"from": "2020-01-27", "atk": [750000], "def": [720000], "part": [360000]},
+   {"from": "2020-07-01", "atk": [750000], "def": [850000], "part": [425000]}
+  ],
+  "Legendary": [
+   {"from": "2020-09-14", "atk": [1500000], "def": [2500000], "part": [1250000]}
+  ],
+  "Epic": [
+   {"from": "2020-12-14", "atk": [51000000], "def": [10000000], "part": [5000000]}
+  ]
+ },
+ "hp": {
+  "single": [
+   {"from": "2019-03-01", "hp": [6600000, 330000000, 1800000000, 10500000000, 10500000000], "part": "sixth"},
+   {"from": "2019-04-22", "hp": [6600000, 420000000, 2400000000, 12000000000, 12000000000], "part": "sixth"},
+   {"from": "2019-06-01", "hp": [6000000, 300000000, 2700000000, 13800000000, 13800000000], "part": "sixth"},
+   {"from": "2019-06-17", "hp": [6000000, 300000000, 2700000000, 14400000000, 14400000000], "part": "sixth"},
+   {"from": "2019-07-15", "hp": [6000000, 300000000, 3000000000, 16500000000, 16500000000], "part": "sixth"}
+  ],
+  "Beginner": [
+   {"from": "2019-08-12", "hp": [150000000], "part": "sixth"},
+   {"from": "2019-09-23", "hp": [150000000], "part": "half"}
+  ],
+  "Intermediate": [
+   {"from": "2020-02-24", "hp": [150000000000], "part": "half"}
+  ],
+  "Advanced": [
+   {"from": "2019-08-12", "hp": [42000000000], "part": "sixth"},
+   {"from": "2019-08-26", "hp": [54000000000], "part": "sixth"},
+   {"from": "2019-09-23", "hp": [70000000000], "part": "half"},
+   {"from": "2019-12-01", "hp": [150000000000], "part": "half"},
+   {"from": "2020-01-01", "hp": [200000000000], "part": "half"},
+   {"from": "2020-01-27", "hp": [300000000000], "part": "half"},
+   {"from": "2020-05-01", "hp": [350000000000], "part": "half"},
+   {"from": "2020-07-01", "hp": [400000000000], "part": "half"}
+  ],
+  "Legendary": [
+   {"from": "2020-09-14", "hp": [700000000000], "part": "half"}
+  ],
+  "Epic": [
+   {"from": "2020-12-14", "hp": [999999999999], "part": "half"}
+  ]
+ },
+ "slots": {"Adventurer": 1, "Assault Dragon": 1, "Behemoth": 1, "Behemoth Ω": 1, "Blue Trident Tail": 1, "Closehanded Captain": 1, "Cranky Cake": 1, "Darkside": 2, "Darkside Ω": 2, "Demon Tide": 1, "Egg Master": 2, "Fortress Crab Ω": 1, "Gear Golem": 1, "Greedy Grouch": 2, "Green Trident Tail": 1, "Guard Armor": 5, "Gummi Hound": 1, "Heartless Tsum": 2, "Hocus Pocus": 2, "Jack in the Box": 2, "Jewel Princess": 1, "Lion Headliner": 2, "Loudmouth Parade": 1, "Malicious Spider": 1, "Merry-Go-Rowdy": 1, "Mischief Bouquet": 1, "Mysterious Sir": 2, "Queen Bee": 1, "Queen Bee Ω": 1, "Red Trident Tail": 1, "Red-Nosed Chariot": 1, "Scourge Spider": 1, "Sinister Sweets": 1, "Spiteful Sweets": 1, "Submarine Carp": 2, "Trickmaster": 2, "Trickmaster Ω": 2, "Trident Tail": 2, "Trident Tail Ω": 2, "Venomous Spider": 1, "Wicked Spider": 1}
+}

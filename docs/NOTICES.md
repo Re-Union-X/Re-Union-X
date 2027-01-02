@@ -1329,9 +1329,13 @@ The 18 bosses above have no surviving data either: their **moves, part HP shares
 
 The spiders have **4 weak points**: the **Spinneret** and the three **spiderlings**, as from 2016 to July 2018. In the weekly raids from September 2018 only the Spinneret was a target (not original, here): the only surviving spider animations that have the Spinneret also mark the spiderlings as weak points, and the game cannot start the fight if a weak point has no HP bar. The HP shares are the 2016 ones (Spinneret 900 of 24,000, each spiderling a quarter).
 
-Raid **ATK and DEF** after 2016 are not known and are (rebuilt): ATK follows the story enemies of the same period, DEF is 1,000 (50,000 on Epic, from a player report).
+The **HP, ATK and DEF** of the weekly raid bosses from **March 2019** on are now the **original** ones. Until January 2, 2027 ATK and DEF were our estimate, and the DEF was far too low: about 1,000 (50,000 on Epic). The HP of most weeks were already right; some weeks of 2019 and 2020 changed, and so did the HP of the weak points.
 
-From August 2019 HP depends on tier and period and comes from recordings of the original game; a boss, tier or week that was not recorded takes the value of its tier and period, and a change of HP is placed at the midpoint between two recordings (rebuilt). Before August 2019 HP grew with level up to a cap: the curve below the cap is (rebuilt). The share of HP of each weak point is (rebuilt) where no screenshot shows it.
+So the high tiers are **much harder than before**, as in the original game. DEF of the boss: **Beginner** 90,000, **Intermediate** 360,000, **Advanced** 360,000 to 850,000 with the period, **Legendary** 2,500,000, **Epic** 10,000,000. ATK: Beginner 60,000, Intermediate and Advanced 750,000, Legendary 1,500,000, Epic 51,000,000. If your hits do almost no damage, lower the boss's DEF, raise your STR, or choose a lower tier when the week has one.
+
+For the weekly raids before March 2019 and the event raids with no surviving data, **ATK and DEF** are not known and are (rebuilt): ATK follows the story enemies of the same period, DEF is about 1,000.
+
+From August 2019 HP depends on tier and period; from March to August 2019 it grows with level up to **LV 30**. In the weeks before March 2019 the HP at the cap comes from recordings of the original game and the curve below the cap is (rebuilt). The HP of a weak point is (rebuilt) before March 2019, and in later weeks only for the weak points a boss has here and did not have in the original raid.
 
 Weekly raid timers are about **20 minutes**, from timers seen in videos (rebuilt). Raid Coin amounts come from the community wiki tables; the chance of the higher amount and of Gems has no source (rebuilt).
 

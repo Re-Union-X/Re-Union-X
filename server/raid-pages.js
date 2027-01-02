@@ -321,8 +321,8 @@ const RECON_LABEL = { atk: 'ATK', def: 'DEF', partHp: 'HP of the weak points', u
   storyBoss: 'story raid boss (unknown quest)', storyOmega: 'odds of the Ω boss in the story', storyConflict: 'story raid boss (sources disagree)', rareType2: 'odds of the rare boss (rule type)' };
 // One short sentence per reconstructed value, for the player (user 04-11): what is not original and where the value comes from.
 const RECON_TEXT = {
-  atk: 'The boss\'s attack is not known after 2016: it is deduced from the bosses with original values.',
-  def: 'The boss\'s defense is not known after 2016: it is deduced from the bosses with original values.',
+  atk: 'The boss\'s attack is not known for this raid: it is deduced from the bosses with original values.',
+  def: 'The boss\'s defense is not known for this raid: it is deduced from the bosses with original values.',
   partHp: 'The HP of the weak points are a share of the boss HP, taken from the 2016 bosses.',
   upMinutes: 'The time limit comes from the videos and posts of the time, not from the game data.',
   useAp: 'The AP of a further attempt comes from the rules of the time, not from this raid\'s own data.',

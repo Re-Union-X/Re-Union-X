@@ -1418,6 +1418,34 @@ const tests = {
       f.config.onlyCensusIds = [W1, 'WW-TWIN'];
     }), /WW-TWIN/);
   },
+  original_stats_of_the_weekly_raids() {
+    // I-591: original ATK / DEF by tier and date; the other families and the weeks before March 2019 keep the deduced ones
+    const table = JSON.parse(fs.readFileSync(path.join(__dirname, 'raid_stats_original.json'), 'utf8'));
+    for (const [tier, periods] of Object.entries(table.tiers)) {
+      const n = tier === 'single' ? REAL_CONFIG.singleEra.knots.length : 1;
+      assert.deepStrictEqual(periods.map((p) => p.from), periods.map((p) => p.from).sort(), tier);
+      for (const p of periods) for (const k of ['atk', 'def', 'part']) assert.ok(p[k].length === n && p[k].every((x) => Number.isInteger(x) && x > 0), `${tier} ${p.from} ${k}`);
+    }
+    const rowsOf = (out) => { const b = enemyOf(out, out.index.entries[0].enemyId); return { b, parts: b.parts.slice(0, b.validParts).map((id) => enemyOf(out, id)), e: out.index.entries[0] }; };
+    const week = (from, to, tier) => rowsOf(build((f) => { addWeek(f, 'X', from, to, tier); f.config.statsOriginal = table; }));
+    const adv = week('2020-09-07', '2020-09-13', 'Advanced'), n = adv.b.validGrowth;
+    assert.deepStrictEqual([adv.b.attack.slice(0, n), adv.b.defense.slice(0, n)], [Array(n).fill(750000), Array(n).fill(850000)]);
+    assert.ok(adv.parts.length && adv.parts.every((p) => p.defense[0] === 425000 && p.attack[0] === 0));
+    for (const l of ['atk', 'def']) assert.ok(!adv.e.reconstructed.includes(l), `${l} is original`);
+    const one = week('2019-07-08', '2019-07-14', 'single');
+    assert.deepStrictEqual([one.b.attack, one.b.defense], [[30000, 90000, 300000, 750000, 750000], [6000, 30000, 99000, 360000, 360000]]);
+    assert.ok(!one.e.reconstructed.includes('atk_curve'));
+    const old = week('2018-11-05', '2018-11-11', 'single');
+    for (const l of ['atk', 'def', 'atk_curve']) assert.ok(old.e.reconstructed.includes(l), `${l} before March 2019`);
+    // HP (I-593): the original body, the weak points by the rule of the period
+    assert.deepStrictEqual([adv.b.hp[0], adv.e.hp, adv.parts.map((p) => p.hp[0])], [400e9, 400e9, [200e9, 100e9].slice(0, adv.parts.length)]);
+    for (const l of ['hp', 'hp_step', 'partHp']) assert.ok(!adv.e.reconstructed.includes(l), `${l} is original`);
+    assert.deepStrictEqual(one.b.hp, [6000000, 300000000, 2700000000, 14400000000, 14400000000]);
+    assert.ok(one.parts.every((p) => p.hp[3] === 2400000000));
+    assert.ok(old.e.reconstructed.includes('hp'), 'HP before March 2019');
+    for (const [tier, periods] of Object.entries(table.hp)) for (const p of periods) assert.ok(p.hp.length === (tier === 'single' ? 5 : 1) && ['sixth', 'half'].includes(p.part), `${tier} ${p.from}`);
+    assert.strictEqual(mr.originalStatsAt(table, 'monthly', 'Advanced', '2020-09-07'), null);
+  },
   ids_file_written_and_kept() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mkraid-'));
     const f = fixture();

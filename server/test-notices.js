@@ -204,7 +204,7 @@ check(p.includes('a&lt;b&gt;&quot;&amp;') && !p.includes('<script>alert') && p.i
   check(/\*\*solo for now\*\*/.test(t) && /keeps the damage/.test(t), 'Raid Bosses: solo, il boss tiene il danno');
   check(/8,600/.test(t) && /6,000/.test(t) && /about 80/.test(t), 'Raid Bosses: soglia di comparsa');
   check(/3 minutes/.test(t) && /half of their HP/.test(t), 'Raid Bosses: ritorno dei punti deboli');
-  check(/ATK and DEF/.test(t) && /below the cap/.test(t) && /midpoint/.test(t) && /higher amount and of Gems/.test(t) && /Intermediate/.test(t), 'Raid Bosses: valori ricostruiti');
+  check(/ATK and DEF/.test(t) && /HP, ATK and DEF of the weekly raid bosses from March 2019 on are now the original ones/.test(t.replace(/\*\*|<[^>]+>/g, '')) && /below the cap/.test(t) && /higher amount and of Gems/.test(t) && /Intermediate/.test(t), 'Raid Bosses: valori ricostruiti');
   check(/2016/.test(t) && /every replay/.test(t) && /nearest quest/.test(t), 'Raid Bosses: boss della Storia');
   check(/weekend-only/.test(t) && /daily showdown/.test(t) && /not their hours/.test(t), 'Raid Bosses: raid evento 2016-2018');
   const has = (s) => t.includes(s);

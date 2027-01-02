@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Master rows and index of the raids (plan docs/superpowers/plans/2026-11-02-raids-part2.md Task 5, spec
 // docs/superpowers/specs/2026-11-01-raids-design.md, client facts docs/notes/raid.md). Inputs:
-// - server/raid_config.json (versioned, ours) and server/raid_stats.json (versioned, our deduced ATK / DEF);
+// - server/raid_config.json (versioned, ours), server/raid_stats.json (versioned, our deduced ATK / DEF) and
+//   server/raid_stats_original.json (versioned, the original ATK / DEF of the weekly raids, I-591);
 // - the private sources under KHUX_RAID_SRC (never copied into the repo): raid_census.json (calendar of record, bosses and
 //   model ids), raid_values.json (weeks, quests, HP), RAID_VALUES.md (part HP), raid_rewards/CORRECTIONS.md;
 // - the 2016 rows (KHUX_RAID_2016): raidEnemy, raidEnemyAttack;
@@ -155,6 +156,14 @@ function statsAt(stats, tier, date, rare) {
   const periods = stats.periods.filter((p) => p.from <= date);
   const p = periods[periods.length - 1] || stats.periods[0];
   return { atk: p.atk[tier], def: tier === 'Epic' ? stats.def.epic : rare === 2 ? stats.def.omega : stats.def.base };
+}
+
+// Original ATK / DEF of a weekly raid (raid_stats_original.json, I-591): the last period of the tier at this date, null before the
+// first one and for the other families (they keep statsAt)
+function originalStatsAt(table, family, tier, date, what = 'tiers') {   // what: 'tiers' ATK / DEF, 'hp' HP
+  if (!table || !table.families.includes(family)) return null;
+  const periods = ((table[what] || {})[tier] || []).filter((p) => p.from <= date);
+  return periods.length ? periods[periods.length - 1] : null;
 }
 
 // Three objectives of the quest page: same field layout as make-special.js. Only Raid Coin rewards exist on these pages.
@@ -846,14 +855,16 @@ function bossRows({ e, template, orig, blankEnemy, stat, hpBody, partShare, knot
     if (min > rule) floored = true;
     return Math.max(rule, min);
   };
-  const body = make(template, e.enemyId, bodyHp, (lv) => Math.round(stat.atk * (atkShare ? atkShare[idx(lv)] : 1)), () => stat.def);
+  // stat.original: the original values, one per knot of the single era, else one for every level
+  const o = stat.original, origAt = (k) => (lv) => o[k][single ? idx(lv) : 0];
+  const body = make(template, e.enemyId, bodyHp, o ? origAt('atk') : (lv) => Math.round(stat.atk * (atkShare ? atkShare[idx(lv)] : 1)), o ? origAt('def') : () => stat.def);
   body.name = e.boss;
   body.raidDisplayId = e.modelId;
   body.weakness = 1;
   body.validParts = parts.length;
   body.parts = pad(parts.map((p) => e.enemyId + p.weakness - 1), PARTS);
   const partRows = parts.map((p, i) => make(p, e.enemyId + p.weakness - 1, (lv) => Math.round(ruleAt(lv) * partShare(p, i)), () => 0,
-    () => Math.round(stat.def * (p.defense[0] / baseDef))));
+    o ? origAt('part') : () => Math.round(stat.def * (p.defense[0] / baseDef))));
   return { body, partRows, hpFloored: floored };
 }
 
@@ -986,7 +997,12 @@ function buildRaid({ census, values, rewards, orig2016, boards, eventRewards, ma
     const ecfg = config.eventHp;
     const scaled = !reading && !jpHp && !!ecfg && (w.event || (tier === SINGLE && date < ecfg.capFrom));
     let hpBody, hpCurve = null, partFixed = null;
-    if (jpHp) {
+    const hpOriginal = w.event ? null : originalStatsAt(config.statsOriginal, row.family, tier, date, 'hp');
+    const slots = hpOriginal ? (config.statsOriginal.slots || {})[bossName] || 0 : 0;   // original weak points: weakness 2 .. slots + 1
+    if (hpOriginal) {
+      hpCurve = (lv) => hpOriginal.hp[single ? single.knots.indexOf(lv) : 0];
+      hpBody = hpOriginal.hp[hpOriginal.hp.length - 1];
+    } else if (jpHp) {
       // JP wiki HP (I-232): the body at every level (fixed, or linear between the wiki's levels); parts fixed when the wiki says so
       hpCurve = jpHp.knots ? knotHp(jpHp.knots) : () => jpHp.fixed;
       hpBody = Math.round(hpCurve(1));
@@ -1004,11 +1020,12 @@ function buildRaid({ census, values, rewards, orig2016, boards, eventRewards, ma
       if (!reading || single) labels.push('hp');
       if (!reading && table.step) labels.push('hp_step');
     }
-    if (single) labels.push('atk_curve');
-    const stat = statsAt(config.stats, tier, date, template.rare);
+    const original2021 = w.event ? null : originalStatsAt(config.statsOriginal, row.family, tier, date);
+    if (single && !original2021) labels.push('atk_curve');
+    const stat = { ...statsAt(config.stats, tier, date, template.rare), original: original2021 };
     if (stat.atk === undefined) throw new Error(`raid: raid_stats.json has no ATK for ${tier}`);
     const near = (partHp[bossName] || []).slice().sort((a, b) => Math.abs(dayMs(a.date) - dayMs(date)) - Math.abs(dayMs(b.date) - dayMs(date)))[0];
-    const partShare = (p, i) => (partFixed && jpHp.fixed ? partFixed / jpHp.fixed : near ? near.parts[i % near.parts.length] / near.body : p.hp[0] / template.hp[0]);
+    const partShare = (p, i) => (p.weakness <= slots + 1 ? (hpOriginal.part === 'sixth' ? 1 / 6 : 1 / 2 ** (p.weakness - 1)) : partFixed && jpHp.fixed ? partFixed / jpHp.fixed : near ? near.parts[i % near.parts.length] / near.body : p.hp[0] / template.hp[0]);
     const knots = single ? single.knots : null;
     // HP is never lowered: an event raid never goes below its boss's own 2016 row at the same level (a JP wiki HP stands as it is)
     const floor = w.event && own && !jpHp ? (lv) => atLevel(own, 'hp', lv) : null;
@@ -1016,7 +1033,7 @@ function buildRaid({ census, values, rewards, orig2016, boards, eventRewards, ma
     if (rows.why) return rows;
     if (rows.hpFloored) labels.push('hpFloor');
     if (config.lux) applyLux(rows, config.lux);
-    return { rows, labels, hp: scaled || jpHp ? rows.body.hp[0] : hpBody, hpSource: jpHp ? 'jp' : reading ? 'video' : scaled ? 'scale' : 'rule', partFixed: !!partFixed, template, own, original };
+    return { rows, labels, hp: scaled || jpHp ? rows.body.hp[0] : hpBody, hpSource: hpOriginal ? 'original' : jpHp ? 'jp' : reading ? 'video' : scaled ? 'scale' : 'rule', partFixed: !!partFixed, template, own, original, originalStats: !!original2021, originalParts: !!hpOriginal && rows.partRows.every((p) => p.weakness <= slots + 1) };
   };
   // every weak point of the model (raid_models.json `slots`, parts<N> of its wait LWF) needs a part of weakness N: at fight
   // load the client looks up a raidEnemy row for each one and crashes on an empty slot (docs/notes/raid.md «Weak points»)
@@ -1177,6 +1194,8 @@ function buildRaid({ census, values, rewards, orig2016, boards, eventRewards, ma
           }
         }
       }
+      if (made.originalStats) for (const l of ['atk', 'def']) reconstructed.splice(reconstructed.indexOf(l), 1);
+      if (made.originalParts) reconstructed.splice(reconstructed.indexOf('partHp'), 1);
       for (const l of made.labels) if (!reconstructed.includes(l)) reconstructed.push(l);
       emit(made, rewardRowsOf(made, entry.enemyId, tier, date, !!w.gem_drop));
       if (made.coinsRebuilt && !reconstructed.includes('eventCoins')) reconstructed.push('eventCoins');
@@ -1478,7 +1497,8 @@ function readSources(src, dir2016) {
 }
 
 function loadConfig() {
-  return { ...JSON.parse(fs.readFileSync(path.join(__dirname, 'raid_config.json'), 'utf8')), stats: JSON.parse(fs.readFileSync(path.join(__dirname, 'raid_stats.json'), 'utf8')) };
+  return { ...JSON.parse(fs.readFileSync(path.join(__dirname, 'raid_config.json'), 'utf8')), stats: JSON.parse(fs.readFileSync(path.join(__dirname, 'raid_stats.json'), 'utf8')),
+    statsOriginal: JSON.parse(fs.readFileSync(path.join(__dirname, 'raid_stats_original.json'), 'utf8')) };
 }
 
 // Appends the rows to the master tables and writes game_data/raids.json and raid_maps.json. Returns null (nothing written)
@@ -1596,4 +1616,4 @@ if (require.main === module) {
   else patch(process.argv[2] || path.join(__dirname, 'master_data'));
 }
 
-module.exports = { applyJpCensus, storyPlan, storyKeys, evStageRow, EVSTAGE_MAX_STAGES, storyRefs, buildRaid, raidThumbOf, applyLux, fillPay, atLevel, eventPeriods, eventTierRows, EVENT_FAMILIES, patch, allocateIds, deduceStats, readSources, parseCorrections, parsePartHp, tierHp, stepDate, DEFAULT_SRC, DEFAULT_2016 };
+module.exports = { applyJpCensus, originalStatsAt, storyPlan, storyKeys, evStageRow, EVSTAGE_MAX_STAGES, storyRefs, buildRaid, raidThumbOf, applyLux, fillPay, atLevel, eventPeriods, eventTierRows, EVENT_FAMILIES, patch, allocateIds, deduceStats, readSources, parseCorrections, parsePartHp, tierHp, stepDate, DEFAULT_SRC, DEFAULT_2016 };

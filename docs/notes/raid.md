@@ -241,9 +241,32 @@ User decision (2 Nov): every raid boss is served. `raid_models.txt` lists 45 mod
 - **Routes** (`routes-raid.js` `storyClear`). A cleared story quest listed in `story.quests` adds `getPoint.raidPoint` to the one counter shared with the raid events. Replays count. Quests 1-3, quests past 825, Proud, Special and event quests add nothing. The Q555 variants count as Q555. A boss alive blocks every new spawn. At the threshold (8600, 6000 in bonus time) the quest's boss spawns on its fight stage, and the counter restarts. The boss level is per boss (`story/<boss>`), +1 per defeat, reset monthly. `save/raid_smoke.json` also accepts `story/<boss>` (the boss itself) and `story/<boss>+rare` (its Ω). The AP 0 campaign rows of `make-ev-campaign.js` cover the 29 fight stages too (they take every stage of 980000-989999): harmless, a fight stage is never started as a quest.
 - **Notices** (Task 12): `raids.json` `story.conflicts` (24) and `story.unknown` (89) list the quests to declare.
 
-## ATK and DEF (Part 2, Task 5: deduced, not original)
+## ATK and DEF
 
-**02-01-2027 (I-591): the original values were found** in the donated original data (384 tier rows; table in ISSUES I-591). What follows is what the server still uses until the owner decides.
+### Original values: weekly raids from March 2019 (I-591, owner decision 02-01-2027)
+
+`server/raid_stats_original.json`, read by `originalStatsAt` of `make-raid.js`: 321 weekly and Radiant Reward quests matched with the
+original data by date, tier and boss. The values depend only on the tier and the period, so the table holds one line per change; it gives back all 321 rows.
+
+| Tier | ATK | DEF | DEF of a weak point |
+|---|---|---|---|
+| Beginner | 60,000 | 90,000 | 90,000 or 45,000 |
+| Intermediate | 750,000 | 360,000 | 360,000 or 180,000 |
+| Advanced | 750,000 | 360,000; 720,000 from 2020-01-27; 850,000 from 2020-07-01 | 360,000; 425,000 from 2020-07-01 |
+| Legendary | 1,500,000 | 2,500,000 | 1,250,000 |
+| Epic | 51,000,000 | 10,000,000 | 5,000,000 |
+| One tier (2019-03-01 to 2019-08) | 30,000 to 600,000, then 750,000 | 6,000 to 300,000, then 360,000 | as the boss |
+
+One-tier values grow at LV 1, 10, 20 and 30. The labels `atk`, `def`, `atk_curve` are off on these rows. One quest without its own
+original row (Advanced Trickmaster Ω, December 2020) takes the value of its tier and period. 
+
+HP (I-593, same table, key `hp`): one line per change too. Weak points: 1/6 of the boss each up to 2019-09-16, then 1/2, 1/4, 1/8, 1/16, 1/32
+(weakness 2 to 6). `slots` = weak points a boss has in the original weekly raids; the client needs one for each target of the model, so ours
+can have more, and the extra ones keep the 2016 share (label `partHp` stays on those quests). **22 original rows have a broken body HP**, lower than their own weak
+points (Trickmaster from March 2021 in every tier, Behemoth Ω 2019-08-12 Beginner, Darkside Ω 2019-06-01): never copy them; the HP comes
+from the weak points and agrees with the footage.
+
+### Deduced values: the other raids (Part 2, Task 5)
 
 No ATK or DEF of a raid is known after 2016. `server/raid_stats.json` holds our own deduction, rebuilt with `node server/make-raid.js --stats`; every entry of `raids.json` lists `atk` and `def` in `reconstructed`, and the Notices must declare them.
 
